@@ -269,6 +269,10 @@ public:
     // encher chi, e treme a câmera.
     void RegistrarAcertoSemChi(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
 
+    // O último golpe recebido (natureza, pé, especial) e de onde veio, para o sangue.
+    const PDS::Regras::FAcertoEntrada& GetUltimoAcerto() const { return UltimoAcerto; }
+    FVector GetDirecaoDoUltimoAcerto() const { return DirecaoDoUltimoAcerto; }
+
     // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
     void Congelar(float Segundos);
 
@@ -330,6 +334,8 @@ private:
     TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
 
     PDS::Regras::FCombo Combo;
+    PDS::Regras::FAcertoEntrada UltimoAcerto;
+    FVector DirecaoDoUltimoAcerto = FVector::ZeroVector;
 
     // Agarrão: os dois lados se conhecem; o arremessado lembra quem o jogou e em quem já bateu no voo.
     float Intocavel = 0.f;

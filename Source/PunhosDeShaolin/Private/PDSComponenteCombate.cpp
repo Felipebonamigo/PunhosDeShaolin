@@ -476,10 +476,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
         // O giro derruba só no último tique.
         const bool bUltimoTique = GolpeAtual.Repete <= 0.f || ProximoTique >= GolpeAtual.Inicio + GolpeAtual.Ativo - 0.01f;
-        FAcertoEntrada Entrada;
-        Entrada.Dano = GolpeAtual.Dano;
-        Entrada.Recuo = GolpeAtual.Recuo;
-        Entrada.Lanca = GolpeAtual.Lanca;
+        FAcertoEntrada Entrada = AcertoDoGolpe(GolpeAtual);
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
 
@@ -601,6 +598,10 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
 
     const FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
     Vida = Resultado.VidaRestante;
+    // O sangue (UPDSComponenteSangue) lê isto no AoReceber.
+    UltimoAcerto = Entrada;
+    DirecaoDoUltimoAcerto = Origem && GetOwner()
+        ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
 
     // Apanhar solta quem eu segurava. Preso, só a joelhada de quem me segura me mantém preso; outro golpe me solta.
     SoltarPreso();

@@ -9,6 +9,7 @@
 #include "PDSSubsistemaLuta.generated.h"
 
 class APDSInimigo;
+class UDecalComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);
@@ -63,6 +64,11 @@ public:
     // Sorteio comum aos inimigos do mapa.
     PDS::Regras::FAleatorio& GetAleatorio() { return Aleatorio; }
 
+    // Partes arrancadas e manchas de sangue: as mais antigas somem quando passam do limite (60 fps com 4 jogadores
+    // e 8 inimigos; ver Nucleo/PDSSangue.h).
+    void RegistrarParte(AActor* Parte);
+    void RegistrarMancha(UDecalComponent* Mancha);
+
 private:
     // Vetores do C++ padrão (não TArray): o FLutador tem std::string.
     std::vector<PDS::Regras::FLutador> Lutadores;
@@ -71,4 +77,7 @@ private:
 
     UPROPERTY()
     TWeakObjectPtr<APDSInimigo> Chefe;
+
+    TArray<TWeakObjectPtr<AActor>> Partes;
+    TArray<TWeakObjectPtr<UDecalComponent>> Manchas;
 };

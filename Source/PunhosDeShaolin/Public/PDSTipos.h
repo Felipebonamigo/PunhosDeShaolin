@@ -100,3 +100,15 @@ struct FPDSOpcoes
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
     bool bSangue = true;
 };
+
+// Parte do corpo que o desmembramento arranca (PDS::Regras::EParte).
+UENUM(BlueprintType)
+enum class EPDSParte : uint8
+{
+    Nenhuma,
+    Cabeca,
+    BracoEsquerdo,
+    BracoDireito,
+    PernaEsquerda,
+    PernaDireita,
+};

@@ -292,7 +292,9 @@ void UPDSComponenteCombate::AtualizarArremessado()
     {
         Movimento->GravityScale = GravidadeNormal;
         Movimento->Velocity *= 0.2f;
-        const FAcertoResultado Resultado = ResolverAcerto(AcertoDaQuedaDoArremesso(), RetratoComoAlvo(nullptr), DificuldadeDasRegras());
+        UltimoAcerto = AcertoDaQuedaDoArremesso();
+        DirecaoDoUltimoAcerto = FVector::ZeroVector;
+        const FAcertoResultado Resultado = ResolverAcerto(UltimoAcerto, RetratoComoAlvo(nullptr), DificuldadeDasRegras());
         Vida = Resultado.VidaRestante;
         const bool bMorreu = Resultado.Reacao == EReacao::Morto;
         MudarEstado(bMorreu ? EPDSEstado::Morto : EPDSEstado::Caido);

@@ -13,6 +13,7 @@
 #include "Math/RotationMatrix.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
+#include "PDSComponenteSangue.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 #include "Camera/PlayerCameraManager.h"
@@ -52,6 +53,7 @@ APDSLutador::APDSLutador()
     Camera->SetFieldOfView(55.f);
 
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
+    Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
 }
 
 void APDSLutador::NotifyControllerChanged()

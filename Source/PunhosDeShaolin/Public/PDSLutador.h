@@ -10,6 +10,7 @@ class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
 class UPDSComponenteCombate;
+class UPDSComponenteSangue;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -52,6 +53,10 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
     TObjectPtr<UPDSComponenteCombate> Combate;
+
+    // Sangue e desmembramento (efeitos e partes ligados no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
+    TObjectPtr<UPDSComponenteSangue> Sangue;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Câmera")
     TObjectPtr<USpringArmComponent> BracoDaCamera;

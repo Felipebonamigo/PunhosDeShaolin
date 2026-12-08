@@ -1,0 +1,117 @@
+// PUNHOS DE SHAOLIN — o sangue e o desmembramento de um lutador.
+//
+// Vai em todo lutador (jogadores e inimigos), ao lado do UPDSComponenteCombate. A cada golpe recebido pergunta às
+// regras (Nucleo/PDSSangue.h) quanto sangue sai e, se o golpe matou um inimigo, se arranca uma parte e qual. Faz o
+// resto: jatos de Niagara no ponto do acerto, manchas e poça no chão, a roupa e a pele escurecendo de sangue, o
+// osso escondido na malha, a parte voando com física e o toco jorrando. Jogador sangra mas não perde parte (ele
+// renasce). Tudo respeita a opção "Sangue" do menu (padrão ligado).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "PDSSangue.h"
+#include "PDSTipos.h"
+#include "PDSComponenteSangue.generated.h"
+
+class UMaterialInterface;
+class UNiagaraSystem;
+class UPDSComponenteCombate;
+class USkeletalMeshComponent;
+class UStaticMesh;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoArrancar, EPDSParte, Parte, AActor*, ParteNoChao);
+
+UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
+class PUNHOSDESHAOLIN_API UPDSComponenteSangue : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    UPDSComponenteSangue();
+
+    // ── Efeitos (Niagara) ───────────────────────────────────────────────────────────────
+    // Jatos no ponto do acerto. Parâmetros de usuário lidos pelo sistema: Jatos (int), Intensidade (float),
+    // Direcao (vetor, para onde o golpe empurra).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
+    TObjectPtr<UNiagaraSystem> EfeitoDoJato;
+
+    // Jorro preso no toco por alguns segundos depois de arrancar.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
+    TObjectPtr<UNiagaraSystem> EfeitoDoToco;
+
+    // Brasa e fumaça no corpo atingido por fogo (em vez de sangue).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
+    TObjectPtr<UNiagaraSystem> EfeitoDaQueima;
+
+    // ── Chão ────────────────────────────────────────────────────────────────────────────
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
+    TObjectPtr<UMaterialInterface> MaterialDoRespingo;
+
+    // A poça embaixo do corpo (o material cresce sozinho com o tempo).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
+    TObjectPtr<UMaterialInterface> MaterialDaPoca;
+
+    // Tamanho (cm) do respingo com intensidade 1 e da poça.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
+    float TamanhoDoRespingo = 90.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
+    float TamanhoDaPoca = 160.f;
+
+    // ── Corpo ───────────────────────────────────────────────────────────────────────────
+    // Parâmetro escalar dos materiais da roupa e da pele (0 limpo, 1 encharcado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    FName ParametroDeSangue = TEXT("Sangue");
+
+    // Parâmetro escalar de queimado (0 a 1).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    FName ParametroDeQueimado = TEXT("Queimado");
+
+    // Osso de cada parte (padrão do esqueleto da Epic, o mesmo do MetaHuman). O osso e tudo abaixo dele somem em
+    // todas as malhas do lutador que o tenham (corpo, rosto, cabelo, roupa).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    TMap<EPDSParte, FName> Ossos;
+
+    // A parte que voa: um Blueprint com a malha da parte, física ligada na raiz e a tampa do corte.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    TMap<EPDSParte, TSubclassOf<AActor>> Partes;
+
+    // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    TMap<EPDSParte, TObjectPtr<UStaticMesh>> Tampas;
+
+    // Segundos que o toco jorra.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo", meta = (ClampMin = "0"))
+    float TempoDoJorro = 3.f;
+
+    // Arrancou: som de carne e osso, câmera lenta curta na finalização (Blueprint).
+    UPROPERTY(BlueprintAssignable, Category = "Sangue")
+    FPDSAoArrancar AoArrancar;
+
+    // Arranca na hora (ensaio e cenas). Falso se a parte já foi ou o sangue está desligado.
+    UFUNCTION(BlueprintCallable, Category = "Sangue")
+    bool Arrancar(EPDSParte Parte, FVector Direcao, float Impulso = 900.f, float Subida = 450.f);
+
+    UFUNCTION(BlueprintPure, Category = "Sangue")
+    bool SangueLigado() const;
+
+protected:
+    virtual void BeginPlay() override;
+
+private:
+    UFUNCTION()
+    void QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
+
+    void Sangrar(const PDS::Regras::FSangue& Sangue, const FVector& Direcao);
+    void Manchar(UMaterialInterface* Material, float Tamanho, float Atraso);
+    void SujarCorpo(FName Parametro, float Valor) const;
+    bool FazerCorte(const PDS::Regras::FCorte& Corte, const FVector& Direcao);
+    USkeletalMeshComponent* GetCorpo() const;
+
+    UPROPERTY()
+    TObjectPtr<UPDSComponenteCombate> Combate;
+
+    PDS::Regras::FCorpo Corpo;
+    float Sujeira = 0.f;
+    float Queimado = 0.f;
+};

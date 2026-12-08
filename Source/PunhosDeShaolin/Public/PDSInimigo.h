@@ -12,6 +12,7 @@
 #include "PDSInimigo.generated.h"
 
 class UPDSComponenteCombate;
+class UPDSComponenteSangue;
 class UPDSSubsistemaLuta;
 class APDSInimigo;
 
@@ -28,6 +29,10 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
     TObjectPtr<UPDSComponenteCombate> Combate;
+
+    // Sangue e desmembramento (efeitos e partes ligados no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
+    TObjectPtr<UPDSComponenteSangue> Sangue;
 
     // Linha de Data/Lutadores.csv (e coluna Lutador de Data/Golpes.csv): sombra, garra, bruto, arqueiro...
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")

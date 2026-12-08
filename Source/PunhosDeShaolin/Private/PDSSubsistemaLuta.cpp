@@ -1,7 +1,10 @@
 // PUNHOS DE SHAOLIN — subsistema da luta. Ver PDSSubsistemaLuta.h.
 #include "PDSSubsistemaLuta.h"
 
+#include "Components/DecalComponent.h"
+#include "GameFramework/Actor.h"
 #include "HAL/PlatformTime.h"
+#include "PDSSangue.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSInimigo.h"
@@ -57,4 +60,52 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
 const FLutador* UPDSSubsistemaLuta::AcharLutador(FName Id) const
 {
     return PDS::Regras::AcharLutador(Lutadores, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+}
+
+namespace
+{
+// Tira os que já sumiram e devolve quantos ainda há.
+template <typename T>
+int32 Limpar(TArray<TWeakObjectPtr<T>>& Lista)
+{
+    Lista.RemoveAll([](const TWeakObjectPtr<T>& Item) { return !Item.IsValid(); });
+    return Lista.Num();
+}
+} // namespace
+
+void UPDSSubsistemaLuta::RegistrarParte(AActor* Parte)
+{
+    if (!Parte)
+    {
+        return;
+    }
+    const int32 Tirar = QuantosTirar(Limpar(Partes), PartesNoChaoNoMaximo);
+    for (int32 i = 0; i < Tirar && Partes.Num() > 0; ++i)
+    {
+        if (AActor* Velha = Partes[0].Get())
+        {
+            Velha->Destroy();
+        }
+        Partes.RemoveAt(0);
+    }
+    Partes.Add(Parte);
+}
+
+void UPDSSubsistemaLuta::RegistrarMancha(UDecalComponent* Mancha)
+{
+    if (!Mancha)
+    {
+        return;
+    }
+    const int32 Tirar = QuantosTirar(Limpar(Manchas), ManchasNoMaximo);
+    for (int32 i = 0; i < Tirar && Manchas.Num() > 0; ++i)
+    {
+        if (UDecalComponent* Velha = Manchas[0].Get())
+        {
+            // Some em meio segundo em vez de piscar.
+            Velha->SetFadeOut(0.f, 0.5f, true);
+        }
+        Manchas.RemoveAt(0);
+    }
+    Manchas.Add(Mancha);
 }
