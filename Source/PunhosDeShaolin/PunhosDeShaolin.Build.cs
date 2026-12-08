@@ -17,6 +17,8 @@ public class PunhosDeShaolin : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
 		// Niagara: o efeito em voo e o impacto dos projéteis (APDSProjetil).
-		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule" });
+		// EngineSettings: UGameMapsSettings, para mandar o controle 0 ao jogador 2 quando o 1 está no teclado.
+		// ApplicationCore: IPlatformInputDeviceMapper, para contar os controles conectados.
+		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule", "EngineSettings", "ApplicationCore" });
 	}
 }

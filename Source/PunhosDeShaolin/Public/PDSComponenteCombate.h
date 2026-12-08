@@ -210,6 +210,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     bool EstaIntocavel() const { return Intocavel > 0.f; }
 
+    // Intocável por estes segundos (quem entra no meio da fase); nunca encurta o que já tinha.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void FicarIntocavel(float Segundos) { Intocavel = FMath::Max(Intocavel, Segundos); }
+
     // Chá ou pergaminho (regras do núcleo).
     void PegarItem(PDS::Regras::EItem Item);
 

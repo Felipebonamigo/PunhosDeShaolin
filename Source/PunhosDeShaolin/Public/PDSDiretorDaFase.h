@@ -5,10 +5,15 @@
 // Cuida também das vidas (renascer, fim de jogo), dos pontos por inimigo e dos itens que caem.
 //
 // Eixo da fase: o X do diretor (a seta dele no editor). Distâncias da tabela contam a partir do diretor.
+//
+// A câmera é uma só para até 4 jogadores (a do diretor): olha o meio do grupo, se afasta quando ele se espalha, e
+// ninguém se afasta do resto a ponto de sumir da tela (regras em Nucleo/PDSCamera.h). Quem entra no meio da fase
+// nasce perto do grupo, intocável por 2 s.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "PDSCamera.h"
 #include "PDSFase.h"
 #include "PDSDiretorDaFase.generated.h"
 
@@ -16,6 +21,7 @@ class APDSInimigo;
 class APDSItem;
 class APDSLutador;
 class UArrowComponent;
+class UCameraComponent;
 
 // Vidas e morte de cada jogador nesta fase (C++ puro, fora da classe: a UHT não precisa vê-lo).
 struct FPDSRegistroDoJogador
@@ -39,6 +45,22 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Fase")
     TObjectPtr<UArrowComponent> Seta;
+
+    // A câmera de todos.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Câmera")
+    TObjectPtr<UCameraComponent> Camera;
+
+    // Desligada, cada lutador usa a própria câmera (só para ensaio com um jogador).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    bool bCameraDoGrupo = true;
+
+    // Graus para baixo (a mesma do lutador: alta, de lado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    float InclinacaoDaCamera = -28.f;
+
+    // Altura acima do chão do ponto que a câmera olha (cm): o peito, não os pés.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    float AlturaDoOlhar = 100.f;
 
     // Linha de Data/Fases.csv (0 = sala de treino, sem ondas).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
@@ -130,8 +152,10 @@ private:
     void ComecarOnda();
     APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado);
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
-    void ManterNaArena(APDSLutador* Jogador) const;
+    void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
+    float NoLado(const FVector& Lugar) const;
+    void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     FVector NoMundo(float Eixo, float Lado) const;
     void Desenhar() const;
     static int32 IndiceDoJogador(const APDSLutador* Jogador);
@@ -148,4 +172,7 @@ private:
     bool bFimDeJogo = false;
     bool bTabelasOk = false;
     FTimerHandle TimerDaProximaFase;
+    PDS::Regras::FEnquadramento Enquadramento;
+    bool bCameraPronta = false;
+    float TempoNaFase = 0.f;
 };

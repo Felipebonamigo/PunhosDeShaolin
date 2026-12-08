@@ -76,19 +76,21 @@ public:
     EPDSDificuldade GetDificuldade() const;
 
     // ── Escolha dos monges (WBP_Selecao) ────────────────────────────────────────────────
-    // Jogador: 0 ou 1. Passo: +1 ou -1 (dá a volta).
+    // Até 4 jogadores. Jogador: 0 a 3 (o 0 está sempre dentro). Passo: +1 ou -1 (dá a volta).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     void MudarMonge(int32 Jogador, int32 Passo);
 
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     void ConfirmarMonge(int32 Jogador);
 
+    // Entra com o próprio botão, já num monge diferente do anterior. Falso se não há controle para ele.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
-    void EntrarJogador2();
+    bool EntrarJogador(int32 Jogador);
 
-    // Desfaz o último passo; falso quando não há o que desfazer (a tela volta ao menu).
+    // Voltar de um jogador: desfaz a confirmação dele, senão ele sai. Falso só para o jogador 0 sem nada a desfazer
+    // (a tela volta ao menu).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
-    bool VoltarNaEscolha();
+    bool VoltarNaEscolha(int32 Jogador);
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool EscolhaPronta() const;
@@ -97,7 +99,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     bool ComecarLuta();
 
-    // Id do monge do jogador ("long", "shen"); vazio para o jogador 2 que não entrou.
+    // Id do monge do jogador ("long", "shen"); vazio para quem não entrou.
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     FName GetMonge(int32 Jogador) const;
 
@@ -105,7 +107,31 @@ public:
     bool JogadorConfirmou(int32 Jogador) const;
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
-    bool Jogador2Entrou() const { return Escolha.Jogador2Entrou; }
+    bool JogadorEntrou(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    int32 GetJogadoresNaEscolha() const;
+
+    // Entrar no meio da fase (Start no controle, ou o soco do WASD no teclado dividido): entra e já confirma.
+    bool EntrarNaLuta(int32 Jogador);
+
+    // ── Controles ───────────────────────────────────────────────────────────────────────
+    // Conta os controles conectados e reparte (regra do núcleo): com controle para todos, o controle 0 é do
+    // jogador 0; faltando um, o teclado é só do 0 e os controles vão a partir do 1; 2 jogadores sem controle
+    // dividem o teclado. Chamado ao abrir cada fase e quando alguém entra.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
+    void AplicarControles();
+
+    // O jogador tem com o que jogar com os controles conectados agora.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    bool PodeJogar(int32 Jogador) const;
+
+    // Sem controle conectado: o jogador 0 nas setas, o WASD é do 1 (que entra com o J).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    bool TecladoDividido() const { return bTecladoDividido; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    int32 GetControlesConectados() const;
 
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Escolha")
     FPDSAoMudarEscolha AoMudarEscolha;
@@ -166,8 +192,9 @@ private:
 
     PDS::Regras::FProgresso Progresso;
     PDS::Regras::FEscolha Escolha;
-    PDS::Regras::FJogadorSalvo Salvos[2];
-    bool bTemSalvo[2] = { false, false };
+    PDS::Regras::FJogadorSalvo Salvos[PDS::Regras::MaximoDeJogadores];
+    bool bTemSalvo[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };
+    bool bTecladoDividido = false;
     int32 FaseDeInicio = 1;
     int32 FaseAtual = 0;
     int32 ProximaFase = 0;

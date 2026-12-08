@@ -3,6 +3,8 @@
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GameMapsSettings.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -51,10 +53,10 @@ EPDSItemDoMenu ParaItem(EItemDoMenu Item)
     return EPDSItemDoMenu::NovoJogo;
 }
 
-// Jogador da tela (0 ou 1) para o do núcleo (1 ou 2).
+// Jogador da Unreal (0 a 3) para o do núcleo (1 a 4).
 int NoNucleo(int32 Jogador)
 {
-    return Jogador == 1 ? 2 : 1;
+    return static_cast<int>(Jogador) + 1;
 }
 } // namespace
 
@@ -119,8 +121,9 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
 {
     Escolha = FEscolha();
     FaseDeInicio = Inicio;
-    bTemSalvo[0] = bTemSalvo[1] = false;
+    for (bool& Tem : bTemSalvo) { Tem = false; }
     bVenceu = false;
+    AplicarControles();
     AoMudarEscolha.Broadcast();
 }
 
@@ -161,17 +164,82 @@ void UPDSInstanciaDoJogo::ConfirmarMonge(int32 Jogador)
     AoMudarEscolha.Broadcast();
 }
 
-void UPDSInstanciaDoJogo::EntrarJogador2()
+bool UPDSInstanciaDoJogo::EntrarJogador(int32 Jogador)
 {
-    PDS::Regras::EntrarJogador2(Escolha);
+    if (JogadorEntrou(Jogador))
+    {
+        return true;
+    }
+    // Precisa haver controle (ou teclado dividido) para ele, contando com ele dentro.
+    if (!PodeJogar(Jogador))
+    {
+        return false;
+    }
+    PDS::Regras::EntrarJogador(Escolha, NoNucleo(Jogador));
+    AplicarControles();
     AoMudarEscolha.Broadcast();
+    return JogadorEntrou(Jogador);
 }
 
-bool UPDSInstanciaDoJogo::VoltarNaEscolha()
+bool UPDSInstanciaDoJogo::VoltarNaEscolha(int32 Jogador)
 {
-    const bool bDesfez = PDS::Regras::VoltarNaEscolha(Escolha);
+    const bool bFica = PDS::Regras::VoltarNaEscolha(Escolha, NoNucleo(Jogador));
+    AplicarControles();
     AoMudarEscolha.Broadcast();
-    return bDesfez;
+    return bFica;
+}
+
+bool UPDSInstanciaDoJogo::JogadorEntrou(int32 Jogador) const
+{
+    return Jogador >= 0 && Jogador < MaximoDeJogadores && Escolha.Entrou[Jogador];
+}
+
+int32 UPDSInstanciaDoJogo::GetJogadoresNaEscolha() const
+{
+    return JogadoresNaEscolha(Escolha);
+}
+
+bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador)
+{
+    if (!EntrarJogador(Jogador))
+    {
+        return false;
+    }
+    PDS::Regras::ConfirmarMonge(Escolha, NoNucleo(Jogador));
+    return true;
+}
+
+// ── Controles ────────────────────────────────────────────────────────────────────────────
+
+int32 UPDSInstanciaDoJogo::GetControlesConectados() const
+{
+    // Todo aparelho conectado menos o padrão (teclado e mouse).
+    IPlatformInputDeviceMapper& Mapa = IPlatformInputDeviceMapper::Get();
+    TArray<FInputDeviceId> Aparelhos;
+    Mapa.GetAllConnectedInputDevices(Aparelhos);
+    const FInputDeviceId Padrao = Mapa.GetDefaultInputDevice();
+    int32 Controles = 0;
+    for (const FInputDeviceId& Aparelho : Aparelhos)
+    {
+        Controles += Aparelho != Padrao ? 1 : 0;
+    }
+    return Controles;
+}
+
+void UPDSInstanciaDoJogo::AplicarControles()
+{
+    const FDistribuicao Distribuicao = DistribuirControles(GetControlesConectados(), JogadoresNaEscolha(Escolha));
+    bTecladoDividido = !Distribuicao.Jogadores.empty() && Distribuicao.Jogadores[0].Teclado == ETeclado::Setas;
+    // "Skip Assigning Gamepad to Player 1": o controle 0 vai para o jogador 1 (o teclado fica sozinho com o 0).
+    GetMutableDefault<UGameMapsSettings>()->bOffsetPlayerGamepadIds = Distribuicao.ControlesDepoisDoTeclado;
+}
+
+bool UPDSInstanciaDoJogo::PodeJogar(int32 Jogador) const
+{
+    const int32 Contando = JogadorEntrou(Jogador) ? JogadoresNaEscolha(Escolha) : JogadoresNaEscolha(Escolha) + 1;
+    const FDistribuicao Distribuicao = DistribuirControles(GetControlesConectados(), FMath::Max(Contando, Jogador + 1));
+    return Jogador >= 0 && static_cast<size_t>(Jogador) < Distribuicao.Jogadores.size()
+        && Distribuicao.Jogadores[static_cast<size_t>(Jogador)].Pode;
 }
 
 bool UPDSInstanciaDoJogo::EscolhaPronta() const
@@ -181,14 +249,13 @@ bool UPDSInstanciaDoJogo::EscolhaPronta() const
 
 FName UPDSInstanciaDoJogo::GetMonge(int32 Jogador) const
 {
-    const std::vector<std::string> Monges = MongesEscolhidos(Escolha);
-    const size_t Indice = Jogador == 1 ? 1 : 0;
-    return Indice < Monges.size() ? FName(UTF8_TO_TCHAR(Monges[Indice].c_str())) : NAME_None;
+    const std::string Monge = MongeDoJogador(Escolha, NoNucleo(Jogador));
+    return Monge.empty() ? NAME_None : FName(UTF8_TO_TCHAR(Monge.c_str()));
 }
 
 bool UPDSInstanciaDoJogo::JogadorConfirmou(int32 Jogador) const
 {
-    return Jogador == 1 ? Escolha.Jogador2Confirmou : Escolha.Jogador1Confirmou;
+    return JogadorEntrou(Jogador) && Escolha.Confirmou[Jogador];
 }
 
 bool UPDSInstanciaDoJogo::ComecarLuta()
@@ -226,6 +293,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
         return false;
     }
     FaseAtual = Fase;
+    AplicarControles();
     UGameplayStatics::OpenLevel(this, FName(UTF8_TO_TCHAR(Linha->Mapa.c_str())));
     return true;
 }
@@ -238,8 +306,8 @@ void UPDSInstanciaDoJogo::IrParaMenu()
 
 bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas)
 {
-    bTemSalvo[0] = bTemSalvo[1] = false;
-    for (int32 i = 0; i < Jogadores.Num() && i < 2; ++i)
+    for (bool& Tem : bTemSalvo) { Tem = false; }
+    for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
         const APDSLutador* Jogador = Jogadores[i];
         if (!Jogador || !Jogador->Combate)
@@ -260,7 +328,7 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
     {
         ++Progresso.Estatisticas.Vitorias;
         int64 Melhor = 0;
-        for (int32 i = 0; i < 2; ++i)
+        for (int32 i = 0; i < MaximoDeJogadores; ++i)
         {
             Melhor = bTemSalvo[i] ? FMath::Max<int64>(Melhor, Salvos[i].Pontos) : Melhor;
         }
@@ -288,7 +356,7 @@ void UPDSInstanciaDoJogo::IrParaProximaFase()
 
 bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
 {
-    bTemSalvo[0] = bTemSalvo[1] = false;
+    for (bool& Tem : bTemSalvo) { Tem = false; }
     const bool bRecorde = RegistrarRecorde(Progresso, Pontos);
     Salvar();
     return bRecorde;
@@ -296,7 +364,7 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
 
 bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida) const
 {
-    if (Jogador < 0 || Jogador > 1 || !bTemSalvo[Jogador])
+    if (Jogador < 0 || Jogador >= MaximoDeJogadores || !bTemSalvo[Jogador])
     {
         return false;
     }

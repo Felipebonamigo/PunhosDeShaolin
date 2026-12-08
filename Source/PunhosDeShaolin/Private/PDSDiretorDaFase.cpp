@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — o diretor da fase. Ver PDSDiretorDaFase.h.
 #include "PDSDiretorDaFase.h"
 
+#include "Camera/CameraComponent.h"
 #include "Components/ArrowComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
@@ -42,6 +43,13 @@ APDSDiretorDaFase::APDSDiretorDaFase()
     Seta = CreateDefaultSubobject<UArrowComponent>(TEXT("Seta"));
     Seta->ArrowSize = 4.f;
     RootComponent = Seta;
+
+    Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+    Camera->SetupAttachment(Seta);
+    // Posição e giro no mundo, refeitos a cada quadro: a câmera não anda com o diretor.
+    Camera->SetUsingAbsoluteLocation(true);
+    Camera->SetUsingAbsoluteRotation(true);
+    Camera->SetFieldOfView(55.f);
 }
 
 void APDSDiretorDaFase::BeginPlay()
@@ -86,6 +94,11 @@ float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
     return FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D());
 }
 
+float APDSDiretorDaFase::NoLado(const FVector& Lugar) const
+{
+    return FVector::DotProduct(Lugar - GetActorLocation(), GetActorRightVector().GetSafeNormal2D());
+}
+
 FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
 {
     return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
@@ -94,6 +107,7 @@ FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
 void APDSDiretorDaFase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    TempoNaFase += DeltaSeconds;
     if (!bTabelasOk)
     {
         return;
@@ -153,10 +167,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     {
         if (Jogador->Combate && Jogador->Combate->EstaVivo())
         {
-            ManterNaArena(Jogador);
+            ManterNaArena(Jogador, Jogadores);
         }
     }
     CuidarDosJogadores(DeltaSeconds, Jogadores);
+    MoverCamera(DeltaSeconds, Jogadores);
 
     if (bMostrarArena)
     {
@@ -217,10 +232,20 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     return Novo;
 }
 
-void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador) const
+void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const
 {
     float Minimo = 0.f, Maximo = 0.f;
     LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+    // Ninguém se afasta do resto do grupo a ponto de sair da câmera.
+    std::vector<float> Outros;
+    for (const APDSLutador* Outro : Jogadores)
+    {
+        if (Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+        {
+            Outros.push_back(NoEixo(Outro->GetActorLocation()));
+        }
+    }
+    LimitesNoGrupo(Outros, Minimo, Maximo);
     const float Onde = NoEixo(Jogador->GetActorLocation());
     const float Corrigido = FMath::Clamp(Onde, Minimo, Maximo);
     if (!FMath::IsNearlyEqual(Onde, Corrigido))
@@ -369,8 +394,64 @@ int32 APDSDiretorDaFase::IndiceDoJogador(const APDSLutador* Jogador)
     return Controle ? UGameplayStatics::GetPlayerControllerID(Controle) : 0;
 }
 
+void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores)
+{
+    if (!bCameraDoGrupo || !Camera)
+    {
+        return;
+    }
+    std::vector<FNoChao> Vivos;
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador->Combate && Jogador->Combate->EstaVivo())
+        {
+            FNoChao Ponto;
+            Ponto.Eixo = NoEixo(Jogador->GetActorLocation());
+            Ponto.Lado = NoLado(Jogador->GetActorLocation());
+            Vivos.push_back(Ponto);
+        }
+    }
+    const FEnquadramento Alvo = EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento);
+    // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
+    Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
+    bCameraPronta = bCameraPronta || !Vivos.empty();
+
+    const FRotator Giro(InclinacaoDaCamera, GetActorRotation().Yaw - 90.f, 0.f);
+    const FVector Olhar = NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
+    Camera->SetWorldLocationAndRotation(Olhar - Giro.Vector() * Enquadramento.Distancia, Giro);
+
+    // Todos olham por ela (também os jogadores que ainda não entraram).
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* Controle = It->Get();
+        if (Controle && Controle->GetViewTarget() != this)
+        {
+            Controle->SetViewTarget(this);
+        }
+    }
+}
+
 void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const
 {
+    // Entrou no meio da fase (Start com o grupo já andando): nasce perto do grupo, intocável por um instante.
+    if (TempoNaFase > 1.f && Jogador->Combate)
+    {
+        std::vector<FNoChao> Vivos;
+        for (const TPair<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador>& Par : Registros)
+        {
+            const APDSLutador* Outro = Par.Key.Get();
+            if (Outro && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+            {
+                FNoChao Ponto;
+                Ponto.Eixo = NoEixo(Outro->GetActorLocation());
+                Vivos.push_back(Ponto);
+            }
+        }
+        const float Onde = EixoDeEntrada(Vivos, Estado, Comprimento);
+        Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), GetActorRotation());
+        Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
+    }
+
     // Quem vem da fase anterior traz vidas, chi, pontos e pelo menos metade da vida (regra do núcleo).
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     FJogadorSalvo Salvo;
@@ -393,8 +474,8 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
     }
     TArray<APDSLutador*> PorIndice;
     TArray<int32> Vidas;
-    PorIndice.Init(nullptr, 2);
-    Vidas.Init(VidasIniciais, 2);
+    PorIndice.Init(nullptr, MaximoDeJogadores);
+    Vidas.Init(VidasIniciais, MaximoDeJogadores);
     for (APDSLutador* Jogador : Jogadores)
     {
         const int32 Indice = IndiceDoJogador(Jogador);

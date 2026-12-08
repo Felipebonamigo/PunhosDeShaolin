@@ -11,7 +11,11 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "InputActionValue.h"
 #include "Math/RotationMatrix.h"
+#include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
+#include "PDSModoDeLuta.h"
+#include "Camera/PlayerCameraManager.h"
 
 APDSLutador::APDSLutador()
 {
@@ -50,16 +54,39 @@ APDSLutador::APDSLutador()
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
 }
 
-void APDSLutador::BeginPlay()
+void APDSLutador::NotifyControllerChanged()
 {
-    Super::BeginPlay();
+    Super::NotifyControllerChanged();
+    // Aqui e não no BeginPlay: o lutador que o modo de jogo faz nascer só ganha o controle depois do BeginPlay.
+    LigarMapas();
+}
+
+void APDSLutador::LigarMapas()
+{
     const APlayerController* Controle = Cast<APlayerController>(GetController());
-    if (Controle && MapaDeControles)
+    UEnhancedInputLocalPlayerSubsystem* Subsistema = Controle && Controle->GetLocalPlayer()
+        ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controle->GetLocalPlayer()) : nullptr;
+    if (!Subsistema)
     {
-        if (UEnhancedInputLocalPlayerSubsystem* Subsistema = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controle->GetLocalPlayer()))
-        {
-            Subsistema->AddMappingContext(MapaDeControles, 0);
-        }
+        return;
+    }
+    for (UInputMappingContext* Mapa : { MapaDeControles.Get(), MapaDasSetas.Get(), MapaDoWasd.Get() })
+    {
+        if (Mapa) { Subsistema->RemoveMappingContext(Mapa); }
+    }
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    const bool bDividido = Instancia && Instancia->TecladoDividido() && MapaDasSetas && MapaDoWasd;
+    const int32 Indice = UGameplayStatics::GetPlayerControllerID(const_cast<APlayerController*>(Controle));
+    if (!bDividido)
+    {
+        if (MapaDeControles) { Subsistema->AddMappingContext(MapaDeControles, 0); }
+        return;
+    }
+    // Teclado dividido: o 1 fica com as setas e repassa o WASD; o 2 não recebe nada direto (o teclado é do 1).
+    if (Indice == 0)
+    {
+        Subsistema->AddMappingContext(MapaDasSetas, 0);
+        Subsistema->AddMappingContext(MapaDoWasd, 0);
     }
 }
 
@@ -86,6 +113,52 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(AcaoDefender, ETriggerEvent::Completed, this, &APDSLutador::SoltouDefesa);
     }
     if (AcaoPular) { Entrada->BindAction(AcaoPular, ETriggerEvent::Started, this, &APDSLutador::ApertouPulo); }
+
+    const FPDSAcoes& W = AcoesDoWasd;
+    if (W.Mover)
+    {
+        Entrada->BindAction(W.Mover, ETriggerEvent::Triggered, this, &APDSLutador::VizinhoMover);
+        Entrada->BindAction(W.Mover, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouMover);
+    }
+    if (W.Soco) { Entrada->BindAction(W.Soco, ETriggerEvent::Started, this, &APDSLutador::VizinhoSoco); }
+    if (W.Chute) { Entrada->BindAction(W.Chute, ETriggerEvent::Started, this, &APDSLutador::VizinhoChute); }
+    if (W.Especial) { Entrada->BindAction(W.Especial, ETriggerEvent::Started, this, &APDSLutador::VizinhoEspecial); }
+    if (W.Defender)
+    {
+        Entrada->BindAction(W.Defender, ETriggerEvent::Started, this, &APDSLutador::VizinhoComecouDefesa);
+        Entrada->BindAction(W.Defender, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouDefesa);
+    }
+    if (W.Pular) { Entrada->BindAction(W.Pular, ETriggerEvent::Started, this, &APDSLutador::VizinhoPulo); }
+    if (W.Agarrar) { Entrada->BindAction(W.Agarrar, ETriggerEvent::Started, this, &APDSLutador::VizinhoAgarrar); }
+}
+
+APDSLutador* APDSLutador::Vizinho() const
+{
+    APDSLutador* Outro = Cast<APDSLutador>(UGameplayStatics::GetPlayerPawn(this, 1));
+    return Outro != this ? Outro : nullptr;
+}
+
+void APDSLutador::VizinhoMover(const FInputActionValue& Valor) { if (APDSLutador* V = Vizinho()) { V->Mover(Valor); } }
+void APDSLutador::VizinhoSoltouMover() { if (APDSLutador* V = Vizinho()) { V->SoltouMover(); } }
+void APDSLutador::VizinhoChute() { if (APDSLutador* V = Vizinho()) { V->ApertouChute(); } }
+void APDSLutador::VizinhoEspecial() { if (APDSLutador* V = Vizinho()) { V->ApertouEspecial(); } }
+void APDSLutador::VizinhoComecouDefesa() { if (APDSLutador* V = Vizinho()) { V->ComecouDefesa(); } }
+void APDSLutador::VizinhoSoltouDefesa() { if (APDSLutador* V = Vizinho()) { V->SoltouDefesa(); } }
+void APDSLutador::VizinhoPulo() { if (APDSLutador* V = Vizinho()) { V->ApertouPulo(); } }
+void APDSLutador::VizinhoAgarrar() { if (APDSLutador* V = Vizinho()) { V->ApertouAgarrar(); } }
+
+void APDSLutador::VizinhoSoco()
+{
+    if (APDSLutador* V = Vizinho())
+    {
+        V->ApertouSoco();
+        return;
+    }
+    // O jogador 2 ainda fora: o soco dele (J) o faz entrar, como no protótipo.
+    if (APDSModoDeLuta* Modo = GetWorld()->GetAuthGameMode<APDSModoDeLuta>())
+    {
+        Modo->EntrarNaLuta(1);
+    }
 }
 
 void APDSLutador::Mover(const FInputActionValue& Valor)
@@ -96,7 +169,11 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     }
     // A direção é relativa à câmera: "para cima" no analógico é "para dentro da tela".
     const FVector2D Eixo = Valor.Get<FVector2D>();
-    const FRotator GiroDaCamera(0.f, BracoDaCamera->GetComponentRotation().Yaw, 0.f);
+    // A câmera que se vê: a do grupo (diretor da fase) ou, sem diretor, a do próprio lutador.
+    const APlayerController* Controle = Cast<APlayerController>(GetController());
+    const float Giro = Controle && Controle->PlayerCameraManager
+        ? Controle->PlayerCameraManager->GetCameraRotation().Yaw : BracoDaCamera->GetComponentRotation().Yaw;
+    const FRotator GiroDaCamera(0.f, Giro, 0.f);
     const FVector ParaDentro = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::X);
     const FVector ParaDireita = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::Y);
     // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).

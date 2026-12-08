@@ -13,6 +13,35 @@ class UPDSComponenteCombate;
 class USpringArmComponent;
 struct FInputActionValue;
 
+// As ações de um jogador. Usado para o segundo jogador no teclado dividido: o jogador 1 recebe o teclado todo e
+// repassa o WASD (com J, K, L, U, I, H) ao lutador do jogador 2.
+USTRUCT(BlueprintType)
+struct FPDSAcoes
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Mover;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Soco;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Chute;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Especial;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Defender;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Pular;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Agarrar;
+};
+
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSLutador : public ACharacter
 {
@@ -58,11 +87,40 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoAgarrar;
 
+    // ── Teclado dividido (2 jogadores, nenhum controle) ─────────────────────────────────
+    // O jogador 1 só nas setas (Z, X, C, V, B, Espaço), no lugar do MapaDeControles.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Teclado dividido")
+    TObjectPtr<UInputMappingContext> MapaDasSetas;
+
+    // O WASD do jogador 2, ligado no jogador 1 e repassado (as ações são outras, as de AcoesDoWasd).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Teclado dividido")
+    TObjectPtr<UInputMappingContext> MapaDoWasd;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Teclado dividido")
+    FPDSAcoes AcoesDoWasd;
+
 protected:
-    virtual void BeginPlay() override;
+    virtual void NotifyControllerChanged() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
+public:
+    // Refaz os mapas de controle (o teclado se divide ou se junta quando alguém entra ou um controle chega).
+    UFUNCTION(BlueprintCallable, Category = "Controles")
+    void LigarMapas();
+
 private:
+    // O lutador do jogador 2, para o teclado dividido (nulo se ele ainda não entrou).
+    APDSLutador* Vizinho() const;
+    void VizinhoMover(const FInputActionValue& Valor);
+    void VizinhoSoltouMover();
+    void VizinhoSoco();
+    void VizinhoChute();
+    void VizinhoEspecial();
+    void VizinhoComecouDefesa();
+    void VizinhoSoltouDefesa();
+    void VizinhoPulo();
+    void VizinhoAgarrar();
+
     void Mover(const FInputActionValue& Valor);
     void SoltouMover();
     void ApertouAgarrar();
