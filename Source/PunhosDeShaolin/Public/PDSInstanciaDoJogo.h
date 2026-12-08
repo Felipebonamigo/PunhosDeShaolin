@@ -160,6 +160,11 @@ public:
     // O diretor avisa: todos sem vidas. Guarda o recorde. Verdadeiro se é recorde novo.
     bool RegistrarFimDeJogo(int64 Pontos);
 
+    // ── Desafios de combo da sala de treino (Nucleo/PDSDesafios.h) ──────────────────────
+    // Marca o desafio como feito e grava; verdadeiro se é a primeira vez.
+    bool MarcarDesafioFeito(FName Id);
+    const PDS::Regras::FDesafiosFeitos& GetDesafiosFeitos() const { return Progresso.Desafios; }
+
     // ── Sobrevivência (Nucleo/PDSSobrevivencia.h) ───────────────────────────────────────
     // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")

@@ -201,6 +201,7 @@ void UPDSComponenteCombate::Joelhada()
     }
     Congelar(Dados->Congela);
     Alvo->Congelar(Dados->Congela);
+    GolpeDoUltimoAcerto = TEXT("joelhada");
     AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor ? AlvoAtor->GetActorLocation() : FVector::ZeroVector);
     if (Resultado.Reacao == EReacao::Morto)
     {

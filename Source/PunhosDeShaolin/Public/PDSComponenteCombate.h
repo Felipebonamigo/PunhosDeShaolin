@@ -466,6 +466,11 @@ public:
 
     PDS::Regras::FFichaDaFase Ficha;
 
+    // O golpe da mão que deu o último AoAcertar (soco1, chute, joelhada...); None para projétil e arremesso.
+    // Os desafios da sala de treino leem no AoAcertar.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    FName GetGolpeDoUltimoAcerto() const { return GolpeDoUltimoAcerto; }
+
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
@@ -581,6 +586,7 @@ private:
     // Chefes e Golpe Conjunto.
     float PisoDeVida = 0.f;
     int64 PontosNoComecoDaFase = 0;
+    FName GolpeDoUltimoAcerto;
     bool bProtegido = false;
     bool bNoConjunto = false;
     double PediuOPoderEm = -1.0e9;

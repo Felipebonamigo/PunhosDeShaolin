@@ -447,6 +447,17 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
     return bRecorde;
 }
 
+bool UPDSInstanciaDoJogo::MarcarDesafioFeito(FName Id)
+{
+    if (!MarcarDesafio(Progresso.Desafios, std::string(TCHAR_TO_UTF8(*Id.ToString()))))
+    {
+        return false;
+    }
+    Salvar();
+    ConferirAgora();
+    return true;
+}
+
 bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 {
     // Ninguém traz vida nem pontos da história para a arena.

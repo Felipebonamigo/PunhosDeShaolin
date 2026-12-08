@@ -690,6 +690,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             TremerCamera(Resultado.Forte ? FMath::Max(1.f, GolpeAtual.Tremor) : TremorLeve);
         }
+        GolpeDoUltimoAcerto = FName(UTF8_TO_TCHAR(GolpeAtual.Id.c_str()));
         AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
     }
 
@@ -754,6 +755,7 @@ void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoRes
     {
         TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
     }
+    GolpeDoUltimoAcerto = NAME_None;     // projétil ou alguém arremessado: não é o golpe da mão
     AoAcertar.Broadcast(Alvo, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), Alvo ? Alvo->GetActorLocation() : FVector::ZeroVector);
 }
 
