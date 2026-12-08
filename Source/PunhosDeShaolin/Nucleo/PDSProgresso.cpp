@@ -226,6 +226,7 @@ void MudarMonge(FEscolha& Escolha, int Jogador, int Passo)
     const int i = Jogador - 1;
     if (!Escolha.Entrou[i] || Escolha.Confirmou[i]) return;
     Escolha.Monge[i] = ((Escolha.Monge[i] + Passo) % Total + Total) % Total;
+    Escolha.Traje[i] = 0;   // outro monge, outra lista de trajes
 }
 
 void ConfirmarMonge(FEscolha& Escolha, int Jogador)
@@ -246,6 +247,7 @@ void EntrarJogador(FEscolha& Escolha, int Jogador)
         if (Escolha.Entrou[k]) { Anterior = k; break; }
     const int Total = static_cast<int>(Escolha.Monges.size());
     Escolha.Monge[i] = Total > 0 ? (Escolha.Monge[Anterior] + 1) % Total : 0;
+    Escolha.Traje[i] = 0;
     Escolha.Entrou[i] = true;
     Escolha.Confirmou[i] = false;
 }

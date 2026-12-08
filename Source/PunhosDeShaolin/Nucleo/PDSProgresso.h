@@ -116,6 +116,7 @@ struct FEscolha
     bool Entrou[MaximoDeJogadores] = { true, false, false, false };
     bool Confirmou[MaximoDeJogadores] = { false, false, false, false };
     bool Aprendiz[MaximoDeJogadores] = { false, false, false, false };  // modo Aprendiz (Nucleo/PDSAcessibilidade.h)
+    int Traje[MaximoDeJogadores] = { 0, 0, 0, 0 };     // na lista de trajes do monge (Nucleo/PDSTrajes.h); 0 é o padrão
 };
 
 void MudarMonge(FEscolha& Escolha, int Jogador, int Passo);     // Passo +1 ou -1, dá a volta

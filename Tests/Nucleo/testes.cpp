@@ -27,6 +27,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSTrajes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 
 #include <algorithm>
@@ -2799,6 +2800,69 @@ void TrocarBotoes()
     CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Left");
 }
 
+void TrajesDosMonges()
+{
+    CasoAtual = "trajes dos monges";
+    std::vector<std::string> Erros;
+    const std::vector<FTraje> Trajes = LerTrajes(LerArquivo("Data/Trajes.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Trajes.size() == 14);
+    // Toda conquista pedida existe.
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    for (const FTraje& T : Trajes)
+    {
+        bool Existe = T.Conquista.empty();
+        for (const FConquista& C : Conquistas) Existe = Existe || C.Id == T.Conquista;
+        CONFERIR(Existe);
+        CONFERIR(T.Monge == "long" || T.Monge == "shen");
+        CONFERIR(T.Descricao.size() < 80);
+    }
+    const std::vector<FTraje> DoLong = TrajesDoMonge(Trajes, "long");
+    CONFERIR(DoLong.size() == 7 && DoLong[0].Id == "longTemplo" && DoLong[6].Id == "longOuro");
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FTraje> Ruins = LerTrajes(
+        "Id,Monge,Ordem,Nome,Descricao,Conquista\n"
+        "a,long,1,A,,\n"
+        "a,long,2,Repetido,,x\n"
+        "b,long,1,Ordem repetida,,\n"
+        "c,long,0,Ordem zero,,\n"
+        "d,long,x,Ordem ruim,,\n"
+        "e,shen,1,Padrao com conquista,,x\n"
+        "f,,2,Sem monge,,\n"
+        "g,shen,2,Sem padrao,,x\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 2 && ErrosRuins.size() == 7);     // a e g entram; o shen fica sem padrão (mais um erro)
+
+    // Na escolha: só passa pelos liberados; trocar de monge volta ao padrão.
+    std::vector<std::string> Ganhas = { "oTemploResiste", "maoAberta" };
+    CONFERIR(TrajesLiberados(Trajes, "long", Ganhas) == 3 && TrajesLiberados(Trajes, "shen", Ganhas) == 2);
+    FEscolha E;
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "longTemplo");
+    MudarTraje(E, 1, 1, Trajes, Ganhas);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "longDragao");
+    MudarTraje(E, 1, 1, Trajes, Ganhas);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "longBranco");
+    MudarTraje(E, 1, 1, Trajes, Ganhas);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "longTemplo");     // deu a volta
+    MudarTraje(E, 1, -1, Trajes, Ganhas);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "longBranco");
+    MudarMonge(E, 1, 1);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "shenMontanha");
+    // Sem nada ganho: fica no padrão.
+    MudarTraje(E, 1, 1, Trajes, {});
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "shenMontanha");
+    // Quem não entrou não tem traje; quem confirmou não muda.
+    CONFERIR(TrajeDoJogador(E, 2, Trajes) == nullptr);
+    EntrarJogador(E, 2);
+    CONFERIR(TrajeDoJogador(E, 2, Trajes) != nullptr);
+    ConfirmarMonge(E, 1);
+    MudarTraje(E, 1, 1, Trajes, Ganhas);
+    CONFERIR(TrajeDoJogador(E, 1, Trajes)->Id == "shenMontanha");
+    // Índice torto cai no padrão.
+    E.Traje[1] = 99;
+    CONFERIR(TrajeDoJogador(E, 2, Trajes) && TrajeDoJogador(E, 2, Trajes)->Ordem == 1);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2847,6 +2911,7 @@ int main()
     TempoEMedalhas();
     InimigosDeElite();
     TrocarBotoes();
+    TrajesDosMonges();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
