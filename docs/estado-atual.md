@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-15 na nuvem (inimigos das fases) e exportador aposentado
+- Lobo-Raiz (floresta), Alma Presa (poço) e Guarda da Torre (torre) em `Lutadores.csv`, `Golpes.csv` e nas
+  ondas. 574 conferências.
+- As tabelas de `Data/` são a fonte desde hoje: o exportador do protótipo se aposentou e saiu do CI (CLAUDE.md).
+
 ## 08/12/2026: PC-14 na nuvem (poderes e Fúria)
 - `Data/Poderes.csv` e `Data/GolpesDosPoderes.csv`; núcleo `Nucleo/PDSPoderes.*`, testado: três poderes por monge
   pela direção, liberados por capítulo, e a Fúria (LT + RT). Projétil que atravessa e que volta. 565 conferências.

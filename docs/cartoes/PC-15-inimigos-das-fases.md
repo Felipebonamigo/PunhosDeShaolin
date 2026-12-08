@@ -1,0 +1,52 @@
+# PC-15: os inimigos novos das fases 2 a 4
+
+**Objetivo:** cada fase ganha o seu inimigo, para as fases não serem só o pátio com outra luz. Floresta Viva: o
+Lobo-Raiz, lobo tomado por raízes e musgo, que vem em bando, rápido, mordendo e saltando. Poço das Almas: a Alma
+Presa, de fumaça azul, que some depois de dois golpes, volta atrás e lamenta de longe. Torre do Feiticeiro: o Guarda
+da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados.
+**O que o Felipe vê:** vídeo de 60 a 90 s, 20 a 30 s de cada inimigo no `L_Treino` contra o Long e o Shen.
+**Teto de tempo:** 8 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-05 (inimigos que lutam) e PC-11 (sangue) fechados.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Linhas novas em `Data/Lutadores.csv` (`loboRaiz`, `almaPresa`, `guardaDaTorre`) e os golpes em `Data/Golpes.csv`:
+  mordida e salto (`investida`) do lobo; toque e `lamento` (projétil lento) da alma; estocada, varrida (dos dois
+  lados, derruba) e estocada longa do guarda, que emenda estocada e varrida quando acerta.
+- `Data/Ondas.csv`: o lobo nas ondas 1, 3 e 5 da floresta; a alma nas ondas 1, 3 e 5 do poço; o guarda nas ondas 1
+  e 3 da torre (os testes conferem que todo inimigo das ondas existe e tem golpe).
+- A Alma Presa some e volta como o Mestre Sombra (coluna `Teleporta` = 2): o C++ já faz isso para qualquer inimigo.
+- **Desde hoje as tabelas são a fonte:** o exportador do protótipo se aposentou (CLAUDE.md, regra 3) e o CI não
+  compara mais com o protótipo.
+
+## Passos
+1. Compilar (nada de C++ novo neste cartão; só conferir que as tabelas carregam sem erro no log).
+2. `BP_LoboRaiz` (filho de `APDSInimigo`, `loboRaiz`): lobo quadrúpede com raízes e musgo crescendo do corpo, olhos
+   verdes da corrupção. Malha e animação de lobo de fonte grátis com licença anotada (ou feitas no Blender) com
+   raízes por cima. Montagens `soco1` (mordida) e `investida` (salto). No `Sangue`, o mapa `Ossos` com os ossos do
+   esqueleto do lobo (cabeça, patas da frente, patas de trás); sangue escuro misturado com seiva.
+3. `BP_AlmaPresa` (`almaPresa`): figura de monge translúcida, azul, com fumaça subindo; `Sangue.TipoDeCorpo` =
+   Sombra e `EfeitoDaFumaca` azul; `Projeteis["lamento"]` → `BP_Lamento` (onda azul lenta com som de voz). Fumaça no
+   `AoTeleportar`.
+4. `BP_GuardaDaTorre` (`guardaDaTorre`): MetaHuman de armadura escura e lança longa; montagens `soco1` (estocada),
+   `soco2` (varrida), `investida`, bloqueio com a lança.
+5. Ligar os três no mapa `Inimigos` do `BP_DiretorDaFase` de cada fase (e do `L_Treino`).
+6. Conferir jogando:
+   - o lobo chega rápido e em bando, salta de meia distância, morre fácil;
+   - a alma some depois de 2 golpes e volta atrás, lamenta de longe, solta fumaça e não sangra;
+   - o guarda alcança de longe, defende muito, emenda estocada e varrida e derruba dos dois lados;
+   - 60 fps com 8 lobos e 4 monges.
+7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-15/inimigos.mp4`.
+
+## Regras
+- **Originalidade:** nada de inimigos de outro jogo (nem tarkatanos, nem ninjas coloridos, nem o "lobisomem" de
+  lá). Lobo de raiz, alma de monge e guarda de lança são nossos.
+- Nada pago. Assets só no repositório de arte; linha em `docs/licencas.csv`.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas; o log não mostra erro de tabela.
+- As conferências do passo 6 passam, jogando.
+- Vídeo e diário com os números ajustados.
+- Em uma linha no diário: o que isto mudou na diversão e no visual.
+
+## Diário
+(o PC escreve aqui)

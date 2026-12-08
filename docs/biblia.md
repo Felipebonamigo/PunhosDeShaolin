@@ -95,9 +95,9 @@ Shen ergue uma coluna de pedra e Long a incendeia; a explosão acerta a tela tod
 | Garra | Assassino com lâminas nos punhos | 55 | Investida de média distância |
 | Bruto | Brutamontes de armadura | 130 | Armadura: golpe leve não interrompe; pancada no chão |
 | Arqueiro | Fica longe e atira | 35 | Mantém distância |
-
-Novos inimigos a desenhar para as fases 2 a 4, um por fase: um bicho corrompido da floresta, uma alma do poço e um
-guarda do feiticeiro.
+| Lobo-Raiz | Lobo da Floresta Viva tomado por raízes e musgo (fase 2) | 40 | Rápido, em bando; mordida e salto de meia distância |
+| Alma Presa | Alma azul do Poço, presa com os mestres (fase 3) | 35 | Corpo de fumaça; some depois de 2 golpes e volta atrás; lamento de longe |
+| Guarda da Torre | Guarda de lança do Feiticeiro (fase 4) | 70 | Alcance longo, defende muito, estocada e varrida dos dois lados |
 
 ## 7. Chefes
 

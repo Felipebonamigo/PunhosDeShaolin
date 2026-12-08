@@ -19,6 +19,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-12](PC-12-finalizacoes.md) | Vídeo de 60 a 90 s: as 8 finalizações dos monges pela direção e pelo chi, partes saindo na hora do golpe, câmera lenta e o nome na tela | nuvem pronta (C++ escrito, não compilado) |
 | [PC-13](PC-13-chefes-das-fases.md) | Vídeo de 3 a 4 min: os 4 chefes em etapas (fúria aos 50%), a fuga do Mestre Sombra, a rendição do Gigante, a transformação do Feiticeiro e o Golpe Conjunto | nuvem pronta (C++ escrito, não compilado) |
 | [PC-14](PC-14-poderes-e-furia.md) | Vídeo de 60 a 90 s: os 3 poderes de cada monge pela direção (Garra atravessando o grupo, Bastão Eco indo e voltando) e a Fúria | nuvem pronta (C++ escrito, não compilado) |
+| [PC-15](PC-15-inimigos-das-fases.md) | Vídeo de 60 a 90 s: o Lobo-Raiz em bando, a Alma Presa sumindo e lamentando, o Guarda da Torre de lança | nuvem pronta (tabelas prontas, sem C++ novo) |
 
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-15: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-16: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
