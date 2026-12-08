@@ -5,6 +5,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
@@ -1561,6 +1562,61 @@ void CaminhoDoMonge()
     CONFERIR(Erros.size() == 4);
 }
 
+void EsquivaEDirecional()
+{
+    CasoAtual = "esquiva e golpe direcional";
+    FEsquiva E;
+    FCombo Combo;
+    CONFERIR(PodeEsquivar(E) && !EstaEsquivando(E));
+    CONFERIR(ComecarEsquiva(E));
+    CONFERIR(!ComecarEsquiva(E));                       // já esquivando
+    CONFERIR(!EstaInvulneravel(E));                     // o primeiro instante ainda pega
+    bool Perfeita = false;
+    CONFERIR(!EsquivouGolpe(E, Combo, Perfeita) && !Perfeita);
+    AvancarEsquiva(E, 0.1f);
+    CONFERIR(EstaInvulneravel(E));
+    CONFERIR(EsquivouGolpe(E, Combo, Perfeita) && Perfeita);
+    CONFERIR(Combo.Chi == ChiDaEsquivaPerfeita && EmContra(E));
+    CONFERIR(EsquivouGolpe(E, Combo, Perfeita) && !Perfeita);  // segundo golpe na mesma esquiva: escapa, sem prêmio
+    CONFERIR(Combo.Chi == ChiDaEsquivaPerfeita);
+    AvancarEsquiva(E, 0.25f);                           // 0,35 s: fim da invulnerabilidade
+    CONFERIR(EstaEsquivando(E) && !EstaInvulneravel(E));
+    CONFERIR(AvancarEsquiva(E, 0.1f));                  // acabou
+    CONFERIR(!EstaEsquivando(E) && !PodeEsquivar(E));   // recarga
+    AvancarEsquiva(E, RecargaDaEsquiva + 0.01f);
+    CONFERIR(PodeEsquivar(E));
+    CONFERIR(VelocidadeDaEsquiva() * InvulneravelAte >= DistanciaDaEsquiva - 1.f);
+
+    // O contra-ataque: o próximo golpe tira mais, uma vez, dentro da janela.
+    FAcertoEntrada Soco;
+    Soco.Dano = 10.f;
+    CONFERIR(EmContra(E));
+    CONFERIR(std::fabs(GolpeNoContra(Soco, E).Dano - 10.f * DanoNoContra) < 1e-3);
+    CONFERIR(!EmContra(E) && GolpeNoContra(Soco, E).Dano == 10.f);
+    FEsquiva Outra;
+    ComecarEsquiva(Outra);
+    AvancarEsquiva(Outra, 0.1f);
+    EsquivouGolpe(Outra, Combo, Perfeita);
+    AvancarEsquiva(Outra, JanelaDoContra + 0.1f);
+    CONFERIR(!EmContra(Outra));                         // a janela fecha sozinha
+
+    // O peteleco no analógico.
+    CONFERIR(PetelecoNoAnalogico(FPlano{ 0.f, 0.f }, FPlano{ 0.9f, 0.f }));
+    CONFERIR(!PetelecoNoAnalogico(FPlano{ 0.8f, 0.f }, FPlano{ 0.9f, 0.1f }));  // já estava fora: não repete
+    CONFERIR(!PetelecoNoAnalogico(FPlano{ 0.f, 0.f }, FPlano{ 0.3f, 0.3f }));   // fraco
+
+    // O alvo na direção: o mais perto no cone; fora do cone ou longe, ninguém.
+    const std::vector<FPlano> Alvos = { FPlano{ 300.f, 0.f }, FPlano{ 150.f, 40.f }, FPlano{ -100.f, 0.f }, FPlano{ 0.f, 200.f } };
+    CONFERIR(EscolherAlvoNaDirecao(Alvos, FPlano{ 1.f, 0.f }) == 1);
+    CONFERIR(EscolherAlvoNaDirecao(Alvos, FPlano{ -1.f, 0.f }) == 2);
+    CONFERIR(EscolherAlvoNaDirecao(Alvos, FPlano{ 0.f, 1.f }) == 3);
+    CONFERIR(EscolherAlvoNaDirecao(Alvos, FPlano{ 0.f, -1.f }) == -1);
+    CONFERIR(EscolherAlvoNaDirecao(Alvos, FPlano{ 0.f, 0.f }) == -1);
+    CONFERIR(EscolherAlvoNaDirecao({ FPlano{ 600.f, 0.f } }, FPlano{ 1.f, 0.f }) == -1);
+    // Desempate pelo alinhamento: à mesma distância, o de frente.
+    CONFERIR(EscolherAlvoNaDirecao({ FPlano{ 141.f, 141.f }, FPlano{ 200.f, 0.f } }, FPlano{ 1.f, 0.f }) == 1);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1592,6 +1648,7 @@ int main()
     PoderesEFuria();
     Armadilhas();
     CaminhoDoMonge();
+    EsquivaEDirecional();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
