@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-34 na nuvem (inimigos de elite)
+- Núcleo `Nucleo/PDSElites.*`, testado: 4 elites em `Data/Elites.csv`, chance por fase, onda e dificuldade, no
+  máximo 2 por onda, conquista "Caçador de Elites" (24 conquistas). 2468 conferências. O diretor sorteia, o inimigo
+  aplica, o combate multiplica o dano. Conferidor: 0 erros em 93.
+
 ## 08/12/2026: PC-33 na nuvem (tempo e medalhas por fase)
 - Núcleo `Nucleo/PDSMedalhas.*`, testado: metas em `Data/Medalhas.csv`, medalha do tempo, recorde por fase no
   progresso, conquista "Ouro em Tudo" (23 conquistas). 2433 conferências. O diretor conta o tempo de luta e avisa

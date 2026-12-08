@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e três conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e quatro conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -224,6 +224,14 @@ prata ou bronze pela tabela `Data/Medalhas.csv`, e cada fase guarda o melhor tem
 medalha. Jogar de novo uma fase vencida serve para bater o próprio tempo. Ouro nas quatro dá a conquista "Ouro em
 Tudo". As metas são um primeiro chute: o PC ajusta jogando. Regras em `Nucleo/PDSMedalhas.*`.
 
-## 19. Fora do escopo por ora
+## 19. Inimigos de elite
+
+De vez em quando um inimigo comum vem marcado, com um brilho de cor no contorno e nos olhos e o nome da elite na
+barra: **Veterano** (dourado; aguenta muito e bate um pouco mais), **Veloz** (jade; corre), **Couraçado** (ferro; não
+cambaleia, da fase 2) e **Furioso** (vermelho; bate forte, da fase 3). Vale mais pontos. A chance cresce com a fase,
+com a onda e com a dificuldade; nunca no treino, nunca no chefe, nunca nas duas primeiras ondas do jogo, e no máximo
+duas por onda. Tabela em `Data/Elites.csv`, regras em `Nucleo/PDSElites.*`.
+
+## 20. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
