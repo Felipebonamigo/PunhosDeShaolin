@@ -174,9 +174,9 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e uma conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e duas conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
-(nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência). Ficam no progresso, o novo jogo não as tira. A Steam só
+(nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
 ## 12. Dicas
@@ -211,6 +211,11 @@ Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulaçã
 vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
 
-## 17. Fora do escopo por ora
+## 17. Sala de treino
+
+Além do boneco, oito desafios de combo por monge, em ordem, do soco triplo ao combo com poder e finalização: ensinam
+os golpes sem texto longo. Ficam salvos. Tabela em `Data/Desafios.csv`, regras em `Nucleo/PDSDesafios.*`.
+
+## 18. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

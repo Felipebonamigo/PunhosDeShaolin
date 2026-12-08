@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-31 na nuvem (desafios de combo)
+- Núcleo `Nucleo/PDSDesafios.*`, testado: 8 desafios por monge em `Data/Desafios.csv`, janela entre passos, eco,
+  progresso, conquista "Mestre do Treino". 2390 conferências. Ponte: `APDSSalaDeTreino` com um ouvinte por monge.
+  Conferidor: 0 erros em 89.
+
 ## 08/12/2026: PC-30 na nuvem (acessibilidade) e revisão da ponte do PC-23 ao PC-28
 - Núcleo `Nucleo/PDSAcessibilidade.*`, testado: paleta para daltonismo conferida por simulação, forma de cada
   jogador, tamanho do texto, clarões, câmera lenta e vibração no progresso. 2286 conferências.

@@ -34,6 +34,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-28](PC-28-resultado-da-fase.md) | Vídeo de 40 s com 3 monges: a tela de resultado da fase 1 com as fichas, os destaques e os "pronto" | nuvem pronta (C++ escrito, não compilado) |
 | [PC-29](PC-29-sobrevivencia.md) | Vídeo de 2 min com 2 monges: as ondas 1 a 6 da Sobrevivência, o chefe da 5 e a tela de fim com recorde | nuvem pronta (C++ escrito, não compilado) |
 | [PC-30](PC-30-acessibilidade.md) | Captura das duas paletas com 4 monges (e com filtro de deuteranopia) e vídeo de 30 s das opções de acessibilidade | nuvem pronta (C++ escrito, não compilado) |
+| [PC-31](PC-31-desafios-de-combo.md) | Vídeo de 60 s com Long e Shen fazendo os desafios de combo 1 a 3 na sala de treino | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
