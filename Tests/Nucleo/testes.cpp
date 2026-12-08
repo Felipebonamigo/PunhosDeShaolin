@@ -6,6 +6,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
@@ -1706,6 +1707,78 @@ void TrilhaESom()
     CONFERIR(Sortear(Sorteio, 1, Aleatorio) == 0 && Sortear(Sorteio, 0, Aleatorio) == -1);
 }
 
+void NotaDeEstilo()
+{
+    CasoAtual = "nota de estilo";
+    FMedidorDeEstilo M;
+    CONFERIR(NotaDoMedidor(M) == ENotaDeEstilo::Novico);
+    CONFERIR(std::string(NomeDaNota(ENotaDeEstilo::Dragao)) == "Dragão");
+    // Repetir rende cada vez menos: 3, 3, 1,5, 0,75.
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Soco) == 3.f);
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Soco) == 3.f);
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Soco) == 1.5f);
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Soco) == 0.75f);
+    // Variar volta a valer inteiro.
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Chute) == 4.f);
+    CONFERIR(RegistrarAcao(M, EAcaoDeEstilo::Soco) == 3.f);
+    // Só socando, nunca sai de Noviço; variando com o cenário e finalizando, chega a Dragão.
+    FMedidorDeEstilo SoSoco;
+    for (int i = 0; i < 200; ++i)
+    {
+        RegistrarAcao(SoSoco, EAcaoDeEstilo::Soco);
+        AvancarEstilo(SoSoco, 0.3f);
+    }
+    CONFERIR(NotaDoMedidor(SoSoco) == ENotaDeEstilo::Novico);
+    FMedidorDeEstilo Bonito;
+    const EAcaoDeEstilo Roda[] = { EAcaoDeEstilo::Soco, EAcaoDeEstilo::Chute, EAcaoDeEstilo::Malabarismo, EAcaoDeEstilo::Arremesso,
+                                   EAcaoDeEstilo::Armadilha, EAcaoDeEstilo::Especial, EAcaoDeEstilo::Finalizacao };
+    for (int i = 0; i < 14; ++i)
+    {
+        RegistrarAcao(Bonito, Roda[i % 7]);
+        AvancarEstilo(Bonito, 0.3f);
+    }
+    CONFERIR(NotaDoMedidor(Bonito) == ENotaDeEstilo::Dragao);
+    CONFERIR(Bonito.Valor <= MaximoDeEstilo);
+    // Apanhar derruba 25 e zera a sequência.
+    const float Antes = Bonito.Valor;
+    PerderEstilo(Bonito);
+    CONFERIR(std::fabs(Bonito.Valor - (Antes - EstiloPerdidoAoApanhar)) < 1e-3 && Bonito.Seguidas == 0);
+    // Parado: não cai antes de 2 s, depois cai 8 por s.
+    FMedidorDeEstilo Parado;
+    Parado.Valor = 50.f;
+    AvancarEstilo(Parado, 1.9f);
+    CONFERIR(Parado.Valor == 50.f);
+    AvancarEstilo(Parado, 1.f);
+    CONFERIR(std::fabs(Parado.Valor - 42.f) < 1e-3);
+    CONFERIR(NotaDoMedidor(Parado) == ENotaDeEstilo::Monge);
+    CONFERIR(std::fabs(FracaoDentroDaNota(Parado) - 0.1f) < 1e-3);
+    FMedidorDeEstilo Caindo;
+    Caindo.Valor = 41.f;
+    Caindo.Parado = 3.f;
+    CONFERIR(!AvancarEstilo(Caindo, 0.1f));             // 40,2: ainda Monge
+    CONFERIR(AvancarEstilo(Caindo, 0.1f));              // 39,4: caiu para Discípulo
+    Caindo.Bonus = 0.f;
+    // O bônus: 10 por s em Monge (2,9 s parado em Monge = 29), pago inteiro e zerado.
+    CONFERIR(ColherBonusDeEstilo(Parado) == 29);
+    CONFERIR(ColherBonusDeEstilo(Parado) == 0);
+    FMedidorDeEstilo Novico;
+    AvancarEstilo(Novico, 10.f);
+    CONFERIR(ColherBonusDeEstilo(Novico) == 0);
+
+    // Que ação foi o acerto.
+    FGolpe Soco;
+    Soco.Id = "soco2";
+    FGolpe ChuteAereo;
+    ChuteAereo.Id = "chuteAereo";
+    FGolpe Poder;
+    Poder.Id = "especial";
+    Poder.Chi = 30;
+    CONFERIR(AcaoDoAcerto(Soco, EReacao::Atingido) == EAcaoDeEstilo::Soco);
+    CONFERIR(AcaoDoAcerto(ChuteAereo, EReacao::Derrubado) == EAcaoDeEstilo::Chute);
+    CONFERIR(AcaoDoAcerto(Poder, EReacao::Lancado) == EAcaoDeEstilo::Especial);
+    CONFERIR(AcaoDoAcerto(Soco, EReacao::Malabarismo) == EAcaoDeEstilo::Malabarismo);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1739,6 +1812,7 @@ int main()
     CaminhoDoMonge();
     EsquivaEDirecional();
     TrilhaESom();
+    NotaDeEstilo();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
