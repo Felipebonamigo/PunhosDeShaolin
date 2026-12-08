@@ -3,6 +3,7 @@
 // Cada caso confere uma decisão de design herdada do protótipo web.
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
@@ -993,6 +994,100 @@ void Sangue()
     CONFERIR(QuantosTirar(PartesNoChaoNoMaximo, PartesNoChaoNoMaximo) == 1);
     CONFERIR(QuantosTirar(PartesNoChaoNoMaximo + 5, PartesNoChaoNoMaximo) == 6);
 }
+void Finalizacoes()
+{
+    CasoAtual = "tabela de finalizações";
+    std::vector<std::string> Erros;
+    const std::vector<FFinalizacao> Todas = LerFinalizacoes(LerArquivo("Data/Finalizacoes.csv"), Erros);
+    CONFERIR(Erros.empty());
+    for (const std::string& E : Erros) std::printf("  %s\n", E.c_str());
+    CONFERIR(Todas.size() == 8);
+    // Cada monge com as 4: agarrar, frente, trás, especial.
+    for (const char* Monge : { "long", "shen" })
+        for (EComandoDeFinalizacao C : { EComandoDeFinalizacao::Agarrar, EComandoDeFinalizacao::Frente,
+                                         EComandoDeFinalizacao::Tras, EComandoDeFinalizacao::Especial })
+        {
+            const FFinalizacao* F = EscolherFinalizacao(Todas, Monge, C, 100, false);
+            CONFERIR(F && F->Lutador == Monge && F->Comando == C);
+        }
+    const FFinalizacao* Garras = EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Frente, 0, false);
+    CONFERIR(Garras && Garras->Nome == "Garras do Tigre" && Garras->Cortes.size() == 3 && Garras->Natureza == ENatureza::Corte);
+    if (Garras) CONFERIR(Garras->Cortes[0].Parte == EParte::BracoDireito && Garras->Cortes[2].Parte == EParte::Cabeca);
+    const FFinalizacao* Montanha = EscolherFinalizacao(Todas, "shen", EComandoDeFinalizacao::Especial, 50, false);
+    CONFERIR(Montanha && Montanha->Cortes.size() == 5 && Montanha->Chi == 50);
+
+    CasoAtual = "linhas erradas";
+    const std::string Cab = "Chave,Lutador,Id,Nome,Comando,Natureza,Duracao,Morte,Cortes,Chi,Pontos,LentaEm,LentaPor,NoChefe\n";
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,de lado,pancada,1,0.5,,0,0,0,0,True\n", Erros).empty() && Erros.size() == 1);
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,agarrar,pancada,1,2,,0,0,0,0,True\n", Erros).empty() && Erros.size() == 1);
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,agarrar,pancada,2,1,1.5:cabeca,0,0,0,0,True\n", Erros).empty());
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,agarrar,pancada,2,1,0.5:asa,0,0,0,0,True\n", Erros).empty());
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,agarrar,pancada,2,1,,30,0,0,0,True\n", Erros).empty());   // chi fora do especial
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(Cab + "a.b,a,b,B,agarrar,pancada,2,1,,0,0,1.8,0.5,True\n", Erros).empty()); // lenta passa do fim
+    Erros.clear();
+    const std::vector<FFinalizacao> Fora = LerFinalizacoes(Cab + "a.b,a,b,B,frente,corte,2,1,0.9:cabeca 0.3:bracoEsquerdo,0,0,0,0,False\n", Erros);
+    CONFERIR(Fora.size() == 1 && Fora[0].Cortes[0].Parte == EParte::BracoEsquerdo);   // cortes em ordem
+
+    CasoAtual = "comando da finalização";
+    CONFERIR(ComandoPelaMira(1.f, 1.f, true) == EComandoDeFinalizacao::Especial);
+    CONFERIR(ComandoPelaMira(1.f, 0.1f, false) == EComandoDeFinalizacao::Agarrar);     // analógico solto
+    CONFERIR(ComandoPelaMira(0.9f, 1.f, false) == EComandoDeFinalizacao::Frente);
+    CONFERIR(ComandoPelaMira(-0.9f, 1.f, false) == EComandoDeFinalizacao::Tras);
+    CONFERIR(ComandoPelaMira(0.f, 1.f, false) == EComandoDeFinalizacao::Agarrar);      // de lado
+    // Especial sem chi: não é finalização (é o especial comum).
+    CONFERIR(EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Especial, 49, false) == nullptr);
+    // Chefe: frente e trás não valem, cai na de agarrar; a do especial vale.
+    const FFinalizacao* NoChefe = EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Frente, 0, true);
+    CONFERIR(NoChefe && NoChefe->Comando == EComandoDeFinalizacao::Agarrar);
+    CONFERIR(EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Especial, 100, true) != nullptr);
+    CONFERIR(EscolherFinalizacao(Todas, "sombra", EComandoDeFinalizacao::Agarrar, 0, false) == nullptr);
+
+    CasoAtual = "pontos da finalização";
+    FCombo Combo; Combo.Chi = 70;
+    const FFinalizacao* Coice = EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Agarrar, 0, false);
+    CONFERIR(Coice != nullptr);
+    if (Coice) { CONFERIR(FinalizouCom(Combo, 100, *Coice) == 700); CONFERIR(Combo.Chi == ChiMaximo); }
+    FCombo ComChi; ComChi.Chi = 80;
+    const FFinalizacao* Brasa = EscolherFinalizacao(Todas, "long", EComandoDeFinalizacao::Especial, 80, false);
+    CONFERIR(Brasa != nullptr);
+    if (Brasa) { CONFERIR(FinalizouCom(ComChi, 100, *Brasa) == 1300); CONFERIR(ComChi.Chi == 30 && ComChi.Pontos == 1300); }
+
+    CasoAtual = "roteiro da finalização";
+    if (!Garras) return;
+    FRoteiro R = ComecarRoteiro(*Garras);
+    CONFERIR(AvancarRoteiro(R, 0.5f).empty());
+    std::vector<FEventoDaFinalizacao> E = AvancarRoteiro(R, 0.3f);                       // 0,8 s
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaFinalizacao::Corte && E[0].Parte == EParte::BracoDireito);
+    E = AvancarRoteiro(R, 1.1f);                                                         // 1,9 s: lenta, braço, cabeça, morte
+    CONFERIR(E.size() == 4);
+    if (E.size() == 4)
+    {
+        CONFERIR(E[0].Tipo == EEventoDaFinalizacao::Corte && E[0].Parte == EParte::BracoEsquerdo);
+        CONFERIR(E[1].Tipo == EEventoDaFinalizacao::ComecarLenta);
+        CONFERIR(E[2].Tipo == EEventoDaFinalizacao::Corte && E[2].Parte == EParte::Cabeca);
+        CONFERIR(E[3].Tipo == EEventoDaFinalizacao::Morte);
+    }
+    E = AvancarRoteiro(R, 0.6f);                                                         // 2,5 s
+    CONFERIR(E.size() == 2 && E[0].Tipo == EEventoDaFinalizacao::TerminarLenta && E[1].Tipo == EEventoDaFinalizacao::Fim);
+    CONFERIR(R.Acabou && AvancarRoteiro(R, 1.f).empty());
+    // Um quadro enorme solta tudo de uma vez, em ordem, e termina.
+    FRoteiro Tudo = ComecarRoteiro(*Garras);
+    E = AvancarRoteiro(Tudo, 10.f);
+    CONFERIR(E.size() == 7 && E.back().Tipo == EEventoDaFinalizacao::Fim);
+    // Tabela torta feita à mão (corte depois do fim) não trava: o fim espera o corte.
+    FFinalizacao Torta = *Garras; Torta.Cortes.push_back({ 5.f, EParte::PernaDireita });
+    FRoteiro T = ComecarRoteiro(Torta);
+    E = AvancarRoteiro(T, 3.f);
+    CONFERIR(!T.Acabou);
+    E = AvancarRoteiro(T, 3.f);
+    CONFERIR(T.Acabou && E.size() == 2 && E[0].Parte == EParte::PernaDireita);
+}
 } // namespace
 
 int main()
@@ -1020,6 +1115,7 @@ int main()
     Controles();
     Camera();
     Sangue();
+    Finalizacoes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
