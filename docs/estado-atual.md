@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-12 na nuvem (finalizações)
+- `Data/Finalizacoes.csv`: 4 finalizações por monge (parado, frente, trás, chi), cada uma um roteiro com cortes,
+  morte e câmera lenta. Núcleo `Nucleo/PDSFinalizacao.*`, testado: leitura, comando pela direção, escolha (chefe só
+  as marcadas), pontos e roteiro. 431 conferências.
+- Componente de combate roda o roteiro, toca as montagens em par e liga a câmera lenta; o sangue arranca a parte que
+  o roteiro manda e a de fogo queima. Conferidor: 0 erros em 44. Cartão PC-12; comparar fontes vira PC-13.
+
 ## 08/12/2026: PC-11 na nuvem (sangue e desmembramento)
 - Núcleo `Nucleo/PDSSangue.*`, testado: natureza do golpe (pancada, corte, fogo), sangue por acerto, desmembramento
   de inimigo que morre (pé → perna, mão → braço, corte às vezes a cabeça, finalização sempre a cabeça, chefe só na

@@ -32,7 +32,7 @@ finalizações, num visual fotorrealista.
 | X | Soco (sequência de 3) |
 | Y | Chute |
 | A | Pulo; no ar, X ou Y é golpe aéreo |
-| B | Agarrar; perto de inimigo tonto, finaliza |
+| B | Agarrar; perto de inimigo tonto, finaliza (parado, para frente ou para trás: três finalizações; especial com 50 de chi perto do tonto: a de chi) |
 | RB | Defender; com direção, esquiva |
 | RT | Poder de chi (com direção, escolhe qual dos 3) |
 | LT + RT | Fúria (chi cheio) |
