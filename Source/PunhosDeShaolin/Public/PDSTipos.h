@@ -23,6 +23,12 @@ enum class EPDSEstado : uint8
     Levantando,
     Tonto,          // pode ser finalizado
     Morto,
+    Agarrando,      // segurando alguém pela frente
+    Agarrado,       // preso, sem agir
+    Arremessando,   // acabou de jogar o preso
+    Arremessado,    // voando, atropela quem estiver no caminho
+    Finalizando,    // intocável até o fim da finalização
+    Finalizado,     // morre no meio da finalização
 };
 
 UENUM(BlueprintType)

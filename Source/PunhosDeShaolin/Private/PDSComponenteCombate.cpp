@@ -33,7 +33,9 @@ constexpr float DuracaoTonto = 3.f;
 // Um lançado só conta como "pousou" depois disso, senão o primeiro quadro (ainda no chão) já o derruba.
 constexpr float TempoMinimoNoAr = 0.1f;
 
-EPDSReacao ParaReacao(EReacao Reacao)
+} // namespace
+
+EPDSReacao PDSParaReacao(EReacao Reacao)
 {
     switch (Reacao)
     {
@@ -48,6 +50,8 @@ EPDSReacao ParaReacao(EReacao Reacao)
     return EPDSReacao::Atingido;
 }
 
+namespace
+{
 FName ChaveDoGolpe(FName Lutador, FName Golpe)
 {
     return FName(*FString::Printf(TEXT("%s.%s"), *Lutador.ToString(), *Golpe.ToString()));
@@ -149,6 +153,11 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
 // ── Comandos ─────────────────────────────────────────────────────────────────────────────
 void UPDSComponenteCombate::Soco()
 {
+    if (Estado == EPDSEstado::Agarrando)
+    {
+        Arremessar();
+        return;
+    }
     if (Estado == EPDSEstado::Atacando && bTemGolpe)
     {
         // Emendar a sequência: só na recuperação de um golpe que acertou (regra do núcleo).
@@ -165,6 +174,11 @@ void UPDSComponenteCombate::Soco()
 
 void UPDSComponenteCombate::Chute()
 {
+    if (Estado == EPDSEstado::Agarrando)
+    {
+        Joelhada();
+        return;
+    }
     const UCharacterMovementComponent* Movimento = GetMovimento();
     const bool bNoAr = Movimento && Movimento->IsFalling();
     IniciarGolpe(bNoAr ? FName(TEXT("chuteAereo")) : FName(TEXT("chute")));
@@ -297,6 +311,10 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     {
         AtualizarGolpe(DeltaTime);
     }
+    else if (Estado == EPDSEstado::Agarrando)
+    {
+        AtualizarAgarrao(DeltaTime);
+    }
     AtualizarCorpo();
 }
 
@@ -392,6 +410,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             continue;
         }
+        // Quem eu seguro não apanha dos meus golpes (o soco segurando é arremesso); do parceiro, apanha e se solta.
+        if (AlvoCombate->Captor.Get() == this)
+        {
+            continue;
+        }
         AtingidosNoTique.Add(AlvoAtor);
 
         // O giro derruba só no último tique.
@@ -420,7 +443,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             TremerCamera(Resultado.Forte ? FMath::Max(1.f, GolpeAtual.Tremor) : TremorLeve);
         }
-        AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, ParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
+        AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
     }
 
     if (bMostrarAcerto)
@@ -473,7 +496,7 @@ void UPDSComponenteCombate::Disparar()
     Projetil->Iniciar(CriarProjetil(GolpeAtual, LadoDasRegras), this, Frente);
 }
 
-void UPDSComponenteCombate::RegistrarAcertoDeProjetil(AActor* Alvo, const FAcertoResultado& Resultado)
+void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoResultado& Resultado)
 {
     bAcertouNoGolpe = true;
     if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
@@ -484,7 +507,7 @@ void UPDSComponenteCombate::RegistrarAcertoDeProjetil(AActor* Alvo, const FAcert
     {
         TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
     }
-    AoAcertar.Broadcast(Alvo, Resultado.DanoAplicado, ParaReacao(Resultado.Reacao), Alvo ? Alvo->GetActorLocation() : FVector::ZeroVector);
+    AoAcertar.Broadcast(Alvo, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), Alvo ? Alvo->GetActorLocation() : FVector::ZeroVector);
 }
 
 FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
@@ -510,8 +533,35 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
 
 FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entrada, AActor* Origem)
 {
+    // Intocável: finalizando, sendo finalizado ou já morto.
+    if (Estado == EPDSEstado::Finalizando || Estado == EPDSEstado::Finalizado || Estado == EPDSEstado::Morto)
+    {
+        FAcertoResultado Nada;
+        Nada.Reacao = EReacao::Aguentou;
+        Nada.VidaRestante = Vida;
+        return Nada;
+    }
+
     const FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
     Vida = Resultado.VidaRestante;
+
+    // Apanhar solta quem eu segurava. Preso, só a joelhada de quem me segura me mantém preso; outro golpe me solta.
+    SoltarPreso();
+    if (Captor.IsValid())
+    {
+        const bool bDoCaptor = Origem && Origem == Captor->GetOwner();
+        if (bDoCaptor && Resultado.Reacao != EReacao::Morto)
+        {
+            if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+            AoReceber.Broadcast(Origem, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), Vida);
+            return Resultado;
+        }
+        UPDSComponenteCombate* QuemSegurava = Captor.Get();
+        Captor.Reset();
+        QuemSegurava->Preso.Reset();
+        if (QuemSegurava->Estado == EPDSEstado::Agarrando) { QuemSegurava->MudarEstado(EPDSEstado::Livre); }
+        MudarEstado(EPDSEstado::Livre);
+    }
 
     ACharacter* Personagem = GetPersonagem();
     UCharacterMovementComponent* Movimento = GetMovimento();
@@ -555,7 +605,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         break;
     }
 
-    const EPDSReacao Reacao = ParaReacao(Resultado.Reacao);
+    const EPDSReacao Reacao = PDSParaReacao(Resultado.Reacao);
     AoReceber.Broadcast(Origem, Resultado.DanoAplicado, Reacao, Vida);
     if (Resultado.Reacao == EReacao::Morto)
     {
@@ -592,6 +642,22 @@ void UPDSComponenteCombate::AtualizarCorpo()
         break;
     case EPDSEstado::Tonto:
         if (TempoNoEstado >= DuracaoTonto) { MudarEstado(EPDSEstado::Livre); }
+        break;
+    case EPDSEstado::Agarrado:
+        // A posição quem dá é o captor; sem captor (ele apanhou ou sumiu), volta a agir.
+        if (!Captor.IsValid() || Captor->Estado != EPDSEstado::Agarrando) { SerSolto(); }
+        break;
+    case EPDSEstado::Arremessando:
+        if (TempoNoEstado >= DuracaoDoArremesso) { MudarEstado(EPDSEstado::Livre); }
+        break;
+    case EPDSEstado::Arremessado:
+        AtualizarArremessado();
+        break;
+    case EPDSEstado::Finalizando:
+        if (TempoNoEstado >= DuracaoDaFinalizacao) { MudarEstado(EPDSEstado::Livre); }
+        break;
+    case EPDSEstado::Finalizado:
+        if (TempoNoEstado >= MorteNaFinalizacao) { MorrerNaFinalizacao(); }
         break;
     case EPDSEstado::Morto:
         if (Movimento && Movimento->IsMovingOnGround() && TempoNoEstado >= TempoMinimoNoAr)

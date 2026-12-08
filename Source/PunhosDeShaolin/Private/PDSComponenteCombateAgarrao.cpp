@@ -1,0 +1,425 @@
+// PUNHOS DE SHAOLIN — agarrão, arremesso e finalização do componente de combate. Ver PDSComponenteCombate.h.
+//
+// As regras (quem dá para agarrar, quanto dura, joelhadas, danos do arremesso, pontos da finalização) são do núcleo
+// (Nucleo/PDSRegras.h, seção Agarrão). Aqui só se prende o corpo na frente, se lança o preso e se toca a montagem.
+#include "PDSComponenteCombate.h"
+
+#include "PunhosDeShaolin.h"
+#include "Animation/AnimMontage.h"
+#include "CollisionQueryParams.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+using namespace PDS::Regras;
+
+namespace
+{
+// Como no corpo lançado: o primeiro quadro do voo ainda está no chão.
+constexpr float TempoMinimoDoVoo = 0.1f;
+// Quem está na frente o bastante para a mão alcançar (cosseno do meio-ângulo, 60 graus).
+constexpr float FrenteDoAgarrao = 0.5f;
+}
+
+AActor* UPDSComponenteCombate::GetPreso() const
+{
+    return Preso.IsValid() ? Preso->GetOwner() : nullptr;
+}
+
+// ── O botão ──────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Agarrar()
+{
+    if (Estado == EPDSEstado::Agarrando)
+    {
+        Arremessar();
+        return;
+    }
+    if (Estado != EPDSEstado::Livre)
+    {
+        return;
+    }
+    UPDSComponenteCombate* Alvo = AcharQuemAgarrar();
+    FAlvoDoAgarrao Retrato;
+    if (Alvo)
+    {
+        const UCharacterMovementComponent* MovimentoDoAlvo = Alvo->GetMovimento();
+        const EPDSEstado E = Alvo->GetEstado();
+        Retrato.Existe = true;
+        Retrato.NoChao = !(MovimentoDoAlvo && MovimentoDoAlvo->IsFalling()) && E != EPDSEstado::Lancado;
+        Retrato.EmPe = E == EPDSEstado::Livre || E == EPDSEstado::Atacando || E == EPDSEstado::Atingido
+            || E == EPDSEstado::Defendendo || E == EPDSEstado::Tonto;
+        Retrato.Tonto = E == EPDSEstado::Tonto;
+        Retrato.Chefe = Alvo->bChefe;
+        Retrato.Armadura = Alvo->bArmadura;
+    }
+    switch (DecidirAgarrar(Retrato))
+    {
+    case EAgarrar::Finalizar: Finalizar(Alvo); break;
+    case EAgarrar::Agarrar: ComecarAgarrao(Alvo); break;
+    case EAgarrar::Soco: IniciarGolpe(TEXT("soco1")); break;
+    }
+}
+
+UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
+{
+    const AActor* Dono = GetOwner();
+    UWorld* Mundo = GetWorld();
+    if (!Dono || !Mundo)
+    {
+        return nullptr;
+    }
+    TArray<FOverlapResult> Sobrepostos;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSAgarrao), false, Dono);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Dono->GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(AlcanceDoAgarrao), Parametros);
+
+    const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+    UPDSComponenteCombate* Melhor = nullptr;
+    float MelhorDistancia = TNumericLimits<float>::Max();
+    for (const FOverlapResult& Sobreposto : Sobrepostos)
+    {
+        AActor* Outro = Sobreposto.GetActor();
+        UPDSComponenteCombate* Combate = Outro ? Outro->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (!Combate || Combate == this || Combate->Lado == Lado || !Combate->EstaVivo() || Combate->Captor.IsValid())
+        {
+            continue;
+        }
+        const FVector Para = Outro->GetActorLocation() - Dono->GetActorLocation();
+        const float Distancia = Para.Size2D();
+        if (Distancia > AlcanceDoAgarrao || FVector::DotProduct(Frente, Para.GetSafeNormal2D()) < FrenteDoAgarrao)
+        {
+            continue;
+        }
+        if (Distancia < MelhorDistancia)
+        {
+            MelhorDistancia = Distancia;
+            Melhor = Combate;
+        }
+    }
+    return Melhor;
+}
+
+// ── Segurando ────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::ComecarAgarrao(UPDSComponenteCombate* Alvo)
+{
+    if (!Alvo)
+    {
+        return;
+    }
+    InterromperGolpe();
+    Encarar(Alvo->GetOwner());
+    Preso = Alvo;
+    Agarrao = FAgarrao();
+    MudarEstado(EPDSEstado::Agarrando);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    TocarUmaVez(MontagemAgarrar);
+    Alvo->SerAgarrado(this);
+    AoAgarrar.Broadcast(Alvo->GetOwner());
+}
+
+void UPDSComponenteCombate::SerAgarrado(UPDSComponenteCombate* Quem)
+{
+    InterromperGolpe();
+    SoltarPreso();
+    Captor = Quem;
+    MudarEstado(EPDSEstado::Agarrado);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    TocarUmaVez(MontagemAgarrado);
+}
+
+void UPDSComponenteCombate::AtualizarAgarrao(float DeltaTime)
+{
+    if (!Preso.IsValid() || Preso->Estado != EPDSEstado::Agarrado || Preso->Captor.Get() != this)
+    {
+        Preso.Reset();
+        MudarEstado(EPDSEstado::Livre);
+        return;
+    }
+    if (!AvancarAgarrao(Agarrao, DeltaTime))
+    {
+        // Ninguém fez nada: o preso se solta sozinho.
+        SoltarPreso();
+        MudarEstado(EPDSEstado::Livre);
+        return;
+    }
+    // Prende o corpo na frente, olhando para mim.
+    AActor* Dono = GetOwner();
+    AActor* Outro = Preso->GetOwner();
+    if (Dono && Outro)
+    {
+        FVector Lugar = Dono->GetActorLocation() + Dono->GetActorForwardVector().GetSafeNormal2D() * DistanciaDoAgarrao;
+        Lugar.Z = Outro->GetActorLocation().Z;
+        Outro->SetActorLocation(Lugar, false, nullptr, ETeleportType::TeleportPhysics);
+        Preso->Encarar(Dono);
+    }
+}
+
+void UPDSComponenteCombate::Joelhada()
+{
+    UPDSComponenteCombate* Alvo = Preso.Get();
+    if (!Alvo)
+    {
+        return;
+    }
+    if (PedirJoelhada(Agarrao) == EJoelhada::Arremesso)
+    {
+        Arremessar();
+        return;
+    }
+    const FGolpe* Dados = AcharGolpe(TEXT("joelhada"));
+    if (!Dados)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: o lutador '%s' não tem 'joelhada' em Data/Golpes.csv."), *GetNameSafe(GetOwner()), *Lutador.ToString());
+        return;
+    }
+    if (const TObjectPtr<UAnimMontage>* Montagem = Montagens.Find(TEXT("joelhada")))
+    {
+        TocarMontagem(*Montagem, Dados->Total);
+    }
+
+    AActor* AlvoAtor = Alvo->GetOwner();
+    const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDaJoelhada(*Dados), GetOwner());
+    if (Lado == EPDSLado::Jogador)
+    {
+        RegistrarAcerto(Combo, Resultado.DanoAplicado, true);
+        TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
+    }
+    Congelar(Dados->Congela);
+    Alvo->Congelar(Dados->Congela);
+    AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor ? AlvoAtor->GetActorLocation() : FVector::ZeroVector);
+    if (Resultado.Reacao == EReacao::Morto)
+    {
+        Preso.Reset();
+        MudarEstado(EPDSEstado::Livre);
+    }
+}
+
+void UPDSComponenteCombate::SoltarPreso()
+{
+    if (UPDSComponenteCombate* Alvo = Preso.Get())
+    {
+        if (Alvo->Captor.Get() == this)
+        {
+            Alvo->SerSolto();
+        }
+    }
+    Preso.Reset();
+}
+
+void UPDSComponenteCombate::SerSolto()
+{
+    Captor.Reset();
+    if (Estado == EPDSEstado::Agarrado)
+    {
+        if (ACharacter* Personagem = GetPersonagem())
+        {
+            Personagem->StopAnimMontage();
+        }
+        MudarEstado(EPDSEstado::Livre);
+    }
+}
+
+// ── Arremesso ────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Arremessar()
+{
+    UPDSComponenteCombate* Alvo = Preso.Get();
+    AActor* Dono = GetOwner();
+    if (!Alvo || !Dono)
+    {
+        Preso.Reset();
+        MudarEstado(EPDSEstado::Livre);
+        return;
+    }
+    // Para onde o analógico aponta; sem analógico, para a frente.
+    FVector Direcao = Mira.GetSafeNormal2D();
+    if (Mira.Size2D() < 0.3f)
+    {
+        Direcao = Dono->GetActorForwardVector().GetSafeNormal2D();
+    }
+    Dono->SetActorRotation(FRotator(0.f, Direcao.Rotation().Yaw, 0.f));
+
+    Preso.Reset();
+    Agarrao = FAgarrao();
+    MudarEstado(EPDSEstado::Arremessando);
+    TocarUmaVez(MontagemArremessar);
+    Alvo->SerArremessado(this, Direcao);
+    AoArremessar.Broadcast(Alvo->GetOwner());
+}
+
+void UPDSComponenteCombate::SerArremessado(UPDSComponenteCombate* Quem, const FVector& Direcao)
+{
+    Captor.Reset();
+    Arremessador = Quem;
+    Atropelados.Reset();
+    MudarEstado(EPDSEstado::Arremessado);
+    if (Quem)
+    {
+        Encarar(Quem->GetOwner());
+    }
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->GravityScale = GravidadeNoAr;
+    }
+    if (ACharacter* Personagem = GetPersonagem())
+    {
+        Personagem->StopAnimMontage();
+        Personagem->LaunchCharacter(Direcao * VelocidadeDoArremesso + FVector(0.f, 0.f, SubidaDoArremesso), true, true);
+    }
+    TocarUmaVez(MontagemArremessado);
+}
+
+void UPDSComponenteCombate::AtualizarArremessado()
+{
+    ACharacter* Personagem = GetPersonagem();
+    UCharacterMovementComponent* Movimento = GetMovimento();
+    UWorld* Mundo = GetWorld();
+    if (!Personagem || !Movimento || !Mundo)
+    {
+        return;
+    }
+    UPDSComponenteCombate* QuemJogou = Arremessador.Get();
+
+    // Pousou: machuca na queda e fica caído (ou morre).
+    if (TempoNoEstado >= TempoMinimoDoVoo && Movimento->IsMovingOnGround())
+    {
+        Movimento->GravityScale = GravidadeNormal;
+        Movimento->Velocity *= 0.2f;
+        const FAcertoResultado Resultado = ResolverAcerto(AcertoDaQuedaDoArremesso(), RetratoComoAlvo(nullptr), DificuldadeDasRegras());
+        Vida = Resultado.VidaRestante;
+        const bool bMorreu = Resultado.Reacao == EReacao::Morto;
+        MudarEstado(bMorreu ? EPDSEstado::Morto : EPDSEstado::Caido);
+        AActor* Origem = QuemJogou ? QuemJogou->GetOwner() : nullptr;
+        if (QuemJogou)
+        {
+            QuemJogou->RegistrarAcertoSemChi(Personagem, Resultado);
+        }
+        AoReceber.Broadcast(Origem, Resultado.DanoAplicado, bMorreu ? EPDSReacao::Morto : EPDSReacao::Derrubado, Vida);
+        if (bMorreu)
+        {
+            AoMorrer.Broadcast(Origem);
+        }
+        Arremessador.Reset();
+        return;
+    }
+
+    // No voo: atropela os companheiros dele (uma vez cada).
+    const float Raio = Personagem->GetCapsuleComponent() ? Personagem->GetCapsuleComponent()->GetScaledCapsuleRadius() * 2.f : 70.f;
+    TArray<FOverlapResult> Sobrepostos;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSAtropelo), false, Personagem);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Personagem->GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(Raio), Parametros);
+    for (const FOverlapResult& Sobreposto : Sobrepostos)
+    {
+        AActor* Outro = Sobreposto.GetActor();
+        UPDSComponenteCombate* Combate = Outro ? Outro->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (!Combate || Combate == this || Combate->Lado != Lado || !Combate->EstaVivo() || Atropelados.Contains(Outro))
+        {
+            continue;
+        }
+        if (Combate->GetEstado() == EPDSEstado::Caido || Combate->GetEstado() == EPDSEstado::Levantando)
+        {
+            continue;
+        }
+        Atropelados.Add(Outro);
+        const FAcertoResultado Resultado = Combate->ReceberGolpe(AcertoDoAtropelo(), Personagem);
+        Combate->Congelar(CongelamentoDoAtropelo);
+        if (QuemJogou)
+        {
+            QuemJogou->RegistrarAcertoSemChi(Outro, Resultado);
+        }
+    }
+}
+
+// ── Finalização ──────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo)
+{
+    AActor* Dono = GetOwner();
+    if (!Alvo || !Dono)
+    {
+        return;
+    }
+    InterromperGolpe();
+    Encarar(Alvo->GetOwner());
+    MudarEstado(EPDSEstado::Finalizando);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    // As duas montagens são um par: o alvo fica a 1 m, de frente.
+    if (AActor* AlvoAtor = Alvo->GetOwner())
+    {
+        FVector Lugar = Dono->GetActorLocation() + Dono->GetActorForwardVector().GetSafeNormal2D() * 100.f;
+        Lugar.Z = AlvoAtor->GetActorLocation().Z;
+        AlvoAtor->SetActorLocation(Lugar, false, nullptr, ETeleportType::TeleportPhysics);
+    }
+    TocarUmaVez(MontagemFinalizar);
+    Alvo->SerFinalizado(this);
+
+    const int32 Ganho = Lado == EPDSLado::Jogador ? Finalizou(Combo, Alvo->Pontos) : 0;
+    AoFinalizar.Broadcast(Alvo->GetOwner(), Ganho);
+}
+
+void UPDSComponenteCombate::SerFinalizado(UPDSComponenteCombate* Quem)
+{
+    InterromperGolpe();
+    SoltarPreso();
+    Captor.Reset();
+    Finalizador = Quem;
+    MudarEstado(EPDSEstado::Finalizado);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    if (Quem)
+    {
+        Encarar(Quem->GetOwner());
+    }
+    TocarUmaVez(MontagemFinalizado);
+}
+
+void UPDSComponenteCombate::MorrerNaFinalizacao()
+{
+    UPDSComponenteCombate* Quem = Finalizador.Get();
+    AActor* Origem = Quem ? Quem->GetOwner() : nullptr;
+    const float Dano = Vida;
+    Vida = 0.f;
+    MudarEstado(EPDSEstado::Morto);
+    if (Quem)
+    {
+        Quem->TremerCamera(1.2f);
+    }
+    AoReceber.Broadcast(Origem, Dano, EPDSReacao::Morto, 0.f);
+    AoMorrer.Broadcast(Origem);
+    Finalizador.Reset();
+}
+
+// ── Ajudantes ────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Encarar(const AActor* Outro)
+{
+    AActor* Dono = GetOwner();
+    if (!Dono || !Outro)
+    {
+        return;
+    }
+    const FVector Para = (Outro->GetActorLocation() - Dono->GetActorLocation()).GetSafeNormal2D();
+    if (!Para.IsNearlyZero())
+    {
+        Dono->SetActorRotation(FRotator(0.f, Para.Rotation().Yaw, 0.f));
+    }
+}
+
+void UPDSComponenteCombate::TocarUmaVez(UAnimMontage* Montagem)
+{
+    if (Montagem)
+    {
+        TocarMontagem(Montagem, Montagem->GetPlayLength());
+    }
+}

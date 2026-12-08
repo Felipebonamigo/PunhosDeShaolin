@@ -71,7 +71,12 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
     {
         return;
     }
-    if (AcaoMover) { Entrada->BindAction(AcaoMover, ETriggerEvent::Triggered, this, &APDSLutador::Mover); }
+    if (AcaoMover)
+    {
+        Entrada->BindAction(AcaoMover, ETriggerEvent::Triggered, this, &APDSLutador::Mover);
+        Entrada->BindAction(AcaoMover, ETriggerEvent::Completed, this, &APDSLutador::SoltouMover);
+    }
+    if (AcaoAgarrar) { Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Started, this, &APDSLutador::ApertouAgarrar); }
     if (AcaoSoco) { Entrada->BindAction(AcaoSoco, ETriggerEvent::Started, this, &APDSLutador::ApertouSoco); }
     if (AcaoChute) { Entrada->BindAction(AcaoChute, ETriggerEvent::Started, this, &APDSLutador::ApertouChute); }
     if (AcaoEspecial) { Entrada->BindAction(AcaoEspecial, ETriggerEvent::Started, this, &APDSLutador::ApertouEspecial); }
@@ -85,7 +90,7 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 void APDSLutador::Mover(const FInputActionValue& Valor)
 {
-    if (!Combate || !Combate->PodeAndar())
+    if (!Combate)
     {
         return;
     }
@@ -94,8 +99,24 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     const FRotator GiroDaCamera(0.f, BracoDaCamera->GetComponentRotation().Yaw, 0.f);
     const FVector ParaDentro = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::X);
     const FVector ParaDireita = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::Y);
+    // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
+    Combate->DefinirMira(ParaDentro * Eixo.Y + ParaDireita * Eixo.X);
+    if (!Combate->PodeAndar())
+    {
+        return;
+    }
     AddMovementInput(ParaDentro, Eixo.Y);
     AddMovementInput(ParaDireita, Eixo.X);
+}
+
+void APDSLutador::SoltouMover()
+{
+    if (Combate) { Combate->DefinirMira(FVector::ZeroVector); }
+}
+
+void APDSLutador::ApertouAgarrar()
+{
+    if (Combate) { Combate->Agarrar(); }
 }
 
 void APDSLutador::ApertouSoco()

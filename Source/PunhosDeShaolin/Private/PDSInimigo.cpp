@@ -73,6 +73,7 @@ void APDSInimigo::AplicarTabela()
         Combate->VidaMaxima = Linha->Vida;
         Combate->bArmadura = Linha->Armadura;
         Combate->bChefe = Linha->Chefe;
+        Combate->Pontos = Linha->Pontos;
         GetCharacterMovement()->MaxWalkSpeed = Linha->Velocidade * EscalaDaVelocidade;
     }
 }

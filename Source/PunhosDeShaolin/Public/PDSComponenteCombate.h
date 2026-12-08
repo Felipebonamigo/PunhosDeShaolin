@@ -25,6 +25,12 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoAcertar, AActor*, Alvo, floa
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoReceber, AActor*, Origem, float, Dano, EPDSReacao, Reacao, float, VidaRestante);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoIniciarGolpe, FName, Golpe, bool, Especial);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMorrer, AActor*, Origem);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAgarrar, AActor*, Preso);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessar, AActor*, Preso);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int32, Pontos);
+
+// A reação do núcleo como o Blueprint enxerga.
+EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
 
 UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
 class PUNHOSDESHAOLIN_API UPDSComponenteCombate : public UActorComponent
@@ -51,6 +57,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     bool bChefe = false;
 
+    // Quanto vale derrotar este lutador (coluna Pontos de Data/Lutadores.csv; a finalização paga 500 + o dobro).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate", meta = (ClampMin = "0"))
+    int32 Pontos = 0;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     EPDSDificuldade Dificuldade = EPDSDificuldade::Normal;
 
@@ -65,6 +75,26 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemBloqueio = nullptr;
+
+    // Agarrão. A joelhada usa Montagens["joelhada"]; as outras tocam uma vez, sem a tabela mandar no tempo.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Agarrão")
+    TObjectPtr<UAnimMontage> MontagemAgarrar = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Agarrão")
+    TObjectPtr<UAnimMontage> MontagemAgarrado = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Agarrão")
+    TObjectPtr<UAnimMontage> MontagemArremessar = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Agarrão")
+    TObjectPtr<UAnimMontage> MontagemArremessado = nullptr;
+
+    // Finalização: as duas montagens são um par (quem finaliza e quem é finalizado), com a mesma duração.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização")
+    TObjectPtr<UAnimMontage> MontagemFinalizar = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização")
+    TObjectPtr<UAnimMontage> MontagemFinalizado = nullptr;
 
     // Projétil de cada tipo, pela coluna "Projetil" de Data/Golpes.csv (fogo, flecha, shuriken, caveira).
     // Tipo sem Blueprint usa o APDSProjetil puro: acerta e ilumina, mas sem efeito nem som.
@@ -121,6 +151,16 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoMorrer AoMorrer;
 
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoAgarrar AoAgarrar;
+
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoArremessar AoArremessar;
+
+    // Para a câmera da finalização, o texto e o som.
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoFinalizar AoFinalizar;
+
     // ── Comandos ─────────────────────────────────────────────────────────────────────────
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Soco();
@@ -133,6 +173,14 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void DefinirDefesa(bool bDefender);
+
+    // O botão de agarrar: finaliza o tonto, agarra quem dá para segurar, soca no vazio. Segurando, arremessa.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Agarrar();
+
+    // Para onde o jogador aponta o analógico (no mundo; zero = para a frente). O arremesso vai para lá.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void DefinirMira(FVector Direcao) { Mira = Direcao; }
 
     // Começa um golpe pelo id da coluna "Golpe". Falso se o lutador não pode agir ou o golpe não existe.
     UFUNCTION(BlueprintCallable, Category = "Combate")
@@ -163,7 +211,11 @@ public:
     int64 GetPontos() const { return Combo.Pontos; }
 
     UFUNCTION(BlueprintPure, Category = "Combate")
-    bool EstaVivo() const { return Estado != EPDSEstado::Morto; }
+    bool EstaVivo() const { return Estado != EPDSEstado::Morto && Estado != EPDSEstado::Finalizado; }
+
+    // Quem este lutador está segurando (nulo se ninguém).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    AActor* GetPreso() const;
 
     // Há quanto tempo o golpe atual começou (0 sem golpe). A IA usa para "ver" o golpe no comecinho.
     UFUNCTION(BlueprintPure, Category = "Combate")
@@ -182,8 +234,9 @@ public:
     // Monta o retrato do alvo que as regras precisam, visto de quem ataca.
     PDS::Regras::FAlvo RetratoComoAlvo(const AActor* Atacante) const;
 
-    // Um projétil deste lutador acertou alguém: conta no combo e nos pontos (sem encher chi) e treme a câmera.
-    void RegistrarAcertoDeProjetil(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
+    // Um acerto indireto deste lutador (projétil, atropelo, queda do arremesso): conta no combo e nos pontos sem
+    // encher chi, e treme a câmera.
+    void RegistrarAcertoSemChi(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
 
     // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
     void Congelar(float Segundos);
@@ -201,6 +254,23 @@ private:
     void InterromperGolpe();
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
     void TremerCamera(float Forca) const;
+
+    // Agarrão e finalização (PDSComponenteCombateAgarrao.cpp).
+    UPDSComponenteCombate* AcharQuemAgarrar() const;
+    void ComecarAgarrao(UPDSComponenteCombate* Alvo);
+    void AtualizarAgarrao(float DeltaTime);
+    void Joelhada();
+    void Arremessar();
+    void SoltarPreso();
+    void SerAgarrado(UPDSComponenteCombate* Quem);
+    void SerSolto();
+    void SerArremessado(UPDSComponenteCombate* Quem, const FVector& Direcao);
+    void AtualizarArremessado();
+    void Finalizar(UPDSComponenteCombate* Alvo);
+    void SerFinalizado(UPDSComponenteCombate* Quem);
+    void MorrerNaFinalizacao();
+    void Encarar(const AActor* Outro);
+    void TocarUmaVez(UAnimMontage* Montagem);
     void DescongelarTudo();
     PDS::Regras::FDificuldade DificuldadeDasRegras() const;
     const PDS::Regras::FGolpe* AcharGolpe(FName Golpe) const;
@@ -229,6 +299,15 @@ private:
     TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
 
     PDS::Regras::FCombo Combo;
+
+    // Agarrão: os dois lados se conhecem; o arremessado lembra quem o jogou e em quem já bateu no voo.
+    TWeakObjectPtr<UPDSComponenteCombate> Preso;
+    TWeakObjectPtr<UPDSComponenteCombate> Captor;
+    TWeakObjectPtr<UPDSComponenteCombate> Arremessador;
+    TWeakObjectPtr<UPDSComponenteCombate> Finalizador;
+    TArray<TWeakObjectPtr<AActor>> Atropelados;
+    PDS::Regras::FAgarrao Agarrao;
+    FVector Mira = FVector::ZeroVector;
     float GravidadeNormal = 1.f;
     FTimerHandle TimerCongelamento;
 };

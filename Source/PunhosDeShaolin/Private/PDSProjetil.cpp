@@ -146,7 +146,7 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     Alvo->Congelar(Dados.Congela);
     if (UPDSComponenteCombate* QuemDisparou = Dono.Get())
     {
-        QuemDisparou->RegistrarAcertoDeProjetil(Outro, Resultado);
+        QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado);
     }
     Explodir(GetActorLocation());
     return true;

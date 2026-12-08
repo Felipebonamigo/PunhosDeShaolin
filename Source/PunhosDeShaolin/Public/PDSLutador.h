@@ -54,12 +54,18 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoPular;
 
+    // Agarrar: no tonto finaliza, em quem dá para segurar agarra, no vazio soca. Segurando, arremessa.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> AcaoAgarrar;
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
     void Mover(const FInputActionValue& Valor);
+    void SoltouMover();
+    void ApertouAgarrar();
     void ApertouSoco();
     void ApertouChute();
     void ApertouEspecial();
