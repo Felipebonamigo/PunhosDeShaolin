@@ -125,6 +125,17 @@ void APDSLutador::LigarMapas()
     }
 }
 
+void APDSLutador::VestirTraje(FName Traje)
+{
+    // Sem tabela (NAME_None) ou o mesmo de antes: nada a trocar.
+    if (Traje.IsNone() || Traje == TrajeVestido)
+    {
+        return;
+    }
+    TrajeVestido = Traje;
+    AoVestirTraje(Traje);
+}
+
 UInputAction* APDSLutador::AcaoDoBotao(EBotaoDoJogo Botao, bool bWasd) const
 {
     const FPDSAcoes& W = AcoesDoWasd;

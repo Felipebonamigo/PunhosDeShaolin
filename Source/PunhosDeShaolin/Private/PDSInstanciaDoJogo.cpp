@@ -117,6 +117,22 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Dicas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // Os trajes dos monges. Sem a tabela, todo mundo joga com o traje do Blueprint.
+    FString TextoDosTrajes;
+    std::vector<std::string> ErrosDosTrajes;
+    if (FFileHelper::LoadFileToString(TextoDosTrajes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Trajes.csv"))))
+    {
+        TabelaDeTrajes = LerTrajes(std::string(TCHAR_TO_UTF8(*TextoDosTrajes)), ErrosDosTrajes);
+    }
+    else
+    {
+        ErrosDosTrajes.push_back("não consegui ler Data/Trajes.csv: os monges ficam com o traje padrão");
+    }
+    for (const std::string& Erro : ErrosDosTrajes)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Trajes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
     std::vector<std::string> ErrosDasMedalhas;
@@ -234,6 +250,59 @@ void UPDSInstanciaDoJogo::AlternarAprendiz(int32 Jogador)
 bool UPDSInstanciaDoJogo::EhAprendiz(int32 Jogador) const
 {
     return PDS::Regras::EhAprendiz(Escolha, NoNucleo(Jogador));
+}
+
+void UPDSInstanciaDoJogo::MudarTraje(int32 Jogador, int32 Passo)
+{
+    PDS::Regras::MudarTraje(Escolha, NoNucleo(Jogador), Passo >= 0 ? 1 : -1, TabelaDeTrajes, Progresso.Conquistas.Ganhas);
+    AoMudarEscolha.Broadcast();
+}
+
+FName UPDSInstanciaDoJogo::GetTrajeDoJogador(int32 Jogador) const
+{
+    const FTraje* Traje = TrajeDoJogador(Escolha, NoNucleo(Jogador), TabelaDeTrajes);
+    return Traje ? FName(UTF8_TO_TCHAR(Traje->Id.c_str())) : NAME_None;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDoTrajeDoJogador(int32 Jogador) const
+{
+    const FTraje* Traje = TrajeDoJogador(Escolha, NoNucleo(Jogador), TabelaDeTrajes);
+    return Traje ? FText::FromString(UTF8_TO_TCHAR(Traje->Nome.c_str())) : FText::GetEmpty();
+}
+
+TArray<FPDSTraje> UPDSInstanciaDoJogo::GetTrajesDoMonge(FName Monge) const
+{
+    TArray<FPDSTraje> Saida;
+    const FText Escondido = FText::FromString(TEXT("???"));
+    for (const FTraje& Traje : TrajesDoMonge(TabelaDeTrajes, std::string(TCHAR_TO_UTF8(*Monge.ToString()))))
+    {
+        FPDSTraje Novo;
+        Novo.Id = FName(UTF8_TO_TCHAR(Traje.Id.c_str()));
+        Novo.bLiberado = TrajeLiberado(Traje, Progresso.Conquistas.Ganhas);
+        Novo.Nome = FText::FromString(UTF8_TO_TCHAR(Traje.Nome.c_str()));
+        Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(Traje.Descricao.c_str()));
+        const FConquista* Conquista = nullptr;
+        for (const FConquista& C : TabelaDeConquistas)
+        {
+            if (C.Id == Traje.Conquista)
+            {
+                Conquista = &C;
+            }
+        }
+        if (Conquista)
+        {
+            Novo.ComoLiberar = FText::FromString(UTF8_TO_TCHAR(Conquista->Nome.c_str()));
+            // Conquista oculta ainda não ganha: o traje não entrega o final.
+            if (Conquista->Oculta && !Novo.bLiberado)
+            {
+                Novo.Nome = Escondido;
+                Novo.Descricao = Escondido;
+                Novo.ComoLiberar = Escondido;
+            }
+        }
+        Saida.Add(Novo);
+    }
+    return Saida;
 }
 
 void UPDSInstanciaDoJogo::ConfirmarMonge(int32 Jogador)

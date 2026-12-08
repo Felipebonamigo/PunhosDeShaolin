@@ -322,3 +322,27 @@ enum class EPDSResultadoDaTroca : uint8
     NaoServe,       // tecla do tipo errado ou das que não trocam (andar, direcional, pausa)
     DoOutroLado,    // teclado dividido: a tecla é do outro jogador
 };
+
+// Um traje de monge para a escolha e a galeria (Nucleo/PDSTrajes.h). Trancado por conquista oculta: nome, descrição
+// e como liberar saem "???".
+USTRUCT(BlueprintType)
+struct FPDSTraje
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Trajes")
+    FName Id;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Trajes")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Trajes")
+    FText Descricao;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Trajes")
+    bool bLiberado = false;
+
+    // O nome da conquista que libera (vazio no padrão).
+    UPROPERTY(BlueprintReadOnly, Category = "Trajes")
+    FText ComoLiberar;
+};

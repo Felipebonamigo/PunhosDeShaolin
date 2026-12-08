@@ -131,6 +131,17 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Controles")
     void LigarMapas();
 
+    // ── Traje (Data/Trajes.csv; regras em Nucleo/PDSTrajes.h) ────────────────────────────
+    // O diretor veste no começo da fase o traje que o jogador escolheu. Só aparência: o Blueprint troca as malhas e
+    // os materiais no AoVestirTraje.
+    void VestirTraje(FName Traje);
+
+    UFUNCTION(BlueprintPure, Category = "Traje")
+    FName GetTraje() const { return TrajeVestido; }
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "Traje")
+    void AoVestirTraje(FName Traje);
+
 private:
     // Trocar os botões (Nucleo/PDSControles.h): a ação de cada botão (do WASD ou a própria), o padrão lido dos
     // assets e a cópia do mapa com as teclas do jogador (o asset nunca muda).
@@ -141,6 +152,8 @@ private:
     // Os mapas ligados agora (o asset ou a cópia), para tirar quando refizer.
     UPROPERTY(Transient)
     TArray<TObjectPtr<UInputMappingContext>> MapasLigados;
+
+    FName TrajeVestido;
 
     // O lutador do jogador 2, para o teclado dividido (nulo se ele ainda não entrou).
     APDSLutador* Vizinho() const;

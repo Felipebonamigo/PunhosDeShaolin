@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
 #include "PDSProgresso.h"
+#include "PDSTrajes.h"
 #include "PDSTipos.h"
 #include "PDSInstanciaDoJogo.generated.h"
 
@@ -127,6 +128,21 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool EhAprendiz(int32 Jogador) const;
+
+    // Traje do jogador (0 a 3): passa só pelos liberados do monge dele, antes de confirmar (Data/Trajes.csv).
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
+    void MudarTraje(int32 Jogador, int32 Passo);
+
+    // Id do traje ("longDragao"); vazio para quem não entrou. O lutador veste no começo da fase.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    FName GetTrajeDoJogador(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    FText GetNomeDoTrajeDoJogador(int32 Jogador) const;
+
+    // Todos os trajes do monge, em ordem, para a galeria e para as setas da escolha.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    TArray<FPDSTraje> GetTrajesDoMonge(FName Monge) const;
 
     // Entrar no meio da fase (Start no controle, ou o soco do WASD no teclado dividido): entra e já confirma.
     bool EntrarNaLuta(int32 Jogador);
@@ -399,6 +415,7 @@ private:
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
     PDS::Regras::FTeclas PadroesDasTeclas;
+    std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
     PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;

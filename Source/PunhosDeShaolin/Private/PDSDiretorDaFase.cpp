@@ -984,6 +984,10 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
         Jogador->Combate->ZerarFichaDaFase();
         const UPDSInstanciaDoJogo* QuemEscolheu = UPDSInstanciaDoJogo::Obter(this);
         Jogador->Combate->DefinirAprendiz(QuemEscolheu && QuemEscolheu->EhAprendiz(IndiceDoJogador(Jogador)));
+        if (QuemEscolheu)
+        {
+            Jogador->VestirTraje(QuemEscolheu->GetTrajeDoJogador(IndiceDoJogador(Jogador)));
+        }
     }
     // Entrou no meio da fase (Start com o grupo já andando): nasce perto do grupo, intocável por um instante.
     if (TempoNaFase > 1.f && Jogador->Combate)
