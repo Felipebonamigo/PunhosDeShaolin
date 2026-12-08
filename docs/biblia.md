@@ -233,6 +233,14 @@ cambaleia, da fase 2) e **Furioso** (vermelho; bate forte, da fase 3). Vale mais
 com a onda e com a dificuldade; nunca no treino, nunca no chefe, nunca nas duas primeiras ondas do jogo, e no máximo
 duas por onda. Tabela em `Data/Elites.csv`, regras em `Nucleo/PDSElites.*`.
 
-## 20. Fora do escopo por ora
+## 20. Trajes
+
+Cada monge tem sete trajes: o padrão e seis que as conquistas liberam (cem inimigos, cada chefe, cada final, o ouro
+em todas as fases). Só mudam a aparência. Cada jogador escolhe o seu na tela de escolha, e a galeria mostra os que
+faltam e como ganhar; os que dependem de um final escondido ficam "???" até ele sair. Tabela em `Data/Trajes.csv`,
+regras em `Nucleo/PDSTrajes.*`. A arte de cada traje é do PC, no estilo do jogo, sem lembrar roupa de personagem de
+outro jogo.
+
+## 21. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

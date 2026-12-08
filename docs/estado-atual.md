@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-36 na nuvem (trajes)
+- Núcleo `Nucleo/PDSTrajes.*`, testado: 7 trajes por monge em `Data/Trajes.csv`, liberados por conquistas, escolha
+  por jogador passando só pelos liberados. 2698 conferências. A instância monta a galeria (trajes de final escondido
+  ficam "???"); o diretor veste no começo da fase. Conferidor: 0 erros em 97.
+
 ## 08/12/2026: PC-35 na nuvem (trocar os botões) e revisão da ponte do PC-29 ao PC-33
 - Núcleo `Nucleo/PDSControles.*`, testado: 7 botões em 4 perfis, troca que permuta, teclas recusadas, teclado
   dividido sem invadir o outro lado, progresso só dos perfis mudados. 2640 conferências. O lutador monta uma cópia
