@@ -1,0 +1,86 @@
+// PUNHOS DE SHAOLIN — o inimigo que luta de volta. O corpo e o golpe são do UPDSComponenteCombate (o mesmo do
+// jogador); quem decide é o cérebro do núcleo (Nucleo/PDSIa.h), com os números de Data/Lutadores.csv.
+//
+// Este ator só traduz: conta ao cérebro o que vê (distância, golpe do alvo começando, ficha livre) e faz o que ele
+// manda: andar até o lado do alvo, recuar, encarar, defender ou começar o golpe sorteado.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "PDSIa.h"
+#include "PDSTipos.h"
+#include "PDSInimigo.generated.h"
+
+class UPDSComponenteCombate;
+class UPDSSubsistemaLuta;
+
+UCLASS()
+class PUNHOSDESHAOLIN_API APDSInimigo : public ACharacter
+{
+    GENERATED_BODY()
+
+public:
+    APDSInimigo();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
+    TObjectPtr<UPDSComponenteCombate> Combate;
+
+    // Linha de Data/Lutadores.csv (e coluna Lutador de Data/Golpes.csv): sombra, garra, bruto, arqueiro...
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
+    FName IdDoLutador = TEXT("sombra");
+
+    // Usa a vida, a armadura e a velocidade da tabela (desligar para ajustar à mão no Blueprint).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
+    bool bUsarTabela = true;
+
+    // Multiplica a velocidade da tabela (a conversão do 2D pode sair rápida demais no 3D).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1", ClampMax = "2"))
+    float EscalaDaVelocidade = 1.f;
+
+    // Para ensaiar: o inimigo não pensa (fica parado como o boneco de treino).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
+    bool bIaLigada = true;
+
+    // O eixo "esquerda e direita da tela" no mundo. O cerco chega por um dos lados do alvo nesse eixo, como no
+    // protótipo. Com a câmera de lado do APDSLutador (yaw -90), é o X do mundo.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
+    FVector EixoDoCerco = FVector(1.f, 0.f, 0.f);
+
+    // Perto o bastante do ponto de chegada para parar de andar (cm).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "1"))
+    float ToleranciaDeChegada = 20.f;
+
+    // Graus por segundo ao virar para o alvo parado.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "1"))
+    float VelocidadeDeGiro = 540.f;
+
+    // Escreve a decisão sobre a cabeça.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
+    bool bMostrarDecisao = false;
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo")
+    AActor* GetAlvo() const { return Alvo.Get(); }
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
+    virtual void Tick(float DeltaSeconds) override;
+
+private:
+    UFUNCTION()
+    void QuandoMorrer(AActor* Origem);
+
+    void AplicarTabela();
+    AActor* ProcurarAlvo() const;
+    PDS::Regras::FVisaoIa Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo) const;
+    void Obedecer(const PDS::Regras::FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds);
+    void AndarAte(const FVector& Destino);
+    void Encarar(const AActor* OAlvo, float DeltaSeconds, bool bNaHora);
+    void DevolverFichaSeAcabou();
+    UPDSSubsistemaLuta* GetLuta() const;
+    int32 IdDaFicha() const { return static_cast<int32>(GetUniqueID()); }
+
+    PDS::Regras::FPerfilIa Perfil;
+    PDS::Regras::FCerebroIa Cerebro;
+    TWeakObjectPtr<AActor> Alvo;
+};

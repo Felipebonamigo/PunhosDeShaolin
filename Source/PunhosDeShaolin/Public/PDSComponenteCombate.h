@@ -165,6 +165,13 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     bool EstaVivo() const { return Estado != EPDSEstado::Morto; }
 
+    // Há quanto tempo o golpe atual começou (0 sem golpe). A IA usa para "ver" o golpe no comecinho.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetTempoNoGolpe() const { return bTemGolpe ? TempoNoGolpe : 0.f; }
+
+    // Golpes deste lutador, lidos da tabela (a IA escolhe entre eles).
+    const std::vector<PDS::Regras::FGolpe>& GetGolpes() const { return Golpes; }
+
     // Andar é permitido só livre ou defendendo (defendendo, só virar).
     UFUNCTION(BlueprintPure, Category = "Combate")
     bool PodeAndar() const { return Estado == EPDSEstado::Livre; }
