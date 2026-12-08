@@ -155,8 +155,11 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 10. Som
 
-- Golpes gravados, com camadas (impacto, pano, osso, voz).
-- Trilha com percussão tradicional e orquestra.
+- Golpes gravados, com camadas (impacto, pano, osso, voz), volume e tom pelo peso, sem repetir a mesma variação;
+  quem bate grita (kiai) no especial e a cada 3 golpes.
+- Trilha com percussão tradicional e orquestra, em 5 camadas tocando juntas: base, percussão (luta quente), tensão
+  (cerco de 5 ou monge com menos de 30%), chefe e Fúria. Sobem em 0,5 s e descem em 3 s. Regras em
+  `Nucleo/PDSSom.*`.
 - Vozes nas cinemáticas: atores ou IA aprovada pelo Felipe.
 
 ## 11. Fora do escopo por ora

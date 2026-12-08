@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-19 na nuvem (trilha e som do golpe)
+- Núcleo `Nucleo/PDSSom.*`, testado: camadas da trilha pela situação da luta, camadas do som do golpe, kiai e
+  sorteio sem repetir. 703 conferências.
+- `UPDSComponenteSom` nos lutadores e `UPDSComponenteTrilha` no diretor. Conferidor: 0 erros em 65. Comparar fontes
+  vira PC-20.
+
 ## 08/12/2026: PC-18 na nuvem (esquiva e golpe direcional)
 - Núcleo `Nucleo/PDSEsquiva.*`, testado: passo com invulnerabilidade, esquiva perfeita com contra-ataque, peteleco
   no analógico e alvo no cone. 673 conferências.
