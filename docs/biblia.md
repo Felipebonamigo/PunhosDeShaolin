@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e duas conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e três conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -217,6 +217,13 @@ vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a ún
 Além do boneco, oito desafios de combo por monge, em ordem, do soco triplo ao combo com poder e finalização: ensinam
 os golpes sem texto longo. Ficam salvos. Tabela em `Data/Desafios.csv`, regras em `Nucleo/PDSDesafios.*`.
 
-## 18. Fora do escopo por ora
+## 18. Tempo e medalhas
+
+Cada fase tem um relógio que só anda com a luta correndo (cenas, resultado e pausa não contam). O tempo dá ouro,
+prata ou bronze pela tabela `Data/Medalhas.csv`, e cada fase guarda o melhor tempo, os melhores pontos e a melhor
+medalha. Jogar de novo uma fase vencida serve para bater o próprio tempo. Ouro nas quatro dá a conquista "Ouro em
+Tudo". As metas são um primeiro chute: o PC ajusta jogando. Regras em `Nucleo/PDSMedalhas.*`.
+
+## 19. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
