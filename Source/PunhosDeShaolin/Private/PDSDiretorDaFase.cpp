@@ -443,7 +443,8 @@ int64 APDSDiretorDaFase::PontosDoGrupo(const TArray<APDSLutador*>& Jogadores) co
     int64 Soma = 0;
     for (const APDSLutador* Jogador : Jogadores)
     {
-        Soma += Jogador && Jogador->Combate ? Jogador->Combate->GetPontos() : 0;
+        // Só os desta fase: o total do combate traz os pontos das fases anteriores (na Sobrevivência, ninguém traz).
+        Soma += Jogador && Jogador->Combate ? Jogador->Combate->FichaComPontos().Pontos : 0;
     }
     return Soma;
 }

@@ -693,7 +693,8 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             TremerCamera(Resultado.Forte ? FMath::Max(1.f, GolpeAtual.Tremor) : TremorLeve);
         }
-        GolpeDoUltimoAcerto = FName(UTF8_TO_TCHAR(GolpeAtual.Id.c_str()));
+        // O especial (custa chi) já foi anunciado ao sair; os tiques dele não contam de novo (o giro acerta 3 vezes).
+        GolpeDoUltimoAcerto = GolpeAtual.Chi > 0 ? NAME_None : FName(UTF8_TO_TCHAR(GolpeAtual.Id.c_str()));
         AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
     }
 
