@@ -84,6 +84,11 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "telaCheia") LerSimNao(V, P.Opcoes.TelaCheia);
         else if (Chave == "sangue") LerSimNao(V, P.Opcoes.Sangue);
         else if (Chave == "dicas") LerSimNao(V, P.Opcoes.Dicas);
+        else if (Chave == "tamanhoDoTexto") { float Escala = 1.f; if (!V.empty() && LerNumeroDoCsv(V, Escala)) P.Opcoes.TamanhoDoTexto = LimitarTamanhoDoTexto(Escala); }
+        else if (Chave == "paleta") { if (V == "daltonismo") P.Opcoes.Paleta = EPaletaDosJogadores::Daltonismo; else if (V == "padrao") P.Opcoes.Paleta = EPaletaDosJogadores::Padrao; }
+        else if (Chave == "claroes") LerSimNao(V, P.Opcoes.Claroes);
+        else if (Chave == "cameraLenta") LerSimNao(V, P.Opcoes.CameraLenta);
+        else if (Chave == "vibracao") LerFracao(V, P.Opcoes.Vibracao);
         else if (Chave == "qualidade") { if (V == "media") P.Opcoes.Qualidade = EQualidade::Media; else if (V == "alta") P.Opcoes.Qualidade = EQualidade::Alta; }
         else if (Chave == "inimigos") Contador(V, P.Estatisticas.Inimigos);
         else if (Chave == "finalizacoes") Contador(V, P.Estatisticas.Finalizacoes);
@@ -118,6 +123,11 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "telaCheia=" + SimNao(P.Opcoes.TelaCheia) + "\n";
     T += "sangue=" + SimNao(P.Opcoes.Sangue) + "\n";
     T += "dicas=" + SimNao(P.Opcoes.Dicas) + "\n";
+    T += "tamanhoDoTexto=" + Fracao(P.Opcoes.TamanhoDoTexto) + "\n";
+    T += std::string("paleta=") + (P.Opcoes.Paleta == EPaletaDosJogadores::Daltonismo ? "daltonismo" : "padrao") + "\n";
+    T += "claroes=" + SimNao(P.Opcoes.Claroes) + "\n";
+    T += "cameraLenta=" + SimNao(P.Opcoes.CameraLenta) + "\n";
+    T += "vibracao=" + Fracao(P.Opcoes.Vibracao) + "\n";
     T += std::string("qualidade=") + (P.Opcoes.Qualidade == EQualidade::Media ? "media" : "alta") + "\n";
     const FEstatisticas& E = P.Estatisticas;
     T += "inimigos=" + std::to_string(E.Inimigos) + "\n";

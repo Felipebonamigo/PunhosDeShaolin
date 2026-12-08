@@ -5,6 +5,7 @@
 // editado à mão nunca derruba o jogo; o que faltar vira padrão e o que sobrar é ignorado.
 #pragma once
 
+#include "PDSAcessibilidade.h"
 #include "PDSCaminho.h"
 #include "PDSConquistas.h"
 #include "PDSDicas.h"
@@ -36,6 +37,12 @@ struct FOpcoes
     EQualidade Qualidade = EQualidade::Alta;
     bool Sangue = true;         // padrão do Felipe: sangue com opção de desligar
     bool Dicas = true;          // as dicas que ensinam jogando (Nucleo/PDSDicas.h)
+    // Acessibilidade (Nucleo/PDSAcessibilidade.h).
+    float TamanhoDoTexto = 1.f; // escala das legendas, dicas e menus (MenorTexto a MaiorTexto)
+    EPaletaDosJogadores Paleta = EPaletaDosJogadores::Padrao;
+    bool Claroes = true;        // clarões fortes na tela (finalização, poder, raio); desligado, ficam suaves
+    bool CameraLenta = true;    // câmera lenta da esquiva perfeita e da finalização
+    float Vibracao = 1.f;       // 0 a 1
 };
 
 struct FEstatisticas

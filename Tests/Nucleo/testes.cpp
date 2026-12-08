@@ -1,6 +1,7 @@
 // Testes das regras puras (Source/PunhosDeShaolin/Nucleo). Rodam na nuvem e no PC:
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSAcessibilidade.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
@@ -2370,6 +2371,57 @@ void Sobrevivencia()
     CONFERIR(Erros.empty());
 }
 
+void Acessibilidade()
+{
+    CasoAtual = "acessibilidade";
+    // A paleta de daltonismo separa as quatro cores nos três tipos comuns; a padrão não (verde e vermelho).
+    for (EVisaoDeCor Visao : {EVisaoDeCor::Normal, EVisaoDeCor::Protanopia, EVisaoDeCor::Deuteranopia, EVisaoDeCor::Tritanopia})
+    {
+        CONFERIR(MenorDiferencaDaPaleta(EPaletaDosJogadores::Daltonismo, Visao) >= DiferencaQueSeVe);
+    }
+    CONFERIR(MenorDiferencaDaPaleta(EPaletaDosJogadores::Padrao, EVisaoDeCor::Normal) >= DiferencaQueSeVe);
+    CONFERIR(MenorDiferencaDaPaleta(EPaletaDosJogadores::Padrao, EVisaoDeCor::Deuteranopia) < DiferencaQueSeVe);
+    CONFERIR(DiferencaDeCor(SimularVisao(CorDoJogador(EPaletaDosJogadores::Padrao, 2), EVisaoDeCor::Deuteranopia),
+                            SimularVisao(CorDoJogador(EPaletaDosJogadores::Padrao, 3), EVisaoDeCor::Deuteranopia)) < DiferencaQueSeVe);
+    // A simulação: cinza fica cinza; a visão normal não muda nada.
+    const FCor Cinza{0.5f, 0.5f, 0.5f};
+    for (EVisaoDeCor Visao : {EVisaoDeCor::Protanopia, EVisaoDeCor::Deuteranopia, EVisaoDeCor::Tritanopia})
+    {
+        CONFERIR(DiferencaDeCor(SimularVisao(Cinza, Visao), Cinza) < 1.5f);
+    }
+    CONFERIR(DiferencaDeCor(Cinza, Cinza) == 0.f);
+    CONFERIR(std::fabs(DiferencaDeCor({0, 0, 0}, {1, 1, 1}) - 100.f) < 0.5f);
+    // Fora de 0 a 3: cinza. Formas distintas para os quatro.
+    CONFERIR(CorDoJogador(EPaletaDosJogadores::Padrao, 7).R == 0.5f);
+    CONFERIR(FormaDoJogador(0) != FormaDoJogador(1) && FormaDoJogador(1) != FormaDoJogador(2) && FormaDoJogador(2) != FormaDoJogador(3));
+    CONFERIR(FormaDoJogador(-1) == FormaDoJogador(3));
+
+    // Tamanho do texto: limitado; NaN volta ao normal.
+    CONFERIR(LimitarTamanhoDoTexto(3.f) == MaiorTexto && LimitarTamanhoDoTexto(0.1f) == MenorTexto);
+    CONFERIR(LimitarTamanhoDoTexto(1.25f) == 1.25f);
+    CONFERIR(LimitarTamanhoDoTexto(std::nanf("")) == 1.f);
+
+    // No progresso: padrão, ida e volta, e texto torto.
+    FProgresso P;
+    CONFERIR(P.Opcoes.TamanhoDoTexto == 1.f && P.Opcoes.Paleta == EPaletaDosJogadores::Padrao && P.Opcoes.Claroes
+             && P.Opcoes.CameraLenta && P.Opcoes.Vibracao == 1.f);
+    P.Opcoes.TamanhoDoTexto = 1.25f;
+    P.Opcoes.Paleta = EPaletaDosJogadores::Daltonismo;
+    P.Opcoes.Claroes = false;
+    P.Opcoes.CameraLenta = false;
+    P.Opcoes.Vibracao = 0.4f;
+    const FOpcoes Lidas = LerProgresso(EscreverProgresso(P)).Opcoes;
+    CONFERIR(std::fabs(Lidas.TamanhoDoTexto - 1.25f) < 0.01f && Lidas.Paleta == EPaletaDosJogadores::Daltonismo);
+    CONFERIR(!Lidas.Claroes && !Lidas.CameraLenta && std::fabs(Lidas.Vibracao - 0.4f) < 0.01f);
+    const FOpcoes Tortas = LerProgresso("tamanhoDoTexto=9\npaleta=arcoiris\nclaroes=talvez\nvibracao=-2\n").Opcoes;
+    CONFERIR(Tortas.TamanhoDoTexto == MaiorTexto && Tortas.Paleta == EPaletaDosJogadores::Padrao && Tortas.Claroes && Tortas.Vibracao == 0.f);
+    // Apagar o progresso não apaga as opções.
+    FProgresso Q;
+    Q.Opcoes.Paleta = EPaletaDosJogadores::Daltonismo;
+    ApagarProgresso(Q);
+    CONFERIR(Q.Opcoes.Paleta == EPaletaDosJogadores::Daltonismo);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2412,6 +2464,7 @@ int main()
     CenasDaHistoria();
     ResultadoDaFase();
     Sobrevivencia();
+    Acessibilidade();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
