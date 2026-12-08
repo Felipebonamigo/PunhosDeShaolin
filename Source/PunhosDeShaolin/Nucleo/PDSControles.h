@@ -1,0 +1,63 @@
+// PUNHOS DE SHAOLIN — trocar os botões: cada perfil (controle, teclado, setas e WASD do teclado dividido) pode pôr
+// soco, chute, especial, defesa, pulo, agarrar e fúria em outras teclas. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// As teclas são os nomes das FKey da Unreal ("Gamepad_FaceButton_Bottom", "Z", "LeftShift"). O padrão vem dos mapas
+// de controle do jogo (a ponte lê e passa); o progresso só guarda o perfil que o jogador mudou. Andar, o direcional
+// e a pausa não trocam: ficam onde todo mundo espera.
+#pragma once
+
+#include <string>
+
+namespace PDS
+{
+namespace Regras
+{
+
+enum class EBotaoDoJogo { Soco, Chute, Especial, Defender, Pular, Agarrar, Furia };
+constexpr int NumeroDeBotoes = 7;
+
+enum class EPerfilDeTeclas { Controle, Teclado, Setas, Wasd };
+constexpr int NumeroDePerfis = 4;
+
+struct FTeclasDoPerfil
+{
+    bool Mudado = false;        // falso: vale o padrão dos mapas do jogo
+    std::string Tecla[NumeroDeBotoes];
+};
+
+struct FTeclas
+{
+    FTeclasDoPerfil Perfis[NumeroDePerfis];
+};
+
+const char* NomeDoBotao(EBotaoDoJogo Botao);
+bool LerBotao(const std::string& Nome, EBotaoDoJogo& Saida);
+const char* NomeDoPerfil(EPerfilDeTeclas Perfil);
+bool LerPerfil(const std::string& Nome, EPerfilDeTeclas& Saida);
+
+bool EhTeclaDeControle(const std::string& Tecla);   // Gamepad_*
+// A tecla serve para o perfil: do controle no controle, do teclado nos outros, nunca uma das que não trocam (andar,
+// direcional, pausa, menu do sistema) nem o mouse.
+bool TeclaServeNoPerfil(EPerfilDeTeclas Perfil, const std::string& Tecla);
+
+// A tecla que vale agora (a do jogador ou a do padrão).
+const std::string& TeclaEfetiva(const FTeclas& Teclas, const FTeclas& Padroes, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao);
+
+enum class EResultadoDaTroca
+{
+    Trocou,
+    Permutou,       // a tecla era de outro botão do perfil: ele ficou com a tecla antiga deste
+    Igual,          // já era esta
+    NaoServe,       // tecla do tipo errado ou que não troca
+    DoOutroLado,    // teclado dividido: a tecla é do outro jogador (setas x WASD)
+};
+
+EResultadoDaTroca TrocarTecla(FTeclas& Teclas, const FTeclas& Padroes, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const std::string& Tecla);
+void VoltarAoPadrao(FTeclas& Teclas, EPerfilDeTeclas Perfil);
+
+// No progresso: "tecla.<perfil>.<botão>=<FKey>", só dos perfis mudados.
+bool LerLinhaDasTeclas(FTeclas& Teclas, const std::string& Chave, const std::string& Valor);
+std::string EscreverTeclas(const FTeclas& Teclas);
+
+} // namespace Regras
+} // namespace PDS

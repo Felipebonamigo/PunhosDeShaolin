@@ -23,6 +23,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSControles.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
@@ -2713,6 +2714,91 @@ void InimigosDeElite()
     CONFERIR(Tem);
 }
 
+void TrocarBotoes()
+{
+    CasoAtual = "trocar os botões";
+    // O padrão, como a ponte leria dos mapas do jogo.
+    FTeclas Padroes;
+    const char* DoControle[NumeroDeBotoes] = { "Gamepad_FaceButton_Left", "Gamepad_FaceButton_Top", "Gamepad_FaceButton_Right",
+        "Gamepad_RightTrigger", "Gamepad_FaceButton_Bottom", "Gamepad_RightShoulder", "Gamepad_LeftTrigger" };
+    const char* DasSetas[NumeroDeBotoes] = { "Z", "X", "C", "V", "SpaceBar", "B", "N" };
+    const char* DoWasd[NumeroDeBotoes] = { "F", "G", "H", "R", "T", "Y", "U" };
+    for (int b = 0; b < NumeroDeBotoes; ++b)
+    {
+        Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Tecla[b] = DoControle[b];
+        Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)].Tecla[b] = DasSetas[b];
+        Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Setas)].Tecla[b] = DasSetas[b];
+        Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Wasd)].Tecla[b] = DoWasd[b];
+    }
+
+    EBotaoDoJogo Botao;
+    EPerfilDeTeclas Perfil;
+    CONFERIR(LerBotao("furia", Botao) && Botao == EBotaoDoJogo::Furia && !LerBotao("voar", Botao));
+    CONFERIR(LerPerfil("wasd", Perfil) && Perfil == EPerfilDeTeclas::Wasd && std::string(NomeDoPerfil(Perfil)) == "wasd");
+    CONFERIR(std::string(NomeDoBotao(EBotaoDoJogo::Agarrar)) == "agarrar");
+
+    // O que serve onde.
+    CONFERIR(TeclaServeNoPerfil(EPerfilDeTeclas::Controle, "Gamepad_LeftShoulder"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Controle, "Z"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "Gamepad_LeftShoulder"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Controle, "Gamepad_DPad_Up"));      // direcional
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Controle, "Gamepad_Special_Right")); // pausa
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "Escape") && !TeclaServeNoPerfil(EPerfilDeTeclas::Setas, "Up"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Wasd, "W") && !TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "LeftMouseButton"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, ""));
+    CONFERIR(TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "LeftShift"));
+
+    FTeclas T;
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Left");
+    // Trocar para uma tecla livre.
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Furia, "Gamepad_LeftShoulder") == EResultadoDaTroca::Trocou);
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Furia) == "Gamepad_LeftShoulder");
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Left");
+    // Para uma tecla de outro botão: os dois permutam.
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Gamepad_FaceButton_Bottom") == EResultadoDaTroca::Permutou);
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Bottom");
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Pular) == "Gamepad_FaceButton_Left");
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Gamepad_FaceButton_Bottom") == EResultadoDaTroca::Igual);
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Z") == EResultadoDaTroca::NaoServe);
+    // Os outros perfis não mudaram.
+    CONFERIR(!T.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)].Mudado);
+    // Teclado dividido: as setas não pegam tecla do WASD, nem o contrário.
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Setas, EBotaoDoJogo::Soco, "F") == EResultadoDaTroca::DoOutroLado);
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Wasd, EBotaoDoJogo::Soco, "Z") == EResultadoDaTroca::DoOutroLado);
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Wasd, EBotaoDoJogo::Soco, "J") == EResultadoDaTroca::Trocou);
+    CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Setas, EBotaoDoJogo::Soco, "F") == EResultadoDaTroca::Trocou);   // o F ficou livre
+    // Nenhum botão fica sem tecla e nenhuma tecla em dois botões.
+    for (int p = 0; p < NumeroDePerfis; ++p)
+    {
+        for (int b = 0; b < NumeroDeBotoes; ++b)
+        {
+            const std::string& Esta = TeclaEfetiva(T, Padroes, static_cast<EPerfilDeTeclas>(p), static_cast<EBotaoDoJogo>(b));
+            CONFERIR(!Esta.empty());
+            for (int c = b + 1; c < NumeroDeBotoes; ++c)
+                CONFERIR(Esta != TeclaEfetiva(T, Padroes, static_cast<EPerfilDeTeclas>(p), static_cast<EBotaoDoJogo>(c)));
+        }
+    }
+
+    // No progresso: só os perfis mudados; tortos não entram; perfil com botão faltando usa o padrão nele.
+    FProgresso P;
+    P.Teclas = T;
+    const std::string Texto = EscreverProgresso(P);
+    CONFERIR(Texto.find("tecla.controle.soco=Gamepad_FaceButton_Bottom") != std::string::npos);
+    CONFERIR(Texto.find("tecla.teclado.") == std::string::npos);
+    const FProgresso Lido = LerProgresso(Texto);
+    for (int p = 0; p < NumeroDePerfis; ++p)
+        for (int b = 0; b < NumeroDeBotoes; ++b)
+            CONFERIR(TeclaEfetiva(Lido.Teclas, Padroes, static_cast<EPerfilDeTeclas>(p), static_cast<EBotaoDoJogo>(b))
+                == TeclaEfetiva(T, Padroes, static_cast<EPerfilDeTeclas>(p), static_cast<EBotaoDoJogo>(b)));
+    const FProgresso Torto = LerProgresso("tecla.controle.soco=Z\ntecla.voar.soco=K\ntecla.teclado.voar=K\ntecla.teclado.chute=K\n");
+    CONFERIR(!Torto.Teclas.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Mudado);
+    CONFERIR(TeclaEfetiva(Torto.Teclas, Padroes, EPerfilDeTeclas::Teclado, EBotaoDoJogo::Chute) == "K");
+    CONFERIR(TeclaEfetiva(Torto.Teclas, Padroes, EPerfilDeTeclas::Teclado, EBotaoDoJogo::Soco) == "Z");
+
+    VoltarAoPadrao(T, EPerfilDeTeclas::Controle);
+    CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Left");
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2760,6 +2846,7 @@ int main()
     ModoAprendiz();
     TempoEMedalhas();
     InimigosDeElite();
+    TrocarBotoes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

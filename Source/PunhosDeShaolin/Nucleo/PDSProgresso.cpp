@@ -103,6 +103,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (LerLinhaDasDicas(P.DicasVistas, Chave, V)) {}
         else if (LerLinhaDaSobrevivencia(P.Sobrevivencia, Chave, V)) {}
         else if (LerLinhaDosDesafios(P.Desafios, Chave, V)) {}
+        else if (LerLinhaDasTeclas(P.Teclas, Chave, V)) {}
         else if (LerLinhaDasMedalhas(P.RecordesDasFases, Chave, V)) {}
         else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
@@ -146,6 +147,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += EscreverDicas(P.DicasVistas);
     T += EscreverSobrevivencia(P.Sobrevivencia);
     T += EscreverDesafios(P.Desafios);
+    T += EscreverTeclas(P.Teclas);
     T += EscreverMedalhas(P.RecordesDasFases);
     return T;
 }
