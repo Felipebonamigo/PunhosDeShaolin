@@ -23,6 +23,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
@@ -1931,7 +1932,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 23);
+    CONFERIR(Todas.size() == 24);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2631,6 +2632,87 @@ void TempoEMedalhas()
     CONFERIR(Ganhou);
 }
 
+void InimigosDeElite()
+{
+    CasoAtual = "inimigos de elite";
+    std::vector<std::string> Erros;
+    const std::vector<FElite> Elites = LerElites(LerArquivo("Data/Elites.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Elites.size() == 4);
+    const FElite* Veterano = AcharElite(Elites, "veterano");
+    CONFERIR(Veterano && Veterano->Cor.R > 0.78f && Veterano->Cor.R < 0.79f && Veterano->FaseMinima == 1);
+    CONFERIR(AcharElite(Elites, "couracado") && AcharElite(Elites, "couracado")->Armadura);
+
+    FCor Cor;
+    CONFERIR(LerCorHex("#FF0080", Cor) && Cor.R == 1.f && Cor.G == 0.f && Cor.B > 0.5f && Cor.B < 0.51f);
+    CONFERIR(!LerCorHex("FF00", Cor) && !LerCorHex("GG0000", Cor));
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FElite> Ruins = LerElites(
+        "Id,Nome,Vida,Dano,Velocidade,Pontos,Armadura,Cor,FaseMinima,Peso\n"
+        "a,A,1,1,1,1,False,FFFFFF,1,1\n"
+        "a,Repetida,1,1,1,1,False,FFFFFF,1,1\n"
+        "b,B,9,1,1,1,False,FFFFFF,1,1\n"
+        "c,C,1,1,1,1,False,azul,1,1\n"
+        "d,D,1,1,1,1,False,FFFFFF,1,0\n"
+        "e,,1,1,1,1,False,FFFFFF,1,1\n"
+        "f,F,1,1,1,1,False,FFFFFF,0,1\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 6);
+
+    // A chance: nunca no treino, nem nas duas primeiras ondas da fase 1; cresce; tem teto.
+    CONFERIR(ChanceDeElite(0, 5, 2) == 0.f);
+    CONFERIR(ChanceDeElite(1, 0, 1) == 0.f && ChanceDeElite(1, 1, 2) == 0.f);
+    CONFERIR(ChanceDeElite(1, 2, 1) > 0.f);
+    CONFERIR(ChanceDeElite(3, 2, 1) > ChanceDeElite(2, 2, 1));
+    CONFERIR(ChanceDeElite(2, 3, 2) > ChanceDeElite(2, 3, 1) && ChanceDeElite(2, 3, 1) > ChanceDeElite(2, 3, 0));
+    CONFERIR(ChanceDeElite(4, 30, 2) == ChanceMaximaDeElite);
+    CONFERIR(ChanceDeEliteNaSobrevivencia(2, 2) == 0.f && ChanceDeEliteNaSobrevivencia(5, 1) > 0.f);
+    CONFERIR(ChanceDeEliteNaSobrevivencia(100, 1) == ChanceMaximaDeElite);
+
+    // O sorteio: com chance 1, no máximo duas por onda; respeita a fase mínima.
+    FAleatorio Aleatorio(7u);
+    const std::vector<std::string> Certas = SortearElites(Elites, 6, 1, 1.f, Aleatorio);
+    CONFERIR(Certas.size() == 6);
+    int Marcadas = 0;
+    for (const std::string& E : Certas)
+    {
+        Marcadas += E.empty() ? 0 : 1;
+        CONFERIR(E.empty() || E == "veterano" || E == "veloz");     // na fase 1 só as de fase mínima 1
+    }
+    CONFERIR(Marcadas == MaximoDeElitesPorOnda);
+    const std::vector<std::string> Nenhuma = SortearElites(Elites, 6, 4, 0.f, Aleatorio);
+    for (const std::string& E : Nenhuma) CONFERIR(E.empty());
+    CONFERIR(SortearElites({}, 3, 4, 1.f, Aleatorio) == std::vector<std::string>(3));
+    // Em muitas ondas da fase 4, todas as elites aparecem e a de peso maior aparece mais.
+    int Contas[4] = { 0, 0, 0, 0 };
+    for (int i = 0; i < 2000; ++i)
+    {
+        for (const std::string& E : SortearElites(Elites, 1, 4, 1.f, Aleatorio))
+        {
+            for (size_t k = 0; k < Elites.size(); ++k) Contas[k] += E == Elites[k].Id ? 1 : 0;
+        }
+    }
+    CONFERIR(Contas[0] > Contas[1] && Contas[1] > Contas[3] && Contas[2] > Contas[3] && Contas[3] > 0);
+
+    // Aplicando: vida, velocidade, pontos, armadura.
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    const FLutador* Sombra = AcharLutador(Lutadores, "sombra");
+    CONFERIR(Sombra != nullptr);
+    if (Sombra)
+    {
+        const FLutador Veterana = AplicarElite(*Sombra, *Veterano);
+        CONFERIR(Veterana.Vida == 51.f && Veterana.Pontos == 200 && !Veterana.Armadura && Veterana.Velocidade == Sombra->Velocidade);
+        const FLutador Couracada = AplicarElite(*Sombra, *AcharElite(Elites, "couracado"));
+        CONFERIR(Couracada.Armadura && Couracada.Velocidade < Sombra->Velocidade);
+    }
+
+    // A conquista.
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    bool Tem = false;
+    for (const FConquista& C : Conquistas) Tem = Tem || (C.Id == "cacadorDeElites" && C.Medida == "elites" && C.Meta == 25);
+    CONFERIR(Tem);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2677,6 +2759,7 @@ int main()
     DesafiosDeCombo();
     ModoAprendiz();
     TempoEMedalhas();
+    InimigosDeElite();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

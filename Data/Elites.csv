@@ -1,0 +1,5 @@
+Id,Nome,Vida,Dano,Velocidade,Pontos,Armadura,Cor,FaseMinima,Peso
+veterano,Veterano,1.7,1.2,1,2,False,C9A227,1,3
+veloz,Veloz,0.9,1,1.35,1.5,False,9BE7C4,1,2
+couracado,Couraçado,1.3,1,0.85,2,True,8C8C8C,2,2
+furioso,Furioso,1.1,1.5,1.15,2.5,False,B3001B,3,1
