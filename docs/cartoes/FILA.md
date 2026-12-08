@@ -40,6 +40,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-34](PC-34-inimigos-de-elite.md) | Vídeo de 40 s: uma onda da fase 3 com uma Sombra Veterana e um Bruto Couraçado brilhando, lado a lado com os comuns | nuvem pronta (C++ escrito, não compilado) |
 | [PC-35](PC-35-trocar-os-botoes.md) | Vídeo de 30 s: na tela de opções, o soco vai para outro botão do controle e o monge passa a socar com ele | nuvem pronta (C++ escrito, não compilado) |
 | [PC-36](PC-36-trajes.md) | Vídeo de 30 s: na escolha, o Long passa do Manto do Templo para a Seda do Dragão e entra na fase com ela | nuvem pronta (C++ escrito, não compilado) |
+| [PC-37](PC-37-placar-local.md) | Vídeo de 30 s: fim de jogo, as três letras escolhidas com o direcional e o placar com a linha nova piscando | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

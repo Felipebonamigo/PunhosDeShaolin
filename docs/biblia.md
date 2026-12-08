@@ -241,6 +241,12 @@ faltam e como ganhar; os que dependem de um final escondido ficam "???" até ele
 regras em `Nucleo/PDSTrajes.*`. A arte de cada traje é do PC, no estilo do jogo, sem lembrar roupa de personagem de
 outro jogo.
 
-## 21. Fora do escopo por ora
+## 21. Placar local
+
+Como no fliperama: os dez melhores da história e da Sobrevivência, com os pontos do grupo, até onde chegou, quantos
+jogaram e com quais monges. Quem entra escolhe três letras com o direcional; as últimas usadas já vêm escritas.
+Fica no progresso. Regras em `Nucleo/PDSPlacar.*`. Placar online fica fora por ora.
+
+## 22. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

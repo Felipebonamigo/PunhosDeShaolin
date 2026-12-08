@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-37 na nuvem (placar local)
+- Núcleo `Nucleo/PDSPlacar.*`, testado: os dez melhores da história e da Sobrevivência, empate a favor de quem chegou
+  antes, iniciais letra por letra (A a Z, 0 a 9), placar no progresso. 2736 conferências. A instância anota a
+  vitória, o fim de jogo e a Sobrevivência. Conferidor: 0 erros em 99.
+
 ## 08/12/2026: PC-36 na nuvem (trajes)
 - Núcleo `Nucleo/PDSTrajes.*`, testado: 7 trajes por monge em `Data/Trajes.csv`, liberados por conquistas, escolha
   por jogador passando só pelos liberados. 2698 conferências. A instância monta a galeria (trajes de final escondido
