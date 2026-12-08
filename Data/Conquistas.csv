@@ -1,0 +1,21 @@
+Id,Nome,Descricao,Medida,Meta,Oculta
+primeiroPasso,Primeiro Passo,Conclua a primeira fase.,fasesConcluidas,1,False
+oTemploResiste,O Templo Resiste,Faça o Mestre Sombra fugir.,chefe.mestreSombra,1,False
+couracaPartida,Couraça Partida,Derrote a Grão-Presa.,chefe.graoPresa,1,False
+oGuardiaoDescansa,O Guardião Descansa,Faça o Gigante do Poço se render.,chefe.gigante,1,False
+trezentosAnos,Trezentos Anos,Derrote o Feiticeiro.,chefe.feiticeiro,1,False
+maoAberta,Mão Aberta,Chegue ao Final da Disciplina.,final.disciplina,1,True
+punhoFechado,Punho Fechado,Chegue ao Final da Raiva.,final.raiva,1,True
+cemSombras,Cem Sombras,Derrote 100 inimigos.,inimigos,100,False
+milSombras,Mil Sombras,Derrote 1000 inimigos.,inimigos,1000,False
+chuvaDeGolpes,Chuva de Golpes,Faça um combo de 30 golpes.,maiorCombo,30,False
+semMisericordia,Sem Misericórdia,Faça 50 finalizações.,finalizacoes,50,False
+notaDeDragao,Nota de Dragão,Chegue à nota de estilo Dragão.,notaMaxima,4,False
+folhaAoVento,Folha ao Vento,Faça 25 esquivas perfeitas.,esquivasPerfeitas,25,False
+oCenarioAjuda,O Cenário Ajuda,Jogue 20 inimigos nas armadilhas.,armadilhas,20,False
+ninguemFica,Ninguém Fica,Levante um companheiro caído 10 vezes.,levantou,10,False
+doisComoUm,Dois Como Um,Solte o Golpe Conjunto.,conjuntos,1,False
+golpePerfeito,Golpe Perfeito,Acerte todos os botões de uma cena final de chefe.,cenasPerfeitas,1,False
+mestreDasCenas,Mestre das Cenas,Faça 4 cenas finais perfeitas.,cenasPerfeitas,4,False
+semUmArranhao,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida.,fasesSemMorrer,1,False
+caminhoIngreme,Caminho Íngreme,Vença o jogo no difícil.,vitoria.dificil,1,False

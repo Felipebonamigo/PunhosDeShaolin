@@ -6,6 +6,7 @@
 #pragma once
 
 #include "PDSCaminho.h"
+#include "PDSConquistas.h"
 #include "PDSFase.h"
 #include "PDSRegras.h"
 
@@ -56,7 +57,13 @@ struct FProgresso
     FOpcoes Opcoes;
     FEstatisticas Estatisticas;
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
+    FConquistas Conquistas;     // contadores e conquistas ganhas (Nucleo/PDSConquistas.h); o novo jogo não zera
 };
+
+// As medidas que o progresso já guarda, com os nomes que a tabela de conquistas usa.
+FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso);
+// Confere as conquistas com as medidas do progresso; devolve as novas (já marcadas).
+std::vector<std::string> ConferirConquistasDoProgresso(const std::vector<FConquista>& Todas, FProgresso& Progresso);
 
 // Aceita QUALQUER texto e devolve um progresso válido (é também a migração de versões velhas).
 FProgresso LerProgresso(const std::string& Texto);

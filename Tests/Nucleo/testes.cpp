@@ -5,6 +5,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
@@ -1914,6 +1915,75 @@ void GolpeFinalDosChefes()
     CONFERIR(E[3].Tipo == EEventoDaCena::Errou && E[4].Tipo == EEventoDaCena::Fim);
 }
 
+void Conquistas()
+{
+    CasoAtual = "conquistas";
+    std::vector<std::string> Erros;
+    const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todas.size() == 20);
+    // Todo chefe tem a sua (a medida é chefe.<lutador>).
+    const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
+    for (const FChefe& C : Chefes)
+    {
+        bool Tem = false;
+        for (const FConquista& Q : Todas) Tem = Tem || Q.Medida == "chefe." + C.Lutador;
+        CONFERIR(Tem);
+    }
+    // Os finais são ocultos.
+    CONFERIR(AcharConquista(Todas, "maoAberta") && AcharConquista(Todas, "maoAberta")->Oculta);
+
+    // Linhas ruins: meta zero, id repetido, medida com espaço, sem nome.
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FConquista> Ruins = LerConquistas(
+        "Id,Nome,Descricao,Medida,Meta,Oculta\n"
+        "a,A,,inimigos,0,False\n"
+        "b,B,,inimigos,5,False\n"
+        "b,B2,,inimigos,5,False\n"
+        "c,C,,dois nomes,5,False\n"
+        "d,,,inimigos,5,False\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && Ruins[0].Id == "b" && ErrosRuins.size() == 4);
+
+    // Medidas: contadores somam, máximos só sobem, as do progresso vêm do progresso.
+    FProgresso P;
+    SomarMedida(P.Conquistas, "chefe.mestreSombra", 1);
+    SomarMedida(P.Conquistas, "chefe.mestreSombra", 0);                 // zero e negativo não contam
+    SomarMedida(P.Conquistas, "chefe.mestreSombra", -5);
+    CONFERIR(ValorDoContador(P.Conquistas, "chefe.mestreSombra") == 1);
+    AnotarMaximo(P.Conquistas, "notaMaxima", 3);
+    AnotarMaximo(P.Conquistas, "notaMaxima", 1);
+    CONFERIR(ValorDoContador(P.Conquistas, "notaMaxima") == 3);
+    SomarMedida(P.Conquistas, "nome torto", 1);
+    CONFERIR(P.Conquistas.Contadores.size() == 2);
+    P.Estatisticas.Inimigos = 150;
+    P.Estatisticas.FasesConcluidas = 1;
+    std::vector<std::string> Novas = ConferirConquistasDoProgresso(Todas, P);
+    CONFERIR(Novas.size() == 3);
+    CONFERIR(Novas[0] == "primeiroPasso" && Novas[1] == "oTemploResiste" && Novas[2] == "cemSombras");
+    CONFERIR(ConferirConquistasDoProgresso(Todas, P).empty());          // ganha uma vez só
+    const FConquista* Mil = AcharConquista(Todas, "milSombras");
+    CONFERIR(Mil && std::fabs(FracaoDaConquista(*Mil, P.Conquistas, MedidasDoProgresso(P)) - 0.15f) < 1e-4);
+    CONFERIR(FracaoDaConquista(*AcharConquista(Todas, "cemSombras"), P.Conquistas, MedidasDoProgresso(P)) == 1.f);
+    AnotarMaximo(P.Conquistas, "notaMaxima", 4);
+    Novas = ConferirConquistasDoProgresso(Todas, P);
+    CONFERIR(Novas.size() == 1 && Novas[0] == "notaDeDragao");
+
+    // Ficam no arquivo do progresso; o novo jogo não as tira; apagar tira.
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    CONFERIR(ConquistaGanha(Lido.Conquistas, "cemSombras") && ConquistaGanha(Lido.Conquistas, "notaDeDragao"));
+    CONFERIR(ValorDoContador(Lido.Conquistas, "chefe.mestreSombra") == 1 && ValorDoContador(Lido.Conquistas, "notaMaxima") == 4);
+    CONFERIR(Lido.Conquistas.Ganhas.size() == P.Conquistas.Ganhas.size());
+    FProgresso Novo = Lido;
+    ComecarHistoria(Novo);
+    CONFERIR(ConquistaGanha(Novo.Conquistas, "cemSombras"));
+    ApagarProgresso(Novo);
+    CONFERIR(Novo.Conquistas.Ganhas.empty() && Novo.Conquistas.Contadores.empty());
+    // Linhas tortas no arquivo não derrubam nada nem viram conquista.
+    const FProgresso Torto = LerProgresso("medida.x=abc\nmedida.=3\nconquista.y=talvez\nconquista.z=sim\nconquista.z=sim\nmedida.w=-2\n");
+    CONFERIR(Torto.Conquistas.Contadores.empty());
+    CONFERIR(Torto.Conquistas.Ganhas.size() == 1 && Torto.Conquistas.Ganhas[0] == "z");
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1950,6 +2020,7 @@ int main()
     NotaDeEstilo();
     JuntosEMelhor();
     GolpeFinalDosChefes();
+    Conquistas();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

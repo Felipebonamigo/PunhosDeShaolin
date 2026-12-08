@@ -93,7 +93,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "fasesConcluidas") Contador(V, P.Estatisticas.FasesConcluidas);
         else if (Chave == "vitorias") Contador(V, P.Estatisticas.Vitorias);
         else if (Chave == "partidas") Contador(V, P.Estatisticas.Partidas);
-        else LerLinhaDoCaminho(P.Caminho, Chave, V);
+        else if (!LerLinhaDasConquistas(P.Conquistas, Chave, V)) LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
     P.Versao = VersaoDoProgresso;
     return P;
@@ -125,7 +125,23 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "vitorias=" + std::to_string(E.Vitorias) + "\n";
     T += "partidas=" + std::to_string(E.Partidas) + "\n";
     T += EscreverCaminho(P.Caminho);
+    T += EscreverConquistas(P.Conquistas);
     return T;
+}
+
+FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso)
+{
+    const FEstatisticas& E = Progresso.Estatisticas;
+    return {
+        {"inimigos", E.Inimigos}, {"finalizacoes", E.Finalizacoes}, {"maiorCombo", E.MaiorCombo}, {"itens", E.Itens},
+        {"fasesConcluidas", E.FasesConcluidas}, {"vitorias", E.Vitorias}, {"partidas", E.Partidas},
+        {"finalizados", Progresso.Caminho.Finalizados}, {"poupados", Progresso.Caminho.Poupados},
+    };
+}
+
+std::vector<std::string> ConferirConquistasDoProgresso(const std::vector<FConquista>& Todas, FProgresso& Progresso)
+{
+    return ConferirConquistas(Todas, Progresso.Conquistas, MedidasDoProgresso(Progresso));
 }
 
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase)
