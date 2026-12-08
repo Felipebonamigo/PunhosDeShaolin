@@ -19,6 +19,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPoderes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 
@@ -2195,6 +2196,77 @@ void CenasDaHistoria()
     CONFERIR(Ev.size() == 1 && Ev[0].Tipo == EEventoDaHistoria::Fim && V.Acabou);
 }
 
+void ResultadoDaFase()
+{
+    CasoAtual = "resultado da fase";
+    std::vector<std::string> Erros;
+    const std::vector<FDestaque> Destaques = LerDestaques(LerArquivo("Data/Destaques.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Destaques.size() == 10);
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FDestaque> Ruins = LerDestaques(
+        "Id,Nome,Descricao,Medida,Sentido,Limite\n"
+        "a,A,,inimigos,maior,1\n"
+        "a,Repetido,,inimigos,maior,1\n"
+        "b,B,,voo,maior,1\n"
+        "c,C,,quedas,igual,1\n"
+        "d,,,quedas,maior,1\n"
+        "e,E,,quedas,maior,x\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 5);
+
+    double Valor = 0;
+    FFichaDaFase F;
+    F.DanoLevado = 42.5f;
+    CONFERIR(ValorDaFicha(F, "danoLevado", Valor) && Valor == 42.5);
+    CONFERIR(!ValorDaFicha(F, "nada", Valor));
+
+    // Sozinho: sem destaque.
+    CONFERIR(DistribuirDestaques(Destaques, {F}).empty());
+
+    // Dois monges: Long derruba mais; Shen apanha menos e esquiva mais.
+    FFichaDaFase Long, Shen;
+    Long.Jogador = 0; Long.Inimigos = 12; Long.Finalizacoes = 3; Long.MaiorCombo = 22; Long.DanoLevado = 300; Long.Pontos = 9000;
+    Shen.Jogador = 1; Shen.Inimigos = 7; Shen.Finalizacoes = 3; Shen.MaiorCombo = 9; Shen.DanoLevado = 80; Shen.EsquivasPerfeitas = 4; Shen.Pontos = 5000;
+    std::vector<FDestaqueGanho> G = DistribuirDestaques(Destaques, {Long, Shen});
+    // Punho de Ferro para Long; Sem Piedade empata (não sai); Correnteza seria de Long (já tem um); Intocável para Shen.
+    CONFERIR(G.size() == 2);
+    CONFERIR(G[0].Jogador == 0 && G[0].Destaque == "punhoDeFerro" && G[0].Valor == 12);
+    CONFERIR(G[1].Jogador == 1 && G[1].Destaque == "intocavel" && G[1].Valor == 80);
+
+    // O limite: ninguém passou de 2 derrubados, e o "menor" precisa ficar abaixo do limite.
+    FFichaDaFase A, B;
+    A.Jogador = 2; A.Inimigos = 2; A.DanoLevado = 400;
+    B.Jogador = 3; B.Inimigos = 1; B.DanoLevado = 500;
+    G = DistribuirDestaques(Destaques, {A, B});
+    CONFERIR(G.empty());
+    // Três monges: o terceiro também tem a sua chance (o Cabeça-Dura).
+    FFichaDaFase C;
+    C.Jogador = 2; C.Quedas = 3; C.DanoLevado = 600;
+    G = DistribuirDestaques(Destaques, {Long, Shen, C});
+    CONFERIR(G.size() == 3 && G[2].Jogador == 2 && G[2].Destaque == "cabecaDura");
+    // Cada monge, um destaque só.
+    std::vector<int> Quantos(4, 0);
+    for (const FDestaqueGanho& Ganho : G) ++Quantos[static_cast<size_t>(Ganho.Jogador)];
+    for (int Q : Quantos) CONFERIR(Q <= 1);
+
+    // A tela: confirmar só depois do mínimo; fecha com todos os presentes prontos ou no tempo máximo.
+    FTelaDeResultado T = ComecarResultado(0b0101);     // monges 0 e 2
+    CONFERIR(!AvancarResultado(T, 0.5f));
+    CONFERIR(!ConfirmarNoResultado(T, 0));
+    CONFERIR(!AvancarResultado(T, MinimoNoResultado));
+    CONFERIR(ConfirmarNoResultado(T, 0) && EstaPronto(T, 0));
+    CONFERIR(!ConfirmarNoResultado(T, 0));               // duas vezes não conta
+    CONFERIR(!ConfirmarNoResultado(T, 1));               // quem não está na tela
+    CONFERIR(!ConfirmarNoResultado(T, -1) && !ConfirmarNoResultado(T, 40));
+    CONFERIR(!AvancarResultado(T, 0.016f));
+    CONFERIR(ConfirmarNoResultado(T, 2));
+    CONFERIR(AvancarResultado(T, 0.016f));
+    FTelaDeResultado Sozinha = ComecarResultado(0b0001);
+    CONFERIR(!AvancarResultado(Sozinha, MaximoNoResultado - 0.1f));
+    CONFERIR(AvancarResultado(Sozinha, 0.2f));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2235,6 +2307,7 @@ int main()
     Dicas();
     Pausa();
     CenasDaHistoria();
+    ResultadoDaFase();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

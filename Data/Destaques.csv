@@ -1,0 +1,11 @@
+Id,Nome,Descricao,Medida,Sentido,Limite
+punhoDeFerro,Punho de Ferro,Derrubou mais inimigos,inimigos,maior,3
+semPiedade,Sem Piedade,Mais finalizações,finalizacoes,maior,1
+correnteza,Correnteza,O maior combo,maiorCombo,maior,10
+anjoDaGuarda,Anjo da Guarda,Levantou mais companheiros,levantou,maior,1
+intocavel,Intocável,Apanhou menos,danoLevado,menor,150
+folhaAoVento,Folha ao Vento,Mais esquivas perfeitas,esquivasPerfeitas,maior,2
+mestreDoCenario,Mestre do Cenário,Mais inimigos nas armadilhas,armadilhas,maior,2
+estiloDeDragao,Estilo de Dragão,A maior nota de estilo,notaMaxima,maior,3
+cabecaDura,Cabeça-Dura,Caiu mais vezes (e levantou),quedas,maior,2
+oMelhorDaFase,O Melhor da Fase,Mais pontos,pontos,maior,1
