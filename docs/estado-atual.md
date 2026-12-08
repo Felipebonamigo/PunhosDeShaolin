@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-09 na nuvem (menu e escolha do monge)
+- Núcleo `Nucleo/PDSProgresso.*`, testado: progresso em texto tolerante (qualquer arquivo vira progresso válido),
+  fase alcançada, recorde, dificuldade, opções, estatísticas; itens do menu; escolha dos dois monges; o que passa
+  de uma fase para a outra. `Data/Fases.csv` com a coluna `Mapa`. 305 conferências, 0 falhas.
+- `UPDSInstanciaDoJogo` (GameInstance no `DefaultEngine.ini`), `APDSModoDeLuta` (monge escolhido em campo); o diretor
+  passa de fase, guarda recorde e devolve vidas/chi/pontos na fase seguinte. Conferidor: 0 erros em 33 arquivos.
+- Conserto: a vida dos inimigos agora segue a dificuldade (antes ignorava); o tremor respeita a opção.
+
 ## 08/12/2026: PC-08 na nuvem (a fase)
 - Regras da fase no núcleo (`Nucleo/PDSFase.*`), testadas: ondas por distância, arena trancada centrada nos
   jogadores, inimigo a mais com dois jogadores, conclusão no fim; vidas, renascer, fim de jogo; itens (chá e
