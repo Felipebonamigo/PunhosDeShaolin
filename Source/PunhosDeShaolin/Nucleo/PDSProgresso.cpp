@@ -93,6 +93,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "fasesConcluidas") Contador(V, P.Estatisticas.FasesConcluidas);
         else if (Chave == "vitorias") Contador(V, P.Estatisticas.Vitorias);
         else if (Chave == "partidas") Contador(V, P.Estatisticas.Partidas);
+        else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
     P.Versao = VersaoDoProgresso;
     return P;
@@ -123,6 +124,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "fasesConcluidas=" + std::to_string(E.FasesConcluidas) + "\n";
     T += "vitorias=" + std::to_string(E.Vitorias) + "\n";
     T += "partidas=" + std::to_string(E.Partidas) + "\n";
+    T += EscreverCaminho(P.Caminho);
     return T;
 }
 
@@ -136,6 +138,11 @@ bool RegistrarRecorde(FProgresso& Progresso, long long Pontos)
     if (Pontos <= Progresso.Recorde) return false;
     Progresso.Recorde = Pontos;
     return true;
+}
+
+void ComecarHistoria(FProgresso& Progresso)
+{
+    Progresso.Caminho = FCaminho();
 }
 
 void ApagarProgresso(FProgresso& Progresso)

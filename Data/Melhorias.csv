@@ -1,0 +1,5 @@
+Name,Nome,Efeito,PorNivel,Niveis,Custo
+vida,Corpo de Ferro,vida,15,3,300
+chi,Respiração do Dragão,chi,1,2,400
+furia,Fúria Longa,furia,2,2,500
+forca,Punho de Pedra,forca,0.08,3,350

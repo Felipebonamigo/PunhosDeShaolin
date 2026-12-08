@@ -5,6 +5,7 @@
 // editado à mão nunca derruba o jogo; o que faltar vira padrão e o que sobrar é ignorado.
 #pragma once
 
+#include "PDSCaminho.h"
 #include "PDSFase.h"
 #include "PDSRegras.h"
 
@@ -54,6 +55,7 @@ struct FProgresso
     ENivelDeDificuldade Dificuldade = ENivelDeDificuldade::Normal;
     FOpcoes Opcoes;
     FEstatisticas Estatisticas;
+    FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
 };
 
 // Aceita QUALQUER texto e devolve um progresso válido (é também a migração de versões velhas).
@@ -64,6 +66,8 @@ std::string EscreverProgresso(const FProgresso& Progresso);
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase);
 // Devolve verdadeiro se é recorde novo.
 bool RegistrarRecorde(FProgresso& Progresso, long long Pontos);
+// Novo jogo: a história recomeça, e com ela o caminho (os finais, a experiência e as melhorias). O resto fica.
+void ComecarHistoria(FProgresso& Progresso);
 // Apagar guarda as opções: quem apaga quer recomeçar o jogo, não reconfigurar o som.
 void ApagarProgresso(FProgresso& Progresso);
 

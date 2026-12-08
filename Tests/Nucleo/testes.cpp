@@ -3,6 +3,7 @@
 // Cada caso confere uma decisão de design herdada do protótipo web.
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
@@ -1472,6 +1473,94 @@ void Armadilhas()
     CONFERIR(Erros.size() == 6);
 }
 
+void CaminhoDoMonge()
+{
+    CasoAtual = "Data/Melhorias.csv";
+    std::vector<std::string> Erros;
+    const std::vector<FMelhoria> Melhorias = LerMelhorias(LerArquivo("Data/Melhorias.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(Melhorias.size() == 4);
+    const FMelhoria* Vida = AcharMelhoria(Melhorias, "vida");
+    CONFERIR(Vida && Vida->Efeito == EEfeitoDaMelhoria::Vida && Vida->Niveis == 3);
+    if (!Vida) return;
+
+    // O destino de cada inimigo: só quem ficou tonto conta.
+    CONFERIR(DestinoDoInimigo(false, false) == EDestino::NaoConta);
+    CONFERIR(DestinoDoInimigo(true, false) == EDestino::Poupado);
+    CONFERIR(DestinoDoInimigo(true, true) == EDestino::Finalizado);
+    CONFERIR(DestinoDoInimigo(false, true) == EDestino::Finalizado);   // finalização de chi não precisa de tonto
+    FCaminho C;
+    CONFERIR(FinalDaHistoria(C) == EFinal::Disciplina);                // ninguém finalizado
+    RegistrarDestino(C, EDestino::Finalizado);
+    CONFERIR(FinalDaHistoria(C) == EFinal::Raiva);
+    RegistrarDestino(C, EDestino::Poupado);
+    RegistrarDestino(C, EDestino::NaoConta);
+    CONFERIR(C.Finalizados == 1 && C.Poupados == 1);
+    CONFERIR(FinalDaHistoria(C) == EFinal::Disciplina);                // empate: a disciplina
+
+    // Experiência: pontos da fase / 10, nunca negativa.
+    CONFERIR(GanharExperiencia(C, 2345) == 234);
+    CONFERIR(GanharExperiencia(C, -50) == 0);
+    CONFERIR(C.Experiencia == 234);
+
+    // Comprar: custo n × Custo, até o máximo, por monge.
+    C.Experiencia = Vida->Custo * 6;                                   // 1 + 2 + 3
+    CONFERIR(CustoDoProximoNivel(*Vida, 0) == Vida->Custo);
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
+    CONFERIR(C.Experiencia == 0);
+    CONFERIR(NivelDaMelhoria(C, "long", "vida") == 3);
+    CONFERIR(NivelDaMelhoria(C, "shen", "vida") == 0);
+    CONFERIR(CustoDoProximoNivel(*Vida, 3) == -1);
+    C.Experiencia = 100000;
+    CONFERIR(!ComprarMelhoria(C, Melhorias, "long", "vida"));          // no máximo
+    CONFERIR(!ComprarMelhoria(C, Melhorias, "long", "nada"));
+    CONFERIR(!ComprarMelhoria(C, Melhorias, "lo.ng", "chi"));
+    CONFERIR(C.Experiencia == 100000);
+    FCaminho Pobre;
+    CONFERIR(!ComprarMelhoria(Pobre, Melhorias, "shen", "vida"));
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "forca"));
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "chi"));
+    CONFERIR(ComprarMelhoria(C, Melhorias, "long", "furia"));
+
+    // O bônus do monge.
+    const FBonusDoMonge B = BonusDoMonge(C, Melhorias, "long");
+    CONFERIR(std::fabs(B.VidaExtra - Vida->PorNivel * 3) < 1e-3);
+    CONFERIR(B.ChiExtraPorAcerto == 1);
+    CONFERIR(B.FuriaExtra > 0.f && B.MultiplicadorDeDano > 1.f);
+    const FBonusDoMonge Nada = BonusDoMonge(C, Melhorias, "shen");
+    CONFERIR(Nada.VidaExtra == 0.f && Nada.ChiExtraPorAcerto == 0 && Nada.MultiplicadorDeDano == 1.f);
+
+    // Vai e volta pelo progresso; Novo jogo zera o caminho e guarda o resto.
+    FProgresso P;
+    P.Caminho = C;
+    P.Recorde = 777;
+    const FProgresso Volta = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Volta.Caminho.Finalizados == 1 && Volta.Caminho.Poupados == 1);
+    CONFERIR(Volta.Caminho.Experiencia == C.Experiencia);
+    CONFERIR(NivelDaMelhoria(Volta.Caminho, "long", "vida") == 3);
+    CONFERIR(NivelDaMelhoria(Volta.Caminho, "long", "forca") == 1);
+    const FProgresso Torto = LerProgresso("melhoria.long=3\nmelhoria..vida=2\nmelhoria.shen.vida=-1\nmelhoria.shen.chi=abc\npoupados=-4\n");
+    CONFERIR(Torto.Caminho.Niveis.empty() && Torto.Caminho.Poupados == 0);
+    FProgresso Novo = Volta;
+    ComecarHistoria(Novo);
+    CONFERIR(Novo.Caminho.Niveis.empty() && Novo.Caminho.Experiencia == 0 && Novo.Caminho.Finalizados == 0);
+    CONFERIR(Novo.Recorde == 777);
+
+    // Linhas ruins.
+    Erros.clear();
+    const std::vector<FMelhoria> Ruins = LerMelhorias("Name,Efeito,PorNivel,Niveis,Custo\n"
+                                                      "ok,vida,10,2,100\n"
+                                                      "a,voar,1,1,100\n"         // efeito desconhecido
+                                                      "b.c,vida,1,1,100\n"       // ponto no id
+                                                      "d,vida,0,1,100\n"         // sem efeito
+                                                      "ok,chi,1,1,100\n", Erros); // repetido
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 4);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1502,6 +1591,7 @@ int main()
     GolpeConjunto();
     PoderesEFuria();
     Armadilhas();
+    CaminhoDoMonge();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
