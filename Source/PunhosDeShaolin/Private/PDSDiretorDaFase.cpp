@@ -60,6 +60,23 @@ void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
     bTabelasOk = LerTabelas();
+    if (bTabelasOk && bSobrevivencia)
+    {
+        std::string Texto;
+        std::vector<std::string> Erros;
+        if (LerArquivoDeDados(TEXT("Sobrevivencia.csv"), Texto))
+        {
+            TiposDaSobrevivencia = LerSobrevivencia(Texto, Erros);
+        }
+        for (const std::string& Erro : Erros)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("Sobrevivencia: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+        }
+        bTabelasOk = !TiposDaSobrevivencia.empty();
+        // A arena é a fase inteira, trancada desde o começo.
+        Estado.Travado = true;
+        Estado.CentroDaArena = Comprimento * 0.5f;
+    }
     if (bTocarCenas && !LerHistoria())
     {
         bTocarCenas = false;
@@ -331,6 +348,87 @@ void APDSDiretorDaFase::SoltarOnda()
     AoOndaComecar.Broadcast(Estado.Onda + 1, static_cast<int32>(Ondas.size()));
 }
 
+void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosVivos, int32 Monges)
+{
+    switch (AvancarSobrevivencia(EstadoDaSobrevivencia, DeltaSeconds, InimigosVivos, OndaDaSobrevivencia.Fila.empty()))
+    {
+    case EEventoDaSobrevivencia::OndaComecou:
+    {
+        UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+        if (!Luta)
+        {
+            return;
+        }
+        OndaDaSobrevivencia = GerarOnda(TiposDaSobrevivencia, EstadoDaSobrevivencia.Onda, Monges, Luta->GetAleatorio());
+        if (OndaDaSobrevivencia.ChaNoComeco)
+        {
+            PorChaNoMeio();
+        }
+        const float Meia = LarguraDaArena * 0.5f;
+        if (!OndaDaSobrevivencia.Chefe.empty())
+        {
+            APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(OndaDaSobrevivencia.Chefe.c_str()),
+                Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
+                MultiplicadorDoChefe(Monges) * OndaDaSobrevivencia.VidaDoChefe);
+            InimigosVivos += Chefe ? 1 : 0;
+        }
+        FazerEntrarDaFila(InimigosVivos);
+        AoOndaComecar.Broadcast(EstadoDaSobrevivencia.Onda, 0);
+        break;
+    }
+    case EEventoDaSobrevivencia::OndaVencida:
+        AoOndaVencida.Broadcast(EstadoDaSobrevivencia.Vencidas, 0);
+        break;
+    case EEventoDaSobrevivencia::Nada:
+        if (EstadoDaSobrevivencia.Etapa == EEtapaDaSobrevivencia::Lutando)
+        {
+            FazerEntrarDaFila(InimigosVivos);
+        }
+        break;
+    }
+}
+
+void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
+{
+    UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+    const float Meia = LarguraDaArena * 0.5f;
+    const float VidaDaOnda = VidaDosComuns(EstadoDaSobrevivencia.Onda);
+    for (const std::string& Tipo : QuemEntraAgora(OndaDaSobrevivencia, InimigosVivos))
+    {
+        const float Extra = Luta ? Luta->GetAleatorio().Entre(0.f, 200.f) : 0.f;
+        const float AoLado = Luta ? Luta->GetAleatorio().Entre(-0.5f, 0.5f) * ProfundidadeDaArena : 0.f;
+        FazerNascer(UTF8_TO_TCHAR(Tipo.c_str()), Estado.CentroDaArena + LadoDaEntrada * (Meia + DistanciaDeEntrada + Extra), AoLado, VidaDaOnda);
+        LadoDaEntrada = -LadoDaEntrada;
+    }
+}
+
+void APDSDiretorDaFase::PorChaNoMeio()
+{
+    TSubclassOf<APDSItem> Classe = ClasseDoCha ? ClasseDoCha : TSubclassOf<APDSItem>(APDSItem::StaticClass());
+    FActorSpawnParameters Parametros;
+    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, NoMundo(Estado.CentroDaArena, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), FRotator::ZeroRotator, Parametros))
+    {
+        Novo->Tipo = EPDSItem::Cha;
+    }
+}
+
+int64 APDSDiretorDaFase::PontosDoGrupo(const TArray<APDSLutador*>& Jogadores) const
+{
+    int64 Soma = 0;
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        Soma += Jogador && Jogador->Combate ? Jogador->Combate->GetPontos() : 0;
+    }
+    return Soma;
+}
+
+float APDSDiretorDaFase::GetDescansoQueFalta() const
+{
+    return bSobrevivencia && EstadoDaSobrevivencia.Etapa == EEtapaDaSobrevivencia::Descanso
+        ? FMath::Max(0.f, DescansoEntreOndas - EstadoDaSobrevivencia.Tempo) : 0.f;
+}
+
 float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
 {
     return FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D());
@@ -440,7 +538,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
-    if (Vivos > 0)
+    if (Vivos > 0 && bSobrevivencia)
+    {
+        RodarSobrevivencia(DeltaSeconds, InimigosVivos, Jogadores.Num());
+    }
+    else if (Vivos > 0)
     {
         JogadoresNaOnda = Jogadores.Num();
         switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos))
@@ -674,7 +776,16 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             {
                 Melhor = Jogador->Combate ? FMath::Max(Melhor, Jogador->Combate->GetPontos()) : Melhor;
             }
-            Instancia->RegistrarFimDeJogo(Melhor);
+            if (bSobrevivencia)
+            {
+                const int64 DoGrupo = PontosDoGrupo(Jogadores);
+                const int32 Vencidas = EstadoDaSobrevivencia.Vencidas;
+                AoFimDaSobrevivencia.Broadcast(Vencidas, DoGrupo, Instancia->RegistrarSobrevivencia(Vencidas, DoGrupo));
+            }
+            else
+            {
+                Instancia->RegistrarFimDeJogo(Melhor);
+            }
         }
         AoFimDeJogo.Broadcast();
     }
@@ -703,7 +814,9 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
         }
     }
 
-    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    // A Sobrevivência não mexe no final da história.
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia && !bSobrevivencia)
     {
         Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto());
     }
@@ -834,7 +947,7 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
 
     // Quem vem da fase anterior traz vidas, chi, pontos e pelo menos metade da vida (regra do núcleo).
     FJogadorSalvo Salvo;
-    if (Fase <= 0 || !Instancia || Instancia->GetFaseAtual() != Fase || !Jogador->Combate
+    if (Fase <= 0 || bSobrevivencia || !Instancia || Instancia->GetFaseAtual() != Fase || !Jogador->Combate
         || !Instancia->PegarJogadorSalvo(IndiceDoJogador(Jogador), Salvo))
     {
         return;

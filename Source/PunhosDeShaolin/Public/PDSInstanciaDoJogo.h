@@ -160,6 +160,20 @@ public:
     // O diretor avisa: todos sem vidas. Guarda o recorde. Verdadeiro se é recorde novo.
     bool RegistrarFimDeJogo(int64 Pontos);
 
+    // ── Sobrevivência (Nucleo/PDSSobrevivencia.h) ───────────────────────────────────────
+    // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")
+    bool AbrirSobrevivencia();
+
+    // O diretor avisa: a partida acabou. Guarda o recorde; verdadeiro se bateu o de ondas ou o de pontos.
+    bool RegistrarSobrevivencia(int32 Vencidas, int64 Pontos);
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Sobrevivência")
+    int32 GetRecordeDeOndas() const { return static_cast<int32>(Progresso.Sobrevivencia.Onda); }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Sobrevivência")
+    int64 GetRecordeDePontosNaSobrevivencia() const { return Progresso.Sobrevivencia.Pontos; }
+
     // O que o jogador trouxe da fase anterior (vidas, chi, vida, pontos). Falso se começa do zero.
     bool PegarJogadorSalvo(int32 Jogador, PDS::Regras::FJogadorSalvo& Saida) const;
 

@@ -18,6 +18,7 @@
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
 #include "PDSResultado.h"
+#include "PDSSobrevivencia.h"
 #include "PDSTipos.h"
 #include "PDSDiretorDaFase.generated.h"
 
@@ -46,6 +47,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFala, FName, Quem, FText, T
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFimDaCena, FName, Cena, bool, bPulou);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSFichaDaFase>&, Fichas, const TArray<FPDSDestaque>&, Destaques);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFimDaSobrevivencia, int32, Vencidas, int64, Pontos, bool, bRecorde);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSDiretorDaFase : public AActor
@@ -190,6 +192,23 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
     float GetTempoQueFaltaNoResultado() const;
 
+    // ── Sobrevivência (Data/Sobrevivencia.csv; regras em Nucleo/PDSSobrevivencia.h) ─────
+    // Ligado no diretor do mapa L_Sobrevivencia: a arena fica trancada e as ondas não acabam. A fase dele é a
+    // FaseDaSobrevivencia (10). AoOndaComecar e AoOndaVencida valem aqui também (o total vem 0).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Sobrevivência")
+    bool bSobrevivencia = false;
+
+    // Todos sem vidas: quantas ondas venceram, os pontos do grupo e se bateu o recorde (vem antes do AoFimDeJogo).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Sobrevivência")
+    FPDSAoFimDaSobrevivencia AoFimDaSobrevivencia;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Sobrevivência")
+    int32 GetOndaDaSobrevivencia() const { return EstadoDaSobrevivencia.Onda; }
+
+    // Segundos até a próxima onda (0 lutando).
+    UFUNCTION(BlueprintPure, Category = "Fase|Sobrevivência")
+    float GetDescansoQueFalta() const;
+
     // ── Comandos e leitura ──────────────────────────────────────────────────────────────
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
     UFUNCTION(BlueprintCallable, Category = "Fase")
@@ -249,6 +268,11 @@ private:
     void AbrirResultado();
     void FecharResultado();
 
+    void RodarSobrevivencia(float DeltaSeconds, int32 InimigosVivos, int32 Monges);
+    void FazerEntrarDaFila(int32 InimigosVivos);
+    void PorChaNoMeio();
+    int64 PontosDoGrupo(const TArray<APDSLutador*>& Jogadores) const;
+
     UFUNCTION()
     void QuandoChefeMudarEtapa(EPDSEtapaDoChefe Etapa);
     void AbrirProximaFase();
@@ -280,4 +304,9 @@ private:
     std::vector<PDS::Regras::FDestaque> Destaques;
     PDS::Regras::FTelaDeResultado TelaDeResultado;
     bool bNoResultado = false;
+
+    std::vector<PDS::Regras::FTipoDaSobrevivencia> TiposDaSobrevivencia;
+    PDS::Regras::FSobrevivencia EstadoDaSobrevivencia;
+    PDS::Regras::FOndaDaSobrevivencia OndaDaSobrevivencia;
+    float LadoDaEntrada = 1.f;
 };

@@ -447,6 +447,21 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
     return bRecorde;
 }
 
+bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
+{
+    // Ninguém traz vida nem pontos da história para a arena.
+    for (bool& Tem : bTemSalvo) { Tem = false; }
+    return AbrirFase(FaseDaSobrevivencia);
+}
+
+bool UPDSInstanciaDoJogo::RegistrarSobrevivencia(int32 Vencidas, int64 Pontos)
+{
+    const bool bRecorde = AnotarSobrevivencia(Progresso.Sobrevivencia, Vencidas, Pontos);
+    Salvar();
+    ConferirAgora();
+    return bRecorde;
+}
+
 bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida) const
 {
     if (Jogador < 0 || Jogador >= MaximoDeJogadores || !bTemSalvo[Jogador])
