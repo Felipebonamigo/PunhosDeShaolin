@@ -14,6 +14,7 @@
 #include "Misc/Paths.h"
 #include "PDSComponenteSangue.h"
 #include "PDSInimigo.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -195,7 +196,9 @@ void UPDSComponenteCombate::LigarCameraLenta(bool bLigar)
         return;
     }
     bCameraLentaLigada = bLigar;
-    UGameplayStatics::SetGlobalTimeDilation(this, bLigar ? EscalaDaCameraLenta : 1.f);
+    // Com a câmera lenta desligada nas opções, o estado anda igual, só o mundo não fica lento.
+    const bool bLenta = bLigar && UPDSInstanciaDoJogo::CameraLentaPermitida(this);
+    UGameplayStatics::SetGlobalTimeDilation(this, bLenta ? EscalaDaCameraLenta : 1.f);
 }
 
 void UPDSComponenteCombate::EndPlay(const EEndPlayReason::Type Motivo)

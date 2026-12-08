@@ -235,6 +235,31 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     bool QuerTremor() const { return Progresso.Opcoes.Tremor; }
 
+    // ── Acessibilidade (Nucleo/PDSAcessibilidade.h) ─────────────────────────────────────
+    // A cor do jogador (0 a 3) na paleta escolhida, pronta para o material (linear).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    FLinearColor GetCorDoJogador(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    EPDSFormaDoJogador GetFormaDoJogador(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    float GetTamanhoDoTexto() const { return Progresso.Opcoes.TamanhoDoTexto; }
+
+    // Multiplica a força dos clarões (pós-processo, Niagara): 1 ligado, 0,35 desligado.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    float GetIntensidadeDosClaroes() const { return Progresso.Opcoes.Claroes ? 1.f : 0.35f; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    bool QuerCameraLenta() const { return Progresso.Opcoes.CameraLenta; }
+
+    // Multiplica a vibração do controle (o Blueprint passa como escala do Force Feedback).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    float GetVibracao() const { return Progresso.Opcoes.Vibracao; }
+
+    // Sem instância (teste no editor sem o jogo), a câmera lenta vale.
+    static bool CameraLentaPermitida(const UObject* Contexto);
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     bool QuerSangue() const { return Progresso.Opcoes.Sangue; }
 

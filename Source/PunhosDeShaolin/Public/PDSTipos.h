@@ -69,6 +69,24 @@ enum class EPDSItemDoMenu : uint8
     Sair,
 };
 
+// As cores dos jogadores (PDS::Regras::EPaletaDosJogadores): a padrão ou a que separa as quatro para daltonismo.
+UENUM(BlueprintType)
+enum class EPDSPaletaDosJogadores : uint8
+{
+    Padrao,
+    Daltonismo,
+};
+
+// A forma de cada jogador no marcador e na faixa: a cor nunca é a única pista.
+UENUM(BlueprintType)
+enum class EPDSFormaDoJogador : uint8
+{
+    Circulo,
+    Triangulo,
+    Quadrado,
+    Losango,
+};
+
 UENUM(BlueprintType)
 enum class EPDSQualidade : uint8
 {
@@ -104,6 +122,25 @@ struct FPDSOpcoes
     // As dicas que ensinam jogando (Data/Dicas.csv).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
     bool bDicas = true;
+
+    // ── Acessibilidade ──
+    // Escala das legendas, dicas e menus (0,8 a 1,6).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade", meta = (ClampMin = "0.8", ClampMax = "1.6"))
+    float TamanhoDoTexto = 1.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade")
+    EPDSPaletaDosJogadores Paleta = EPDSPaletaDosJogadores::Padrao;
+
+    // Clarões fortes na tela (finalização, poder, raio); desligado, ficam suaves.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade")
+    bool bClaroes = true;
+
+    // Câmera lenta da esquiva perfeita e da finalização.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade")
+    bool bCameraLenta = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade", meta = (ClampMin = "0", ClampMax = "1"))
+    float Vibracao = 1.f;
 };
 
 // Parte do corpo que o desmembramento arranca (PDS::Regras::EParte).

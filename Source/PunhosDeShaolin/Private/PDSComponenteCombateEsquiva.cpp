@@ -8,6 +8,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "PDSInstanciaDoJogo.h"
 #include "TimerManager.h"
 
 using namespace PDS::Regras;
@@ -74,7 +75,8 @@ void UPDSComponenteCombate::AtualizarEsquiva(float DeltaTime)
 void UPDSComponenteCombate::CameraLentaDaEsquiva()
 {
     // Não briga com a câmera lenta da finalização, nem com outra esquiva perfeita já lenta.
-    if (bCameraLentaLigada || bLentaDaEsquiva || UGameplayStatics::GetGlobalTimeDilation(this) < 0.99f)
+    if (bCameraLentaLigada || bLentaDaEsquiva || UGameplayStatics::GetGlobalTimeDilation(this) < 0.99f
+        || !UPDSInstanciaDoJogo::CameraLentaPermitida(this))
     {
         return;
     }

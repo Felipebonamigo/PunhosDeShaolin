@@ -733,6 +733,11 @@ FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
     Saida.Qualidade = O.Qualidade == EQualidade::Media ? EPDSQualidade::Media : EPDSQualidade::Alta;
     Saida.bSangue = O.Sangue;
     Saida.bDicas = O.Dicas;
+    Saida.TamanhoDoTexto = O.TamanhoDoTexto;
+    Saida.Paleta = O.Paleta == EPaletaDosJogadores::Daltonismo ? EPDSPaletaDosJogadores::Daltonismo : EPDSPaletaDosJogadores::Padrao;
+    Saida.bClaroes = O.Claroes;
+    Saida.bCameraLenta = O.CameraLenta;
+    Saida.Vibracao = O.Vibracao;
     return Saida;
 }
 
@@ -746,8 +751,32 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.Qualidade = Novas.Qualidade == EPDSQualidade::Media ? EQualidade::Media : EQualidade::Alta;
     O.Sangue = Novas.bSangue;
     O.Dicas = Novas.bDicas;
+    O.TamanhoDoTexto = LimitarTamanhoDoTexto(Novas.TamanhoDoTexto);
+    O.Paleta = Novas.Paleta == EPDSPaletaDosJogadores::Daltonismo ? EPaletaDosJogadores::Daltonismo : EPaletaDosJogadores::Padrao;
+    O.Claroes = Novas.bClaroes;
+    O.CameraLenta = Novas.bCameraLenta;
+    O.Vibracao = FMath::Clamp(Novas.Vibracao, 0.f, 1.f);
     AplicarOpcoes();
     Salvar();
+}
+
+FLinearColor UPDSInstanciaDoJogo::GetCorDoJogador(int32 Jogador) const
+{
+    const FCor Cor = PDS::Regras::CorDoJogador(Progresso.Opcoes.Paleta, Jogador);
+    // A tabela é sRGB; o material quer linear.
+    return FLinearColor::FromSRGBColor(FColor(static_cast<uint8>(FMath::RoundToInt(Cor.R * 255.f)),
+        static_cast<uint8>(FMath::RoundToInt(Cor.G * 255.f)), static_cast<uint8>(FMath::RoundToInt(Cor.B * 255.f))));
+}
+
+EPDSFormaDoJogador UPDSInstanciaDoJogo::GetFormaDoJogador(int32 Jogador) const
+{
+    return static_cast<EPDSFormaDoJogador>(static_cast<uint8>(PDS::Regras::FormaDoJogador(Jogador)));
+}
+
+bool UPDSInstanciaDoJogo::CameraLentaPermitida(const UObject* Contexto)
+{
+    const UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    return !Instancia || Instancia->QuerCameraLenta();
 }
 
 void UPDSInstanciaDoJogo::AplicarOpcoes()
