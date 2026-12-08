@@ -446,6 +446,10 @@ void APDSInimigo::FecharCenaFinal()
             }
         }
     }
+    if (bPerfeita)
+    {
+        UPDSInstanciaDoJogo::MedirPor(this, TEXT("cenasPerfeitas"));
+    }
     MongesNaCena.Reset();
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {

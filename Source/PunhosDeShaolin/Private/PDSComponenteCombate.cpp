@@ -747,6 +747,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             if (bPerfeita)
             {
                 RegistrarEstilo(EAcaoDeEstilo::EsquivaPerfeita);
+                UPDSInstanciaDoJogo::MedirPor(this, TEXT("esquivasPerfeitas"));
                 CameraLentaDaEsquiva();
                 AoEsquivar.Broadcast(true);
             }

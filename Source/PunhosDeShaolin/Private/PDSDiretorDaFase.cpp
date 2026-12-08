@@ -326,6 +326,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                     Registro.bMorteContada = false;
                     Situacao.Vivo = true;
                     AoJogadorLevantado.Broadcast(Jogador);
+                    UPDSInstanciaDoJogo::MedirPor(this, TEXT("levantou"));
                 }
             }
         }

@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — a parte do combate que as armadilhas do cenário (APDSArmadilhaDoCenario) e o caminho do monge
 // usam. As regras estão no núcleo (Nucleo/PDSArmadilha.h e Nucleo/PDSCaminho.h).
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
 
 #include "Animation/AnimMontage.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -75,6 +76,10 @@ void UPDSComponenteCombate::Prender(float Segundos)
 int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
 {
     RegistrarEstilo(EAcaoDeEstilo::Armadilha);
+    if (Lado == EPDSLado::Jogador)
+    {
+        UPDSInstanciaDoJogo::MedirPor(this, TEXT("armadilhas"));
+    }
     return EstiloDaArmadilha(Combo, Armadilha);
 }
 
@@ -106,6 +111,10 @@ void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
     if (NotaDoMedidor(Estilo) != Antes)
     {
         AoMudarNota.Broadcast(GetNotaDeEstilo());
+        if (Lado == EPDSLado::Jogador)
+        {
+            UPDSInstanciaDoJogo::AnotarMaximoPor(this, TEXT("notaMaxima"), static_cast<int64>(NotaDoMedidor(Estilo)));
+        }
     }
 }
 
@@ -135,5 +144,12 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
     if (bEncheChi && ChiExtraPorAcerto > 0 && Combo.Chi > ChiAntes)
     {
         Combo.Chi = FMath::Min(ChiMaximo, Combo.Chi + ChiExtraPorAcerto);
+    }
+    if (Lado == EPDSLado::Jogador)
+    {
+        if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        {
+            Instancia->AnotarCombo(Combo.Contagem);
+        }
     }
 }

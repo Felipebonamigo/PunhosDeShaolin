@@ -12,6 +12,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSInimigo.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -110,6 +111,10 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
         Chefe.Reset();
     }
     AoChefeCair.Broadcast(Quem);
+    if (Quem)
+    {
+        UPDSInstanciaDoJogo::MedirPor(this, FName(*(TEXT("chefe.") + Quem->IdDoLutador.ToString())));
+    }
 }
 
 const FGolpeFinal* UPDSSubsistemaLuta::AcharGolpeFinal(FName IdDoChefe) const
@@ -224,6 +229,7 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
         Centro = (Centro + B->GetOwner()->GetActorLocation()) * 0.5f;
     }
     AoGolpeConjunto.Broadcast(A->GetOwner(), B ? B->GetOwner() : nullptr, Conjunto.Solo, Centro);
+    UPDSInstanciaDoJogo::MedirPor(this, TEXT("conjuntos"));
 
     TWeakObjectPtr<AActor> Quem(A->GetOwner());
     FTimerHandle Timer;

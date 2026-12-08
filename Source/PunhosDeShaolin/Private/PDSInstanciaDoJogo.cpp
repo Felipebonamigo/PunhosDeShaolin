@@ -83,6 +83,22 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Melhorias.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+
+    // As conquistas.
+    FString TextoDasConquistas;
+    std::vector<std::string> ErrosDasConquistas;
+    if (FFileHelper::LoadFileToString(TextoDasConquistas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Conquistas.csv"))))
+    {
+        TabelaDeConquistas = LerConquistas(std::string(TCHAR_TO_UTF8(*TextoDasConquistas)), ErrosDasConquistas);
+    }
+    else
+    {
+        ErrosDasConquistas.push_back("não consegui ler Data/Conquistas.csv: o jogo fica sem conquistas");
+    }
+    for (const std::string& Erro : ErrosDasConquistas)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Conquistas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
 }
 
 void UPDSInstanciaDoJogo::OnStart()
@@ -336,6 +352,21 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
     }
     ExperienciaDaUltimaFase = GanharExperiencia(Progresso.Caminho, PontosNaFase);
 
+    // Ninguém terminou a fase com menos vidas do que trouxe: fase sem perder vida.
+    bool bSemPerderVida = true;
+    for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
+    {
+        const int32 Trouxe = bTemSalvo[i] ? Salvos[i].Vidas : VidasIniciais;
+        if (Jogadores[i] && Vidas.IsValidIndex(i) && Vidas[i] < Trouxe)
+        {
+            bSemPerderVida = false;
+        }
+    }
+    if (bSemPerderVida)
+    {
+        SomarMedida(Progresso.Conquistas, "fasesSemMorrer", 1);
+    }
+
     for (bool& Tem : bTemSalvo) { Tem = false; }
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
@@ -365,12 +396,18 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
         RegistrarRecorde(Progresso, Melhor);
         ProximaFase = 0;
         bVenceu = true;
+        SomarMedida(Progresso.Conquistas, FinalDaHistoria(Progresso.Caminho) == EFinal::Raiva ? "final.raiva" : "final.disciplina", 1);
+        if (Progresso.Dificuldade == ENivelDeDificuldade::Dificil)
+        {
+            SomarMedida(Progresso.Conquistas, "vitoria.dificil", 1);
+        }
     }
     else
     {
         RegistrarFaseAlcancada(Progresso, Fase + 1);
         ProximaFase = Fase + 1;
     }
+    ConferirAgora();
     Salvar();
     return bUltima;
 }
@@ -411,6 +448,130 @@ void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
     {
         ++Progresso.Estatisticas.Finalizacoes;
     }
+    ConferirAgora();
+}
+
+// ── Conquistas ───────────────────────────────────────────────────────────────────────────
+
+namespace
+{
+std::string NomeDaMedida(FName Nome)
+{
+    return std::string(TCHAR_TO_UTF8(*Nome.ToString()));
+}
+
+FText TextoDoNucleo(const std::string& Texto)
+{
+    return FText::FromString(UTF8_TO_TCHAR(Texto.c_str()));
+}
+} // namespace
+
+void UPDSInstanciaDoJogo::ConferirAgora()
+{
+    const std::vector<std::string> Novas = ConferirConquistasDoProgresso(TabelaDeConquistas, Progresso);
+    if (Novas.empty())
+    {
+        return;
+    }
+    for (const std::string& Id : Novas)
+    {
+        const FConquista* Conquista = AcharConquista(TabelaDeConquistas, Id);
+        AoGanharConquista.Broadcast(FName(UTF8_TO_TCHAR(Id.c_str())), Conquista ? TextoDoNucleo(Conquista->Nome) : FText::GetEmpty());
+    }
+    // Conquista é rara: grava na hora (uma queda do jogo não a leva).
+    Salvar();
+}
+
+void UPDSInstanciaDoJogo::Medir(FName Medida, int64 Quanto)
+{
+    SomarMedida(Progresso.Conquistas, NomeDaMedida(Medida), Quanto);
+    ConferirAgora();
+}
+
+void UPDSInstanciaDoJogo::AnotarMedidaMaxima(FName Medida, int64 Valor)
+{
+    AnotarMaximo(Progresso.Conquistas, NomeDaMedida(Medida), Valor);
+    ConferirAgora();
+}
+
+void UPDSInstanciaDoJogo::AnotarCombo(int32 Contagem)
+{
+    if (Contagem > Progresso.Estatisticas.MaiorCombo)
+    {
+        Progresso.Estatisticas.MaiorCombo = Contagem;
+        ConferirAgora();
+    }
+}
+
+void UPDSInstanciaDoJogo::MedirPor(const UObject* Contexto, FName Medida, int64 Quanto)
+{
+    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    {
+        Instancia->Medir(Medida, Quanto);
+    }
+}
+
+void UPDSInstanciaDoJogo::AnotarMaximoPor(const UObject* Contexto, FName Medida, int64 Valor)
+{
+    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    {
+        Instancia->AnotarMedidaMaxima(Medida, Valor);
+    }
+}
+
+TArray<FName> UPDSInstanciaDoJogo::GetConquistas() const
+{
+    TArray<FName> Ids;
+    for (const FConquista& C : TabelaDeConquistas)
+    {
+        Ids.Add(FName(UTF8_TO_TCHAR(C.Id.c_str())));
+    }
+    return Ids;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDaConquista(FName Id) const
+{
+    const FConquista* C = AcharConquista(TabelaDeConquistas, NomeDaMedida(Id));
+    if (!C)
+    {
+        return FText::GetEmpty();
+    }
+    if (C->Oculta && !ConquistaGanha(Progresso.Conquistas, C->Id))
+    {
+        return FText::FromString(TEXT("???"));
+    }
+    return TextoDoNucleo(C->Nome);
+}
+
+FText UPDSInstanciaDoJogo::GetDescricaoDaConquista(FName Id) const
+{
+    const FConquista* C = AcharConquista(TabelaDeConquistas, NomeDaMedida(Id));
+    if (!C || (C->Oculta && !ConquistaGanha(Progresso.Conquistas, C->Id)))
+    {
+        return FText::GetEmpty();
+    }
+    return TextoDoNucleo(C->Descricao);
+}
+
+bool UPDSInstanciaDoJogo::EstaGanha(FName Id) const
+{
+    return ConquistaGanha(Progresso.Conquistas, NomeDaMedida(Id));
+}
+
+float UPDSInstanciaDoJogo::GetFracaoDaConquista(FName Id) const
+{
+    const FConquista* C = AcharConquista(TabelaDeConquistas, NomeDaMedida(Id));
+    return C ? FracaoDaConquista(*C, Progresso.Conquistas, MedidasDoProgresso(Progresso)) : 0.f;
+}
+
+int32 UPDSInstanciaDoJogo::GetConquistasGanhas() const
+{
+    int32 Ganhas = 0;
+    for (const FConquista& C : TabelaDeConquistas)
+    {
+        Ganhas += ConquistaGanha(Progresso.Conquistas, C.Id) ? 1 : 0;
+    }
+    return Ganhas;
 }
 
 // ── O caminho do monge ───────────────────────────────────────────────────────────────────

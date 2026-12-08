@@ -18,6 +18,8 @@ class USoundClass;
 class USoundMix;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
+// Uma conquista nova (o aviso no canto da tela escuta este).
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSInstanciaDoJogo : public UGameInstance
@@ -223,7 +225,50 @@ protected:
     // Já com o mundo de pé: é aqui que o som e a janela recebem as opções guardadas.
     virtual void OnStart() override;
 
+public:
+    // ── Conquistas (Nucleo/PDSConquistas.h, Data/Conquistas.csv) ─────────────────────────
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Conquistas")
+    FPDSAoGanharConquista AoGanharConquista;
+
+    // Soma num contador ("chefe.graoPresa", "esquivasPerfeitas"...) e confere as conquistas.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Conquistas")
+    void Medir(FName Medida, int64 Quanto = 1);
+
+    // Contador que guarda o maior valor visto ("notaMaxima").
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Conquistas")
+    void AnotarMedidaMaxima(FName Medida, int64 Valor);
+
+    // O maior combo de um monge (vai para as estatísticas).
+    void AnotarCombo(int32 Contagem);
+
+    // Atalhos para quem só tem um ator ou componente na mão (sem instância, não faz nada).
+    static void MedirPor(const UObject* Contexto, FName Medida, int64 Quanto = 1);
+    static void AnotarMaximoPor(const UObject* Contexto, FName Medida, int64 Valor);
+
+    // Para a tela de conquistas: na ordem da tabela.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    TArray<FName> GetConquistas() const;
+
+    // Oculta e ainda não ganha: "???".
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    FText GetNomeDaConquista(FName Id) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    FText GetDescricaoDaConquista(FName Id) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    bool EstaGanha(FName Id) const;
+
+    // 0 a 1, para a barra.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    float GetFracaoDaConquista(FName Id) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
+    int32 GetConquistasGanhas() const;
+
 private:
+    // Confere a tabela; avisa e grava se saiu alguma nova.
+    void ConferirAgora();
     void Salvar() const;
     void AplicarOpcoes();
     void PrepararEscolha(int32 Inicio);
@@ -232,6 +277,7 @@ private:
     PDS::Regras::FProgresso Progresso;
     // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
     std::vector<PDS::Regras::FMelhoria> Melhorias;
+    std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;
     PDS::Regras::FJogadorSalvo Salvos[PDS::Regras::MaximoDeJogadores];
