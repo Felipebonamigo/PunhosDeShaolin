@@ -87,6 +87,7 @@ void UPDSComponenteCombate::BeginPlay()
         GravidadeNormal = Movimento->GravityScale;
     }
     RecarregarGolpes();
+    RecarregarFinalizacoes();
 }
 
 bool UPDSComponenteCombate::RecarregarGolpes()
@@ -203,6 +204,11 @@ void UPDSComponenteCombate::Especial()
     {
         return;
     }
+    // Perto de um tonto, com chi bastante, o especial vira a finalização de chi.
+    if (Estado == EPDSEstado::Livre && TentarFinalizacaoDeChi())
+    {
+        return;
+    }
     if (!bChiInfinito && !GastarChi(Combo, GolpeEspecial->Chi))
     {
         return;
@@ -271,6 +277,7 @@ void UPDSComponenteCombate::Restaurar()
     Combo = FCombo();
     Intocavel = 0.f;
     bFoiFinalizado = false;
+    bMorteNoRoteiro = false;
     MudarEstado(EPDSEstado::Livre);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
@@ -296,6 +303,7 @@ void UPDSComponenteCombate::Renascer()
     Combo.Tempo = 0.f;
     Intocavel = InvulneravelAoRenascer;
     bFoiFinalizado = false;
+    bMorteNoRoteiro = false;
     MudarEstado(EPDSEstado::Livre);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
@@ -371,6 +379,10 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     else if (Estado == EPDSEstado::Agarrando)
     {
         AtualizarAgarrao(DeltaTime);
+    }
+    else if (Estado == EPDSEstado::Finalizando && bComRoteiro)
+    {
+        AvancarFinalizacao(DeltaTime);
     }
     AtualizarCorpo();
 }
@@ -712,10 +724,11 @@ void UPDSComponenteCombate::AtualizarCorpo()
         AtualizarArremessado();
         break;
     case EPDSEstado::Finalizando:
-        if (TempoNoEstado >= DuracaoDaFinalizacao) { MudarEstado(EPDSEstado::Livre); }
+        // Com roteiro, quem termina é o roteiro (AvancarFinalizacao).
+        if (!bComRoteiro && TempoNoEstado >= DuracaoDaFinalizacao) { MudarEstado(EPDSEstado::Livre); }
         break;
     case EPDSEstado::Finalizado:
-        if (TempoNoEstado >= MorteNaFinalizacao) { MorrerNaFinalizacao(); }
+        if (!bMorteNoRoteiro && TempoNoEstado >= MorteNaFinalizacao) { MorrerNaFinalizacao(); }
         break;
     case EPDSEstado::Morto:
         if (Movimento && Movimento->IsMovingOnGround() && TempoNoEstado >= TempoMinimoNoAr)

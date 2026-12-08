@@ -114,7 +114,7 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
     {
         Entrada = FAcertoEntrada();
         Entrada.Dano = FMath::Max(Dano, DanoDeSangueCheio);
-        Entrada.Natureza = ENatureza::Corte;
+        Entrada.Natureza = Combate->GetNaturezaDaFinalizacao();
         Direcao = Origem && GetOwner() ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
     }
     if (Direcao.IsNearlyZero() && GetOwner())
@@ -124,8 +124,8 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
 
     Sangrar(SangueDoAcerto(Entrada, NoNucleo(Reacao), bLigado), Direcao);
 
-    // Só inimigo perde parte: o jogador renasce inteiro.
-    if (Reacao != EPDSReacao::Morto || Combate->Lado != EPDSLado::Inimigo)
+    // Só inimigo perde parte: o jogador renasce inteiro. Finalização com roteiro já arrancou o que tinha de arrancar.
+    if (Reacao != EPDSReacao::Morto || Combate->Lado != EPDSLado::Inimigo || (bFinalizacao && Combate->FinalizadoComRoteiro()))
     {
         return;
     }
@@ -265,6 +265,26 @@ bool UPDSComponenteSangue::Arrancar(EPDSParte Parte, FVector Direcao, float Impu
     Corte.Subida = Subida;
     Corte.Giro = FMath::FRandRange(-720.f, 720.f);
     return FazerCorte(Corte, Direcao.GetSafeNormal());
+}
+
+bool UPDSComponenteSangue::ArrancarNoRoteiro(EParte Parte, const FVector& Direcao)
+{
+    if (Parte == EParte::Nenhuma || !SangueLigado() || Corpo.Arrancada[static_cast<int>(Parte) - 1])
+    {
+        return false;
+    }
+    Corpo.Arrancada[static_cast<int>(Parte) - 1] = true;
+    FCorte Corte;
+    Corte.Parte = Parte;
+    Corte.Impulso = ImpulsoBase + DanoDeSangueCheio * ImpulsoPorDano;
+    Corte.Subida = Parte == EParte::Cabeca ? SubidaDaCabeca : SubidaDaParte;
+    Corte.Giro = FMath::FRandRange(-720.f, 720.f);
+    // Cada parte que sai espirra como um corte forte.
+    FAcertoEntrada Forte;
+    Forte.Dano = DanoDeSangueCheio;
+    Forte.Natureza = ENatureza::Corte;
+    Sangrar(SangueDoAcerto(Forte, EReacao::Atingido, true), Direcao);
+    return FazerCorte(Corte, Direcao);
 }
 
 bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direcao)

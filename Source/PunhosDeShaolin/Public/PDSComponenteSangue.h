@@ -95,6 +95,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Sangue")
     bool SangueLigado() const;
 
+    // O roteiro da finalização arranca esta parte agora (impulso das regras; a cabeça voa mais alto).
+    bool ArrancarNoRoteiro(PDS::Regras::EParte Parte, const FVector& Direcao);
+
 protected:
     virtual void BeginPlay() override;
 

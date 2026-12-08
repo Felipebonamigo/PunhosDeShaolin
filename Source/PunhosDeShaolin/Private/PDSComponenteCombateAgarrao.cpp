@@ -56,7 +56,7 @@ void UPDSComponenteCombate::Agarrar()
     }
     switch (DecidirAgarrar(Retrato))
     {
-    case EAgarrar::Finalizar: Finalizar(Alvo); break;
+    case EAgarrar::Finalizar: Finalizar(Alvo, ComandoContra(Alvo, false)); break;
     case EAgarrar::Agarrar: ComecarAgarrao(Alvo); break;
     case EAgarrar::Soco: IniciarGolpe(TEXT("soco1")); break;
     }
@@ -341,33 +341,7 @@ void UPDSComponenteCombate::AtualizarArremessado()
 }
 
 // ── Finalização ──────────────────────────────────────────────────────────────────────────
-void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo)
-{
-    AActor* Dono = GetOwner();
-    if (!Alvo || !Dono)
-    {
-        return;
-    }
-    InterromperGolpe();
-    Encarar(Alvo->GetOwner());
-    MudarEstado(EPDSEstado::Finalizando);
-    if (UCharacterMovementComponent* Movimento = GetMovimento())
-    {
-        Movimento->StopMovementImmediately();
-    }
-    // As duas montagens são um par: o alvo fica a 1 m, de frente.
-    if (AActor* AlvoAtor = Alvo->GetOwner())
-    {
-        FVector Lugar = Dono->GetActorLocation() + Dono->GetActorForwardVector().GetSafeNormal2D() * 100.f;
-        Lugar.Z = AlvoAtor->GetActorLocation().Z;
-        AlvoAtor->SetActorLocation(Lugar, false, nullptr, ETeleportType::TeleportPhysics);
-    }
-    TocarUmaVez(MontagemFinalizar);
-    Alvo->SerFinalizado(this);
-
-    const int32 Ganho = Lado == EPDSLado::Jogador ? Finalizou(Combo, Alvo->Pontos) : 0;
-    AoFinalizar.Broadcast(Alvo->GetOwner(), Ganho);
-}
+// Finalizar (o roteiro de cada finalização) mora em PDSComponenteCombateFinalizacao.cpp.
 
 void UPDSComponenteCombate::SerFinalizado(UPDSComponenteCombate* Quem)
 {

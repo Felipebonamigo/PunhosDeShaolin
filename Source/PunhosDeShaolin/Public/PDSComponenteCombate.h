@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "PDSFase.h"
+#include "PDSFinalizacao.h"
 #include "PDSRegras.h"
 #include "PDSTipos.h"
 #include "PDSComponenteCombate.generated.h"
@@ -29,6 +30,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMorrer, AActor*, Origem);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAgarrar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int32, Pontos);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -97,6 +99,19 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização")
     TObjectPtr<UAnimMontage> MontagemFinalizado = nullptr;
 
+    // As finalizações de Data/Finalizacoes.csv. Em quem finaliza, pela coluna Id (coiceDoDragao → AM_Long_Coice...);
+    // em quem é finalizado, o par, pela Chave (long.coiceDoDragao → AM_Sombra_Finalizado_Coice...). Sem montagem
+    // vale a MontagemFinalizar/MontagemFinalizado de sempre (o roteiro roda igual: partes, morte e câmera lenta).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização")
+    TMap<FName, TObjectPtr<UAnimMontage>> MontagensDasFinalizacoes;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização")
+    TMap<FName, TObjectPtr<UAnimMontage>> MontagensAoSerFinalizado;
+
+    // Velocidade do mundo na câmera lenta da finalização.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Finalização", meta = (ClampMin = "0.05", ClampMax = "1"))
+    float EscalaDaCameraLenta = 0.3f;
+
     // Projétil de cada tipo, pela coluna "Projetil" de Data/Golpes.csv (fogo, flecha, shuriken, caveira).
     // Tipo sem Blueprint usa o APDSProjetil puro: acerta e ilumina, mas sem efeito nem som.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
@@ -161,6 +176,10 @@ public:
     // Para a câmera da finalização, o texto e o som.
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoFinalizar AoFinalizar;
+
+    // Qual finalização começou e o nome dela na tela ("GARRAS DO TIGRE").
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoComecarFinalizacao AoComecarFinalizacao;
 
     // ── Comandos ─────────────────────────────────────────────────────────────────────────
     UFUNCTION(BlueprintCallable, Category = "Combate")
@@ -269,6 +288,10 @@ public:
     // encher chi, e treme a câmera.
     void RegistrarAcertoSemChi(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
 
+    // Foi finalizado por uma finalização com roteiro (as partes saem pelo roteiro, não pelo sorteio do sangue).
+    bool FinalizadoComRoteiro() const { return bMorteNoRoteiro; }
+    PDS::Regras::ENatureza GetNaturezaDaFinalizacao() const { return NaturezaDaFinalizacao; }
+
     // O último golpe recebido (natureza, pé, especial) e de onde veio, para o sangue.
     const PDS::Regras::FAcertoEntrada& GetUltimoAcerto() const { return UltimoAcerto; }
     FVector GetDirecaoDoUltimoAcerto() const { return DirecaoDoUltimoAcerto; }
@@ -279,6 +302,7 @@ public:
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+    virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
 
 private:
     void MudarEstado(EPDSEstado Novo);
@@ -301,7 +325,13 @@ private:
     void SerSolto();
     void SerArremessado(UPDSComponenteCombate* Quem, const FVector& Direcao);
     void AtualizarArremessado();
-    void Finalizar(UPDSComponenteCombate* Alvo);
+    void Finalizar(UPDSComponenteCombate* Alvo, PDS::Regras::EComandoDeFinalizacao Comando = PDS::Regras::EComandoDeFinalizacao::Agarrar);
+    PDS::Regras::EComandoDeFinalizacao ComandoContra(const UPDSComponenteCombate* Alvo, bool bEspecial) const;
+    // O especial perto de um tonto, com chi para a finalização de chi: finaliza. Falso se não deu.
+    bool TentarFinalizacaoDeChi();
+    void AvancarFinalizacao(float DeltaTime);
+    void LigarCameraLenta(bool bLigar);
+    bool RecarregarFinalizacoes();
     void SerFinalizado(UPDSComponenteCombate* Quem);
     void MorrerNaFinalizacao();
     void Encarar(const AActor* Outro);
@@ -335,6 +365,15 @@ private:
 
     PDS::Regras::FCombo Combo;
     PDS::Regras::FAcertoEntrada UltimoAcerto;
+    // Finalizações (vetor do C++ padrão: o FFinalizacao tem std::string) e o roteiro rodando em quem finaliza.
+    std::vector<PDS::Regras::FFinalizacao> Finalizacoes;
+    PDS::Regras::FRoteiro Roteiro;
+    bool bComRoteiro = false;
+    bool bCameraLentaLigada = false;
+    TWeakObjectPtr<UPDSComponenteCombate> AlvoDaFinalizacao;
+    // Em quem é finalizado: quem manda na morte é o roteiro de quem finaliza.
+    bool bMorteNoRoteiro = false;
+    PDS::Regras::ENatureza NaturezaDaFinalizacao = PDS::Regras::ENatureza::Pancada;
     FVector DirecaoDoUltimoAcerto = FVector::ZeroVector;
 
     // Agarrão: os dois lados se conhecem; o arremessado lembra quem o jogou e em quem já bateu no voo.
