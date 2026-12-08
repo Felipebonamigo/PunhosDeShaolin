@@ -91,5 +91,33 @@ std::string EscolherGolpe(const std::vector<FGolpe>& GolpesDoLutador, FAleatorio
 FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,
                     const FVisaoIa& Visao, float Dt, FAleatorio& Rng);
 
+// ── Chefes ───────────────────────────────────────────────────────────────────────────────
+// O que só chefe faz, por cima do cérebro comum: sumir e voltar atrás de quem bateu (Mestre Sombra, Feiticeiro) e
+// chamar ajuda (Feiticeiro). Pancada dos dois lados, investida e arremesso já são golpes da tabela.
+struct FMemoriaDoChefe
+{
+    int GolpesLevados = 0;      // golpes que passaram (defendido não conta) desde o último teleporte
+    int Invocacoes = 0;         // quantos marcos de vida já chamaram ajuda
+};
+
+enum class EAcaoDoChefe { Nada, Teleportar, Invocar };
+
+constexpr float DistanciaDoTeleporte = 200.f;       // cm atrás do alvo (80 px), vezes a escala do chefe
+constexpr float DistanciaDoTeleporteDaInvocacao = 650.f;  // depois de invocar, volta bem atrás (260 px)
+constexpr float PausaDepoisDoTeleporte = 0.25f;
+constexpr int InvocadosPorVez = 2;
+constexpr float DistanciaDosInvocados = 300.f;      // cm para cada lado do chefe (120 px)
+constexpr int MarcosDeInvocacao = 2;                // aos 66% e aos 33% da vida
+
+// Um golpe passou pela defesa do chefe.
+void ChefeApanhou(FMemoriaDoChefe& Memoria);
+
+// Decide o poder do chefe neste quadro. `PodeSumir`: no chão e livre ou cambaleando (o teleporte é a fuga do combo).
+// Invocar marca o marco na hora, mesmo que o chefe não possa agir (como no protótipo).
+EAcaoDoChefe PensarChefe(const FPerfilIa& Perfil, FMemoriaDoChefe& Memoria, float Vida, float VidaMax, bool PodeSumir, bool TemAlvo);
+
+// Depois de sumir e voltar: zera os golpes e dá uma pausa curta antes de agir.
+void Teleportou(FMemoriaDoChefe& Memoria, FCerebroIa& Cerebro);
+
 } // namespace Regras
 } // namespace PDS

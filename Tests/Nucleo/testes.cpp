@@ -531,6 +531,60 @@ void Agarrao()
     CONFERIR(Finalizou(F, 100) == 700);
     CONFERIR(F.Chi == ChiMaximo && F.Pontos == 700);
 }
+void Chefes()
+{
+    CasoAtual = "chefes";
+    const FTabelas T = LerTabelas();
+    const FLutador* Mestre = AcharLutador(T.Lutadores, "mestreSombra");
+    const FLutador* Feiticeiro = AcharLutador(T.Lutadores, "feiticeiro");
+    const FLutador* Sombra = AcharLutador(T.Lutadores, "sombra");
+    const FLutador* Gigante = AcharLutador(T.Lutadores, "gigante");
+    CONFERIR(Mestre && Feiticeiro && Sombra && Gigante);
+    if (!Mestre || !Feiticeiro || !Sombra || !Gigante) return;
+    CONFERIR(Mestre->Ia.Teleporta == 3 && !Mestre->Ia.Invoca);
+    CONFERIR(Feiticeiro->Ia.Teleporta == 2 && Feiticeiro->Ia.Invoca);
+    PERTO(Mestre->Ia.Escala, 1.12f);
+
+    // Mestre Sombra: o terceiro golpe que passa o faz sumir, se puder; sumir zera a conta e dá uma pausa.
+    {
+        FMemoriaDoChefe M; FCerebroIa C;
+        const float V = Mestre->Vida;
+        ChefeApanhou(M); ChefeApanhou(M);
+        CONFERIR(PensarChefe(Mestre->Ia, M, V, V, true, true) == EAcaoDoChefe::Nada);
+        ChefeApanhou(M);
+        CONFERIR(PensarChefe(Mestre->Ia, M, V, V, false, true) == EAcaoDoChefe::Nada);   // no ar ou caído: espera
+        CONFERIR(PensarChefe(Mestre->Ia, M, V, V, true, false) == EAcaoDoChefe::Nada);   // sem alvo: não
+        CONFERIR(PensarChefe(Mestre->Ia, M, V, V, true, true) == EAcaoDoChefe::Teleportar);
+        Teleportou(M, C);
+        CONFERIR(M.GolpesLevados == 0);
+        PERTO(C.Pausa, PausaDepoisDoTeleporte);
+        CONFERIR(PensarChefe(Mestre->Ia, M, V, V, true, true) == EAcaoDoChefe::Nada);
+    }
+    // Feiticeiro: chama ajuda aos 66% e aos 33%, uma vez cada, mesmo caído.
+    {
+        FMemoriaDoChefe M;
+        const float V = Feiticeiro->Vida;
+        CONFERIR(PensarChefe(Feiticeiro->Ia, M, V * 0.7f, V, false, true) == EAcaoDoChefe::Nada);
+        CONFERIR(PensarChefe(Feiticeiro->Ia, M, V * 0.65f, V, false, true) == EAcaoDoChefe::Invocar);
+        CONFERIR(PensarChefe(Feiticeiro->Ia, M, V * 0.65f, V, false, true) == EAcaoDoChefe::Nada);
+        CONFERIR(PensarChefe(Feiticeiro->Ia, M, V * 0.2f, V, false, true) == EAcaoDoChefe::Invocar);
+        CONFERIR(PensarChefe(Feiticeiro->Ia, M, V * 0.05f, V, false, true) == EAcaoDoChefe::Nada);
+        CONFERIR(M.Invocacoes == MarcosDeInvocacao);
+    }
+    // Quem não é chefe nem o Gigante (só pancada) não têm poder extra.
+    {
+        FMemoriaDoChefe M;
+        for (int i = 0; i < 10; ++i) ChefeApanhou(M);
+        CONFERIR(PensarChefe(Sombra->Ia, M, 1, 30, true, true) == EAcaoDoChefe::Nada);
+        CONFERIR(PensarChefe(Gigante->Ia, M, 1, 560, true, true) == EAcaoDoChefe::Nada);
+    }
+    // O chefe só fica tonto com 10% (o comum com 22%).
+    CONFERIR(!FicaTontoAoLevantar(Mestre->Vida * 0.15f, Mestre->Vida, true));
+    CONFERIR(FicaTontoAoLevantar(Mestre->Vida * 0.08f, Mestre->Vida, true));
+    // A pancada do Gigante pega dos dois lados e derruba.
+    const FGolpe* Pancada = AcharGolpe(T.Golpes, "gigante.pancada");
+    CONFERIR(Pancada && Pancada->DosDoisLados && Pancada->Derruba);
+}
 } // namespace
 
 int main()
@@ -550,6 +604,7 @@ int main()
     TabelaDeLutadores();
     Ia();
     Agarrao();
+    Chefes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

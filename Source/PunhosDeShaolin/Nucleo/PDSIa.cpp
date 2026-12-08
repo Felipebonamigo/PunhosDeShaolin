@@ -156,5 +156,35 @@ FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDo
     return D;
 }
 
+// ── Chefes ───────────────────────────────────────────────────────────────────────────────
+void ChefeApanhou(FMemoriaDoChefe& Memoria)
+{
+    ++Memoria.GolpesLevados;
+}
+
+EAcaoDoChefe PensarChefe(const FPerfilIa& Perfil, FMemoriaDoChefe& Memoria, float Vida, float VidaMax, bool PodeSumir, bool TemAlvo)
+{
+    if (!TemAlvo || Vida <= 0.f) return EAcaoDoChefe::Nada;
+    if (Perfil.Teleporta > 0 && Memoria.GolpesLevados >= Perfil.Teleporta && PodeSumir) return EAcaoDoChefe::Teleportar;
+    if (Perfil.Invoca && Memoria.Invocacoes < MarcosDeInvocacao && VidaMax > 0.f)
+    {
+        // Marcos aos 66% e aos 33% da vida, como no protótipo.
+        static const float Marcos[MarcosDeInvocacao] = { 0.66f, 0.33f };
+        if (Vida <= VidaMax * Marcos[Memoria.Invocacoes])
+        {
+            ++Memoria.Invocacoes;
+            return EAcaoDoChefe::Invocar;
+        }
+    }
+    return EAcaoDoChefe::Nada;
+}
+
+void Teleportou(FMemoriaDoChefe& Memoria, FCerebroIa& Cerebro)
+{
+    Memoria.GolpesLevados = 0;
+    Cerebro.Pausa = PausaDepoisDoTeleporte;
+    Cerebro.DefendendoPor = 0;
+}
+
 } // namespace Regras
 } // namespace PDS

@@ -435,6 +435,9 @@ std::vector<FLutador> LerLutadores(const std::string& Csv, std::vector<std::stri
             continue;
         }
         if (L.Escala <= 0.f) L.Escala = 1.f;
+        L.Ia.Teleporta = L.Teleporta;
+        L.Ia.Invoca = L.Invoca;
+        L.Ia.Escala = L.Escala;
         L.Ia.Alcance *= L.Escala;
         L.Ia.DistanciaMin *= L.Escala;
         L.Ia.DistanciaMax *= L.Escala;
