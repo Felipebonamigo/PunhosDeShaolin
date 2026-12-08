@@ -185,6 +185,13 @@ Sem tutorial: uma faixa curta aparece na hora em que a dica serve (inimigo tonto
 some sozinha, uma de cada vez, poucas vezes no total, com opção de desligar. Textos em `Data/Dicas.csv`, regras em
 `Nucleo/PDSDicas.*`.
 
-## 13. Fora do escopo por ora
+## 13. Cenas da história
+
+Cenas curtas nos pontos do roteiro: no começo da fase, antes do chefe, na transformação do Feiticeiro e no fim (a
+4.5 conforme o final). Legenda embaixo com o nome de quem fala; qualquer botão adianta a fala e segurar o agarrar
+pula a cena. A transformação não para a luta. Tabelas em `Data/Cenas.csv` e `Data/Falas.csv` (falas em rascunho até
+o Felipe aprovar), regras em `Nucleo/PDSHistoria.*`.
+
+## 14. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-27 na nuvem (cenas da história com legendas)
+- Núcleo `Nucleo/PDSHistoria.*`, testado: `Data/Cenas.csv` (18 cenas) e `Data/Falas.csv` (rascunho das falas, para
+  o Felipe aprovar), adiantar e pular. 965 conferências. O diretor toca as cenas no começo, no chefe, na
+  transformação e no fim. Conferidor: 0 erros em 79.
+
 ## 08/12/2026: PC-26 na nuvem (pausa)
 - Núcleo `Nucleo/PDSPausa.*`, testado: dono da pausa, menu, pergunta com o Não marcado, controle caído. 865
   conferências. Ponte no modo de luta e no controle do jogador. Conferidor: 0 erros em 77.
