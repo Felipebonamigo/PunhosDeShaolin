@@ -171,3 +171,13 @@ enum class EPDSBotaoDoFim : uint8
     Defesa,
     Poder,
 };
+
+// O menu da pausa (Nucleo/PDSPausa.h).
+UENUM(BlueprintType)
+enum class EPDSItemDaPausa : uint8
+{
+    Continuar,
+    Opcoes,
+    RecomecarFase,
+    VoltarAoMenu,
+};

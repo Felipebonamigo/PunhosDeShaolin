@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "InputActionValue.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSModoDeLuta.h"
 
@@ -34,6 +35,22 @@ void APDSControleDoJogador::SetupInputComponent()
         {
             Entrada->BindAction(AcaoEntrar, ETriggerEvent::Started, this, &APDSControleDoJogador::ApertouEntrar);
         }
+        if (AcaoPausar)
+        {
+            Entrada->BindAction(AcaoPausar, ETriggerEvent::Started, this, &APDSControleDoJogador::ApertouPausar);
+        }
+        if (AcaoNavegarNaPausa)
+        {
+            Entrada->BindAction(AcaoNavegarNaPausa, ETriggerEvent::Started, this, &APDSControleDoJogador::NavegouNaPausa);
+        }
+        if (AcaoConfirmarNaPausa)
+        {
+            Entrada->BindAction(AcaoConfirmarNaPausa, ETriggerEvent::Started, this, &APDSControleDoJogador::ConfirmouNaPausa);
+        }
+        if (AcaoVoltarNaPausa)
+        {
+            Entrada->BindAction(AcaoVoltarNaPausa, ETriggerEvent::Started, this, &APDSControleDoJogador::VoltouNaPausa);
+        }
     }
 }
 
@@ -58,6 +75,49 @@ void APDSControleDoJogador::ApertouEntrar()
     if (APDSModoDeLuta* Modo = GetWorld()->GetAuthGameMode<APDSModoDeLuta>())
     {
         Modo->EntrarNaLuta(GetIndiceDoJogador());
+    }
+}
+
+APDSModoDeLuta* APDSControleDoJogador::GetModo() const
+{
+    const UWorld* Mundo = GetWorld();
+    return Mundo ? Mundo->GetAuthGameMode<APDSModoDeLuta>() : nullptr;
+}
+
+void APDSControleDoJogador::ApertouPausar()
+{
+    // Só quem está na luta pausa (quem está fora usa o Start para entrar).
+    APDSModoDeLuta* Modo = GetModo();
+    if (Modo && (GetPawn() || Modo->EstaPausado()))
+    {
+        Modo->ApertouPausa(GetIndiceDoJogador());
+    }
+}
+
+void APDSControleDoJogador::NavegouNaPausa(const FInputActionValue& Valor)
+{
+    const float Eixo = Valor.Get<float>();
+    APDSModoDeLuta* Modo = GetModo();
+    if (Modo && FMath::Abs(Eixo) > 0.5f)
+    {
+        // Para cima no analógico ou na seta é o item de cima.
+        Modo->NavegouNaPausa(GetIndiceDoJogador(), Eixo > 0.f ? -1 : 1);
+    }
+}
+
+void APDSControleDoJogador::ConfirmouNaPausa()
+{
+    if (APDSModoDeLuta* Modo = GetModo())
+    {
+        Modo->ConfirmouNaPausa(GetIndiceDoJogador());
+    }
+}
+
+void APDSControleDoJogador::VoltouNaPausa()
+{
+    if (APDSModoDeLuta* Modo = GetModo())
+    {
+        Modo->VoltouNaPausa(GetIndiceDoJogador());
     }
 }
 

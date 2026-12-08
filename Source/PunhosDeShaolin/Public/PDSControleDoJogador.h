@@ -10,6 +10,7 @@
 #include "PDSControleDoJogador.generated.h"
 
 class UInputAction;
+struct FInputActionValue;
 class UInputMappingContext;
 
 UCLASS()
@@ -24,6 +25,20 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoEntrar;
+
+    // A pausa: Start (Esc) pausa; no menu, cima e baixo (valor de um eixo), confirmar e voltar. As quatro ações
+    // ficam no mapa dos monges, com "Trigger when Paused" ligado nos assets (senão nada responde com o jogo parado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Pausa")
+    TObjectPtr<UInputAction> AcaoPausar;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Pausa")
+    TObjectPtr<UInputAction> AcaoNavegarNaPausa;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Pausa")
+    TObjectPtr<UInputAction> AcaoConfirmarNaPausa;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Pausa")
+    TObjectPtr<UInputAction> AcaoVoltarNaPausa;
 
     // 0 a 3.
     UFUNCTION(BlueprintPure, Category = "Controles")
@@ -41,5 +56,10 @@ protected:
 
 private:
     void ApertouEntrar();
+    void ApertouPausar();
+    void NavegouNaPausa(const FInputActionValue& Valor);
+    void ConfirmouNaPausa();
+    void VoltouNaPausa();
+    class APDSModoDeLuta* GetModo() const;
     void LigarMapaDeQuemEstaFora(bool bLigar);
 };

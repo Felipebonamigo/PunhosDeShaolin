@@ -18,6 +18,8 @@ APDSModoDeLuta::APDSModoDeLuta()
 void APDSModoDeLuta::StartPlay()
 {
     Super::StartPlay();
+    // Um controle que cai no meio da luta pausa o jogo.
+    AvisoDeAparelho = IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddUObject(this, &APDSModoDeLuta::QuandoAparelhoMudar);
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (!Instancia)
     {
@@ -83,4 +85,135 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
         }
     }
     return Controle->GetPawn() != nullptr;
+}
+
+// ── Pausa ────────────────────────────────────────────────────────────────────────────────
+
+void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
+{
+    IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().Remove(AvisoDeAparelho);
+    if (Pausa.Pausado)
+    {
+        UGameplayStatics::SetGamePaused(this, false);
+    }
+    Super::EndPlay(Motivo);
+}
+
+EPDSItemDaPausa APDSModoDeLuta::GetItemDaPausa() const
+{
+    switch (PDS::Regras::ItemSelecionado(Pausa))
+    {
+    case PDS::Regras::EItemDaPausa::Opcoes: return EPDSItemDaPausa::Opcoes;
+    case PDS::Regras::EItemDaPausa::RecomecarFase: return EPDSItemDaPausa::RecomecarFase;
+    case PDS::Regras::EItemDaPausa::VoltarAoMenu: return EPDSItemDaPausa::VoltarAoMenu;
+    case PDS::Regras::EItemDaPausa::Continuar: break;
+    }
+    return EPDSItemDaPausa::Continuar;
+}
+
+void APDSModoDeLuta::AplicarPausa()
+{
+    UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
+    AoMudarPausa.Broadcast();
+}
+
+void APDSModoDeLuta::ApertouPausa(int32 Jogador)
+{
+    const bool bEstava = Pausa.Pausado;
+    const PDS::Regras::EAcaoDaPausa Acao = PDS::Regras::ApertarPausa(Pausa, Jogador);
+    if (!bEstava && Pausa.Pausado)
+    {
+        AplicarPausa();
+        return;
+    }
+    Executar(Acao);
+}
+
+void APDSModoDeLuta::NavegouNaPausa(int32 Jogador, int32 Passo)
+{
+    if (!Pausa.Pausado)
+    {
+        return;
+    }
+    PDS::Regras::MoverNaPausa(Pausa, Jogador, Passo);
+    AoMudarPausa.Broadcast();
+}
+
+void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
+{
+    if (!Pausa.Pausado)
+    {
+        return;
+    }
+    Executar(PDS::Regras::ConfirmarNaPausa(Pausa, Jogador));
+    AoMudarPausa.Broadcast();
+}
+
+void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)
+{
+    if (!Pausa.Pausado)
+    {
+        return;
+    }
+    Executar(PDS::Regras::VoltarNaPausa(Pausa, Jogador));
+    AoMudarPausa.Broadcast();
+}
+
+void APDSModoDeLuta::FecharOpcoesDaPausa()
+{
+    AoMudarPausa.Broadcast();
+}
+
+void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
+{
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    switch (Acao)
+    {
+    case PDS::Regras::EAcaoDaPausa::Nada:
+        return;
+    case PDS::Regras::EAcaoDaPausa::AbrirOpcoes:
+        AoAbrirOpcoesNaPausa.Broadcast();
+        return;
+    case PDS::Regras::EAcaoDaPausa::Continuar:
+        PDS::Regras::Despausar(Pausa);
+        AplicarPausa();
+        return;
+    case PDS::Regras::EAcaoDaPausa::RecomecarFase:
+        PDS::Regras::Despausar(Pausa);
+        AplicarPausa();
+        // A fase recomeça com o que cada monge trouxe para ela (vida, chi, pontos e vidas guardados na entrada).
+        if (Instancia && Instancia->GetFaseAtual() > 0 && Instancia->AbrirFase(Instancia->GetFaseAtual()))
+        {
+            return;
+        }
+        UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
+        return;
+    case PDS::Regras::EAcaoDaPausa::VoltarAoMenu:
+        PDS::Regras::Despausar(Pausa);
+        AplicarPausa();
+        if (Instancia)
+        {
+            Instancia->IrParaMenu();
+        }
+        return;
+    }
+}
+
+void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho)
+{
+    if (Estado != EInputDeviceConnectionState::Disconnected)
+    {
+        return;
+    }
+    // Só pausa se quem caiu tinha um monge na luta.
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* Controle = It->Get();
+        if (Controle && Controle->GetPlatformUserId() == Usuario && Controle->GetPawn())
+        {
+            PDS::Regras::PausarPorControle(Pausa, UGameplayStatics::GetPlayerControllerID(Controle));
+            AplicarPausa();
+            return;
+        }
+    }
 }
