@@ -51,7 +51,8 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     TArray<EPDSItemDoMenu> GetItensDoMenu() const;
 
-    // Começa do zero na fase 1 (o progresso guardado continua: "Continuar" ainda leva aonde chegou).
+    // Começa do zero na fase 1. A história recomeça: zera os finalizados, os poupados, a experiência e as melhorias.
+    // O resto do progresso continua ("Continuar" ainda leva aonde chegou).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void NovoJogo(EPDSDificuldade Nivel);
 
@@ -157,7 +158,45 @@ public:
     // O que o jogador trouxe da fase anterior (vidas, chi, vida, pontos). Falso se começa do zero.
     bool PegarJogadorSalvo(int32 Jogador, PDS::Regras::FJogadorSalvo& Saida) const;
 
-    void ContarInimigo(bool bFinalizado);
+    // Um inimigo caiu. Ficou tonto e foi finalizado, ou ficou tonto e caiu de outro jeito (poupado): conta para o
+    // final da história.
+    void ContarInimigo(bool bFinalizado, bool bFicouTonto);
+
+    // ── O caminho do monge: os dois finais e a experiência (Nucleo/PDSCaminho.h) ─────────
+    // Qual final a cena 4.5 mostra. O placar fica escondido do jogador.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    EPDSFinal GetFinalDaHistoria() const;
+
+    // Experiência ainda não gasta (do grupo) e quanto entrou na última fase concluída.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    int64 GetExperiencia() const { return Progresso.Caminho.Experiencia; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    int64 GetExperienciaDaUltimaFase() const { return ExperienciaDaUltimaFase; }
+
+    // As melhorias de Data/Melhorias.csv, na ordem da tabela (para a tela do santuário entre as fases).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    TArray<FName> GetMelhorias() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    FText GetNomeDaMelhoria(FName Melhoria) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    int32 GetNivelDaMelhoria(FName Monge, FName Melhoria) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    int32 GetNiveisDaMelhoria(FName Melhoria) const;
+
+    // Custo do próximo nível; -1 no máximo.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    int32 GetCustoDaMelhoria(FName Monge, FName Melhoria) const;
+
+    // Gasta a experiência e grava. Falso se não deu.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Caminho")
+    bool ComprarMelhoria(FName Monge, FName Melhoria);
+
+    // O que as melhorias compradas dão a um monge (o diretor aplica ao nascer).
+    PDS::Regras::FBonusDoMonge BonusDoMonge(FName Monge) const;
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Fases")
     int32 GetFaseAtual() const { return FaseAtual; }
@@ -191,6 +230,9 @@ private:
     FString CaminhoDoProgresso() const;
 
     PDS::Regras::FProgresso Progresso;
+    // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
+    std::vector<PDS::Regras::FMelhoria> Melhorias;
+    int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;
     PDS::Regras::FJogadorSalvo Salvos[PDS::Regras::MaximoDeJogadores];
     bool bTemSalvo[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };

@@ -186,10 +186,12 @@ void UPDSComponenteCombate::Joelhada()
     }
 
     AActor* AlvoAtor = Alvo->GetOwner();
-    const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDaJoelhada(*Dados), GetOwner());
+    FAcertoEntrada Joelhada = AcertoDaJoelhada(*Dados);
+    Joelhada.Dano *= MultiplicadorDeDano;
+    const FAcertoResultado Resultado = Alvo->ReceberGolpe(Joelhada, GetOwner());
     if (Lado == EPDSLado::Jogador)
     {
-        RegistrarAcerto(Combo, Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
+        SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
         TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
     }
     Congelar(Dados->Congela);

@@ -336,7 +336,7 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
 
     if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
     {
-        Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado());
+        Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto());
     }
 
     // Item: chá se alguém está com menos de 60% de vida, senão pergaminho.
@@ -452,8 +452,14 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
         Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
     }
 
-    // Quem vem da fase anterior traz vidas, chi, pontos e pelo menos metade da vida (regra do núcleo).
+    // As melhorias compradas no santuário valem para este monge (antes do estado trazido: a vida máxima muda).
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia && Jogador->Combate)
+    {
+        Jogador->Combate->AplicarMelhorias(Instancia->BonusDoMonge(Jogador->Combate->Lutador));
+    }
+
+    // Quem vem da fase anterior traz vidas, chi, pontos e pelo menos metade da vida (regra do núcleo).
     FJogadorSalvo Salvo;
     if (Fase <= 0 || !Instancia || Instancia->GetFaseAtual() != Fase || !Jogador->Combate
         || !Instancia->PegarJogadorSalvo(IndiceDoJogador(Jogador), Salvo))

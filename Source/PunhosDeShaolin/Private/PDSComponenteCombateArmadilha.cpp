@@ -1,5 +1,5 @@
-// PUNHOS DE SHAOLIN — a parte do combate que as armadilhas do cenário usam (APDSArmadilha). As regras estão no
-// núcleo (Nucleo/PDSArmadilha.h).
+// PUNHOS DE SHAOLIN — a parte do combate que as armadilhas do cenário (APDSArmadilhaDoCenario) e o caminho do monge
+// usam. As regras estão no núcleo (Nucleo/PDSArmadilha.h e Nucleo/PDSCaminho.h).
 #include "PDSComponenteCombate.h"
 
 #include "Animation/AnimMontage.h"
@@ -75,4 +75,28 @@ void UPDSComponenteCombate::Prender(float Segundos)
 int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
 {
     return EstiloDaArmadilha(Combo, Armadilha);
+}
+
+void UPDSComponenteCombate::AplicarMelhorias(const FBonusDoMonge& Bonus)
+{
+    if (VidaMaximaBase < 0.f)
+    {
+        VidaMaximaBase = VidaMaxima;
+    }
+    const bool bCheio = Vida >= VidaMaxima;
+    VidaMaxima = VidaMaximaBase + FMath::Max(0.f, Bonus.VidaExtra);
+    Vida = bCheio ? VidaMaxima : FMath::Min(Vida, VidaMaxima);
+    ChiExtraPorAcerto = FMath::Max(0, Bonus.ChiExtraPorAcerto);
+    FuriaExtra = FMath::Max(0.f, Bonus.FuriaExtra);
+    MultiplicadorDeDano = FMath::Max(0.1f, Bonus.MultiplicadorDeDano);
+}
+
+void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
+{
+    const int32 ChiAntes = Combo.Chi;
+    RegistrarAcerto(Combo, DanoAplicado, bEncheChi);
+    if (bEncheChi && ChiExtraPorAcerto > 0 && Combo.Chi > ChiAntes)
+    {
+        Combo.Chi = FMath::Min(ChiMaximo, Combo.Chi + ChiExtraPorAcerto);
+    }
 }

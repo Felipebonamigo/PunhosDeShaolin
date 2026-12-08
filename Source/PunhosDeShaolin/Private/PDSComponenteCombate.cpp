@@ -188,6 +188,7 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     Estado = Novo;
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
+    bFicouTonto = bFicouTonto || Novo == EPDSEstado::Tonto;
 }
 
 // ── Comandos ─────────────────────────────────────────────────────────────────────────────
@@ -231,6 +232,7 @@ void UPDSComponenteCombate::Especial()
     {
         if (Estado == EPDSEstado::Livre && ComecarFuria(Furia, Combo, bChiInfinito))
         {
+            Furia.Resta += FuriaExtra;
             if (UCharacterMovementComponent* Movimento = GetMovimento())
             {
                 Movimento->MaxWalkSpeed *= RapidezNaFuria;
@@ -611,6 +613,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         FAcertoEntrada Entrada = GolpeNaFuria(AcertoDoGolpe(GolpeAtual), Furia);
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
+        Entrada.Dano *= MultiplicadorDeDano;
 
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
         bAcertouNoGolpe = true;
@@ -618,7 +621,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
         if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
         {
-            RegistrarAcerto(Combo, Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
+            SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
         }
 
         // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
@@ -687,7 +690,7 @@ void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoRes
     bAcertouNoGolpe = true;
     if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
     {
-        RegistrarAcerto(Combo, Resultado.DanoAplicado, ProjetilEncheChi);
+        SomarAcerto(Resultado.DanoAplicado, ProjetilEncheChi);
     }
     if (Lado == EPDSLado::Jogador)
     {

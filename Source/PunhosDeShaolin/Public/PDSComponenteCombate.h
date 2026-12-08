@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "PDSArmadilha.h"
+#include "PDSCaminho.h"
 #include "PDSChefe.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
@@ -310,6 +311,14 @@ public:
 
     bool EhChefe() const { return bChefe; }
 
+    // ── O caminho do monge ───────────────────────────────────────────────────────────────
+    // Já ficou tonto alguma vez (o inimigo que cai depois disso conta como finalizado ou poupado).
+    bool FicouTonto() const { return bFicouTonto; }
+
+    // As melhorias compradas com experiência (vida, chi por acerto, Fúria mais longa, força). Chamar ao nascer,
+    // antes de carregar o estado trazido da fase anterior; chamar de novo troca, não soma.
+    void AplicarMelhorias(const PDS::Regras::FBonusDoMonge& Bonus);
+
     // Começa a parte deste monge no Golpe Conjunto: gasta o chi, fica parado e intocável até o fim do golpe.
     void FazerGolpeConjunto();
 
@@ -461,6 +470,15 @@ private:
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+
+    // Caminho do monge.
+    bool bFicouTonto = false;
+    float VidaMaximaBase = -1.f;
+    int32 ChiExtraPorAcerto = 0;
+    float FuriaExtra = 0.f;
+    float MultiplicadorDeDano = 1.f;
+    // RegistrarAcerto do núcleo mais o chi extra das melhorias.
+    void SomarAcerto(float DanoAplicado, bool bEncheChi);
 
     // Armadilhas: duração do tonto ou do preso fora do padrão (0 = a do núcleo), e quem me lançou por golpe.
     float DuracaoForcada = 0.f;

@@ -136,3 +136,11 @@ enum class EPDSEtapaDoChefe : uint8
     Rendido,
     Vencido,
 };
+
+// Os dois finais (roteiro): poupou pelo menos tanto quanto finalizou, ou finalizou mais.
+UENUM(BlueprintType)
+enum class EPDSFinal : uint8
+{
+    Disciplina,
+    Raiva,
+};

@@ -67,6 +67,22 @@ void UPDSInstanciaDoJogo::Init()
     // Sem arquivo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
     FFileHelper::LoadFileToString(Texto, *CaminhoDoProgresso());
     Progresso = LerProgresso(std::string(TCHAR_TO_UTF8(*Texto)));
+
+    // As melhorias que a experiência compra.
+    FString TextoDasMelhorias;
+    std::vector<std::string> Erros;
+    if (FFileHelper::LoadFileToString(TextoDasMelhorias, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Melhorias.csv"))))
+    {
+        Melhorias = LerMelhorias(std::string(TCHAR_TO_UTF8(*TextoDasMelhorias)), Erros);
+    }
+    else
+    {
+        Erros.push_back("não consegui ler Data/Melhorias.csv: o santuário fica vazio");
+    }
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Melhorias.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
 }
 
 void UPDSInstanciaDoJogo::OnStart()
@@ -130,6 +146,8 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
 void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel)
 {
     Progresso.Dificuldade = ParaNivel(Nivel);
+    ComecarHistoria(Progresso);
+    ExperienciaDaUltimaFase = 0;
     Salvar();
     PrepararEscolha(1);
 }
@@ -306,6 +324,18 @@ void UPDSInstanciaDoJogo::IrParaMenu()
 
 bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas)
 {
+    // Os pontos feitos nesta fase (o que cada um tem agora menos o que trouxe) viram experiência do grupo.
+    int64 PontosNaFase = 0;
+    for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
+    {
+        if (Jogadores[i] && Jogadores[i]->Combate)
+        {
+            const int64 Trouxe = bTemSalvo[i] ? Salvos[i].Pontos : 0;
+            PontosNaFase += FMath::Max<int64>(0, Jogadores[i]->Combate->GetPontos() - Trouxe);
+        }
+    }
+    ExperienciaDaUltimaFase = GanharExperiencia(Progresso.Caminho, PontosNaFase);
+
     for (bool& Tem : bTemSalvo) { Tem = false; }
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
@@ -372,14 +402,78 @@ bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida)
     return true;
 }
 
-void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado)
+void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
 {
+    RegistrarDestino(Progresso.Caminho, DestinoDoInimigo(bFicouTonto, bFinalizado));
     // Só na memória: grava junto com o resto na próxima passagem de fase (o disco não precisa de um acesso por morte).
     ++Progresso.Estatisticas.Inimigos;
     if (bFinalizado)
     {
         ++Progresso.Estatisticas.Finalizacoes;
     }
+}
+
+// ── O caminho do monge ───────────────────────────────────────────────────────────────────
+
+namespace
+{
+std::string ParaTexto(FName Nome)
+{
+    return std::string(TCHAR_TO_UTF8(*Nome.ToString()));
+}
+} // namespace
+
+EPDSFinal UPDSInstanciaDoJogo::GetFinalDaHistoria() const
+{
+    return FinalDaHistoria(Progresso.Caminho) == EFinal::Raiva ? EPDSFinal::Raiva : EPDSFinal::Disciplina;
+}
+
+TArray<FName> UPDSInstanciaDoJogo::GetMelhorias() const
+{
+    TArray<FName> Ids;
+    for (const FMelhoria& M : Melhorias)
+    {
+        Ids.Add(FName(UTF8_TO_TCHAR(M.Id.c_str())));
+    }
+    return Ids;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDaMelhoria(FName Melhoria) const
+{
+    const FMelhoria* M = AcharMelhoria(Melhorias, ParaTexto(Melhoria));
+    return M ? FText::FromString(UTF8_TO_TCHAR(M->Nome.c_str())) : FText::GetEmpty();
+}
+
+int32 UPDSInstanciaDoJogo::GetNivelDaMelhoria(FName Monge, FName Melhoria) const
+{
+    return NivelDaMelhoria(Progresso.Caminho, ParaTexto(Monge), ParaTexto(Melhoria));
+}
+
+int32 UPDSInstanciaDoJogo::GetNiveisDaMelhoria(FName Melhoria) const
+{
+    const FMelhoria* M = AcharMelhoria(Melhorias, ParaTexto(Melhoria));
+    return M ? M->Niveis : 0;
+}
+
+int32 UPDSInstanciaDoJogo::GetCustoDaMelhoria(FName Monge, FName Melhoria) const
+{
+    const FMelhoria* M = AcharMelhoria(Melhorias, ParaTexto(Melhoria));
+    return M ? CustoDoProximoNivel(*M, GetNivelDaMelhoria(Monge, Melhoria)) : -1;
+}
+
+bool UPDSInstanciaDoJogo::ComprarMelhoria(FName Monge, FName Melhoria)
+{
+    if (!PDS::Regras::ComprarMelhoria(Progresso.Caminho, Melhorias, ParaTexto(Monge), ParaTexto(Melhoria)))
+    {
+        return false;
+    }
+    Salvar();
+    return true;
+}
+
+FBonusDoMonge UPDSInstanciaDoJogo::BonusDoMonge(FName Monge) const
+{
+    return PDS::Regras::BonusDoMonge(Progresso.Caminho, Melhorias, ParaTexto(Monge));
 }
 
 bool UPDSInstanciaDoJogo::ConsumirVitoria()
