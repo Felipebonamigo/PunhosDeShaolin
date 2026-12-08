@@ -207,7 +207,8 @@ história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivenci
 
 ## 16. Acessibilidade
 
-Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
+Modo Aprendiz por jogador, ligado na escolha: quem está começando apanha menos, ganha mais chi e tem mais folga na
+esquiva, sem mudar o jogo dos outros. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
 vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
 

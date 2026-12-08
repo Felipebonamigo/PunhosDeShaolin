@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-32 na nuvem (modo Aprendiz)
+- Modo Aprendiz por jogador na escolha: apanha 40% menos, mais chi, mais folga na esquiva perfeita; só para ele.
+  2405 conferências. Ponte na instância, no diretor e no combate. Conferidor: 0 erros em 89.
+
 ## 08/12/2026: PC-31 na nuvem (desafios de combo)
 - Núcleo `Nucleo/PDSDesafios.*`, testado: 8 desafios por monge em `Data/Desafios.csv`, janela entre passos, eco,
   progresso, conquista "Mestre do Treino". 2390 conferências. Ponte: `APDSSalaDeTreino` com um ouvinte por monge.
