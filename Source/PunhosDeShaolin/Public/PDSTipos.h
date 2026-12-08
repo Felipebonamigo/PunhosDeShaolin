@@ -156,3 +156,14 @@ enum class EPDSNotaDeEstilo : uint8
     Mestre,
     Dragao,
 };
+
+// Os botões da cena final do chefe (Nucleo/PDSGolpeFinal.h): o que acende sobre o monge.
+UENUM(BlueprintType)
+enum class EPDSBotaoDoFim : uint8
+{
+    Soco,
+    Chute,
+    Agarrar,
+    Defesa,
+    Poder,
+};

@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "PDSChefe.h"
+#include "PDSGolpeFinal.h"
 #include "PDSIa.h"
 #include "PDSTipos.h"
 #include "PDSInimigo.generated.h"
@@ -17,10 +18,17 @@ class UPDSComponenteSangue;
 class UPDSComponenteSom;
 class UPDSSubsistemaLuta;
 class APDSInimigo;
+class UAnimMontage;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarEtapa, EPDSEtapaDoChefe, Etapa);
+// A cena final do chefe (Data/GolpesFinais.csv): começou ou acabou, o botão que acende (Monge nulo: qualquer um), o
+// passo acertado ou falhado, e o monge que vacilou.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoCenaFinal, bool, bComecou, bool, bPerfeita, int32, Pontos);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoBotaoDaCena, int32, Passo, EPDSBotaoDoFim, Botao, AActor*, Monge);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoPassoDaCena, int32, Passo, bool, bAcertou, AActor*, Monge);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoVacilarNaCena, int32, Passo, AActor*, Monge);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSInimigo : public ACharacter
@@ -116,6 +124,37 @@ public:
     // O Golpe Conjunto acertou: com a proteção erguida, o chefe cai de vez (devolve true).
     bool ConjuntoAcertou(AActor* Origem);
 
+    // ── Cena final (Nucleo/PDSGolpeFinal.h) ──────────────────────────────────────────────
+    // Montagem do chefe na cena: seções "Acerto1", "Falha1", "Acerto2"... (uma de cada por passo). Sem ela, a cena
+    // roda só com os botões e os eventos.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe|Cena final")
+    TObjectPtr<UAnimMontage> MontagemDaCenaFinal;
+
+    // A câmera, a interface (WBP_BotaoDaCena sobre o monge) e as animações dos monges escutam estes.
+    UPROPERTY(BlueprintAssignable, Category = "Chefe|Cena final")
+    FPDSAoCenaFinal AoCenaFinal;
+
+    UPROPERTY(BlueprintAssignable, Category = "Chefe|Cena final")
+    FPDSAoBotaoDaCena AoBotaoDaCena;
+
+    UPROPERTY(BlueprintAssignable, Category = "Chefe|Cena final")
+    FPDSAoPassoDaCena AoPassoDaCena;
+
+    UPROPERTY(BlueprintAssignable, Category = "Chefe|Cena final")
+    FPDSAoVacilarNaCena AoVacilarNaCena;
+
+    UFUNCTION(BlueprintPure, Category = "Chefe|Cena final")
+    bool EstaNaCenaFinal() const { return bNaCenaFinal; }
+
+    UFUNCTION(BlueprintPure, Category = "Chefe|Cena final")
+    FText GetNomeDaCenaFinal() const;
+
+    // A Grão-Presa tonta foi agarrada para a finalização: no lugar da do monge, entra a cena dela (devolve true).
+    bool FinalizarComCena(AActor* Quem);
+
+    // Um monge apertou um botão com a cena rodando (o subsistema da luta repassa). Devolve true se a cena o conhece.
+    bool ReceberApertoNaCena(AActor* Monge, EPDSBotaoDoFim Botao);
+
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
@@ -132,6 +171,15 @@ private:
     void AvancarEtapas(float DeltaSeconds);
     void Gritar();
     void TerminarComoVencido(bool bSumir);
+
+    // O que acontece quando a cena final termina.
+    enum class EDepoisDaCena : uint8 { Seguir, Render, Morrer };
+    bool AbrirCenaFinal(EDepoisDaCena Depois, AActor* Origem);
+    void RodarCenaFinal(float DeltaSeconds);
+    void FecharCenaFinal();
+    void TratarEventoDaCena(const PDS::Regras::FEventoDaCena& Evento);
+    void TocarSecaoDaCena(const TCHAR* Prefixo, int32 Passo);
+    void MatarDeVez(AActor* Origem);
     void AplicarEtapa();
     void Teleportar(AActor* OAlvo, float Distancia);
     void Invocar();
@@ -153,6 +201,12 @@ private:
     PDS::Regras::FChefe LutaDoChefe;
     PDS::Regras::FEstadoDoChefe EstadoDoChefe;
     bool bTemEtapas = false;
+    // A cena final rodando (a cópia tem std::string: membro simples, fora de contêiner da Unreal).
+    PDS::Regras::FCenaFinal Cena;
+    bool bNaCenaFinal = false;
+    EDepoisDaCena DepoisDaCena = EDepoisDaCena::Seguir;
+    TWeakObjectPtr<AActor> OrigemDaCena;
+    TArray<TWeakObjectPtr<UPDSComponenteCombate>> MongesNaCena;
     float VelocidadeDaTabela = 0.f;
     TWeakObjectPtr<AActor> UltimoAgressor;
     FText NomeNaTela;

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "PDSTipos.h"
 #include "PDSLutador.generated.h"
 
 class UCameraComponent;
@@ -153,6 +154,9 @@ private:
     void SoltouDirecional();
     // O analógico na tela vira direção no chão, relativa à câmera que se vê.
     FVector DirecaoNoChao(const FVector2D& Eixo) const;
+    // Com a cena final do chefe rodando, o botão vai para ela (devolve true) e não vira golpe.
+    bool BotaoDaCena(EPDSBotaoDoFim Botao);
+    bool CenaRodando() const;
     FVector2D UltimoDirecional = FVector2D::ZeroVector;
     void SoltouMover();
     void ApertouAgarrar();

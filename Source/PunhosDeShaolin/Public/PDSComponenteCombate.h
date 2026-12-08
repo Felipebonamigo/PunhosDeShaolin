@@ -281,6 +281,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void FicarIntocavel(float Segundos) { Intocavel = FMath::Max(Intocavel, Segundos); }
 
+    // A cena final do chefe acabou: o golpe que fecha precisa passar.
+    void PerderIntocavel() { Intocavel = 0.f; }
+
+    // Entra na cena final do chefe: larga o golpe e quem segura, para e fica intocável por estes segundos.
+    void EntrarNaCena(float Segundos);
+
+    // A cena final da Grão-Presa substitui a finalização: para os finais (Nucleo/PDSCaminho.h), conta como finalizada.
+    void MarcarFinalizado() { bFoiFinalizado = true; }
+
     // Chá ou pergaminho (regras do núcleo).
     void PegarItem(PDS::Regras::EItem Item);
 

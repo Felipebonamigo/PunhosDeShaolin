@@ -72,7 +72,24 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     {
         UE_LOG(LogPunhos, Error, TEXT("Armadilhas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
-    return Erros.empty() && ErrosDosChefes.empty() && ErrosDasArmadilhas.empty();
+
+    // A cena final de cada chefe.
+    FString TextoDosFinais;
+    std::vector<std::string> ErrosDosFinais;
+    if (FFileHelper::LoadFileToString(TextoDosFinais, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("GolpesFinais.csv"))))
+    {
+        GolpesFinais = LerGolpesFinais(std::string(TCHAR_TO_UTF8(*TextoDosFinais)), ErrosDosFinais);
+    }
+    else
+    {
+        GolpesFinais.clear();
+        ErrosDosFinais.push_back("não consegui ler Data/GolpesFinais.csv: os chefes acabam sem cena final");
+    }
+    for (const std::string& Erro : ErrosDosFinais)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("GolpesFinais.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    return Erros.empty() && ErrosDosChefes.empty() && ErrosDasArmadilhas.empty() && ErrosDosFinais.empty();
 }
 
 void UPDSSubsistemaLuta::DefinirMaximoDeAtacantes(int32 Maximo)
@@ -93,6 +110,22 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
         Chefe.Reset();
     }
     AoChefeCair.Broadcast(Quem);
+}
+
+const FGolpeFinal* UPDSSubsistemaLuta::AcharGolpeFinal(FName IdDoChefe) const
+{
+    return PDS::Regras::AcharGolpeFinal(GolpesFinais, std::string(TCHAR_TO_UTF8(*IdDoChefe.ToString())));
+}
+
+bool UPDSSubsistemaLuta::ApertarNaCenaFinal(AActor* Monge, EPDSBotaoDoFim Botao)
+{
+    APDSInimigo* NaCena = ChefeNaCena.Get();
+    if (!NaCena)
+    {
+        return false;
+    }
+    NaCena->ReceberApertoNaCena(Monge, Botao);
+    return true;     // com a cena rodando, nenhum botão vira golpe
 }
 
 const FChefe* UPDSSubsistemaLuta::AcharChefe(FName Id) const
@@ -136,6 +169,22 @@ TArray<UPDSComponenteCombate*> MongesDaLuta(UWorld* Mundo)
     return Monges;
 }
 } // namespace
+
+TArray<UPDSComponenteCombate*> UPDSSubsistemaLuta::GetMongesVivos() const
+{
+    TArray<UPDSComponenteCombate*> Vivos;
+    if (UWorld* Mundo = GetWorld())
+    {
+        for (UPDSComponenteCombate* Monge : MongesDaLuta(Mundo))
+        {
+            if (Monge->EstaVivo())
+            {
+                Vivos.Add(Monge);
+            }
+        }
+    }
+    return Vivos;
+}
 
 bool UPDSSubsistemaLuta::TentarGolpeConjunto()
 {

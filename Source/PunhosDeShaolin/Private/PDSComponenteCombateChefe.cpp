@@ -40,6 +40,17 @@ void UPDSComponenteCombate::FazerGolpeConjunto()
     TocarUmaVez(MontagemDoConjunto);
 }
 
+void UPDSComponenteCombate::EntrarNaCena(float Segundos)
+{
+    InterromperGolpe();
+    SoltarPreso();
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    FicarIntocavel(Segundos);
+}
+
 float UPDSComponenteCombate::GetPediuOPoderHa() const
 {
     const UWorld* Mundo = GetWorld();

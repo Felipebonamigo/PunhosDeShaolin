@@ -17,6 +17,7 @@
 #include "PDSComponenteSom.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
+#include "PDSSubsistemaLuta.h"
 #include "Camera/PlayerCameraManager.h"
 
 APDSLutador::APDSLutador()
@@ -204,7 +205,7 @@ void APDSLutador::VizinhoSoco()
 
 void APDSLutador::Mover(const FInputActionValue& Valor)
 {
-    if (!Combate)
+    if (!Combate || CenaRodando())
     {
         return;
     }
@@ -238,10 +239,24 @@ void APDSLutador::Direcional(const FInputActionValue& Valor)
     const PDS::Regras::FPlano Antes{ static_cast<float>(UltimoDirecional.X), static_cast<float>(UltimoDirecional.Y) };
     const PDS::Regras::FPlano Agora{ static_cast<float>(Eixo.X), static_cast<float>(Eixo.Y) };
     UltimoDirecional = Eixo;
-    if (Combate && PDS::Regras::PetelecoNoAnalogico(Antes, Agora))
+    if (Combate && !CenaRodando() && PDS::Regras::PetelecoNoAnalogico(Antes, Agora))
     {
         Combate->GolpeNaDirecao(DirecaoNoChao(Eixo));
     }
+}
+
+bool APDSLutador::CenaRodando() const
+{
+    const UWorld* Mundo = GetWorld();
+    const UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    return Luta && Luta->CenaFinalRodando();
+}
+
+bool APDSLutador::BotaoDaCena(EPDSBotaoDoFim Botao)
+{
+    UWorld* Mundo = GetWorld();
+    UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    return Luta && Luta->ApertarNaCenaFinal(this, Botao);
 }
 
 void APDSLutador::SoltouDirecional()
@@ -256,6 +271,10 @@ void APDSLutador::SoltouMover()
 
 void APDSLutador::ApertouAgarrar()
 {
+    if (BotaoDaCena(EPDSBotaoDoFim::Agarrar))
+    {
+        return;
+    }
     if (Combate)
     {
         Combate->DefinirSegurandoAgarrar(true);
@@ -270,21 +289,25 @@ void APDSLutador::SoltouAgarrar()
 
 void APDSLutador::ApertouSoco()
 {
+    if (BotaoDaCena(EPDSBotaoDoFim::Soco)) { return; }
     if (Combate) { Combate->Soco(); }
 }
 
 void APDSLutador::ApertouChute()
 {
+    if (BotaoDaCena(EPDSBotaoDoFim::Chute)) { return; }
     if (Combate) { Combate->Chute(); }
 }
 
 void APDSLutador::ApertouEspecial()
 {
+    if (BotaoDaCena(EPDSBotaoDoFim::Poder)) { return; }
     if (Combate) { Combate->Especial(); }
 }
 
 void APDSLutador::ComecouDefesa()
 {
+    if (BotaoDaCena(EPDSBotaoDoFim::Defesa)) { return; }
     if (Combate) { Combate->DefinirDefesa(true); }
 }
 
@@ -295,7 +318,7 @@ void APDSLutador::SoltouDefesa()
 
 void APDSLutador::ApertouPulo()
 {
-    if (Combate && Combate->PodeAndar())
+    if (Combate && Combate->PodeAndar() && !CenaRodando())
     {
         Jump();
     }

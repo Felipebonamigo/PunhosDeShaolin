@@ -13,6 +13,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSComponenteSangue.h"
+#include "PDSInimigo.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -74,6 +75,15 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     if (!Alvo || !Dono)
     {
         return;
+    }
+    // A Grão-Presa tem a cena dela (Data/GolpesFinais.csv): entra no lugar da finalização do monge.
+    if (Alvo->bChefe)
+    {
+        APDSInimigo* ChefeTonto = Cast<APDSInimigo>(Alvo->GetOwner());
+        if (ChefeTonto && ChefeTonto->FinalizarComCena(Dono))
+        {
+            return;
+        }
     }
     const int ChiAgora = bChiInfinito ? ChiMaximo : Combo.Chi;
     const FFinalizacao* Escolhida = EscolherFinalizacao(Finalizacoes, TCHAR_TO_UTF8(*Lutador.ToString()), Comando, ChiAgora, Alvo->bChefe);

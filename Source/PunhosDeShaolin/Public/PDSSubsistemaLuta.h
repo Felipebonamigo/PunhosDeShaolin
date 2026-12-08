@@ -6,8 +6,10 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "PDSArmadilha.h"
 #include "PDSChefe.h"
+#include "PDSGolpeFinal.h"
 #include "PDSIa.h"
 #include "PDSRegras.h"
+#include "PDSTipos.h"
 #include "PDSSubsistemaLuta.generated.h"
 
 class APDSInimigo;
@@ -69,6 +71,21 @@ public:
     // A proteção do chefe subiu: as almas dos mestres enchem o chi de todos os monges vivos.
     void EncherChiDosMonges();
 
+    // ── Cena final do chefe (Data/GolpesFinais.csv) ─────────────────────────────────────
+    const PDS::Regras::FGolpeFinal* AcharGolpeFinal(FName IdDoChefe) const;
+
+    // Os monges vivos da luta, na ordem do mundo (o índice é o do monge na cena).
+    TArray<UPDSComponenteCombate*> GetMongesVivos() const;
+
+    void ComecouCenaFinal(APDSInimigo* Quem) { ChefeNaCena = Quem; }
+    void TerminouCenaFinal(APDSInimigo* Quem) { if (ChefeNaCena.Get() == Quem) { ChefeNaCena.Reset(); } }
+
+    UFUNCTION(BlueprintPure, Category = "Luta")
+    bool CenaFinalRodando() const { return ChefeNaCena.IsValid(); }
+
+    // O monge apertou um botão: com a cena rodando, o botão é dela (devolve true e o lutador não golpeia).
+    bool ApertarNaCenaFinal(AActor* Monge, EPDSBotaoDoFim Botao);
+
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);
 
@@ -98,6 +115,7 @@ private:
     std::vector<PDS::Regras::FLutador> Lutadores;
     std::vector<PDS::Regras::FChefe> Chefes;
     std::vector<PDS::Regras::FArmadilha> Armadilhas;
+    std::vector<PDS::Regras::FGolpeFinal> GolpesFinais;
     double UltimoGolpeEm = -1.0e9;
     void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);
     PDS::Regras::FFichasDeAtaque Fichas;
@@ -105,6 +123,9 @@ private:
 
     UPROPERTY()
     TWeakObjectPtr<APDSInimigo> Chefe;
+
+    UPROPERTY()
+    TWeakObjectPtr<APDSInimigo> ChefeNaCena;
 
     TArray<TWeakObjectPtr<AActor>> Partes;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;

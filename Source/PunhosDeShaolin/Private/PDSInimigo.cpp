@@ -2,6 +2,8 @@
 #include "PDSInimigo.h"
 
 #include "AIController.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
@@ -102,6 +104,7 @@ void APDSInimigo::EndPlay(const EEndPlayReason::Type Motivo)
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());
+        Luta->TerminouCenaFinal(this);      // sumiu no meio da cena: os botões voltam a ser golpes
     }
     Super::EndPlay(Motivo);
 }
@@ -185,12 +188,18 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
         case EEventoDoChefe::Fugir:
             Combate->Recompor();
             if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
+            // Antes da fumaça, os monges ainda tentam alcançá-lo (a fuga segue depois da cena).
+            AbrirCenaFinal(EDepoisDaCena::Seguir, nullptr);
             break;
         case EEventoDoChefe::Sumir:
             TerminarComoVencido(true);
             break;
         case EEventoDoChefe::Render:
-            TerminarComoVencido(false);
+            // Os monges acalmam o guardião; sem cena, ele se rende na hora.
+            if (!AbrirCenaFinal(EDepoisDaCena::Render, nullptr))
+            {
+                TerminarComoVencido(false);
+            }
             break;
         case EEventoDoChefe::QuebrarProtecao:
             break;
@@ -251,13 +260,210 @@ bool APDSInimigo::ConjuntoAcertou(AActor* Origem)
     {
         return false;
     }
-    // A proteção quebrou: o golpe que sobrou leva o chefe de vez.
+    // A proteção quebrou: a cena final e, no fim dela (ou já, sem cena), o golpe que sobrou leva o chefe de vez.
     AplicarEtapa();
     AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+    if (!AbrirCenaFinal(EDepoisDaCena::Morrer, Origem))
+    {
+        MatarDeVez(Origem);
+    }
+    return true;
+}
+
+void APDSInimigo::MatarDeVez(AActor* Origem)
+{
+    Combate->PerderIntocavel();
     FAcertoEntrada Final = AcertoDoConjunto();
     Final.Dano = Combate->GetVida() * 10.f + 1000.f;
     Combate->ReceberGolpe(Final, Origem);
+}
+
+// ── Cena final ───────────────────────────────────────────────────────────────────────────
+
+FText APDSInimigo::GetNomeDaCenaFinal() const
+{
+    return bNaCenaFinal ? FText::FromString(UTF8_TO_TCHAR(Cena.Golpe.Nome.c_str())) : FText::GetEmpty();
+}
+
+bool APDSInimigo::FinalizarComCena(AActor* Quem)
+{
+    // Só quem morre (a Grão-Presa) troca a finalização do monge pela cena; os outros acabam do jeito deles.
+    if (!bTemEtapas || LutaDoChefe.Fim != EFimDoChefe::Morre || bNaCenaFinal)
+    {
+        return false;
+    }
+    if (!AbrirCenaFinal(EDepoisDaCena::Morrer, Quem))
+    {
+        return false;
+    }
+    Combate->MarcarFinalizado();
     return true;
+}
+
+bool APDSInimigo::AbrirCenaFinal(EDepoisDaCena Depois, AActor* Origem)
+{
+    UPDSSubsistemaLuta* Luta = GetLuta();
+    const FGolpeFinal* Golpe = Luta ? Luta->AcharGolpeFinal(IdDoLutador) : nullptr;
+    if (!Golpe || bNaCenaFinal)
+    {
+        return false;
+    }
+    const TArray<UPDSComponenteCombate*> Monges = Luta->GetMongesVivos();
+    if (Monges.Num() == 0)
+    {
+        return false;
+    }
+    MongesNaCena.Reset();
+    for (UPDSComponenteCombate* Monge : Monges)
+    {
+        if (MongesNaCena.Num() >= MaximoDeMongesNoFim)
+        {
+            break;
+        }
+        MongesNaCena.Add(Monge);
+        // Parados e intocáveis enquanto a cena roda (os botões vão para ela, não viram golpe).
+        Monge->EntrarNaCena(Golpe->Duracao + 0.3f);
+    }
+    Cena = ComecarCenaFinal(*Golpe, MongesNaCena.Num());
+    bNaCenaFinal = true;
+    DepoisDaCena = Depois;
+    OrigemDaCena = Origem;
+    Combate->EntrarNaCena(0.2f);
+    if (UAnimInstance* Animacao = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
+    {
+        if (MontagemDaCenaFinal)
+        {
+            Animacao->Montage_Play(MontagemDaCenaFinal);
+        }
+    }
+    Luta->DevolverFicha(IdDaFicha());
+    Luta->ComecouCenaFinal(this);
+    AoCenaFinal.Broadcast(true, false, 0);
+    return true;
+}
+
+void APDSInimigo::RodarCenaFinal(float DeltaSeconds)
+{
+    Combate->FicarIntocavel(0.2f);
+    for (const FEventoDaCena& Evento : AvancarCenaFinal(Cena, DeltaSeconds))
+    {
+        TratarEventoDaCena(Evento);
+        if (!bNaCenaFinal)
+        {
+            return;
+        }
+    }
+}
+
+bool APDSInimigo::ReceberApertoNaCena(AActor* Monge, EPDSBotaoDoFim Botao)
+{
+    if (!bNaCenaFinal || !Monge)
+    {
+        return false;
+    }
+    int32 Indice = INDEX_NONE;
+    for (int32 i = 0; i < MongesNaCena.Num(); ++i)
+    {
+        if (MongesNaCena[i].IsValid() && MongesNaCena[i]->GetOwner() == Monge)
+        {
+            Indice = i;
+            break;
+        }
+    }
+    if (Indice == INDEX_NONE)
+    {
+        return false;
+    }
+    for (const FEventoDaCena& Evento : ApertarNaCena(Cena, Indice, static_cast<EBotaoDoFim>(Botao)))
+    {
+        TratarEventoDaCena(Evento);
+    }
+    return true;
+}
+
+void APDSInimigo::TratarEventoDaCena(const FEventoDaCena& Evento)
+{
+    UPDSComponenteCombate* Monge = MongesNaCena.IsValidIndex(Evento.Monge) ? MongesNaCena[Evento.Monge].Get() : nullptr;
+    AActor* AtorDoMonge = Monge ? Monge->GetOwner() : nullptr;
+    switch (Evento.Tipo)
+    {
+    case EEventoDaCena::Mostrar:
+    {
+        const EBotaoDoFim Botao = Cena.Golpe.Passos[static_cast<size_t>(Evento.Passo)].Botao;
+        AoBotaoDaCena.Broadcast(Evento.Passo, static_cast<EPDSBotaoDoFim>(Botao), AtorDoMonge);
+        break;
+    }
+    case EEventoDaCena::Acertou:
+        TocarSecaoDaCena(TEXT("Acerto"), Evento.Passo);
+        if (Monge)
+        {
+            Monge->RegistrarEstilo(EAcaoDeEstilo::Especial);
+        }
+        AoPassoDaCena.Broadcast(Evento.Passo, true, AtorDoMonge);
+        break;
+    case EEventoDaCena::Vacilou:
+        AoVacilarNaCena.Broadcast(Evento.Passo, AtorDoMonge);
+        break;
+    case EEventoDaCena::Errou:
+        TocarSecaoDaCena(TEXT("Falha"), Evento.Passo);
+        AoPassoDaCena.Broadcast(Evento.Passo, false, AtorDoMonge);
+        break;
+    case EEventoDaCena::Fim:
+        FecharCenaFinal();
+        break;
+    }
+}
+
+void APDSInimigo::TocarSecaoDaCena(const TCHAR* Prefixo, int32 Passo)
+{
+    UAnimInstance* Animacao = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr;
+    if (!Animacao || !MontagemDaCenaFinal)
+    {
+        return;
+    }
+    const FName Secao(*FString::Printf(TEXT("%s%d"), Prefixo, Passo + 1));
+    if (MontagemDaCenaFinal->GetSectionIndex(Secao) != INDEX_NONE)
+    {
+        Animacao->Montage_JumpToSection(Secao, MontagemDaCenaFinal);
+    }
+}
+
+void APDSInimigo::FecharCenaFinal()
+{
+    bNaCenaFinal = false;
+    // Os pontos se dividem entre os monges da cena; quem fez a cena perfeita ganha estilo de finalização.
+    const int32 Pontos = PontosDaCena(Cena);
+    const bool bPerfeita = CenaPerfeita(Cena);
+    const int32 Vivos = FMath::Max(1, MongesNaCena.Num());
+    for (const TWeakObjectPtr<UPDSComponenteCombate>& Monge : MongesNaCena)
+    {
+        if (UPDSComponenteCombate* M = Monge.Get())
+        {
+            M->GanharPontos(Pontos / Vivos);
+            if (bPerfeita)
+            {
+                M->RegistrarEstilo(EAcaoDeEstilo::Finalizacao);
+            }
+        }
+    }
+    MongesNaCena.Reset();
+    if (UPDSSubsistemaLuta* Luta = GetLuta())
+    {
+        Luta->TerminouCenaFinal(this);
+    }
+    AoCenaFinal.Broadcast(false, bPerfeita, Pontos);
+
+    switch (DepoisDaCena)
+    {
+    case EDepoisDaCena::Seguir:
+        break;      // a fuga continua nas etapas
+    case EDepoisDaCena::Render:
+        TerminarComoVencido(false);
+        break;
+    case EDepoisDaCena::Morrer:
+        MatarDeVez(OrigemDaCena.Get());
+        break;
+    }
 }
 
 void APDSInimigo::QuandoMorrer(AActor* Origem)
@@ -370,6 +576,12 @@ void APDSInimigo::Tick(float DeltaSeconds)
     UPDSSubsistemaLuta* Luta = GetLuta();
     if (!Luta || !Combate->EstaVivo())
     {
+        return;
+    }
+    // Cena final rodando: o chefe só faz a cena (as etapas esperam).
+    if (bNaCenaFinal)
+    {
+        RodarCenaFinal(DeltaSeconds);
         return;
     }
     // As etapas do chefe correm mesmo com a IA desligada (para ensaiar o grito, a fuga, a rendição).
