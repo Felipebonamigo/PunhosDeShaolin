@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-07 na nuvem (os chefes)
+- Regras dos chefes no núcleo, testadas: teleporte depois de N golpes que passam (Mestre Sombra 3, Feiticeiro 2),
+  invocação aos 66% e 33% (Feiticeiro), pausa depois de sumir. 190 conferências, 0 falhas.
+- `APDSInimigo` com o poder de chefe antes do cérebro comum, eventos para fumaça e som, invocados por classe;
+  subsistema anuncia o chefe para a barra de vida; `Recompor` no componente. Conferidor: 0 erros.
+- Cartão PC-07: a luta contra o Mestre Sombra e um ensaio da invocação do Feiticeiro.
+
 ## 08/12/2026: PC-06 na nuvem (o agarrão)
 - Regras do agarrão no núcleo, testadas: botão único (finaliza o tonto, agarra, ou soca no vazio), joelhada,
   arremesso que atropela, queda, finalização (pontos e chi cheio). 168 conferências, 0 falhas.
