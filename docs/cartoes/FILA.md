@@ -12,6 +12,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | nuvem pronta (C++ escrito, não compilado) |
 | [PC-06](PC-06-agarrao.md) | Vídeo de 40 s: agarrão com joelhadas, arremesso que derruba dois Sombras e finalização de um tonto | nuvem pronta (C++ escrito, não compilado) |
 | [PC-07](PC-07-mestre-sombra.md) | Vídeo de 60 s: a luta contra o Mestre Sombra, que some e reaparece atrás, com a barra de vida do chefe | nuvem pronta (C++ escrito, não compilado) |
+| [PC-08](PC-08-patio-do-templo.md) | Executável e vídeo de 2 a 3 min: a fase 1 inteira, com ondas, itens, vidas, fim de jogo e o Mestre Sombra | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-08: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-09: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

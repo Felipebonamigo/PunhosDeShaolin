@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-08 na nuvem (a fase)
+- Regras da fase no núcleo (`Nucleo/PDSFase.*`), testadas: ondas por distância, arena trancada centrada nos
+  jogadores, inimigo a mais com dois jogadores, conclusão no fim; vidas, renascer, fim de jogo; itens (chá e
+  pergaminho). Tabela nova `Data/Fases.csv` (comprimento das fases). Leitor de CSV comum (`LerCsv`).
+  261 conferências, 0 falhas.
+- `APDSDiretorDaFase`, `APDSItem`; componente com `Renascer`, `GanharPontos` e intocável. Pontos por inimigo
+  derrotado (a finalização não paga duas vezes). Conferidor: 0 erros em 27 arquivos.
+- `CLAUDE.md` regra 3: as tabelas são lidas na hora do Play (não são DataTable) e o empacotado leva `Data/`.
+
 ## 08/12/2026: PC-07 na nuvem (os chefes)
 - Regras dos chefes no núcleo, testadas: teleporte depois de N golpes que passam (Mestre Sombra 3, Feiticeiro 2),
   invocação aos 66% e 33% (Feiticeiro), pausa depois de sumir. 190 conferências, 0 falhas.

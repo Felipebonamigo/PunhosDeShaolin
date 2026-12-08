@@ -37,7 +37,8 @@ como no protótipo.
    e sem RTTI. Teste em `Tests/Nucleo/` e rodar `Tools/testar-nucleo.sh` antes de todo commit que mexe nela.
 2. **A ponte com a Unreal** (personagem, componente de combate, IA, câmera) fica em `Public/` e `Private/` e só
    chama o núcleo. Blueprint só como cola fina.
-3. **Dados em texto:** golpes, lutadores e ondas em `Data/*.csv`, importados como DataTable. Quando o protótipo
+3. **Dados em texto:** golpes, lutadores, fases e ondas em `Data/*.csv`, lidos pelo jogo na hora do Play com os leitores
+   testados do núcleo (ajustar sem reimportar). O jogo empacotado precisa levar `Data/` junto. Quando o protótipo
    mudar, `node Tools/exportar-dados-do-prototipo.js` gera as tabelas de novo; depois que o jogo 3D divergir,
    o CSV passa a ser a fonte e o script se aposenta (anotar aqui o dia).
 4. **Desempenho:** 60 fps no PC do Felipe com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela.
