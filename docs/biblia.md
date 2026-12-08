@@ -127,6 +127,12 @@ como a história manda:
 | O Gigante do Poço | Pisada que derruba em volta, pedras arremessadas | Corpo de pedra (lascas, não sangra, não perde parte); se rende e abre o caminho |
 | O Feiticeiro | Raio | Etapa 1 com corpo de sombra; transforma-se no liberto (vida cheia, corpo de carne), que aos 15% ergue a proteção que só o Golpe Conjunto quebra |
 
+**Golpe final:** cada luta de chefe fecha com uma cena curta de botões no tempo (Atrás da Fumaça, Quebra-Couraça,
+Acalmar o Guardião, O Último Sopro): o botão acende sobre o monge 0,5 s antes e vale numa janela de 0,3 s. Errar não
+trava a história; acertar dá pontos, estilo e a cena inteira. No cooperativo, quem erra perde a vez naquele passo e o
+colega ainda pode acertar; no Feiticeiro os passos alternam entre os monges. Regras em `Nucleo/PDSGolpeFinal.*`,
+números em `Data/GolpesFinais.csv`.
+
 **Golpe Conjunto:** dois monges de chi cheio apertam o poder com até 0,4 s de diferença, a até 9 m um do outro. Quando
 a proteção do Feiticeiro sobe, o chi de todos enche; no jogo solo, o Conjunto sai sozinho contra ela e o outro monge
 entra para o golpe final.

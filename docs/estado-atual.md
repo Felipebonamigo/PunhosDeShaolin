@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-23 na nuvem (golpe final de cada chefe)
+- Núcleo `Nucleo/PDSGolpeFinal.*`, testado: cena de botões no tempo no fim de cada chefe, cooperativa, com
+  `Data/GolpesFinais.csv`. 782 conferências.
+- O chefe roda a cena e os botões dos monges vão para ela. Conferidor: 0 erros em 71. PC-22 segue reservado para
+  comparar fontes de animação.
+
 ## 08/12/2026: PC-21 na nuvem (juntos é melhor)
 - Núcleo `Nucleo/PDSJuntos.*`, testado: levantar o companheiro caído sem vidas e a vida do chefe pelo número de
   monges. 742 conferências.
