@@ -26,6 +26,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSControles.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSPlacar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSTrajes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
@@ -2863,6 +2864,77 @@ void TrajesDosMonges()
     CONFERIR(TrajeDoJogador(E, 2, Trajes) && TrajeDoJogador(E, 2, Trajes)->Ordem == 1);
 }
 
+void PlacarLocal()
+{
+    CasoAtual = "placar local";
+    FPlacar P;
+    auto Linha = [](const char* Ini, long long Pontos) {
+        FLinhaDoPlacar L;
+        L.Iniciais = Ini;
+        L.Pontos = Pontos;
+        L.Alcance = 2;
+        L.Jogadores = 2;
+        L.Monges = "long+shen";
+        return L;
+    };
+    CONFERIR(PosicaoNoPlacar(P, EModoDoPlacar::Historia, 0) == -1);
+    CONFERIR(InserirNoPlacar(P, EModoDoPlacar::Historia, Linha("AAA", 500)) == 0);
+    CONFERIR(InserirNoPlacar(P, EModoDoPlacar::Historia, Linha("BBB", 900)) == 0);
+    CONFERIR(InserirNoPlacar(P, EModoDoPlacar::Historia, Linha("CCC", 500)) == 2);     // empate: quem chegou antes fica na frente
+    CONFERIR(P.Linhas[0][1].Iniciais == "AAA" && P.Linhas[0][2].Iniciais == "CCC");
+    CONFERIR(P.Linhas[1].empty());     // a Sobrevivência é outro placar
+    for (int i = 0; i < 20; ++i) InserirNoPlacar(P, EModoDoPlacar::Historia, Linha("DDD", 1000 + i));
+    CONFERIR(static_cast<int>(P.Linhas[0].size()) == TamanhoDoPlacar);
+    CONFERIR(P.Linhas[0][0].Pontos == 1019 && P.Linhas[0][9].Pontos == 1010);
+    CONFERIR(PosicaoNoPlacar(P, EModoDoPlacar::Historia, 1010) == -1);    // empatar com o décimo não entra
+    CONFERIR(PosicaoNoPlacar(P, EModoDoPlacar::Historia, 1011) == 9);
+    CONFERIR(InserirNoPlacar(P, EModoDoPlacar::Historia, Linha("EEE", 5)) == -1);
+
+    // As iniciais.
+    CONFERIR(IniciaisValidas("AB9") && !IniciaisValidas("ab9") && !IniciaisValidas("AB") && !IniciaisValidas("A B"));
+    FEditorDeIniciais E = ComecarIniciais("XYZ");
+    CONFERIR(E.Letras == "XYZ" && E.Cursor == 0);
+    CONFERIR(ComecarIniciais("??").Letras == "AAA");
+    MudarLetra(E, 1);
+    CONFERIR(E.Letras == "YYZ");
+    MudarLetra(E, 1); MudarLetra(E, 1);
+    CONFERIR(E.Letras == "0YZ");       // depois do Z, os números
+    MudarLetra(E, -1);
+    CONFERIR(E.Letras == "ZYZ");
+    VoltarLetra(E);
+    CONFERIR(E.Cursor == 0);
+    ConfirmarLetra(E);
+    MudarLetra(E, -1);
+    CONFERIR(E.Letras == "ZXZ" && E.Cursor == 1);
+    E.Letras[2] = 'A';
+    E.Cursor = 2;
+    MudarLetra(E, -1);
+    CONFERIR(E.Letras == "ZX9");       // antes do A, o 9
+    ConfirmarLetra(E);
+    CONFERIR(E.Pronto);
+    MudarLetra(E, 1);
+    CONFERIR(E.Letras == "ZX9");       // pronto não muda mais
+
+    // No progresso: volta igual; tortos não entram; nunca mais de dez.
+    P.UltimasIniciais = "ZX9";
+    InserirNoPlacar(P, EModoDoPlacar::Sobrevivencia, Linha("SOB", 777));
+    FProgresso Prog;
+    Prog.Placar = P;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(Prog));
+    CONFERIR(Lido.Placar.UltimasIniciais == "ZX9");
+    CONFERIR(Lido.Placar.Linhas[0].size() == P.Linhas[0].size() && Lido.Placar.Linhas[1].size() == 1);
+    for (size_t i = 0; i < P.Linhas[0].size(); ++i)
+        CONFERIR(Lido.Placar.Linhas[0][i].Pontos == P.Linhas[0][i].Pontos && Lido.Placar.Linhas[0][i].Iniciais == P.Linhas[0][i].Iniciais);
+    CONFERIR(Lido.Placar.Linhas[1][0].Monges == "long+shen" && Lido.Placar.Linhas[1][0].Alcance == 2 && Lido.Placar.Linhas[1][0].Jogadores == 2);
+    std::string Torto = "placar.iniciais=a\nplacar.historia.1=ABC|x|1|1|long\nplacar.historia.2=ABC|10|1|9|long\n"
+        "placar.voar.1=ABC|10|1|1|long\nplacar.historia.3=ABC|10|1|1\nplacar.historia.4=ABC|-5|1|1|long\nplacar.historia.5=OK1|10|1|1|long\n";
+    for (int i = 0; i < 15; ++i) Torto += "placar.sobrevivencia." + std::to_string(i) + "=SSS|" + std::to_string(100 + i) + "|3|1|shen\n";
+    const FProgresso Ruim = LerProgresso(Torto);
+    CONFERIR(Ruim.Placar.UltimasIniciais == "AAA");
+    CONFERIR(Ruim.Placar.Linhas[0].size() == 1 && Ruim.Placar.Linhas[0][0].Iniciais == "OK1");
+    CONFERIR(static_cast<int>(Ruim.Placar.Linhas[1].size()) == TamanhoDoPlacar && Ruim.Placar.Linhas[1][0].Pontos == 114);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2912,6 +2984,7 @@ int main()
     InimigosDeElite();
     TrocarBotoes();
     TrajesDosMonges();
+    PlacarLocal();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
