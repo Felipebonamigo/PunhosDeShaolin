@@ -476,6 +476,61 @@ void Ia()
         CONFERIR(Trocou);
     }
 }
+void Agarrao()
+{
+    CasoAtual = "agarrão";
+    FAlvoDoAgarrao Ninguem;
+    CONFERIR(DecidirAgarrar(Ninguem) == EAgarrar::Soco);           // no vazio vira soco
+    FAlvoDoAgarrao Sombra; Sombra.Existe = true;
+    CONFERIR(DecidirAgarrar(Sombra) == EAgarrar::Agarrar);
+    FAlvoDoAgarrao Tonto = Sombra; Tonto.Tonto = true;
+    CONFERIR(DecidirAgarrar(Tonto) == EAgarrar::Finalizar);
+    FAlvoDoAgarrao Bruto = Sombra; Bruto.Armadura = true;
+    CONFERIR(DecidirAgarrar(Bruto) == EAgarrar::Soco);             // armadura só se agarra tonta...
+    Bruto.Tonto = true;
+    CONFERIR(DecidirAgarrar(Bruto) == EAgarrar::Finalizar);        // ...e tonto é finalização
+    FAlvoDoAgarrao Chefe = Sombra; Chefe.Chefe = true;
+    CONFERIR(DecidirAgarrar(Chefe) == EAgarrar::Soco);
+    Chefe.Tonto = true;
+    CONFERIR(DecidirAgarrar(Chefe) == EAgarrar::Finalizar);        // o chefe tonto se finaliza
+    FAlvoDoAgarrao NoAr = Sombra; NoAr.NoChao = false;
+    CONFERIR(DecidirAgarrar(NoAr) == EAgarrar::Soco);
+    FAlvoDoAgarrao Caido = Sombra; Caido.EmPe = false;
+    CONFERIR(DecidirAgarrar(Caido) == EAgarrar::Soco);
+
+    // Solta sozinho em 2,2 s; cada joelhada devolve 0,4 s; a quarta vira arremesso.
+    FAgarrao A;
+    CONFERIR(AvancarAgarrao(A, 2.0f));
+    CONFERIR(PedirJoelhada(A) == EJoelhada::Joelhada);
+    PERTO(A.Tempo, 1.6f);
+    CONFERIR(PedirJoelhada(A) == EJoelhada::Joelhada);
+    CONFERIR(PedirJoelhada(A) == EJoelhada::Joelhada);
+    CONFERIR(PedirJoelhada(A) == EJoelhada::Arremesso);
+    CONFERIR(A.Joelhadas == 3);
+    FAgarrao B;
+    CONFERIR(!AvancarAgarrao(B, 2.3f));
+
+    // A joelhada machuca sem empurrar nem derrubar; o preso não se defende de costas para ninguém.
+    FGolpe Joelhada; Joelhada.Dano = 7;
+    FAlvo Preso; Preso.Vida = 30; Preso.VidaMax = 30;
+    const FAcertoResultado RJ = ResolverAcerto(AcertoDaJoelhada(Joelhada), Preso, FDificuldade::Normal());
+    CONFERIR(RJ.Reacao == EReacao::Atingido);
+    PERTO(RJ.DanoAplicado, 7.f);
+
+    // Atropelo derruba; a queda não se defende.
+    CONFERIR(ResolverAcerto(AcertoDoAtropelo(), Preso, FDificuldade::Normal()).Reacao == EReacao::Derrubado);
+    FAlvo Defendendo = Preso; Defendendo.Defendendo = true;
+    PERTO(ResolverAcerto(AcertoDaQuedaDoArremesso(), Defendendo, FDificuldade::Normal()).DanoAplicado, 12.f);
+    // Arremesso não enche chi: a ponte registra o acerto com EncheChi falso.
+    FCombo C;
+    RegistrarAcerto(C, 10, false);
+    CONFERIR(C.Chi == 0 && C.Contagem == 1);
+
+    // Finalização: 500 + o dobro do inimigo, chi cheio.
+    FCombo F; F.Chi = 10;
+    CONFERIR(Finalizou(F, 100) == 700);
+    CONFERIR(F.Chi == ChiMaximo && F.Pontos == 700);
+}
 } // namespace
 
 int main()
@@ -494,6 +549,7 @@ int main()
     TabelaDoJogo();
     TabelaDeLutadores();
     Ia();
+    Agarrao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

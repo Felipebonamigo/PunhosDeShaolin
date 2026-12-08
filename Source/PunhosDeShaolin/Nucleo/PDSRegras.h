@@ -158,6 +158,65 @@ bool GastarChi(FCombo& Combo, int Custo);
 // Ao levantar com pouca vida, o inimigo fica tonto e pode ser finalizado.
 bool FicaTontoAoLevantar(float Vida, float VidaMax, bool Chefe);
 
+// Finalizar: o golpe dura isto, o alvo morre no meio dele e quem finaliza fica intocável até o fim.
+constexpr float DuracaoDaFinalizacao = 1.4f;
+constexpr float MorteNaFinalizacao = 1.0f;
+constexpr int PontosBaseDaFinalizacao = 500;
+
+// Pontos da finalização (500 mais o dobro do que o inimigo vale) e o chi cheio de prêmio.
+int Finalizou(FCombo& Combo, int PontosDoInimigo);
+
+// ── Agarrão ──────────────────────────────────────────────────────────────────────────────
+// Um botão só: no tonto é finalização, em quem dá para segurar é agarrão, no vazio é soco (o botão nunca é "nada").
+// Segurando: chute é joelhada, soco ou agarrar de novo arremessa, e o preso se solta sozinho se ninguém faz nada.
+struct FAlvoDoAgarrao
+{
+    bool Existe = false;
+    bool NoChao = true;
+    bool EmPe = true;           // livre, golpeando, cambaleando, defendendo ou tonto (não caído, não no ar)
+    bool Tonto = false;
+    bool Chefe = false;
+    bool Armadura = false;
+};
+
+enum class EAgarrar { Soco, Agarrar, Finalizar };
+
+EAgarrar DecidirAgarrar(const FAlvoDoAgarrao& Alvo);
+
+struct FAgarrao
+{
+    float Tempo = 0;            // s segurando (cada joelhada devolve um pouco)
+    int Joelhadas = 0;
+};
+
+constexpr float SoltaSozinhoEm = 2.2f;
+constexpr float TempoDevolvidoPelaJoelhada = 0.4f;
+// Mudança em relação ao protótipo: lá a joelhada repetia sem fim; aqui a quarta vira arremesso, como manda o gênero.
+constexpr int MaximoDeJoelhadas = 3;
+constexpr float DistanciaDoAgarrao = 85.f;      // cm entre os dois (34 px)
+constexpr float AlcanceDoAgarrao = 135.f;       // cm até onde a mão chega (54 px)
+
+// Passa o tempo do agarrão. Falso quando o preso se soltou sozinho.
+bool AvancarAgarrao(FAgarrao& Agarrao, float Dt);
+
+enum class EJoelhada { Joelhada, Arremesso };
+
+// Apertou chute segurando: joelhada (e o agarrão dura mais um pouco) ou, depois da terceira, arremesso.
+EJoelhada PedirJoelhada(FAgarrao& Agarrao);
+
+// O golpe da joelhada: o dano é o da linha "joelhada" do lutador; não empurra nem derruba (o preso fica preso).
+FAcertoEntrada AcertoDaJoelhada(const FGolpe& Joelhada);
+
+// Arremesso: o preso voa para a frente, atropela quem estiver no caminho e se machuca na queda.
+// Nada disso enche chi (como o projétil), mas conta no combo de quem arremessou.
+constexpr float VelocidadeDoArremesso = 1800.f;     // cm/s para a frente (720 px/s)
+constexpr float SubidaDoArremesso = 750.f;          // cm/s para cima (300 px/s)
+constexpr float DuracaoDoArremesso = 0.35f;         // s de quem arremessou, parado
+constexpr float CongelamentoDoAtropelo = 0.03f;
+
+FAcertoEntrada AcertoDoAtropelo();                  // 10 de dano, derruba
+FAcertoEntrada AcertoDaQuedaDoArremesso();          // 12 de dano, não se defende
+
 // ── Fichas de ataque ─────────────────────────────────────────────────────────────────────
 // Só alguns inimigos atacam ao mesmo tempo: é o que deixa o cerco justo.
 class FFichasDeAtaque

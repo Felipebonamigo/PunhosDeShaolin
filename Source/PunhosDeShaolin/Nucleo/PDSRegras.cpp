@@ -125,6 +125,65 @@ bool FicaTontoAoLevantar(float Vida, float VidaMax, bool Chefe)
     return Vida > 0.f && Vida <= VidaMax * Limite;
 }
 
+int Finalizou(FCombo& Combo, int PontosDoInimigo)
+{
+    const int Pontos = PontosBaseDaFinalizacao + 2 * PontosDoInimigo;
+    Combo.Pontos += Pontos;
+    Combo.Chi = ChiMaximo;
+    return Pontos;
+}
+
+// ── Agarrão ──────────────────────────────────────────────────────────────────────────────
+EAgarrar DecidirAgarrar(const FAlvoDoAgarrao& Alvo)
+{
+    if (!Alvo.Existe || !Alvo.NoChao) return EAgarrar::Soco;
+    if (Alvo.Tonto) return EAgarrar::Finalizar;
+    // Chefe não se agarra; quem tem armadura, só tonto (e tonto já é finalização).
+    if (Alvo.Chefe || Alvo.Armadura || !Alvo.EmPe) return EAgarrar::Soco;
+    return EAgarrar::Agarrar;
+}
+
+bool AvancarAgarrao(FAgarrao& Agarrao, float Dt)
+{
+    Agarrao.Tempo += Dt;
+    return Agarrao.Tempo <= SoltaSozinhoEm;
+}
+
+EJoelhada PedirJoelhada(FAgarrao& Agarrao)
+{
+    if (Agarrao.Joelhadas >= MaximoDeJoelhadas) return EJoelhada::Arremesso;
+    ++Agarrao.Joelhadas;
+    Agarrao.Tempo = std::max(0.f, Agarrao.Tempo - TempoDevolvidoPelaJoelhada);
+    return EJoelhada::Joelhada;
+}
+
+FAcertoEntrada AcertoDaJoelhada(const FGolpe& Joelhada)
+{
+    FAcertoEntrada E;
+    E.Dano = Joelhada.Dano;
+    E.LadoDaOrigem = ELado::Jogador;
+    return E;
+}
+
+FAcertoEntrada AcertoDoAtropelo()
+{
+    FAcertoEntrada E;
+    E.Dano = 10.f;
+    E.Recuo = 750.f;
+    E.Derruba = true;
+    E.LadoDaOrigem = ELado::Jogador;
+    return E;
+}
+
+FAcertoEntrada AcertoDaQuedaDoArremesso()
+{
+    FAcertoEntrada E;
+    E.Dano = 12.f;
+    E.IgnoraDefesa = true;
+    E.LadoDaOrigem = ELado::Jogador;
+    return E;
+}
+
 // ── Fichas de ataque ─────────────────────────────────────────────────────────────────────
 bool FFichasDeAtaque::Pedir(int IdInimigo)
 {
