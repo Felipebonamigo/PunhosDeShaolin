@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-05 na nuvem (o Sombra luta de volta)
+- Cérebro do inimigo no núcleo (`Nucleo/PDSIa.*`), porta de `controlarInimigo` do protótipo: cerco pelos lados,
+  fichas de ataque, pausa, troca de lado, defesa, atirador, arremesso do chefe, investida. Sorteio próprio
+  (xorshift) para o teste repetir. `Data/Lutadores.csv` lido no núcleo; `Data/Golpes.csv` ganhou `IaPeso`.
+  144 conferências, 0 falhas (g++ e clang).
+- `APDSInimigo` e `UPDSSubsistemaLuta` escritos; módulo `AIModule`. Conferidor: 0 erros em 20 arquivos.
+- Fica para o cartão dos chefes: teleporte e invocação. Sem NavMesh por ora (arena aberta).
+
 ## 08/12/2026: PC-04 na nuvem (o Sopro do Dragão)
 - Regras do projétil no núcleo, testadas: vida 2,5 s, alcance = velocidade × vida, não enche chi, congela 0,04,
   defesa só pela frente. 106 conferências, 0 falhas.
