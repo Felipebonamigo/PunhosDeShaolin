@@ -81,6 +81,10 @@ public:
     bool TemFicha(int32 Id) const { return Fichas.Tem(Id); }
     bool FichaLivre(int32 Id) const { return Fichas.TemLivre(Id); }
 
+    // A trilha quer saber há quanto tempo alguém acertou alguém (o som do golpe marca).
+    void MarcarGolpe();
+    float DesdeOUltimoGolpe() const;
+
     // Sorteio comum aos inimigos do mapa.
     PDS::Regras::FAleatorio& GetAleatorio() { return Aleatorio; }
 
@@ -94,6 +98,7 @@ private:
     std::vector<PDS::Regras::FLutador> Lutadores;
     std::vector<PDS::Regras::FChefe> Chefes;
     std::vector<PDS::Regras::FArmadilha> Armadilhas;
+    double UltimoGolpeEm = -1.0e9;
     void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;

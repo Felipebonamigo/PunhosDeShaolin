@@ -20,6 +20,7 @@
 class APDSInimigo;
 class APDSItem;
 class APDSLutador;
+class UPDSComponenteTrilha;
 class UArrowComponent;
 class UCameraComponent;
 
@@ -49,6 +50,10 @@ public:
     // A câmera de todos.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Câmera")
     TObjectPtr<UCameraComponent> Camera;
+
+    // A trilha que acompanha a luta (as 5 camadas ligadas no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Som")
+    TObjectPtr<UPDSComponenteTrilha> Trilha;
 
     // Desligada, cada lutador usa a própria câmera (só para ensaio com um jogador).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")

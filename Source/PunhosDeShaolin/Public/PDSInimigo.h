@@ -14,6 +14,7 @@
 
 class UPDSComponenteCombate;
 class UPDSComponenteSangue;
+class UPDSComponenteSom;
 class UPDSSubsistemaLuta;
 class APDSInimigo;
 
@@ -35,6 +36,10 @@ public:
     // Sangue e desmembramento (efeitos e partes ligados no Blueprint).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
     TObjectPtr<UPDSComponenteSangue> Sangue;
+
+    // O som do golpe em camadas (listas de sons ligadas no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
+    TObjectPtr<UPDSComponenteSom> Som;
 
     // Linha de Data/Lutadores.csv (e coluna Lutador de Data/Golpes.csv): sombra, garra, bruto, arqueiro...
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")

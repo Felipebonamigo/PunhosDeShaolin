@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o diretor da fase. Ver PDSDiretorDaFase.h.
 #include "PDSDiretorDaFase.h"
+#include "PDSComponenteTrilha.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/ArrowComponent.h"
@@ -45,6 +46,7 @@ APDSDiretorDaFase::APDSDiretorDaFase()
     RootComponent = Seta;
 
     Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+    Trilha = CreateDefaultSubobject<UPDSComponenteTrilha>(TEXT("Trilha"));
     Camera->SetupAttachment(Seta);
     // Posição e giro no mundo, refeitos a cada quadro: a câmera não anda com o diretor.
     Camera->SetUsingAbsoluteLocation(true);
@@ -492,6 +494,10 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
         }
     }
     Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);
+    if (Trilha)
+    {
+        Trilha->TocarVitoria();
+    }
     GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, FMath::Max(0.01f, TempoAteAProximaFase));
 }
 

@@ -100,6 +100,20 @@ const FChefe* UPDSSubsistemaLuta::AcharChefe(FName Id) const
     return PDS::Regras::AcharChefe(Chefes, std::string(TCHAR_TO_UTF8(*Id.ToString())));
 }
 
+void UPDSSubsistemaLuta::MarcarGolpe()
+{
+    if (const UWorld* Mundo = GetWorld())
+    {
+        UltimoGolpeEm = Mundo->GetTimeSeconds();
+    }
+}
+
+float UPDSSubsistemaLuta::DesdeOUltimoGolpe() const
+{
+    const UWorld* Mundo = GetWorld();
+    return Mundo ? static_cast<float>(Mundo->GetTimeSeconds() - UltimoGolpeEm) : 1.0e9f;
+}
+
 const FArmadilha* UPDSSubsistemaLuta::AcharArmadilha(FName Id) const
 {
     return PDS::Regras::AcharArmadilha(Armadilhas, std::string(TCHAR_TO_UTF8(*Id.ToString())));

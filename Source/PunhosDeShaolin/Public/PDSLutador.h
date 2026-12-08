@@ -11,6 +11,7 @@ class UInputAction;
 class UInputMappingContext;
 class UPDSComponenteCombate;
 class UPDSComponenteSangue;
+class UPDSComponenteSom;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -60,6 +61,10 @@ public:
     // Sangue e desmembramento (efeitos e partes ligados no Blueprint).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
     TObjectPtr<UPDSComponenteSangue> Sangue;
+
+    // O som do golpe em camadas (listas de sons ligadas no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
+    TObjectPtr<UPDSComponenteSom> Som;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Câmera")
     TObjectPtr<USpringArmComponent> BracoDaCamera;

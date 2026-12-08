@@ -14,6 +14,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
+#include "PDSComponenteSom.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 #include "Camera/PlayerCameraManager.h"
@@ -54,6 +55,7 @@ APDSLutador::APDSLutador()
 
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
     Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
+    Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
 }
 
 void APDSLutador::NotifyControllerChanged()

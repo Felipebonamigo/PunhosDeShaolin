@@ -10,6 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
+#include "PDSComponenteSom.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
@@ -73,6 +74,7 @@ APDSInimigo::APDSInimigo()
 
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
     Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
+    Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
     Combate->Lutador = IdDoLutador;
     Combate->Lado = EPDSLado::Inimigo;
     Combate->VidaMaxima = 30.f;
