@@ -181,3 +181,65 @@ enum class EPDSItemDaPausa : uint8
     RecomecarFase,
     VoltarAoMenu,
 };
+
+// A ficha de um monge na tela de resultado (PDS::Regras::FFichaDaFase).
+USTRUCT(BlueprintType)
+struct FPDSFichaDaFase
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Jogador = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int64 Pontos = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Inimigos = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Finalizacoes = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 MaiorCombo = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    EPDSNotaDeEstilo NotaMaxima = EPDSNotaDeEstilo::Novico;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    float DanoLevado = 0.f;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Quedas = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Levantou = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 EsquivasPerfeitas = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Armadilhas = 0;
+};
+
+// Um destaque dado na tela de resultado (Data/Destaques.csv).
+USTRUCT(BlueprintType)
+struct FPDSDestaque
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Jogador = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    FName Id;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    FText Descricao;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    float Valor = 0.f;
+};

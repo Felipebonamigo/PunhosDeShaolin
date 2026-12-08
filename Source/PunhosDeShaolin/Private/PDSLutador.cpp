@@ -257,7 +257,7 @@ bool APDSLutador::BotaoDaCena(EPDSBotaoDoFim Botao)
 {
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-    return Luta && (Luta->ApertarNaHistoria() || Luta->ApertarNaCenaFinal(this, Botao));
+    return Luta && (Luta->ApertarNaHistoria(this) || Luta->ApertarNaCenaFinal(this, Botao));
 }
 
 void APDSLutador::SoltouDirecional()

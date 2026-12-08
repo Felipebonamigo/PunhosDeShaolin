@@ -79,6 +79,7 @@ int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
     if (Lado == EPDSLado::Jogador)
     {
         UPDSInstanciaDoJogo::MedirPor(this, TEXT("armadilhas"));
+        ++Ficha.Armadilhas;
     }
     return EstiloDaArmadilha(Combo, Armadilha);
 }
@@ -114,6 +115,7 @@ void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
         if (Lado == EPDSLado::Jogador)
         {
             UPDSInstanciaDoJogo::AnotarMaximoPor(this, TEXT("notaMaxima"), static_cast<int64>(NotaDoMedidor(Estilo)));
+            Ficha.NotaMaxima = FMath::Max(Ficha.NotaMaxima, static_cast<int32>(NotaDoMedidor(Estilo)));
             if (static_cast<int32>(NotaDoMedidor(Estilo)) > static_cast<int32>(Antes))
             {
                 UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("notaSubiu"));
@@ -151,6 +153,7 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
     }
     if (Lado == EPDSLado::Jogador)
     {
+        Ficha.MaiorCombo = FMath::Max(Ficha.MaiorCombo, Combo.Contagem);
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
         {
             Instancia->AnotarCombo(Combo.Contagem);

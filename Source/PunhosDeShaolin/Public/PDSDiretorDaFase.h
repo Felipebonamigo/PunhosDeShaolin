@@ -17,6 +17,7 @@
 #include "PDSFase.h"
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
+#include "PDSResultado.h"
 #include "PDSTipos.h"
 #include "PDSDiretorDaFase.generated.h"
 
@@ -43,6 +44,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoJogador, APDSLutador*, Jogador
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoComecarCena, FName, Cena, FText, Titulo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFala, FName, Quem, FText, Texto, float, Duracao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFimDaCena, FName, Cena, bool, bPulou);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSFichaDaFase>&, Fichas, const TArray<FPDSDestaque>&, Destaques);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSDiretorDaFase : public AActor
@@ -161,8 +164,31 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|História")
     float GetFracaoDoPular() const;
 
-    // Um botão de qualquer monge (pelo subsistema): adianta a fala.
-    void AdiantarFalaDaHistoria();
+    // Um botão de um monge (pelo subsistema): na cena, adianta a fala; no resultado, marca o monge como pronto.
+    void ApertouNaHistoria(APDSLutador* Monge);
+
+    // ── Resultado da fase (Data/Destaques.csv; regras em Nucleo/PDSResultado.h) ─────────
+    // Depois da cena do fim: as fichas dos monges e os destaques. O Blueprint abre o WBP_Resultado.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
+    FPDSAoResultado AoResultado;
+
+    // Um monge confirmou (o "pronto" ao lado da ficha dele).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
+    FPDSAoMongePronto AoMongePronto;
+
+    // Todos prontos (ou o tempo acabou): o Blueprint fecha a tela; a próxima fase vem em seguida.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
+    FPDSAoFase AoFecharResultado;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
+    bool EstaNoResultado() const { return bNoResultado; }
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
+    bool EstaProntoNoResultado(int32 Jogador) const;
+
+    // Segundos até a tela seguir sozinha.
+    UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
+    float GetTempoQueFaltaNoResultado() const;
 
     // ── Comandos e leitura ──────────────────────────────────────────────────────────────
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
@@ -211,7 +237,7 @@ private:
     void ConcluirFase(const TArray<APDSLutador*>& Jogadores);
 
     // O que vem quando a fila de cenas acaba.
-    enum class EDepoisDaHistoria : uint8 { Nada, ComecarOnda, ProximaFase };
+    enum class EDepoisDaHistoria : uint8 { Nada, ComecarOnda, Resultado };
     bool LerHistoria();
     // Põe na fila as cenas do momento; devolve false se não há nenhuma (e então nada espera).
     bool TocarMomento(PDS::Regras::EMomentoDaCena Momento, EDepoisDaHistoria Depois);
@@ -220,6 +246,8 @@ private:
     void AcabarHistoria();
     void SoltarOnda();
     void EsperarProximaFase();
+    void AbrirResultado();
+    void FecharResultado();
 
     UFUNCTION()
     void QuandoChefeMudarEtapa(EPDSEtapaDoChefe Etapa);
@@ -248,4 +276,8 @@ private:
     bool bComecoTocado = false;
     bool bTransformacaoTocada = false;
     EDepoisDaHistoria DepoisDaHistoria = EDepoisDaHistoria::Nada;
+
+    std::vector<PDS::Regras::FDestaque> Destaques;
+    PDS::Regras::FTelaDeResultado TelaDeResultado;
+    bool bNoResultado = false;
 };

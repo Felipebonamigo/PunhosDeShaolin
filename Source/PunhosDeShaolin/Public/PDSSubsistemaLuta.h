@@ -13,6 +13,7 @@
 #include "PDSSubsistemaLuta.generated.h"
 
 class APDSDiretorDaFase;
+class APDSLutador;
 class APDSInimigo;
 class UDecalComponent;
 
@@ -95,8 +96,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Luta")
     bool HistoriaRodando() const { return DiretorNaHistoria.IsValid(); }
 
-    // Com uma cena da história rodando, qualquer botão adianta a fala (devolve true e o lutador não golpeia).
-    bool ApertarNaHistoria();
+    // Com uma cena da história (ou o resultado da fase) na tela, o botão é dela: adianta a fala ou marca o monge
+    // como pronto (devolve true e o lutador não golpeia).
+    bool ApertarNaHistoria(APDSLutador* Monge);
 
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);

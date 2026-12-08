@@ -22,6 +22,7 @@
 #include "PDSFinalizacao.h"
 #include "PDSPoderes.h"
 #include "PDSRegras.h"
+#include "PDSResultado.h"
 #include "PDSTipos.h"
 #include "PDSComponenteCombate.generated.h"
 
@@ -455,6 +456,16 @@ public:
     // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
     void Congelar(float Segundos);
 
+    // ── A ficha da fase (tela de resultado, Nucleo/PDSResultado.h) ──────────────────────
+    // O diretor zera no começo da fase; o combate e o diretor contam; os pontos saem da diferença.
+    void ZerarFichaDaFase();
+    PDS::Regras::FFichaDaFase FichaComPontos() const;
+
+    UFUNCTION(BlueprintPure, Category = "Combate|Resultado")
+    FPDSFichaDaFase GetFichaDaFase() const;
+
+    PDS::Regras::FFichaDaFase Ficha;
+
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
@@ -569,6 +580,7 @@ private:
 
     // Chefes e Golpe Conjunto.
     float PisoDeVida = 0.f;
+    int64 PontosNoComecoDaFase = 0;
     bool bProtegido = false;
     bool bNoConjunto = false;
     double PediuOPoderEm = -1.0e9;

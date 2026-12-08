@@ -425,6 +425,38 @@ void UPDSComponenteCombate::CarregarEstado(float NovaVida, int32 NovoChi, int64 
     Vida = FMath::Clamp(NovaVida, 1.f, VidaMaxima);
     Combo.Chi = FMath::Clamp(NovoChi, 0, ChiMaximo);
     Combo.Pontos = FMath::Max<int64>(0, NovosPontos);
+    PontosNoComecoDaFase = Combo.Pontos;     // os pontos trazidos não contam para a ficha desta fase
+}
+
+void UPDSComponenteCombate::ZerarFichaDaFase()
+{
+    Ficha = PDS::Regras::FFichaDaFase();
+    PontosNoComecoDaFase = Combo.Pontos;
+}
+
+PDS::Regras::FFichaDaFase UPDSComponenteCombate::FichaComPontos() const
+{
+    PDS::Regras::FFichaDaFase Saida = Ficha;
+    Saida.Pontos = FMath::Max<int64>(0, Combo.Pontos - PontosNoComecoDaFase);
+    return Saida;
+}
+
+FPDSFichaDaFase UPDSComponenteCombate::GetFichaDaFase() const
+{
+    const PDS::Regras::FFichaDaFase Dela = FichaComPontos();
+    FPDSFichaDaFase Saida;
+    Saida.Jogador = Dela.Jogador;
+    Saida.Pontos = Dela.Pontos;
+    Saida.Inimigos = Dela.Inimigos;
+    Saida.Finalizacoes = Dela.Finalizacoes;
+    Saida.MaiorCombo = Dela.MaiorCombo;
+    Saida.NotaMaxima = static_cast<EPDSNotaDeEstilo>(FMath::Clamp(Dela.NotaMaxima, 0, PDS::Regras::NumeroDeNotas - 1));
+    Saida.DanoLevado = Dela.DanoLevado;
+    Saida.Quedas = Dela.Quedas;
+    Saida.Levantou = Dela.Levantou;
+    Saida.EsquivasPerfeitas = Dela.EsquivasPerfeitas;
+    Saida.Armadilhas = Dela.Armadilhas;
+    return Saida;
 }
 
 void UPDSComponenteCombate::Renascer()
@@ -758,6 +790,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             {
                 RegistrarEstilo(EAcaoDeEstilo::EsquivaPerfeita);
                 UPDSInstanciaDoJogo::MedirPor(this, TEXT("esquivasPerfeitas"));
+                ++Ficha.EsquivasPerfeitas;
                 CameraLentaDaEsquiva();
                 AoEsquivar.Broadcast(true);
             }
@@ -802,6 +835,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     // Monge que apanha perde estilo.
     if (Lado == EPDSLado::Jogador && Resultado.DanoAplicado > 0.f)
     {
+        Ficha.DanoLevado += Resultado.DanoAplicado;
         const ENotaDeEstilo NotaAntes = NotaDoMedidor(Estilo);
         PerderEstilo(Estilo);
         AvisarSeANotaMudou(NotaAntes);

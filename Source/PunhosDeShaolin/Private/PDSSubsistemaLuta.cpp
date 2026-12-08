@@ -134,14 +134,14 @@ bool UPDSSubsistemaLuta::ApertarNaCenaFinal(AActor* Monge, EPDSBotaoDoFim Botao)
     return true;     // com a cena rodando, nenhum botão vira golpe
 }
 
-bool UPDSSubsistemaLuta::ApertarNaHistoria()
+bool UPDSSubsistemaLuta::ApertarNaHistoria(APDSLutador* Monge)
 {
     APDSDiretorDaFase* Diretor = DiretorNaHistoria.Get();
     if (!Diretor)
     {
         return false;
     }
-    Diretor->AdiantarFalaDaHistoria();
+    Diretor->ApertouNaHistoria(Monge);
     return true;     // com a cena rodando, nenhum botão vira golpe
 }
 

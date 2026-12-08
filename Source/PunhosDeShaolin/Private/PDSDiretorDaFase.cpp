@@ -107,6 +107,11 @@ bool APDSDiretorDaFase::LerHistoria()
     std::vector<std::string> Erros;
     CenasDaHistoria = LerCenas(TextoCenas, Erros);
     Falas = LerFalas(TextoFalas, CenasDaHistoria, Erros);
+    std::string TextoDestaques;
+    if (LerArquivoDeDados(TEXT("Destaques.csv"), TextoDestaques))
+    {
+        Destaques = LerDestaques(TextoDestaques, Erros);
+    }
     for (const std::string& Erro : Erros)
     {
         UE_LOG(LogPunhos, Error, TEXT("Cenas/Falas: %s"), UTF8_TO_TCHAR(Erro.c_str()));
@@ -211,20 +216,99 @@ void APDSDiretorDaFase::AcabarHistoria()
     case EDepoisDaHistoria::ComecarOnda:
         SoltarOnda();
         break;
-    case EDepoisDaHistoria::ProximaFase:
-        EsperarProximaFase();
+    case EDepoisDaHistoria::Resultado:
+        AbrirResultado();
         break;
     case EDepoisDaHistoria::Nada:
         break;
     }
 }
 
-void APDSDiretorDaFase::AdiantarFalaDaHistoria()
+void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge)
 {
     if (bNaHistoria)
     {
         AdiantarFala(Tocador);
+        return;
     }
+    const int32 Jogador = IndiceDoJogador(Monge);
+    if (bNoResultado && ConfirmarNoResultado(TelaDeResultado, Jogador))
+    {
+        AoMongePronto.Broadcast(Jogador);
+    }
+}
+
+void APDSDiretorDaFase::AbrirResultado()
+{
+    // Sem tabela de destaques (ou desligado o resto da história), a tela abre do mesmo jeito: só sem destaques.
+    std::vector<FFichaDaFase> Fichas;
+    TArray<FPDSFichaDaFase> FichasDaTela;
+    unsigned Presentes = 0;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        UPDSComponenteCombate* Combate = It->Combate;
+        const int32 Jogador = IndiceDoJogador(*It);
+        if (!Combate || Jogador < 0 || Jogador >= MaximoDeJogadores)
+        {
+            continue;
+        }
+        Combate->Ficha.Jogador = Jogador;
+        Fichas.push_back(Combate->FichaComPontos());
+        FichasDaTela.Add(Combate->GetFichaDaFase());
+        Presentes |= 1u << Jogador;
+    }
+    if (Fichas.empty())
+    {
+        EsperarProximaFase();
+        return;
+    }
+    FichasDaTela.Sort([](const FPDSFichaDaFase& A, const FPDSFichaDaFase& B) { return A.Jogador < B.Jogador; });
+    TArray<FPDSDestaque> DestaquesDaTela;
+    for (const FDestaqueGanho& Ganho : DistribuirDestaques(Destaques, Fichas))
+    {
+        for (const FDestaque& Linha : Destaques)
+        {
+            if (Linha.Id != Ganho.Destaque)
+            {
+                continue;
+            }
+            FPDSDestaque Novo;
+            Novo.Jogador = Ganho.Jogador;
+            Novo.Id = FName(UTF8_TO_TCHAR(Linha.Id.c_str()));
+            Novo.Nome = FText::FromString(UTF8_TO_TCHAR(Linha.Nome.c_str()));
+            Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(Linha.Descricao.c_str()));
+            Novo.Valor = static_cast<float>(Ganho.Valor);
+            DestaquesDaTela.Add(Novo);
+        }
+    }
+    TelaDeResultado = ComecarResultado(Presentes);
+    bNoResultado = true;
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->ComecouHistoria(this);
+    }
+    AoResultado.Broadcast(FichasDaTela, DestaquesDaTela);
+}
+
+void APDSDiretorDaFase::FecharResultado()
+{
+    bNoResultado = false;
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->TerminouHistoria(this);
+    }
+    AoFecharResultado.Broadcast();
+    EsperarProximaFase();
+}
+
+bool APDSDiretorDaFase::EstaProntoNoResultado(int32 Jogador) const
+{
+    return bNoResultado && EstaPronto(TelaDeResultado, Jogador);
+}
+
+float APDSDiretorDaFase::GetTempoQueFaltaNoResultado() const
+{
+    return bNoResultado ? FMath::Max(0.f, MaximoNoResultado - TelaDeResultado.Tempo) : 0.f;
 }
 
 float APDSDiretorDaFase::GetFracaoDoPular() const
@@ -307,6 +391,16 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
+    // Tela de resultado: a luta já acabou; só a câmera anda.
+    if (bNoResultado)
+    {
+        if (AvancarResultado(TelaDeResultado, DeltaSeconds))
+        {
+            FecharResultado();
+        }
+        MoverCamera(DeltaSeconds, Jogadores);
+        return;
+    }
     // Cena da história: a que para a luta só deixa a câmera andar.
     if (bNaHistoria)
     {
@@ -505,6 +599,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 Registro.bMorteContada = true;
                 Registro.TempoMorto = 0.f;
                 Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
+                ++Combate->Ficha.Quedas;
             }
             Registro.TempoMorto += DeltaSeconds;
             if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Renascer)
@@ -527,13 +622,15 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 }
                 // Sem vidas: os companheiros vivos ao lado, segurando o agarrar, o levantam.
                 int32 Ajudando = 0;
-                for (const APDSLutador* Outro : Jogadores)
+                TArray<UPDSComponenteCombate*, TInlineAllocator<4>> QuemAjuda;
+                for (APDSLutador* Outro : Jogadores)
                 {
-                    const UPDSComponenteCombate* OutroCombate = Outro ? Outro->Combate.Get() : nullptr;
+                    UPDSComponenteCombate* OutroCombate = Outro ? Outro->Combate.Get() : nullptr;
                     if (Outro != Jogador && OutroCombate && OutroCombate->EstaVivo() && OutroCombate->EstaSegurandoAgarrar()
                         && FVector::Dist2D(Outro->GetActorLocation(), Jogador->GetActorLocation()) <= DistanciaParaLevantar)
                     {
                         ++Ajudando;
+                        QuemAjuda.Add(OutroCombate);
                     }
                 }
                 if (AvancarLevantar(Registro.Levantar, Ajudando, DeltaSeconds))
@@ -543,6 +640,10 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                     Registro.bMorteContada = false;
                     Situacao.Vivo = true;
                     AoJogadorLevantado.Broadcast(Jogador);
+                    for (UPDSComponenteCombate* Ajudou : QuemAjuda)
+                    {
+                        ++Ajudou->Ficha.Levantou;
+                    }
                     UPDSInstanciaDoJogo::MedirPor(this, TEXT("levantou"));
                 }
             }
@@ -585,12 +686,17 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     {
         return;
     }
-    // Pontos de quem derrubou (a finalização já pagou os dela).
-    if (Origem && !Inimigo->Combate->FoiFinalizado())
+    // Pontos de quem derrubou (a finalização já pagou os dela) e a ficha da fase.
+    if (UPDSComponenteCombate* QuemDerrubou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr)
     {
-        if (UPDSComponenteCombate* QuemDerrubou = Origem->FindComponentByClass<UPDSComponenteCombate>())
+        if (QuemDerrubou->Lado == EPDSLado::Jogador)
         {
-            if (QuemDerrubou->Lado == EPDSLado::Jogador)
+            ++QuemDerrubou->Ficha.Inimigos;
+            if (Inimigo->Combate->FoiFinalizado())
+            {
+                ++QuemDerrubou->Ficha.Finalizacoes;
+            }
+            else
             {
                 QuemDerrubou->GanharPontos(Inimigo->Combate->Pontos);
             }
@@ -696,6 +802,10 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
 
 void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const
 {
+    if (Jogador->Combate)
+    {
+        Jogador->Combate->ZerarFichaDaFase();
+    }
     // Entrou no meio da fase (Start com o grupo já andando): nasce perto do grupo, intocável por um instante.
     if (TempoNaFase > 1.f && Jogador->Combate)
     {
@@ -767,9 +877,9 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
         Trilha->TocarVitoria();
     }
     // O registro vem antes: o final da 4.5 já sai do placar com os inimigos desta fase.
-    if (!TocarMomento(EMomentoDaCena::Fim, EDepoisDaHistoria::ProximaFase))
+    if (!TocarMomento(EMomentoDaCena::Fim, EDepoisDaHistoria::Resultado))
     {
-        EsperarProximaFase();
+        AbrirResultado();
     }
 }
 
