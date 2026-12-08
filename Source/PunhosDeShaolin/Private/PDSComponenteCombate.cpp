@@ -107,17 +107,36 @@ bool UPDSComponenteCombate::RecarregarGolpes()
     {
         UE_LOG(LogPunhos, Error, TEXT("Golpes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
-    // Os golpes da fúria dos chefes ficam numa tabela à parte (a Golpes.csv ainda sai do protótipo).
-    FString TextoDosChefes;
-    if (FFileHelper::LoadFileToString(TextoDosChefes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("GolpesDosChefes.csv"))))
+    // Os golpes novos do jogo 3D ficam em tabelas à parte (a Golpes.csv ainda sai do protótipo): a fúria dos chefes
+    // e os poderes que os monges liberam nos capítulos.
+    for (const TCHAR* Tabela : { TEXT("GolpesDosChefes.csv"), TEXT("GolpesDosPoderes.csv") })
     {
-        std::vector<std::string> ErrosDosChefes;
-        const std::vector<FGolpe> DosChefes = LerGolpes(std::string(TCHAR_TO_UTF8(*TextoDosChefes)), ErrosDosChefes);
-        for (const std::string& Erro : ErrosDosChefes)
+        FString TextoExtra;
+        if (!FFileHelper::LoadFileToString(TextoExtra, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Tabela)))
         {
-            UE_LOG(LogPunhos, Error, TEXT("GolpesDosChefes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+            UE_LOG(LogPunhos, Error, TEXT("Não consegui ler Data/%s."), Tabela);
+            continue;
         }
-        Lidos.insert(Lidos.end(), DosChefes.begin(), DosChefes.end());
+        std::vector<std::string> ErrosExtra;
+        const std::vector<FGolpe> Extras = LerGolpes(std::string(TCHAR_TO_UTF8(*TextoExtra)), ErrosExtra);
+        for (const std::string& Erro : ErrosExtra)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("%s: %s"), Tabela, UTF8_TO_TCHAR(Erro.c_str()));
+        }
+        Lidos.insert(Lidos.end(), Extras.begin(), Extras.end());
+    }
+
+    // Os três poderes de cada monge (qual sai em cada direção, e em que capítulo libera).
+    Poderes.clear();
+    FString TextoDosPoderes;
+    if (FFileHelper::LoadFileToString(TextoDosPoderes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Poderes.csv"))))
+    {
+        std::vector<std::string> ErrosDosPoderes;
+        Poderes = LerPoderes(std::string(TCHAR_TO_UTF8(*TextoDosPoderes)), ErrosDosPoderes);
+        for (const std::string& Erro : ErrosDosPoderes)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("Poderes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+        }
     }
 
     Golpes.clear();
@@ -206,7 +225,34 @@ void UPDSComponenteCombate::Chute()
 
 void UPDSComponenteCombate::Especial()
 {
-    const FGolpe* GolpeEspecial = AcharGolpe(TEXT("especial"));
+    // LT + RT: a Fúria (chi cheio), de qualquer jeito que o monge esteja de pé e livre.
+    if (bSegurandoFuria && Lado == EPDSLado::Jogador)
+    {
+        if (Estado == EPDSEstado::Livre && ComecarFuria(Furia, Combo, bChiInfinito))
+        {
+            if (UCharacterMovementComponent* Movimento = GetMovimento())
+            {
+                Movimento->MaxWalkSpeed *= RapidezNaFuria;
+            }
+            AoMudarFuria.Broadcast(true);
+        }
+        return;
+    }
+
+    // A direção escolhe qual dos três poderes (o que ainda está trancado sai como o primeiro).
+    FName IdDoPoder(TEXT("especial"));
+    if (!Poderes.empty() && GetOwner())
+    {
+        const FVector Olhar = GetOwner()->GetActorForwardVector().GetSafeNormal2D();
+        const float Forca = FMath::Min(1.f, Mira.Size2D());
+        const float Cosseno = Forca > 0.f ? FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar) : 0.f;
+        const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), ComandoDoPoder(Cosseno, Forca), FaseDaPartida());
+        if (!Escolhido.empty())
+        {
+            IdDoPoder = FName(UTF8_TO_TCHAR(Escolhido.c_str()));
+        }
+    }
+    const FGolpe* GolpeEspecial = AcharGolpe(IdDoPoder);
     if (!GolpeEspecial)
     {
         return;
@@ -242,7 +288,54 @@ void UPDSComponenteCombate::Especial()
         InterromperGolpe();
         MudarEstado(EPDSEstado::Livre);
     }
-    IniciarGolpe(TEXT("especial"));
+    IniciarGolpe(IdDoPoder);
+}
+
+int32 UPDSComponenteCombate::FaseDaPartida() const
+{
+    // Sem instância (mapa aberto direto no editor), vale como a sala de treino: todos os poderes.
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    return Instancia ? Instancia->GetFaseAtual() : 0;
+}
+
+TArray<FName> UPDSComponenteCombate::GetPoderesLiberados() const
+{
+    TArray<FName> Saida;
+    for (const std::string& Golpe : PoderesLiberados(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), FaseDaPartida()))
+    {
+        Saida.Add(FName(UTF8_TO_TCHAR(Golpe.c_str())));
+    }
+    return Saida;
+}
+
+void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
+{
+    if (AvancarFuria(Furia, DeltaTime))
+    {
+        if (UCharacterMovementComponent* Movimento = GetMovimento())
+        {
+            Movimento->MaxWalkSpeed /= RapidezNaFuria;
+        }
+        AoMudarFuria.Broadcast(false);
+    }
+}
+
+// Golpe que atravessa (Garra Flamejante): a cápsula deixa de bater nos outros lutadores enquanto ele dura.
+void UPDSComponenteCombate::AtualizarAtravessar()
+{
+    const bool bDeve = Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Atravessa;
+    if (bDeve == bAtravessando)
+    {
+        return;
+    }
+    bAtravessando = bDeve;
+    if (ACharacter* Personagem = GetPersonagem())
+    {
+        if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())
+        {
+            Capsula->SetCollisionResponseToChannel(ECC_Pawn, bDeve ? ECR_Overlap : ECR_Block);
+        }
+    }
 }
 
 void UPDSComponenteCombate::DefinirDefesa(bool bDefender)
@@ -290,7 +383,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     {
         UE_LOG(LogPunhos, Verbose, TEXT("%s: golpe '%s' sem montagem."), *GetNameSafe(GetOwner()), *Golpe.ToString());
     }
-    AoIniciarGolpe.Broadcast(Golpe, Golpe == FName(TEXT("especial")));
+    AoIniciarGolpe.Broadcast(Golpe, GolpeAtual.Chi > 0);
     return true;
 }
 
@@ -395,6 +488,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     TempoNoEstado += DeltaTime;
     AvancarCombo(Combo, DeltaTime);
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
+    AtualizarFuria(DeltaTime);
 
     if (Estado == EPDSEstado::Atacando)
     {
@@ -409,6 +503,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
         AvancarFinalizacao(DeltaTime);
     }
     AtualizarCorpo();
+    AtualizarAtravessar();
 }
 
 void UPDSComponenteCombate::AtualizarGolpe(float DeltaTime)
@@ -512,7 +607,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
         // O giro derruba só no último tique.
         const bool bUltimoTique = GolpeAtual.Repete <= 0.f || ProximoTique >= GolpeAtual.Inicio + GolpeAtual.Ativo - 0.01f;
-        FAcertoEntrada Entrada = AcertoDoGolpe(GolpeAtual);
+        FAcertoEntrada Entrada = GolpeNaFuria(AcertoDoGolpe(GolpeAtual), Furia);
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
 
@@ -522,7 +617,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
         if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
         {
-            RegistrarAcerto(Combo, Resultado.DanoAplicado, true);
+            RegistrarAcerto(Combo, Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
         }
 
         // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
@@ -608,7 +703,7 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
     Retrato.VidaMax = VidaMaxima;
     Retrato.Defendendo = Estado == EPDSEstado::Defendendo;
     Retrato.Atacando = Estado == EPDSEstado::Atacando;
-    Retrato.Armadura = bArmadura;
+    Retrato.Armadura = bArmadura || PDS::Regras::EstaNaFuria(Furia);
     Retrato.Chefe = bChefe;
     const UCharacterMovementComponent* Movimento = GetMovimento();
     Retrato.NoAr = Estado == EPDSEstado::Lancado || (Movimento && Movimento->IsFalling());

@@ -14,6 +14,7 @@
 #include "PDSChefe.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
+#include "PDSPoderes.h"
 #include "PDSRegras.h"
 #include "PDSTipos.h"
 #include "PDSComponenteCombate.generated.h"
@@ -32,6 +33,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAgarrar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int32, Pontos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -250,6 +252,25 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Restaurar();
 
+    // ── Poderes e Fúria (Nucleo/PDSPoderes.h, Data/Poderes.csv) ────────────────────────────
+    // Segurando LT: o próximo RT é a Fúria (com o chi cheio).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void DefinirFuria(bool bSegurando) { bSegurandoFuria = bSegurando; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaNaFuria() const { return PDS::Regras::EstaNaFuria(Furia); }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetFuriaRestante() const { return Furia.Resta; }
+
+    // Liga e desliga a Fúria (brilho, som, aura, música).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoMudarFuria AoMudarFuria;
+
+    // Os poderes que valem nesta fase (coluna Golpe), na ordem parado, frente, trás, para a interface.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    TArray<FName> GetPoderesLiberados() const;
+
     // ── Chefes e Golpe Conjunto ──────────────────────────────────────────────────────────
     // Nenhum golpe leva a vida abaixo disto: o chefe que foge, se rende ou renasce, e a proteção do Feiticeiro. O
     // golpe que mataria derruba.
@@ -412,6 +433,15 @@ private:
     bool bMorteNoRoteiro = false;
     PDS::Regras::ENatureza NaturezaDaFinalizacao = PDS::Regras::ENatureza::Pancada;
     FVector DirecaoDoUltimoAcerto = FVector::ZeroVector;
+
+    // Poderes (vetor do C++ padrão: o FPoder tem std::string) e Fúria.
+    std::vector<PDS::Regras::FPoder> Poderes;
+    PDS::Regras::FFuria Furia;
+    bool bSegurandoFuria = false;
+    bool bAtravessando = false;
+    void AtualizarFuria(float DeltaTime);
+    void AtualizarAtravessar();
+    int32 FaseDaPartida() const;
 
     // Chefes e Golpe Conjunto.
     float PisoDeVida = 0.f;

@@ -96,6 +96,18 @@ void APDSProjetil::Tick(float DeltaSeconds)
         Explodir(GetActorLocation());
         return;
     }
+    if (Dados.VirouAgora)
+    {
+        Acertados.Reset();
+    }
+    if (Dados.Voltando)
+    {
+        Voltar();
+        if (bAcabou)
+        {
+            return;
+        }
+    }
     if (Luz && Tremeluzir > 0.f)
     {
         Relogio += DeltaSeconds;
@@ -140,6 +152,11 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
         return false;
     }
 
+    if (Dados.Atravessa && Acertados.Contains(Outro))
+    {
+        return false;
+    }
+
     // A origem do golpe é o próprio projétil: o alvo é empurrado no sentido em que o fogo vinha, e a defesa
     // segura se o fogo chega pela frente, mesmo que quem disparou esteja de lado.
     const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDoProjetil(Dados), this);
@@ -148,8 +165,38 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     {
         QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado);
     }
+    // O que atravessa (onda de pedra, bastão) segue em frente; os outros explodem no primeiro.
+    if (Dados.Atravessa)
+    {
+        Acertados.Add(Outro);
+        if (EfeitoDeImpacto)
+        {
+            UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Outro->GetActorLocation(), GetActorRotation());
+        }
+        return false;
+    }
     Explodir(GetActorLocation());
     return true;
+}
+
+// De volta para a mão de quem jogou (Bastão Eco): segue o dono e some ao chegar nele.
+void APDSProjetil::Voltar()
+{
+    const UPDSComponenteCombate* QuemJogou = Dono.Get();
+    const AActor* Mao = QuemJogou ? QuemJogou->GetOwner() : nullptr;
+    if (!Mao)
+    {
+        Explodir(GetActorLocation());
+        return;
+    }
+    const FVector Ate = Mao->GetActorLocation() + FVector(0.f, 0.f, 40.f);
+    if (FVector::Dist(Ate, GetActorLocation()) < 100.f)
+    {
+        bAcabou = true;     // pegou de volta: sem explosão
+        Destroy();
+        return;
+    }
+    Movimento->Velocity = (Ate - GetActorLocation()).GetSafeNormal() * Dados.Velocidade;
 }
 
 void APDSProjetil::Explodir(const FVector& Local)

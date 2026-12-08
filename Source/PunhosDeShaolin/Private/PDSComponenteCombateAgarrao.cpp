@@ -189,7 +189,7 @@ void UPDSComponenteCombate::Joelhada()
     const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDaJoelhada(*Dados), GetOwner());
     if (Lado == EPDSLado::Jogador)
     {
-        RegistrarAcerto(Combo, Resultado.DanoAplicado, true);
+        RegistrarAcerto(Combo, Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
         TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
     }
     Congelar(Dados->Congela);

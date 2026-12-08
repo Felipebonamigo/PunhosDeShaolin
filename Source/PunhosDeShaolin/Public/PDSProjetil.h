@@ -76,6 +76,9 @@ private:
     void Explodir(const FVector& Local);
 
     PDS::Regras::FProjetil Dados;
+    // Quem já levou nesta ida (projétil que atravessa: cada um uma vez; na volta, de novo).
+    TArray<TWeakObjectPtr<AActor>> Acertados;
+    void Voltar();
     TWeakObjectPtr<UPDSComponenteCombate> Dono;
     bool bIniciado = false;
     bool bAcabou = false;

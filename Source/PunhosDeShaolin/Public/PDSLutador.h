@@ -41,6 +41,9 @@ struct FPDSAcoes
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> Agarrar;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Furia;
 };
 
 UCLASS()
@@ -92,6 +95,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoAgarrar;
 
+    // Segurar (LT; no teclado, Shift): com ele, o poder (RT) vira a Fúria.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> AcaoFuria;
+
     // ── Teclado dividido (2 jogadores, nenhum controle) ─────────────────────────────────
     // O jogador 1 só nas setas (Z, X, C, V, B, Espaço), no lugar do MapaDeControles.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Teclado dividido")
@@ -125,6 +132,10 @@ private:
     void VizinhoSoltouDefesa();
     void VizinhoPulo();
     void VizinhoAgarrar();
+    void VizinhoComecouFuria();
+    void VizinhoSoltouFuria();
+    void ComecouFuria();
+    void SoltouFuria();
 
     void Mover(const FInputActionValue& Valor);
     void SoltouMover();

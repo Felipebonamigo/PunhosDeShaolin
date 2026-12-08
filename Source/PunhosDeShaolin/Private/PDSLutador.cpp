@@ -115,6 +115,11 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(AcaoDefender, ETriggerEvent::Completed, this, &APDSLutador::SoltouDefesa);
     }
     if (AcaoPular) { Entrada->BindAction(AcaoPular, ETriggerEvent::Started, this, &APDSLutador::ApertouPulo); }
+    if (AcaoFuria)
+    {
+        Entrada->BindAction(AcaoFuria, ETriggerEvent::Started, this, &APDSLutador::ComecouFuria);
+        Entrada->BindAction(AcaoFuria, ETriggerEvent::Completed, this, &APDSLutador::SoltouFuria);
+    }
 
     const FPDSAcoes& W = AcoesDoWasd;
     if (W.Mover)
@@ -132,6 +137,11 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
     }
     if (W.Pular) { Entrada->BindAction(W.Pular, ETriggerEvent::Started, this, &APDSLutador::VizinhoPulo); }
     if (W.Agarrar) { Entrada->BindAction(W.Agarrar, ETriggerEvent::Started, this, &APDSLutador::VizinhoAgarrar); }
+    if (W.Furia)
+    {
+        Entrada->BindAction(W.Furia, ETriggerEvent::Started, this, &APDSLutador::VizinhoComecouFuria);
+        Entrada->BindAction(W.Furia, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouFuria);
+    }
 }
 
 APDSLutador* APDSLutador::Vizinho() const
@@ -148,6 +158,18 @@ void APDSLutador::VizinhoComecouDefesa() { if (APDSLutador* V = Vizinho()) { V->
 void APDSLutador::VizinhoSoltouDefesa() { if (APDSLutador* V = Vizinho()) { V->SoltouDefesa(); } }
 void APDSLutador::VizinhoPulo() { if (APDSLutador* V = Vizinho()) { V->ApertouPulo(); } }
 void APDSLutador::VizinhoAgarrar() { if (APDSLutador* V = Vizinho()) { V->ApertouAgarrar(); } }
+void APDSLutador::VizinhoComecouFuria() { if (APDSLutador* V = Vizinho()) { V->ComecouFuria(); } }
+void APDSLutador::VizinhoSoltouFuria() { if (APDSLutador* V = Vizinho()) { V->SoltouFuria(); } }
+
+void APDSLutador::ComecouFuria()
+{
+    if (Combate) { Combate->DefinirFuria(true); }
+}
+
+void APDSLutador::SoltouFuria()
+{
+    if (Combate) { Combate->DefinirFuria(false); }
+}
 
 void APDSLutador::VizinhoSoco()
 {
