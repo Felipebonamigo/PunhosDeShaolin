@@ -83,6 +83,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "tremor") LerSimNao(V, P.Opcoes.Tremor);
         else if (Chave == "telaCheia") LerSimNao(V, P.Opcoes.TelaCheia);
         else if (Chave == "sangue") LerSimNao(V, P.Opcoes.Sangue);
+        else if (Chave == "dicas") LerSimNao(V, P.Opcoes.Dicas);
         else if (Chave == "qualidade") { if (V == "media") P.Opcoes.Qualidade = EQualidade::Media; else if (V == "alta") P.Opcoes.Qualidade = EQualidade::Alta; }
         else if (Chave == "inimigos") Contador(V, P.Estatisticas.Inimigos);
         else if (Chave == "finalizacoes") Contador(V, P.Estatisticas.Finalizacoes);
@@ -93,7 +94,9 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "fasesConcluidas") Contador(V, P.Estatisticas.FasesConcluidas);
         else if (Chave == "vitorias") Contador(V, P.Estatisticas.Vitorias);
         else if (Chave == "partidas") Contador(V, P.Estatisticas.Partidas);
-        else if (!LerLinhaDasConquistas(P.Conquistas, Chave, V)) LerLinhaDoCaminho(P.Caminho, Chave, V);
+        else if (LerLinhaDasConquistas(P.Conquistas, Chave, V)) {}
+        else if (LerLinhaDasDicas(P.DicasVistas, Chave, V)) {}
+        else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
     P.Versao = VersaoDoProgresso;
     return P;
@@ -113,6 +116,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "tremor=" + SimNao(P.Opcoes.Tremor) + "\n";
     T += "telaCheia=" + SimNao(P.Opcoes.TelaCheia) + "\n";
     T += "sangue=" + SimNao(P.Opcoes.Sangue) + "\n";
+    T += "dicas=" + SimNao(P.Opcoes.Dicas) + "\n";
     T += std::string("qualidade=") + (P.Opcoes.Qualidade == EQualidade::Media ? "media" : "alta") + "\n";
     const FEstatisticas& E = P.Estatisticas;
     T += "inimigos=" + std::to_string(E.Inimigos) + "\n";
@@ -126,6 +130,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "partidas=" + std::to_string(E.Partidas) + "\n";
     T += EscreverCaminho(P.Caminho);
     T += EscreverConquistas(P.Conquistas);
+    T += EscreverDicas(P.DicasVistas);
     return T;
 }
 

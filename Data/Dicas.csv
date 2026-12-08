@@ -1,0 +1,17 @@
+Id,Gatilho,Texto,Vezes,Prioridade,Duracao
+mover,comecouAFase,"{mover} anda. {soco} soca, {chute} chuta: misture os dois, que o combo cresce.",1,5,5
+defender,primeiroGolpeLevado,"Segure {defesa} para defender. Com uma direção junto, é a esquiva.",2,6,4
+esquivaPerfeita,primeiraEsquiva,"Esquivar no instante do golpe é a esquiva perfeita: câmera lenta, chi e o próximo golpe mais forte.",2,4,5
+direcional,cercado,"Cercado? {direcional} soca para o lado que você apontar.",2,5,4
+agarrar,inimigoPerto,"{agarrar} segura o inimigo. Com ele seguro, aponte e solte para arremessar.",2,3,4
+arremessarNaArmadilha,armadilhaPerto,"Arremesse um inimigo no fogo, nas estacas ou no abismo.",2,4,4
+finalizar,inimigoTonto,"Ele está tonto! {agarrar} perto dele finaliza. Segurando para a frente ou para trás, sai outra finalização.",3,9,5
+poupar,inimigoTontoDeNovo,"Derrubar o tonto com um golpe comum o poupa. Como você trata os tontos muda o final da história.",1,2,5
+especial,chiCheio,"Chi cheio: {poder} solta o especial do monge.",2,7,4
+furia,furiaCheia,"Fúria cheia: segure {furia} para soltar a Fúria.",2,8,4
+estilo,notaSubiu,"Variar os golpes sobe a nota de estilo. Repetir o mesmo rende cada vez menos.",1,1,4
+levantar,companheiroCaido,"Seu companheiro caiu! Segure {agarrar} ao lado dele para levantá-lo.",3,10,5
+conjunto,doisChiCheio,"Os dois de chi cheio: apertem {poder} juntos para o Golpe Conjunto.",2,9,5
+protecao,chefeProtegido,"Só o Golpe Conjunto quebra a proteção.",2,10,5
+cenaFinal,cenaFinal,"Aperte o botão que acender, na hora.",1,10,3
+item,itemNoChao,"Chá enche a vida; pergaminho enche o chi. Passe por cima para pegar.",1,1,4

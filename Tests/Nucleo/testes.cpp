@@ -6,6 +6,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
@@ -1984,6 +1985,78 @@ void Conquistas()
     CONFERIR(Torto.Conquistas.Ganhas.size() == 1 && Torto.Conquistas.Ganhas[0] == "z");
 }
 
+void Dicas()
+{
+    CasoAtual = "dicas";
+    std::vector<std::string> Erros;
+    const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todas.size() == 16);
+    for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FDica> Ruins = LerDicas(
+        "Id,Gatilho,Texto,Vezes,Prioridade,Duracao\n"
+        "a,g,Oi,0,1,4\n"
+        "b,g,,1,1,4\n"
+        "c,dois gatilhos,Oi,1,1,4\n"
+        "d,g,Oi,1,1,4\n"
+        "d,g,Oi,1,1,4\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 4);
+
+    // Uma tabela pequena para o tempo.
+    std::vector<FDica> T(3);
+    T[0].Id = "fraca"; T[0].Gatilho = "g"; T[0].Texto = "1"; T[0].Prioridade = 1; T[0].Duracao = 2.f; T[0].Vezes = 2;
+    T[1].Id = "forte"; T[1].Gatilho = "g"; T[1].Texto = "2"; T[1].Prioridade = 5; T[1].Duracao = 2.f;
+    T[2].Id = "outra"; T[2].Gatilho = "h"; T[2].Texto = "3"; T[2].Duracao = 2.f;
+    FDicasVistas Vistas;
+    FMostradorDeDicas M;
+    AvisarGatilho(T, Vistas, M, "g");
+    AvisarGatilho(T, Vistas, M, "g");                                   // não duplica na fila
+    CONFERIR(M.Fila.size() == 2);
+    std::vector<FEventoDaDica> E = AvancarDicas(T, Vistas, M, 0.1f);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaDica::Mostrar && E[0].Id == "forte");   // a de maior prioridade
+    CONFERIR(VezesVista(Vistas, "forte") == 1);
+    AvisarGatilho(T, Vistas, M, "g");                                   // a forte está na tela, a fraca na fila
+    CONFERIR(M.Fila.size() == 1);
+    E = AvancarDicas(T, Vistas, M, 2.f);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaDica::Esconder && E[0].Id == "forte");
+    CONFERIR(AvancarDicas(T, Vistas, M, 3.f).empty());                  // respiro de 4 s
+    E = AvancarDicas(T, Vistas, M, 1.1f);
+    CONFERIR(E.size() == 1 && E[0].Id == "fraca");
+    // A forte (1 vez) já se esgotou; a fraca pode mais uma.
+    AvancarDicas(T, Vistas, M, 2.f);
+    AvisarGatilho(T, Vistas, M, "g");
+    CONFERIR(M.Fila.size() == 1 && M.Fila[0].Id == "fraca");
+    // Esperou demais na fila (uma dica longa na tela): perdeu a hora e não conta como vista.
+    FMostradorDeDicas Ocupado;
+    Ocupado.Atual = "forte";
+    Ocupado.Resta = 30.f;
+    AvisarGatilho(T, Vistas, Ocupado, "h");
+    CONFERIR(Ocupado.Fila.size() == 1);
+    AvancarDicas(T, Vistas, Ocupado, 11.f);
+    CONFERIR(Ocupado.Fila.size() == 1);
+    AvancarDicas(T, Vistas, Ocupado, 1.5f);
+    CONFERIR(Ocupado.Fila.empty());
+    CONFERIR(VezesVista(Vistas, "outra") == 0);
+
+    // Fica no progresso; o novo jogo não zera, apagar zera; a opção de desligar também é guardada.
+    FProgresso P;
+    P.DicasVistas = Vistas;
+    P.Opcoes.Dicas = false;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    CONFERIR(VezesVista(Lido.DicasVistas, "forte") == 1 && VezesVista(Lido.DicasVistas, "fraca") == 1);
+    CONFERIR(!Lido.Opcoes.Dicas);
+    FProgresso Novo = Lido;
+    ComecarHistoria(Novo);
+    CONFERIR(VezesVista(Novo.DicasVistas, "forte") == 1);
+    ApagarProgresso(Novo);
+    CONFERIR(Novo.DicasVistas.Vezes.empty() && !Novo.Opcoes.Dicas);
+    CONFERIR(LerProgresso("dica.x=abc\ndica.=2\ndica.y=3\n").DicasVistas.Vezes.size() == 1);
+    LimparMostrador(M);
+    CONFERIR(M.Atual.empty() && M.Fila.empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2021,6 +2094,7 @@ int main()
     JuntosEMelhor();
     GolpeFinalDosChefes();
     Conquistas();
+    Dicas();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

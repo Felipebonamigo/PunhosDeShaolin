@@ -7,6 +7,7 @@
 
 #include "PDSCaminho.h"
 #include "PDSConquistas.h"
+#include "PDSDicas.h"
 #include "PDSFase.h"
 #include "PDSRegras.h"
 
@@ -33,6 +34,7 @@ struct FOpcoes
     bool TelaCheia = true;
     EQualidade Qualidade = EQualidade::Alta;
     bool Sangue = true;         // padrão do Felipe: sangue com opção de desligar
+    bool Dicas = true;          // as dicas que ensinam jogando (Nucleo/PDSDicas.h)
 };
 
 struct FEstatisticas
@@ -58,6 +60,7 @@ struct FProgresso
     FEstatisticas Estatisticas;
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
     FConquistas Conquistas;     // contadores e conquistas ganhas (Nucleo/PDSConquistas.h); o novo jogo não zera
+    FDicasVistas DicasVistas;   // quantas vezes cada dica já apareceu (Nucleo/PDSDicas.h); o novo jogo não zera
 };
 
 // As medidas que o progresso já guarda, com os nomes que a tabela de conquistas usa.
