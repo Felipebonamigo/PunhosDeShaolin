@@ -3,6 +3,7 @@
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameMapsSettings.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
@@ -522,6 +523,55 @@ EPDSMedalha UPDSInstanciaDoJogo::GetMedalhaDoTempo(int32 Fase, float Tempo) cons
 {
     const FMetaDaFase* Meta = AcharMeta(MetasDasFases, Fase);
     return Meta ? static_cast<EPDSMedalha>(PDS::Regras::MedalhaDoTempo(*Meta, Tempo)) : EPDSMedalha::Nenhuma;
+}
+
+EPDSResultadoDaTroca UPDSInstanciaDoJogo::TrocarTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, FKey Tecla)
+{
+    const EResultadoDaTroca Resultado = PDS::Regras::TrocarTecla(Progresso.Teclas, PadroesDasTeclas, static_cast<EPerfilDeTeclas>(Perfil),
+        static_cast<EBotaoDoJogo>(Botao), std::string(TCHAR_TO_UTF8(*Tecla.GetFName().ToString())));
+    if (Resultado == EResultadoDaTroca::Trocou || Resultado == EResultadoDaTroca::Permutou)
+    {
+        Salvar();
+        if (UWorld* Mundo = GetWorld())
+        {
+            for (TActorIterator<APDSLutador> It(Mundo); It; ++It)
+            {
+                It->LigarMapas();
+            }
+        }
+        AoMudarTeclas.Broadcast();
+    }
+    return static_cast<EPDSResultadoDaTroca>(Resultado);
+}
+
+FKey UPDSInstanciaDoJogo::GetTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao) const
+{
+    const std::string& Nome = TeclaEfetiva(Progresso.Teclas, PadroesDasTeclas, static_cast<EPerfilDeTeclas>(Perfil), static_cast<EBotaoDoJogo>(Botao));
+    return Nome.empty() ? FKey() : FKey(FName(UTF8_TO_TCHAR(Nome.c_str())));
+}
+
+bool UPDSInstanciaDoJogo::TeclasMudadas(EPDSPerfilDeTeclas Perfil) const
+{
+    return Progresso.Teclas.Perfis[static_cast<int32>(Perfil)].Mudado;
+}
+
+void UPDSInstanciaDoJogo::VoltarTeclasAoPadrao(EPDSPerfilDeTeclas Perfil)
+{
+    PDS::Regras::VoltarAoPadrao(Progresso.Teclas, static_cast<EPerfilDeTeclas>(Perfil));
+    Salvar();
+    if (UWorld* Mundo = GetWorld())
+    {
+        for (TActorIterator<APDSLutador> It(Mundo); It; ++It)
+        {
+            It->LigarMapas();
+        }
+    }
+    AoMudarTeclas.Broadcast();
+}
+
+void UPDSInstanciaDoJogo::AnotarPadraoDasTeclas(EPerfilDeTeclas Perfil, const FTeclasDoPerfil& Padrao)
+{
+    PadroesDasTeclas.Perfis[static_cast<int>(Perfil)] = Padrao;
 }
 
 bool UPDSInstanciaDoJogo::MarcarDesafioFeito(FName Id)

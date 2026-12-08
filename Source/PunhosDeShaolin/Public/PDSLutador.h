@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "PDSControles.h"
 #include "PDSTipos.h"
 #include "PDSLutador.generated.h"
 
@@ -131,6 +132,16 @@ public:
     void LigarMapas();
 
 private:
+    // Trocar os botões (Nucleo/PDSControles.h): a ação de cada botão (do WASD ou a própria), o padrão lido dos
+    // assets e a cópia do mapa com as teclas do jogador (o asset nunca muda).
+    UInputAction* AcaoDoBotao(PDS::Regras::EBotaoDoJogo Botao, bool bWasd) const;
+    void AnotarPadroes(const UInputMappingContext* Mapa, PDS::Regras::EPerfilDeTeclas Perfil, bool bWasd) const;
+    UInputMappingContext* MapaComTeclas(UInputMappingContext* Base, bool bWasd, bool bControleETeclado, PDS::Regras::EPerfilDeTeclas Perfil);
+
+    // Os mapas ligados agora (o asset ou a cópia), para tirar quando refizer.
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UInputMappingContext>> MapasLigados;
+
     // O lutador do jogador 2, para o teclado dividido (nulo se ele ainda não entrou).
     APDSLutador* Vizinho() const;
     void VizinhoMover(const FInputActionValue& Valor);

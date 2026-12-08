@@ -290,3 +290,35 @@ enum class EPDSMedalha : uint8
     Prata,
     Ouro,
 };
+
+// Trocar os botões (Nucleo/PDSControles.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSBotaoDoJogo : uint8
+{
+    Soco,
+    Chute,
+    Especial,
+    Defender,
+    Pular,
+    Agarrar,
+    Furia,
+};
+
+UENUM(BlueprintType)
+enum class EPDSPerfilDeTeclas : uint8
+{
+    Controle,
+    Teclado,
+    Setas,      // teclado dividido, jogador 1
+    Wasd,       // teclado dividido, jogador 2
+};
+
+UENUM(BlueprintType)
+enum class EPDSResultadoDaTroca : uint8
+{
+    Trocou,
+    Permutou,       // o botão que tinha a tecla ficou com a antiga
+    Igual,
+    NaoServe,       // tecla do tipo errado ou das que não trocam (andar, direcional, pausa)
+    DoOutroLado,    // teclado dividido: a tecla é do outro jogador
+};

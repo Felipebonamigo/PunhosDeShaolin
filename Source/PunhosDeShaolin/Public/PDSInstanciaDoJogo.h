@@ -9,6 +9,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
+#include "InputCoreTypes.h"
 #include "PDSProgresso.h"
 #include "PDSTipos.h"
 #include "PDSInstanciaDoJogo.generated.h"
@@ -18,6 +19,7 @@ class USoundClass;
 class USoundMix;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 // A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
@@ -304,6 +306,28 @@ protected:
     virtual void OnStart() override;
 
 public:
+    // ── Trocar os botões (Nucleo/PDSControles.h) ────────────────────────────────────────
+    // A tela de opções (um seletor de tecla por botão) chama isto. Grava, refaz os mapas de todos os monges e avisa.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
+    EPDSResultadoDaTroca TrocarTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, FKey Tecla);
+
+    // A tecla que vale agora (a trocada ou a do mapa do jogo). Vazia se o mapa ainda não foi lido.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    FKey GetTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    bool TeclasMudadas(EPDSPerfilDeTeclas Perfil) const;
+
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
+    void VoltarTeclasAoPadrao(EPDSPerfilDeTeclas Perfil);
+
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Controles")
+    FPDSAoMudarTeclas AoMudarTeclas;
+
+    // O lutador lê o padrão dos mapas de controle (os assets) e passa para cá; e pega as teclas para montar os mapas.
+    void AnotarPadraoDasTeclas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasDoPerfil& Padrao);
+    const PDS::Regras::FTeclas& GetTeclas() const { return Progresso.Teclas; }
+
     // ── Conquistas (Nucleo/PDSConquistas.h, Data/Conquistas.csv) ─────────────────────────
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Conquistas")
     FPDSAoGanharConquista AoGanharConquista;
@@ -374,6 +398,7 @@ private:
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
+    PDS::Regras::FTeclas PadroesDasTeclas;
     PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;

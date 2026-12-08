@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "InputMappingContext.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -20,6 +21,13 @@
 #include "PDSModoDeLuta.h"
 #include "PDSSubsistemaLuta.h"
 #include "Camera/PlayerCameraManager.h"
+
+// Só o que a troca de botões usa (o resto do arquivo não abre o namespace do núcleo).
+using PDS::Regras::EBotaoDoJogo;
+using PDS::Regras::EPerfilDeTeclas;
+using PDS::Regras::FTeclas;
+using PDS::Regras::FTeclasDoPerfil;
+using PDS::Regras::NumeroDeBotoes;
 
 APDSLutador::APDSLutador()
 {
@@ -80,20 +88,144 @@ void APDSLutador::LigarMapas()
     {
         if (Mapa) { Subsistema->RemoveMappingContext(Mapa); }
     }
-    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    for (UInputMappingContext* Mapa : MapasLigados)
+    {
+        if (Mapa) { Subsistema->RemoveMappingContext(Mapa); }
+    }
+    MapasLigados.Reset();
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    // O padrão de cada perfil sai dos assets (a tela de opções mostra a tecla certa mesmo sem nada trocado).
+    if (Instancia)
+    {
+        AnotarPadroes(MapaDeControles, EPerfilDeTeclas::Controle, false);
+        AnotarPadroes(MapaDeControles, EPerfilDeTeclas::Teclado, false);
+        AnotarPadroes(MapaDasSetas, EPerfilDeTeclas::Setas, false);
+        AnotarPadroes(MapaDoWasd, EPerfilDeTeclas::Wasd, true);
+    }
     const bool bDividido = Instancia && Instancia->TecladoDividido() && MapaDasSetas && MapaDoWasd;
     const int32 Indice = UGameplayStatics::GetPlayerControllerID(const_cast<APlayerController*>(Controle));
     if (!bDividido)
     {
-        if (MapaDeControles) { Subsistema->AddMappingContext(MapaDeControles, 0); }
+        if (UInputMappingContext* Mapa = MapaComTeclas(MapaDeControles, false, true, EPerfilDeTeclas::Controle))
+        {
+            Subsistema->AddMappingContext(Mapa, 0);
+            MapasLigados.Add(Mapa);
+        }
         return;
     }
     // Teclado dividido: o 1 fica com as setas e repassa o WASD; o 2 não recebe nada direto (o teclado é do 1).
     if (Indice == 0)
     {
-        Subsistema->AddMappingContext(MapaDasSetas, 0);
-        Subsistema->AddMappingContext(MapaDoWasd, 0);
+        UInputMappingContext* Setas = MapaComTeclas(MapaDasSetas, false, false, EPerfilDeTeclas::Setas);
+        UInputMappingContext* Wasd = MapaComTeclas(MapaDoWasd, true, false, EPerfilDeTeclas::Wasd);
+        Subsistema->AddMappingContext(Setas, 0);
+        Subsistema->AddMappingContext(Wasd, 0);
+        MapasLigados.Add(Setas);
+        MapasLigados.Add(Wasd);
     }
+}
+
+UInputAction* APDSLutador::AcaoDoBotao(EBotaoDoJogo Botao, bool bWasd) const
+{
+    const FPDSAcoes& W = AcoesDoWasd;
+    switch (Botao)
+    {
+    case EBotaoDoJogo::Soco: return bWasd ? W.Soco.Get() : AcaoSoco.Get();
+    case EBotaoDoJogo::Chute: return bWasd ? W.Chute.Get() : AcaoChute.Get();
+    case EBotaoDoJogo::Especial: return bWasd ? W.Especial.Get() : AcaoEspecial.Get();
+    case EBotaoDoJogo::Defender: return bWasd ? W.Defender.Get() : AcaoDefender.Get();
+    case EBotaoDoJogo::Pular: return bWasd ? W.Pular.Get() : AcaoPular.Get();
+    case EBotaoDoJogo::Agarrar: return bWasd ? W.Agarrar.Get() : AcaoAgarrar.Get();
+    case EBotaoDoJogo::Furia: return bWasd ? W.Furia.Get() : AcaoFuria.Get();
+    }
+    return nullptr;
+}
+
+void APDSLutador::AnotarPadroes(const UInputMappingContext* Mapa, EPerfilDeTeclas Perfil, bool bWasd) const
+{
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Mapa || !Instancia)
+    {
+        return;
+    }
+    const bool bDoControle = Perfil == EPerfilDeTeclas::Controle;
+    FTeclasDoPerfil Padrao;
+    for (int32 b = 0; b < NumeroDeBotoes; ++b)
+    {
+        const UInputAction* Acao = AcaoDoBotao(static_cast<EBotaoDoJogo>(b), bWasd);
+        for (const FEnhancedActionKeyMapping& Ligacao : Mapa->GetMappings())
+        {
+            if (Acao && Ligacao.Action == Acao && Ligacao.Key.IsGamepadKey() == bDoControle)
+            {
+                Padrao.Tecla[b] = TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString());
+                break;
+            }
+        }
+    }
+    Instancia->AnotarPadraoDasTeclas(Perfil, Padrao);
+}
+
+UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, bool bWasd, bool bControleETeclado, EPerfilDeTeclas Perfil)
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Base || !Instancia)
+    {
+        return Base;
+    }
+    // O mapa do jogo junto tem o controle e o teclado; os do teclado dividido, um perfil cada.
+    TArray<EPerfilDeTeclas, TInlineAllocator<2>> Perfis;
+    if (bControleETeclado)
+    {
+        Perfis = { EPerfilDeTeclas::Controle, EPerfilDeTeclas::Teclado };
+    }
+    else
+    {
+        Perfis = { Perfil };
+    }
+    const FTeclas& Teclas = Instancia->GetTeclas();
+    bool bAlgumMudado = false;
+    for (EPerfilDeTeclas P : Perfis)
+    {
+        bAlgumMudado = bAlgumMudado || Teclas.Perfis[static_cast<int32>(P)].Mudado;
+    }
+    if (!bAlgumMudado)
+    {
+        return Base;
+    }
+    // Cópia só deste lutador: o asset fica como está (e o "voltar ao padrão" é só ligar o asset de novo).
+    UInputMappingContext* Copia = DuplicateObject<UInputMappingContext>(Base, this);
+    for (EPerfilDeTeclas P : Perfis)
+    {
+        const FTeclasDoPerfil& Deste = Teclas.Perfis[static_cast<int32>(P)];
+        if (!Deste.Mudado)
+        {
+            continue;
+        }
+        const bool bDoControle = P == EPerfilDeTeclas::Controle;
+        for (int32 b = 0; b < NumeroDeBotoes; ++b)
+        {
+            UInputAction* Acao = AcaoDoBotao(static_cast<EBotaoDoJogo>(b), bWasd);
+            if (!Acao || Deste.Tecla[b].empty())
+            {
+                continue;
+            }
+            // Tira as teclas do mesmo tipo (controle ou teclado) deste botão e põe a do jogador.
+            TArray<FKey, TInlineAllocator<4>> Antigas;
+            for (const FEnhancedActionKeyMapping& Ligacao : Copia->GetMappings())
+            {
+                if (Ligacao.Action == Acao && Ligacao.Key.IsGamepadKey() == bDoControle)
+                {
+                    Antigas.Add(Ligacao.Key);
+                }
+            }
+            for (const FKey& Antiga : Antigas)
+            {
+                Copia->UnmapKey(Acao, Antiga);
+            }
+            Copia->MapKey(Acao, FKey(FName(UTF8_TO_TCHAR(Deste.Tecla[b].c_str()))));
+        }
+    }
+    return Copia;
 }
 
 void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
