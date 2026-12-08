@@ -332,7 +332,16 @@ void TabelaDeLutadores()
 {
     CasoAtual = "Data/Lutadores.csv";
     const FTabelas T = LerTabelas();
-    CONFERIR(T.Lutadores.size() == 10);
+    CONFERIR(T.Lutadores.size() == 13);
+    // Os inimigos novos das fases 2 a 4 (o protótipo não os tinha).
+    const FLutador* Lobo = AcharLutador(T.Lutadores, "loboRaiz");
+    const FLutador* Alma = AcharLutador(T.Lutadores, "almaPresa");
+    const FLutador* Guarda = AcharLutador(T.Lutadores, "guardaDaTorre");
+    CONFERIR(Lobo && Lobo->Ia.Investe > 0 && !Lobo->Chefe);
+    CONFERIR(Alma && Alma->Teleporta == 2 && Alma->Ia.Arremessa > 0);
+    CONFERIR(Guarda && Guarda->Ia.Defende >= 0.5f);
+    CONFERIR(AcharGolpe(T.Golpes, "loboRaiz.investida") && AcharGolpe(T.Golpes, "almaPresa.lamento")
+             && AcharGolpe(T.Golpes, "guardaDaTorre.investida"));
     const FLutador* Long = AcharLutador(T.Lutadores, "long");
     CONFERIR(Long && Long->Lado == ELado::Jogador && Long->Vida == 100.f);
     const FLutador* Sombra = AcharLutador(T.Lutadores, "sombra");
