@@ -127,12 +127,18 @@ entra para o golpe final.
 
 | Capítulo | Fase | Lugar e luz | Armadilhas |
 |---|---|---|---|
-| 1 | Pátio do Templo | Templo de pedra na montanha, noite de festival, lanternas e fogo | Braseiros, sino, escadaria |
-| 2 | Floresta Viva | Bambuzal e floresta antiga, névoa, luz verde da corrupção | Estacas de bambu, troncos, raízes que prendem |
-| 3 | Poço das Almas | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos, correntes |
-| 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, vitrais, o próprio ritual |
+| 1 | Pátio do Templo | Templo de pedra na montanha, noite de festival, lanternas e fogo | Braseiros, sino |
+| 2 | Floresta Viva | Bambuzal e floresta antiga, névoa, luz verde da corrupção | Estacas de bambu, raízes que prendem |
+| 3 | Poço das Almas | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos |
+| 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, raio da tempestade |
 
 As ondas de cada fase estão em `Data/Ondas.csv`. Na versão 3D elas viram volumes de gatilho no mapa.
+
+As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`). Inimigo comum arremessado ou
+lançado nas estacas, no abismo, nos espetos ou da beirada morre na hora; chefe e monge só levam o dano. Andando, o
+braseiro e os espetos ferem pouco e as raízes prendem. O sino, quando alguém bate nele, deixa tontos os inimigos em
+volta (prontos para a finalização). O raio cai de tempos em tempos onde a marca acende. Quem jogou ganha pontos e chi
+de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, correntes, vitrais, o próprio ritual.
 
 ## 9. Visual
 

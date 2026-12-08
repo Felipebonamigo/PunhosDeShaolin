@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-16 na nuvem (armadilhas do cenário)
+- `Data/Armadilhas.csv` e núcleo `Nucleo/PDSArmadilha.*`, testado: voo e andando, recarga, sino, raio com aviso e
+  estilo para quem jogou. 601 conferências.
+- Ponte: `APDSArmadilhaDoCenario`, e no combate `Atordoar`, `Prender` e `GetQuemMeJogou`. Conferidor: 0 erros em 54.
+  Comparar fontes vira PC-17.
+
 ## 08/12/2026: PC-15 na nuvem (inimigos das fases) e exportador aposentado
 - Lobo-Raiz (floresta), Alma Presa (poço) e Guarda da Torre (torre) em `Lutadores.csv`, `Golpes.csv` e nas
   ondas. 574 conferências.
