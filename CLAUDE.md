@@ -45,8 +45,9 @@ como no protótipo.
 
 ## Arte fora do Git
 
-Este repositório é público e o `.gitignore` deixa de fora `Content/`, `Art/`, `Fab/` e `Downloads/`. Onde a arte
-fica e como ela é guardada: `docs/arte-fora-do-git.md`. Nunca force (`git add -f`) arquivo dessas pastas.
+Este repositório é público e o `.gitignore` deixa de fora `Content/`, `Art/`, `Fab/` e `Downloads/`. A arte vive no
+repositório **privado** `Felipebonamigo/PunhosDeShaolin-Arte` (decisão do Felipe, 08/12/2026), clonado como
+`Content/` no PC, com LFS. Detalhes em `docs/arte-fora-do-git.md`. Nunca force (`git add -f`) arquivo dessas pastas.
 
 ## Licenças e originalidade
 

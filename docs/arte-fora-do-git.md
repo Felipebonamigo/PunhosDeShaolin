@@ -7,17 +7,20 @@ isso o `.gitignore` deixa de fora `Content/`, `Art/`, `Fab/` e `Downloads/`.
 
 ## Onde a arte fica
 
-**Proposta (aguarda o Felipe):** um segundo repositório, **privado**, só para a arte: `PunhosDeShaolin-Arte`,
-com Git LFS, montado dentro deste como `Content/` no PC.
+**Decisão do Felipe (08/12/2026): repositório privado só de arte**, `Felipebonamigo/PunhosDeShaolin-Arte`, com Git
+LFS. No PC ele é clonado **dentro** deste projeto, como a pasta `Content/`. O repositório de código ignora
+`Content/`, então os dois não se misturam: o código continua público, com as Actions grátis, e a arte fica privada,
+com histórico e cópia de segurança.
 
-- Vantagens: histórico e cópia de segurança da arte; o código continua público e com as Actions grátis.
-- Atenção: a cota gratuita de LFS do GitHub (10 GiB de armazenamento e 10 GiB de download por mês) é da conta
-  inteira e já é usada pelo Detonauto. Migrar só o que o jogo usa, nunca o pacote inteiro.
-- Alternativa sem GitHub: cópia de segurança da pasta `Content/` num bucket privado do Backblaze B2, que já está
-  conectado.
-
-**Até a decisão:** a arte fica só no PC, na pasta do projeto, e cada cartão do PC que criar arte anota no diário o
-que criou. O cartão PC-01 cria a pasta; nenhum asset licenciado vai para este repositório.
+- Quem cria o repositório de arte é o PC, no cartão PC-01, com o login do GitHub que já está lá.
+- O repositório de arte tem o seu próprio `.gitattributes`, com `.uasset`, `.umap`, imagens, áudio e vídeo no LFS,
+  igual ao do Detonauto.
+- **Cota:** os 10 GiB de armazenamento e 10 GiB de download por mês de LFS gratuito são da conta inteira e já são
+  usados pelo Detonauto. Migrar só o que o jogo usa, nunca o pacote inteiro; antes de um commit grande, conferir
+  o uso. Se a cota apertar, a mesma saída do Detonauto: arquivos grandes para outro serviço.
+- Fontes de arte (`.blend`, `.psd`, pacotes baixados) não ficam dentro de `Content/`, porque o Unreal tentaria
+  importá-las. Por ora ficam fora de qualquer repositório, anotadas no diário do cartão que as usou. Se crescerem,
+  ganham uma pasta própria no repositório de arte, decidida num cartão.
 
 ## O que pode entrar aqui
 

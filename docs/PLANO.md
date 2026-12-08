@@ -103,10 +103,10 @@ A etapa 1 é a mais importante: ela prova se o fotorrealismo e a animação fica
 
 ## 9. Decisões
 
-Tomadas em 08/12/2026: Unreal Engine 5.8; só PC; repositório público.
+Tomadas em 08/12/2026: Unreal Engine 5.8; só PC; repositório de código público; arte num repositório privado
+(`PunhosDeShaolin-Arte`).
 
 Pendentes, com o padrão adotado até o Felipe decidir:
 1. Orçamento para animação, pacotes e captura: zero até ele aprovar item e preço.
 2. Violência: sangue e finalizações, com opção de desligar.
 3. Cooperativo: só local.
-4. Onde guardar a arte: repositório privado só de arte ou Backblaze (`docs/arte-fora-do-git.md`).
