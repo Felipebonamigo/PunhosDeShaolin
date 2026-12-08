@@ -13,6 +13,7 @@
 #include "Components/ActorComponent.h"
 #include "Engine/TimerHandle.h"
 #include "Templates/SubclassOf.h"
+#include "PDSAcessibilidade.h"
 #include "PDSArmadilha.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
@@ -466,6 +467,12 @@ public:
 
     PDS::Regras::FFichaDaFase Ficha;
 
+    // Modo Aprendiz deste monge (o diretor liga ao começar a fase, pela escolha do jogador).
+    void DefinirAprendiz(bool bLigar) { bAprendiz = bLigar && Lado == EPDSLado::Jogador; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EhAprendiz() const { return bAprendiz; }
+
     // O golpe da mão que deu o último AoAcertar (soco1, chute, joelhada...); None para projétil e arremesso.
     // Os desafios da sala de treino leem no AoAcertar.
     UFUNCTION(BlueprintPure, Category = "Combate")
@@ -587,6 +594,7 @@ private:
     float PisoDeVida = 0.f;
     int64 PontosNoComecoDaFase = 0;
     FName GolpeDoUltimoAcerto;
+    bool bAprendiz = false;
     bool bProtegido = false;
     bool bNoConjunto = false;
     double PediuOPoderEm = -1.0e9;

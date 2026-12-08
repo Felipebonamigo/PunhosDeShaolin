@@ -175,12 +175,15 @@ UCharacterMovementComponent* UPDSComponenteCombate::GetMovimento() const
 
 FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
 {
+    FDificuldade DoJogo = FDificuldade::Normal();
     switch (Dificuldade)
     {
-    case EPDSDificuldade::Facil: return FDificuldade::Facil();
-    case EPDSDificuldade::Dificil: return FDificuldade::Dificil();
-    default: return FDificuldade::Normal();
+    case EPDSDificuldade::Facil: DoJogo = FDificuldade::Facil(); break;
+    case EPDSDificuldade::Dificil: DoJogo = FDificuldade::Dificil(); break;
+    default: break;
     }
+    // O aprendiz apanha menos, por cima da dificuldade do jogo.
+    return DificuldadeDoMonge(DoJogo, bAprendiz);
 }
 
 void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
@@ -786,7 +789,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     if (Estado == EPDSEstado::Esquivando)
     {
         bool bPerfeita = false;
-        if (EsquivouGolpe(Esquiva, Combo, bPerfeita))
+        if (EsquivouGolpe(Esquiva, Combo, bPerfeita, AjudaDoAprendiz(bAprendiz).FolgaDaEsquiva))
         {
             if (bPerfeita)
             {

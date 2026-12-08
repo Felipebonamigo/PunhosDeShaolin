@@ -118,6 +118,14 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     int32 GetJogadoresNaEscolha() const;
 
+    // Modo Aprendiz do jogador (0 a 3): apanha menos, mais chi, mais folga na esquiva (Nucleo/PDSAcessibilidade.h).
+    // Só muda antes de confirmar.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
+    void AlternarAprendiz(int32 Jogador);
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    bool EhAprendiz(int32 Jogador) const;
+
     // Entrar no meio da fase (Start no controle, ou o soco do WASD no teclado dividido): entra e já confirma.
     bool EntrarNaLuta(int32 Jogador);
 

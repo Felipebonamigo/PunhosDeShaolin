@@ -147,9 +147,10 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
 {
     const int32 ChiAntes = Combo.Chi;
     RegistrarAcerto(Combo, DanoAplicado, bEncheChi);
-    if (bEncheChi && ChiExtraPorAcerto > 0 && Combo.Chi > ChiAntes)
+    const int32 ChiExtra = ChiExtraPorAcerto + AjudaDoAprendiz(bAprendiz).ChiExtraPorAcerto;
+    if (bEncheChi && ChiExtra > 0 && Combo.Chi > ChiAntes)
     {
-        Combo.Chi = FMath::Min(ChiMaximo, Combo.Chi + ChiExtraPorAcerto);
+        Combo.Chi = FMath::Min(ChiMaximo, Combo.Chi + ChiExtra);
     }
     if (Lado == EPDSLado::Jogador)
     {

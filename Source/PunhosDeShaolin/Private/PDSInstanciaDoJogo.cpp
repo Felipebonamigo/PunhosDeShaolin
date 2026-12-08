@@ -208,6 +208,17 @@ void UPDSInstanciaDoJogo::MudarMonge(int32 Jogador, int32 Passo)
     AoMudarEscolha.Broadcast();
 }
 
+void UPDSInstanciaDoJogo::AlternarAprendiz(int32 Jogador)
+{
+    PDS::Regras::AlternarAprendiz(Escolha, NoNucleo(Jogador));
+    AoMudarEscolha.Broadcast();
+}
+
+bool UPDSInstanciaDoJogo::EhAprendiz(int32 Jogador) const
+{
+    return PDS::Regras::EhAprendiz(Escolha, NoNucleo(Jogador));
+}
+
 void UPDSInstanciaDoJogo::ConfirmarMonge(int32 Jogador)
 {
     PDS::Regras::ConfirmarMonge(Escolha, NoNucleo(Jogador));
