@@ -205,6 +205,12 @@ Um modo à parte: uma arena, ondas sem fim que crescem com o número da onda e c
 rodízio, mais forte a cada volta), no máximo 8 inimigos vivos. Vale o recorde de ondas e de pontos. Não mexe na
 história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivencia.*`.
 
-## 16. Fora do escopo por ora
+## 16. Acessibilidade
+
+Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
+vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
+`Nucleo/PDSAcessibilidade.*`.
+
+## 17. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

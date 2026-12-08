@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-30 na nuvem (acessibilidade) e revisão da ponte do PC-23 ao PC-28
+- Núcleo `Nucleo/PDSAcessibilidade.*`, testado: paleta para daltonismo conferida por simulação, forma de cada
+  jogador, tamanho do texto, clarões, câmera lenta e vibração no progresso. 2286 conferências.
+- Revisão da ponte do PC-23 ao PC-28 por um leitor: uma declaração faltando no subsistema, um include faltando no
+  inimigo e a cena do começo que fazia os monges parecerem chegar atrasados; tudo corrigido, e duas regras novas no
+  conferidor. Conferidor: 0 erros em 85.
+
 ## 08/12/2026: PC-29 na nuvem (modo Sobrevivência)
 - Núcleo `Nucleo/PDSSobrevivencia.*`, testado: ondas sem fim por orçamento, `Data/Sobrevivencia.csv`, chefe de 5 em
   5 em rodízio, no máximo 8 vivos, recorde no progresso, conquista "Inabalável". 2263 conferências. O diretor roda o
