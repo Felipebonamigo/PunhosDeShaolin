@@ -1,0 +1,83 @@
+# PC-13: os chefes das fases
+
+**Objetivo:** os quatro chefes lutam em etapas e cada luta termina como a história manda. Aos 50% da vida cada um
+grita (intocável, joga longe quem está perto), fica mais rápido e ganha golpes novos. O Mestre Sombra foge numa bomba
+de fumaça; a Grão-Presa morre e pode ser finalizada; o Gigante do Poço, de pedra, não sangra e se rende; o Feiticeiro
+se transforma no Feiticeiro liberto, que no fim ergue uma proteção que só o Golpe Conjunto quebra.
+**O que o Felipe vê:** vídeo de 3 a 4 min com as quatro lutas encurtadas (ensaio no `L_Treino`, vida baixa): a fúria
+de cada um, a fuga, a finalização da Grão-Presa, a rendição do Gigante, a transformação e o Golpe Conjunto com dois
+monges, e o mesmo Conjunto no solo (o outro monge entra).
+**Teto de tempo:** 10 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-07 (Mestre Sombra) e PC-12 (finalizações) fechados. As arenas de cada fase ficam para os cartões
+das fases; aqui basta o `L_Treino`.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- `Data/Chefes.csv` (lida no Play): quando muda (`FuriaEm`), grito (tempo, raio, empurrão), rapidez, investida e
+  arremesso na fúria, golpes da fúria, corpo (`carne`, `pedra`, `sombra`) e fim (`morre`, `foge`, `rende`,
+  `renasce`), com os tempos de fuga e transformação, a segunda vida e onde sobe a proteção.
+- `Data/GolpesDosChefes.csv` (mesmas colunas da `Golpes.csv`, lida junto): rasteira do Mestre Sombra; salto e
+  retalho da Grão-Presa; pisada e pedra arremessada do Gigante; raio do Feiticeiro.
+- Núcleo `Nucleo/PDSChefe.*`, testado (513 conferências): leitura conferida, etapas (normal, gritando, fúria,
+  transformando, protegido, fugindo, rendido, vencido), piso de vida (quem não morre por golpe fica em 1; a proteção
+  em 15%), perfil e golpes da fúria, corpo por etapa (o liberto vira carne) e o Golpe Conjunto (dois monges de chi
+  cheio a até 9 m, apertando o poder com até 0,4 s de diferença; sozinho, só contra a proteção).
+- Núcleo `Nucleo/PDSSangue.*`: pedra solta lascas sem mancha e nunca perde parte; sombra solta fumaça sem mancha.
+- `APDSInimigo`: roda as etapas (mesmo com a IA desligada, para ensaiar), evento `AoMudarEtapa(Etapa)` e
+  `GetEtapaDoChefe` para animação, som e interface; grito joga os monges longe; fuga some com o chefe; rendição o deixa
+  ajoelhado (sai da luta sem morrer); a proteção enche o chi dos monges.
+- `UPDSComponenteCombate`: piso de vida (o golpe que mataria derruba), proteção (golpe bate e não tira, `AoReceber`
+  com dano 0 e "aguentou"), `bPodeFicarTonto`, `MontagemDoConjunto`. Apertar o poder com o chi cheio tenta o Conjunto.
+- `UPDSSubsistemaLuta`: lê `Chefes.csv`, junta os pedidos do Conjunto, evento `AoGolpeConjunto(A, B, bSolo, Centro)`
+  e a explosão 1,2 s depois em todos os inimigos a até 25 m.
+- `UPDSComponenteSangue`: `TipoDeCorpo`, `EfeitoDasLascas` e `EfeitoDaFumaca`.
+- **Mudou do PC-07:** o Mestre Sombra não fica mais tonto nem é finalizado: com a vida no fim, ele foge (a história
+  do capítulo 1). Conferir isso no lugar do passo de finalização do PC-07.
+
+## Passos
+1. Compilar com o editor fechado. Erro: corrigir no C++ e anotar o que o conferidor deixou passar.
+2. Blueprints (filhos de `APDSInimigo`): `BP_GraoPresa` (`graoPresa`), `BP_Gigante` (`gigante`), `BP_Feiticeiro`
+   (`feiticeiro`, `ClasseDosInvocados` = `BP_Sombra`). Malhas: MetaHuman com armadura para a Grão-Presa (fera de
+   armadura com lâminas e presas, olhos acesos); o Gigante é pedra e osso (escultura no Blender sobre o esqueleto da
+   Epic, escala 1,75); o Feiticeiro de manto, com o corpo de sombra (material translúcido com fumaça) na etapa 1 e o
+   corpo inteiro na 2.
+3. Montagens de cada golpe da tabela e da fúria, grito, transformação, fuga (bomba de fumaça), rendição (ajoelhar e
+   abrir o caminho), proteção (mãos erguidas, esfera de energia). Ligar as de etapa no `AoMudarEtapa`; a `ABP` lê
+   `GetEtapaDoChefe` (rendido: ajoelhado; não tocar a morte).
+4. Projéteis: `Projeteis["pedra"]` → `BP_Pedra` (pedra que gira, poeira ao bater); `Projeteis["raio"]` → `BP_Raio`
+   (raio rápido, luz forte e curta).
+5. Efeitos: `NS_Grito` (onda de ar e poeira), `NS_Lascas` (Gigante), `NS_FumacaDoFeiticeiro`, `NS_Protecao`
+   (acende quando um golpe bate nela), `NS_Transformacao`, `NS_GolpeConjunto` (Shen ergue a coluna de pedra, Long a
+   incendeia, a explosão toma a arena). Som para cada um; tremor de câmera no grito, na pisada e no Conjunto.
+6. Golpe Conjunto: `MontagemDoConjunto` no `BP_Long` e no `BP_Shen`. No `AoGolpeConjunto` do subsistema: câmera
+   aproxima dos dois; no solo, o outro monge (o que ninguém escolheu) aparece ao lado só para a cena e some no fim.
+7. Interface: a barra do chefe troca de cor na fúria; "PROTEGIDO" na barra quando a proteção sobe, com a dica "Golpe
+   Conjunto!" e o chi dos monges cheio.
+8. Conferir jogando no `L_Treino` (vida dos chefes baixa para ensaiar):
+   - aos 50% cada um grita, empurra quem está perto, fica mais rápido e usa os golpes novos;
+   - o Mestre Sombra foge na fumaça e conta como vencido (sem tonto, sem finalização);
+   - a Grão-Presa fica tonta com 10% e aceita as finalizações de chefe;
+   - o Gigante solta lascas (com o sangue desligado também), não perde parte e se ajoelha no fim; a fase continua;
+   - o Feiticeiro some e chama Sombras, transforma-se (6 s, intocável), volta com a vida cheia e sangrando, chama
+     de novo, ergue a proteção aos 15%; golpe nenhum passa; o Conjunto com dois monges o derruba e queima;
+   - sozinho, o Conjunto só sai contra a proteção;
+   - 60 fps no pior momento (Feiticeiro, 4 Sombras invocadas, 4 monges).
+9. Vídeo (1920×1080, 60 fps) em `docs/img/pc-13/chefes.mp4`.
+
+## Regras
+- **Originalidade:** os chefes são nossos (bíblia, seção 7). Nada de feiticeiro, fera ou gigante de Mortal Kombat
+  (nem quatro braços, nem chifres, nem nomes de lá). O Golpe Conjunto é Dragão e Montanha, nosso.
+- Realismo: o grito é ar e poeira, não desenho; o Gigante pesa (passo que treme, poeira que cai do teto).
+- Nada pago. Assets só no repositório de arte; linha em `docs/licencas.csv`.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências do passo 8 passam, jogando.
+- Vídeo e diário com os números ajustados (`Chefes.csv` e `GolpesDosChefes.csv`).
+- Em uma linha no diário: o que isto mudou na diversão e no visual.
+
+## Fica para depois
+- Arenas de cada chefe nos mapas das fases 2 a 4 (com as armadilhas da bíblia), finalização própria de cada chefe,
+  Fúria de um jogador só (LT + RT), cenas da história entre as etapas.
+
+## Diário
+(o PC escreve aqui)

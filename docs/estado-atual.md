@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-13 na nuvem (chefes das fases)
+- `Data/Chefes.csv` e `Data/GolpesDosChefes.csv`; núcleo `Nucleo/PDSChefe.*`, testado: fúria aos 50% com grito,
+  fim de cada chefe pela história (Mestre Sombra foge, Grão-Presa morre, Gigante se rende, Feiticeiro renasce e
+  ergue a proteção), corpo de pedra e de sombra no sangue, e o Golpe Conjunto. 513 conferências.
+- Ponte: etapas no `APDSInimigo`, piso de vida e proteção no combate, Conjunto no subsistema. Conferidor: 0 erros
+  em 47. O Mestre Sombra agora foge em vez de ser finalizado. Comparar fontes vira PC-14.
+
 ## 08/12/2026: PC-12 na nuvem (finalizações)
 - `Data/Finalizacoes.csv`: 4 finalizações por monge (parado, frente, trás, chi), cada uma um roteiro com cortes,
   morte e câmera lenta. Núcleo `Nucleo/PDSFinalizacao.*`, testado: leitura, comando pela direção, escolha (chefe só

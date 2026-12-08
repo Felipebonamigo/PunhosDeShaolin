@@ -18,6 +18,10 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
   protótipo isso não existia: o soco2 e o soco3 do Mestre Sombra nunca saíam. Se ficar cruel, desligar e anotar.
 - `UPDSComponenteCombate::Recompor`: volta a livre sem mexer na vida (o chefe sai do combo ao sumir).
 
+## Mudou depois
+- PC-13: o Mestre Sombra não fica tonto nem é finalizado; com a vida no fim ele foge numa bomba de fumaça
+  (capítulo 1 da história). No passo 5, conferir a fuga no lugar da finalização.
+
 ## Regras
 - O Mestre Sombra é nosso: monge de capuz preto, faixa dourada, sem máscara, sem símbolo, sem golpe característico
   de outro jogo. As estrelas são de metal simples, sem desenho de outro jogo.

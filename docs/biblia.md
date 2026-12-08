@@ -108,7 +108,20 @@ guarda do feiticeiro.
 | O Gigante do Poço | Poço das Almas | 560 | Enorme e lento; pancadas que tremem a arena |
 | O Feiticeiro | Torre do Feiticeiro | 640 | Teleporta, invoca, chama das almas e caveiras de fogo; luta final em 2 etapas |
 
-Cada chefe ganha na versão 3D uma **fase de arena** com mudança de padrão aos 50% de vida e uma finalização própria.
+Cada chefe ganha na versão 3D uma **fase de arena** com mudança de padrão aos 50% de vida: grita (joga longe quem
+está perto), fica mais rápido e ganha golpes novos (`Data/Chefes.csv` e `Data/GolpesDosChefes.csv`). Cada luta acaba
+como a história manda:
+
+| Chefe | Na fúria | Fim |
+|---|---|---|
+| Mestre Sombra | Rasteira, mais estrelas | Foge numa bomba de fumaça com as pedras (não é finalizado) |
+| Grão-Presa | Salto com pancada, retalho de lâminas, investidas | Morre; fica tonta com 10% e pode ser finalizada |
+| O Gigante do Poço | Pisada que derruba em volta, pedras arremessadas | Corpo de pedra (lascas, não sangra, não perde parte); se rende e abre o caminho |
+| O Feiticeiro | Raio | Etapa 1 com corpo de sombra; transforma-se no liberto (vida cheia, corpo de carne), que aos 15% ergue a proteção que só o Golpe Conjunto quebra |
+
+**Golpe Conjunto:** dois monges de chi cheio apertam o poder com até 0,4 s de diferença, a até 9 m um do outro. Quando
+a proteção do Feiticeiro sobe, o chi de todos enche; no jogo solo, o Conjunto sai sozinho contra ela e o outro monge
+entra para o golpe final.
 
 ## 8. Fases
 
