@@ -1,6 +1,7 @@
 # Punhos de Shaolin — plano da versão fotorrealista
 
-Estado: **proposta para discutir**. Nada foi construído ainda.
+Estado: **pré-produção começou em 08/12/2026**. Decidido pelo Felipe: Unreal Engine 5.8, só PC, repositório público
+(por isso a arte fica fora dele: `docs/arte-fora-do-git.md`). O dia a dia está em `docs/estado-atual.md`.
 
 ## 1. O que queremos
 
@@ -16,7 +17,7 @@ Personagens, nomes, história e golpes **são nossos**. Reaproveitamos o que já
 
 ## 2. O que já existe e vamos aproveitar
 
-O jogo web (`index.html` + `js/`) passa a ser **protótipo e referência de design**:
+O jogo web (`web/index.html` + `web/js/`) passa a ser **protótipo e referência de design**:
 
 | Já existe | Vira na versão nova |
 |---|---|
@@ -96,15 +97,16 @@ A etapa 1 é a mais importante: ela prova se o fotorrealismo e a animação fica
 |---|---|
 | Animação de luta fraca estraga o realismo | Decidir a fonte de animação na etapa 0 e provar na etapa 1 antes de seguir |
 | Escopo grande demais | Fechar a fatia vertical primeiro; as 4 fases só depois |
-| **Repositório público com assets comprados** | A licença da Fab e de outras lojas proíbe redistribuir os arquivos. Tornar o repositório **privado** antes de entrar qualquer asset |
+| **Repositório público com assets licenciados** | A licença da Fab, da Epic e de outras lojas proíbe redistribuir os arquivos. O repositório fica público (decisão do Felipe) e a arte fica fora dele (`docs/arte-fora-do-git.md`) |
 | Tamanho do repositório (GBs de arte) | Git LFS ou arte fora do Git, como no Detonauto |
 | Desempenho com Lumen e muitos inimigos | Orçamento de quadro desde a etapa 1, com no máximo 8 inimigos em tela |
 
-## 9. Decisões pendentes
+## 9. Decisões
 
-1. Motor: Unreal Engine 5? (recomendado)
-2. Plataforma: só PC/Steam, ou também consoles ou celular no futuro?
-3. Repositório: tornar privado?
-4. Orçamento para animação, pacotes e captura: zero, pouco ou à vontade?
-5. Nível de violência: sangue e finalizações brutais, ou mais contido?
-6. Cooperativo: só local, ou também online (bem mais trabalho)?
+Tomadas em 08/12/2026: Unreal Engine 5.8; só PC; repositório público.
+
+Pendentes, com o padrão adotado até o Felipe decidir:
+1. Orçamento para animação, pacotes e captura: zero até ele aprovar item e preço.
+2. Violência: sangue e finalizações, com opção de desligar.
+3. Cooperativo: só local.
+4. Onde guardar a arte: repositório privado só de arte ou Backblaze (`docs/arte-fora-do-git.md`).

@@ -1,0 +1,67 @@
+# Punhos de Shaolin
+
+Beat-em-up em 3D, cooperativo para dois jogadores, fotorrealista, em Unreal Engine 5.8, só para PC (Steam).
+Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
+
+O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
+O protótipo jogável em 2D, que deu origem às regras e aos números, está em `web/`.
+
+## Idioma
+
+Responda sempre em português do Brasil, inclusive em commits, comentários e documentos. Nomes de código do Unreal
+(classes, funções, variáveis) seguem o padrão do Unreal; nas regras puras (`Nucleo/`), os nomes são em português,
+como no protótipo.
+
+## Decisões do Felipe (08/12/2026)
+
+- Unreal Engine 5.8, só PC.
+- **Repositório público**, para as Actions do GitHub não custarem. Consequência: **nenhum asset licenciado entra
+  aqui** (ver "Arte fora do Git").
+- Ainda sem resposta, com o padrão adotado até ele decidir: orçamento (zero; nada pago sem aprovação),
+  violência (sangue e finalizações, com opção de desligar), cooperativo (só local).
+
+## Como trabalhamos (o mesmo modelo do Detonauto)
+
+- **Nuvem:** regras puras em C++ com teste, tabelas em `Data/`, documentos, roteiro, cartões do PC.
+- **PC:** abrir o editor, compilar, montar cena, animar, jogar, capturar. O que se aprova olhando ou sentindo
+  (imagem, animação, sensação do golpe, câmera) é feito e visto no PC.
+- O que precisa do PC vai num **cartão** em `docs/cartoes/` (objetivo, passos, critério de pronto, teto de tempo,
+  diário; fecha com `FECHADO`). A fila está em `docs/cartoes/FILA.md`.
+- **Nunca peça ao Felipe** para rodar script, colar prompt ou mexer no PC. A central leva os cartões ao PC.
+- O Detonauto tem prioridade no PC (decisão do estúdio, 06/11/2026); este jogo pega o PC quando a central liberar.
+- "Pronto" é o que o Felipe vê rodando, não teste verde. **Divertido e bonito, sempre**: aprovado por captura e jogando.
+
+## Regras de código
+
+1. **Regra de jogo em C++ puro** em `Source/PunhosDeShaolin/Nucleo/`, sem incluir a Unreal, compilada sem exceções
+   e sem RTTI. Teste em `Tests/Nucleo/` e rodar `Tools/testar-nucleo.sh` antes de todo commit que mexe nela.
+2. **A ponte com a Unreal** (personagem, componente de combate, IA, câmera) fica em `Public/` e `Private/` e só
+   chama o núcleo. Blueprint só como cola fina.
+3. **Dados em texto:** golpes, lutadores e ondas em `Data/*.csv`, importados como DataTable. Quando o protótipo
+   mudar, `node Tools/exportar-dados-do-prototipo.js` gera as tabelas de novo; depois que o jogo 3D divergir,
+   o CSV passa a ser a fonte e o script se aposenta (anotar aqui o dia).
+4. **Desempenho:** 60 fps no PC do Felipe com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela.
+5. Commits pequenos, mensagem em português no imperativo.
+
+## Arte fora do Git
+
+Este repositório é público e o `.gitignore` deixa de fora `Content/`, `Art/`, `Fab/` e `Downloads/`. Onde a arte
+fica e como ela é guardada: `docs/arte-fora-do-git.md`. Nunca force (`git add -f`) arquivo dessas pastas.
+
+## Licenças e originalidade
+
+- Nenhum asset entra no jogo sem uma linha em `docs/licencas.csv`.
+- **Nada pago sem o Felipe aprovar o item e o preço, em reais.** Economizar primeiro; quando ele perguntar qual é a
+  melhor forma, dizer a melhor de verdade, paga ou não.
+- **Originalidade:** o gênero e a sensação de jogo são a referência, mas personagens, nomes, golpes, história e
+  visual são nossos. Nunca usar personagens, nomes, golpes característicos, símbolos ou o universo de Mortal Kombat
+  (ou de outro jogo), nem em texto de loja. Poder "do mesmo tipo" (bola de fogo, giro, voadora) pode; cópia de um
+  golpe característico, com a mesma forma e o mesmo nome, não.
+- Conteúdo gerado por IA que o jogador vê é marcado `gerado_por_ia` na tabela de licenças (declaração da Steam).
+
+## Convenções de nomes
+
+Prefixos de assets: `BP_` Blueprint, `SM_` malha estática, `SK_` malha com esqueleto, `M_`/`MI_` material,
+`T_` textura, `NS_` Niagara, `SW_`/`MS_` som, `DT_` DataTable, `WBP_` interface, `L_` mapa, `AM_` montagem de
+animação, `ABP_` Blueprint de animação. Classes C++ com o prefixo `PDS`, por exemplo `APDSLutador` e
+`UPDSComponenteCombate`.

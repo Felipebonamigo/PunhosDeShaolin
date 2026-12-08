@@ -1,0 +1,140 @@
+# Bíblia do jogo
+
+Versão 1, 08/12/2026. Proposta para o Felipe aprovar; o que mudar entra aqui primeiro.
+
+## 1. Em uma frase
+
+Dois monges guerreiros, sozinhos ou em dupla, atravessam um templo invadido, uma floresta corrompida, um poço de
+almas e a torre de um feiticeiro, num beat-em-up de câmera cinematográfica, com combos no ar, poderes de chi e
+finalizações, num visual fotorrealista.
+
+## 2. Os pilares
+
+1. **O golpe tem peso.** Congelamento de acerto, tremor, som, poeira, o corpo reage. Cada acerto se sente.
+2. **Cerco justo.** Os inimigos te cercam de todos os lados, mas só dois atacam por vez (fichas de ataque), e
+   você bate em qualquer direção.
+3. **Estilo é recompensa.** Lançar, emendar no ar, usar o cenário e finalizar dá mais pontos e mais chi do que
+   apertar soco.
+4. **Juntos é melhor.** No cooperativo, os dois enchem o chi juntos para o Golpe Conjunto.
+5. **Parece real.** Luz, pele, pano, pedra e fogo com cara de filme. Animação de luta de gente de verdade.
+
+## 3. Câmera e controle
+
+- **Câmera:** cinematográfica e guiada pela fase (trilhos por trecho), como nos beat-em-ups 3D do gênero: o
+  jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com dois jogadores, enquadra os dois.
+- **Controle (padrão Xbox):**
+
+| Botão | Ação |
+|---|---|
+| Analógico esquerdo | Andar; empurrar até o fim corre |
+| Analógico direito | Atacar na direção apontada (golpe direcional) |
+| X | Soco (sequência de 3) |
+| Y | Chute |
+| A | Pulo; no ar, X ou Y é golpe aéreo |
+| B | Agarrar; perto de inimigo tonto, finaliza |
+| RB | Defender; com direção, esquiva |
+| RT | Poder de chi (com direção, escolhe qual dos 3) |
+| LT + RT | Fúria (chi cheio) |
+| Os dois jogadores, RT juntos | Golpe Conjunto |
+
+Teclado e mouse também funcionam, mas o jogo é pensado para controle.
+
+## 4. Combate
+
+Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/PDSRegras.*`:
+
+- **Fases do golpe:** preparo, ativo, recuperação (tabela `Data/Golpes.csv`).
+- **Sequência:** o próximo soco só entra na recuperação de um golpe que **acertou**.
+- **Cancelar em especial:** golpe que acertou pode virar poder de chi, se houver chi.
+- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero.
+- **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
+- **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
+- **Chi:** +4 por acerto de punho ou arma, até 100; projétil e arremesso não enchem.
+- **Finalização:** ao levantar com até 22% da vida (chefe: 10%), o inimigo fica tonto por 3 s.
+- **Fichas de ataque:** no máximo 2 inimigos atacando ao mesmo tempo.
+- **Dificuldade:** muda só a vida e o dano dos inimigos (fácil 0,7/0,65, normal 1/1, difícil 1,3/1,4).
+
+Novidades da versão 3D, ainda a desenhar em detalhe:
+
+- **Golpe direcional** com o analógico direito, para cercos de 360°.
+- **Esquiva** com quadros de invulnerabilidade.
+- **Arremesso no cenário:** jogar o inimigo em estacas, braseiros, abismos e sinos. Cada fase tem as suas
+  armadilhas.
+- **Golpe Conjunto** (dois jogadores com o chi cheio) e **Fúria** (um jogador, chi cheio).
+- **Progressão:** pontos de experiência entre as fases compram golpes novos e mais vida e chi.
+
+## 5. Os heróis
+
+### Long, o Dragão do Templo
+Discípulo impulsivo, luta com punhos e pés, rápido. Vida 100. Elemento: fogo.
+
+| Poder | Como é | Chi | Quando libera |
+|---|---|---|---|
+| Sopro do Dragão | Projétil de fogo em linha reta, derruba | 30 | Capítulo 1 |
+| Garra Flamejante | Avanço curto com os punhos em chamas, atravessa o grupo | 35 | Capítulo 2 |
+| Dragão Ascendente | Gancho em espiral de fogo que lança o inimigo alto, para malabarismo | 40 | Capítulo 3 |
+
+### Shen, o Bastão da Montanha
+Discípulo calmo, luta com bastão, alcance maior e mais lento. Vida 120. Elemento: terra.
+
+| Poder | Como é | Chi | Quando libera |
+|---|---|---|---|
+| Tempestade do Bastão | Giro com o bastão, acerta dos dois lados, derruba no fim | 35 | Capítulo 1 |
+| Racha-Montanha | Golpe no chão que solta uma onda de pedra em frente | 35 | Capítulo 2 |
+| Bastão Eco | Arremessa o bastão, que volta acertando na ida e na volta | 40 | Capítulo 3 |
+
+### Golpe Conjunto: Dragão e Montanha
+Shen ergue uma coluna de pedra e Long a incendeia; a explosão acerta a tela toda. Só no cooperativo.
+
+## 6. Inimigos
+
+| Inimigo | Papel | Vida | Particularidade |
+|---|---|---|---|
+| Sombra | Tropa do clã, encapuzada | 30 | Básico, defende às vezes |
+| Garra | Assassino com lâminas nos punhos | 55 | Investida de média distância |
+| Bruto | Brutamontes de armadura | 130 | Armadura: golpe leve não interrompe; pancada no chão |
+| Arqueiro | Fica longe e atira | 35 | Mantém distância |
+
+Novos inimigos a desenhar para as fases 2 a 4, um por fase: um bicho corrompido da floresta, uma alma do poço e um
+guarda do feiticeiro.
+
+## 7. Chefes
+
+| Chefe | Fase | Vida | Como luta |
+|---|---|---|---|
+| Mestre Sombra | Pátio do Templo | 320 | Rápido, teleporta, arremessa estrelas; foge no fim |
+| Grão-Presa | Floresta Viva | 450 | Fera de armadura com lâminas; investidas e pancada no chão |
+| O Gigante do Poço | Poço das Almas | 560 | Enorme e lento; pancadas que tremem a arena |
+| O Feiticeiro | Torre do Feiticeiro | 640 | Teleporta, invoca, chama das almas e caveiras de fogo; luta final em 2 etapas |
+
+Cada chefe ganha na versão 3D uma **fase de arena** com mudança de padrão aos 50% de vida e uma finalização própria.
+
+## 8. Fases
+
+| Capítulo | Fase | Lugar e luz | Armadilhas |
+|---|---|---|---|
+| 1 | Pátio do Templo | Templo de pedra na montanha, noite de festival, lanternas e fogo | Braseiros, sino, escadaria |
+| 2 | Floresta Viva | Bambuzal e floresta antiga, névoa, luz verde da corrupção | Estacas de bambu, troncos, raízes que prendem |
+| 3 | Poço das Almas | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos, correntes |
+| 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, vitrais, o próprio ritual |
+
+As ondas de cada fase estão em `Data/Ondas.csv`. Na versão 3D elas viram volumes de gatilho no mapa.
+
+## 9. Visual
+
+- **Referência:** cinema de artes marciais de época, com luz quente de fogo contra o azul da noite, poeira e
+  fumaça no ar, pano pesado e pele suada. Fotografia, não desenho.
+- **Personagens:** MetaHuman, com roupas de monge feitas sob medida, faixas e marcas de batalha que aumentam ao
+  longo da fase.
+- **Cenários:** Megascans e kits da Fab para pedra, madeira e vegetação, com montagem à mão.
+- **Efeitos:** Niagara, com fogo e chi brilhantes mas com fumaça e calor reais, e sangue com opção de desligar.
+
+## 10. Som
+
+- Golpes gravados, com camadas (impacto, pano, osso, voz).
+- Trilha com percussão tradicional e orquestra.
+- Vozes nas cinemáticas: atores ou IA aprovada pelo Felipe.
+
+## 11. Fora do escopo por ora
+
+Online, outros heróis, modo versus, celular e console.
