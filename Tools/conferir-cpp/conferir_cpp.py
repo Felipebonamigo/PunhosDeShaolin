@@ -653,6 +653,49 @@ def conferir_mundo_incluido(caminho, texto, limpo, achados):
         achados.append(('ERRO', caminho, linha_de(limpo, uso.start()), 'GetWorld()-> sem #include "Engine/World.h": o UWorld fica incompleto'))
 
 
+def conferir_tipos_declarados(caminho, limpo, raiz, achados):
+    """C2065/C2923: o cabeçalho cita uma classe U/A do repositório (TArray<UPDSComponenteCombate*>) que nem ele nem quem ele inclui
+    declara (PDSSubsistemaLuta.h escapou assim, revisão de 08/12/2026). Sem unity build, cada .cpp que o inclui primeiro quebra."""
+    if not os.path.isdir(os.path.join(raiz, 'Source')):
+        return
+    tipos = tipos_do_repositorio(raiz)
+    eu = os.path.abspath(caminho)
+    declarados = set()
+    for arquivo in includes_fechados(eu, raiz) | {eu}:
+        try:
+            texto = sem_comentarios(open(arquivo, encoding='utf-8', errors='replace').read())
+        except OSError:
+            continue
+        declarados |= set(re.findall(r'\bclass\s+(?:\w+_API\s+)?([UA]PDS\w+)\s*[;*&]', texto))  # também "class APDSModo* X"
+        declarados |= tipos_definidos(arquivo)
+    vistos = set()
+    for m in re.finditer(r'\b([UA]PDS\w+)\b', limpo):
+        tipo = m.group(1)
+        if tipo in vistos or tipo in declarados or tipo not in tipos:
+            continue
+        vistos.add(tipo)
+        achados.append(('ERRO', caminho, linha_de(limpo, m.start(1)),
+                        f'{tipo} não é declarado aqui nem nos includes: ponha "class {tipo};" com as outras declarações adiantadas'))
+
+
+def conferir_malha_incluida(caminho, texto, limpo, raiz, achados):
+    """C2027: GetMesh()-> pede o USkeletalMeshComponent inteiro, e o Character.h só o declara adiantado (PDSInimigo.cpp escapou
+    assim, revisão de 08/12/2026)."""
+    uso = re.search(r'GetMesh\(\)\s*->', limpo)
+    if not uso:
+        return
+    alvo = '#include "Components/SkeletalMeshComponent.h"'
+    if alvo in texto:
+        return
+    for arquivo in includes_fechados(os.path.abspath(caminho), raiz):
+        try:
+            if alvo in open(arquivo, encoding='utf-8', errors='replace').read():
+                return
+        except OSError:
+            continue
+    achados.append(('ERRO', caminho, linha_de(limpo, uso.start()), 'GetMesh()-> sem ' + alvo + ': o USkeletalMeshComponent fica incompleto'))
+
+
 def conferir_lambdas(caminho, limpo, raiz, achados):
     """C3493: lambda que usa um método ou um campo do objeto sem capturar this (nem [=] ou [&]) dentro de um método da classe."""
     metodos = indice_de_metodos(raiz)
@@ -1130,6 +1173,7 @@ def main():
         conferir_simbolos_de_modulo(caminho, limpo, modulo, achados)
         if caminho.endswith('.h'):
             conferir_tipos_incluidos(caminho, limpo, raiz, achados)
+            conferir_tipos_declarados(caminho, limpo, raiz, achados)
             conferir_cabecalho(caminho, texto, limpo, modulo, achados)
             mudou_cabecalho.append(caminho)
             if REFLEXAO.search(limpo) or re.search(r'\bU(PROPERTY|FUNCTION)\s*\(', limpo):
@@ -1140,6 +1184,7 @@ def main():
             conferir_sombra_local(caminho, limpo, achados)
             conferir_lambdas(caminho, limpo, raiz, achados)
             conferir_mundo_incluido(caminho, texto, limpo, achados)
+            conferir_malha_incluida(caminho, texto, limpo, raiz, achados)
             conferir_acesso(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)
