@@ -14,6 +14,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSJuntos.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSPausa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPoderes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
@@ -2057,6 +2058,55 @@ void Dicas()
     CONFERIR(M.Atual.empty() && M.Fila.empty());
 }
 
+void Pausa()
+{
+    CasoAtual = "pausa";
+    FPausa P;
+    // O jogador 2 pausa e vira o dono; o 1 não mexe no menu nem despausa.
+    CONFERIR(ApertarPausa(P, 1) == EAcaoDaPausa::Nada && P.Pausado && P.Dono == 1);
+    CONFERIR(ApertarPausa(P, 0) == EAcaoDaPausa::Nada && P.Pausado);
+    MoverNaPausa(P, 0, 1);
+    CONFERIR(P.Selecionado == 0);
+    CONFERIR(ConfirmarNaPausa(P, 0) == EAcaoDaPausa::Nada && VoltarNaPausa(P, 0) == EAcaoDaPausa::Nada);
+    // O dono anda pelo menu dando a volta.
+    MoverNaPausa(P, 1, -1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::VoltarAoMenu);
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::Continuar);
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AbrirOpcoes);
+    // Recomeçar pergunta com o Não marcado; confirmar no Não volta à lista.
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::RecomecarFase);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::Nada && P.Confirmando && !P.SimMarcado);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::Nada && !P.Confirmando);
+    // De novo, agora no Sim.
+    ConfirmarNaPausa(P, 1);
+    MoverNaPausa(P, 1, -1);
+    CONFERIR(P.SimMarcado);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::RecomecarFase);
+    // Voltar fecha a pergunta; voltar de novo continua.
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::VoltarAoMenu);
+    ConfirmarNaPausa(P, 1);
+    CONFERIR(VoltarNaPausa(P, 1) == EAcaoDaPausa::Nada && !P.Confirmando && P.Pausado);
+    ConfirmarNaPausa(P, 1);
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::VoltarAoMenu);
+    CONFERIR(VoltarNaPausa(P, 1) == EAcaoDaPausa::Continuar);
+    CONFERIR(ApertarPausa(P, 1) == EAcaoDaPausa::Continuar);         // o Start do dono também continua
+    Despausar(P);
+    CONFERIR(!P.Pausado && P.Dono == -1);
+    // Controle caiu: pausa com ele de dono, mesmo se outro já tinha pausado.
+    PausarPorControle(P, 2);
+    CONFERIR(P.Pausado && P.Dono == 2);
+    ApertarPausa(P, 0);
+    PausarPorControle(P, 3);
+    CONFERIR(P.Dono == 3);
+    CONFERIR(ApertarPausa(P, -1) == EAcaoDaPausa::Nada);
+    CONFERIR(ItensDaPausa().size() == 4);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2095,6 +2145,7 @@ int main()
     GolpeFinalDosChefes();
     Conquistas();
     Dicas();
+    Pausa();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
