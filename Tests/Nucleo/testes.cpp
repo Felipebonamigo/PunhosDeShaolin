@@ -12,6 +12,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSHistoria.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSJuntos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPausa.h"
@@ -2107,6 +2108,93 @@ void Pausa()
     CONFERIR(ItensDaPausa().size() == 4);
 }
 
+void CenasDaHistoria()
+{
+    CasoAtual = "cenas da história";
+    std::vector<std::string> Erros;
+    const std::vector<FCenaDaHistoria> Cenas = LerCenas(LerArquivo("Data/Cenas.csv"), Erros);
+    const std::vector<FFala> Falas = LerFalas(LerArquivo("Data/Falas.csv"), Cenas, Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Cenas.size() == 18);
+    // Toda cena tem fala, e toda fala cabe numa legenda de duas linhas.
+    for (const FCenaDaHistoria& C : Cenas) CONFERIR(!ComecarCenaDaHistoria(Falas, C.Id).Falas.empty());
+    for (const FFala& F : Falas) CONFERIR(F.Texto.size() < 110);
+
+    // Qual cena toca em cada momento.
+    CONFERIR(CenasDoMomento(Cenas, 1, EMomentoDaCena::Chefe, EFinalDaCena::Qualquer) == std::vector<std::string>{"1.2"});
+    CONFERIR((CenasDoMomento(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer) == std::vector<std::string>{"2.1", "2.2"}));
+    CONFERIR((CenasDoMomento(Cenas, 4, EMomentoDaCena::Chefe, EFinalDaCena::Disciplina) == std::vector<std::string>{"4.2", "4.3"}));
+    CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Disciplina) == std::vector<std::string>{"4.5d"});
+    CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Raiva) == std::vector<std::string>{"4.5r"});
+    CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Qualquer).empty());
+    CONFERIR(CenasDoMomento(Cenas, 9, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer).empty());
+
+    // Linhas ruins.
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FCenaDaHistoria> Poucas = LerCenas(
+        "Id,Fase,Momento,Final,Titulo\n"
+        "a,1,comeco,,A\n"
+        "a,1,fim,,Repetida\n"
+        "b,1,depois,,Momento ruim\n"
+        "c,1,fim,alegria,Final ruim\n"
+        ",1,fim,,Sem id\n"
+        "d,x,fim,,Fase ilegível\n", ErrosRuins);
+    CONFERIR(Poucas.size() == 1 && ErrosRuins.size() == 5);
+    ErrosRuins.clear();
+    const std::vector<FFala> PoucasFalas = LerFalas(
+        "Cena,Ordem,Quem,Texto,Duracao\n"
+        "a,2,long,Segunda,\n"
+        "a,1,shen,\"Primeira, com vírgula\",3\n"
+        "z,1,long,Cena que não existe,\n"
+        "a,3,,Sem quem,\n"
+        "a,4,long,Negativa,-1\n", Poucas, ErrosRuins);
+    CONFERIR(PoucasFalas.size() == 2 && ErrosRuins.size() == 3);
+    CONFERIR(PoucasFalas[0].Texto == "Primeira, com vírgula" && PoucasFalas[1].Ordem == 2);
+
+    // Tempo de ler: conta letras, não bytes; nunca menos que o mínimo.
+    CONFERIR(TempoDeLeitura("Oi") == LeituraMinima);
+    CONFERIR(std::fabs(TempoDeLeitura(std::string(40, 'a')) - (LeituraBase + 40 * LeituraPorLetra)) < 1e-4f);
+    CONFERIR(TempoDeLeitura("ãããããããããããããããããããããããããããããããããããããããã") == TempoDeLeitura(std::string(40, 'a')));
+    CONFERIR(DuracaoDaFala(PoucasFalas[0]) == 3.f);
+
+    // Tocando: a primeira fala sai no primeiro quadro; cada uma dura a dela; o fim vem depois da última.
+    FTocadorDeCena T = ComecarCenaDaHistoria(PoucasFalas, "a");
+    CONFERIR(T.Falas.size() == 2 && T.Falas[0].Ordem == 1);
+    std::vector<FEventoDaHistoria> Ev = AvancarCenaDaHistoria(T, 0.016f, false);
+    CONFERIR(Ev.size() == 1 && Ev[0].Tipo == EEventoDaHistoria::Fala && Ev[0].Fala == 0);
+    CONFERIR(!AdiantarFala(T));                                      // acabou de aparecer: não pula sem querer
+    CONFERIR(AvancarCenaDaHistoria(T, 2.9f, false).empty());
+    Ev = AvancarCenaDaHistoria(T, 0.2f, false);
+    CONFERIR(Ev.size() == 1 && Ev[0].Fala == 1 && T.Atual == 1);
+    // Um botão adianta (depois do mínimo); o fim sai no quadro seguinte.
+    AvancarCenaDaHistoria(T, MinimoAntesDeAdiantar, false);
+    CONFERIR(AdiantarFala(T));
+    Ev = AvancarCenaDaHistoria(T, 0.016f, false);
+    CONFERIR(Ev.size() == 1 && Ev[0].Tipo == EEventoDaHistoria::Fim && T.Acabou && !T.Pulou);
+    CONFERIR(AvancarCenaDaHistoria(T, 1.f, false).empty());
+    CONFERIR(!AdiantarFala(T));
+
+    // Segurar o pular: soltar zera; segurar SegurarParaPular s acaba a cena.
+    FTocadorDeCena P = ComecarCenaDaHistoria(Falas, "1.3");
+    AvancarCenaDaHistoria(P, 0.016f, false);
+    AvancarCenaDaHistoria(P, 0.6f, true);
+    CONFERIR(std::fabs(FracaoDoPular(P) - 0.6f) < 1e-4f);
+    AvancarCenaDaHistoria(P, 0.016f, false);
+    CONFERIR(FracaoDoPular(P) == 0.f && !P.Acabou);
+    AvancarCenaDaHistoria(P, 0.5f, true);
+    Ev = AvancarCenaDaHistoria(P, 0.5f, true);
+    CONFERIR(Ev.size() == 1 && Ev[0].Tipo == EEventoDaHistoria::Fim && P.Acabou && P.Pulou);
+    // Um quadro enorme passa várias falas de uma vez, em ordem.
+    FTocadorDeCena G = ComecarCenaDaHistoria(Falas, "1.3");
+    AvancarCenaDaHistoria(G, 0.016f, false);
+    Ev = AvancarCenaDaHistoria(G, 1000.f, false);
+    CONFERIR(Ev.size() == G.Falas.size() && Ev.back().Tipo == EEventoDaHistoria::Fim && Ev[0].Fala == 1);
+    // Cena sem falas acaba no primeiro quadro.
+    FTocadorDeCena V = ComecarCenaDaHistoria(Falas, "nenhuma");
+    Ev = AvancarCenaDaHistoria(V, 0.016f, false);
+    CONFERIR(Ev.size() == 1 && Ev[0].Tipo == EEventoDaHistoria::Fim && V.Acabou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2146,6 +2234,7 @@ int main()
     Conquistas();
     Dicas();
     Pausa();
+    CenasDaHistoria();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

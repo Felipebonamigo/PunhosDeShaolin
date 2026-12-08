@@ -1,0 +1,87 @@
+// PUNHOS DE SHAOLIN — as cenas da história e as legendas. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// Cada cena do roteiro (docs/roteiro.md) é uma linha de Data/Cenas.csv, que diz em que fase e em que MOMENTO ela
+// toca (comeco, chefe, transformacao, fim) e, na 4.5, de qual final ela é. As falas ficam em Data/Falas.csv, em
+// ordem, com quem fala e quanto tempo a legenda fica (sem duração na tabela, o tempo de ler: TempoDeLeitura). A
+// animação é do Sequencer (L_Cena_1_1...); daqui saem a ordem, as legendas e os botões:
+//   - qualquer botão de qualquer monge adianta a fala (depois de um mínimo na tela, para não pular sem querer);
+//   - segurar o agarrar por SegurarParaPular s pula a cena inteira (o círculo enche na tela).
+#pragma once
+
+#include "PDSRegras.h"
+
+#include <string>
+#include <vector>
+
+namespace PDS
+{
+namespace Regras
+{
+
+enum class EMomentoDaCena { Comeco, Chefe, Transformacao, Fim };
+enum class EFinalDaCena { Qualquer, Disciplina, Raiva };
+
+struct FCenaDaHistoria
+{
+    std::string Id;             // "1.2" (o número do roteiro)
+    int Fase = 0;               // 0 = prólogo
+    EMomentoDaCena Momento = EMomentoDaCena::Comeco;
+    EFinalDaCena Final = EFinalDaCena::Qualquer;
+    std::string Titulo;
+};
+
+struct FFala
+{
+    std::string Cena;
+    int Ordem = 0;
+    std::string Quem;           // long, shen, wu, kuro, feiticeiro, almas, narrador
+    std::string Texto;
+    float Duracao = 0;          // s; 0 = o tempo de ler
+};
+
+std::vector<FCenaDaHistoria> LerCenas(const std::string& Csv, std::vector<std::string>& Erros);
+// As falas saem por cena e por ordem; fala de cena que não existe é erro.
+std::vector<FFala> LerFalas(const std::string& Csv, const std::vector<FCenaDaHistoria>& Cenas, std::vector<std::string>& Erros);
+
+// As cenas de um momento da fase, na ordem da tabela. `Final` escolhe a 4.5 (as de Qualquer sempre entram).
+std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
+                                        EFinalDaCena Final);
+
+constexpr float LeituraMinima = 2.0f;       // s
+constexpr float LeituraPorLetra = 0.055f;   // s por letra, além de LeituraBase
+constexpr float LeituraBase = 0.9f;
+constexpr float MinimoAntesDeAdiantar = 0.4f;
+constexpr float SegurarParaPular = 1.0f;
+
+float TempoDeLeitura(const std::string& Texto);    // conta letras, não bytes (acentos têm 2 bytes em UTF-8)
+float DuracaoDaFala(const FFala& Fala);
+
+// ── A cena rodando ───────────────────────────────────────────────────────────────────────
+struct FTocadorDeCena
+{
+    std::string Cena;
+    std::vector<FFala> Falas;   // só as desta cena, em ordem
+    int Atual = -1;             // -1 antes da primeira
+    float Tempo = 0;            // s na fala atual
+    float Segurando = 0;        // s com alguém segurando o pular
+    bool Acabou = false;
+    bool Pulou = false;
+};
+
+enum class EEventoDaHistoria { Fala, Fim };
+
+struct FEventoDaHistoria
+{
+    EEventoDaHistoria Tipo = EEventoDaHistoria::Fim;
+    int Fala = -1;              // índice em Tocador.Falas
+};
+
+FTocadorDeCena ComecarCenaDaHistoria(const std::vector<FFala>& Todas, const std::string& Cena);
+// Um quadro: a primeira fala sai no primeiro quadro; cada fala dura o dela; segurar o pular enche e, cheio, acaba.
+std::vector<FEventoDaHistoria> AvancarCenaDaHistoria(FTocadorDeCena& Tocador, float Dt, bool AlguemSegurandoPular);
+// Um botão: adianta a fala atual (se ela já está na tela há MinimoAntesDeAdiantar). Devolve true se adiantou.
+bool AdiantarFala(FTocadorDeCena& Tocador);
+float FracaoDoPular(const FTocadorDeCena& Tocador);
+
+} // namespace Regras
+} // namespace PDS
