@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-33 na nuvem (tempo e medalhas por fase)
+- Núcleo `Nucleo/PDSMedalhas.*`, testado: metas em `Data/Medalhas.csv`, medalha do tempo, recorde por fase no
+  progresso, conquista "Ouro em Tudo" (23 conquistas). 2433 conferências. O diretor conta o tempo de luta e avisa
+  `AoTempoDaFase` antes do resultado. Conferidor: 0 erros em 91.
+
 ## 08/12/2026: PC-32 na nuvem (modo Aprendiz)
 - Modo Aprendiz por jogador na escolha: apanha 40% menos, mais chi, mais folga na esquiva perfeita; só para ele.
   2405 conferências. Ponte na instância, no diretor e no combate. Conferidor: 0 erros em 89.

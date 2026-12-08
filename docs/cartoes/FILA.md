@@ -36,6 +36,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-30](PC-30-acessibilidade.md) | Captura das duas paletas com 4 monges (e com filtro de deuteranopia) e vídeo de 30 s das opções de acessibilidade | nuvem pronta (C++ escrito, não compilado) |
 | [PC-31](PC-31-desafios-de-combo.md) | Vídeo de 60 s com Long e Shen fazendo os desafios de combo 1 a 3 na sala de treino | nuvem pronta (C++ escrito, não compilado) |
 | [PC-32](PC-32-modo-aprendiz.md) | Vídeo de 40 s com 2 monges, um aprendiz: o selo na escolha e o mesmo golpe tirando menos dele | nuvem pronta (C++ escrito, não compilado) |
+| [PC-33](PC-33-tempo-e-medalhas.md) | Vídeo de 40 s: o relógio no HUD trocando de cor e a medalha com recorde no resultado da fase 1 | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
