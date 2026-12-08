@@ -1,0 +1,5 @@
+Name,Lutador,Golpe,Nome,Tipo,Projetil,Dano,Chi,Inicio,Ativo,Total,Alcance,Altura,Recuo,Lanca,Avanco,Velocidade,Repete,Congela,Tremor,Derruba,DerrubaNoFim,DosDoisLados,Proximo,Texto,Som,IaPeso,Atravessa,Volta
+long.garraFlamejante,long,garraFlamejante,Garra Flamejante,normal,,8,35,0.1,0.35,0.7,150,250,600,0,1400,0,0.1,0.03,0.4,False,True,False,,,fogo,0,True,False
+long.dragaoAscendente,long,dragaoAscendente,Dragão Ascendente,normal,,14,40,0.12,0.2,0.75,170,325,300,1700,250,0,0,0.07,0.8,False,False,False,,,fogo,0,False,False
+shen.rachaMontanha,shen,rachaMontanha,Racha-Montanha,projetil,ondaDePedra,16,35,0.35,0,0.8,0,120,900,0,0,1200,0,0,1,True,False,False,,,pancada,0,True,False
+shen.bastaoEco,shen,bastaoEco,Bastão Eco,projetil,bastao,10,40,0.25,0,0.9,0,225,600,0,0,1000,0,0,0,False,False,False,,,bastao,0,False,True

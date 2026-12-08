@@ -48,6 +48,8 @@ struct FGolpe
     std::string Texto;
     std::string Som;
     float PesoIa = 0;           // chance relativa de a IA escolher este golpe de perto (0 = não usa)
+    bool Atravessa = false;     // passa pelo grupo: o lutador (avanço) ou o projétil não param no primeiro acertado
+    bool Volta = false;         // projétil que vai até a metade do alcance e volta para quem jogou (Bastão Eco)
 };
 
 enum class EFaseDoGolpe { Preparo, Ativo, Recuperacao, Terminado };
@@ -268,6 +270,10 @@ struct FProjetil
     ELado Lado = ELado::Jogador;
     ENatureza Natureza = ENatureza::Pancada;
     bool Especial = false;
+    bool Atravessa = false;         // não some no primeiro acerto: acerta cada um uma vez por ida
+    bool Volta = false;
+    bool Voltando = false;          // já virou e vem de volta
+    bool VirouAgora = false;        // virou neste quadro: a ponte aponta para quem jogou e libera acertar de novo
 };
 
 constexpr float VidaDoProjetil = 2.5f;

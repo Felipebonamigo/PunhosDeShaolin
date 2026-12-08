@@ -240,6 +240,8 @@ FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
     P.Lado = Lado;
     P.Natureza = NaturezaDoGolpe(Golpe);
     P.Especial = Golpe.Chi > 0;
+    P.Atravessa = Golpe.Atravessa || Golpe.Volta;
+    P.Volta = Golpe.Volta;
     return P;
 }
 
@@ -247,6 +249,12 @@ bool AvancarProjetil(FProjetil& Projetil, float Dt)
 {
     Projetil.Vida -= Dt;
     Projetil.Percorrido += Projetil.Velocidade * Dt;
+    // O que volta vira na metade do caminho (a ida e a volta somam o alcance inteiro).
+    Projetil.VirouAgora = Projetil.Volta && !Projetil.Voltando && Projetil.Percorrido >= Projetil.AlcanceMaximo * 0.5f;
+    if (Projetil.VirouAgora)
+    {
+        Projetil.Voltando = true;
+    }
     return Projetil.Vida > 0.f && Projetil.Percorrido < Projetil.AlcanceMaximo;
 }
 
@@ -407,6 +415,8 @@ std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& 
             else if (Nome == "Texto") G.Texto = V;
             else if (Nome == "Som") G.Som = V;
             else if (Nome == "IaPeso") Num(G.PesoIa);
+            else if (Nome == "Atravessa") Bool(G.Atravessa);
+            else if (Nome == "Volta") Bool(G.Volta);
         }
         if (!Ok)
         {

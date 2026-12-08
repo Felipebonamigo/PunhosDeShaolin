@@ -6,6 +6,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSPoderes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
@@ -1270,6 +1271,96 @@ void GolpeConjunto()
     CONFERIR(Acerto.IgnoraDefesa && Acerto.Derruba && Acerto.Natureza == ENatureza::Fogo);
 }
 
+void PoderesEFuria()
+{
+    CasoAtual = "Data/Poderes.csv";
+    std::vector<std::string> Erros;
+    std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
+    Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
+    const std::vector<FPoder> Poderes = LerPoderes(LerArquivo("Data/Poderes.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(DosPoderes.size() == 4);
+    CONFERIR(Poderes.size() == 6);
+    const std::vector<std::string> Problemas = ConferirGolpes(Golpes);
+    for (const std::string& P : Problemas) std::printf("  problema: %s\n", P.c_str());
+    CONFERIR(Problemas.empty());
+    for (const FPoder& P : Poderes)
+    {
+        const FGolpe* G = AcharGolpe(Golpes, P.Lutador + "." + P.Golpe);
+        Conferir(G != nullptr, (P.Chave + " tem golpe").c_str(), __LINE__);
+        if (G) Conferir(G->Chi > 0 && !G->Nome.empty(), (P.Chave + " custa chi e tem nome").c_str(), __LINE__);
+    }
+
+    // As colunas novas: Garra atravessa, Racha-Montanha atravessa, Bastão Eco volta.
+    const FGolpe* Garra = AcharGolpe(Golpes, "long.garraFlamejante");
+    const FGolpe* Racha = AcharGolpe(Golpes, "shen.rachaMontanha");
+    const FGolpe* Eco = AcharGolpe(Golpes, "shen.bastaoEco");
+    CONFERIR(Garra && Garra->Atravessa && !Garra->Volta);
+    CONFERIR(Racha && Racha->Atravessa);
+    CONFERIR(Eco && Eco->Volta);
+    const FGolpe* Sopro = AcharGolpe(Golpes, "long.especial");
+    CONFERIR(Sopro && !Sopro->Atravessa && !Sopro->Volta);      // a tabela antiga não tem as colunas: falso
+
+    // Linhas ruins.
+    Erros.clear();
+    const std::vector<FPoder> Ruins = LerPoderes("Name,Lutador,Golpe,Comando,Capitulo\n"
+                                                 "a,long,especial,parado,1\n"
+                                                 "b,long,outro,parado,1\n"      // dois no mesmo comando
+                                                 "c,long,x,cima,1\n"            // comando desconhecido
+                                                 "d,long,y,frente,0\n"          // capítulo zero
+                                                 "e,,z,tras,1\n", Erros);       // sem lutador
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 4);
+
+    CasoAtual = "poderes";
+    CONFERIR(ComandoDoPoder(1.f, 0.1f) == EComandoDoPoder::Parado);
+    CONFERIR(ComandoDoPoder(0.9f, 1.f) == EComandoDoPoder::Frente);
+    CONFERIR(ComandoDoPoder(-0.9f, 1.f) == EComandoDoPoder::Tras);
+    CONFERIR(ComandoDoPoder(0.f, 1.f) == EComandoDoPoder::Parado);      // de lado
+    // Capítulo 1: só o primeiro; pedir outro dá o primeiro.
+    CONFERIR(EscolherPoder(Poderes, "long", EComandoDoPoder::Frente, 1) == "especial");
+    CONFERIR(EscolherPoder(Poderes, "long", EComandoDoPoder::Frente, 2) == "garraFlamejante");
+    CONFERIR(EscolherPoder(Poderes, "long", EComandoDoPoder::Tras, 2) == "especial");
+    CONFERIR(EscolherPoder(Poderes, "shen", EComandoDoPoder::Tras, 3) == "bastaoEco");
+    CONFERIR(EscolherPoder(Poderes, "shen", EComandoDoPoder::Tras, 0) == "bastaoEco");   // treino: tudo
+    CONFERIR(EscolherPoder(Poderes, "sombra", EComandoDoPoder::Parado, 1).empty());
+    CONFERIR(PoderesLiberados(Poderes, "long", 1).size() == 1);
+    CONFERIR(PoderesLiberados(Poderes, "long", 4).size() == 3);
+
+    CasoAtual = "fúria";
+    FFuria Furia;
+    FCombo Combo;
+    Combo.Chi = 99;
+    CONFERIR(!ComecarFuria(Furia, Combo, false));
+    Combo.Chi = ChiMaximo;
+    CONFERIR(ComecarFuria(Furia, Combo, false));
+    CONFERIR(Combo.Chi == 0 && EstaNaFuria(Furia));
+    CONFERIR(!ComecarFuria(Furia, Combo, true));     // já está
+    FAcertoEntrada E;
+    E.Dano = 10;
+    PERTO(GolpeNaFuria(E, Furia).Dano, 15.f);
+    CONFERIR(!AvancarFuria(Furia, 7.9f));
+    CONFERIR(AvancarFuria(Furia, 0.2f));
+    CONFERIR(!EstaNaFuria(Furia));
+    PERTO(GolpeNaFuria(E, Furia).Dano, 10.f);
+    CONFERIR(!AvancarFuria(Furia, 1.f));
+
+    CasoAtual = "projétil que volta";
+    if (!Eco || !Racha) return;
+    FProjetil B = CriarProjetil(*Eco, ELado::Jogador);
+    CONFERIR(B.Volta && B.Atravessa && !B.Voltando);
+    PERTO(B.AlcanceMaximo, 2500.f);
+    CONFERIR(AvancarProjetil(B, 1.0f) && !B.VirouAgora);
+    CONFERIR(AvancarProjetil(B, 0.3f) && B.VirouAgora && B.Voltando);   // passou de 1250 cm
+    CONFERIR(AvancarProjetil(B, 0.1f) && !B.VirouAgora);                // vira uma vez só
+    CONFERIR(!AvancarProjetil(B, 1.2f));
+    FProjetil O = CriarProjetil(*Racha, ELado::Jogador);
+    CONFERIR(O.Atravessa && !O.Volta);
+    CONFERIR(AvancarProjetil(O, 2.f) && !O.VirouAgora);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1298,6 +1389,7 @@ int main()
     Finalizacoes();
     LutaDosChefes();
     GolpeConjunto();
+    PoderesEFuria();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
