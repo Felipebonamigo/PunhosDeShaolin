@@ -19,3 +19,4 @@ golpePerfeito,Golpe Perfeito,Acerte todos os botões de uma cena final de chefe.
 mestreDasCenas,Mestre das Cenas,Faça 4 cenas finais perfeitas.,cenasPerfeitas,4,False
 semUmArranhao,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida.,fasesSemMorrer,1,False
 caminhoIngreme,Caminho Íngreme,Vença o jogo no difícil.,vitoria.dificil,1,False
+inabalavel,Inabalável,Vença 10 ondas na Sobrevivência.,sobrevivencia.onda,10,False

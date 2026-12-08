@@ -21,8 +21,10 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -1925,7 +1927,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 20);
+    CONFERIR(Todas.size() == 21);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2267,6 +2269,106 @@ void ResultadoDaFase()
     CONFERIR(AvancarResultado(Sozinha, 0.2f));
 }
 
+void Sobrevivencia()
+{
+    CasoAtual = "sobrevivência";
+    std::vector<std::string> Erros;
+    const std::vector<FTipoDaSobrevivencia> Tipos = LerSobrevivencia(LerArquivo("Data/Sobrevivencia.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Tipos.size() == 10);
+    // Todo tipo da tabela existe na tabela de lutadores.
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    for (const FTipoDaSobrevivencia& T : Tipos)
+    {
+        bool Existe = false;
+        for (const FLutador& L : Lutadores) Existe = Existe || L.Id == T.Tipo;
+        CONFERIR(Existe);
+    }
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FTipoDaSobrevivencia> Ruins = LerSobrevivencia(
+        "Tipo,Custo,DesdeAOnda,Chefe\n"
+        "a,1,1,False\n"
+        ",1,1,False\n"
+        "b,0,1,False\n"
+        "c,1,0,False\n"
+        "d,x,1,False\n"
+        "e,0,5,True\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 2 && ErrosRuins.size() == 4);
+
+    // Orçamento cresce com a onda e com o grupo.
+    CONFERIR(OrcamentoDaOnda(1, 1) == 3);
+    CONFERIR(OrcamentoDaOnda(3, 1) == 6);
+    CONFERIR(OrcamentoDaOnda(1, 2) == 4);
+    CONFERIR(OrcamentoDaOnda(1, 9) == OrcamentoDaOnda(1, 4));
+    CONFERIR(VidaDosComuns(1) == 1.f && VidaDosComuns(500) == VidaMaximaDosComuns);
+
+    // A onda 1: só Sombras (é o único tipo liberado), o orçamento inteiro.
+    FAleatorio Sorteio(7);
+    FOndaDaSobrevivencia O1 = GerarOnda(Tipos, 1, 1, Sorteio);
+    CONFERIR(O1.Fila.size() == 3 && O1.Chefe.empty() && !O1.ChaNoComeco);
+    for (const std::string& T : O1.Fila) CONFERIR(T == "sombra");
+    // Tipos só a partir da onda deles; o custo da onda nunca passa do orçamento.
+    for (int Onda = 1; Onda <= 40; ++Onda)
+    {
+        FOndaDaSobrevivencia O = GerarOnda(Tipos, Onda, 3, Sorteio);
+        int Gasto = 0;
+        for (const std::string& T : O.Fila)
+            for (const FTipoDaSobrevivencia& Linha : Tipos)
+                if (Linha.Tipo == T) { Gasto += Linha.Custo; CONFERIR(Linha.DesdeAOnda <= Onda && !Linha.Chefe); }
+        const int Orcamento = O.Chefe.empty() ? OrcamentoDaOnda(Onda, 3) : OrcamentoDaOnda(Onda, 3) / 2;
+        CONFERIR(Gasto <= Orcamento && Gasto > Orcamento - 3);      // sobra menos que o tipo mais caro
+        CONFERIR(O.Chefe.empty() == (Onda % OndasPorChefe != 0));
+        CONFERIR(O.ChaNoComeco == (Onda > OndasPorChefe && Onda % OndasPorChefe == 1));
+    }
+    // Rodízio dos chefes e a volta mais forte.
+    CONFERIR(GerarOnda(Tipos, 5, 1, Sorteio).Chefe == "mestreSombra");
+    CONFERIR(GerarOnda(Tipos, 10, 1, Sorteio).Chefe == "graoPresa");
+    CONFERIR(GerarOnda(Tipos, 15, 1, Sorteio).Chefe == "gigante");
+    const FOndaDaSobrevivencia O20 = GerarOnda(Tipos, 20, 1, Sorteio);
+    CONFERIR(O20.Chefe == "mestreSombra" && O20.VidaDoChefe > 1.f);
+    CONFERIR(GerarOnda(Tipos, 5, 1, Sorteio).VidaDoChefe == 1.f);
+    // A mesma semente dá a mesma onda.
+    FAleatorio A(99), B(99);
+    CONFERIR(GerarOnda(Tipos, 12, 2, A).Fila == GerarOnda(Tipos, 12, 2, B).Fila);
+
+    // Nunca mais de MaximoNaTela vivos: o resto espera.
+    FOndaDaSobrevivencia Grande;
+    for (int i = 0; i < 12; ++i) Grande.Fila.push_back("sombra");
+    CONFERIR(QuemEntraAgora(Grande, 0).size() == 8 && Grande.Fila.size() == 4);
+    CONFERIR(QuemEntraAgora(Grande, 8).empty());
+    CONFERIR(QuemEntraAgora(Grande, 5).size() == 3 && Grande.Fila.size() == 1);
+    CONFERIR(QuemEntraAgora(Grande, 0).size() == 1 && Grande.Fila.empty());
+
+    // Andamento: descanso, onda, vencida.
+    FSobrevivencia S;
+    CONFERIR(AvancarSobrevivencia(S, 1.f, 0, true) == EEventoDaSobrevivencia::Nada);
+    CONFERIR(AvancarSobrevivencia(S, DescansoEntreOndas, 0, true) == EEventoDaSobrevivencia::OndaComecou && S.Onda == 1);
+    CONFERIR(AvancarSobrevivencia(S, 0.016f, 0, true) == EEventoDaSobrevivencia::Nada);      // o quadro de folga
+    CONFERIR(AvancarSobrevivencia(S, 0.016f, 3, true) == EEventoDaSobrevivencia::Nada);
+    CONFERIR(AvancarSobrevivencia(S, 0.016f, 0, false) == EEventoDaSobrevivencia::Nada);     // ainda há fila
+    CONFERIR(AvancarSobrevivencia(S, 0.016f, 0, true) == EEventoDaSobrevivencia::OndaVencida && S.Vencidas == 1);
+    CONFERIR(S.Etapa == EEtapaDaSobrevivencia::Descanso);
+
+    // Recorde e progresso.
+    FRecordeDaSobrevivencia R;
+    CONFERIR(AnotarSobrevivencia(R, 7, 12000));
+    CONFERIR(!AnotarSobrevivencia(R, 5, 9000));
+    CONFERIR(AnotarSobrevivencia(R, 6, 15000) && R.Onda == 7 && R.Pontos == 15000);
+    FProgresso P;
+    P.Sobrevivencia = R;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Lido.Sobrevivencia.Onda == 7 && Lido.Sobrevivencia.Pontos == 15000);
+    CONFERIR(LerProgresso("sobrevivencia.onda=-3\nsobrevivencia.pontos=abc\n").Sobrevivencia.Onda == 0);
+    // A conquista lê a onda do recorde.
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    FProgresso Dez;
+    Dez.Sobrevivencia.Onda = 10;
+    const std::vector<std::string> Novas = ConferirConquistasDoProgresso(Conquistas, Dez);
+    CONFERIR(std::find(Novas.begin(), Novas.end(), "inabalavel") != Novas.end());
+    CONFERIR(Erros.empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2308,6 +2410,7 @@ int main()
     Pausa();
     CenasDaHistoria();
     ResultadoDaFase();
+    Sobrevivencia();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

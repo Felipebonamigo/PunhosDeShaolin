@@ -1,0 +1,11 @@
+Tipo,Custo,DesdeAOnda,Chefe
+sombra,1,1,False
+garra,2,2,False
+arqueiro,2,3,False
+loboRaiz,2,4,False
+bruto,3,6,False
+almaPresa,2,7,False
+guardaDaTorre,3,9,False
+mestreSombra,0,5,True
+graoPresa,0,10,True
+gigante,0,15,True

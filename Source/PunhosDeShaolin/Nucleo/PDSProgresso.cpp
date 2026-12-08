@@ -96,6 +96,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (Chave == "partidas") Contador(V, P.Estatisticas.Partidas);
         else if (LerLinhaDasConquistas(P.Conquistas, Chave, V)) {}
         else if (LerLinhaDasDicas(P.DicasVistas, Chave, V)) {}
+        else if (LerLinhaDaSobrevivencia(P.Sobrevivencia, Chave, V)) {}
         else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
     P.Versao = VersaoDoProgresso;
@@ -131,6 +132,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += EscreverCaminho(P.Caminho);
     T += EscreverConquistas(P.Conquistas);
     T += EscreverDicas(P.DicasVistas);
+    T += EscreverSobrevivencia(P.Sobrevivencia);
     return T;
 }
 
@@ -141,6 +143,7 @@ FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso)
         {"inimigos", E.Inimigos}, {"finalizacoes", E.Finalizacoes}, {"maiorCombo", E.MaiorCombo}, {"itens", E.Itens},
         {"fasesConcluidas", E.FasesConcluidas}, {"vitorias", E.Vitorias}, {"partidas", E.Partidas},
         {"finalizados", Progresso.Caminho.Finalizados}, {"poupados", Progresso.Caminho.Poupados},
+        {"sobrevivencia.onda", Progresso.Sobrevivencia.Onda},
     };
 }
 
