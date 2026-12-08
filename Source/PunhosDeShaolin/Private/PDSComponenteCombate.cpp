@@ -343,6 +343,11 @@ void UPDSComponenteCombate::AtualizarAtravessar()
 
 void UPDSComponenteCombate::DefinirDefesa(bool bDefender)
 {
+    // RB com direção: esquiva em vez de defesa.
+    if (bDefender && Lado == EPDSLado::Jogador && Mira.SizeSquared() >= FMath::Square(LimiarDoDirecional) && Esquivar(Mira))
+    {
+        return;
+    }
     if (bDefender && Estado == EPDSEstado::Livre)
     {
         MudarEstado(EPDSEstado::Defendendo);
@@ -492,6 +497,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AvancarCombo(Combo, DeltaTime);
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
     AtualizarFuria(DeltaTime);
+    AtualizarEsquiva(DeltaTime);
 
     if (Estado == EPDSEstado::Atacando)
     {
@@ -614,6 +620,10 @@ void UPDSComponenteCombate::ProcurarAcertos()
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
         Entrada.Dano *= MultiplicadorDeDano;
+        if (Lado == EPDSLado::Jogador)
+        {
+            Entrada = GolpeNoContra(Entrada, Esquiva);
+        }
 
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
         bAcertouNoGolpe = true;
@@ -722,6 +732,23 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
 
 FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entrada, AActor* Origem)
 {
+    // Esquiva: no meio do passo o golpe não pega (a primeira vez é a perfeita).
+    if (Estado == EPDSEstado::Esquivando)
+    {
+        bool bPerfeita = false;
+        if (EsquivouGolpe(Esquiva, Combo, bPerfeita))
+        {
+            if (bPerfeita)
+            {
+                CameraLentaDaEsquiva();
+                AoEsquivar.Broadcast(true);
+            }
+            FAcertoResultado Nada;
+            Nada.Reacao = EReacao::Aguentou;
+            Nada.VidaRestante = Vida;
+            return Nada;
+        }
+    }
     // Intocável: finalizando, sendo finalizado ou já morto.
     if (Intocavel > 0.f || Estado == EPDSEstado::Finalizando || Estado == EPDSEstado::Finalizado || Estado == EPDSEstado::Morto)
     {

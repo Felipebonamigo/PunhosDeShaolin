@@ -14,6 +14,7 @@
 #include "PDSArmadilha.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
+#include "PDSEsquiva.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
 #include "PDSPoderes.h"
@@ -36,6 +37,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int32, Pontos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -214,7 +216,20 @@ public:
 
     // Para onde o jogador aponta o analógico (no mundo; zero = para a frente). O arremesso vai para lá.
     UFUNCTION(BlueprintCallable, Category = "Combate")
-    void DefinirMira(FVector Direcao) { Mira = Direcao; }
+    // Defendendo, um peteleco no analógico é esquiva (RB com direção).
+    void DefinirMira(FVector Direcao);
+
+    // ── Esquiva e golpe direcional (Nucleo/PDSEsquiva.h) ─────────────────────────────────
+    // O passo da esquiva na direção (no mundo). Falso se não deu (ocupado, no ar, na recarga).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    bool Esquivar(FVector Direcao);
+
+    // O analógico direito: gira para a direção (mirando o inimigo no cone, se houver) e soca.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void GolpeNaDirecao(FVector Direcao);
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaNoContra() const { return PDS::Regras::EmContra(Esquiva); }
 
     // Começa um golpe pelo id da coluna "Golpe". Falso se o lutador não pode agir ou o golpe não existe.
     UFUNCTION(BlueprintCallable, Category = "Combate")
@@ -268,6 +283,23 @@ public:
     // Liga e desliga a Fúria (brilho, som, aura, música).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoMudarFuria AoMudarFuria;
+
+    // Esquivou (o rastro, o som do pano); bPerfeita: escapou de um golpe no meio (câmera lenta, brilho do contra).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoEsquivar AoEsquivar;
+
+    // O passo da esquiva para cada lado do monge (frente, trás, esquerda, direita).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemEsquivaFrente = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemEsquivaTras = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemEsquivaEsquerda = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemEsquivaDireita = nullptr;
 
     // Os poderes que valem nesta fase (coluna Golpe), na ordem parado, frente, trás, para a interface.
     UFUNCTION(BlueprintPure, Category = "Combate")
@@ -470,6 +502,13 @@ private:
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+
+    // Esquiva.
+    PDS::Regras::FEsquiva Esquiva;
+    bool bLentaDaEsquiva = false;
+    FTimerHandle TimerDaEsquiva;
+    void AtualizarEsquiva(float DeltaTime);
+    void CameraLentaDaEsquiva();
 
     // Caminho do monge.
     bool bFicouTonto = false;

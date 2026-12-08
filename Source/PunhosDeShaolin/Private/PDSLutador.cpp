@@ -121,6 +121,12 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(AcaoFuria, ETriggerEvent::Completed, this, &APDSLutador::SoltouFuria);
     }
 
+    if (AcaoDirecional)
+    {
+        Entrada->BindAction(AcaoDirecional, ETriggerEvent::Triggered, this, &APDSLutador::Direcional);
+        Entrada->BindAction(AcaoDirecional, ETriggerEvent::Completed, this, &APDSLutador::SoltouDirecional);
+    }
+
     const FPDSAcoes& W = AcoesDoWasd;
     if (W.Mover)
     {
@@ -191,8 +197,20 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     {
         return;
     }
-    // A direção é relativa à câmera: "para cima" no analógico é "para dentro da tela".
     const FVector2D Eixo = Valor.Get<FVector2D>();
+    const FVector NoChao = DirecaoNoChao(Eixo);
+    // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
+    Combate->DefinirMira(NoChao);
+    if (!Combate->PodeAndar())
+    {
+        return;
+    }
+    AddMovementInput(NoChao.GetSafeNormal(), NoChao.Size());
+}
+
+FVector APDSLutador::DirecaoNoChao(const FVector2D& Eixo) const
+{
+    // A direção é relativa à câmera: "para cima" no analógico é "para dentro da tela".
     // A câmera que se vê: a do grupo (diretor da fase) ou, sem diretor, a do próprio lutador.
     const APlayerController* Controle = Cast<APlayerController>(GetController());
     const float Giro = Controle && Controle->PlayerCameraManager
@@ -200,14 +218,24 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     const FRotator GiroDaCamera(0.f, Giro, 0.f);
     const FVector ParaDentro = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::X);
     const FVector ParaDireita = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::Y);
-    // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
-    Combate->DefinirMira(ParaDentro * Eixo.Y + ParaDireita * Eixo.X);
-    if (!Combate->PodeAndar())
+    return ParaDentro * Eixo.Y + ParaDireita * Eixo.X;
+}
+
+void APDSLutador::Direcional(const FInputActionValue& Valor)
+{
+    const FVector2D Eixo = Valor.Get<FVector2D>();
+    const PDS::Regras::FPlano Antes{ static_cast<float>(UltimoDirecional.X), static_cast<float>(UltimoDirecional.Y) };
+    const PDS::Regras::FPlano Agora{ static_cast<float>(Eixo.X), static_cast<float>(Eixo.Y) };
+    UltimoDirecional = Eixo;
+    if (Combate && PDS::Regras::PetelecoNoAnalogico(Antes, Agora))
     {
-        return;
+        Combate->GolpeNaDirecao(DirecaoNoChao(Eixo));
     }
-    AddMovementInput(ParaDentro, Eixo.Y);
-    AddMovementInput(ParaDireita, Eixo.X);
+}
+
+void APDSLutador::SoltouDirecional()
+{
+    UltimoDirecional = FVector2D::ZeroVector;
 }
 
 void APDSLutador::SoltouMover()

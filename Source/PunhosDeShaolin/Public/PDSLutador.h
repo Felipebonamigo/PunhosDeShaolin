@@ -99,6 +99,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoFuria;
 
+    // Valor 2D (analógico direito): um peteleco ataca na direção apontada (golpe direcional).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> AcaoDirecional;
+
     // ── Teclado dividido (2 jogadores, nenhum controle) ─────────────────────────────────
     // O jogador 1 só nas setas (Z, X, C, V, B, Espaço), no lugar do MapaDeControles.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Teclado dividido")
@@ -138,6 +142,11 @@ private:
     void SoltouFuria();
 
     void Mover(const FInputActionValue& Valor);
+    void Direcional(const FInputActionValue& Valor);
+    void SoltouDirecional();
+    // O analógico na tela vira direção no chão, relativa à câmera que se vê.
+    FVector DirecaoNoChao(const FVector2D& Eixo) const;
+    FVector2D UltimoDirecional = FVector2D::ZeroVector;
     void SoltouMover();
     void ApertouAgarrar();
     void ApertouSoco();

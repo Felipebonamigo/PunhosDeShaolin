@@ -29,6 +29,7 @@ enum class EPDSEstado : uint8
     Arremessado,    // voando, atropela quem estiver no caminho
     Finalizando,    // intocável até o fim da finalização
     Finalizado,     // morre no meio da finalização
+    Esquivando,     // o passo da esquiva (invulnerável no meio)
 };
 
 UENUM(BlueprintType)

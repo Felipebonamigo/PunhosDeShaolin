@@ -191,5 +191,10 @@ void UPDSComponenteCombate::EndPlay(const EEndPlayReason::Type Motivo)
 {
     // Nunca deixar o mundo lento para trás.
     LigarCameraLenta(false);
+    if (bLentaDaEsquiva)
+    {
+        bLentaDaEsquiva = false;
+        UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
+    }
     Super::EndPlay(Motivo);
 }
