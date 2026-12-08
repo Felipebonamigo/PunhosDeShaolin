@@ -208,7 +208,8 @@ história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivenci
 ## 16. Acessibilidade
 
 Modo Aprendiz por jogador, ligado na escolha: quem está começando apanha menos, ganha mais chi e tem mais folga na
-esquiva, sem mudar o jogo dos outros. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
+esquiva, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
+do teclado dividido); andar, o direcional e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
 vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
 

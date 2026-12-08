@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-35 na nuvem (trocar os botões) e revisão da ponte do PC-29 ao PC-33
+- Núcleo `Nucleo/PDSControles.*`, testado: 7 botões em 4 perfis, troca que permuta, teclas recusadas, teclado
+  dividido sem invadir o outro lado, progresso só dos perfis mudados. 2640 conferências. O lutador monta uma cópia
+  do mapa com as teclas. Conferidor: 0 erros em 95.
+- Revisão da ponte do PC-29 ao PC-33: o recorde de pontos da fase somava as fases anteriores, e o especial de vários
+  acertos contava duas vezes no treino (o desafio shen8 ficava impossível). Os dois corrigidos.
+
 ## 08/12/2026: PC-34 na nuvem (inimigos de elite)
 - Núcleo `Nucleo/PDSElites.*`, testado: 4 elites em `Data/Elites.csv`, chance por fase, onda e dificuldade, no
   máximo 2 por onda, conquista "Caçador de Elites" (24 conquistas). 2468 conferências. O diretor sorteia, o inimigo

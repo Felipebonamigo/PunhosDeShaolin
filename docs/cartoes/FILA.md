@@ -38,6 +38,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-32](PC-32-modo-aprendiz.md) | Vídeo de 40 s com 2 monges, um aprendiz: o selo na escolha e o mesmo golpe tirando menos dele | nuvem pronta (C++ escrito, não compilado) |
 | [PC-33](PC-33-tempo-e-medalhas.md) | Vídeo de 40 s: o relógio no HUD trocando de cor e a medalha com recorde no resultado da fase 1 | nuvem pronta (C++ escrito, não compilado) |
 | [PC-34](PC-34-inimigos-de-elite.md) | Vídeo de 40 s: uma onda da fase 3 com uma Sombra Veterana e um Bruto Couraçado brilhando, lado a lado com os comuns | nuvem pronta (C++ escrito, não compilado) |
+| [PC-35](PC-35-trocar-os-botoes.md) | Vídeo de 30 s: na tela de opções, o soco vai para outro botão do controle e o monge passa a socar com ele | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
