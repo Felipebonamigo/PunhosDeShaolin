@@ -645,6 +645,14 @@ def _e_ou_deriva(raiz, classe, alvo):
     return False
 
 
+def conferir_mundo_incluido(caminho, texto, limpo, achados):
+    # Com a ordem de includes da 5.8 o UWorld não vem de graça: quem chama GetWorld()-> precisa do Engine/World.h
+    # (o PDSLutador.cpp escapou assim, revisão de 08/12/2026).
+    uso = re.search(r'GetWorld\(\)\s*->', limpo)
+    if uso and '#include "Engine/World.h"' not in texto:
+        achados.append(('ERRO', caminho, linha_de(limpo, uso.start()), 'GetWorld()-> sem #include "Engine/World.h": o UWorld fica incompleto'))
+
+
 def conferir_lambdas(caminho, limpo, raiz, achados):
     """C3493: lambda que usa um método ou um campo do objeto sem capturar this (nem [=] ou [&]) dentro de um método da classe."""
     metodos = indice_de_metodos(raiz)
@@ -1131,6 +1139,7 @@ def main():
             conferir_sombra(caminho, limpo, raiz, achados)
             conferir_sombra_local(caminho, limpo, achados)
             conferir_lambdas(caminho, limpo, raiz, achados)
+            conferir_mundo_incluido(caminho, texto, limpo, achados)
             conferir_acesso(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)
