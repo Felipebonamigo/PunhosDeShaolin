@@ -145,3 +145,14 @@ enum class EPDSFinal : uint8
     Disciplina,
     Raiva,
 };
+
+// A nota de estilo (Nucleo/PDSEstilo.h), ao lado da barra de vida.
+UENUM(BlueprintType)
+enum class EPDSNotaDeEstilo : uint8
+{
+    Novico,
+    Discipulo,
+    Monge,
+    Mestre,
+    Dragao,
+};

@@ -498,6 +498,10 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
     AtualizarFuria(DeltaTime);
     AtualizarEsquiva(DeltaTime);
+    if (Lado == EPDSLado::Jogador && AvancarEstilo(Estilo, DeltaTime))
+    {
+        AoMudarNota.Broadcast(GetNotaDeEstilo());
+    }
 
     if (Estado == EPDSEstado::Atacando)
     {
@@ -620,7 +624,8 @@ void UPDSComponenteCombate::ProcurarAcertos()
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
         Entrada.Dano *= MultiplicadorDeDano;
-        if (Lado == EPDSLado::Jogador)
+        const bool bNoContra = Lado == EPDSLado::Jogador && EmContra(Esquiva);
+        if (bNoContra)
         {
             Entrada = GolpeNoContra(Entrada, Esquiva);
         }
@@ -632,6 +637,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
         {
             SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
+            RegistrarEstilo(bNoContra ? EAcaoDeEstilo::Contra : AcaoDoAcerto(GolpeAtual, Resultado.Reacao));
         }
 
         // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
@@ -740,6 +746,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         {
             if (bPerfeita)
             {
+                RegistrarEstilo(EAcaoDeEstilo::EsquivaPerfeita);
                 CameraLentaDaEsquiva();
                 AoEsquivar.Broadcast(true);
             }
@@ -781,6 +788,13 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         }
     }
     Vida = Resultado.VidaRestante;
+    // Monge que apanha perde estilo.
+    if (Lado == EPDSLado::Jogador && Resultado.DanoAplicado > 0.f)
+    {
+        const ENotaDeEstilo NotaAntes = NotaDoMedidor(Estilo);
+        PerderEstilo(Estilo);
+        AvisarSeANotaMudou(NotaAntes);
+    }
     // O sangue (UPDSComponenteSangue) lê isto no AoReceber.
     UltimoAcerto = Entrada;
     DirecaoDoUltimoAcerto = Origem && GetOwner()

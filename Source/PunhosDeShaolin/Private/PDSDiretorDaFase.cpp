@@ -491,6 +491,11 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
         {
             PorIndice[Indice] = Jogador;
             Vidas[Indice] = GetVidas(Jogador);
+            // Os pontos de estilo juntados na fase entram agora (e viram experiência com o resto).
+            if (Jogador && Jogador->Combate)
+            {
+                Jogador->Combate->GanharPontos(Jogador->Combate->ColherBonusDeEstilo());
+            }
         }
     }
     Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);

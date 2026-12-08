@@ -253,6 +253,7 @@ void UPDSComponenteCombate::Arremessar()
     MudarEstado(EPDSEstado::Arremessando);
     TocarUmaVez(MontagemArremessar);
     Alvo->SerArremessado(this, Direcao);
+    RegistrarEstilo(EAcaoDeEstilo::Arremesso);
     AoArremessar.Broadcast(Alvo->GetOwner());
 }
 

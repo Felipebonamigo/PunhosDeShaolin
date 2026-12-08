@@ -15,6 +15,7 @@
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
 #include "PDSEsquiva.h"
+#include "PDSEstilo.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
 #include "PDSPoderes.h"
@@ -38,6 +39,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -231,6 +233,23 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     bool EstaNoContra() const { return PDS::Regras::EmContra(Esquiva); }
 
+    // ── Nota de estilo (Nucleo/PDSEstilo.h) ──────────────────────────────────────────────
+    UFUNCTION(BlueprintPure, Category = "Combate|Estilo")
+    EPDSNotaDeEstilo GetNotaDeEstilo() const;
+
+    UFUNCTION(BlueprintPure, Category = "Combate|Estilo")
+    FText GetNomeDaNotaDeEstilo() const;
+
+    // Quanto da nota já encheu (0 a 1).
+    UFUNCTION(BlueprintPure, Category = "Combate|Estilo")
+    float GetFracaoDaNota() const { return PDS::Regras::FracaoDentroDaNota(Estilo); }
+
+    // Uma ação bonita (só monge). As de golpe, arremesso, armadilha, finalização e esquiva já são contadas aqui.
+    void RegistrarEstilo(PDS::Regras::EAcaoDeEstilo Acao);
+
+    // Paga os pontos de estilo juntados (o diretor chama ao concluir a fase).
+    int32 ColherBonusDeEstilo();
+
     // Começa um golpe pelo id da coluna "Golpe". Falso se o lutador não pode agir ou o golpe não existe.
     UFUNCTION(BlueprintCallable, Category = "Combate")
     bool IniciarGolpe(FName Golpe);
@@ -287,6 +306,10 @@ public:
     // Esquivou (o rastro, o som do pano); bPerfeita: escapou de um golpe no meio (câmera lenta, brilho do contra).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoEsquivar AoEsquivar;
+
+    // A nota de estilo mudou (o nome ao lado da barra de vida acende ou apaga).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoMudarNota AoMudarNota;
 
     // O passo da esquiva para cada lado do monge (frente, trás, esquerda, direita).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
@@ -502,6 +525,10 @@ private:
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+
+    // Nota de estilo.
+    PDS::Regras::FMedidorDeEstilo Estilo;
+    void AvisarSeANotaMudou(PDS::Regras::ENotaDeEstilo Antes);
 
     // Esquiva.
     PDS::Regras::FEsquiva Esquiva;

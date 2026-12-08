@@ -74,7 +74,44 @@ void UPDSComponenteCombate::Prender(float Segundos)
 
 int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
 {
+    RegistrarEstilo(EAcaoDeEstilo::Armadilha);
     return EstiloDaArmadilha(Combo, Armadilha);
+}
+
+// ── Nota de estilo ───────────────────────────────────────────────────────────────────────
+
+EPDSNotaDeEstilo UPDSComponenteCombate::GetNotaDeEstilo() const
+{
+    return static_cast<EPDSNotaDeEstilo>(static_cast<uint8>(NotaDoMedidor(Estilo)));
+}
+
+FText UPDSComponenteCombate::GetNomeDaNotaDeEstilo() const
+{
+    return FText::FromString(UTF8_TO_TCHAR(NomeDaNota(NotaDoMedidor(Estilo))));
+}
+
+void UPDSComponenteCombate::RegistrarEstilo(EAcaoDeEstilo Acao)
+{
+    if (Lado != EPDSLado::Jogador)
+    {
+        return;
+    }
+    const ENotaDeEstilo Antes = NotaDoMedidor(Estilo);
+    RegistrarAcao(Estilo, Acao);
+    AvisarSeANotaMudou(Antes);
+}
+
+void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
+{
+    if (NotaDoMedidor(Estilo) != Antes)
+    {
+        AoMudarNota.Broadcast(GetNotaDeEstilo());
+    }
+}
+
+int32 UPDSComponenteCombate::ColherBonusDeEstilo()
+{
+    return static_cast<int32>(FMath::Min<long long>(PDS::Regras::ColherBonusDeEstilo(Estilo), MAX_int32));
 }
 
 void UPDSComponenteCombate::AplicarMelhorias(const FBonusDoMonge& Bonus)

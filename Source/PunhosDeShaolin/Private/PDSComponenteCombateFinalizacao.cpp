@@ -85,6 +85,7 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     InterromperGolpe();
     Encarar(Alvo->GetOwner());
     MudarEstado(EPDSEstado::Finalizando);
+    RegistrarEstilo(EAcaoDeEstilo::Finalizacao);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
         Movimento->StopMovementImmediately();
