@@ -7,6 +7,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "PDSChefe.h"
 #include "PDSIa.h"
 #include "PDSTipos.h"
 #include "PDSInimigo.generated.h"
@@ -18,6 +19,7 @@ class APDSInimigo;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarEtapa, EPDSEtapaDoChefe, Etapa);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSInimigo : public ACharacter
@@ -91,6 +93,20 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Chefe")
     FPDSAoInvocar AoInvocar;
 
+    // A luta do chefe por etapas (Data/Chefes.csv): grito e fúria aos 50%, fuga, rendição, transformação, proteção.
+    // A animação, o som, a câmera e a interface escutam isto.
+    UPROPERTY(BlueprintAssignable, Category = "Chefe")
+    FPDSAoMudarEtapa AoMudarEtapa;
+
+    UFUNCTION(BlueprintPure, Category = "Chefe")
+    EPDSEtapaDoChefe GetEtapaDoChefe() const;
+
+    UFUNCTION(BlueprintPure, Category = "Chefe")
+    bool TemEtapas() const { return bTemEtapas; }
+
+    // O Golpe Conjunto acertou: com a proteção erguida, o chefe cai de vez (devolve true).
+    bool ConjuntoAcertou(AActor* Origem);
+
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
@@ -104,6 +120,10 @@ private:
     void QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
 
     bool UsarPoderDeChefe(AActor* OAlvo);
+    void AvancarEtapas(float DeltaSeconds);
+    void Gritar();
+    void TerminarComoVencido(bool bSumir);
+    void AplicarEtapa();
     void Teleportar(AActor* OAlvo, float Distancia);
     void Invocar();
 
@@ -120,6 +140,12 @@ private:
     PDS::Regras::FPerfilIa Perfil;
     PDS::Regras::FCerebroIa Cerebro;
     PDS::Regras::FMemoriaDoChefe MemoriaDoChefe;
+    // A linha do chefe em Data/Chefes.csv (cópia: tem std::string, fora de contêiner da Unreal) e a etapa atual.
+    PDS::Regras::FChefe LutaDoChefe;
+    PDS::Regras::FEstadoDoChefe EstadoDoChefe;
+    bool bTemEtapas = false;
+    float VelocidadeDaTabela = 0.f;
+    TWeakObjectPtr<AActor> UltimoAgressor;
     FText NomeNaTela;
     TWeakObjectPtr<AActor> Alvo;
 };

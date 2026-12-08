@@ -49,6 +49,17 @@ EPDSParte NaUnreal(EParte Parte)
     return EPDSParte::Nenhuma;
 }
 
+ECorpo NoNucleo(EPDSCorpo Corpo)
+{
+    switch (Corpo)
+    {
+    case EPDSCorpo::Pedra: return ECorpo::Pedra;
+    case EPDSCorpo::Sombra: return ECorpo::Sombra;
+    case EPDSCorpo::Carne: break;
+    }
+    return ECorpo::Carne;
+}
+
 EParte NoNucleo(EPDSParte Parte)
 {
     switch (Parte)
@@ -122,7 +133,9 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
         Direcao = -GetOwner()->GetActorForwardVector();
     }
 
-    Sangrar(SangueDoAcerto(Entrada, NoNucleo(Reacao), bLigado), Direcao);
+    // Lasca de pedra não é sangue: sai mesmo com o sangue desligado.
+    const ECorpo Feito = NoNucleo(TipoDeCorpo);
+    Sangrar(SangueNoCorpo(SangueDoAcerto(Entrada, NoNucleo(Reacao), bLigado || Feito == ECorpo::Pedra), Feito), Direcao);
 
     // Só inimigo perde parte: o jogador renasce inteiro. Finalização com roteiro já arrancou o que tinha de arrancar.
     if (Reacao != EPDSReacao::Morto || Combate->Lado != EPDSLado::Inimigo || (bFinalizacao && Combate->FinalizadoComRoteiro()))
@@ -142,6 +155,7 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
     // O golpe vem do lado direito do alvo quando quem bate está à direita dele (a direção aponta para a esquerda).
     Pedido.GolpeDaDireita = FVector::DotProduct(Direcao, GetOwner()->GetActorRightVector()) < 0.f;
     Pedido.SangueLigado = bLigado;
+    Pedido.Corpo = Feito;
     FazerCorte(DecidirCorte(Pedido, Corpo, Luta->GetAleatorio()), Direcao);
 }
 
@@ -169,9 +183,12 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     }
     // Na altura do peito, do lado de onde veio o golpe.
     const FVector Ponto = Dono->GetActorLocation() + FVector(0.f, 0.f, 40.f) - Direcao * 25.f;
-    if (EfeitoDoJato)
+    UNiagaraSystem* Efeito = EfeitoDoJato;
+    if (TipoDeCorpo == EPDSCorpo::Pedra) { Efeito = EfeitoDasLascas; }
+    else if (TipoDeCorpo == EPDSCorpo::Sombra) { Efeito = EfeitoDaFumaca; }
+    if (Efeito)
     {
-        if (UNiagaraComponent* Jato = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDoJato, Ponto, Direcao.Rotation()))
+        if (UNiagaraComponent* Jato = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Efeito, Ponto, Direcao.Rotation()))
         {
             Jato->SetVariableInt(TEXT("Jatos"), Sangue.Jatos);
             Jato->SetVariableFloat(TEXT("Intensidade"), Sangue.Intensidade);
@@ -254,7 +271,7 @@ void UPDSComponenteSangue::SujarCorpo(FName Parametro, float Valor) const
 bool UPDSComponenteSangue::Arrancar(EPDSParte Parte, FVector Direcao, float Impulso, float Subida)
 {
     const EParte NaRegra = NoNucleo(Parte);
-    if (NaRegra == EParte::Nenhuma || !SangueLigado() || Corpo.Arrancada[static_cast<int>(NaRegra) - 1])
+    if (NaRegra == EParte::Nenhuma || !SangueLigado() || !CorpoPerdeParte(NoNucleo(TipoDeCorpo)) || Corpo.Arrancada[static_cast<int>(NaRegra) - 1])
     {
         return false;
     }
@@ -269,7 +286,7 @@ bool UPDSComponenteSangue::Arrancar(EPDSParte Parte, FVector Direcao, float Impu
 
 bool UPDSComponenteSangue::ArrancarNoRoteiro(EParte Parte, const FVector& Direcao)
 {
-    if (Parte == EParte::Nenhuma || !SangueLigado() || Corpo.Arrancada[static_cast<int>(Parte) - 1])
+    if (Parte == EParte::Nenhuma || !SangueLigado() || !CorpoPerdeParte(NoNucleo(TipoDeCorpo)) || Corpo.Arrancada[static_cast<int>(Parte) - 1])
     {
         return false;
     }

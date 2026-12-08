@@ -11,6 +11,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "PDSChefe.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
 #include "PDSRegras.h"
@@ -59,6 +60,15 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     bool bChefe = false;
+
+    // Inimigo com pouca vida fica tonto ao levantar (chefe com 10%). Falso no chefe que foge, se rende ou ergue
+    // proteção (Data/Chefes.csv): esses não são finalizados.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    bool bPodeFicarTonto = true;
+
+    // A parte deste monge no Golpe Conjunto (Shen ergue a coluna de pedra, Long a incendeia).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemDoConjunto;
 
     // Quanto vale derrotar este lutador (coluna Pontos de Data/Lutadores.csv; a finalização paga 500 + o dobro).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate", meta = (ClampMin = "0"))
@@ -240,6 +250,33 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Restaurar();
 
+    // ── Chefes e Golpe Conjunto ──────────────────────────────────────────────────────────
+    // Nenhum golpe leva a vida abaixo disto: o chefe que foge, se rende ou renasce, e a proteção do Feiticeiro. O
+    // golpe que mataria derruba.
+    void DefinirPisoDeVida(float Piso) { PisoDeVida = FMath::Max(0.f, Piso); }
+
+    // Protegido: golpe nenhum tira vida (aguentou, dano 0; o AoReceber avisa para o brilho da proteção).
+    void DefinirProtecao(bool bLigada) { bProtegido = bLigada; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaProtegido() const { return bProtegido; }
+
+    // Sai da luta sem morrer (chefe que fugiu ou se rendeu): para a fase conta como caído, sem voar e sem AoMorrer.
+    void SairDaLuta();
+
+    // Vida nova (o Feiticeiro liberto), entre 1 e a máxima.
+    void DefinirVida(float NovaVida) { Vida = FMath::Clamp(NovaVida, 1.f, VidaMaxima); }
+
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void EncherChi() { Combo.Chi = PDS::Regras::ChiMaximo; }
+
+    // Começa a parte deste monge no Golpe Conjunto: gasta o chi, fica parado e intocável até o fim do golpe.
+    void FazerGolpeConjunto();
+
+    // Há quantos segundos apertou o poder, e se tinha o chi cheio (o subsistema junta os pedidos dos monges).
+    float GetPediuOPoderHa() const;
+    bool TinhaChiCheioAoPedir() const { return bChiCheioAoPedir; }
+
     // Lê Data/Golpes.csv de novo (para ajustar a tabela sem fechar o editor).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     bool RecarregarGolpes();
@@ -375,6 +412,13 @@ private:
     bool bMorteNoRoteiro = false;
     PDS::Regras::ENatureza NaturezaDaFinalizacao = PDS::Regras::ENatureza::Pancada;
     FVector DirecaoDoUltimoAcerto = FVector::ZeroVector;
+
+    // Chefes e Golpe Conjunto.
+    float PisoDeVida = 0.f;
+    bool bProtegido = false;
+    bool bNoConjunto = false;
+    double PediuOPoderEm = -1.0e9;
+    bool bChiCheioAoPedir = false;
 
     // Agarrão: os dois lados se conhecem; o arremessado lembra quem o jogou e em quem já bateu no voo.
     float Intocavel = 0.f;

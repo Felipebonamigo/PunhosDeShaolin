@@ -2,6 +2,10 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "Components/DecalComponent.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "PDSComponenteCombate.h"
+#include "TimerManager.h"
 #include "GameFramework/Actor.h"
 #include "HAL/PlatformTime.h"
 #include "PDSSangue.h"
@@ -34,7 +38,24 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     {
         UE_LOG(LogPunhos, Error, TEXT("Lutadores.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
-    return Erros.empty();
+
+    // Como cada chefe luta (fúria, fim, corpo).
+    FString TextoDosChefes;
+    std::vector<std::string> ErrosDosChefes;
+    if (FFileHelper::LoadFileToString(TextoDosChefes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Chefes.csv"))))
+    {
+        Chefes = LerChefes(std::string(TCHAR_TO_UTF8(*TextoDosChefes)), ErrosDosChefes);
+    }
+    else
+    {
+        Chefes.clear();
+        ErrosDosChefes.push_back("não consegui ler Data/Chefes.csv: os chefes lutam sem etapas");
+    }
+    for (const std::string& Erro : ErrosDosChefes)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Chefes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    return Erros.empty() && ErrosDosChefes.empty();
 }
 
 void UPDSSubsistemaLuta::DefinirMaximoDeAtacantes(int32 Maximo)
@@ -55,6 +76,118 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
         Chefe.Reset();
     }
     AoChefeCair.Broadcast(Quem);
+}
+
+const FChefe* UPDSSubsistemaLuta::AcharChefe(FName Id) const
+{
+    return PDS::Regras::AcharChefe(Chefes, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+}
+
+namespace
+{
+// Os monges da luta (jogadores com componente de combate), na ordem do mundo.
+TArray<UPDSComponenteCombate*> MongesDaLuta(UWorld* Mundo)
+{
+    TArray<UPDSComponenteCombate*> Monges;
+    for (TActorIterator<APawn> It(Mundo); It; ++It)
+    {
+        UPDSComponenteCombate* Combate = It->FindComponentByClass<UPDSComponenteCombate>();
+        if (Combate && Combate->Lado == EPDSLado::Jogador)
+        {
+            Monges.Add(Combate);
+        }
+    }
+    return Monges;
+}
+} // namespace
+
+bool UPDSSubsistemaLuta::TentarGolpeConjunto()
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo)
+    {
+        return false;
+    }
+    const TArray<UPDSComponenteCombate*> Monges = MongesDaLuta(Mundo);
+    std::vector<FMongeNoConjunto> Pedidos;
+    for (const UPDSComponenteCombate* Monge : Monges)
+    {
+        FMongeNoConjunto Pedido;
+        Pedido.Vivo = Monge->EstaVivo();
+        Pedido.ChiCheioAoPedir = Monge->TinhaChiCheioAoPedir();
+        Pedido.PediuHa = Monge->GetPediuOPoderHa();
+        const FVector Onde = Monge->GetOwner()->GetActorLocation();
+        Pedido.X = Onde.X;
+        Pedido.Y = Onde.Y;
+        Pedidos.push_back(Pedido);
+    }
+    const APDSInimigo* OChefe = Chefe.Get();
+    const bool bProtegido = OChefe && OChefe->Combate && OChefe->Combate->EstaProtegido();
+    const FConjunto Conjunto = PDS::Regras::TentarConjunto(Pedidos, bProtegido);
+    if (!Conjunto.Sai)
+    {
+        return false;
+    }
+
+    UPDSComponenteCombate* A = Monges[Conjunto.A];
+    UPDSComponenteCombate* B = Conjunto.B >= 0 ? Monges[Conjunto.B] : nullptr;
+    A->FazerGolpeConjunto();
+    FVector Centro = A->GetOwner()->GetActorLocation();
+    if (B)
+    {
+        B->FazerGolpeConjunto();
+        Centro = (Centro + B->GetOwner()->GetActorLocation()) * 0.5f;
+    }
+    AoGolpeConjunto.Broadcast(A->GetOwner(), B ? B->GetOwner() : nullptr, Conjunto.Solo, Centro);
+
+    TWeakObjectPtr<AActor> Quem(A->GetOwner());
+    FTimerHandle Timer;
+    Mundo->GetTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, Quem, Centro]() { ExplodirConjunto(Quem, Centro); }),
+                                      AcertoDoConjuntoEm, false);
+    return true;
+}
+
+void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro)
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo)
+    {
+        return;
+    }
+    AActor* Origem = Quem.Get();
+    UPDSComponenteCombate* CombateDeQuem = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    TArray<APDSInimigo*> Atingidos;
+    for (TActorIterator<APDSInimigo> It(Mundo); It; ++It)
+    {
+        if (It->Combate && It->Combate->EstaVivo() && FVector::Dist2D(It->GetActorLocation(), Centro) <= RaioDoConjunto)
+        {
+            Atingidos.Add(*It);
+        }
+    }
+    for (APDSInimigo* Inimigo : Atingidos)
+    {
+        // A proteção do chefe só quebra com o Conjunto: ele cai de vez.
+        if (Inimigo->ConjuntoAcertou(Origem))
+        {
+            continue;
+        }
+        const FAcertoResultado Resultado = Inimigo->Combate->ReceberGolpe(AcertoDoConjunto(), Origem);
+        if (CombateDeQuem)
+        {
+            CombateDeQuem->RegistrarAcertoSemChi(Inimigo, Resultado);
+        }
+    }
+}
+
+void UPDSSubsistemaLuta::EncherChiDosMonges()
+{
+    for (UPDSComponenteCombate* Monge : MongesDaLuta(GetWorld()))
+    {
+        if (Monge->EstaVivo())
+        {
+            Monge->EncherChi();
+        }
+    }
 }
 
 const FLutador* UPDSSubsistemaLuta::AcharLutador(FName Id) const

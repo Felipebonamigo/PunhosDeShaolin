@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "PDSChefe.h"
 #include "PDSIa.h"
 #include "PDSRegras.h"
 #include "PDSSubsistemaLuta.generated.h"
@@ -13,6 +14,8 @@ class UDecalComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);
+// O Golpe Conjunto saiu: quem soltou (B nulo no solo: o outro monge entra pela cena) e o centro da explosão.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoGolpeConjunto, AActor*, MongeA, AActor*, MongeB, bool, bSolo, FVector, Centro);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSSubsistemaLuta : public UWorldSubsystem
@@ -49,6 +52,19 @@ public:
 
     void InimigoMorreu(APDSInimigo* Quem, AActor* Origem) { AoInimigoMorrer.Broadcast(Quem, Origem); }
 
+    // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
+    const PDS::Regras::FChefe* AcharChefe(FName Id) const;
+
+    UPROPERTY(BlueprintAssignable, Category = "Luta")
+    FPDSAoGolpeConjunto AoGolpeConjunto;
+
+    // Um monge apertou o poder de chi cheio: junta com os pedidos dos outros e, se der, solta o Golpe Conjunto
+    // (a explosão acerta AcertoDoConjuntoEm depois). Devolve true se saiu.
+    bool TentarGolpeConjunto();
+
+    // A proteção do chefe subiu: as almas dos mestres enchem o chi de todos os monges vivos.
+    void EncherChiDosMonges();
+
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);
 
@@ -72,6 +88,8 @@ public:
 private:
     // Vetores do C++ padrão (não TArray): o FLutador tem std::string.
     std::vector<PDS::Regras::FLutador> Lutadores;
+    std::vector<PDS::Regras::FChefe> Chefes;
+    void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;
 

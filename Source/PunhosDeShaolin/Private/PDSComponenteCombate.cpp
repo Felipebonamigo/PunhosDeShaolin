@@ -17,6 +17,7 @@
 #include "Misc/Paths.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
+#include "PDSSubsistemaLuta.h"
 #include "TimerManager.h"
 
 #include <string>
@@ -101,10 +102,22 @@ bool UPDSComponenteCombate::RecarregarGolpes()
     }
 
     std::vector<std::string> Erros;
-    const std::vector<FGolpe> Lidos = LerGolpes(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
+    std::vector<FGolpe> Lidos = LerGolpes(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
     for (const std::string& Erro : Erros)
     {
         UE_LOG(LogPunhos, Error, TEXT("Golpes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    // Os golpes da fúria dos chefes ficam numa tabela à parte (a Golpes.csv ainda sai do protótipo).
+    FString TextoDosChefes;
+    if (FFileHelper::LoadFileToString(TextoDosChefes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("GolpesDosChefes.csv"))))
+    {
+        std::vector<std::string> ErrosDosChefes;
+        const std::vector<FGolpe> DosChefes = LerGolpes(std::string(TCHAR_TO_UTF8(*TextoDosChefes)), ErrosDosChefes);
+        for (const std::string& Erro : ErrosDosChefes)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("GolpesDosChefes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+        }
+        Lidos.insert(Lidos.end(), DosChefes.begin(), DosChefes.end());
     }
 
     Golpes.clear();
@@ -203,6 +216,17 @@ void UPDSComponenteCombate::Especial()
     if (Estado != EPDSEstado::Livre && !bCancelando)
     {
         return;
+    }
+    // Chi cheio: guarda o pedido e tenta o Golpe Conjunto com os outros monges (ou sozinho contra a proteção).
+    if (Lado == EPDSLado::Jogador)
+    {
+        PediuOPoderEm = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+        bChiCheioAoPedir = bChiInfinito || Combo.Chi >= ChiMaximo;
+        UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+        if (bChiCheioAoPedir && Luta && Luta->TentarGolpeConjunto())
+        {
+            return;
+        }
     }
     // Perto de um tonto, com chi bastante, o especial vira a finalização de chi.
     if (Estado == EPDSEstado::Livre && TentarFinalizacaoDeChi())
@@ -607,8 +631,29 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         Nada.VidaRestante = Vida;
         return Nada;
     }
+    // Proteção do chefe: o golpe bate e não tira nada (o AoReceber acende o brilho dela).
+    if (bProtegido)
+    {
+        FAcertoResultado Nada;
+        Nada.Reacao = EReacao::Aguentou;
+        Nada.VidaRestante = Vida;
+        AoReceber.Broadcast(Origem, 0.f, EPDSReacao::Aguentou, Vida);
+        return Nada;
+    }
 
-    const FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
+    FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
+    // Piso de vida (chefe que não morre por golpe): o golpe que mataria derruba.
+    if (PisoDeVida > 0.f && Resultado.VidaRestante < PisoDeVida)
+    {
+        Resultado.VidaRestante = FMath::Min(Vida, PisoDeVida);
+        Resultado.DanoAplicado = FMath::Max(0.f, Vida - Resultado.VidaRestante);
+        if (Resultado.Reacao == EReacao::Morto)
+        {
+            Resultado.Reacao = EReacao::Derrubado;
+            Resultado.VelocidadeVertical = VelocidadeDerrubada;
+            Resultado.VelocidadeHorizontal = RecuoDerrubadaPadrao;
+        }
+    }
     Vida = Resultado.VidaRestante;
     // O sangue (UPDSComponenteSangue) lê isto no AoReceber.
     UltimoAcerto = Entrada;
@@ -706,7 +751,7 @@ void UPDSComponenteCombate::AtualizarCorpo()
         if (TempoNoEstado >= DuracaoLevantando)
         {
             // Levantou com pouca vida: fica tonto e pode ser finalizado.
-            const bool bTonto = Lado == EPDSLado::Inimigo && FicaTontoAoLevantar(Vida, VidaMaxima, bChefe);
+            const bool bTonto = Lado == EPDSLado::Inimigo && FicaTontoAoLevantar(Vida, VidaMaxima, bChefe) && bPodeFicarTonto;
             MudarEstado(bTonto ? EPDSEstado::Tonto : EPDSEstado::Livre);
         }
         break;
@@ -725,7 +770,11 @@ void UPDSComponenteCombate::AtualizarCorpo()
         break;
     case EPDSEstado::Finalizando:
         // Com roteiro, quem termina é o roteiro (AvancarFinalizacao).
-        if (!bComRoteiro && TempoNoEstado >= DuracaoDaFinalizacao) { MudarEstado(EPDSEstado::Livre); }
+        if (!bComRoteiro && TempoNoEstado >= (bNoConjunto ? DuracaoDoConjunto : DuracaoDaFinalizacao))
+        {
+            bNoConjunto = false;
+            MudarEstado(EPDSEstado::Livre);
+        }
         break;
     case EPDSEstado::Finalizado:
         if (!bMorteNoRoteiro && TempoNoEstado >= MorteNaFinalizacao) { MorrerNaFinalizacao(); }

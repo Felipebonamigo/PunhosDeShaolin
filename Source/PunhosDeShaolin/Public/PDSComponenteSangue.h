@@ -44,6 +44,20 @@ public:
     TObjectPtr<UNiagaraSystem> EfeitoDaQueima;
 
     // ── Chão ────────────────────────────────────────────────────────────────────────────
+    // De que é feito este corpo. Pedra (o Gigante) solta lascas e poeira pelo EfeitoDasLascas, mesmo com o sangue
+    // desligado, e nunca perde parte; sombra (o Feiticeiro preso ao ritual) solta fumaça pelo EfeitoDaFumaca. O chefe
+    // pega o seu da tabela Data/Chefes.csv.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sangue")
+    EPDSCorpo TipoDeCorpo = EPDSCorpo::Carne;
+
+    // Lascas de pedra e poeira, com os mesmos parâmetros do jato (Jatos, Intensidade, Direcao).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
+    TObjectPtr<UNiagaraSystem> EfeitoDasLascas;
+
+    // Fumaça escura, com os mesmos parâmetros do jato.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
+    TObjectPtr<UNiagaraSystem> EfeitoDaFumaca;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
     TObjectPtr<UMaterialInterface> MaterialDoRespingo;
 

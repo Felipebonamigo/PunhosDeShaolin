@@ -112,3 +112,27 @@ enum class EPDSParte : uint8
     PernaEsquerda,
     PernaDireita,
 };
+
+// De que é feito o corpo (PDS::Regras::ECorpo): carne sangra; pedra solta lascas e nunca perde parte; sombra solta
+// fumaça.
+UENUM(BlueprintType)
+enum class EPDSCorpo : uint8
+{
+    Carne,
+    Pedra,
+    Sombra,
+};
+
+// A etapa da luta de um chefe (PDS::Regras::EEtapaDoChefe), para a animação e a interface.
+UENUM(BlueprintType)
+enum class EPDSEtapaDoChefe : uint8
+{
+    Normal,
+    Gritando,
+    Furia,
+    Transformando,
+    Protegido,
+    Fugindo,
+    Rendido,
+    Vencido,
+};

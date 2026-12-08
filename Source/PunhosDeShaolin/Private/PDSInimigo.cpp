@@ -6,6 +6,7 @@
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
@@ -25,6 +26,32 @@ FDificuldade DificuldadeDaPartida(const UObject* Contexto)
     case EPDSDificuldade::Dificil: return FDificuldade::Dificil();
     default: return FDificuldade::Normal();
     }
+}
+EPDSEtapaDoChefe NaUnreal(EEtapaDoChefe Etapa)
+{
+    switch (Etapa)
+    {
+    case EEtapaDoChefe::Gritando: return EPDSEtapaDoChefe::Gritando;
+    case EEtapaDoChefe::Furia: return EPDSEtapaDoChefe::Furia;
+    case EEtapaDoChefe::Transformando: return EPDSEtapaDoChefe::Transformando;
+    case EEtapaDoChefe::Protegido: return EPDSEtapaDoChefe::Protegido;
+    case EEtapaDoChefe::Fugindo: return EPDSEtapaDoChefe::Fugindo;
+    case EEtapaDoChefe::Rendido: return EPDSEtapaDoChefe::Rendido;
+    case EEtapaDoChefe::Vencido: return EPDSEtapaDoChefe::Vencido;
+    case EEtapaDoChefe::Normal: break;
+    }
+    return EPDSEtapaDoChefe::Normal;
+}
+
+EPDSCorpo NaUnreal(ECorpo Corpo)
+{
+    switch (Corpo)
+    {
+    case ECorpo::Pedra: return EPDSCorpo::Pedra;
+    case ECorpo::Sombra: return EPDSCorpo::Sombra;
+    case ECorpo::Carne: break;
+    }
+    return EPDSCorpo::Carne;
 }
 } // namespace
 
@@ -99,6 +126,136 @@ void APDSInimigo::AplicarTabela()
         Combate->Pontos = Linha->Pontos;
         GetCharacterMovement()->MaxWalkSpeed = Linha->Velocidade * EscalaDaVelocidade;
     }
+    VelocidadeDaTabela = GetCharacterMovement()->MaxWalkSpeed;
+
+    // Chefe com etapas: fúria, fim e corpo vêm de Data/Chefes.csv.
+    const FChefe* Etapas = Linha->Chefe && Luta ? Luta->AcharChefe(IdDoLutador) : nullptr;
+    bTemEtapas = Etapas != nullptr;
+    if (bTemEtapas)
+    {
+        LutaDoChefe = *Etapas;
+        EstadoDoChefe = FEstadoDoChefe();
+        Combate->bPodeFicarTonto = ChefePodeFicarTonto(LutaDoChefe);
+        AplicarEtapa();
+    }
+}
+
+EPDSEtapaDoChefe APDSInimigo::GetEtapaDoChefe() const
+{
+    return NaUnreal(EstadoDoChefe.Etapa);
+}
+
+// O que a etapa muda no corpo: piso de vida, proteção, velocidade e de que é feito o corpo.
+void APDSInimigo::AplicarEtapa()
+{
+    Combate->DefinirPisoDeVida(PisoDeVida(LutaDoChefe, EstadoDoChefe, Combate->VidaMaxima));
+    Combate->DefinirProtecao(EstadoDoChefe.Etapa == EEtapaDoChefe::Protegido);
+    GetCharacterMovement()->MaxWalkSpeed = VelocidadeNaEtapa(VelocidadeDaTabela, LutaDoChefe, EstadoDoChefe);
+    if (Sangue)
+    {
+        Sangue->TipoDeCorpo = NaUnreal(CorpoNaEtapa(LutaDoChefe, EstadoDoChefe));
+    }
+}
+
+void APDSInimigo::AvancarEtapas(float DeltaSeconds)
+{
+    for (const EEventoDoChefe Evento : AvancarChefe(LutaDoChefe, EstadoDoChefe, Combate->GetVida(), Combate->VidaMaxima, DeltaSeconds))
+    {
+        switch (Evento)
+        {
+        case EEventoDoChefe::Gritar:
+            Gritar();
+            break;
+        case EEventoDoChefe::VirarFuria:
+            break;
+        case EEventoDoChefe::Transformar:
+            Combate->Recompor();
+            if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
+            break;
+        case EEventoDoChefe::Libertar:
+            // O liberto volta com a segunda vida e chama ajuda de novo.
+            Combate->DefinirVida(VidaAoLibertar(LutaDoChefe, Combate->VidaMaxima));
+            MemoriaDoChefe = FMemoriaDoChefe();
+            break;
+        case EEventoDoChefe::ErguerProtecao:
+            if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->EncherChiDosMonges(); }
+            break;
+        case EEventoDoChefe::Fugir:
+            Combate->Recompor();
+            if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
+            break;
+        case EEventoDoChefe::Sumir:
+            TerminarComoVencido(true);
+            break;
+        case EEventoDoChefe::Render:
+            TerminarComoVencido(false);
+            break;
+        case EEventoDoChefe::QuebrarProtecao:
+            break;
+        }
+        AplicarEtapa();
+        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+    }
+    // Gritando, transformando, fugindo ou rendido: ninguém encosta.
+    if (ChefeIntocavel(EstadoDoChefe) && Combate->EstaVivo())
+    {
+        Combate->FicarIntocavel(0.2f);
+    }
+}
+
+void APDSInimigo::Gritar()
+{
+    Combate->Recompor();
+    if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
+    // Quem está perto é jogado longe.
+    const float Raio = LutaDoChefe.RaioDoGrito * Perfil.Escala;
+    for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+    {
+        ACharacter* Perto = *It;
+        const UPDSComponenteCombate* Outro = Perto ? Perto->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (!Outro || Outro->Lado != EPDSLado::Jogador || !Outro->EstaVivo())
+        {
+            continue;
+        }
+        const FVector Afastar = (Perto->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+        if (FVector::Dist2D(Perto->GetActorLocation(), GetActorLocation()) <= Raio)
+        {
+            Perto->LaunchCharacter(Afastar * LutaDoChefe.EmpurraoDoGrito + FVector(0.f, 0.f, 300.f), true, true);
+        }
+    }
+}
+
+// Fugiu (some) ou se rendeu (fica ajoelhado): sai da luta sem morrer e conta como chefe vencido.
+void APDSInimigo::TerminarComoVencido(bool bSumir)
+{
+    Combate->SairDaLuta();
+    if (UPDSSubsistemaLuta* Luta = GetLuta())
+    {
+        Luta->DevolverFicha(IdDaFicha());
+        Luta->ChefeCaiu(this);
+        Luta->InimigoMorreu(this, UltimoAgressor.Get());
+    }
+    if (bSumir)
+    {
+        SetActorHiddenInGame(true);
+        SetActorEnableCollision(false);
+        SetLifeSpan(0.5f);
+    }
+}
+
+bool APDSInimigo::ConjuntoAcertou(AActor* Origem)
+{
+    if (!bTemEtapas || !ConjuntoAcertouChefe(EstadoDoChefe))
+    {
+        return false;
+    }
+    // A proteção quebrou: o golpe que sobrou leva o chefe de vez.
+    AplicarEtapa();
+    AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+    FAcertoEntrada Final = AcertoDoConjunto();
+    Final.Dano = Combate->GetVida() * 10.f + 1000.f;
+    Combate->ReceberGolpe(Final, Origem);
+    return true;
 }
 
 void APDSInimigo::QuandoMorrer(AActor* Origem)
@@ -116,6 +273,10 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
 
 void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante)
 {
+    if (Origem)
+    {
+        UltimoAgressor = Origem;
+    }
     // Para o teleporte do chefe: conta o golpe que passou (defendido não conta).
     if (Reacao != EPDSReacao::Bloqueou && Dano > 0.f)
     {
@@ -205,7 +366,20 @@ void APDSInimigo::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     DevolverFichaSeAcabou();
     UPDSSubsistemaLuta* Luta = GetLuta();
-    if (!bIaLigada || !Luta || !Combate->EstaVivo())
+    if (!Luta || !Combate->EstaVivo())
+    {
+        return;
+    }
+    // As etapas do chefe correm mesmo com a IA desligada (para ensaiar o grito, a fuga, a rendição).
+    if (bTemEtapas)
+    {
+        AvancarEtapas(DeltaSeconds);
+        if (!ChefePodeAgir(EstadoDoChefe) || !Combate->EstaVivo())
+        {
+            return;
+        }
+    }
+    if (!bIaLigada)
     {
         return;
     }
@@ -230,7 +404,17 @@ void APDSInimigo::Tick(float DeltaSeconds)
     }
 
     const FVisaoIa Visao = Olhar(Alvo.Get(), CombateDoAlvo);
-    const FDecisaoIa Decisao = PensarIa(Perfil, Combate->GetGolpes(), Cerebro, Visao, DeltaSeconds, Luta->GetAleatorio());
+    FDecisaoIa Decisao;
+    if (bTemEtapas)
+    {
+        // Na fúria: menos pausa, investida e arremesso, e os golpes da fúria.
+        const std::vector<FGolpe> Golpes = GolpesNaEtapa(Combate->GetGolpes(), LutaDoChefe, EstadoDoChefe);
+        Decisao = PensarIa(PerfilNaEtapa(Perfil, LutaDoChefe, EstadoDoChefe), Golpes, Cerebro, Visao, DeltaSeconds, Luta->GetAleatorio());
+    }
+    else
+    {
+        Decisao = PensarIa(Perfil, Combate->GetGolpes(), Cerebro, Visao, DeltaSeconds, Luta->GetAleatorio());
+    }
     Obedecer(Decisao, Alvo.Get(), DeltaSeconds);
 }
 
