@@ -9,6 +9,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSJuntos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPoderes.h"
@@ -1811,6 +1812,108 @@ void JuntosEMelhor()
     CONFERIR(MultiplicadorDoChefe(4) == 2.5f && MultiplicadorDoChefe(9) == 2.5f && MultiplicadorDoChefe(0) == 1.f);
 }
 
+void GolpeFinalDosChefes()
+{
+    CasoAtual = "golpe final dos chefes";
+    std::vector<std::string> Erros;
+    const std::vector<FGolpeFinal> Todos = LerGolpesFinais(LerArquivo("Data/GolpesFinais.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todos.size() == 4);
+    // Todo chefe da tabela de chefes tem a sua cena.
+    const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
+    for (const FChefe& C : Chefes) CONFERIR(AcharGolpeFinal(Todos, C.Lutador) != nullptr);
+    const FGolpeFinal* Gigante = AcharGolpeFinal(Todos, "gigante");
+    CONFERIR(Gigante && Gigante->Passos.size() == 3);
+    for (const FPassoDoFim& P : Gigante->Passos) CONFERIR(P.Botao == EBotaoDoFim::Defesa);   // o guardião é acalmado
+    const FGolpeFinal* Feiticeiro = AcharGolpeFinal(Todos, "feiticeiro");
+    CONFERIR(Feiticeiro && Feiticeiro->Alterna && Feiticeiro->Passos.back().Botao == EBotaoDoFim::Poder);
+
+    // Linhas ruins não entram: janelas encostadas, passo fora da cena, botão desconhecido.
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FGolpeFinal> Ruins = LerGolpesFinais(
+        "Chefe,Id,Nome,Duracao,Passos,Janela,PontosPorPasso,PontosPerfeito,Alterna\n"
+        "a,x,X,2,0.5:soco 0.8:chute,0.3,100,100,False\n"
+        "b,x,X,2,0.5:soco 1.9:chute,0.3,100,100,False\n"
+        "c,x,X,2,0.5:cabecada,0.3,100,100,False\n"
+        "d,x,X,2,0.5:soco 1.2:chute,0.3,100,100,False\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && Ruins[0].Chefe == "d");
+    CONFERIR(ErrosRuins.size() == 3);
+
+    // Uma cena de 2 passos para conferir o tempo.
+    FGolpeFinal G;
+    G.Chefe = "teste";
+    G.Duracao = 2.f;
+    G.Passos = {{0.6f, EBotaoDoFim::Soco}, {1.4f, EBotaoDoFim::Chute}};
+    G.Janela = 0.25f;
+    G.PontosPorPasso = 100;
+    G.PontosPerfeito = 300;
+
+    // Solo, perfeito.
+    FCenaFinal Cena = ComecarCenaFinal(G, 1);
+    CONFERIR(ApertarNaCena(Cena, 0, EBotaoDoFim::Soco).empty());        // antes do aviso, o aperto não conta
+    std::vector<FEventoDaCena> E = AvancarCenaFinal(Cena, 0.2f);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Mostrar && E[0].Passo == 0 && E[0].Monge == -1);
+    AvancarCenaFinal(Cena, 0.25f);                                      // 0,45: dentro da janela (0,35 a 0,85)
+    E = ApertarNaCena(Cena, 0, EBotaoDoFim::Soco);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Acertou && E[0].Passo == 0 && E[0].Monge == 0);
+    CONFERIR(ApertarNaCena(Cena, 0, EBotaoDoFim::Soco).empty());        // o próximo ainda não acendeu
+    AvancarCenaFinal(Cena, 0.95f);                                      // 1,4
+    E = ApertarNaCena(Cena, 0, EBotaoDoFim::Chute);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Acertou && E[0].Passo == 1);
+    E = AvancarCenaFinal(Cena, 1.f);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Fim && Cena.Acabou);
+    CONFERIR(CenaPerfeita(Cena) && PontosDaCena(Cena) == 500);
+    CONFERIR(AvancarCenaFinal(Cena, 1.f).empty() && ApertarNaCena(Cena, 0, EBotaoDoFim::Soco).empty());
+
+    // Solo: cedo demais com o botão aceso vacila e, sozinho, perde o passo; a cena segue.
+    FCenaFinal Cedo = ComecarCenaFinal(G, 1);
+    AvancarCenaFinal(Cedo, 0.2f);                                       // aceso, mas a janela abre em 0,35
+    E = ApertarNaCena(Cedo, 0, EBotaoDoFim::Soco);
+    CONFERIR(E.size() == 2 && E[0].Tipo == EEventoDaCena::Vacilou && E[1].Tipo == EEventoDaCena::Errou);
+    CONFERIR(PassoAtual(Cedo) == 1);
+    // Deixar a janela passar também erra, com Monge -1.
+    E = AvancarCenaFinal(Cedo, 1.5f);                                   // 1,7: passou de 1,65
+    bool ErrouSozinho = false;
+    for (const FEventoDaCena& Ev : E) if (Ev.Tipo == EEventoDaCena::Errou && Ev.Passo == 1 && Ev.Monge == -1) ErrouSozinho = true;
+    CONFERIR(ErrouSozinho);
+    E = AvancarCenaFinal(Cedo, 0.5f);
+    CONFERIR(!E.empty() && E.back().Tipo == EEventoDaCena::Fim);
+    CONFERIR(Cedo.Acertos == 0 && PontosDaCena(Cedo) == 0 && !CenaPerfeita(Cedo));
+
+    // Cooperativo: quem vacila perde a vez, outro monge ainda acerta.
+    FCenaFinal Dupla = ComecarCenaFinal(G, 2);
+    AvancarCenaFinal(Dupla, 0.5f);
+    E = ApertarNaCena(Dupla, 0, EBotaoDoFim::Chute);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Vacilou && E[0].Monge == 0);
+    CONFERIR(ApertarNaCena(Dupla, 0, EBotaoDoFim::Soco).empty());       // já vacilou neste passo
+    E = ApertarNaCena(Dupla, 1, EBotaoDoFim::Soco);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaCena::Acertou && E[0].Monge == 1);
+    CONFERIR(Dupla.PerdeuOPasso == 0);                                  // o passo seguinte vale para os dois
+    CONFERIR(ApertarNaCena(Dupla, 5, EBotaoDoFim::Soco).empty());       // monge que não está na cena
+
+    // Alternando: o passo 0 é do monge 0, o 1 do monge 1; o outro apertando não conta.
+    FGolpeFinal Alterna = G;
+    Alterna.Alterna = true;
+    FCenaFinal Vez = ComecarCenaFinal(Alterna, 2);
+    CONFERIR(MongeDoPasso(Vez, 0) == 0 && MongeDoPasso(Vez, 1) == 1 && MongeDoPasso(Vez, 2) == 0);
+    E = AvancarCenaFinal(Vez, 0.5f);
+    CONFERIR(E.size() == 1 && E[0].Monge == 0);
+    CONFERIR(ApertarNaCena(Vez, 1, EBotaoDoFim::Soco).empty());
+    E = ApertarNaCena(Vez, 0, EBotaoDoFim::Chute);                      // o dono vacilou: ninguém mais pode
+    CONFERIR(E.size() == 2 && E[1].Tipo == EEventoDaCena::Errou);
+    // No solo, quem alterna vira qualquer um.
+    FCenaFinal VezSolo = ComecarCenaFinal(Alterna, 1);
+    CONFERIR(MongeDoPasso(VezSolo, 1) == -1);
+    CONFERIR(ComecarCenaFinal(G, 0).Monges == 1 && ComecarCenaFinal(G, 9).Monges == MaximoDeMongesNoFim);
+
+    // Um quadro enorme não pula nada: avisos, erros e o fim saem em ordem.
+    FCenaFinal Pulo = ComecarCenaFinal(G, 1);
+    E = AvancarCenaFinal(Pulo, 5.f);
+    CONFERIR(E.size() == 5);
+    CONFERIR(E[0].Tipo == EEventoDaCena::Mostrar && E[1].Tipo == EEventoDaCena::Errou && E[2].Tipo == EEventoDaCena::Mostrar);
+    CONFERIR(E[3].Tipo == EEventoDaCena::Errou && E[4].Tipo == EEventoDaCena::Fim);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1846,6 +1949,7 @@ int main()
     TrilhaESom();
     NotaDeEstilo();
     JuntosEMelhor();
+    GolpeFinalDosChefes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

@@ -1,0 +1,5 @@
+Chefe,Id,Nome,Duracao,Passos,Janela,PontosPorPasso,PontosPerfeito,Alterna,Descricao
+mestreSombra,atrasDaFumaca,Atrás da Fumaça,2.6,0.8:soco 1.4:chute 2.0:agarrar,0.3,150,400,False,"O Mestre arma a bomba; os monges encurtam a distância com um soco, um chute e uma agarrada que só pega o manto. Ele some na fumaça do mesmo jeito."
+graoPresa,quebraCouraca,Quebra-Couraça,3.4,0.7:agarrar 1.3:soco 1.9:soco 2.7:chute,0.3,150,500,False,"Agarrado à couraça, o monge arranca as lâminas a socos e fecha com um chute na nuca da fera."
+gigante,acalmarOGuardiao,Acalmar o Guardião,3.2,0.8:defesa 1.6:defesa 2.4:defesa,0.35,150,400,False,"Os monges seguram as pancadas do guardião, cada uma mais fraca, até ele ajoelhar e abrir o caminho."
+feiticeiro,ultimoSopro,O Último Sopro,3.8,0.6:soco 1.2:chute 1.8:soco 2.4:chute 3.2:poder,0.3,200,800,True,"Com a proteção quebrada, os dois monges se revezam nos golpes e soltam juntos o último sopro de chi."
