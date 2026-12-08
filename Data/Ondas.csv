@@ -1,0 +1,19 @@
+Name,Fase,NomeDaFase,Ordem,Distancia,Inimigos,Chefe
+fase1.onda1,1,Pátio do Templo,1,1250,sombrax2,
+fase1.onda2,1,Pátio do Templo,2,2875,sombrax3,
+fase1.onda3,1,Pátio do Templo,3,4625,sombrax2 garrax1,
+fase1.onda4,1,Pátio do Templo,4,6625,sombrax2,mestreSombra
+fase2.onda1,2,Floresta Viva,1,1125,garrax2,
+fase2.onda2,2,Floresta Viva,2,2750,sombrax2 arqueirox1,
+fase2.onda3,2,Floresta Viva,3,4500,garrax2 arqueirox1,
+fase2.onda4,2,Floresta Viva,4,6250,brutox1 sombrax2,
+fase2.onda5,2,Floresta Viva,5,8000,garrax1,graoPresa
+fase3.onda1,3,Poço das Almas,1,1125,sombrax3 arqueirox1,
+fase3.onda2,3,Poço das Almas,2,2875,brutox1 garrax1,
+fase3.onda3,3,Poço das Almas,3,4750,garrax2 arqueirox2,
+fase3.onda4,3,Poço das Almas,4,6625,brutox2,
+fase3.onda5,3,Poço das Almas,5,8500,sombrax2,gigante
+fase4.onda1,4,Torre do Feiticeiro,1,1125,garrax2 sombrax2,
+fase4.onda2,4,Torre do Feiticeiro,2,2875,brutox1 arqueirox2,
+fase4.onda3,4,Torre do Feiticeiro,3,4625,garrax2 brutox1,
+fase4.onda4,4,Torre do Feiticeiro,4,6250,,feiticeiro

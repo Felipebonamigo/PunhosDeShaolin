@@ -1,0 +1,11 @@
+Name,Nome,Titulo,Lado,Vida,Velocidade,Corrida,Escala,Pontos,Chefe,Armadura,Teleporta,Invoca,Arma,IaAlcance,IaAgressividade,IaDefende,IaPausaMin,IaPausaMax,IaInveste,IaArremessa,IaDistanciaMin,IaDistanciaMax
+long,Long,O Dragão do Templo,jogador,100,625,1075,1,0,False,False,0,False,,0,0,0,0,0,0,0,0,0
+shen,Shen,O Bastão da Montanha,jogador,120,550,975,1.04,0,False,False,0,False,bastao,0,0,0,0,0,0,0,0,0
+sombra,Sombra,,inimigo,30,438,0,0.98,100,False,False,0,False,,140,0.55,0.15,0.25,0.8,0,0,0,0
+garra,Garra,,inimigo,55,513,0,1.06,200,False,False,0,False,laminas,150,0.7,0.05,0.2,0.7,0.35,0,0,0
+bruto,Bruto,,inimigo,130,313,0,1.38,350,False,True,0,False,,185,0.8,0,0.4,1,0,0,0,0
+arqueiro,Arqueiro,,inimigo,35,463,0,1,250,False,False,0,False,arco,120,0.6,0,0.5,1.2,0,0,600,1050
+mestreSombra,Mestre Sombra,,inimigo,320,613,0,1.12,2000,True,False,3,False,,150,0.85,0.3,0.15,0.5,0,0.35,0,0
+graoPresa,Grão-Presa,,inimigo,450,488,0,1.5,3000,True,True,0,False,laminas,210,0.85,0,0.3,0.8,0.45,0,0,0
+gigante,O Gigante do Poço,,inimigo,560,338,0,1.75,3500,True,True,0,False,,250,0.9,0,0.4,0.9,0,0,0,0
+feiticeiro,O Feiticeiro,,inimigo,640,525,0,1.18,6000,True,False,2,True,,160,0.8,0.1,0.2,0.6,0,0.5,0,0

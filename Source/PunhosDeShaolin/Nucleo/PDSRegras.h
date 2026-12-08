@@ -1,0 +1,186 @@
+// PUNHOS DE SHAOLIN — regras de combate puras.
+//
+// Nada aqui inclui a Unreal: é C++17 com a biblioteca padrão, compilado sem exceções e sem RTTI
+// (como a Unreal compila). Assim as regras rodam e são testadas na nuvem
+// (Tools/testar-nucleo.sh) e o jogo usa o mesmo código. Porta das regras do protótipo web
+// (web/js/motor.js, função aplicarDano e vizinhas), com as mesmas decisões de design.
+//
+// Unidades: centímetros, segundos. Tabelas em Data/*.csv.
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace PDS
+{
+namespace Regras
+{
+
+// ── Golpe ────────────────────────────────────────────────────────────────────────────────
+enum class ETipoGolpe { Normal, Projetil, Giro };
+
+struct FGolpe
+{
+    std::string Chave;          // "<lutador>.<golpe>", a chave da linha em Data/Golpes.csv
+    std::string Lutador;
+    std::string Id;
+    std::string Nome;           // nome do poder, quando é especial ("Sopro do Dragão")
+    ETipoGolpe Tipo = ETipoGolpe::Normal;
+    std::string Projetil;
+    float Dano = 0;
+    int Chi = 0;                // custo em chi (só especiais)
+    float Inicio = 0;           // s até o acerto ligar
+    float Ativo = 0;            // s com o acerto ligado
+    float Total = 0;            // duração do golpe
+    float Alcance = 0;          // cm
+    float Altura = 0;           // cm
+    float Recuo = 0;            // cm/s de empurrão
+    float Lanca = 0;            // cm/s para cima (0 = não lança)
+    float Avanco = 0;           // cm/s de avanço do atacante
+    float Velocidade = 0;       // cm/s do projétil
+    float Repete = 0;           // s entre tiques (golpe giratório)
+    float Congela = 0;          // s de congelamento de acerto (hit stop)
+    float Tremor = 0;           // força do tremor de câmera
+    bool Derruba = false;
+    bool DerrubaNoFim = false;
+    bool DosDoisLados = false;
+    std::string Proximo;        // chave do próximo golpe da sequência
+    std::string Texto;
+    std::string Som;
+};
+
+enum class EFaseDoGolpe { Preparo, Ativo, Recuperacao, Terminado };
+
+// Em que fase o golpe está, `Tempo` segundos depois de começar.
+EFaseDoGolpe FaseNoTempo(const FGolpe& Golpe, float Tempo);
+
+// Emendar a sequência: só na recuperação de um golpe que ACERTOU. Errar não encadeia:
+// é o que faz o combo ser recompensa, não botão apertado.
+bool PodeEmendar(const FGolpe& Golpe, float Tempo, bool Acertou);
+
+// Cancelar a recuperação de um golpe que acertou num especial, se houver chi.
+// Projétil e giro não se cancelam em especial.
+bool PodeCancelarEmEspecial(const FGolpe& Atual, float Tempo, bool Acertou, int ChiDisponivel, const FGolpe& Especial);
+
+// ── Dificuldade ──────────────────────────────────────────────────────────────────────────
+// Mexe só em quanto o inimigo aguenta e quanto machuca; a IA é a mesma.
+struct FDificuldade
+{
+    float Vida = 1.f;
+    float Dano = 1.f;
+    static FDificuldade Facil() { return { 0.7f, 0.65f }; }
+    static FDificuldade Normal() { return { 1.f, 1.f }; }
+    static FDificuldade Dificil() { return { 1.3f, 1.4f }; }
+};
+
+// ── Acerto ───────────────────────────────────────────────────────────────────────────────
+enum class ELado { Jogador, Inimigo };
+
+struct FAlvo
+{
+    ELado Lado = ELado::Inimigo;
+    float Vida = 100;
+    float VidaMax = 100;
+    bool Defendendo = false;
+    bool GolpeVemDeFrente = true;   // a defesa só segura o que vem pela frente
+    bool NoAr = false;
+    bool Armadura = false;          // golpe leve machuca mas não interrompe quem está atacando
+    bool Atacando = false;
+    bool Chefe = false;
+};
+
+struct FAcertoEntrada
+{
+    float Dano = 0;
+    float Recuo = 0;
+    float Lanca = 0;
+    bool Derruba = false;
+    bool IgnoraDefesa = false;
+    ELado LadoDaOrigem = ELado::Jogador;
+};
+
+enum class EReacao
+{
+    Bloqueou,       // defendeu: leva 20%, nunca menos de 1
+    Atingido,       // cambaleia
+    Lancado,        // jogado para o alto
+    Malabarismo,    // já estava no ar e quica de novo: é o que permite emendar golpe no ar
+    Derrubado,
+    Aguentou,       // armadura: machucou mas seguiu atacando
+    Morto,
+};
+
+struct FAcertoResultado
+{
+    float DanoAplicado = 0;
+    float VidaRestante = 0;
+    EReacao Reacao = EReacao::Atingido;
+    float VelocidadeVertical = 0;   // cm/s, para cima
+    float VelocidadeHorizontal = 0; // cm/s, no sentido do golpe
+    bool Forte = false;             // som e efeito de acerto forte
+};
+
+// Velocidades fixas das reações, em cm/s (protótipo × 2,5).
+constexpr float VelocidadeMalabarismoMin = 750.f;
+constexpr float VelocidadeDerrubada = 700.f;
+constexpr float RecuoBloqueio = 300.f;
+constexpr float RecuoArmadura = 100.f;
+constexpr float RecuoPadrao = 250.f;
+constexpr float RecuoDerrubadaPadrao = 500.f;
+
+FAcertoResultado ResolverAcerto(const FAcertoEntrada& Golpe, const FAlvo& Alvo, const FDificuldade& Dificuldade);
+
+// ── Combo, pontos e chi ──────────────────────────────────────────────────────────────────
+struct FCombo
+{
+    int Contagem = 0;
+    float Tempo = 0;            // s até o combo cair
+    int Chi = 0;                // 0 a 100
+    long long Pontos = 0;
+};
+
+constexpr float JanelaDoCombo = 1.6f;
+constexpr int ChiPorAcerto = 4;
+constexpr int ChiMaximo = 100;
+
+// Registra um acerto do jogador. O chi é dos PUNHOS: projétil e arremesso não enchem
+// (`EncheChi` falso), senão o especial se paga sozinho. Devolve os pontos ganhos.
+int RegistrarAcerto(FCombo& Combo, float DanoAplicado, bool EncheChi);
+
+// Passa o tempo; o combo zera quando a janela fecha.
+void AvancarCombo(FCombo& Combo, float Dt);
+
+// Gasta chi; falso se não há o bastante.
+bool GastarChi(FCombo& Combo, int Custo);
+
+// ── Finalização ──────────────────────────────────────────────────────────────────────────
+// Ao levantar com pouca vida, o inimigo fica tonto e pode ser finalizado.
+bool FicaTontoAoLevantar(float Vida, float VidaMax, bool Chefe);
+
+// ── Fichas de ataque ─────────────────────────────────────────────────────────────────────
+// Só alguns inimigos atacam ao mesmo tempo: é o que deixa o cerco justo.
+class FFichasDeAtaque
+{
+public:
+    explicit FFichasDeAtaque(int InMaximo = 2) : Maximo(InMaximo) {}
+    bool Pedir(int IdInimigo);
+    void Devolver(int IdInimigo);
+    bool Tem(int IdInimigo) const;
+    int EmUso() const { return static_cast<int>(Donos.size()); }
+
+private:
+    int Maximo;
+    std::vector<int> Donos;
+};
+
+// ── Tabela de golpes ─────────────────────────────────────────────────────────────────────
+// Lê Data/Golpes.csv. Linhas com erro não entram; a mensagem vai para `Erros`.
+std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& Erros);
+
+// Confere a tabela inteira: tempos coerentes, sequências que existem, especiais com custo.
+std::vector<std::string> ConferirGolpes(const std::vector<FGolpe>& Golpes);
+
+const FGolpe* AcharGolpe(const std::vector<FGolpe>& Golpes, const std::string& Chave);
+
+} // namespace Regras
+} // namespace PDS

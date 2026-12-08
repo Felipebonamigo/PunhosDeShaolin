@@ -1,0 +1,23 @@
+# Roda os testes das regras de combate (Source/PunhosDeShaolin/Nucleo) e confere se as tabelas de
+# Data/ batem com o protótipo web. Repositório público: as Actions não custam.
+name: Núcleo
+
+on:
+  push:
+    paths: ['Source/PunhosDeShaolin/Nucleo/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'web/js/motor.js', '.github/workflows/nucleo.yml']
+  pull_request:
+    paths: ['Source/PunhosDeShaolin/Nucleo/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'web/js/motor.js', '.github/workflows/nucleo.yml']
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes com g++
+        run: Tools/testar-nucleo.sh
+      - name: Testes com clang++
+        run: CXX=clang++ Tools/testar-nucleo.sh
+      - name: Tabelas iguais às do protótipo
+        run: |
+          node Tools/exportar-dados-do-prototipo.js
+          git diff --exit-code -- Data/
