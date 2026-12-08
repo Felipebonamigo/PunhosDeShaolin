@@ -19,6 +19,12 @@ void APDSControleDoJogador::BeginPlay()
     LigarMapaDeQuemEstaFora(GetPawn() == nullptr);
 }
 
+void APDSControleDoJogador::ReceivedPlayer()
+{
+    Super::ReceivedPlayer();
+    LigarMapaDeQuemEstaFora(GetPawn() == nullptr);
+}
+
 void APDSControleDoJogador::SetupInputComponent()
 {
     Super::SetupInputComponent();

@@ -29,6 +29,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Controles")
     int32 GetIndiceDoJogador() const;
 
+    // Os jogadores 2 a 4 nascem depois do Play: o BeginPlay deles roda antes de terem o jogador local, então o mapa
+    // de entrar é ligado aqui (quando o jogador local chega).
+    virtual void ReceivedPlayer() override;
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupInputComponent() override;

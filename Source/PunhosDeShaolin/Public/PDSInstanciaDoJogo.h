@@ -226,7 +226,7 @@ protected:
 private:
     void Salvar() const;
     void AplicarOpcoes();
-    void PrepararEscolha(int32 FaseDeInicio);
+    void PrepararEscolha(int32 Inicio);
     FString CaminhoDoProgresso() const;
 
     PDS::Regras::FProgresso Progresso;
