@@ -144,6 +144,38 @@ bool FFichasDeAtaque::Tem(int IdInimigo) const
     return std::find(Donos.begin(), Donos.end(), IdInimigo) != Donos.end();
 }
 
+// ── Projétil ─────────────────────────────────────────────────────────────────────────────
+FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
+{
+    FProjetil P;
+    P.Dano = Golpe.Dano;
+    P.Recuo = Golpe.Recuo;
+    P.Derruba = Golpe.Derruba;
+    P.Velocidade = Golpe.Velocidade;
+    P.Vida = VidaDoProjetil;
+    P.AlcanceMaximo = Golpe.Velocidade * VidaDoProjetil;
+    P.Congela = CongelamentoDoProjetil;
+    P.Lado = Lado;
+    return P;
+}
+
+bool AvancarProjetil(FProjetil& Projetil, float Dt)
+{
+    Projetil.Vida -= Dt;
+    Projetil.Percorrido += Projetil.Velocidade * Dt;
+    return Projetil.Vida > 0.f && Projetil.Percorrido < Projetil.AlcanceMaximo;
+}
+
+FAcertoEntrada AcertoDoProjetil(const FProjetil& Projetil)
+{
+    FAcertoEntrada Entrada;
+    Entrada.Dano = Projetil.Dano;
+    Entrada.Recuo = Projetil.Recuo;
+    Entrada.Derruba = Projetil.Derruba;
+    Entrada.LadoDaOrigem = Projetil.Lado;
+    return Entrada;
+}
+
 // ── Tabela de golpes ─────────────────────────────────────────────────────────────────────
 namespace
 {

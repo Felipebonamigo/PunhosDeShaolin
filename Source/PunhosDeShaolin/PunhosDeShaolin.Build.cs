@@ -15,5 +15,8 @@ public class PunhosDeShaolin : ModuleRules
 		PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Nucleo"));
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
+
+		// Niagara: o efeito em voo e o impacto dos projéteis (APDSProjetil).
+		PrivateDependencyModuleNames.Add("Niagara");
 	}
 }

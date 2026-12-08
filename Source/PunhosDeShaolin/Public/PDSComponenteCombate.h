@@ -16,6 +16,7 @@
 #include "PDSComponenteCombate.generated.h"
 
 class ACharacter;
+class APDSProjetil;
 class UAnimMontage;
 class UCameraShakeBase;
 class UCharacterMovementComponent;
@@ -65,6 +66,19 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemBloqueio = nullptr;
 
+    // Projétil de cada tipo, pela coluna "Projetil" de Data/Golpes.csv (fogo, flecha, shuriken, caveira).
+    // Tipo sem Blueprint usa o APDSProjetil puro: acerta e ilumina, mas sem efeito nem som.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
+    TMap<FName, TSubclassOf<APDSProjetil>> Projeteis;
+
+    // De onde o projétil sai: o osso (se existir na malha) ou, sem osso, este deslocamento a partir do centro do
+    // lutador (x para a frente, z para cima).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
+    FName OssoDoProjetil = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
+    FVector SaidaDoProjetil = FVector(70.f, 0.f, 20.f);
+
     // Tremor de câmera no acerto forte; a força vem da coluna "Tremor" (mínimo 1).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso")
     TSubclassOf<UCameraShakeBase> TremorDeAcerto;
@@ -85,6 +99,10 @@ public:
     // Largura da caixa de acerto (o "Alcance" é o comprimento e a "Altura" é a altura).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Acerto", meta = (ClampMin = "10"))
     float LarguraDoAcerto = 120.f;
+
+    // Teste: o especial não gasta chi (para ensaiar o poder sem encher o chi antes).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combate|Teste")
+    bool bChiInfinito = false;
 
     // Desenha a caixa de acerto durante a fase ativa (verde: errou, vermelha: acertou).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combate|Acerto")
@@ -157,6 +175,9 @@ public:
     // Monta o retrato do alvo que as regras precisam, visto de quem ataca.
     PDS::Regras::FAlvo RetratoComoAlvo(const AActor* Atacante) const;
 
+    // Um projétil deste lutador acertou alguém: conta no combo e nos pontos (sem encher chi) e treme a câmera.
+    void RegistrarAcertoDeProjetil(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
+
     // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
     void Congelar(float Segundos);
 
@@ -168,6 +189,7 @@ private:
     void MudarEstado(EPDSEstado Novo);
     void AtualizarGolpe(float DeltaTime);
     void ProcurarAcertos();
+    void Disparar();
     void AtualizarCorpo();
     void InterromperGolpe();
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
@@ -195,6 +217,7 @@ private:
     bool bTemGolpe = false;
     float TempoNoGolpe = 0.f;
     bool bAcertouNoGolpe = false;
+    bool bDisparouNoGolpe = false;
     float ProximoTique = 0.f;
     TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
 

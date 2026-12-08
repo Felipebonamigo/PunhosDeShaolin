@@ -173,6 +173,36 @@ private:
     std::vector<int> Donos;
 };
 
+// ── Projétil ─────────────────────────────────────────────────────────────────────────────
+// Sopro do Dragão, flecha, estrela, caveira. Sai na hora do "Inicio" do golpe, voa reto para a frente, acerta o
+// primeiro alvo válido e some. Some também ao bater em parede, depois de `Vida` segundos ou de `AlcanceMaximo` cm.
+// Não enche chi (senão o especial se paga sozinho) e congela só o alvo.
+struct FProjetil
+{
+    float Dano = 0;
+    float Recuo = 0;
+    bool Derruba = false;
+    float Velocidade = 0;           // cm/s
+    float Vida = 2.5f;              // s que ainda restam
+    float Percorrido = 0;           // cm
+    float AlcanceMaximo = 2000.f;   // cm
+    float Congela = 0.04f;          // s de congelamento no alvo
+    ELado Lado = ELado::Jogador;
+};
+
+constexpr float VidaDoProjetil = 2.5f;
+constexpr float CongelamentoDoProjetil = 0.04f;
+constexpr bool ProjetilEncheChi = false;
+
+// Cria o projétil de um golpe do tipo projétil. O alcance máximo é o que ele percorre na vida inteira.
+FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado);
+
+// Passa o tempo. Devolve falso quando o projétil acabou (tempo ou distância).
+bool AvancarProjetil(FProjetil& Projetil, float Dt);
+
+// O acerto que o projétil entrega a quem ele atinge.
+FAcertoEntrada AcertoDoProjetil(const FProjetil& Projetil);
+
 // ── Tabela de golpes ─────────────────────────────────────────────────────────────────────
 // Lê Data/Golpes.csv. Linhas com erro não entram; a mensagem vai para `Erros`.
 std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& Erros);

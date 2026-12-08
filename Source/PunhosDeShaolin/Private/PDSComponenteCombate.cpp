@@ -6,6 +6,7 @@
 #include "Camera/CameraShakeBase.h"
 #include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -14,6 +15,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSProjetil.h"
 #include "TimerManager.h"
 
 #include <string>
@@ -175,20 +177,13 @@ void UPDSComponenteCombate::Especial()
     {
         return;
     }
-    if (GolpeEspecial->Tipo == ETipoGolpe::Projetil)
-    {
-        // O projétil (Sopro do Dragão) entra num cartão próprio, com o efeito de fogo.
-        UE_LOG(LogPunhos, Warning, TEXT("%s: especial de projétil ainda não existe na versão 3D."), *GetNameSafe(GetOwner()));
-        return;
-    }
-
     const bool bCancelando = Estado == EPDSEstado::Atacando && bTemGolpe
-        && PodeCancelarEmEspecial(GolpeAtual, TempoNoGolpe, bAcertouNoGolpe, Combo.Chi, *GolpeEspecial);
+        && PodeCancelarEmEspecial(GolpeAtual, TempoNoGolpe, bAcertouNoGolpe, bChiInfinito ? ChiMaximo : Combo.Chi, *GolpeEspecial);
     if (Estado != EPDSEstado::Livre && !bCancelando)
     {
         return;
     }
-    if (!GastarChi(Combo, GolpeEspecial->Chi))
+    if (!bChiInfinito && !GastarChi(Combo, GolpeEspecial->Chi))
     {
         return;
     }
@@ -231,6 +226,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     bTemGolpe = true;
     TempoNoGolpe = 0.f;
     bAcertouNoGolpe = false;
+    bDisparouNoGolpe = false;
     ProximoTique = GolpeAtual.Inicio;
     AtingidosNoTique.Reset();
     MudarEstado(EPDSEstado::Atacando);
@@ -313,6 +309,13 @@ void UPDSComponenteCombate::AtualizarGolpe(float DeltaTime)
     }
     TempoNoGolpe += DeltaTime;
     const EFaseDoGolpe Fase = FaseNoTempo(GolpeAtual, TempoNoGolpe);
+
+    // Projétil: sai uma vez, na hora do "Inicio". O projétil não tem fase ativa (Ativo = 0 na tabela).
+    if (GolpeAtual.Tipo == ETipoGolpe::Projetil && !bDisparouNoGolpe && TempoNoGolpe >= GolpeAtual.Inicio)
+    {
+        bDisparouNoGolpe = true;
+        Disparar();
+    }
 
     if (Fase == EFaseDoGolpe::Ativo)
     {
@@ -424,6 +427,64 @@ void UPDSComponenteCombate::ProcurarAcertos()
     {
         DrawDebugBox(Mundo, Centro, MeiaCaixa, Giro, bAcertouAlguem ? FColor::Red : FColor::Green, false, 0.f, 0, 1.5f);
     }
+}
+
+void UPDSComponenteCombate::Disparar()
+{
+    ACharacter* Atirador = GetPersonagem();
+    UWorld* Mundo = GetWorld();
+    if (!Atirador || !Mundo)
+    {
+        return;
+    }
+    const FName Tipo(UTF8_TO_TCHAR(GolpeAtual.Projetil.c_str()));
+    TSubclassOf<APDSProjetil> Classe = APDSProjetil::StaticClass();
+    if (const TSubclassOf<APDSProjetil>* Escolhida = Projeteis.Find(Tipo))
+    {
+        if (*Escolhida)
+        {
+            Classe = *Escolhida;
+        }
+    }
+    else
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: sem Blueprint para o projétil '%s'; usando o APDSProjetil puro."),
+            *GetNameSafe(Atirador), *Tipo.ToString());
+    }
+
+    const FVector Frente = Atirador->GetActorForwardVector().GetSafeNormal2D();
+    FVector Saida = Atirador->GetActorTransform().TransformPosition(SaidaDoProjetil);
+    if (!OssoDoProjetil.IsNone() && Atirador->GetMesh() && Atirador->GetMesh()->DoesSocketExist(OssoDoProjetil))
+    {
+        Saida = Atirador->GetMesh()->GetSocketLocation(OssoDoProjetil);
+    }
+
+    FActorSpawnParameters Parametros;
+    Parametros.Owner = Atirador;
+    Parametros.Instigator = Atirador;
+    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    APDSProjetil* Projetil = Mundo->SpawnActor<APDSProjetil>(Classe, Saida, Frente.Rotation(), Parametros);
+    if (!Projetil)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("%s: o projétil '%s' não nasceu."), *GetNameSafe(Atirador), *Tipo.ToString());
+        return;
+    }
+    const ELado LadoDasRegras = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
+    Projetil->Iniciar(CriarProjetil(GolpeAtual, LadoDasRegras), this, Frente);
+}
+
+void UPDSComponenteCombate::RegistrarAcertoDeProjetil(AActor* Alvo, const FAcertoResultado& Resultado)
+{
+    bAcertouNoGolpe = true;
+    if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
+    {
+        RegistrarAcerto(Combo, Resultado.DanoAplicado, ProjetilEncheChi);
+    }
+    if (Lado == EPDSLado::Jogador)
+    {
+        TremerCamera(Resultado.Forte ? 1.f : TremorLeve);
+    }
+    AoAcertar.Broadcast(Alvo, Resultado.DanoAplicado, ParaReacao(Resultado.Reacao), Alvo ? Alvo->GetActorLocation() : FVector::ZeroVector);
 }
 
 FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const

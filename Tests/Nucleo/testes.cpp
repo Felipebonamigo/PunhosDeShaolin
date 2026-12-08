@@ -208,6 +208,54 @@ void Fichas()
     CONFERIR(!F.Tem(1) && F.Tem(2) && F.Tem(3));
 }
 
+void Projetil()
+{
+    CasoAtual = "projétil";
+    std::vector<std::string> Erros;
+    const std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const FGolpe* Sopro = AcharGolpe(Golpes, "long.especial");
+    CONFERIR(Sopro != nullptr);
+    if (!Sopro) return;
+
+    FProjetil P = CriarProjetil(*Sopro, ELado::Jogador);
+    PERTO(P.Dano, 22.f);
+    CONFERIR(P.Derruba);
+    PERTO(P.Velocidade, 1600.f);                   // 640 px/s do protótipo × 2,5
+    PERTO(P.AlcanceMaximo, 4000.f);                // 2,5 s a 1600 cm/s
+    PERTO(P.Congela, 0.04f);
+
+    CONFERIR(AvancarProjetil(P, 1.0f));
+    PERTO(P.Percorrido, 1600.f);
+    CONFERIR(AvancarProjetil(P, 1.0f));
+    CONFERIR(!AvancarProjetil(P, 0.6f));          // passou de 2,5 s
+
+    // O acerto derruba e, pela frente, a defesa segura como qualquer golpe.
+    const FAcertoEntrada Entrada = AcertoDoProjetil(CriarProjetil(*Sopro, ELado::Jogador));
+    FAlvo Alvo;
+    FAcertoResultado R = ResolverAcerto(Entrada, Alvo, FDificuldade::Normal());
+    CONFERIR(R.Reacao == EReacao::Derrubado);
+    PERTO(R.DanoAplicado, 22.f);
+    CONFERIR(R.Forte);
+    Alvo.Defendendo = true;
+    R = ResolverAcerto(Entrada, Alvo, FDificuldade::Normal());
+    CONFERIR(R.Reacao == EReacao::Bloqueou);
+    PERTO(R.DanoAplicado, 4.f);                    // 20% de 22 = 4,4 → 4
+
+    // Não enche chi, mas conta no combo e nos pontos.
+    FCombo C;
+    CONFERIR(RegistrarAcerto(C, 22, ProjetilEncheChi) == 220);
+    CONFERIR(C.Chi == 0 && C.Contagem == 1);
+
+    // A flecha do inimigo sente a dificuldade, como qualquer golpe dele.
+    const FGolpe* Flecha = AcharGolpe(Golpes, "arqueiro.flecha");
+    CONFERIR(Flecha != nullptr);
+    if (Flecha)
+    {
+        FAlvo Jogador; Jogador.Lado = ELado::Jogador;
+        PERTO(ResolverAcerto(AcertoDoProjetil(CriarProjetil(*Flecha, ELado::Inimigo)), Jogador, FDificuldade::Dificil()).DanoAplicado, 11.f);
+    }
+}
+
 void LeituraDeCsv()
 {
     CasoAtual = "leitura de CSV";
@@ -261,6 +309,7 @@ int main()
     ComboPontosEChi();
     Finalizacao();
     Fichas();
+    Projetil();
     LeituraDeCsv();
     TabelaDoJogo();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
