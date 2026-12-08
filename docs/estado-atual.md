@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-18 na nuvem (esquiva e golpe direcional)
+- Núcleo `Nucleo/PDSEsquiva.*`, testado: passo com invulnerabilidade, esquiva perfeita com contra-ataque, peteleco
+  no analógico e alvo no cone. 673 conferências.
+- Estado `Esquivando`, esquiva no RB com direção, `AcaoDirecional` no lutador. Conferidor: 0 erros em 59. Comparar
+  fontes vira PC-19.
+
 ## 08/12/2026: PC-17 na nuvem (os dois finais e o santuário)
 - `Data/Melhorias.csv` e núcleo `Nucleo/PDSCaminho.*`, testado: finalizados e poupados, o final (empate dá
   Disciplina, até o Felipe decidir), experiência e melhorias por monge, gravadas no progresso. 644 conferências.

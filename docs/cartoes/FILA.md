@@ -22,6 +22,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-15](PC-15-inimigos-das-fases.md) | Vídeo de 60 a 90 s: o Lobo-Raiz em bando, a Alma Presa sumindo e lamentando, o Guarda da Torre de lança | nuvem pronta (tabelas prontas, sem C++ novo) |
 | [PC-16](PC-16-armadilhas.md) | Vídeo de 60 a 90 s: as 8 armadilhas das fases, inimigo arremessado morrendo nas estacas, o sino deixando tontos, o raio caindo onde a marca acende | nuvem pronta (C++ escrito, não compilado) |
 | [PC-17](PC-17-caminho-do-monge.md) | Vídeo de 60 a 90 s: o santuário entre as fases comprando melhorias, o Long mais forte na fase 2 e as duas versões da cena 4.5 | nuvem pronta (C++ escrito, não compilado) |
+| [PC-18](PC-18-esquiva-e-direcional.md) | Vídeo de 60 s: o Long cercado esquivando, uma esquiva perfeita com contra-ataque e socos para todos os lados pelo analógico direito | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-18: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-19: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

@@ -57,8 +57,10 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 
 Novidades da versão 3D, ainda a desenhar em detalhe:
 
-- **Golpe direcional** com o analógico direito, para cercos de 360°.
-- **Esquiva** com quadros de invulnerabilidade.
+- **Golpe direcional** com o analógico direito, para cercos de 360°: um peteleco gira o monge e soca, mirando o
+  inimigo no cone de 50° para cada lado (`Nucleo/PDSEsquiva.*`).
+- **Esquiva** com quadros de invulnerabilidade: RB com direção, 0,4 s e 380 cm, invulnerável no meio. Escapar de um
+  golpe no meio é a esquiva perfeita: câmera lenta curta, 15 de chi e o próximo golpe com 1,5× de dano.
 - **Arremesso no cenário:** jogar o inimigo em estacas, braseiros, abismos e sinos. Cada fase tem as suas
   armadilhas.
 - **Golpe Conjunto** (dois jogadores com o chi cheio) e **Fúria** (um jogador, chi cheio).
