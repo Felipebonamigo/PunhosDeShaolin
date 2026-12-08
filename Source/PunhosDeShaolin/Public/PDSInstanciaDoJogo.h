@@ -173,6 +173,29 @@ public:
     bool MarcarDesafioFeito(FName Id);
     const PDS::Regras::FDesafiosFeitos& GetDesafiosFeitos() const { return Progresso.Desafios; }
 
+    // ── Tempo e medalhas por fase (Data/Medalhas.csv; regras em Nucleo/PDSMedalhas.h) ─────
+    // O diretor avisa o tempo de luta da fase vencida. Guarda o recorde da fase e devolve a medalha; bRecorde é
+    // verdadeiro se bateu o melhor tempo (ou foi a primeira vez).
+    EPDSMedalha RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde);
+
+    // 0 se a fase nunca foi vencida.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    float GetMelhorTempoDaFase(int32 Fase) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    int64 GetMelhoresPontosDaFase(int32 Fase) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    EPDSMedalha GetMedalhaDaFase(int32 Fase) const;
+
+    // O tempo máximo (s) para a medalha nesta fase; 0 se a fase não tem meta (treino, Sobrevivência).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    float GetMetaDaMedalha(int32 Fase, EPDSMedalha Medalha) const;
+
+    // A medalha que este tempo daria agora (o relógio do HUD muda de cor quando passa de uma meta).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    EPDSMedalha GetMedalhaDoTempo(int32 Fase, float Tempo) const;
+
     // ── Sobrevivência (Nucleo/PDSSobrevivencia.h) ───────────────────────────────────────
     // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")
@@ -350,6 +373,7 @@ private:
     std::vector<PDS::Regras::FMelhoria> Melhorias;
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
+    std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
     PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;

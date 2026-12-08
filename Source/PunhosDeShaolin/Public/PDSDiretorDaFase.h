@@ -46,6 +46,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoComecarCena, FName, Cena, FTe
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFala, FName, Quem, FText, Texto, float, Duracao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFimDaCena, FName, Cena, bool, bPulou);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSFichaDaFase>&, Fichas, const TArray<FPDSDestaque>&, Destaques);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoTempoDaFase, float, Tempo, EPDSMedalha, Medalha, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFimDaSobrevivencia, int32, Vencidas, int64, Pontos, bool, bRecorde);
 
@@ -174,6 +175,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
     FPDSAoResultado AoResultado;
 
+    // Logo antes do AoResultado: o tempo de luta da fase, a medalha e se bateu o recorde (Nucleo/PDSMedalhas.h).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
+    FPDSAoTempoDaFase AoTempoDaFase;
+
+    // O relógio da luta: só anda com a luta correndo (não nas cenas que param a luta, no resultado nem na pausa).
+    UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
+    float GetTempoDeLuta() const { return TempoDeLuta; }
+
     // Um monge confirmou (o "pronto" ao lado da ficha dele).
     UPROPERTY(BlueprintAssignable, Category = "Fase|Resultado")
     FPDSAoMongePronto AoMongePronto;
@@ -289,6 +298,11 @@ private:
     PDS::Regras::FEnquadramento Enquadramento;
     bool bCameraPronta = false;
     float TempoNaFase = 0.f;
+    float TempoDeLuta = 0.f;        // o relógio das medalhas
+    bool bRelogioParado = false;    // parou na vitória
+    bool bTemTempoDaFase = false;   // há medalha para mostrar no resultado
+    EPDSMedalha MedalhaDaFase = EPDSMedalha::Nenhuma;
+    bool bRecordeDeTempo = false;
     bool bAvisouComeco = false;     // a primeira dica da fase já foi pedida
 
     std::vector<PDS::Regras::FCenaDaHistoria> CenasDaHistoria;

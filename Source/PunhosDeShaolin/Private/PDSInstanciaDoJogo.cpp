@@ -115,6 +115,22 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Dicas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+
+    // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
+    FString TextoDasMedalhas;
+    std::vector<std::string> ErrosDasMedalhas;
+    if (FFileHelper::LoadFileToString(TextoDasMedalhas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Medalhas.csv"))))
+    {
+        MetasDasFases = LerMedalhas(std::string(TCHAR_TO_UTF8(*TextoDasMedalhas)), ErrosDasMedalhas);
+    }
+    else
+    {
+        ErrosDasMedalhas.push_back("não consegui ler Data/Medalhas.csv: as fases ficam sem medalha");
+    }
+    for (const std::string& Erro : ErrosDasMedalhas)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Medalhas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
 }
 
 void UPDSInstanciaDoJogo::OnStart()
@@ -456,6 +472,56 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
     const bool bRecorde = RegistrarRecorde(Progresso, Pontos);
     Salvar();
     return bRecorde;
+}
+
+EPDSMedalha UPDSInstanciaDoJogo::RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde)
+{
+    const FFaseAnotada Anotada = AnotarFase(Progresso.RecordesDasFases, MetasDasFases, Fase, Tempo, Pontos);
+    bRecorde = Anotada.TempoNovo;
+    Salvar();
+    ConferirAgora();
+    return static_cast<EPDSMedalha>(Anotada.Medalha);
+}
+
+float UPDSInstanciaDoJogo::GetMelhorTempoDaFase(int32 Fase) const
+{
+    const FRecordeDaFase* Recorde = RecordeDaFase(Progresso.RecordesDasFases, Fase);
+    return Recorde ? Recorde->MelhorTempo : 0.f;
+}
+
+int64 UPDSInstanciaDoJogo::GetMelhoresPontosDaFase(int32 Fase) const
+{
+    const FRecordeDaFase* Recorde = RecordeDaFase(Progresso.RecordesDasFases, Fase);
+    return Recorde ? Recorde->MelhorPontos : 0;
+}
+
+EPDSMedalha UPDSInstanciaDoJogo::GetMedalhaDaFase(int32 Fase) const
+{
+    const FRecordeDaFase* Recorde = RecordeDaFase(Progresso.RecordesDasFases, Fase);
+    return Recorde ? static_cast<EPDSMedalha>(Recorde->Medalha) : EPDSMedalha::Nenhuma;
+}
+
+float UPDSInstanciaDoJogo::GetMetaDaMedalha(int32 Fase, EPDSMedalha Medalha) const
+{
+    const FMetaDaFase* Meta = AcharMeta(MetasDasFases, Fase);
+    if (!Meta)
+    {
+        return 0.f;
+    }
+    switch (Medalha)
+    {
+    case EPDSMedalha::Ouro: return Meta->Ouro;
+    case EPDSMedalha::Prata: return Meta->Prata;
+    case EPDSMedalha::Bronze: return Meta->Bronze;
+    case EPDSMedalha::Nenhuma: break;
+    }
+    return 0.f;
+}
+
+EPDSMedalha UPDSInstanciaDoJogo::GetMedalhaDoTempo(int32 Fase, float Tempo) const
+{
+    const FMetaDaFase* Meta = AcharMeta(MetasDasFases, Fase);
+    return Meta ? static_cast<EPDSMedalha>(PDS::Regras::MedalhaDoTempo(*Meta, Tempo)) : EPDSMedalha::Nenhuma;
 }
 
 bool UPDSInstanciaDoJogo::MarcarDesafioFeito(FName Id)

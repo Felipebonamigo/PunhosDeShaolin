@@ -280,3 +280,13 @@ struct FPDSDestaque
     UPROPERTY(BlueprintReadOnly, Category = "Resultado")
     float Valor = 0.f;
 };
+
+// A medalha do tempo de uma fase (Nucleo/PDSMedalhas.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSMedalha : uint8
+{
+    Nenhuma,
+    Bronze,
+    Prata,
+    Ouro,
+};

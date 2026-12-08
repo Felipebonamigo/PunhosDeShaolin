@@ -304,6 +304,10 @@ void APDSDiretorDaFase::AbrirResultado()
     {
         Luta->ComecouHistoria(this);
     }
+    if (bTemTempoDaFase)
+    {
+        AoTempoDaFase.Broadcast(TempoDeLuta, MedalhaDaFase, bRecordeDeTempo);
+    }
     AoResultado.Broadcast(FichasDaTela, DestaquesDaTela);
 }
 
@@ -518,6 +522,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             MoverCamera(DeltaSeconds, Jogadores);
             return;
         }
+    }
+
+    // O relógio das medalhas: só com alguém de pé e a luta correndo (a pausa nem chama o Tick).
+    if (Vivos > 0 && !bRelogioParado)
+    {
+        TempoDeLuta += DeltaSeconds;
     }
 
     int32 InimigosVivos = 0;
@@ -996,6 +1006,10 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
             }
         }
     }
+    // O tempo antes do registro: a conquista do ouro confere junto com o resto.
+    bRelogioParado = true;
+    MedalhaDaFase = Instancia->RegistrarTempoDaFase(Fase, TempoDeLuta, PontosDoGrupo(Jogadores), bRecordeDeTempo);
+    bTemTempoDaFase = true;
     Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);
     if (Trilha)
     {
