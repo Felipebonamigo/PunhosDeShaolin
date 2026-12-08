@@ -10,6 +10,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSJuntos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPoderes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
@@ -1779,6 +1780,37 @@ void NotaDeEstilo()
     CONFERIR(AcaoDoAcerto(Soco, EReacao::Malabarismo) == EAcaoDeEstilo::Malabarismo);
 }
 
+void JuntosEMelhor()
+{
+    CasoAtual = "juntos é melhor";
+    // Um ajudando: 2,5 s.
+    FLevantar L;
+    CONFERIR(!AvancarLevantar(L, 1, 1.f));
+    CONFERIR(std::fabs(FracaoDoLevantar(L) - 0.4f) < 1e-3);
+    CONFERIR(!AvancarLevantar(L, 1, 1.f));
+    CONFERIR(AvancarLevantar(L, 1, 0.6f));
+    CONFERIR(L.Progresso == 0.f);
+    // Soltar faz voltar devagar, sem passar de zero.
+    AvancarLevantar(L, 1, 2.f);
+    AvancarLevantar(L, 0, 1.f);
+    CONFERIR(std::fabs(L.Progresso - 1.f) < 1e-3);
+    AvancarLevantar(L, 0, 10.f);
+    CONFERIR(L.Progresso == 0.f);
+    // Dois ajudando: 1,5× mais rápido (2,5 / 1,5 ≈ 1,67 s); três: 2×.
+    FLevantar Dois;
+    CONFERIR(!AvancarLevantar(Dois, 2, 1.6f));
+    CONFERIR(AvancarLevantar(Dois, 2, 0.1f));
+    FLevantar Tres;
+    CONFERIR(AvancarLevantar(Tres, 3, 1.25f));
+    FLevantar Demais;
+    CONFERIR(AvancarLevantar(Demais, 9, 1.25f));           // nunca mais que os 3 companheiros possíveis
+    CONFERIR(VidaAoLevantar > 0.f && VidaAoLevantar < 1.f);
+
+    // O chefe cresce com o grupo.
+    CONFERIR(MultiplicadorDoChefe(1) == 1.f && MultiplicadorDoChefe(2) == 1.5f);
+    CONFERIR(MultiplicadorDoChefe(4) == 2.5f && MultiplicadorDoChefe(9) == 2.5f && MultiplicadorDoChefe(0) == 1.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1813,6 +1845,7 @@ int main()
     EsquivaEDirecional();
     TrilhaESom();
     NotaDeEstilo();
+    JuntosEMelhor();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
