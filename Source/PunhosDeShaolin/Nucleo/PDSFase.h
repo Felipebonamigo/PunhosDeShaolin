@@ -24,6 +24,7 @@ struct FFase
     std::string Nome;
     std::string Cenario;
     float Comprimento = 0;      // cm do início até o fim da fase
+    std::string Mapa;           // nível da Unreal (L_Fase1_Patio)
 };
 
 struct FOnda

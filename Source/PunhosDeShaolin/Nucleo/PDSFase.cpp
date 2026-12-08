@@ -25,6 +25,7 @@ std::vector<FFase> LerFases(const std::string& Csv, std::vector<std::string>& Er
             else if (Cabecalho[c] == "Nome") F.Nome = V;
             else if (Cabecalho[c] == "Cenario") F.Cenario = V;
             else if (Cabecalho[c] == "Comprimento") Ok = Ok && LerNumeroDoCsv(V, F.Comprimento);
+            else if (Cabecalho[c] == "Mapa") F.Mapa = V;
         }
         if (!Ok || F.Comprimento <= 0)
         {

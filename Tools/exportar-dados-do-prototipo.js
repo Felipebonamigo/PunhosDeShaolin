@@ -77,5 +77,7 @@ escrever('Ondas.csv', cabecalhoOndas, ondas);
 
 // ── Fases ──────────────────────────────────────────────────────────────────────────────
 // Comprimento: do início da fase até onde o jogador termina, em cm (no mapa, ao longo do eixo do diretor da fase).
-const cabecalhoFases = ['Name', 'Numero', 'Nome', 'Cenario', 'Comprimento'];
-escrever('Fases.csv', cabecalhoFases, Motor.FASES.map(f => [`fase${f.numero}`, f.numero, f.nome, f.cenario, cm(f.comprimento)]));
+// Mapa: o nível da Unreal que o menu abre para a fase.
+const MAPAS = { 0: 'L_Treino', 1: 'L_Fase1_Patio', 2: 'L_Fase2_Floresta', 3: 'L_Fase3_Poco', 4: 'L_Fase4_Torre' };
+const cabecalhoFases = ['Name', 'Numero', 'Nome', 'Cenario', 'Comprimento', 'Mapa'];
+escrever('Fases.csv', cabecalhoFases, Motor.FASES.map(f => [`fase${f.numero}`, f.numero, f.nome, f.cenario, cm(f.comprimento), MAPAS[f.numero] || '']));

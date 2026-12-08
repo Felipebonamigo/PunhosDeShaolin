@@ -3,6 +3,7 @@
 // Cada caso confere uma decisão de design herdada do protótipo web.
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 
 #include <cmath>
@@ -611,7 +612,7 @@ void Fase()
 
     // Fase 1: 4 ondas em ordem, a última com o Mestre Sombra.
     const FFase* Patio = AcharFase(Fases, 1);
-    CONFERIR(Patio && Patio->Nome == "Pátio do Templo" && Patio->Comprimento == 9000.f);
+    CONFERIR(Patio && Patio->Nome == "Pátio do Templo" && Patio->Comprimento == 9000.f && Patio->Mapa == "L_Fase1_Patio");
     if (!Patio) return;
     const std::vector<FOnda> DoPatio = OndasDaFase(Ondas, 1);
     CONFERIR(DoPatio.size() == 4);
@@ -696,6 +697,98 @@ void Vidas()
     PegarItem(EItem::Pergaminho, Vida, 100, Combo);
     CONFERIR(Combo.Chi == ChiMaximo && Combo.Pontos == 2 * PontosDoItem);
 }
+void Progresso()
+{
+    CasoAtual = "progresso";
+    // Vazio, lixo e valores fora da faixa viram padrão; o resto é ignorado.
+    const FProgresso Vazio = LerProgresso("");
+    CONFERIR(Vazio.FaseAlcancada == 1 && Vazio.Recorde == 0 && Vazio.Dificuldade == ENivelDeDificuldade::Normal);
+    CONFERIR(Vazio.Opcoes.Tremor && Vazio.Opcoes.Sangue);
+    const FProgresso Lixo = LerProgresso("\x01\x02 nada=aqui\nfase=99\nrecorde=-5\nmusica=7\nefeitos=abc\ndificuldade=impossivel\n"
+                                         "tremor=talvez\nchave sem igual\n=\nqualidade=media\r\n");
+    CONFERIR(Lixo.FaseAlcancada == UltimaFase);       // preso na última fase
+    CONFERIR(Lixo.Recorde == 0);                      // negativo não entra
+    PERTO(Lixo.Opcoes.Musica, 1.f);                   // preso em 0..1
+    PERTO(Lixo.Opcoes.Efeitos, 0.8f);                 // inválido: padrão
+    CONFERIR(Lixo.Dificuldade == ENivelDeDificuldade::Normal);
+    CONFERIR(Lixo.Opcoes.Tremor);
+    CONFERIR(Lixo.Opcoes.Qualidade == EQualidade::Media);   // com \r do Windows
+    CONFERIR(LerProgresso("fase=0").FaseAlcancada == 1);
+
+    // Escrever e ler devolve o mesmo.
+    FProgresso P;
+    P.FaseAlcancada = 3; P.Recorde = 123456; P.Dificuldade = ENivelDeDificuldade::Dificil;
+    P.Opcoes.Musica = 0.3f; P.Opcoes.Tremor = false; P.Opcoes.Sangue = false; P.Opcoes.Qualidade = EQualidade::Media;
+    P.Estatisticas.Finalizacoes = 42; P.Estatisticas.TempoJogado = 3600;
+    const FProgresso Volta = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Volta.FaseAlcancada == 3 && Volta.Recorde == 123456 && Volta.Dificuldade == ENivelDeDificuldade::Dificil);
+    PERTO(Volta.Opcoes.Musica, 0.3f);
+    CONFERIR(!Volta.Opcoes.Tremor && !Volta.Opcoes.Sangue && Volta.Opcoes.Qualidade == EQualidade::Media);
+    CONFERIR(Volta.Estatisticas.Finalizacoes == 42 && Volta.Estatisticas.TempoJogado == 3600);
+
+    // Fase alcançada nunca volta; recorde só sobe; apagar guarda as opções.
+    RegistrarFaseAlcancada(P, 2);
+    CONFERIR(P.FaseAlcancada == 3);
+    RegistrarFaseAlcancada(P, 9);
+    CONFERIR(P.FaseAlcancada == UltimaFase);
+    CONFERIR(!RegistrarRecorde(P, 100));
+    CONFERIR(RegistrarRecorde(P, 200000) && P.Recorde == 200000);
+    ApagarProgresso(P);
+    CONFERIR(P.FaseAlcancada == 1 && P.Recorde == 0 && P.Estatisticas.Finalizacoes == 0);
+    CONFERIR(!P.Opcoes.Tremor && P.Opcoes.Qualidade == EQualidade::Media);
+
+    PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Facil).Vida, 0.7f);
+    PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Dificil).Dano, 1.4f);
+
+    // Menu: "Continuar" só depois da fase 1.
+    FProgresso Novo;
+    CONFERIR(ItensDoMenu(Novo).size() == 3 && ItensDoMenu(Novo)[0] == EItemDoMenu::NovoJogo);
+    Novo.FaseAlcancada = 2;
+    CONFERIR(ItensDoMenu(Novo).size() == 4 && ItensDoMenu(Novo)[1] == EItemDoMenu::Continuar);
+
+    // De uma fase para a outra: pelo menos metade da vida.
+    FJogadorSalvo Salvo; Salvo.Vida = 20;
+    PERTO(VidaAoEntrarNaFase(Salvo, 100), 50.f);
+    Salvo.Vida = 80;
+    PERTO(VidaAoEntrarNaFase(Salvo, 100), 80.f);
+    Salvo.Vida = 500;
+    PERTO(VidaAoEntrarNaFase(Salvo, 120), 120.f);
+}
+
+void Escolha()
+{
+    CasoAtual = "escolha dos monges";
+    FEscolha E;
+    CONFERIR(!EscolhaPronta(E));
+    MudarMonge(E, 1, +1);
+    CONFERIR(E.Jogador1 == 1);
+    MudarMonge(E, 1, +1);
+    CONFERIR(E.Jogador1 == 0);                         // dá a volta
+    MudarMonge(E, 1, -1);
+    CONFERIR(E.Jogador1 == 1);
+    MudarMonge(E, 2, +1);
+    CONFERIR(E.Jogador2 == 1);                         // o 2 não mexe sem entrar
+    ConfirmarMonge(E, 1);
+    MudarMonge(E, 1, +1);
+    CONFERIR(E.Jogador1 == 1);                         // confirmado não muda
+    CONFERIR(EscolhaPronta(E));
+    CONFERIR(MongesEscolhidos(E).size() == 1 && MongesEscolhidos(E)[0] == "shen");
+
+    EntrarJogador2(E);
+    CONFERIR(E.Jogador2 == 0);                         // entra no outro monge
+    CONFERIR(!EscolhaPronta(E));                       // espera o 2 confirmar
+    MudarMonge(E, 2, +1);
+    CONFERIR(E.Jogador2 == 1);                         // pode ser o mesmo monge
+    ConfirmarMonge(E, 2);
+    CONFERIR(EscolhaPronta(E));
+    CONFERIR(MongesEscolhidos(E).size() == 2 && MongesEscolhidos(E)[1] == "shen");
+
+    // Voltar desfaz na ordem: confirmação do 2, entrada do 2, confirmação do 1, e então sai para o menu.
+    CONFERIR(VoltarNaEscolha(E) && !E.Jogador2Confirmou);
+    CONFERIR(VoltarNaEscolha(E) && !E.Jogador2Entrou);
+    CONFERIR(VoltarNaEscolha(E) && !E.Jogador1Confirmou);
+    CONFERIR(!VoltarNaEscolha(E));
+}
 } // namespace
 
 int main()
@@ -718,6 +811,8 @@ int main()
     Chefes();
     Fase();
     Vidas();
+    Progresso();
+    Escolha();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
