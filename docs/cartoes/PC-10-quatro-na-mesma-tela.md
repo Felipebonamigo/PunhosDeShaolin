@@ -69,7 +69,7 @@ entrando com Start no meio da luta.
 
 ## Fica para depois
 - Golpe Conjunto para quem está de chi cheio junto.
-- Sangue e desmembramento: cartão PC-11.
+- Sangue e desmembramento: cartão PC-11 (já escrito).
 - Pausa (Start de quem já está dentro).
 
 ## Diário

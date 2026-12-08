@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-11 na nuvem (sangue e desmembramento)
+- Núcleo `Nucleo/PDSSangue.*`, testado: natureza do golpe (pancada, corte, fogo), sangue por acerto, desmembramento
+  de inimigo que morre (pé → perna, mão → braço, corte às vezes a cabeça, finalização sempre a cabeça, chefe só na
+  finalização), limites de partes e manchas. `FAcertoEntrada` ganhou natureza, pé e especial. 384 conferências.
+- `UPDSComponenteSangue` em todo lutador e inimigo: jatos, manchas, poça, roupa suja, queimado, osso escondido,
+  parte voando, tampa e jorro no toco. Subsistema tira as partes e manchas mais antigas. Conferidor: 0 erros em 41.
+
 ## 08/12/2026: PC-10 na nuvem (até 4 na mesma tela)
 - Decisões novas do Felipe em `CLAUDE.md`: até 4 jogadores na mesma tela; sensação de *Shaolin Monks* como
   referência (sem copiar nada de MK); muito realismo e efeito; bastante sangue e desmembramento, desligável.
