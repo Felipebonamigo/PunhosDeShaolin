@@ -1,0 +1,17 @@
+Id,Lutador,Ordem,Nome,Passos,Dica
+long1,long,1,Primeiros Passos,soco1 soco2 soco3,"Soco três vezes, sem pressa e sem parar."
+long2,long,2,Pé e Punho,soco1 soco2 chute,O chute fecha a sequência e empurra o boneco.
+long3,long,3,Joelho no Lugar,agarrar joelhada joelhada arremessar,"Agarre, duas joelhadas, e jogue longe."
+long4,long,4,Descida do Dragão,chuteAereo soco1 soco2 soco3,Pule e chute; ao cair já emende os socos.
+long5,long,5,Folha no Vento,esquiva soco1 soco2 soco3,Esquive no último instante e responda na hora.
+long6,long,6,Brasa Acesa,investida soco1 soco2 especial,A investida abre; o Sopro do Dragão fecha.
+long7,long,7,Garra no Fim,soco1 soco2 soco3 garraFlamejante,Guarde chi para o poder no fim do combo.
+long8,long,8,O Dragão Completo,soco1 soco2 soco3 especial finalizar,Deixe o boneco tonto e finalize.
+shen1,shen,1,Primeiros Passos,soco1 soco2 soco3,"Três golpes de bastão, sem pressa e sem parar."
+shen2,shen,2,Ponta e Pé,soco1 soco2 chute,O chute fecha a sequência e empurra o boneco.
+shen3,shen,3,Joelho no Lugar,agarrar joelhada joelhada arremessar,"Agarre, duas joelhadas, e jogue longe."
+shen4,shen,4,Galho que Cai,chuteAereo soco1 soco2 soco3,Pule e chute; ao cair já emende o bastão.
+shen5,shen,5,Bambu que Verga,esquiva soco1 soco2 soco3,Esquive no último instante e responda na hora.
+shen6,shen,6,Vento Forte,investida soco1 soco2 especial,A investida abre; a Tempestade do Bastão fecha.
+shen7,shen,7,Montanha Partida,soco1 soco2 soco3 rachaMontanha,Guarde chi para o poder no fim do combo.
+shen8,shen,8,A Montanha Inteira,soco1 soco2 soco3 especial finalizar,Deixe o boneco tonto e finalize.

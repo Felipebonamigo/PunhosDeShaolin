@@ -7,6 +7,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
@@ -1929,7 +1930,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 21);
+    CONFERIR(Todas.size() == 22);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2422,6 +2423,94 @@ void Acessibilidade()
     CONFERIR(Q.Opcoes.Paleta == EPaletaDosJogadores::Daltonismo);
 }
 
+void DesafiosDeCombo()
+{
+    CasoAtual = "desafios de combo";
+    std::vector<std::string> Erros;
+    const std::vector<FDesafio> Todos = LerDesafios(LerArquivo("Data/Desafios.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todos.size() == 16);
+    // Todo passo é um evento conhecido ou um golpe do lutador (Golpes.csv ou GolpesDosPoderes.csv).
+    std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
+    Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
+    for (const FDesafio& D : Todos)
+    {
+        for (const std::string& Passo : D.Passos)
+        {
+            bool Existe = EhEventoDeDesafio(Passo);
+            for (const FGolpe& G : Golpes) Existe = Existe || (G.Lutador == D.Lutador && G.Id == Passo);
+            CONFERIR(Existe);
+        }
+        CONFERIR(D.Dica.size() < 110);
+    }
+    const std::vector<FDesafio> DoLong = DesafiosDoLutador(Todos, "long");
+    CONFERIR(DoLong.size() == 8 && DoLong[0].Id == "long1" && DoLong[7].Id == "long8");
+    CONFERIR((DoLong[2].Passos == std::vector<std::string>{"agarrar", "joelhada", "joelhada", "arremessar"}));
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FDesafio> Ruins = LerDesafios(
+        "Id,Lutador,Ordem,Nome,Passos,Dica\n"
+        "a,long,1,A,soco1  soco2 ,\n"
+        "a,long,2,Repetido,soco1,\n"
+        "b,long,3,Sem passos,,\n"
+        "c,,4,Sem lutador,soco1,\n"
+        "d,long,x,Ordem ruim,soco1,\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 4);
+    CONFERIR((Ruins[0].Passos == std::vector<std::string>{"soco1", "soco2"}));
+
+    // Fazendo o desafio: passo a passo, com eco ignorado.
+    const FDesafio& Combo = DoLong[1];      // soco1 soco2 chute
+    FTreinoDeDesafio T;
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "soco1") == EResultadoDoDesafio::Avancou && T.Passo == 1);
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "soco1") == EResultadoDoDesafio::Ignorado && T.Passo == 1);   // eco
+    AvancarDesafio(T, 0.2f);
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "soco2") == EResultadoDoDesafio::Avancou && T.Passo == 2);
+    AvancarDesafio(T, 0.4f);
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "chute") == EResultadoDoDesafio::Completou && T.Passo == 0);
+    // Fora da ordem recomeça; se for o primeiro passo, já conta.
+    AvisarAcaoDoDesafio(T, Combo, "soco1");
+    AvancarDesafio(T, 0.5f);
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "chute") == EResultadoDoDesafio::Errou && T.Passo == 0);
+    AvisarAcaoDoDesafio(T, Combo, "soco1");
+    AvancarDesafio(T, 0.5f);
+    AvisarAcaoDoDesafio(T, Combo, "soco2");
+    AvancarDesafio(T, 0.5f);
+    CONFERIR(AvisarAcaoDoDesafio(T, Combo, "soco1") == EResultadoDoDesafio::Errou && T.Passo == 1);
+    // Ação solta sem desafio começado: ignorada.
+    FTreinoDeDesafio U;
+    CONFERIR(AvisarAcaoDoDesafio(U, Combo, "agarrar") == EResultadoDoDesafio::Ignorado);
+    // Demorou: recomeça.
+    FTreinoDeDesafio V;
+    AvisarAcaoDoDesafio(V, Combo, "soco1");
+    CONFERIR(!AvancarDesafio(V, JanelaEntrePassos - 0.1f));
+    CONFERIR(AvancarDesafio(V, 0.2f) && V.Passo == 0);
+    CONFERIR(!AvancarDesafio(V, 5.f));                   // parado, não "recomeça" de novo
+    // Desafio de um passo só.
+    FDesafio Um;
+    Um.Passos = {"chuteAereo"};
+    FTreinoDeDesafio W;
+    CONFERIR(AvisarAcaoDoDesafio(W, Um, "soco1") == EResultadoDoDesafio::Ignorado);
+    CONFERIR(AvisarAcaoDoDesafio(W, Um, "chuteAereo") == EResultadoDoDesafio::Completou);
+
+    // Progresso: próximo desafio, marcar, ida e volta, conquista.
+    FDesafiosFeitos Feitos;
+    CONFERIR(ProximoDesafio(DoLong, Feitos) == 0);
+    CONFERIR(MarcarDesafio(Feitos, "long1") && !MarcarDesafio(Feitos, "long1") && !MarcarDesafio(Feitos, ""));
+    CONFERIR(ProximoDesafio(DoLong, Feitos) == 1);
+    FProgresso P;
+    P.Desafios = Feitos;
+    CONFERIR(LerProgresso(EscreverProgresso(P)).Desafios.Ids == Feitos.Ids);
+    CONFERIR(LerProgresso("desafio.long3=nao\n").Desafios.Ids.empty());
+    FProgresso Todo;
+    for (const FDesafio& D : Todos) MarcarDesafio(Todo.Desafios, D.Id);
+    CONFERIR(ProximoDesafio(DoLong, Todo.Desafios) == -1);
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    const std::vector<std::string> Novas = ConferirConquistasDoProgresso(Conquistas, Todo);
+    CONFERIR(std::find(Novas.begin(), Novas.end(), "mestreDoTreino") != Novas.end());
+    CONFERIR(Erros.empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2465,6 +2554,7 @@ int main()
     ResultadoDaFase();
     Sobrevivencia();
     Acessibilidade();
+    DesafiosDeCombo();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

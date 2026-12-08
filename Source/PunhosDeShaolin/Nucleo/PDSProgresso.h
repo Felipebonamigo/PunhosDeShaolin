@@ -8,6 +8,7 @@
 #include "PDSAcessibilidade.h"
 #include "PDSCaminho.h"
 #include "PDSConquistas.h"
+#include "PDSDesafios.h"
 #include "PDSDicas.h"
 #include "PDSFase.h"
 #include "PDSRegras.h"
@@ -69,6 +70,7 @@ struct FProgresso
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
     FConquistas Conquistas;     // contadores e conquistas ganhas (Nucleo/PDSConquistas.h); o novo jogo não zera
     FDicasVistas DicasVistas;   // quantas vezes cada dica já apareceu (Nucleo/PDSDicas.h); o novo jogo não zera
+    FDesafiosFeitos Desafios;   // desafios de combo feitos na sala de treino (Nucleo/PDSDesafios.h); o novo jogo não zera
     FRecordeDaSobrevivencia Sobrevivencia;  // melhor onda e pontos (Nucleo/PDSSobrevivencia.h); o novo jogo não zera
 };
 
