@@ -12,6 +12,7 @@
 #include "PDSTipos.h"
 #include "PDSSubsistemaLuta.generated.h"
 
+class APDSDiretorDaFase;
 class APDSInimigo;
 class UDecalComponent;
 
@@ -86,6 +87,17 @@ public:
     // O monge apertou um botão: com a cena rodando, o botão é dela (devolve true e o lutador não golpeia).
     bool ApertarNaCenaFinal(AActor* Monge, EPDSBotaoDoFim Botao);
 
+    // ── Cena da história (o diretor da fase toca; Data/Cenas.csv e Data/Falas.csv) ─────────
+    // Só as cenas que param a luta passam por aqui: os botões vão para elas, e os monges não andam.
+    void ComecouHistoria(APDSDiretorDaFase* Quem) { DiretorNaHistoria = Quem; }
+    void TerminouHistoria(APDSDiretorDaFase* Quem) { if (DiretorNaHistoria.Get() == Quem) { DiretorNaHistoria.Reset(); } }
+
+    UFUNCTION(BlueprintPure, Category = "Luta")
+    bool HistoriaRodando() const { return DiretorNaHistoria.IsValid(); }
+
+    // Com uma cena da história rodando, qualquer botão adianta a fala (devolve true e o lutador não golpeia).
+    bool ApertarNaHistoria();
+
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);
 
@@ -126,6 +138,7 @@ private:
 
     UPROPERTY()
     TWeakObjectPtr<APDSInimigo> ChefeNaCena;
+    TWeakObjectPtr<APDSDiretorDaFase> DiretorNaHistoria;
 
     TArray<TWeakObjectPtr<AActor>> Partes;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;

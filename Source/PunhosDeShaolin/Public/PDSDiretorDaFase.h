@@ -15,7 +15,9 @@
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
 #include "PDSFase.h"
+#include "PDSHistoria.h"
 #include "PDSJuntos.h"
+#include "PDSTipos.h"
 #include "PDSDiretorDaFase.generated.h"
 
 class APDSInimigo;
@@ -38,6 +40,9 @@ struct FPDSRegistroDoJogador
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoOnda, int32, Onda, int32, Total);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoFase);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoJogador, APDSLutador*, Jogador);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoComecarCena, FName, Cena, FText, Titulo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFala, FName, Quem, FText, Texto, float, Duracao);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFimDaCena, FName, Cena, bool, bPulou);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSDiretorDaFase : public AActor
@@ -132,6 +137,33 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase")
     float GetProgressoParaLevantar(APDSLutador* Jogador) const;
 
+    // ── Cenas da história (Data/Cenas.csv e Data/Falas.csv; regras em Nucleo/PDSHistoria.h) ──
+    // Desligado, a fase não toca cena nenhuma (bom para testar a luta).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|História")
+    bool bTocarCenas = true;
+
+    // A cena começou: o Blueprint toca o Level Sequence dela (L_Cena_1_2 para a "1.2"; sem sequência, só legendas).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|História")
+    FPDSAoComecarCena AoComecarCena;
+
+    // Uma legenda: quem fala (long, shen, wu, kuro, feiticeiro, almas), o texto e quanto tempo fica.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|História")
+    FPDSAoFala AoFala;
+
+    // A cena acabou (ou foi pulada): o Blueprint para a sequência e tira a legenda.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|História")
+    FPDSAoFimDaCena AoFimDaCena;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|História")
+    bool EstaNaHistoria() const { return bNaHistoria; }
+
+    // De 0 a 1: o círculo de "segure para pular".
+    UFUNCTION(BlueprintPure, Category = "Fase|História")
+    float GetFracaoDoPular() const;
+
+    // Um botão de qualquer monge (pelo subsistema): adianta a fala.
+    void AdiantarFalaDaHistoria();
+
     // ── Comandos e leitura ──────────────────────────────────────────────────────────────
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
     UFUNCTION(BlueprintCallable, Category = "Fase")
@@ -177,6 +209,20 @@ private:
     static int32 IndiceDoJogador(const APDSLutador* Jogador);
     void ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const;
     void ConcluirFase(const TArray<APDSLutador*>& Jogadores);
+
+    // O que vem quando a fila de cenas acaba.
+    enum class EDepoisDaHistoria : uint8 { Nada, ComecarOnda, ProximaFase };
+    bool LerHistoria();
+    // Põe na fila as cenas do momento; devolve false se não há nenhuma (e então nada espera).
+    bool TocarMomento(PDS::Regras::EMomentoDaCena Momento, EDepoisDaHistoria Depois);
+    void TocarProximaCena();
+    void RodarHistoria(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
+    void AcabarHistoria();
+    void SoltarOnda();
+    void EsperarProximaFase();
+
+    UFUNCTION()
+    void QuandoChefeMudarEtapa(EPDSEtapaDoChefe Etapa);
     void AbrirProximaFase();
 
     FText NomeDaFase;
@@ -192,4 +238,14 @@ private:
     bool bCameraPronta = false;
     float TempoNaFase = 0.f;
     bool bAvisouComeco = false;     // a primeira dica da fase já foi pedida
+
+    std::vector<PDS::Regras::FCenaDaHistoria> CenasDaHistoria;
+    std::vector<PDS::Regras::FFala> Falas;
+    std::vector<std::string> FilaDeCenas;
+    PDS::Regras::FTocadorDeCena Tocador;
+    bool bNaHistoria = false;
+    bool bHistoriaParaALuta = false;    // a da transformação só põe legendas: a luta segue
+    bool bComecoTocado = false;
+    bool bTransformacaoTocada = false;
+    EDepoisDaHistoria DepoisDaHistoria = EDepoisDaHistoria::Nada;
 };

@@ -20,6 +20,8 @@
 #include "PunhosDeShaolin.h"
 #include "TimerManager.h"
 
+#include <algorithm>
+
 using namespace PDS::Regras;
 
 namespace
@@ -58,6 +60,10 @@ void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
     bTabelasOk = LerTabelas();
+    if (bTocarCenas && !LerHistoria())
+    {
+        bTocarCenas = false;
+    }
     if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
     {
         Luta->AoInimigoMorrer.AddDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
@@ -89,6 +95,156 @@ bool APDSDiretorDaFase::LerTabelas()
     Ondas = OndasDaFase(Todas, Fase);
     UE_LOG(LogPunhos, Log, TEXT("Fase %d (%s): %d ondas, %.0f cm."), Fase, *NomeDaFase.ToString(), static_cast<int32>(Ondas.size()), Comprimento);
     return true;
+}
+
+bool APDSDiretorDaFase::LerHistoria()
+{
+    std::string TextoCenas, TextoFalas;
+    if (!LerArquivoDeDados(TEXT("Cenas.csv"), TextoCenas) || !LerArquivoDeDados(TEXT("Falas.csv"), TextoFalas))
+    {
+        return false;
+    }
+    std::vector<std::string> Erros;
+    CenasDaHistoria = LerCenas(TextoCenas, Erros);
+    Falas = LerFalas(TextoFalas, CenasDaHistoria, Erros);
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Cenas/Falas: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    return true;
+}
+
+bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria Depois)
+{
+    if (!bTocarCenas || bNaHistoria)
+    {
+        return false;
+    }
+    EFinalDaCena Final = EFinalDaCena::Disciplina;
+    if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Final = Instancia->GetFinalDaHistoria() == EPDSFinal::Raiva ? EFinalDaCena::Raiva : EFinalDaCena::Disciplina;
+    }
+    FilaDeCenas = CenasDoMomento(CenasDaHistoria, Fase, Momento, Final);
+    if (FilaDeCenas.empty())
+    {
+        return false;
+    }
+    std::reverse(FilaDeCenas.begin(), FilaDeCenas.end());     // tira do fim: a primeira da tabela sai primeiro
+    bNaHistoria = true;
+    bHistoriaParaALuta = Momento != EMomentoDaCena::Transformacao;
+    DepoisDaHistoria = Depois;
+    if (bHistoriaParaALuta)
+    {
+        if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+        {
+            Luta->ComecouHistoria(this);
+        }
+    }
+    TocarProximaCena();
+    return true;
+}
+
+void APDSDiretorDaFase::TocarProximaCena()
+{
+    if (FilaDeCenas.empty())
+    {
+        AcabarHistoria();
+        return;
+    }
+    const std::string Id = FilaDeCenas.back();
+    FilaDeCenas.pop_back();
+    Tocador = ComecarCenaDaHistoria(Falas, Id);
+    FText Titulo;
+    for (const FCenaDaHistoria& Cena : CenasDaHistoria)
+    {
+        if (Cena.Id == Id)
+        {
+            Titulo = FText::FromString(UTF8_TO_TCHAR(Cena.Titulo.c_str()));
+        }
+    }
+    AoComecarCena.Broadcast(FName(UTF8_TO_TCHAR(Id.c_str())), Titulo);
+}
+
+void APDSDiretorDaFase::RodarHistoria(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores)
+{
+    // Só as cenas que param a luta se pulam (na da transformação o agarrar é da luta).
+    bool bAlguemSegurando = false;
+    if (bHistoriaParaALuta)
+    {
+        for (const APDSLutador* Jogador : Jogadores)
+        {
+            bAlguemSegurando |= Jogador && Jogador->Combate && Jogador->Combate->EstaSegurandoAgarrar();
+        }
+    }
+    for (const FEventoDaHistoria& Evento : AvancarCenaDaHistoria(Tocador, DeltaSeconds, bAlguemSegurando))
+    {
+        if (Evento.Tipo == EEventoDaHistoria::Fala)
+        {
+            const FFala& Fala = Tocador.Falas[static_cast<size_t>(Evento.Fala)];
+            AoFala.Broadcast(FName(UTF8_TO_TCHAR(Fala.Quem.c_str())), FText::FromString(UTF8_TO_TCHAR(Fala.Texto.c_str())),
+                DuracaoDaFala(Fala));
+            continue;
+        }
+        const FName Cena(UTF8_TO_TCHAR(Tocador.Cena.c_str()));
+        AoFimDaCena.Broadcast(Cena, Tocador.Pulou);
+        if (Tocador.Pulou)
+        {
+            FilaDeCenas.clear();     // pular leva as cenas seguintes do mesmo momento junto
+        }
+        TocarProximaCena();
+        return;
+    }
+}
+
+void APDSDiretorDaFase::AcabarHistoria()
+{
+    bNaHistoria = false;
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->TerminouHistoria(this);
+    }
+    const EDepoisDaHistoria Depois = DepoisDaHistoria;
+    DepoisDaHistoria = EDepoisDaHistoria::Nada;
+    switch (Depois)
+    {
+    case EDepoisDaHistoria::ComecarOnda:
+        SoltarOnda();
+        break;
+    case EDepoisDaHistoria::ProximaFase:
+        EsperarProximaFase();
+        break;
+    case EDepoisDaHistoria::Nada:
+        break;
+    }
+}
+
+void APDSDiretorDaFase::AdiantarFalaDaHistoria()
+{
+    if (bNaHistoria)
+    {
+        AdiantarFala(Tocador);
+    }
+}
+
+float APDSDiretorDaFase::GetFracaoDoPular() const
+{
+    return bNaHistoria ? FracaoDoPular(Tocador) : 0.f;
+}
+
+void APDSDiretorDaFase::QuandoChefeMudarEtapa(EPDSEtapaDoChefe Etapa)
+{
+    if (Etapa == EPDSEtapaDoChefe::Transformando && !bTransformacaoTocada)
+    {
+        bTransformacaoTocada = true;
+        TocarMomento(EMomentoDaCena::Transformacao, EDepoisDaHistoria::Nada);
+    }
+}
+
+void APDSDiretorDaFase::SoltarOnda()
+{
+    ComecarOnda();
+    AoOndaComecar.Broadcast(Estado.Onda + 1, static_cast<int32>(Ondas.size()));
 }
 
 float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
@@ -124,7 +280,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     {
         return;
     }
-    if (Instancia && !bAvisouComeco && TempoNaFase > 1.5f)
+    if (!bComecoTocado)
+    {
+        bComecoTocado = true;
+        TocarMomento(EMomentoDaCena::Comeco, EDepoisDaHistoria::Nada);
+    }
+    if (Instancia && !bAvisouComeco && !bNaHistoria && TempoNaFase > 1.5f)
     {
         bAvisouComeco = true;
         Instancia->AvisarDica(TEXT("comecouAFase"));
@@ -143,6 +304,17 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             Avanco = Vivos == 0 ? Onde : FMath::Max(Avanco, Onde);
             Soma += Onde;
             ++Vivos;
+        }
+    }
+
+    // Cena da história: a que para a luta só deixa a câmera andar.
+    if (bNaHistoria)
+    {
+        RodarHistoria(DeltaSeconds, Jogadores);
+        if (bNaHistoria && bHistoriaParaALuta)
+        {
+            MoverCamera(DeltaSeconds, Jogadores);
+            return;
         }
     }
 
@@ -180,8 +352,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos))
         {
         case EEventoDaFase::OndaComecou:
-            ComecarOnda();
-            AoOndaComecar.Broadcast(Estado.Onda + 1, static_cast<int32>(Ondas.size()));
+            // A onda do chefe abre com a cena dele; os inimigos entram quando ela acaba.
+            if (Ondas[static_cast<size_t>(Estado.Onda)].Chefe.empty() || !TocarMomento(EMomentoDaCena::Chefe, EDepoisDaHistoria::ComecarOnda))
+            {
+                SoltarOnda();
+            }
             break;
         case EEventoDaFase::OndaVencida:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
@@ -232,8 +407,12 @@ void APDSDiretorDaFase::ComecarOnda()
     if (!Onda.Chefe.empty())
     {
         // O chefe cresce com o grupo (os comuns já vêm em maior número).
-        FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
+        APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
             MultiplicadorDoChefe(JogadoresNaOnda));
+        if (Chefe)
+        {
+            Chefe->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
+        }
     }
 }
 
@@ -560,6 +739,8 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (!Instancia || Fase <= 0)
     {
+        // O treino não conta para o progresso, mas a cena do fim (os sinos param) toca.
+        TocarMomento(EMomentoDaCena::Fim, EDepoisDaHistoria::Nada);
         return;
     }
     TArray<APDSLutador*> PorIndice;
@@ -585,6 +766,15 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
     {
         Trilha->TocarVitoria();
     }
+    // O registro vem antes: o final da 4.5 já sai do placar com os inimigos desta fase.
+    if (!TocarMomento(EMomentoDaCena::Fim, EDepoisDaHistoria::ProximaFase))
+    {
+        EsperarProximaFase();
+    }
+}
+
+void APDSDiretorDaFase::EsperarProximaFase()
+{
     GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, FMath::Max(0.01f, TempoAteAProximaFase));
 }
 

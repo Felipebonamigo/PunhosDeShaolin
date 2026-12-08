@@ -250,14 +250,14 @@ bool APDSLutador::CenaRodando() const
 {
     const UWorld* Mundo = GetWorld();
     const UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-    return Luta && Luta->CenaFinalRodando();
+    return Luta && (Luta->CenaFinalRodando() || Luta->HistoriaRodando());
 }
 
 bool APDSLutador::BotaoDaCena(EPDSBotaoDoFim Botao)
 {
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-    return Luta && Luta->ApertarNaCenaFinal(this, Botao);
+    return Luta && (Luta->ApertarNaHistoria() || Luta->ApertarNaCenaFinal(this, Botao));
 }
 
 void APDSLutador::SoltouDirecional()
@@ -272,13 +272,17 @@ void APDSLutador::SoltouMover()
 
 void APDSLutador::ApertouAgarrar()
 {
+    // Segurar vale antes da cena: segurar o agarrar por 1 s pula a cena da história.
+    if (Combate)
+    {
+        Combate->DefinirSegurandoAgarrar(true);
+    }
     if (BotaoDaCena(EPDSBotaoDoFim::Agarrar))
     {
         return;
     }
     if (Combate)
     {
-        Combate->DefinirSegurandoAgarrar(true);
         Combate->Agarrar();
     }
 }
