@@ -90,6 +90,14 @@ struct FAlvo
     bool Chefe = false;
 };
 
+// Do que é feito o golpe: decide o sangue e o desmembramento (Nucleo/PDSSangue.h).
+enum class ENatureza
+{
+    Pancada,    // soco, chute, bastão, pancada
+    Corte,      // lâmina, flecha, shuriken
+    Fogo,       // queima em vez de sangrar
+};
+
 struct FAcertoEntrada
 {
     float Dano = 0;
@@ -98,6 +106,9 @@ struct FAcertoEntrada
     bool Derruba = false;
     bool IgnoraDefesa = false;
     ELado LadoDaOrigem = ELado::Jogador;
+    ENatureza Natureza = ENatureza::Pancada;
+    bool ComOPe = false;        // chute, investida, joelhada: o golpe arranca perna, não braço
+    bool Especial = false;      // poder de chi: mais chance de arrancar
 };
 
 enum class EReacao
@@ -207,6 +218,11 @@ EJoelhada PedirJoelhada(FAgarrao& Agarrao);
 // O golpe da joelhada: o dano é o da linha "joelhada" do lutador; não empurra nem derruba (o preso fica preso).
 FAcertoEntrada AcertoDaJoelhada(const FGolpe& Joelhada);
 
+// Natureza pela coluna Som (lamina, flecha → corte; fogo → fogo) e pelo Projetil (fogo, caveira, flecha, shuriken).
+ENatureza NaturezaDoGolpe(const FGolpe& Golpe);
+// O golpe da linha da tabela, com natureza, pé e especial já preenchidos (o giro passa Derruba à parte).
+FAcertoEntrada AcertoDoGolpe(const FGolpe& Golpe);
+
 // Arremesso: o preso voa para a frente, atropela quem estiver no caminho e se machuca na queda.
 // Nada disso enche chi (como o projétil), mas conta no combo de quem arremessou.
 constexpr float VelocidadeDoArremesso = 1800.f;     // cm/s para a frente (720 px/s)
@@ -250,6 +266,8 @@ struct FProjetil
     float AlcanceMaximo = 2000.f;   // cm
     float Congela = 0.04f;          // s de congelamento no alvo
     ELado Lado = ELado::Jogador;
+    ENatureza Natureza = ENatureza::Pancada;
+    bool Especial = false;
 };
 
 constexpr float VidaDoProjetil = 2.5f;

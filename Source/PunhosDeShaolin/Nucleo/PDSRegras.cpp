@@ -162,6 +162,29 @@ FAcertoEntrada AcertoDaJoelhada(const FGolpe& Joelhada)
     FAcertoEntrada E;
     E.Dano = Joelhada.Dano;
     E.LadoDaOrigem = ELado::Jogador;
+    E.Natureza = NaturezaDoGolpe(Joelhada);
+    E.ComOPe = true;
+    return E;
+}
+
+ENatureza NaturezaDoGolpe(const FGolpe& Golpe)
+{
+    if (Golpe.Projetil == "fogo" || Golpe.Projetil == "caveira" || Golpe.Som == "fogo") return ENatureza::Fogo;
+    if (Golpe.Projetil == "flecha" || Golpe.Projetil == "shuriken" || Golpe.Som == "lamina" || Golpe.Som == "flecha")
+        return ENatureza::Corte;
+    return ENatureza::Pancada;
+}
+
+FAcertoEntrada AcertoDoGolpe(const FGolpe& Golpe)
+{
+    FAcertoEntrada E;
+    E.Dano = Golpe.Dano;
+    E.Recuo = Golpe.Recuo;
+    E.Lanca = Golpe.Lanca;
+    E.Derruba = Golpe.Derruba;
+    E.Natureza = NaturezaDoGolpe(Golpe);
+    E.ComOPe = Golpe.Id.rfind("chute", 0) == 0 || Golpe.Id == "investida" || Golpe.Id == "joelhada";
+    E.Especial = Golpe.Chi > 0 || Golpe.Id == "especial";
     return E;
 }
 
@@ -215,6 +238,8 @@ FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
     P.AlcanceMaximo = Golpe.Velocidade * VidaDoProjetil;
     P.Congela = CongelamentoDoProjetil;
     P.Lado = Lado;
+    P.Natureza = NaturezaDoGolpe(Golpe);
+    P.Especial = Golpe.Chi > 0;
     return P;
 }
 
@@ -232,6 +257,8 @@ FAcertoEntrada AcertoDoProjetil(const FProjetil& Projetil)
     Entrada.Recuo = Projetil.Recuo;
     Entrada.Derruba = Projetil.Derruba;
     Entrada.LadoDaOrigem = Projetil.Lado;
+    Entrada.Natureza = Projetil.Natureza;
+    Entrada.Especial = Projetil.Especial;
     return Entrada;
 }
 

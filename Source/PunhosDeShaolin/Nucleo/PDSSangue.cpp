@@ -1,0 +1,96 @@
+// PUNHOS DE SHAOLIN — sangue e desmembramento. Ver PDSSangue.h.
+#include "PDSSangue.h"
+
+#include <algorithm>
+
+namespace PDS
+{
+namespace Regras
+{
+
+FSangue SangueDoAcerto(const FAcertoEntrada& Entrada, EReacao Reacao, bool SangueLigado)
+{
+    FSangue S;
+    if (!SangueLigado || Reacao == EReacao::Bloqueou || Entrada.Dano <= 0.f) return S;
+    const bool Morreu = Reacao == EReacao::Morto;
+    if (Entrada.Natureza == ENatureza::Fogo)
+    {
+        S.Queima = true;
+        return S;
+    }
+    float I = std::max(IntensidadeMinima, std::min(1.f, Entrada.Dano / DanoDeSangueCheio));
+    if (Entrada.Natureza == ENatureza::Corte) I = std::min(1.f, I * CorteSangraMais);
+    if (Morreu) I = 1.f;
+    S.Intensidade = I;
+    S.Jatos = 1 + static_cast<int>(I * 3.f) + (Entrada.Natureza == ENatureza::Corte ? 2 : 0) + (Morreu ? 2 : 0);
+    S.Jatos = std::min(JatosNoMaximo, S.Jatos);
+    S.Respingo = I >= 0.3f || Morreu;
+    S.Poca = Morreu;
+    S.SujarCorpo = SujeiraPorAcerto * I * (Entrada.Natureza == ENatureza::Corte ? 2.f : 1.f);
+    return S;
+}
+
+namespace
+{
+int Indice(EParte Parte) { return static_cast<int>(Parte) - 1; }
+
+bool Livre(const FCorpo& Corpo, EParte Parte)
+{
+    return Parte != EParte::Nenhuma && !Corpo.Arrancada[Indice(Parte)];
+}
+
+EParte DoLado(bool Perna, bool Direita)
+{
+    if (Perna) return Direita ? EParte::PernaDireita : EParte::PernaEsquerda;
+    return Direita ? EParte::BracoDireito : EParte::BracoEsquerdo;
+}
+} // namespace
+
+FCorte DecidirCorte(const FPedidoDeCorte& Pedido, FCorpo& Corpo, FAleatorio& Rng)
+{
+    FCorte Corte;
+    const FAcertoEntrada& E = Pedido.Entrada;
+    if (!Pedido.SangueLigado || !Pedido.Morreu) return Corte;
+
+    EParte Parte = EParte::Nenhuma;
+    if (Pedido.Finalizacao)
+    {
+        Parte = EParte::Cabeca;
+    }
+    else
+    {
+        // Chefe só perde parte na finalização; fogo queima, não arranca.
+        if (Pedido.Chefe || E.Natureza == ENatureza::Fogo) return Corte;
+        float Chance = E.Natureza == ENatureza::Corte ? ChanceNoCorte
+                     : E.Dano >= 14.f ? ChanceNaPancadaForte
+                     : E.Dano >= 10.f ? ChanceNaPancadaMedia : ChanceNaPancadaFraca;
+        if (E.Especial) Chance += ChanceAMaisNoEspecial;
+        if (!Rng.Chance(std::min(1.f, Chance))) return Corte;
+        if (E.Natureza == ENatureza::Corte && Rng.Chance(CabecaNoCorte)) Parte = EParte::Cabeca;
+        else Parte = DoLado(E.ComOPe, Pedido.GolpeDaDireita);
+    }
+
+    // Já arrancada: tenta a do outro lado; a cabeça não tem outra.
+    if (!Livre(Corpo, Parte))
+    {
+        if (Parte == EParte::Cabeca) return Corte;
+        const bool Perna = Parte == EParte::PernaEsquerda || Parte == EParte::PernaDireita;
+        Parte = DoLado(Perna, !Pedido.GolpeDaDireita);
+        if (!Livre(Corpo, Parte)) return Corte;
+    }
+
+    Corpo.Arrancada[Indice(Parte)] = true;
+    Corte.Parte = Parte;
+    Corte.Impulso = ImpulsoBase + E.Dano * ImpulsoPorDano;
+    Corte.Subida = Parte == EParte::Cabeca ? SubidaDaCabeca : SubidaDaParte;
+    Corte.Giro = Rng.Entre(-720.f, 720.f);
+    return Corte;
+}
+
+int QuantosTirar(int NoChao, int Maximo)
+{
+    return std::max(0, NoChao + 1 - std::max(1, Maximo));
+}
+
+} // namespace Regras
+} // namespace PDS

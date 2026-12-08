@@ -6,6 +6,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
 
 #include <cmath>
 #include <cstdio>
@@ -890,6 +891,108 @@ void Camera()
     const float NaArena = EixoDeEntrada({}, Travado, 9000);
     PERTO(NaArena, 3000.f);
 }
+void Sangue()
+{
+    CasoAtual = "natureza dos golpes";
+    std::vector<std::string> Erros;
+    const std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const FGolpe* Soco = AcharGolpe(Golpes, "long.soco1");
+    const FGolpe* Chute = AcharGolpe(Golpes, "long.chute");
+    const FGolpe* Sopro = AcharGolpe(Golpes, "long.especial");
+    const FGolpe* Garra = AcharGolpe(Golpes, "garra.soco1");
+    const FGolpe* Flecha = AcharGolpe(Golpes, "arqueiro.flecha");
+    const FGolpe* Bastao = AcharGolpe(Golpes, "shen.especial");
+    CONFERIR(Soco && Chute && Sopro && Garra && Flecha && Bastao);
+    if (!Soco || !Chute || !Sopro || !Garra || !Flecha || !Bastao) return;
+    CONFERIR(NaturezaDoGolpe(*Soco) == ENatureza::Pancada);
+    CONFERIR(NaturezaDoGolpe(*Sopro) == ENatureza::Fogo);
+    CONFERIR(NaturezaDoGolpe(*Garra) == ENatureza::Corte);
+    CONFERIR(NaturezaDoGolpe(*Flecha) == ENatureza::Corte);
+    CONFERIR(AcertoDoGolpe(*Chute).ComOPe && !AcertoDoGolpe(*Soco).ComOPe);
+    CONFERIR(AcertoDoGolpe(*Bastao).Especial && !AcertoDoGolpe(*Soco).Especial);
+    PERTO(AcertoDoGolpe(*Chute).Dano, Chute->Dano);
+    CONFERIR(AcertoDoProjetil(CriarProjetil(*Flecha, ELado::Inimigo)).Natureza == ENatureza::Corte);
+    CONFERIR(AcertoDoProjetil(CriarProjetil(*Sopro, ELado::Jogador)).Especial);
+
+    CasoAtual = "sangue de cada acerto";
+    const FAcertoEntrada Fraco = AcertoDoGolpe(*Soco);
+    const FSangue SFraco = SangueDoAcerto(Fraco, EReacao::Atingido, true);
+    CONFERIR(SFraco.Intensidade >= IntensidadeMinima && SFraco.Jatos >= 1 && !SFraco.Poca);
+    const FSangue SForte = SangueDoAcerto(AcertoDoGolpe(*Chute), EReacao::Atingido, true);
+    CONFERIR(SForte.Intensidade > SFraco.Intensidade && SForte.Jatos >= SFraco.Jatos);
+    const FSangue SCorte = SangueDoAcerto(AcertoDoGolpe(*Garra), EReacao::Atingido, true);
+    CONFERIR(SCorte.Jatos > SForte.Jatos - 1 && SCorte.SujarCorpo > 0.f);
+    const FSangue SMorte = SangueDoAcerto(Fraco, EReacao::Morto, true);
+    PERTO(SMorte.Intensidade, 1.f);
+    CONFERIR(SMorte.Poca && SMorte.Respingo && SMorte.Jatos <= JatosNoMaximo);
+    CONFERIR(SangueDoAcerto(Fraco, EReacao::Bloqueou, true).Jatos == 0);    // defesa não sangra
+    CONFERIR(SangueDoAcerto(Fraco, EReacao::Morto, false).Jatos == 0);      // desligado no menu
+    const FSangue Fogo = SangueDoAcerto(AcertoDoGolpe(*Sopro), EReacao::Morto, true);
+    CONFERIR(Fogo.Queima && Fogo.Jatos == 0);
+
+    CasoAtual = "desmembramento";
+    FAleatorio Rng(7);
+    FPedidoDeCorte Pedido;
+    Pedido.Entrada = AcertoDoGolpe(*Garra);
+    // Vivo não perde membro.
+    FCorpo Corpo;
+    CONFERIR(DecidirCorte(Pedido, Corpo, Rng).Parte == EParte::Nenhuma);
+    // Finalização: sempre a cabeça, voando alto; não arranca duas vezes.
+    FPedidoDeCorte Final = Pedido; Final.Morreu = true; Final.Finalizacao = true;
+    const FCorte Cabeca = DecidirCorte(Final, Corpo, Rng);
+    CONFERIR(Cabeca.Parte == EParte::Cabeca && Cabeca.Subida == SubidaDaCabeca && Cabeca.Impulso > ImpulsoBase);
+    CONFERIR(DecidirCorte(Final, Corpo, Rng).Parte == EParte::Nenhuma);
+    // Desligado no menu: nada, nem na finalização.
+    FCorpo Outro; FPedidoDeCorte SemSangue = Final; SemSangue.SangueLigado = false;
+    CONFERIR(DecidirCorte(SemSangue, Outro, Rng).Parte == EParte::Nenhuma);
+    // Chefe só na finalização; fogo nunca arranca.
+    FPedidoDeCorte Chefe = Pedido; Chefe.Morreu = true; Chefe.Chefe = true;
+    int Arrancou = 0;
+    for (int i = 0; i < 50; ++i) { FCorpo C; Arrancou += DecidirCorte(Chefe, C, Rng).Parte != EParte::Nenhuma ? 1 : 0; }
+    CONFERIR(Arrancou == 0);
+    FPedidoDeCorte Queimado = Pedido; Queimado.Morreu = true; Queimado.Entrada = AcertoDoGolpe(*Sopro);
+    for (int i = 0; i < 50; ++i) { FCorpo C; Arrancou += DecidirCorte(Queimado, C, Rng).Parte != EParte::Nenhuma ? 1 : 0; }
+    CONFERIR(Arrancou == 0);
+    // Corte que mata arranca muito mais que soco fraco (em 400 sorteios).
+    FPedidoDeCorte Corta = Pedido; Corta.Morreu = true;
+    FPedidoDeCorte Soca = Corta; Soca.Entrada = Fraco;
+    int Cortes = 0, Socos = 0, Cabecas = 0;
+    for (int i = 0; i < 400; ++i)
+    {
+        FCorpo A, B;
+        const FCorte C = DecidirCorte(Corta, A, Rng);
+        Cortes += C.Parte != EParte::Nenhuma ? 1 : 0;
+        Cabecas += C.Parte == EParte::Cabeca ? 1 : 0;
+        Socos += DecidirCorte(Soca, B, Rng).Parte != EParte::Nenhuma ? 1 : 0;
+    }
+    CONFERIR(Cortes > 220 && Cortes < 340);    // ~70%
+    CONFERIR(Socos < 70);                       // ~8%
+    CONFERIR(Cabecas > 30 && Cabecas < 110);   // ~1 em 4 dos cortes
+    // Chute arranca perna, do lado de onde veio; o outro lado depois.
+    FPedidoDeCorte Chuta = Corta; Chuta.Entrada = AcertoDoGolpe(*Chute); Chuta.Entrada.Especial = true;
+    Chuta.Entrada.Dano = 20; Chuta.GolpeDaDireita = true;
+    FCorpo Pernas;
+    FCorte P1;
+    for (int i = 0; i < 50 && P1.Parte == EParte::Nenhuma; ++i) P1 = DecidirCorte(Chuta, Pernas, Rng);
+    CONFERIR(P1.Parte == EParte::PernaDireita);
+    FCorte P2;
+    for (int i = 0; i < 50 && P2.Parte == EParte::Nenhuma; ++i) P2 = DecidirCorte(Chuta, Pernas, Rng);
+    CONFERIR(P2.Parte == EParte::PernaEsquerda);
+    FCorte P3;
+    for (int i = 0; i < 50 && P3.Parte == EParte::Nenhuma; ++i) P3 = DecidirCorte(Chuta, Pernas, Rng);
+    CONFERIR(P3.Parte == EParte::Nenhuma);      // sem pernas para arrancar
+    // Soco arranca braço.
+    FPedidoDeCorte Braco = Chuta; Braco.Entrada.ComOPe = false; Braco.GolpeDaDireita = false;
+    FCorpo Bracos; FCorte B1;
+    for (int i = 0; i < 50 && B1.Parte == EParte::Nenhuma; ++i) B1 = DecidirCorte(Braco, Bracos, Rng);
+    CONFERIR(B1.Parte == EParte::BracoEsquerdo);
+
+    CasoAtual = "limites de partes e manchas";
+    CONFERIR(QuantosTirar(0, PartesNoChaoNoMaximo) == 0);
+    CONFERIR(QuantosTirar(PartesNoChaoNoMaximo - 1, PartesNoChaoNoMaximo) == 0);
+    CONFERIR(QuantosTirar(PartesNoChaoNoMaximo, PartesNoChaoNoMaximo) == 1);
+    CONFERIR(QuantosTirar(PartesNoChaoNoMaximo + 5, PartesNoChaoNoMaximo) == 6);
+}
 } // namespace
 
 int main()
@@ -916,6 +1019,7 @@ int main()
     Escolha();
     Controles();
     Camera();
+    Sangue();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
