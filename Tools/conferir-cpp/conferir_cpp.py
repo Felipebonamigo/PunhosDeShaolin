@@ -167,6 +167,17 @@ def conferir_cabecalho(caminho, texto, limpo, modulo, achados):
     base = os.path.splitext(os.path.basename(caminho))[0]
     if '#pragma once' not in texto and not re.search(r'#ifndef\s+\w+', texto):
         achados.append(('AVISO', caminho, 1, 'cabeçalho sem #pragma once'))
+    # Comentário entre a macro de reflexão e a declaração: o UHT lê a linha seguinte à macro.
+    linhas = texto.split('\n')
+    for i in range(len(linhas) - 1):
+        if re.match(r'\s*(UFUNCTION|UPROPERTY)\s*\(', linhas[i]) and re.match(r'\s*//', linhas[i + 1]):
+            achados.append(('ERRO', caminho, i + 2, 'comentário entre a macro e a declaração: ponha o comentário antes da macro'))
+    # Cabeçalho da ponte com o mesmo nome de um do núcleo: o #include "X.h" pega o errado.
+    pasta = os.path.dirname(os.path.abspath(caminho))
+    if os.path.basename(pasta) in ('Public', 'Private'):
+        nucleo = os.path.join(os.path.dirname(pasta), 'Nucleo', os.path.basename(caminho))
+        if os.path.exists(nucleo):
+            achados.append(('ERRO', caminho, 1, f'há um Nucleo/{os.path.basename(caminho)} com o mesmo nome: o #include fica ambíguo, renomeie'))
     tipos = list(REFLEXAO.finditer(limpo))
     if not tipos:
         return

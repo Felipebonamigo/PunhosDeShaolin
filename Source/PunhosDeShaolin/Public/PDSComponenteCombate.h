@@ -216,9 +216,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Agarrar();
 
-    // Para onde o jogador aponta o analógico (no mundo; zero = para a frente). O arremesso vai para lá.
+    // Para onde o jogador aponta o analógico (no mundo; zero = para a frente). O arremesso vai para lá. Defendendo,
+    // um peteleco no analógico é esquiva (RB com direção).
     UFUNCTION(BlueprintCallable, Category = "Combate")
-    // Defendendo, um peteleco no analógico é esquiva (RB com direção).
     void DefinirMira(FVector Direcao);
 
     // ── Esquiva e golpe direcional (Nucleo/PDSEsquiva.h) ─────────────────────────────────
