@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-04 na nuvem (o Sopro do Dragão)
+- Regras do projétil no núcleo, testadas: vida 2,5 s, alcance = velocidade × vida, não enche chi, congela 0,04,
+  defesa só pela frente. 106 conferências, 0 falhas.
+- `APDSProjetil` escrito (esfera, movimento, Niagara, luz que tremeluz, sons). O componente dispara no início da
+  fase ativa; `bChiInfinito` para ensaiar. Módulo `Niagara` no `Build.cs`. Conferidor: 0 erros.
+- Cartão PC-04 na fila; a comparação de animações passou a ser o PC-05 (reserva).
+
 ## 08/12/2026: PC-03 na nuvem (o primeiro soco)
 - C++ da ponte escrito, não compilado: `UPDSComponenteCombate`, `APDSLutador`, `APDSBonecoDeTreino`, tipos em
   `PDSTipos.h`. O componente lê `Data/Golpes.csv` direto com o leitor testado do núcleo (ajuste sem reimportar).
