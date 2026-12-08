@@ -106,13 +106,28 @@ FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
     return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
 }
 
+namespace
+{
+constexpr float RaioDoCercado = 350.f;     // cm
+} // namespace
+
 void APDSDiretorDaFase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     TempoNaFase += DeltaSeconds;
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia)
+    {
+        Instancia->PassarTempoDasDicas(DeltaSeconds);
+    }
     if (!bTabelasOk)
     {
         return;
+    }
+    if (Instancia && !bAvisouComeco && TempoNaFase > 1.5f)
+    {
+        bAvisouComeco = true;
+        Instancia->AvisarDica(TEXT("comecouAFase"));
     }
 
     TArray<APDSLutador*> Jogadores;
@@ -132,11 +147,30 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     }
 
     int32 InimigosVivos = 0;
+    TArray<FVector, TInlineAllocator<16>> OndeEstaoOsInimigos;
     for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
     {
         if (It->Combate && It->Combate->EstaVivo())
         {
             ++InimigosVivos;
+            OndeEstaoOsInimigos.Add(It->GetActorLocation());
+        }
+    }
+    // Três inimigos ou mais em volta de um monge: a dica do golpe para todos os lados.
+    if (Instancia && InimigosVivos >= 3)
+    {
+        for (const APDSLutador* Jogador : Jogadores)
+        {
+            int32 EmVolta = 0;
+            for (const FVector& Onde : OndeEstaoOsInimigos)
+            {
+                EmVolta += FVector::Dist2D(Onde, Jogador->GetActorLocation()) <= RaioDoCercado ? 1 : 0;
+            }
+            if (EmVolta >= 3)
+            {
+                Instancia->AvisarDica(TEXT("cercado"));
+                break;
+            }
         }
     }
 
@@ -308,6 +342,10 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             }
             else if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Fora)
             {
+                if (Jogadores.Num() > 1)
+                {
+                    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("companheiroCaido"));
+                }
                 // Sem vidas: os companheiros vivos ao lado, segurando o agarrar, o levantam.
                 int32 Ajudando = 0;
                 for (const APDSLutador* Outro : Jogadores)
@@ -333,6 +371,18 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
         Situacao.Vidas = Registro.Vidas;
         Situacoes.push_back(Situacao);
     }
+    // Dois monges vivos de chi cheio: é a hora do Golpe Conjunto.
+    int32 DeChiCheio = 0;
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        const UPDSComponenteCombate* Combate = Jogador->Combate;
+        DeChiCheio += (Combate && Combate->EstaVivo() && Combate->GetChi() >= ChiMaximo) ? 1 : 0;
+    }
+    if (DeChiCheio >= 2)
+    {
+        UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("doisChiCheio"));
+    }
+
     if (!bFimDeJogo && FimDeJogo(Situacoes))
     {
         bFimDeJogo = true;

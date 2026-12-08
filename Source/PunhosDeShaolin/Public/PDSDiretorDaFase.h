@@ -191,4 +191,5 @@ private:
     PDS::Regras::FEnquadramento Enquadramento;
     bool bCameraPronta = false;
     float TempoNaFase = 0.f;
+    bool bAvisouComeco = false;     // a primeira dica da fase já foi pedida
 };

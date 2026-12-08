@@ -99,6 +99,22 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Conquistas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+
+    // As dicas que ensinam jogando.
+    FString TextoDasDicas;
+    std::vector<std::string> ErrosDasDicas;
+    if (FFileHelper::LoadFileToString(TextoDasDicas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Dicas.csv"))))
+    {
+        TabelaDeDicas = LerDicas(std::string(TCHAR_TO_UTF8(*TextoDasDicas)), ErrosDasDicas);
+    }
+    else
+    {
+        ErrosDasDicas.push_back("não consegui ler Data/Dicas.csv: o jogo fica sem dicas");
+    }
+    for (const std::string& Erro : ErrosDasDicas)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Dicas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
 }
 
 void UPDSInstanciaDoJogo::OnStart()
@@ -327,6 +343,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
         return false;
     }
     FaseAtual = Fase;
+    LimparMostrador(MostradorDeDicas);
     AplicarControles();
     UGameplayStatics::OpenLevel(this, FName(UTF8_TO_TCHAR(Linha->Mapa.c_str())));
     return true;
@@ -335,6 +352,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 void UPDSInstanciaDoJogo::IrParaMenu()
 {
     FaseAtual = 0;
+    LimparMostrador(MostradorDeDicas);
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
 }
 
@@ -441,7 +459,12 @@ bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida)
 
 void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
 {
-    RegistrarDestino(Progresso.Caminho, DestinoDoInimigo(bFicouTonto, bFinalizado));
+    const EDestino Destino = DestinoDoInimigo(bFicouTonto, bFinalizado);
+    RegistrarDestino(Progresso.Caminho, Destino);
+    if (Destino == EDestino::Poupado)
+    {
+        AvisarDica(TEXT("inimigoPoupado"));
+    }
     // Só na memória: grava junto com o resto na próxima passagem de fase (o disco não precisa de um acesso por morte).
     ++Progresso.Estatisticas.Inimigos;
     if (bFinalizado)
@@ -564,6 +587,44 @@ float UPDSInstanciaDoJogo::GetFracaoDaConquista(FName Id) const
     return C ? FracaoDaConquista(*C, Progresso.Conquistas, MedidasDoProgresso(Progresso)) : 0.f;
 }
 
+// ── Dicas ────────────────────────────────────────────────────────────────────────────────
+
+void UPDSInstanciaDoJogo::AvisarDica(FName Gatilho)
+{
+    if (Progresso.Opcoes.Dicas)
+    {
+        AvisarGatilho(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, NomeDaMedida(Gatilho));
+    }
+}
+
+void UPDSInstanciaDoJogo::AvisarDicaPor(const UObject* Contexto, FName Gatilho)
+{
+    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    {
+        Instancia->AvisarDica(Gatilho);
+    }
+}
+
+void UPDSInstanciaDoJogo::PassarTempoDasDicas(float DeltaSeconds)
+{
+    if (!Progresso.Opcoes.Dicas && MostradorDeDicas.Atual.empty())
+    {
+        MostradorDeDicas.Fila.clear();
+        return;
+    }
+    for (const FEventoDaDica& Evento : AvancarDicas(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, DeltaSeconds))
+    {
+        const FName Id(UTF8_TO_TCHAR(Evento.Id.c_str()));
+        if (Evento.Tipo == EEventoDaDica::Esconder)
+        {
+            AoEsconderDica.Broadcast(Id);
+            continue;
+        }
+        const FDica* Dica = AcharDica(TabelaDeDicas, Evento.Id);
+        AoMostrarDica.Broadcast(Id, Dica ? TextoDoNucleo(Dica->Texto) : FText::GetEmpty(), Dica ? Dica->Duracao : 0.f);
+    }
+}
+
 int32 UPDSInstanciaDoJogo::GetConquistasGanhas() const
 {
     int32 Ganhas = 0;
@@ -656,6 +717,7 @@ FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
     Saida.bTelaCheia = O.TelaCheia;
     Saida.Qualidade = O.Qualidade == EQualidade::Media ? EPDSQualidade::Media : EPDSQualidade::Alta;
     Saida.bSangue = O.Sangue;
+    Saida.bDicas = O.Dicas;
     return Saida;
 }
 
@@ -668,6 +730,7 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.TelaCheia = Novas.bTelaCheia;
     O.Qualidade = Novas.Qualidade == EPDSQualidade::Media ? EQualidade::Media : EQualidade::Alta;
     O.Sangue = Novas.bSangue;
+    O.Dicas = Novas.bDicas;
     AplicarOpcoes();
     Salvar();
 }

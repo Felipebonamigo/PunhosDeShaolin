@@ -100,6 +100,10 @@ struct FPDSOpcoes
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
     bool bSangue = true;
+
+    // As dicas que ensinam jogando (Data/Dicas.csv).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
+    bool bDicas = true;
 };
 
 // Parte do corpo que o desmembramento arranca (PDS::Regras::EParte).

@@ -6,6 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
 #include "PDSFase.h"
+#include "PDSInstanciaDoJogo.h"
 
 APDSItem::APDSItem()
 {
@@ -29,6 +30,7 @@ void APDSItem::BeginPlay()
 {
     Super::BeginPlay();
     Area->OnComponentBeginOverlap.AddDynamic(this, &APDSItem::QuandoEncostar);
+    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("itemNoChao"));
     // Nasceu em cima de alguém: pega na hora.
     TArray<AActor*> JaEncostados;
     Area->GetOverlappingActors(JaEncostados);

@@ -189,6 +189,16 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
     bFicouTonto = bFicouTonto || Novo == EPDSEstado::Tonto;
+    // As dicas que ensinam jogando: o monge levou o primeiro golpe ou esquivou; um inimigo ficou tonto.
+    if (Lado == EPDSLado::Jogador)
+    {
+        if (Novo == EPDSEstado::Atingido) { UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("primeiroGolpeLevado")); }
+        else if (Novo == EPDSEstado::Esquivando) { UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("primeiraEsquiva")); }
+    }
+    else if (Novo == EPDSEstado::Tonto)
+    {
+        UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("inimigoTonto"));
+    }
 }
 
 // ── Comandos ─────────────────────────────────────────────────────────────────────────────

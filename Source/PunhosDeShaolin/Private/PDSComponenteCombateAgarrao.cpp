@@ -3,6 +3,7 @@
 // As regras (quem dá para agarrar, quanto dura, joelhadas, danos do arremesso, pontos da finalização) são do núcleo
 // (Nucleo/PDSRegras.h, seção Agarrão). Aqui só se prende o corpo na frente, se lança o preso e se toca a montagem.
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
 
 #include "PunhosDeShaolin.h"
 #include "Animation/AnimMontage.h"
@@ -120,6 +121,10 @@ void UPDSComponenteCombate::ComecarAgarrao(UPDSComponenteCombate* Alvo)
     TocarUmaVez(MontagemAgarrar);
     Alvo->SerAgarrado(this);
     AoAgarrar.Broadcast(Alvo->GetOwner());
+    if (Lado == EPDSLado::Jogador)
+    {
+        UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("segurandoInimigo"));
+    }
 }
 
 void UPDSComponenteCombate::SerAgarrado(UPDSComponenteCombate* Quem)

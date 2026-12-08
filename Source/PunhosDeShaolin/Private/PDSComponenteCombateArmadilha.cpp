@@ -114,6 +114,10 @@ void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
         if (Lado == EPDSLado::Jogador)
         {
             UPDSInstanciaDoJogo::AnotarMaximoPor(this, TEXT("notaMaxima"), static_cast<int64>(NotaDoMedidor(Estilo)));
+            if (static_cast<int32>(NotaDoMedidor(Estilo)) > static_cast<int32>(Antes))
+            {
+                UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("notaSubiu"));
+            }
         }
     }
 }
@@ -150,6 +154,8 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
         {
             Instancia->AnotarCombo(Combo.Contagem);
+            if (Combo.Contagem == 5) { Instancia->AvisarDica(TEXT("comboDe5")); }
+            if (ChiAntes < ChiMaximo && Combo.Chi >= ChiMaximo) { Instancia->AvisarDica(TEXT("chiCheio")); }
         }
     }
 }

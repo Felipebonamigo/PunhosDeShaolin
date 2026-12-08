@@ -20,6 +20,9 @@ class USoundMix;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
+// A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoMostrarDica, FName, Id, FText, Texto, float, Duracao);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsconderDica, FName, Id);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSInstanciaDoJogo : public UGameInstance
@@ -266,6 +269,22 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Conquistas")
     int32 GetConquistasGanhas() const;
 
+    // ── Dicas que ensinam jogando (Nucleo/PDSDicas.h, Data/Dicas.csv) ───────────────────
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Dicas")
+    FPDSAoMostrarDica AoMostrarDica;
+
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Dicas")
+    FPDSAoEsconderDica AoEsconderDica;
+
+    // Aconteceu algo que uma dica explica ("inimigoTonto", "chiCheio"...). Com as dicas desligadas, nada.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Dicas")
+    void AvisarDica(FName Gatilho);
+
+    static void AvisarDicaPor(const UObject* Contexto, FName Gatilho);
+
+    // O diretor da fase passa o tempo das dicas a cada quadro.
+    void PassarTempoDasDicas(float DeltaSeconds);
+
 private:
     // Confere a tabela; avisa e grava se saiu alguma nova.
     void ConferirAgora();
@@ -278,6 +297,8 @@ private:
     // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
     std::vector<PDS::Regras::FMelhoria> Melhorias;
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
+    std::vector<PDS::Regras::FDica> TabelaDeDicas;
+    PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;
     PDS::Regras::FJogadorSalvo Salvos[PDS::Regras::MaximoDeJogadores];

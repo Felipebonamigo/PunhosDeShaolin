@@ -184,6 +184,7 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
             break;
         case EEventoDoChefe::ErguerProtecao:
             if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->EncherChiDosMonges(); }
+            UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("chefeProtegido"));
             break;
         case EEventoDoChefe::Fugir:
             Combate->Recompor();
@@ -338,6 +339,7 @@ bool APDSInimigo::AbrirCenaFinal(EDepoisDaCena Depois, AActor* Origem)
     }
     Luta->DevolverFicha(IdDaFicha());
     Luta->ComecouCenaFinal(this);
+    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("cenaFinal"));
     AoCenaFinal.Broadcast(true, false, 0);
     return true;
 }
