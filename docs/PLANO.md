@@ -5,7 +5,7 @@ Estado: **pré-produção começou em 08/12/2026**. Decidido pelo Felipe: Unreal
 
 ## 1. O que queremos
 
-Um beat-em-up em 3D, cooperativo para dois jogadores, com visual fotorrealista. Na sensação de jogo, a referência é o gênero de *Shaolin Monks*:
+Um beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, com visual fotorrealista, muito efeito e violência forte (bastante sangue e desmembramento, com opção de desligar). Na sensação de jogo, a referência é o gênero de *Shaolin Monks*:
 - câmera cinematográfica que acompanha a luta;
 - golpes em qualquer direção, com o direcional ou o analógico direito;
 - inimigos lançados para o alto e combos no ar;
@@ -108,5 +108,7 @@ Tomadas em 08/12/2026: Unreal Engine 5.8; só PC; repositório de código públi
 
 Pendentes, com o padrão adotado até o Felipe decidir:
 1. Orçamento para animação, pacotes e captura: zero até ele aprovar item e preço.
-2. Violência: sangue e finalizações, com opção de desligar.
-3. Cooperativo: só local.
+2. Cooperativo: só local.
+
+Decididas em 08/12/2026, depois: até 4 jogadores na mesma tela; violência forte, com bastante sangue e
+desmembramento, desligável no menu; muito realismo visual e muito efeito.

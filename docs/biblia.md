@@ -15,13 +15,14 @@ finalizações, num visual fotorrealista.
    você bate em qualquer direção.
 3. **Estilo é recompensa.** Lançar, emendar no ar, usar o cenário e finalizar dá mais pontos e mais chi do que
    apertar soco.
-4. **Juntos é melhor.** No cooperativo, os dois enchem o chi juntos para o Golpe Conjunto.
+4. **Juntos é melhor.** No cooperativo (até 4 na mesma tela), quem está de chi cheio junto solta o Golpe Conjunto.
 5. **Parece real.** Luz, pele, pano, pedra e fogo com cara de filme. Animação de luta de gente de verdade.
 
 ## 3. Câmera e controle
 
 - **Câmera:** cinematográfica e guiada pela fase (trilhos por trecho), como nos beat-em-ups 3D do gênero: o
-  jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com dois jogadores, enquadra os dois.
+  jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com até 4 jogadores, enquadra todos e se afasta
+  quando o grupo se espalha; ninguém sai da tela.
 - **Controle (padrão Xbox):**
 
 | Botão | Ação |
@@ -127,7 +128,7 @@ As ondas de cada fase estão em `Data/Ondas.csv`. Na versão 3D elas viram volum
 - **Personagens:** MetaHuman, com roupas de monge feitas sob medida, faixas e marcas de batalha que aumentam ao
   longo da fase.
 - **Cenários:** Megascans e kits da Fab para pedra, madeira e vegetação, com montagem à mão.
-- **Efeitos:** Niagara, com fogo e chi brilhantes mas com fumaça e calor reais, e sangue com opção de desligar.
+- **Efeitos:** Niagara, com fogo e chi brilhantes mas com fumaça e calor reais, bastante sangue e desmembramento (membros e cabeça), tudo com opção de desligar.
 
 ## 10. Som
 

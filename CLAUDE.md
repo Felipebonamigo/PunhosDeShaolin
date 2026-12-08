@@ -1,6 +1,6 @@
 # Punhos de Shaolin
 
-Beat-em-up em 3D, cooperativo para dois jogadores, fotorrealista, em Unreal Engine 5.8, só para PC (Steam).
+Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, só para PC (Steam).
 Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
 
 O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
@@ -17,8 +17,15 @@ como no protótipo.
 - Unreal Engine 5.8, só PC.
 - **Repositório público**, para as Actions do GitHub não custarem. Consequência: **nenhum asset licenciado entra
   aqui** (ver "Arte fora do Git").
+- **Até 4 jogadores na mesma tela**, cooperativo local, jogando as fases (decisão do Felipe, 08/12/2026). Uma câmera
+  só, sem tela dividida. Os monges se repetem; cada jogador tem a sua cor.
+- **Referência de sensação: *Shaolin Monks*** (o gênero, o ritmo e a brutalidade). Nada de copiar nome, personagem,
+  golpe característico ou visual de Mortal Kombat (ver "Licenças e originalidade").
+- **Muito realismo visual e muito efeito**, jogo bonito de ver e de jogar.
+- **Violência forte:** bastante sangue e desmembramento (membros e cabeça), com opção de desligar no menu (padrão
+  ligado). Isto resolve a pendência de violência.
 - Ainda sem resposta, com o padrão adotado até ele decidir: orçamento (zero; nada pago sem aprovação),
-  violência (sangue e finalizações, com opção de desligar), cooperativo (só local).
+  cooperativo (só local).
 
 ## Como trabalhamos (o mesmo modelo do Detonauto)
 
