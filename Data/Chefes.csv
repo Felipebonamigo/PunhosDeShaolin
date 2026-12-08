@@ -1,0 +1,5 @@
+Name,FuriaEm,Grito,RaioDoGrito,EmpurraoDoGrito,RapidezNaFuria,InvesteNaFuria,ArremessaNaFuria,GolpesDaFuria,Corpo,Fim,Fuga,Transformacao,SegundaVida,ProtecaoEm
+mestreSombra,0.5,0.8,250,900,1.25,0,0.5,rasteira,carne,foge,1.5,0,0,0
+graoPresa,0.5,1.2,350,1400,1.3,0.9,0,salto retalho,carne,morre,0,0,0,0
+gigante,0.5,1.5,450,1600,1.15,0,0.6,pisada pedra,pedra,rende,0,0,0,0
+feiticeiro,0.5,1,300,1200,1.2,0,0.8,raio,sombra,renasce,0,6,1,0.15

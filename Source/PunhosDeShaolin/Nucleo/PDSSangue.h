@@ -33,6 +33,16 @@ constexpr float SujeiraPorAcerto = 0.08f;       // por acerto de intensidade 1
 
 FSangue SangueDoAcerto(const FAcertoEntrada& Entrada, EReacao Reacao, bool SangueLigado);
 
+// ── O corpo de quem apanha ───────────────────────────────────────────────────────────────
+// Carne sangra. Pedra (o Gigante do Poço, guardião de pedra e osso) solta lascas e poeira pelo mesmo jato: sem
+// mancha, sem poça, sem sujar e nunca perde parte. Sombra (o Feiticeiro preso ao ritual) solta fumaça escura pelo
+// jato: sem mancha e sem poça, e a roupa não suja. O efeito de cada corpo é escolhido na ponte.
+enum class ECorpo { Carne, Pedra, Sombra };
+
+bool LerCorpo(const std::string& Texto, ECorpo& Saida);
+FSangue SangueNoCorpo(FSangue Sangue, ECorpo Corpo);
+bool CorpoPerdeParte(ECorpo Corpo);
+
 // ── Desmembramento ───────────────────────────────────────────────────────────────────────
 enum class EParte
 {
@@ -58,6 +68,7 @@ struct FPedidoDeCorte
     bool Chefe = false;
     bool GolpeDaDireita = false;    // o golpe veio do lado direito do alvo: arranca a parte direita
     bool SangueLigado = true;
+    ECorpo Corpo = ECorpo::Carne;   // pedra nunca perde parte
 };
 
 struct FCorte

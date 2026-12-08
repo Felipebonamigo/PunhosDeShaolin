@@ -2,6 +2,7 @@
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
@@ -1090,6 +1091,185 @@ void Finalizacoes()
 }
 } // namespace
 
+void LutaDosChefes()
+{
+    CasoAtual = "Data/Chefes.csv";
+    std::vector<std::string> Erros;
+    std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const std::vector<FGolpe> DosChefes = LerGolpes(LerArquivo("Data/GolpesDosChefes.csv"), Erros);
+    Golpes.insert(Golpes.end(), DosChefes.begin(), DosChefes.end());
+    const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(DosChefes.size() == 6);
+    const std::vector<std::string> Problemas = ConferirGolpes(Golpes);
+    for (const std::string& P : Problemas) std::printf("  problema: %s\n", P.c_str());
+    CONFERIR(Problemas.empty());
+    CONFERIR(Chefes.size() == 4);
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    for (const FChefe& C : Chefes)
+    {
+        const FLutador* L = AcharLutador(Lutadores, C.Lutador);
+        Conferir(L && L->Chefe, (C.Lutador + " é chefe em Lutadores.csv").c_str(), __LINE__);
+        for (const std::string& Id : C.GolpesDaFuria)
+            Conferir(AcharGolpe(Golpes, C.Lutador + "." + Id) != nullptr, (C.Lutador + "." + Id + " existe").c_str(), __LINE__);
+    }
+
+    // Linhas ruins não entram.
+    Erros.clear();
+    const std::string Cab = "Name,FuriaEm,Grito,RaioDoGrito,EmpurraoDoGrito,RapidezNaFuria,InvesteNaFuria,ArremessaNaFuria,GolpesDaFuria,Corpo,Fim,Fuga,Transformacao,SegundaVida,ProtecaoEm\n";
+    const std::vector<FChefe> Ruins = LerChefes(Cab +
+        "a,0.5,0,0,0,1,0,0,,vidro,morre,0,0,0,0\n"       // corpo desconhecido
+        "b,0.5,0,0,0,1,0,0,,carne,renasce,0,0,0,0\n"     // renasce sem segunda vida
+        "c,0.5,0,0,0,1,0,0,,carne,foge,0,0,0,0\n"        // foge sem tempo de fuga
+        "d,0.3,0,0,0,1,0,0,,carne,morre,0,0,0,0.5\n"     // proteção depois da fúria
+        "e,0.5,0,0,0,0,0,0,,carne,morre,0,0,0,0\n"       // rapidez zero
+        "f,0.5,0,0,0,1,0,0,x y,carne,morre,0,0,0,0\n", Erros);
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 5);
+    if (!Ruins.empty()) CONFERIR(Ruins[0].GolpesDaFuria.size() == 2);
+
+    const FChefe* Mestre = AcharChefe(Chefes, "mestreSombra");
+    const FChefe* Presa = AcharChefe(Chefes, "graoPresa");
+    const FChefe* Gigante = AcharChefe(Chefes, "gigante");
+    const FChefe* Feiticeiro = AcharChefe(Chefes, "feiticeiro");
+    CONFERIR(Mestre && Presa && Gigante && Feiticeiro);
+    if (!Mestre || !Presa || !Gigante || !Feiticeiro) return;
+
+    // Grão-Presa: fúria aos 50% com grito; morre de verdade e fica tonta.
+    CasoAtual = "chefes: Grão-Presa";
+    FEstadoDoChefe E;
+    CONFERIR(PisoDeVida(*Presa, E, 450) == 0.f);
+    CONFERIR(ChefePodeFicarTonto(*Presa));
+    CONFERIR(AvancarChefe(*Presa, E, 300, 450, 0.016f).empty());
+    std::vector<EEventoDoChefe> Ev = AvancarChefe(*Presa, E, 225, 450, 0.016f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Gritar);
+    CONFERIR(E.Etapa == EEtapaDoChefe::Gritando);
+    CONFERIR(ChefeIntocavel(E) && !ChefePodeAgir(E));
+    CONFERIR(AvancarChefe(*Presa, E, 225, 450, 0.5f).empty());
+    Ev = AvancarChefe(*Presa, E, 225, 450, 1.0f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::VirarFuria);
+    CONFERIR(ChefeNaFuria(E) && ChefePodeAgir(E) && !ChefeIntocavel(E));
+    CONFERIR(AvancarChefe(*Presa, E, 0, 450, 0.016f).empty());   // morre pelo combate, não pelo chefe
+
+    // Na fúria: mais rápida, menos pausa, investida e golpes novos primeiro.
+    FPerfilIa P;
+    P.PausaMin = 0.3f; P.PausaMax = 0.8f; P.Investe = 0.45f;
+    FEstadoDoChefe Calmo;
+    const FPerfilIa Brava = PerfilNaEtapa(P, *Presa, E);
+    PERTO(Brava.PausaMax, 0.8f / 1.3f);
+    PERTO(Brava.Investe, 0.9f);
+    PERTO(PerfilNaEtapa(P, *Presa, Calmo).PausaMax, 0.8f);
+    PERTO(VelocidadeNaEtapa(100, *Presa, E), 130.f);
+    std::vector<FGolpe> DaPresa;
+    for (const FGolpe& G : Golpes) if (G.Lutador == "graoPresa") DaPresa.push_back(G);
+    CONFERIR(DaPresa.size() == 6);
+    const std::vector<FGolpe> Antes = GolpesNaEtapa(DaPresa, *Presa, Calmo);
+    const std::vector<FGolpe> Depois = GolpesNaEtapa(DaPresa, *Presa, E);
+    CONFERIR(Antes.size() == 4);
+    CONFERIR(Depois.size() == 6);
+    if (Depois.size() == 6) CONFERIR(Depois[0].Id == "salto" && Depois[1].Id == "retalho");
+
+    // Mestre Sombra: nenhum golpe mata; no fim joga a fumaça e some (vencido).
+    CasoAtual = "chefes: Mestre Sombra";
+    E = FEstadoDoChefe();
+    CONFERIR(PisoDeVida(*Mestre, E, 320) == 1.f);
+    CONFERIR(!ChefePodeFicarTonto(*Mestre));
+    AvancarChefe(*Mestre, E, 100, 320, 0.016f);     // grita
+    AvancarChefe(*Mestre, E, 100, 320, 1.0f);       // fúria
+    CONFERIR(E.Etapa == EEtapaDoChefe::Furia);
+    Ev = AvancarChefe(*Mestre, E, 1, 320, 0.016f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Fugir);
+    CONFERIR(ChefeIntocavel(E));
+    CONFERIR(AvancarChefe(*Mestre, E, 1, 320, 1.0f).empty());
+    Ev = AvancarChefe(*Mestre, E, 1, 320, 0.6f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Sumir);
+    CONFERIR(E.Etapa == EEtapaDoChefe::Vencido);
+    CONFERIR(PisoDeVida(*Mestre, E, 320) == 0.f);
+
+    // Gigante: de pedra, não sangra nem perde parte; rende-se no fim.
+    CasoAtual = "chefes: Gigante";
+    CONFERIR(Gigante->Corpo == ECorpo::Pedra);
+    CONFERIR(!CorpoPerdeParte(ECorpo::Pedra));
+    FAcertoEntrada Forte;
+    Forte.Dano = 26;
+    const FSangue Lasca = SangueNoCorpo(SangueDoAcerto(Forte, EReacao::Morto, true), ECorpo::Pedra);
+    CONFERIR(Lasca.Jatos > 0 && !Lasca.Respingo && !Lasca.Poca && Lasca.SujarCorpo == 0.f);
+    FPedidoDeCorte Pedido;
+    Pedido.Entrada = Forte; Pedido.Morreu = true; Pedido.Finalizacao = true; Pedido.Corpo = ECorpo::Pedra;
+    FCorpo Corpo;
+    FAleatorio Rng(7);
+    CONFERIR(DecidirCorte(Pedido, Corpo, Rng).Parte == EParte::Nenhuma);
+    E = FEstadoDoChefe();
+    E.Etapa = EEtapaDoChefe::Furia;
+    Ev = AvancarChefe(*Gigante, E, 1, 560, 0.016f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Render);
+    CONFERIR(E.Etapa == EEtapaDoChefe::Rendido && ChefeIntocavel(E));
+    CONFERIR(AvancarChefe(*Gigante, E, 1, 560, 5.f).empty());
+
+    // Feiticeiro: corpo de sombra, transforma-se no liberto (carne, vida cheia, na fúria), que ergue a proteção.
+    CasoAtual = "chefes: Feiticeiro";
+    E = FEstadoDoChefe();
+    CONFERIR(CorpoNaEtapa(*Feiticeiro, E) == ECorpo::Sombra);
+    CONFERIR(PisoDeVida(*Feiticeiro, E, 640) == 1.f);
+    Ev = AvancarChefe(*Feiticeiro, E, 1, 640, 0.016f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Transformar);
+    CONFERIR(ChefeIntocavel(E));
+    CONFERIR(AvancarChefe(*Feiticeiro, E, 1, 640, 5.f).empty());
+    Ev = AvancarChefe(*Feiticeiro, E, 1, 640, 1.f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Libertar);
+    CONFERIR(E.SegundaEtapa && E.Etapa == EEtapaDoChefe::Furia);
+    PERTO(VidaAoLibertar(*Feiticeiro, 640), 640.f);
+    CONFERIR(CorpoNaEtapa(*Feiticeiro, E) == ECorpo::Carne);
+    PERTO(PisoDeVida(*Feiticeiro, E, 640), 96.f);                   // 15%
+    CONFERIR(AvancarChefe(*Feiticeiro, E, 200, 640, 0.016f).empty());
+    Ev = AvancarChefe(*Feiticeiro, E, 96, 640, 0.016f);
+    CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::ErguerProtecao);
+    CONFERIR(E.Etapa == EEtapaDoChefe::Protegido && ChefePodeAgir(E) && ChefeNaFuria(E));
+    CONFERIR(!ChefePodeFicarTonto(*Feiticeiro));
+    FEstadoDoChefe SemProtecao;
+    CONFERIR(!ConjuntoAcertouChefe(SemProtecao));
+    CONFERIR(ConjuntoAcertouChefe(E));
+    CONFERIR(E.Etapa == EEtapaDoChefe::Vencido);
+    CONFERIR(PisoDeVida(*Feiticeiro, E, 640) == 0.f);
+}
+
+void GolpeConjunto()
+{
+    CasoAtual = "golpe conjunto";
+    FMongeNoConjunto A, B, C;
+    A.ChiCheioAoPedir = true; A.PediuHa = 0.1f;
+    B.ChiCheioAoPedir = true; B.PediuHa = 0.0f; B.X = 300;
+    C.ChiCheioAoPedir = true; C.PediuHa = 0.2f; C.X = 200;
+
+    FConjunto R = TentarConjunto({ A, B }, false);
+    CONFERIR(R.Sai && R.A == 0 && R.B == 1 && !R.Solo);
+    R = TentarConjunto({ A, B, C }, false);
+    CONFERIR(R.Sai && R.A == 1 && R.B == 2);           // o par mais perto (100 cm)
+
+    FMongeNoConjunto Tarde = B; Tarde.PediuHa = 0.5f;
+    CONFERIR(!TentarConjunto({ A, Tarde }, false).Sai);  // fora da janela
+    FMongeNoConjunto Longe = B; Longe.X = 1000;
+    CONFERIR(!TentarConjunto({ A, Longe }, false).Sai);
+    FMongeNoConjunto SemChi = B; SemChi.ChiCheioAoPedir = false;
+    CONFERIR(!TentarConjunto({ A, SemChi }, false).Sai);
+    FMongeNoConjunto Caido = B; Caido.Vivo = false;
+    CONFERIR(!TentarConjunto({ A, Caido }, false).Sai);
+
+    // Sozinho: só contra a proteção do chefe, e o outro monge entra.
+    CONFERIR(!TentarConjunto({ A }, false).Sai);
+    R = TentarConjunto({ A }, true);
+    CONFERIR(R.Sai && R.Solo && R.A == 0 && R.B == -1);
+    R = TentarConjunto({ A, Caido }, true);
+    CONFERIR(R.Sai && R.Solo);
+    FMongeNoConjunto Parado = B; Parado.PediuHa = 9;
+    CONFERIR(!TentarConjunto({ A, Parado }, true).Sai);  // dois vivos: precisa dos dois
+
+    const FAcertoEntrada Acerto = AcertoDoConjunto();
+    PERTO(Acerto.Dano, DanoDoConjunto);
+    CONFERIR(Acerto.IgnoraDefesa && Acerto.Derruba && Acerto.Natureza == ENatureza::Fogo);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1116,6 +1296,8 @@ int main()
     Camera();
     Sangue();
     Finalizacoes();
+    LutaDosChefes();
+    GolpeConjunto();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

@@ -46,11 +46,41 @@ EParte DoLado(bool Perna, bool Direita)
 }
 } // namespace
 
+bool LerCorpo(const std::string& Texto, ECorpo& Saida)
+{
+    if (Texto == "carne" || Texto.empty()) Saida = ECorpo::Carne;
+    else if (Texto == "pedra") Saida = ECorpo::Pedra;
+    else if (Texto == "sombra") Saida = ECorpo::Sombra;
+    else return false;
+    return true;
+}
+
+FSangue SangueNoCorpo(FSangue Sangue, ECorpo Corpo)
+{
+    if (Corpo == ECorpo::Carne)
+    {
+        return Sangue;
+    }
+    Sangue.Respingo = false;
+    Sangue.Poca = false;
+    Sangue.SujarCorpo = 0;
+    if (Corpo == ECorpo::Pedra)
+    {
+        Sangue.Queima = false;      // pedra não pega fogo: o fogo sai como lasca quente pelo mesmo jato
+    }
+    return Sangue;
+}
+
+bool CorpoPerdeParte(ECorpo Corpo)
+{
+    return Corpo != ECorpo::Pedra;
+}
+
 FCorte DecidirCorte(const FPedidoDeCorte& Pedido, FCorpo& Corpo, FAleatorio& Rng)
 {
     FCorte Corte;
     const FAcertoEntrada& E = Pedido.Entrada;
-    if (!Pedido.SangueLigado || !Pedido.Morreu) return Corte;
+    if (!Pedido.SangueLigado || !Pedido.Morreu || !CorpoPerdeParte(Pedido.Corpo)) return Corte;
 
     EParte Parte = EParte::Nenhuma;
     if (Pedido.Finalizacao)
