@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-25 na nuvem (dicas que ensinam jogando)
+- Núcleo `Nucleo/PDSDicas.*`, testado: 16 dicas em `Data/Dicas.csv`, fila com prioridade e respiro, vezes vistas no
+  progresso, opção de desligar. 843 conferências. Quinze gatilhos ligados na ponte. Conferidor: 0 erros em 75.
+
 ## 08/12/2026: PC-24 na nuvem (conquistas) e revisão da ponte
 - Núcleo `Nucleo/PDSConquistas.*`, testado: 20 conquistas em `Data/Conquistas.csv`, guardadas no progresso. 806
   conferências. Ponte na instância e medidas ligadas no combate, no diretor, no subsistema e no chefe.

@@ -179,6 +179,12 @@ Vinte conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois fin
 (nota Dragão, fase sem perder vida, vencer no difícil). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
-## 12. Fora do escopo por ora
+## 12. Dicas
+
+Sem tutorial: uma faixa curta aparece na hora em que a dica serve (inimigo tonto, chi cheio, companheiro caído) e
+some sozinha, uma de cada vez, poucas vezes no total, com opção de desligar. Textos em `Data/Dicas.csv`, regras em
+`Nucleo/PDSDicas.*`.
+
+## 13. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
