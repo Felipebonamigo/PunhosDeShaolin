@@ -7,6 +7,8 @@
 // comuns. O teste confere isso simulando a visão (matrizes de Viénot, 1999) e medindo a diferença (ΔE76 no CIELAB).
 #pragma once
 
+#include "PDSRegras.h"
+
 namespace PDS
 {
 namespace Regras
@@ -29,6 +31,20 @@ float DiferencaDeCor(const FCor& A, const FCor& B);                 // ΔE76
 // A menor diferença entre duas cores da paleta, vistas por `Visao`.
 float MenorDiferencaDaPaleta(EPaletaDosJogadores Paleta, EVisaoDeCor Visao);
 constexpr float DiferencaQueSeVe = 20.f;    // ΔE: bem distintas de longe, num jogo corrido
+
+// ── Modo Aprendiz (por jogador, na tela de escolha) ─────────────────────────────────────
+// Para jogar junto com quem está começando, sem deixar o jogo fácil para os outros: o aprendiz apanha menos, ganha
+// mais chi por acerto e tem mais folga na esquiva perfeita. Não tira conquista nem pontos de ninguém.
+struct FAjudaDoAprendiz
+{
+    float DanoRecebido = 1.f;   // multiplica o dano que os inimigos dão nele
+    int ChiExtraPorAcerto = 0;
+    float FolgaDaEsquiva = 0.f; // s a mais no fim da invulnerabilidade (e da esquiva perfeita)
+};
+
+FAjudaDoAprendiz AjudaDoAprendiz(bool Aprendiz);
+// A dificuldade que vale para os golpes que este monge recebe.
+FDificuldade DificuldadeDoMonge(const FDificuldade& DoJogo, bool Aprendiz);
 
 // ── Opções ───────────────────────────────────────────────────────────────────────────────
 constexpr float MenorTexto = 0.8f;

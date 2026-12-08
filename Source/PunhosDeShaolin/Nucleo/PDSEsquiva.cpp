@@ -45,9 +45,9 @@ bool EstaEsquivando(const FEsquiva& E)
     return E.Tempo >= 0.f;
 }
 
-bool EstaInvulneravel(const FEsquiva& E)
+bool EstaInvulneravel(const FEsquiva& E, float Folga)
 {
-    return E.Tempo >= InvulneravelDesde && E.Tempo <= InvulneravelAte;
+    return E.Tempo >= InvulneravelDesde && E.Tempo <= InvulneravelAte + std::max(0.f, Folga);
 }
 
 float VelocidadeDaEsquiva()
@@ -55,10 +55,10 @@ float VelocidadeDaEsquiva()
     return DistanciaDaEsquiva / InvulneravelAte;
 }
 
-bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita)
+bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita, float Folga)
 {
     Perfeita = false;
-    if (!EstaInvulneravel(E)) return false;
+    if (!EstaInvulneravel(E, Folga)) return false;
     if (!E.PerfeitaNesta)
     {
         E.PerfeitaNesta = true;

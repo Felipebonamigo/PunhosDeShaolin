@@ -2511,6 +2511,59 @@ void DesafiosDeCombo()
     CONFERIR(Erros.empty());
 }
 
+void ModoAprendiz()
+{
+    CasoAtual = "modo aprendiz";
+    // Só quem entrou e não confirmou alterna; quem não entrou não é aprendiz.
+    FEscolha E;
+    AlternarAprendiz(E, 1);
+    CONFERIR(EhAprendiz(E, 1));
+    AlternarAprendiz(E, 2);
+    CONFERIR(!EhAprendiz(E, 2));
+    EntrarJogador(E, 2);
+    AlternarAprendiz(E, 2);
+    ConfirmarMonge(E, 2);
+    AlternarAprendiz(E, 2);                              // confirmado: não muda
+    CONFERIR(EhAprendiz(E, 2));
+    AlternarAprendiz(E, 1);
+    CONFERIR(!EhAprendiz(E, 1));
+    AlternarAprendiz(E, 0);
+    AlternarAprendiz(E, 9);
+    CONFERIR(!EhAprendiz(E, 0) && !EhAprendiz(E, 9));
+    VoltarNaEscolha(E, 2);
+    VoltarNaEscolha(E, 2);                               // saiu
+    CONFERIR(!EhAprendiz(E, 2));
+
+    // A ajuda: o aprendiz apanha menos; a dificuldade do jogo continua valendo para ele.
+    const FAjudaDoAprendiz Normal = AjudaDoAprendiz(false), Ajuda = AjudaDoAprendiz(true);
+    CONFERIR(Normal.DanoRecebido == 1.f && Normal.ChiExtraPorAcerto == 0 && Normal.FolgaDaEsquiva == 0.f);
+    CONFERIR(Ajuda.DanoRecebido < 1.f && Ajuda.ChiExtraPorAcerto > 0 && Ajuda.FolgaDaEsquiva > 0.f);
+    const FDificuldade Dificil = FDificuldade::Dificil();
+    CONFERIR(DificuldadeDoMonge(Dificil, false).Dano == Dificil.Dano);
+    CONFERIR(std::fabs(DificuldadeDoMonge(Dificil, true).Dano - Dificil.Dano * Ajuda.DanoRecebido) < 1e-5f);
+    CONFERIR(DificuldadeDoMonge(Dificil, true).Vida == Dificil.Vida);
+    // No acerto: o inimigo tira menos do aprendiz; o golpe do aprendiz no inimigo não muda.
+    FAcertoEntrada Golpe;
+    Golpe.Dano = 20.f;
+    Golpe.LadoDaOrigem = ELado::Inimigo;
+    FAlvo Monge;
+    Monge.Vida = 100.f;
+    Monge.Lado = ELado::Jogador;
+    const float SemAjuda = ResolverAcerto(Golpe, Monge, FDificuldade::Normal()).DanoAplicado;
+    const float ComAjuda = ResolverAcerto(Golpe, Monge, DificuldadeDoMonge(FDificuldade::Normal(), true)).DanoAplicado;
+    CONFERIR(ComAjuda < SemAjuda && ComAjuda > 0.f);
+
+    // A esquiva: um golpe logo depois da invulnerabilidade normal ainda é a perfeita do aprendiz.
+    FEsquiva Esq;
+    ComecarEsquiva(Esq);
+    AvancarEsquiva(Esq, InvulneravelAte + 0.05f);
+    FCombo Combo;
+    bool Perfeita = false;
+    CONFERIR(!EsquivouGolpe(Esq, Combo, Perfeita));
+    CONFERIR(EsquivouGolpe(Esq, Combo, Perfeita, Ajuda.FolgaDaEsquiva) && Perfeita);
+    CONFERIR(!EstaInvulneravel(Esq, -1.f));              // folga negativa não encurta
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2555,6 +2608,7 @@ int main()
     Sobrevivencia();
     Acessibilidade();
     DesafiosDeCombo();
+    ModoAprendiz();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

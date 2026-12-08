@@ -105,6 +105,25 @@ float MenorDiferencaDaPaleta(EPaletaDosJogadores Paleta, EVisaoDeCor Visao)
     return Menor;
 }
 
+FAjudaDoAprendiz AjudaDoAprendiz(bool Aprendiz)
+{
+    FAjudaDoAprendiz Ajuda;
+    if (Aprendiz)
+    {
+        Ajuda.DanoRecebido = 0.6f;
+        Ajuda.ChiExtraPorAcerto = 2;
+        Ajuda.FolgaDaEsquiva = 0.1f;
+    }
+    return Ajuda;
+}
+
+FDificuldade DificuldadeDoMonge(const FDificuldade& DoJogo, bool Aprendiz)
+{
+    FDificuldade Saida = DoJogo;
+    Saida.Dano *= AjudaDoAprendiz(Aprendiz).DanoRecebido;
+    return Saida;
+}
+
 float LimitarTamanhoDoTexto(float Escala)
 {
     if (Escala != Escala) return 1.f;   // NaN

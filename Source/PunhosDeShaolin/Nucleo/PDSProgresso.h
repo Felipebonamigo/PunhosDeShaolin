@@ -111,6 +111,7 @@ struct FEscolha
     int Monge[MaximoDeJogadores] = { 0, 1, 0, 1 };
     bool Entrou[MaximoDeJogadores] = { true, false, false, false };
     bool Confirmou[MaximoDeJogadores] = { false, false, false, false };
+    bool Aprendiz[MaximoDeJogadores] = { false, false, false, false };  // modo Aprendiz (Nucleo/PDSAcessibilidade.h)
 };
 
 void MudarMonge(FEscolha& Escolha, int Jogador, int Passo);     // Passo +1 ou -1, dá a volta
@@ -120,6 +121,9 @@ void EntrarJogador(FEscolha& Escolha, int Jogador);
 // Voltar de um jogador: desfaz a confirmação dele, senão ele sai. Falso só para o jogador 1 sem nada a desfazer
 // (a tela volta ao menu).
 bool VoltarNaEscolha(FEscolha& Escolha, int Jogador);
+// Liga ou desliga o modo Aprendiz de quem entrou e ainda não confirmou.
+void AlternarAprendiz(FEscolha& Escolha, int Jogador);
+bool EhAprendiz(const FEscolha& Escolha, int Jogador);
 bool EscolhaPronta(const FEscolha& Escolha);
 int JogadoresNaEscolha(const FEscolha& Escolha);
 // Id do monge do jogador; vazio se ele não entrou.

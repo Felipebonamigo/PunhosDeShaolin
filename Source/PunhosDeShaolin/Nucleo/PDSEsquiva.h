@@ -45,13 +45,14 @@ bool ComecarEsquiva(FEsquiva& E);
 // Devolve true no quadro em que a esquiva acaba.
 bool AvancarEsquiva(FEsquiva& E, float Dt);
 bool EstaEsquivando(const FEsquiva& E);
-bool EstaInvulneravel(const FEsquiva& E);
+// Folga: s a mais no fim da invulnerabilidade (modo Aprendiz, Nucleo/PDSAcessibilidade.h).
+bool EstaInvulneravel(const FEsquiva& E, float Folga = 0.f);
 // Velocidade do passo (cm/s), para cobrir a distância antes do fim da invulnerabilidade.
 float VelocidadeDaEsquiva();
 
 // Um golpe chegou. Na invulnerabilidade, não pega (devolve true); na primeira de cada esquiva, é a perfeita: enche
 // chi e abre o contra-ataque (Perfeita = true).
-bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita);
+bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita, float Folga = 0.f);
 
 bool EmContra(const FEsquiva& E);
 // O golpe que sai na janela do contra-ataque tira mais, e fecha a janela.

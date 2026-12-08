@@ -254,6 +254,18 @@ bool VoltarNaEscolha(FEscolha& Escolha, int Jogador)
     return false;
 }
 
+void AlternarAprendiz(FEscolha& Escolha, int Jogador)
+{
+    if (!Valido(Jogador)) return;
+    const int i = Jogador - 1;
+    if (Escolha.Entrou[i] && !Escolha.Confirmou[i]) Escolha.Aprendiz[i] = !Escolha.Aprendiz[i];
+}
+
+bool EhAprendiz(const FEscolha& Escolha, int Jogador)
+{
+    return Valido(Jogador) && Escolha.Entrou[Jogador - 1] && Escolha.Aprendiz[Jogador - 1];
+}
+
 bool EscolhaPronta(const FEscolha& Escolha)
 {
     for (int i = 0; i < MaximoDeJogadores; ++i)
