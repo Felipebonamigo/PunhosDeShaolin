@@ -111,6 +111,17 @@ bool APDSDiretorDaFase::LerTabelas()
     Comprimento = Esta->Comprimento;
     Ondas = OndasDaFase(Todas, Fase);
     UE_LOG(LogPunhos, Log, TEXT("Fase %d (%s): %d ondas, %.0f cm."), Fase, *NomeDaFase.ToString(), static_cast<int32>(Ondas.size()), Comprimento);
+    // As elites são tempero: sem a tabela, a fase roda só com inimigos comuns.
+    std::string TextoElites;
+    if (LerArquivoDeDados(TEXT("Elites.csv"), TextoElites))
+    {
+        std::vector<std::string> ErrosDasElites;
+        Elites = LerElites(TextoElites, ErrosDasElites);
+        for (const std::string& Erro : ErrosDasElites)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("Elites: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+        }
+    }
     return true;
 }
 
@@ -364,6 +375,7 @@ void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosViv
             return;
         }
         OndaDaSobrevivencia = GerarOnda(TiposDaSobrevivencia, EstadoDaSobrevivencia.Onda, Monges, Luta->GetAleatorio());
+        ElitesNaOnda = 0;
         if (OndaDaSobrevivencia.ChaNoComeco)
         {
             PorChaNoMeio();
@@ -401,7 +413,16 @@ void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
     {
         const float Extra = Luta ? Luta->GetAleatorio().Entre(0.f, 200.f) : 0.f;
         const float AoLado = Luta ? Luta->GetAleatorio().Entre(-0.5f, 0.5f) * ProfundidadeDaArena : 0.f;
-        FazerNascer(UTF8_TO_TCHAR(Tipo.c_str()), Estado.CentroDaArena + LadoDaEntrada * (Meia + DistanciaDeEntrada + Extra), AoLado, VidaDaOnda);
+        // Cada um que entra pode virar elite; no máximo duas por onda.
+        const FElite* Elite = nullptr;
+        if (Luta && ElitesNaOnda < MaximoDeElitesPorOnda)
+        {
+            const std::vector<std::string> Sorteada = SortearElites(Elites, 1, FaseDaSobrevivencia,
+                ChanceDeEliteNaSobrevivencia(EstadoDaSobrevivencia.Onda, DificuldadeEmNumero()), Luta->GetAleatorio());
+            Elite = AcharElite(Elites, Sorteada[0]);
+            ElitesNaOnda += Elite ? 1 : 0;
+        }
+        FazerNascer(UTF8_TO_TCHAR(Tipo.c_str()), Estado.CentroDaArena + LadoDaEntrada * (Meia + DistanciaDeEntrada + Extra), AoLado, VidaDaOnda, Elite);
         LadoDaEntrada = -LadoDaEntrada;
     }
 }
@@ -613,11 +634,19 @@ void APDSDiretorDaFase::ComecarOnda()
     const float Meia = LarguraDaArena * 0.5f;
     // Entram pelos dois lados, alternando, começando por um lado sorteado (como no protótipo).
     float Lado = (Luta && Luta->GetAleatorio().Chance(0.5f)) ? 1.f : -1.f;
-    for (const std::string& Tipo : QuemNasce(Onda, JogadoresNaOnda))
+    const std::vector<std::string> Quem = QuemNasce(Onda, JogadoresNaOnda);
+    // Algumas viram elite (nunca o chefe, no máximo duas por onda).
+    std::vector<std::string> DeElite(Quem.size());
+    if (Luta)
+    {
+        DeElite = SortearElites(Elites, Quem.size(), Fase, ChanceDeElite(Fase, Estado.Onda, DificuldadeEmNumero()), Luta->GetAleatorio());
+    }
+    for (size_t i = 0; i < Quem.size(); ++i)
     {
         const float Extra = Luta ? Luta->GetAleatorio().Entre(0.f, 200.f) : 0.f;
         const float AoLado = Luta ? Luta->GetAleatorio().Entre(-0.5f, 0.5f) * ProfundidadeDaArena : 0.f;
-        FazerNascer(UTF8_TO_TCHAR(Tipo.c_str()), Estado.CentroDaArena + Lado * (Meia + DistanciaDeEntrada + Extra), AoLado);
+        FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), Estado.CentroDaArena + Lado * (Meia + DistanciaDeEntrada + Extra), AoLado, 1.f,
+            AcharElite(Elites, DeElite[i]));
         Lado = -Lado;
     }
     if (!Onda.Chefe.empty())
@@ -638,7 +667,17 @@ float APDSDiretorDaFase::GetProgressoParaLevantar(APDSLutador* Jogador) const
     return Registro ? FracaoDoLevantar(Registro->Levantar) : 0.f;
 }
 
-APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida)
+int32 APDSDiretorDaFase::DificuldadeEmNumero() const
+{
+    switch (UPDSInstanciaDoJogo::DificuldadeAtual(this))
+    {
+    case EPDSDificuldade::Facil: return 0;
+    case EPDSDificuldade::Dificil: return 2;
+    default: return 1;
+    }
+}
+
+APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida, const FElite* Elite)
 {
     UWorld* Mundo = GetWorld();
     const FName Id(*Tipo);
@@ -668,6 +707,10 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     }
     Novo->IdDoLutador = Id;
     Novo->MultiplicadorDeVida = MultiplicadorDeVida;
+    if (Elite)
+    {
+        Novo->DefinirElite(*Elite);
+    }
     UGameplayStatics::FinishSpawningActor(Novo, Transformada);
     return Novo;
 }

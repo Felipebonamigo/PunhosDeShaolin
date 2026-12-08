@@ -126,11 +126,14 @@ void APDSInimigo::AplicarTabela()
     if (bUsarTabela)
     {
         // A vida da tabela é a do Normal; Fácil e Difícil mudam a dos inimigos (0,7× e 1,3×), como no protótipo.
-        Combate->VidaMaxima = Linha->Vida * DificuldadeDaPartida(this).Vida * FMath::Max(0.1f, MultiplicadorDeVida);
-        Combate->bArmadura = Linha->Armadura;
-        Combate->bChefe = Linha->Chefe;
-        Combate->Pontos = Linha->Pontos;
-        GetCharacterMovement()->MaxWalkSpeed = Linha->Velocidade * EscalaDaVelocidade;
+        // A elite mexe na vida, na armadura, nos pontos e na pressa; o dano vai no combate.
+        const FLutador Valores = bElite ? AplicarElite(*Linha, Elite) : *Linha;
+        Combate->VidaMaxima = Valores.Vida * DificuldadeDaPartida(this).Vida * FMath::Max(0.1f, MultiplicadorDeVida);
+        Combate->bArmadura = Valores.Armadura;
+        Combate->bChefe = Valores.Chefe;
+        Combate->Pontos = Valores.Pontos;
+        Combate->DefinirMultiplicadorDeDano(bElite ? Elite.Dano : 1.f);
+        GetCharacterMovement()->MaxWalkSpeed = Valores.Velocidade * EscalaDaVelocidade;
     }
     VelocidadeDaTabela = GetCharacterMovement()->MaxWalkSpeed;
 
@@ -473,8 +476,35 @@ void APDSInimigo::FecharCenaFinal()
     }
 }
 
+void APDSInimigo::DefinirElite(const FElite& Qual)
+{
+    Elite = Qual;
+    bElite = true;
+}
+
+FName APDSInimigo::GetIdDaElite() const
+{
+    return bElite ? FName(UTF8_TO_TCHAR(Elite.Id.c_str())) : NAME_None;
+}
+
+FText APDSInimigo::GetNomeDaElite() const
+{
+    return bElite ? FText::FromString(UTF8_TO_TCHAR(Elite.Nome.c_str())) : FText::GetEmpty();
+}
+
+FLinearColor APDSInimigo::GetCorDaElite() const
+{
+    // A cor da tabela é sRGB; o material quer linear.
+    return bElite ? FLinearColor(FColor(static_cast<uint8>(Elite.Cor.R * 255.f + 0.5f), static_cast<uint8>(Elite.Cor.G * 255.f + 0.5f),
+        static_cast<uint8>(Elite.Cor.B * 255.f + 0.5f))) : FLinearColor::White;
+}
+
 void APDSInimigo::QuandoMorrer(AActor* Origem)
 {
+    if (bElite)
+    {
+        UPDSInstanciaDoJogo::MedirPor(this, TEXT("elites"));
+    }
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());

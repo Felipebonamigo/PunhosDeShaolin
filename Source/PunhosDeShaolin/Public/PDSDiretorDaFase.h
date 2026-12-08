@@ -14,6 +14,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
+#include "PDSElites.h"
 #include "PDSFase.h"
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
@@ -252,7 +253,9 @@ private:
 
     bool LerTabelas();
     void ComecarOnda();
-    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado, float MultiplicadorDeVida = 1.f);
+    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado, float MultiplicadorDeVida = 1.f,
+        const PDS::Regras::FElite* Elite = nullptr);
+    int32 DificuldadeEmNumero() const;
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
@@ -322,5 +325,7 @@ private:
     std::vector<PDS::Regras::FTipoDaSobrevivencia> TiposDaSobrevivencia;
     PDS::Regras::FSobrevivencia EstadoDaSobrevivencia;
     PDS::Regras::FOndaDaSobrevivencia OndaDaSobrevivencia;
+    std::vector<PDS::Regras::FElite> Elites;     // Data/Elites.csv (vazio: ninguém vira elite)
+    int32 ElitesNaOnda = 0;                     // Sobrevivência: quantas já entraram nesta onda
     float LadoDaEntrada = 1.f;
 };

@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "PDSChefe.h"
+#include "PDSElites.h"
 #include "PDSGolpeFinal.h"
 #include "PDSIa.h"
 #include "PDSTipos.h"
@@ -93,6 +94,23 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Inimigo")
     AActor* GetAlvo() const { return Alvo.Get(); }
+
+    // ── Elite (Data/Elites.csv; regras em Nucleo/PDSElites.h) ────────────────────────────
+    // O diretor marca antes do BeginPlay. O Blueprint, no BeginPlay dele, acende o brilho na cor da elite (contorno
+    // e olhos) e põe o nome dela na barra de vida.
+    void DefinirElite(const PDS::Regras::FElite& Qual);
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Elite")
+    bool EhElite() const { return bElite; }
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Elite")
+    FName GetIdDaElite() const;
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Elite")
+    FText GetNomeDaElite() const;
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Elite")
+    FLinearColor GetCorDaElite() const;
 
     // ── Chefe ────────────────────────────────────────────────────────────────────────────
     // Nome para a barra de vida e o anúncio (coluna Nome da tabela).
@@ -211,4 +229,7 @@ private:
     TWeakObjectPtr<AActor> UltimoAgressor;
     FText NomeNaTela;
     TWeakObjectPtr<AActor> Alvo;
+    // A elite (cópia: tem std::string, membro simples fora de contêiner da Unreal).
+    PDS::Regras::FElite Elite;
+    bool bElite = false;
 };

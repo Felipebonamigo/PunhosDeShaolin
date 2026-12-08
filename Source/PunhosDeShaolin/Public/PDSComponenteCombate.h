@@ -270,6 +270,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void CarregarEstado(float NovaVida, int32 NovoChi, int64 NovosPontos);
 
+    // Vezes o dano dos golpes deste lutador (o inimigo de elite; o monge usa o das melhorias).
+    void DefinirMultiplicadorDeDano(float Multiplicador) { MultiplicadorDeDano = FMath::Max(0.1f, Multiplicador); }
+
     // Pontos por derrotar um inimigo (a finalização já paga a dela).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void GanharPontos(int32 Quantos);
