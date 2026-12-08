@@ -21,3 +21,4 @@ semUmArranhao,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida
 caminhoIngreme,Caminho Íngreme,Vença o jogo no difícil.,vitoria.dificil,1,False
 inabalavel,Inabalável,Vença 10 ondas na Sobrevivência.,sobrevivencia.onda,10,False
 mestreDoTreino,Mestre do Treino,Faça todos os desafios de combo dos dois monges.,desafios,16,False
+ouroEmTudo,Ouro em Tudo,Ganhe ouro no tempo das quatro fases.,medalhasDeOuro,4,False

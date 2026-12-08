@@ -11,6 +11,7 @@
 #include "PDSDesafios.h"
 #include "PDSDicas.h"
 #include "PDSFase.h"
+#include "PDSMedalhas.h"
 #include "PDSRegras.h"
 #include "PDSSobrevivencia.h"
 
@@ -71,6 +72,7 @@ struct FProgresso
     FConquistas Conquistas;     // contadores e conquistas ganhas (Nucleo/PDSConquistas.h); o novo jogo não zera
     FDicasVistas DicasVistas;   // quantas vezes cada dica já apareceu (Nucleo/PDSDicas.h); o novo jogo não zera
     FDesafiosFeitos Desafios;   // desafios de combo feitos na sala de treino (Nucleo/PDSDesafios.h); o novo jogo não zera
+    FRecordesDasFases RecordesDasFases;  // melhor tempo, pontos e medalha de cada fase (Nucleo/PDSMedalhas.h)
     FRecordeDaSobrevivencia Sobrevivencia;  // melhor onda e pontos (Nucleo/PDSSobrevivencia.h); o novo jogo não zera
 };
 

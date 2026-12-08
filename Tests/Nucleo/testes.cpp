@@ -23,6 +23,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 
@@ -1930,7 +1931,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 22);
+    CONFERIR(Todas.size() == 23);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2564,6 +2565,72 @@ void ModoAprendiz()
     CONFERIR(!EstaInvulneravel(Esq, -1.f));              // folga negativa não encurta
 }
 
+void TempoEMedalhas()
+{
+    CasoAtual = "tempo e medalhas por fase";
+    std::vector<std::string> Erros;
+    const std::vector<FMetaDaFase> Metas = LerMedalhas(LerArquivo("Data/Medalhas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Metas.size() == 4);
+    // Toda fase da história tem meta (Fases.csv tem as fases 1 a 4).
+    for (int F = 1; F <= 4; ++F) CONFERIR(AcharMeta(Metas, F) != nullptr);
+    CONFERIR(AcharMeta(Metas, 10) == nullptr);
+
+    const FMetaDaFase& Um = *AcharMeta(Metas, 1);
+    CONFERIR(MedalhaDoTempo(Um, 0.f) == EMedalha::Nenhuma);
+    CONFERIR(MedalhaDoTempo(Um, 200.f) == EMedalha::Ouro);
+    CONFERIR(MedalhaDoTempo(Um, 240.f) == EMedalha::Ouro);
+    CONFERIR(MedalhaDoTempo(Um, 240.5f) == EMedalha::Prata);
+    CONFERIR(MedalhaDoTempo(Um, 400.f) == EMedalha::Bronze);
+    CONFERIR(MedalhaDoTempo(Um, 481.f) == EMedalha::Nenhuma);
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FMetaDaFase> Ruins = LerMedalhas(
+        "Fase,Ouro,Prata,Bronze\n"
+        "1,100,200,300\n"
+        "1,100,200,300\n"
+        "2,300,200,100\n"
+        "3,0,10,20\n"
+        "4,x,10,20\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 4);
+
+    // Anotando: primeira vez é recorde; mais lento não troca o tempo, mas guarda os pontos maiores.
+    FRecordesDasFases R;
+    FFaseAnotada A = AnotarFase(R, Metas, 1, 400.f, 5000);
+    CONFERIR(A.Medalha == EMedalha::Bronze && A.TempoNovo && A.MedalhaNova);
+    A = AnotarFase(R, Metas, 1, 450.f, 9000);
+    CONFERIR(A.Medalha == EMedalha::Bronze && !A.TempoNovo && !A.MedalhaNova);
+    CONFERIR(RecordeDaFase(R, 1)->MelhorTempo == 400.f && RecordeDaFase(R, 1)->MelhorPontos == 9000);
+    A = AnotarFase(R, Metas, 1, 230.f, 100);
+    CONFERIR(A.Medalha == EMedalha::Ouro && A.TempoNovo && A.MedalhaNova);
+    A = AnotarFase(R, Metas, 1, 300.f, 100);      // prata depois de ouro: a medalha guardada fica ouro
+    CONFERIR(A.Medalha == EMedalha::Prata && !A.MedalhaNova && RecordeDaFase(R, 1)->Medalha == EMedalha::Ouro);
+    CONFERIR(AnotarFase(R, Metas, 2, 0.f, 10).Medalha == EMedalha::Nenhuma && RecordeDaFase(R, 2) == nullptr);
+    A = AnotarFase(R, Metas, 10, 99.f, 10);       // sem meta: anota o tempo, sem medalha
+    CONFERIR(A.Medalha == EMedalha::Nenhuma && A.TempoNovo && RecordeDaFase(R, 10)->MelhorTempo == 99.f);
+    CONFERIR(MedalhasDe(R, EMedalha::Ouro) == 1);
+
+    // No progresso: escreve e lê de volta; linhas tortas não estragam.
+    FProgresso P;
+    P.RecordesDasFases = R;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    const FRecordeDaFase* L1 = RecordeDaFase(Lido.RecordesDasFases, 1);
+    CONFERIR(L1 && L1->MelhorTempo > 229.9f && L1->MelhorTempo < 230.1f && L1->MelhorPontos == 9000 && L1->Medalha == EMedalha::Ouro);
+    CONFERIR(RecordeDaFase(Lido.RecordesDasFases, 10) != nullptr);
+    const FProgresso Torto = LerProgresso("recordeDaFase.x.tempo=3\nrecordeDaFase.2.tempo=-4\nrecordeDaFase.3.medalha=diamante\nrecordeDaFase.4\n");
+    CONFERIR(MedalhasDe(Torto.RecordesDasFases, EMedalha::Ouro) == 0);
+    for (const FRecordeDaFase& F : Torto.RecordesDasFases.Fases) CONFERIR(F.MelhorTempo == 0.f);
+
+    // Ouro nas quatro dá a conquista.
+    FProgresso Todo;
+    for (int F = 1; F <= 4; ++F) AnotarFase(Todo.RecordesDasFases, Metas, F, 10.f, 1);
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    const std::vector<std::string> Novas = ConferirConquistasDoProgresso(Conquistas, Todo);
+    bool Ganhou = false;
+    for (const std::string& N : Novas) Ganhou = Ganhou || N == "ouroEmTudo";
+    CONFERIR(Ganhou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2609,6 +2676,7 @@ int main()
     Acessibilidade();
     DesafiosDeCombo();
     ModoAprendiz();
+    TempoEMedalhas();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
