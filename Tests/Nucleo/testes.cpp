@@ -13,6 +13,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 
 #include <cmath>
 #include <cstdio>
@@ -1617,6 +1618,94 @@ void EsquivaEDirecional()
     CONFERIR(EscolherAlvoNaDirecao({ FPlano{ 141.f, 141.f }, FPlano{ 200.f, 0.f } }, FPlano{ 1.f, 0.f }) == 1);
 }
 
+void TrilhaESom()
+{
+    CasoAtual = "trilha e som do golpe";
+    FSituacaoDaLuta Calma;
+    CONFERIR(AlvoDaCamada(Calma, ECamada::Base) == 1.f);
+    CONFERIR(AlvoDaCamada(Calma, ECamada::Percussao) == 0.f && AlvoDaCamada(Calma, ECamada::Tensao) == 0.f);
+    FSituacaoDaLuta Luta;
+    Luta.InimigosVivos = 2;
+    Luta.DesdeOUltimoGolpe = 1.f;
+    CONFERIR(AlvoDaCamada(Luta, ECamada::Percussao) == 1.f && AlvoDaCamada(Luta, ECamada::Tensao) == 0.f);
+    Luta.DesdeOUltimoGolpe = LutaQuente + 1.f;
+    CONFERIR(AlvoDaCamada(Luta, ECamada::Percussao) == 0.5f);        // esfriou
+    Luta.InimigosVivos = InimigosNaPressao;
+    CONFERIR(AlvoDaCamada(Luta, ECamada::Tensao) == 0.6f);
+    Luta.InimigosVivos = InimigosNoCerco;
+    CONFERIR(AlvoDaCamada(Luta, ECamada::Tensao) == 1.f);
+    FSituacaoDaLuta Perigo;
+    Perigo.InimigosVivos = 1;
+    Perigo.MenorVida = 0.2f;
+    CONFERIR(AlvoDaCamada(Perigo, ECamada::Tensao) == 1.f);
+    FSituacaoDaLuta Chefe;
+    Chefe.ChefeNaLuta = true;
+    CONFERIR(AlvoDaCamada(Chefe, ECamada::Chefe) == 1.f && AlvoDaCamada(Chefe, ECamada::Percussao) == 1.f);
+    CONFERIR(AlvoDaCamada(Chefe, ECamada::Furia) == 0.f);
+    Chefe.ChefeNaFuria = true;
+    CONFERIR(AlvoDaCamada(Chefe, ECamada::Furia) == 1.f);
+    FSituacaoDaLuta Monge;
+    Monge.AlguemNaFuria = true;
+    CONFERIR(AlvoDaCamada(Monge, ECamada::Furia) == 1.f);
+    Chefe.Vitoria = true;
+    CONFERIR(AlvoDaCamada(Chefe, ECamada::Chefe) == 0.f && AlvoDaCamada(Chefe, ECamada::Base) == 1.f);
+
+    // Sobe rápido, desce devagar.
+    FTrilha T;
+    Luta.DesdeOUltimoGolpe = 0.f;
+    AvancarTrilha(T, Luta, 0.25f);
+    CONFERIR(std::fabs(VolumeDaCamada(T, ECamada::Percussao) - 0.5f) < 1e-3);
+    AvancarTrilha(T, Luta, 0.5f);
+    CONFERIR(VolumeDaCamada(T, ECamada::Percussao) == 1.f);
+    CONFERIR(VolumeDaCamada(T, ECamada::Base) == 1.f);
+    AvancarTrilha(T, Calma, 1.5f);
+    CONFERIR(std::fabs(VolumeDaCamada(T, ECamada::Percussao) - 0.5f) < 1e-3);
+    AvancarTrilha(T, Calma, 10.f);
+    CONFERIR(VolumeDaCamada(T, ECamada::Percussao) == 0.f && VolumeDaCamada(T, ECamada::Tensao) == 0.f);
+
+    // O som do golpe.
+    const FSomDoGolpe Leve = SomDoAcerto(ENatureza::Pancada, 6.f, EReacao::Atingido, false);
+    CONFERIR(!Leve.Nada && Leve.Impacto && Leve.Pano && !Leve.Osso && Leve.VozDeDor && !Leve.VozDeMorte);
+    const FSomDoGolpe Pesado = SomDoAcerto(ENatureza::Pancada, 25.f, EReacao::Derrubado, true);
+    CONFERIR(Pesado.Osso && Pesado.Volume > Leve.Volume && Pesado.Tom < Leve.Tom);
+    CONFERIR(Pesado.Volume <= 1.f && Pesado.Tom >= 0.85f);
+    const FSomDoGolpe Morte = SomDoAcerto(ENatureza::Corte, 30.f, EReacao::Morto, true);
+    CONFERIR(Morte.VozDeMorte && !Morte.VozDeDor && !Morte.Osso && Morte.Natureza == ENatureza::Corte);
+    const FSomDoGolpe Fogo = SomDoAcerto(ENatureza::Fogo, 20.f, EReacao::Atingido, true);
+    CONFERIR(!Fogo.Pano && !Fogo.Osso && Fogo.Impacto);
+    const FSomDoGolpe Guarda = SomDoAcerto(ENatureza::Pancada, 2.f, EReacao::Bloqueou, false);
+    CONFERIR(Guarda.Bloqueio && !Guarda.Impacto && !Guarda.VozDeDor);
+    const FSomDoGolpe Armadura = SomDoAcerto(ENatureza::Pancada, 8.f, EReacao::Aguentou, false);
+    CONFERIR(Armadura.Impacto && !Armadura.VozDeDor);
+    CONFERIR(SomDoAcerto(ENatureza::Pancada, 0.f, EReacao::Aguentou, false).Nada);    // protegido: nada
+
+    // O kiai: especial sempre, comum um a cada GolpesPorGrito.
+    int Contador = 0;
+    int Gritos = 0;
+    for (int i = 0; i < GolpesPorGrito * 4; ++i) Gritos += GritaNoGolpe(false, Contador) ? 1 : 0;
+    CONFERIR(Gritos == 4);
+    CONFERIR(GritaNoGolpe(true, Contador));
+
+    // Sorteio sem repetir.
+    FAleatorio Aleatorio(7u);
+    FSorteioSemRepetir Sorteio;
+    int Anterior = -1;
+    bool Repetiu = false;
+    bool ForaDaFaixa = false;
+    int Vistas[4] = { 0, 0, 0, 0 };
+    for (int i = 0; i < 400; ++i)
+    {
+        const int V = Sortear(Sorteio, 4, Aleatorio);
+        Repetiu = Repetiu || V == Anterior;
+        ForaDaFaixa = ForaDaFaixa || V < 0 || V > 3;
+        if (V >= 0 && V <= 3) ++Vistas[V];
+        Anterior = V;
+    }
+    CONFERIR(!Repetiu && !ForaDaFaixa);
+    CONFERIR(Vistas[0] > 50 && Vistas[1] > 50 && Vistas[2] > 50 && Vistas[3] > 50);
+    CONFERIR(Sortear(Sorteio, 1, Aleatorio) == 0 && Sortear(Sorteio, 0, Aleatorio) == -1);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1649,6 +1738,7 @@ int main()
     Armadilhas();
     CaminhoDoMonge();
     EsquivaEDirecional();
+    TrilhaESom();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
