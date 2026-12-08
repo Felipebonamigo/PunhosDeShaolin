@@ -1,0 +1,47 @@
+# Punhos de Shaolin: arquivos que o Git ignora
+
+# ARTE FORA DESTE REPOSITÓRIO
+# Este repositório é público. A licença do conteúdo da Epic (MetaHuman, Megascans,
+# Game Animation Sample), da Fab, do Mixamo e de quase toda loja proíbe redistribuir
+# os arquivos. Por isso Content/ (assets .uasset e mapas .umap) e as fontes de arte
+# não entram aqui. Onde a arte é guardada: docs/arte-fora-do-git.md.
+Content/
+Art/
+Fab/
+Downloads/
+
+# Gerados pelo Unreal Engine
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+*_BuiltData.uasset
+
+# Visual Studio e outras IDEs (o Unreal gera de novo)
+.vs/
+*.sln
+*.slnx
+.vsconfig
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+.idea/
+.vscode/
+*.code-workspace
+
+# Saídas de compilação C++
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.pch
+*.gch
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
