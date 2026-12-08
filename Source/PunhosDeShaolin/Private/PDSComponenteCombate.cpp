@@ -1,0 +1,580 @@
+// PUNHOS DE SHAOLIN — componente de combate. Ver PDSComponenteCombate.h.
+#include "PDSComponenteCombate.h"
+
+#include "PunhosDeShaolin.h"
+#include "Animation/AnimMontage.h"
+#include "Camera/CameraShakeBase.h"
+#include "CollisionQueryParams.h"
+#include "Components/CapsuleComponent.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "TimerManager.h"
+
+#include <string>
+#include <vector>
+
+using namespace PDS::Regras;
+
+namespace
+{
+// Tempos das reações (s), os mesmos do protótipo.
+constexpr float DuracaoAtingido = 0.3f;
+constexpr float DuracaoCaido = 0.7f;
+constexpr float DuracaoLevantando = 0.45f;
+constexpr float DuracaoTonto = 3.f;
+// Um lançado só conta como "pousou" depois disso, senão o primeiro quadro (ainda no chão) já o derruba.
+constexpr float TempoMinimoNoAr = 0.1f;
+
+EPDSReacao ParaReacao(EReacao Reacao)
+{
+    switch (Reacao)
+    {
+    case EReacao::Bloqueou: return EPDSReacao::Bloqueou;
+    case EReacao::Atingido: return EPDSReacao::Atingido;
+    case EReacao::Lancado: return EPDSReacao::Lancado;
+    case EReacao::Malabarismo: return EPDSReacao::Malabarismo;
+    case EReacao::Derrubado: return EPDSReacao::Derrubado;
+    case EReacao::Aguentou: return EPDSReacao::Aguentou;
+    case EReacao::Morto: return EPDSReacao::Morto;
+    }
+    return EPDSReacao::Atingido;
+}
+
+FName ChaveDoGolpe(FName Lutador, FName Golpe)
+{
+    return FName(*FString::Printf(TEXT("%s.%s"), *Lutador.ToString(), *Golpe.ToString()));
+}
+
+// "long.soco2" → "soco2"
+FName IdDaChave(const std::string& Chave)
+{
+    const size_t Ponto = Chave.find('.');
+    const std::string Id = Ponto == std::string::npos ? Chave : Chave.substr(Ponto + 1);
+    return FName(UTF8_TO_TCHAR(Id.c_str()));
+}
+} // namespace
+
+UPDSComponenteCombate::UPDSComponenteCombate()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bStartWithTickEnabled = true;
+}
+
+void UPDSComponenteCombate::BeginPlay()
+{
+    Super::BeginPlay();
+    Vida = VidaMaxima;
+    if (const UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        GravidadeNormal = Movimento->GravityScale;
+    }
+    RecarregarGolpes();
+}
+
+bool UPDSComponenteCombate::RecarregarGolpes()
+{
+    const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Golpes.csv"));
+    FString Texto;
+    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s: %s fica sem golpes."), *Caminho, *GetNameSafe(GetOwner()));
+        return false;
+    }
+
+    std::vector<std::string> Erros;
+    const std::vector<FGolpe> Lidos = LerGolpes(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Golpes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
+    Golpes.clear();
+    const std::string MeuLutador = TCHAR_TO_UTF8(*Lutador.ToString());
+    for (const FGolpe& Lido : Lidos)
+    {
+        if (Lido.Lutador == MeuLutador)
+        {
+            Golpes.push_back(Lido);
+        }
+    }
+    if (Golpes.empty())
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Golpes.csv não tem nenhum golpe do lutador '%s' (%s)."), *Lutador.ToString(), *GetNameSafe(GetOwner()));
+        return false;
+    }
+    UE_LOG(LogPunhos, Log, TEXT("%s: %d golpes de '%s'."), *GetNameSafe(GetOwner()), static_cast<int32>(Golpes.size()), *Lutador.ToString());
+    return true;
+}
+
+const FGolpe* UPDSComponenteCombate::AcharGolpe(FName Golpe) const
+{
+    return PDS::Regras::AcharGolpe(Golpes, std::string(TCHAR_TO_UTF8(*ChaveDoGolpe(Lutador, Golpe).ToString())));
+}
+
+ACharacter* UPDSComponenteCombate::GetPersonagem() const
+{
+    return Cast<ACharacter>(GetOwner());
+}
+
+UCharacterMovementComponent* UPDSComponenteCombate::GetMovimento() const
+{
+    const ACharacter* Personagem = GetPersonagem();
+    return Personagem ? Personagem->GetCharacterMovement() : nullptr;
+}
+
+FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
+{
+    switch (Dificuldade)
+    {
+    case EPDSDificuldade::Facil: return FDificuldade::Facil();
+    case EPDSDificuldade::Dificil: return FDificuldade::Dificil();
+    default: return FDificuldade::Normal();
+    }
+}
+
+void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
+{
+    Estado = Novo;
+    TempoNoEstado = 0.f;
+}
+
+// ── Comandos ─────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Soco()
+{
+    if (Estado == EPDSEstado::Atacando && bTemGolpe)
+    {
+        // Emendar a sequência: só na recuperação de um golpe que acertou (regra do núcleo).
+        if (PodeEmendar(GolpeAtual, TempoNoGolpe, bAcertouNoGolpe))
+        {
+            IniciarGolpe(IdDaChave(GolpeAtual.Proximo));
+        }
+        return;
+    }
+    const UCharacterMovementComponent* Movimento = GetMovimento();
+    const bool bNoAr = Movimento && Movimento->IsFalling();
+    IniciarGolpe(bNoAr ? FName(TEXT("chuteAereo")) : FName(TEXT("soco1")));
+}
+
+void UPDSComponenteCombate::Chute()
+{
+    const UCharacterMovementComponent* Movimento = GetMovimento();
+    const bool bNoAr = Movimento && Movimento->IsFalling();
+    IniciarGolpe(bNoAr ? FName(TEXT("chuteAereo")) : FName(TEXT("chute")));
+}
+
+void UPDSComponenteCombate::Especial()
+{
+    const FGolpe* GolpeEspecial = AcharGolpe(TEXT("especial"));
+    if (!GolpeEspecial)
+    {
+        return;
+    }
+    if (GolpeEspecial->Tipo == ETipoGolpe::Projetil)
+    {
+        // O projétil (Sopro do Dragão) entra num cartão próprio, com o efeito de fogo.
+        UE_LOG(LogPunhos, Warning, TEXT("%s: especial de projétil ainda não existe na versão 3D."), *GetNameSafe(GetOwner()));
+        return;
+    }
+
+    const bool bCancelando = Estado == EPDSEstado::Atacando && bTemGolpe
+        && PodeCancelarEmEspecial(GolpeAtual, TempoNoGolpe, bAcertouNoGolpe, Combo.Chi, *GolpeEspecial);
+    if (Estado != EPDSEstado::Livre && !bCancelando)
+    {
+        return;
+    }
+    if (!GastarChi(Combo, GolpeEspecial->Chi))
+    {
+        return;
+    }
+    if (bCancelando)
+    {
+        InterromperGolpe();
+        MudarEstado(EPDSEstado::Livre);
+    }
+    IniciarGolpe(TEXT("especial"));
+}
+
+void UPDSComponenteCombate::DefinirDefesa(bool bDefender)
+{
+    if (bDefender && Estado == EPDSEstado::Livre)
+    {
+        MudarEstado(EPDSEstado::Defendendo);
+    }
+    else if (!bDefender && Estado == EPDSEstado::Defendendo)
+    {
+        MudarEstado(EPDSEstado::Livre);
+    }
+}
+
+bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
+{
+    const bool bEmendando = Estado == EPDSEstado::Atacando;
+    if (Estado != EPDSEstado::Livre && !bEmendando)
+    {
+        return false;
+    }
+    const FGolpe* Dados = AcharGolpe(Golpe);
+    if (!Dados)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: o lutador '%s' não tem o golpe '%s' em Data/Golpes.csv."),
+            *GetNameSafe(GetOwner()), *Lutador.ToString(), *Golpe.ToString());
+        return false;
+    }
+
+    GolpeAtual = *Dados;
+    bTemGolpe = true;
+    TempoNoGolpe = 0.f;
+    bAcertouNoGolpe = false;
+    ProximoTique = GolpeAtual.Inicio;
+    AtingidosNoTique.Reset();
+    MudarEstado(EPDSEstado::Atacando);
+
+    const TObjectPtr<UAnimMontage>* Montagem = Montagens.Find(Golpe);
+    if (Montagem && *Montagem)
+    {
+        TocarMontagem(*Montagem, GolpeAtual.Total);
+    }
+    else
+    {
+        UE_LOG(LogPunhos, Verbose, TEXT("%s: golpe '%s' sem montagem."), *GetNameSafe(GetOwner()), *Golpe.ToString());
+    }
+    AoIniciarGolpe.Broadcast(Golpe, Golpe == FName(TEXT("especial")));
+    return true;
+}
+
+void UPDSComponenteCombate::Restaurar()
+{
+    InterromperGolpe();
+    Vida = VidaMaxima;
+    Combo = FCombo();
+    MudarEstado(EPDSEstado::Livre);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->GravityScale = GravidadeNormal;
+    }
+}
+
+void UPDSComponenteCombate::InterromperGolpe()
+{
+    if (bTemGolpe)
+    {
+        if (ACharacter* Personagem = GetPersonagem())
+        {
+            Personagem->StopAnimMontage();
+        }
+    }
+    bTemGolpe = false;
+    TempoNoGolpe = 0.f;
+    AtingidosNoTique.Reset();
+}
+
+void UPDSComponenteCombate::TocarMontagem(UAnimMontage* Montagem, float Duracao)
+{
+    ACharacter* Personagem = GetPersonagem();
+    if (!Personagem || !Montagem)
+    {
+        return;
+    }
+    // A tabela manda no tempo: a montagem acelera ou desacelera para durar o "Total" do golpe.
+    const float Comprimento = Montagem->GetPlayLength();
+    const float Velocidade = (Duracao > UE_KINDA_SMALL_NUMBER && Comprimento > UE_KINDA_SMALL_NUMBER) ? Comprimento / Duracao : 1.f;
+    Personagem->PlayAnimMontage(Montagem, Velocidade);
+}
+
+// ── Tique ────────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+    // DeltaTime já vem multiplicado pelo CustomTimeDilation do dono: no congelamento de acerto, tudo aqui
+    // anda devagar junto com a animação.
+    TempoNoEstado += DeltaTime;
+    AvancarCombo(Combo, DeltaTime);
+
+    if (Estado == EPDSEstado::Atacando)
+    {
+        AtualizarGolpe(DeltaTime);
+    }
+    AtualizarCorpo();
+}
+
+void UPDSComponenteCombate::AtualizarGolpe(float DeltaTime)
+{
+    if (!bTemGolpe)
+    {
+        MudarEstado(EPDSEstado::Livre);
+        return;
+    }
+    TempoNoGolpe += DeltaTime;
+    const EFaseDoGolpe Fase = FaseNoTempo(GolpeAtual, TempoNoGolpe);
+
+    if (Fase == EFaseDoGolpe::Ativo)
+    {
+        // Avanço (investida): o lutador anda para a frente enquanto o golpe está ativo.
+        if (GolpeAtual.Avanco > 0.f)
+        {
+            if (UCharacterMovementComponent* Movimento = GetMovimento())
+            {
+                const FVector Frente = GetOwner()->GetActorForwardVector();
+                Movimento->Velocity.X = Frente.X * GolpeAtual.Avanco;
+                Movimento->Velocity.Y = Frente.Y * GolpeAtual.Avanco;
+            }
+        }
+        // Golpe que repete (o giro do Shen) reabre a lista de atingidos a cada tique.
+        if (GolpeAtual.Repete > 0.f && TempoNoGolpe >= ProximoTique)
+        {
+            AtingidosNoTique.Reset();
+            ProximoTique += GolpeAtual.Repete;
+        }
+        if (GolpeAtual.Tipo != ETipoGolpe::Projetil)
+        {
+            ProcurarAcertos();
+        }
+    }
+    else if (Fase == EFaseDoGolpe::Terminado)
+    {
+        bTemGolpe = false;
+        MudarEstado(EPDSEstado::Livre);
+    }
+}
+
+void UPDSComponenteCombate::ProcurarAcertos()
+{
+    ACharacter* Atacante = GetPersonagem();
+    UWorld* Mundo = GetWorld();
+    if (!Atacante || !Mundo)
+    {
+        return;
+    }
+
+    // Caixa do golpe, como no protótipo: do pé (menos 30 cm) até a "Altura", e do corpo até o "Alcance" na frente
+    // (ou dos dois lados). O centro do ator é o meio da cápsula.
+    const float MeiaAlturaDaCapsula = Atacante->GetCapsuleComponent() ? Atacante->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
+    const FVector Frente = Atacante->GetActorForwardVector().GetSafeNormal2D();
+    const float Pe = Atacante->GetActorLocation().Z - MeiaAlturaDaCapsula;
+    const float Fundo = Pe - 30.f;
+    const float Topo = Pe + GolpeAtual.Altura;
+    const float MeioComprimento = GolpeAtual.DosDoisLados ? GolpeAtual.Alcance : GolpeAtual.Alcance * 0.5f;
+    FVector Centro = Atacante->GetActorLocation() + (GolpeAtual.DosDoisLados ? FVector::ZeroVector : Frente * MeioComprimento);
+    Centro.Z = (Fundo + Topo) * 0.5f;
+    const FVector MeiaCaixa(MeioComprimento, LarguraDoAcerto * 0.5f, (Topo - Fundo) * 0.5f);
+    const FQuat Giro = FRotator(0.f, Atacante->GetActorRotation().Yaw, 0.f).Quaternion();
+
+    TArray<FOverlapResult> Sobrepostos;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSAcerto), false, Atacante);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Centro, Giro, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeBox(MeiaCaixa), Parametros);
+
+    bool bAcertouAlguem = false;
+    for (const FOverlapResult& Sobreposto : Sobrepostos)
+    {
+        AActor* AlvoAtor = Sobreposto.GetActor();
+        if (!AlvoAtor || AtingidosNoTique.Contains(AlvoAtor))
+        {
+            continue;
+        }
+        UPDSComponenteCombate* AlvoCombate = AlvoAtor->FindComponentByClass<UPDSComponenteCombate>();
+        if (!AlvoCombate || AlvoCombate == this || AlvoCombate->Lado == Lado || !AlvoCombate->EstaVivo())
+        {
+            continue;
+        }
+        // Caído no chão não apanha (como no protótipo); quem está no ar apanha: é o malabarismo.
+        if (AlvoCombate->GetEstado() == EPDSEstado::Caido || AlvoCombate->GetEstado() == EPDSEstado::Levantando)
+        {
+            continue;
+        }
+        AtingidosNoTique.Add(AlvoAtor);
+
+        // O giro derruba só no último tique.
+        const bool bUltimoTique = GolpeAtual.Repete <= 0.f || ProximoTique >= GolpeAtual.Inicio + GolpeAtual.Ativo - 0.01f;
+        FAcertoEntrada Entrada;
+        Entrada.Dano = GolpeAtual.Dano;
+        Entrada.Recuo = GolpeAtual.Recuo;
+        Entrada.Lanca = GolpeAtual.Lanca;
+        Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
+        Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
+
+        const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
+        bAcertouNoGolpe = true;
+        bAcertouAlguem = true;
+
+        if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
+        {
+            RegistrarAcerto(Combo, Resultado.DanoAplicado, true);
+        }
+
+        // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
+        const float Congelamento = Resultado.Forte ? FMath::Max(GolpeAtual.Congela, 0.06f) : GolpeAtual.Congela;
+        Congelar(Congelamento);
+        AlvoCombate->Congelar(Congelamento);
+        if (Lado == EPDSLado::Jogador)
+        {
+            TremerCamera(Resultado.Forte ? FMath::Max(1.f, GolpeAtual.Tremor) : TremorLeve);
+        }
+        AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, ParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
+    }
+
+    if (bMostrarAcerto)
+    {
+        DrawDebugBox(Mundo, Centro, MeiaCaixa, Giro, bAcertouAlguem ? FColor::Red : FColor::Green, false, 0.f, 0, 1.5f);
+    }
+}
+
+FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
+{
+    FAlvo Retrato;
+    Retrato.Lado = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
+    Retrato.Vida = Vida;
+    Retrato.VidaMax = VidaMaxima;
+    Retrato.Defendendo = Estado == EPDSEstado::Defendendo;
+    Retrato.Atacando = Estado == EPDSEstado::Atacando;
+    Retrato.Armadura = bArmadura;
+    Retrato.Chefe = bChefe;
+    const UCharacterMovementComponent* Movimento = GetMovimento();
+    Retrato.NoAr = Estado == EPDSEstado::Lancado || (Movimento && Movimento->IsFalling());
+    // A defesa só segura o que vem pela frente: o atacante tem de estar no meio-espaço para onde o alvo olha.
+    if (Atacante && GetOwner())
+    {
+        const FVector ParaAtacante = (Atacante->GetActorLocation() - GetOwner()->GetActorLocation()).GetSafeNormal2D();
+        Retrato.GolpeVemDeFrente = FVector::DotProduct(GetOwner()->GetActorForwardVector().GetSafeNormal2D(), ParaAtacante) > 0.f;
+    }
+    return Retrato;
+}
+
+FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entrada, AActor* Origem)
+{
+    const FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
+    Vida = Resultado.VidaRestante;
+
+    ACharacter* Personagem = GetPersonagem();
+    UCharacterMovementComponent* Movimento = GetMovimento();
+    FVector Direcao = FVector::ZeroVector;
+    if (Origem && GetOwner())
+    {
+        Direcao = (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D();
+    }
+    const FVector Empurrao = Direcao * Resultado.VelocidadeHorizontal;
+
+    switch (Resultado.Reacao)
+    {
+    case EReacao::Bloqueou:
+        if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        if (MontagemBloqueio) { TocarMontagem(MontagemBloqueio, MontagemBloqueio->GetPlayLength()); }
+        break;
+    case EReacao::Aguentou:
+        // Armadura: machuca, empurra pouco e o golpe dele continua.
+        if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        break;
+    case EReacao::Atingido:
+        InterromperGolpe();
+        MudarEstado(EPDSEstado::Atingido);
+        if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+        break;
+    case EReacao::Lancado:
+    case EReacao::Malabarismo:
+    case EReacao::Derrubado:
+    case EReacao::Morto:
+        InterromperGolpe();
+        MudarEstado(Resultado.Reacao == EReacao::Morto ? EPDSEstado::Morto : EPDSEstado::Lancado);
+        if (Movimento) { Movimento->GravityScale = GravidadeNoAr; }
+        if (Personagem)
+        {
+            // Morto voa como derrubado (o protótipo também jogava o corpo para longe).
+            const float Subida = Resultado.Reacao == EReacao::Morto ? VelocidadeDerrubada : Resultado.VelocidadeVertical;
+            const FVector Voo = Resultado.Reacao == EReacao::Morto ? Direcao * RecuoDerrubadaPadrao : Empurrao;
+            Personagem->LaunchCharacter(FVector(Voo.X, Voo.Y, Subida), true, true);
+        }
+        break;
+    }
+
+    const EPDSReacao Reacao = ParaReacao(Resultado.Reacao);
+    AoReceber.Broadcast(Origem, Resultado.DanoAplicado, Reacao, Vida);
+    if (Resultado.Reacao == EReacao::Morto)
+    {
+        AoMorrer.Broadcast(Origem);
+    }
+    return Resultado;
+}
+
+void UPDSComponenteCombate::AtualizarCorpo()
+{
+    UCharacterMovementComponent* Movimento = GetMovimento();
+    switch (Estado)
+    {
+    case EPDSEstado::Atingido:
+        if (TempoNoEstado >= DuracaoAtingido) { MudarEstado(EPDSEstado::Livre); }
+        break;
+    case EPDSEstado::Lancado:
+        if (TempoNoEstado >= TempoMinimoNoAr && Movimento && Movimento->IsMovingOnGround())
+        {
+            Movimento->GravityScale = GravidadeNormal;
+            MudarEstado(EPDSEstado::Caido);
+        }
+        break;
+    case EPDSEstado::Caido:
+        if (TempoNoEstado >= DuracaoCaido) { MudarEstado(EPDSEstado::Levantando); }
+        break;
+    case EPDSEstado::Levantando:
+        if (TempoNoEstado >= DuracaoLevantando)
+        {
+            // Levantou com pouca vida: fica tonto e pode ser finalizado.
+            const bool bTonto = Lado == EPDSLado::Inimigo && FicaTontoAoLevantar(Vida, VidaMaxima, bChefe);
+            MudarEstado(bTonto ? EPDSEstado::Tonto : EPDSEstado::Livre);
+        }
+        break;
+    case EPDSEstado::Tonto:
+        if (TempoNoEstado >= DuracaoTonto) { MudarEstado(EPDSEstado::Livre); }
+        break;
+    case EPDSEstado::Morto:
+        if (Movimento && Movimento->IsMovingOnGround() && TempoNoEstado >= TempoMinimoNoAr)
+        {
+            Movimento->GravityScale = GravidadeNormal;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+// ── Peso ─────────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCombate::Congelar(float Segundos)
+{
+    AActor* Dono = GetOwner();
+    UWorld* Mundo = GetWorld();
+    if (!Dono || !Mundo || Segundos <= 0.f)
+    {
+        return;
+    }
+    Dono->CustomTimeDilation = TempoNoCongelamento;
+    // O temporizador do mundo não sente o CustomTimeDilation do ator: conta tempo de jogo de verdade.
+    Mundo->GetTimerManager().SetTimer(TimerCongelamento, this, &UPDSComponenteCombate::DescongelarTudo, Segundos, false);
+}
+
+void UPDSComponenteCombate::DescongelarTudo()
+{
+    if (AActor* Dono = GetOwner())
+    {
+        Dono->CustomTimeDilation = 1.f;
+    }
+}
+
+void UPDSComponenteCombate::TremerCamera(float Forca) const
+{
+    if (!TremorDeAcerto || Forca <= 0.f)
+    {
+        return;
+    }
+    const APawn* Peao = Cast<APawn>(GetOwner());
+    APlayerController* Controle = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
+    if (Controle)
+    {
+        Controle->ClientStartCameraShake(TremorDeAcerto, Forca);
+    }
+}

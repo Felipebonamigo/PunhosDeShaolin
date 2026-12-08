@@ -41,7 +41,12 @@ como no protótipo.
    mudar, `node Tools/exportar-dados-do-prototipo.js` gera as tabelas de novo; depois que o jogo 3D divergir,
    o CSV passa a ser a fonte e o script se aposenta (anotar aqui o dia).
 4. **Desempenho:** 60 fps no PC do Felipe com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela.
-5. Commits pequenos, mensagem em português no imperativo.
+5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos` (cópia
+   adaptada do conferidor do Detonauto). Ele não substitui a compilação: a palavra final é do PC. Erro que escapar
+   vira regra nova nele.
+6. Nada de `std::string` (nem struct que o contenha) dentro de `TArray`/`TMap`: os contêineres da Unreal movem itens
+   copiando bytes. Use `std::vector` para os tipos do núcleo.
+7. Commits pequenos, mensagem em português no imperativo.
 
 ## Arte fora do Git
 

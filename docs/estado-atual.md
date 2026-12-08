@@ -2,6 +2,17 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-03 na nuvem (o primeiro soco)
+- C++ da ponte escrito, não compilado: `UPDSComponenteCombate`, `APDSLutador`, `APDSBonecoDeTreino`, tipos em
+  `PDSTipos.h`. O componente lê `Data/Golpes.csv` direto com o leitor testado do núcleo (ajuste sem reimportar).
+- Golpes guardados em `std::vector`, não em `TMap`: os contêineres da Unreal movem itens copiando bytes, e o
+  `std::string` do `FGolpe` não aguenta.
+- Conferidor do Detonauto copiado para `Tools/conferir-cpp/` (prefixo PDS, `Public/` e `Nucleo/` no caminho de
+  include): 0 erros; confirmado que acusa um C4458 plantado.
+- Ainda não feito: projétil (Sopro do Dragão), agarrão, finalização, golpe direcional, IA. Empacotar o jogo vai
+  precisar levar `Data/` junto (anotar no cartão de empacotamento).
+- A mensagem à central foi recusada duas vezes (dispositivo não confiável); o Felipe leva os cartões.
+
 ## 08/12/2026: arte no repositório privado e cartões à central
 - Felipe decidiu: arte no repositório privado `PunhosDeShaolin-Arte`, clonado como `Content/`. O PC cria no PC-01.
 - Felipe autorizou mandar PC-01 e PC-02 à central ("Documento de ferramentas e jogos") para a fila do PC.

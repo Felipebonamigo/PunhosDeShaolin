@@ -1,0 +1,204 @@
+// PUNHOS DE SHAOLIN — componente de combate: a ponte entre o ator da Unreal e as regras puras (Nucleo/PDSRegras.h).
+//
+// Quem decide dano, reação, combo, chi, defesa e sequência é o núcleo, testado na nuvem. Este componente só:
+// lê Data/Golpes.csv, toca a montagem de cada golpe no ritmo da tabela, procura quem está na área do golpe durante
+// a fase ativa, aplica o resultado no corpo (empurrão, lançamento, gravidade) e dá o peso (congelamento e tremor).
+//
+// A tabela manda no tempo: a montagem toca com a velocidade que faz a duração dela caber no "Total" do golpe.
+// A área de acerto, por ora, é uma caixa na frente do lutador com o "Alcance" e a "Altura" da tabela, como no
+// protótipo. O acerto pelo osso da mão ou do pé vem depois, quando as animações definitivas chegarem.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "PDSRegras.h"
+#include "PDSTipos.h"
+#include "PDSComponenteCombate.generated.h"
+
+class ACharacter;
+class UAnimMontage;
+class UCameraShakeBase;
+class UCharacterMovementComponent;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoAcertar, AActor*, Alvo, float, Dano, EPDSReacao, Reacao, FVector, Local);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoReceber, AActor*, Origem, float, Dano, EPDSReacao, Reacao, float, VidaRestante);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoIniciarGolpe, FName, Golpe, bool, Especial);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMorrer, AActor*, Origem);
+
+UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
+class PUNHOSDESHAOLIN_API UPDSComponenteCombate : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    UPDSComponenteCombate();
+
+    // ── Ajustes (no Blueprint do lutador) ────────────────────────────────────────────────
+    // Coluna "Lutador" de Data/Golpes.csv: long, shen, sombra, garra...
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    FName Lutador = TEXT("long");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    EPDSLado Lado = EPDSLado::Jogador;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate", meta = (ClampMin = "1"))
+    float VidaMaxima = 100.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    bool bArmadura = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    bool bChefe = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    EPDSDificuldade Dificuldade = EPDSDificuldade::Normal;
+
+    // Montagem de cada golpe, pela coluna "Golpe": soco1, soco2, soco3, chute, chuteAereo, investida, especial.
+    // Golpe sem montagem funciona do mesmo jeito (o acerto sai na hora da tabela), só não se vê.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TMap<FName, TObjectPtr<UAnimMontage>> Montagens;
+
+    // Reações: montagens tocadas ao apanhar (sem montagem, só o corpo é empurrado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemAtingido = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemBloqueio = nullptr;
+
+    // Tremor de câmera no acerto forte; a força vem da coluna "Tremor" (mínimo 1).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso")
+    TSubclassOf<UCameraShakeBase> TremorDeAcerto;
+
+    // Tremor no acerto leve, como fração do forte. 0 desliga.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso", meta = (ClampMin = "0", ClampMax = "1"))
+    float TremorLeve = 0.25f;
+
+    // Velocidade do tempo do atacante e do alvo durante o congelamento de acerto ("Congela" da tabela).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso", meta = (ClampMin = "0.01", ClampMax = "1"))
+    float TempoNoCongelamento = 0.05f;
+
+    // Multiplicador da gravidade enquanto o lutador voa depois de um golpe. O protótipo usava gravidade de ~5 g:
+    // é o que faz o lançamento subir rápido e cair rápido, e o malabarismo caber na tela.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso", meta = (ClampMin = "0.5"))
+    float GravidadeNoAr = 5.f;
+
+    // Largura da caixa de acerto (o "Alcance" é o comprimento e a "Altura" é a altura).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Acerto", meta = (ClampMin = "10"))
+    float LarguraDoAcerto = 120.f;
+
+    // Desenha a caixa de acerto durante a fase ativa (verde: errou, vermelha: acertou).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combate|Acerto")
+    bool bMostrarAcerto = false;
+
+    // ── Eventos (efeito, som, número de dano) ───────────────────────────────────────────
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoAcertar AoAcertar;
+
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoReceber AoReceber;
+
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoIniciarGolpe AoIniciarGolpe;
+
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoMorrer AoMorrer;
+
+    // ── Comandos ─────────────────────────────────────────────────────────────────────────
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Soco();
+
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Chute();
+
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Especial();
+
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void DefinirDefesa(bool bDefender);
+
+    // Começa um golpe pelo id da coluna "Golpe". Falso se o lutador não pode agir ou o golpe não existe.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    bool IniciarGolpe(FName Golpe);
+
+    // Volta à vida cheia e ao estado livre (boneco de treino, recomeço de fase).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Restaurar();
+
+    // Lê Data/Golpes.csv de novo (para ajustar a tabela sem fechar o editor).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    bool RecarregarGolpes();
+
+    // ── Leitura ──────────────────────────────────────────────────────────────────────────
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetVida() const { return Vida; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    EPDSEstado GetEstado() const { return Estado; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    int32 GetChi() const { return Combo.Chi; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    int32 GetCombo() const { return Combo.Contagem; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    int64 GetPontos() const { return Combo.Pontos; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaVivo() const { return Estado != EPDSEstado::Morto; }
+
+    // Andar é permitido só livre ou defendendo (defendendo, só virar).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool PodeAndar() const { return Estado == EPDSEstado::Livre; }
+
+    // Recebe um golpe já resolvido pelo atacante. Devolve o resultado das regras.
+    PDS::Regras::FAcertoResultado ReceberGolpe(const PDS::Regras::FAcertoEntrada& Entrada, AActor* Origem);
+
+    // Monta o retrato do alvo que as regras precisam, visto de quem ataca.
+    PDS::Regras::FAlvo RetratoComoAlvo(const AActor* Atacante) const;
+
+    // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
+    void Congelar(float Segundos);
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+private:
+    void MudarEstado(EPDSEstado Novo);
+    void AtualizarGolpe(float DeltaTime);
+    void ProcurarAcertos();
+    void AtualizarCorpo();
+    void InterromperGolpe();
+    void TocarMontagem(UAnimMontage* Montagem, float Duracao);
+    void TremerCamera(float Forca) const;
+    void DescongelarTudo();
+    PDS::Regras::FDificuldade DificuldadeDasRegras() const;
+    const PDS::Regras::FGolpe* AcharGolpe(FName Golpe) const;
+    ACharacter* GetPersonagem() const;
+    UCharacterMovementComponent* GetMovimento() const;
+
+    // Golpes deste lutador. Vetor do C++ padrão, não TMap: os contêineres da Unreal movem os itens copiando
+    // bytes, e o std::string de dentro do FGolpe não aguenta isso.
+    std::vector<PDS::Regras::FGolpe> Golpes;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "Combate|Estado")
+    float Vida = 100.f;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "Combate|Estado")
+    EPDSEstado Estado = EPDSEstado::Livre;
+
+    UPROPERTY(VisibleInstanceOnly, Category = "Combate|Estado")
+    float TempoNoEstado = 0.f;
+
+    PDS::Regras::FGolpe GolpeAtual;
+    bool bTemGolpe = false;
+    float TempoNoGolpe = 0.f;
+    bool bAcertouNoGolpe = false;
+    float ProximoTique = 0.f;
+    TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
+
+    PDS::Regras::FCombo Combo;
+    float GravidadeNormal = 1.f;
+    FTimerHandle TimerCongelamento;
+};
