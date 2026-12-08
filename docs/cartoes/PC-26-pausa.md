@@ -1,0 +1,46 @@
+# PC-26: pausa com até 4 jogadores
+
+**Objetivo:** pausar a luta a qualquer hora. Start (Esc no teclado) de qualquer monge na luta pausa, e quem pausou é
+o dono do menu: só ele anda, confirma e volta; os outros esperam. Menu: Continuar, Opções, Recomeçar a fase, Voltar
+ao menu. As duas últimas perguntam "Tem certeza?" com o Não marcado. Um controle de quem está na luta que se
+desconecta pausa o jogo, com ele de dono.
+**O que o Felipe vê:** vídeo de 45 s com 2 controles: o jogador 2 pausa, o 1 tenta mexer e não consegue, o 2 abre as
+opções, desiste de voltar ao menu, recomeça a fase; depois um controle desligado pausa sozinho.
+**Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-09 (menu e escolha) e PC-10 (4 na mesma tela) fechados.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Núcleo `Nucleo/PDSPausa.*`, testado (865 conferências): dono, menu que dá a volta, pergunta com o Não marcado,
+  voltar que fecha a pergunta, controle caído.
+- `APDSModoDeLuta`: a pausa, `AoMudarPausa`, `AoAbrirOpcoesNaPausa`, `FecharOpcoesDaPausa`, os getters
+  (`EstaPausado`, `GetDonoDaPausa`, `GetItemDaPausa`, `EstaPerguntando`, `SimMarcado`) e o aviso de aparelho
+  desconectado.
+- `APDSControleDoJogador`: `AcaoPausar`, `AcaoNavegarNaPausa` (eixo), `AcaoConfirmarNaPausa`, `AcaoVoltarNaPausa`.
+
+## Passos
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+2. Assets de entrada: `IA_Pausar` (Start, Esc), `IA_NavegarNaPausa` (eixo: analógico e direcional para cima e para
+   baixo, setas), `IA_ConfirmarNaPausa` (A, Enter), `IA_VoltarNaPausa` (B, Backspace), todos com **Trigger when
+   Paused** ligado, no mapa dos monges; ligar no `BP_ControleDoJogador`.
+3. `WBP_Pausa`: fundo escurecido com a luta parada atrás, os 4 itens, o marcador no item do `GetItemDaPausa`, a
+   pergunta quando `EstaPerguntando`, e "Pausado pelo jogador N" (cor do jogador). Escuta `AoMudarPausa`. No
+   `AoAbrirOpcoesNaPausa`, abre o `WBP_Opcoes` por cima e, ao fechar, chama `FecharOpcoesDaPausa`.
+4. Conferir jogando:
+   - Start do jogador 2 pausa; o jogador 1 não mexe no menu nem despausa;
+   - Recomeçar e Voltar ao menu com Não marcado não fazem nada sem querer;
+   - recomeçar a fase devolve vida, chi e pontos de quando a fase começou;
+   - desligar o controle de um monge pausa; o de quem está fora não pausa;
+   - com o jogo parado, nenhum golpe sai ao confirmar (só as ações da pausa respondem);
+   - o som e a câmera lenta voltam ao normal depois da pausa.
+5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-26/pausa.mp4`.
+
+## Regras
+- Nada pago. Interface no estilo do jogo (pincel), sem copiar menu de outro jogo.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências do passo 4 passam, jogando.
+- Vídeo e diário.
+
+## Diário
+(o PC escreve aqui)

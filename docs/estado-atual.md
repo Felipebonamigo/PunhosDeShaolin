@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-26 na nuvem (pausa)
+- Núcleo `Nucleo/PDSPausa.*`, testado: dono da pausa, menu, pergunta com o Não marcado, controle caído. 865
+  conferências. Ponte no modo de luta e no controle do jogador. Conferidor: 0 erros em 77.
+
 ## 08/12/2026: PC-25 na nuvem (dicas que ensinam jogando)
 - Núcleo `Nucleo/PDSDicas.*`, testado: 16 dicas em `Data/Dicas.csv`, fila com prioridade e respiro, vezes vistas no
   progresso, opção de desligar. 843 conferências. Quinze gatilhos ligados na ponte. Conferidor: 0 erros em 75.
