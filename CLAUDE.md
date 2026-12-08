@@ -45,9 +45,10 @@ como no protótipo.
 2. **A ponte com a Unreal** (personagem, componente de combate, IA, câmera) fica em `Public/` e `Private/` e só
    chama o núcleo. Blueprint só como cola fina.
 3. **Dados em texto:** golpes, lutadores, fases e ondas em `Data/*.csv`, lidos pelo jogo na hora do Play com os leitores
-   testados do núcleo (ajustar sem reimportar). O jogo empacotado precisa levar `Data/` junto. Quando o protótipo
-   mudar, `node Tools/exportar-dados-do-prototipo.js` gera as tabelas de novo; depois que o jogo 3D divergir,
-   o CSV passa a ser a fonte e o script se aposenta (anotar aqui o dia).
+   testados do núcleo (ajustar sem reimportar). O jogo empacotado precisa levar `Data/` junto. Desde 08/12/2026 os
+   CSVs são a fonte: o jogo 3D divergiu do protótipo e `Tools/exportar-dados-do-prototipo.js` se aposentou (não
+   rodar para gerar). Golpes novos do 3D podem ficar em tabelas à parte (`GolpesDosChefes.csv`,
+   `GolpesDosPoderes.csv`), lidas junto com a `Golpes.csv`.
 4. **Desempenho:** 60 fps no PC do Felipe com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela.
 5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos` (cópia
    adaptada do conferidor do Detonauto). Ele não substitui a compilação: a palavra final é do PC. Erro que escapar

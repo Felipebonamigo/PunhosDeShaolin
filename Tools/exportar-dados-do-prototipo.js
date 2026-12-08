@@ -6,8 +6,14 @@
 // dano e chi ficam iguais. Os alcances são ponto de partida: na versão 3D o acerto sai
 // do golpe animado, e a tabela serve à IA ("perto o bastante para atacar") e ao ajuste.
 //
-// Uso: node Tools/exportar-dados-do-prototipo.js
+// APOSENTADO em 08/12/2026: o jogo 3D divergiu do protótipo (chefes em etapas, poderes, inimigos novos) e as
+// tabelas de Data/ passaram a ser a fonte. Rodar isto apagaria o que foi feito nelas; fica só como registro de como
+// os números saíram do protótipo. Para rodar mesmo assim (comparar): node Tools/exportar-dados-do-prototipo.js --forcar
 'use strict';
+if (!process.argv.includes('--forcar')) {
+    console.error('Aposentado em 08/12/2026: Data/ é a fonte. Use --forcar só para comparar (e não faça commit do resultado).');
+    process.exit(1);
+}
 const fs = require('fs');
 const path = require('path');
 const Motor = require('../web/js/motor.js');
