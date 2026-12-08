@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-20 na nuvem (nota de estilo)
+- Núcleo `Nucleo/PDSEstilo.*`, testado: valor das ações, perda na repetição, queda parado e ao apanhar, notas e
+  bônus. 728 conferências.
+- Medidor no combate, bônus pago pelo diretor no fim da fase. Conferidor: 0 erros em 67. Comparar fontes vira PC-21.
+
 ## 08/12/2026: PC-19 na nuvem (trilha e som do golpe)
 - Núcleo `Nucleo/PDSSom.*`, testado: camadas da trilha pela situação da luta, camadas do som do golpe, kiai e
   sorteio sem repetir. 703 conferências.

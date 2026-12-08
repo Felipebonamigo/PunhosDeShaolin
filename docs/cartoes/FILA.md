@@ -24,6 +24,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-17](PC-17-caminho-do-monge.md) | Vídeo de 60 a 90 s: o santuário entre as fases comprando melhorias, o Long mais forte na fase 2 e as duas versões da cena 4.5 | nuvem pronta (C++ escrito, não compilado) |
 | [PC-18](PC-18-esquiva-e-direcional.md) | Vídeo de 60 s: o Long cercado esquivando, uma esquiva perfeita com contra-ataque e socos para todos os lados pelo analógico direito | nuvem pronta (C++ escrito, não compilado) |
 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | Vídeo de 90 s com som: a música crescendo com a luta (percussão, tensão, chefe, Fúria) e os golpes soando em camadas | nuvem pronta (C++ escrito, não compilado) |
+| [PC-20](PC-20-nota-de-estilo.md) | Vídeo de 60 s: a nota de estilo subindo de Noviço a Dragão variando os golpes, caindo ao apanhar, e o bônus no fim da fase | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-20: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-21: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

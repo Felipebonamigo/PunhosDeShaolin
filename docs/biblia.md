@@ -50,6 +50,8 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 - **Defesa:** segura só pela frente; leva 20% do dano, nunca zero.
 - **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
 - **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
+- **Nota de estilo:** Noviço, Discípulo, Monge, Mestre, Dragão. Sobe variando (repetir rende cada vez menos), cai
+  parado e ao apanhar; a nota alta junta pontos pagos no fim da fase (`Nucleo/PDSEstilo.*`).
 - **Chi:** +4 por acerto de punho ou arma, até 100; projétil e arremesso não enchem.
 - **Finalização:** ao levantar com até 22% da vida (chefe: 10%), o inimigo fica tonto por 3 s.
 - **Fichas de ataque:** no máximo 2 inimigos atacando ao mesmo tempo.
