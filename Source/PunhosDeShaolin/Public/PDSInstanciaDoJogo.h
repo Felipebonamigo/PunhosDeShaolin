@@ -21,6 +21,8 @@ class USoundMix;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEntrarNoPlacar, EPDSModoDoPlacar, Modo, int32, Posicao);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarIniciais);
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 // A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
@@ -322,6 +324,43 @@ protected:
     virtual void OnStart() override;
 
 public:
+    // ── Placar local (Nucleo/PDSPlacar.h) ───────────────────────────────────────────────
+    // A partida acabou: os pontos do grupo entram no placar se passarem do décimo. A linha entra já com as últimas
+    // iniciais; o AoEntrarNoPlacar abre o WBP_Iniciais, que muda as letras com as funções abaixo. Devolve a posição
+    // (0 a 9) ou -1.
+    int32 AnotarNoPlacar(EPDSModoDoPlacar Modo, int64 Pontos, int32 Alcance);
+
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Placar")
+    FPDSAoEntrarNoPlacar AoEntrarNoPlacar;
+
+    // Cada letra mudada ou confirmada (a tela redesenha).
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Placar")
+    FPDSAoMudarIniciais AoMudarIniciais;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
+    TArray<FPDSLinhaDoPlacar> GetPlacar(EPDSModoDoPlacar Modo) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
+    bool EstaEscrevendoIniciais() const { return bEscrevendoIniciais; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
+    FString GetIniciaisEmEdicao() const;
+
+    // A letra sendo escolhida (0 a 2).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
+    int32 GetLetraEmEdicao() const { return EditorDeIniciais.Cursor; }
+
+    // Direcional para cima e para baixo: +1 ou -1.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
+    void MudarLetraDoPlacar(int32 Passo);
+
+    // Confirma a letra; depois da terceira, grava e devolve true (a tela fecha).
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
+    bool ConfirmarLetraDoPlacar();
+
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
+    void VoltarLetraDoPlacar();
+
     // ── Trocar os botões (Nucleo/PDSControles.h) ────────────────────────────────────────
     // A tela de opções (um seletor de tecla por botão) chama isto. Grava, refaz os mapas de todos os monges e avisa.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
@@ -416,6 +455,11 @@ private:
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
     PDS::Regras::FTeclas PadroesDasTeclas;
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
+    PDS::Regras::FEditorDeIniciais EditorDeIniciais;
+    bool bEscrevendoIniciais = false;
+    EPDSModoDoPlacar ModoEmEdicao = EPDSModoDoPlacar::Historia;
+    int32 PosicaoEmEdicao = -1;
+    void EscreverIniciaisNaLinha();
     PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;

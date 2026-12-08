@@ -22,7 +22,7 @@ struct FLinhaDoPlacar
 {
     std::string Iniciais = "AAA";
     long long Pontos = 0;
-    int Alcance = 0;            // a fase alcançada (história) ou as ondas vencidas (Sobrevivência)
+    int Alcance = 0;            // as fases vencidas (história; 4 é o jogo zerado) ou as ondas vencidas (Sobrevivência)
     int Jogadores = 1;
     std::string Monges;         // "long+shen", na ordem dos jogadores
 };

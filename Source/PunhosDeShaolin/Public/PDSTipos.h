@@ -346,3 +346,34 @@ struct FPDSTraje
     UPROPERTY(BlueprintReadOnly, Category = "Trajes")
     FText ComoLiberar;
 };
+
+// O placar local (Nucleo/PDSPlacar.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSModoDoPlacar : uint8
+{
+    Historia,
+    Sobrevivencia,
+};
+
+USTRUCT(BlueprintType)
+struct FPDSLinhaDoPlacar
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Placar")
+    FString Iniciais;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Placar")
+    int64 Pontos = 0;
+
+    // Fases vencidas (história; 4 é o jogo zerado) ou ondas vencidas (Sobrevivência).
+    UPROPERTY(BlueprintReadOnly, Category = "Placar")
+    int32 Alcance = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Placar")
+    int32 Jogadores = 1;
+
+    // Os monges de quem jogou, na ordem dos jogadores ("long", "shen").
+    UPROPERTY(BlueprintReadOnly, Category = "Placar")
+    TArray<FName> Monges;
+};

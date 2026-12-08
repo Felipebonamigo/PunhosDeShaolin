@@ -509,6 +509,13 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
             Melhor = bTemSalvo[i] ? FMath::Max<int64>(Melhor, Salvos[i].Pontos) : Melhor;
         }
         RegistrarRecorde(Progresso, Melhor);
+        // O placar é do grupo: a soma de todos.
+        int64 DoGrupo = 0;
+        for (int32 i = 0; i < MaximoDeJogadores; ++i)
+        {
+            DoGrupo += bTemSalvo[i] ? Salvos[i].Pontos : 0;
+        }
+        AnotarNoPlacar(EPDSModoDoPlacar::Historia, DoGrupo, UltimaFase);
         ProximaFase = 0;
         bVenceu = true;
         SomarMedida(Progresso.Conquistas, FinalDaHistoria(Progresso.Caminho) == EFinal::Raiva ? "final.raiva" : "final.disciplina", 1);
@@ -542,6 +549,108 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
     const bool bRecorde = RegistrarRecorde(Progresso, Pontos);
     Salvar();
     return bRecorde;
+}
+
+int32 UPDSInstanciaDoJogo::AnotarNoPlacar(EPDSModoDoPlacar Modo, int64 Pontos, int32 Alcance)
+{
+    FLinhaDoPlacar Linha;
+    Linha.Iniciais = Progresso.Placar.UltimasIniciais;
+    Linha.Pontos = Pontos;
+    Linha.Alcance = FMath::Max(0, Alcance);
+    Linha.Jogadores = FMath::Clamp(JogadoresNaEscolha(Escolha), 1, MaximoDeJogadores);
+    for (int32 Jogador = 1; Jogador <= MaximoDeJogadores; ++Jogador)
+    {
+        const std::string Monge = MongeDoJogador(Escolha, Jogador);
+        if (!Monge.empty())
+        {
+            Linha.Monges += (Linha.Monges.empty() ? "" : "+") + Monge;
+        }
+    }
+    const int32 Posicao = InserirNoPlacar(Progresso.Placar, static_cast<EModoDoPlacar>(Modo), Linha);
+    if (Posicao < 0)
+    {
+        return -1;
+    }
+    EditorDeIniciais = ComecarIniciais(Progresso.Placar.UltimasIniciais);
+    bEscrevendoIniciais = true;
+    ModoEmEdicao = Modo;
+    PosicaoEmEdicao = Posicao;
+    Salvar();
+    AoEntrarNoPlacar.Broadcast(Modo, Posicao);
+    return Posicao;
+}
+
+TArray<FPDSLinhaDoPlacar> UPDSInstanciaDoJogo::GetPlacar(EPDSModoDoPlacar Modo) const
+{
+    TArray<FPDSLinhaDoPlacar> Saida;
+    for (const FLinhaDoPlacar& Linha : Progresso.Placar.Linhas[static_cast<int32>(Modo)])
+    {
+        FPDSLinhaDoPlacar Nova;
+        Nova.Iniciais = UTF8_TO_TCHAR(Linha.Iniciais.c_str());
+        Nova.Pontos = Linha.Pontos;
+        Nova.Alcance = Linha.Alcance;
+        Nova.Jogadores = Linha.Jogadores;
+        TArray<FString> Partes;
+        FString(UTF8_TO_TCHAR(Linha.Monges.c_str())).ParseIntoArray(Partes, TEXT("+"));
+        for (const FString& Parte : Partes)
+        {
+            Nova.Monges.Add(FName(*Parte));
+        }
+        Saida.Add(Nova);
+    }
+    return Saida;
+}
+
+FString UPDSInstanciaDoJogo::GetIniciaisEmEdicao() const
+{
+    return UTF8_TO_TCHAR(EditorDeIniciais.Letras.c_str());
+}
+
+void UPDSInstanciaDoJogo::EscreverIniciaisNaLinha()
+{
+    std::vector<FLinhaDoPlacar>& Linhas = Progresso.Placar.Linhas[static_cast<int32>(ModoEmEdicao)];
+    if (PosicaoEmEdicao >= 0 && PosicaoEmEdicao < static_cast<int32>(Linhas.size()))
+    {
+        Linhas[static_cast<size_t>(PosicaoEmEdicao)].Iniciais = EditorDeIniciais.Letras;
+    }
+}
+
+void UPDSInstanciaDoJogo::MudarLetraDoPlacar(int32 Passo)
+{
+    if (!bEscrevendoIniciais)
+    {
+        return;
+    }
+    MudarLetra(EditorDeIniciais, Passo >= 0 ? 1 : -1);
+    EscreverIniciaisNaLinha();
+    AoMudarIniciais.Broadcast();
+}
+
+bool UPDSInstanciaDoJogo::ConfirmarLetraDoPlacar()
+{
+    if (!bEscrevendoIniciais)
+    {
+        return true;
+    }
+    ConfirmarLetra(EditorDeIniciais);
+    EscreverIniciaisNaLinha();
+    if (EditorDeIniciais.Pronto)
+    {
+        bEscrevendoIniciais = false;
+        Progresso.Placar.UltimasIniciais = EditorDeIniciais.Letras;
+        Salvar();
+    }
+    AoMudarIniciais.Broadcast();
+    return !bEscrevendoIniciais;
+}
+
+void UPDSInstanciaDoJogo::VoltarLetraDoPlacar()
+{
+    if (bEscrevendoIniciais)
+    {
+        VoltarLetra(EditorDeIniciais);
+        AoMudarIniciais.Broadcast();
+    }
 }
 
 EPDSMedalha UPDSInstanciaDoJogo::RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde)
@@ -664,6 +773,7 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 bool UPDSInstanciaDoJogo::RegistrarSobrevivencia(int32 Vencidas, int64 Pontos)
 {
     const bool bRecorde = AnotarSobrevivencia(Progresso.Sobrevivencia, Vencidas, Pontos);
+    AnotarNoPlacar(EPDSModoDoPlacar::Sobrevivencia, Pontos, Vencidas);
     Salvar();
     ConferirAgora();
     return bRecorde;
