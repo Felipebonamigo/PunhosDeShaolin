@@ -94,7 +94,9 @@ herói que não está sendo jogado entra para o golpe final.
 ## Os dois finais
 
 O final depende de como o jogador tratou os inimigos tontos ao longo do jogo: **finalizar** ou **poupar**
-(nocautear sem finalização). O placar fica escondido; a cena 4.5 mostra o resultado.
+(nocautear sem finalização). O placar fica escondido; a cena 4.5 mostra o resultado. Só conta quem ficou tonto:
+finalizado, ou caído de outro jeito depois de ficar tonto (golpe comum, arremesso, armadilha), que é poupado. Empate
+dá o Final da Disciplina (padrão até o Felipe decidir). Regras em `Nucleo/PDSCaminho.*`.
 
 - **Final da Disciplina** (poupou mais do que finalizou): Long estende a mão para Kuro, que está caído. Kuro
   usa a própria alma para selar o Feiticeiro de novo e se redime. De volta ao templo, Wu se recupera, e os dois

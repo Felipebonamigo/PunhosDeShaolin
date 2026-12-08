@@ -62,7 +62,9 @@ Novidades da versão 3D, ainda a desenhar em detalhe:
 - **Arremesso no cenário:** jogar o inimigo em estacas, braseiros, abismos e sinos. Cada fase tem as suas
   armadilhas.
 - **Golpe Conjunto** (dois jogadores com o chi cheio) e **Fúria** (um jogador, chi cheio).
-- **Progressão:** pontos de experiência entre as fases compram golpes novos e mais vida e chi.
+- **Progressão:** os pontos feitos numa fase viram experiência do grupo (1 a cada 10 pontos). Entre as fases, no
+  santuário, ela compra melhorias por monge (`Data/Melhorias.csv`): mais vida, mais chi por acerto, Fúria mais longa
+  e mais força. Os golpes novos chegam pelo capítulo (`Data/Poderes.csv`). Regras em `Nucleo/PDSCaminho.*`.
 
 ## 5. Os heróis
 

@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-17 na nuvem (os dois finais e o santuário)
+- `Data/Melhorias.csv` e núcleo `Nucleo/PDSCaminho.*`, testado: finalizados e poupados, o final (empate dá
+  Disciplina, até o Felipe decidir), experiência e melhorias por monge, gravadas no progresso. 644 conferências.
+- Ponte na instância do jogo, no diretor e no combate. Conferidor: 0 erros em 56. Comparar fontes vira PC-18.
+
 ## 08/12/2026: PC-16 na nuvem (armadilhas do cenário)
 - `Data/Armadilhas.csv` e núcleo `Nucleo/PDSArmadilha.*`, testado: voo e andando, recarga, sino, raio com aviso e
   estilo para quem jogou. 601 conferências.
