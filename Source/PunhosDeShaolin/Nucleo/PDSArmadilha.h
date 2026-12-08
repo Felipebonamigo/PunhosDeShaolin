@@ -1,0 +1,91 @@
+// PUNHOS DE SHAOLIN — as armadilhas do cenário. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// Bíblia, princípio 3: "estilo é recompensa". Jogar o inimigo nas estacas, no braseiro, no abismo ou no sino vale
+// mais do que bater até cair. Cada fase tem as suas (bíblia, seção 8), numa linha de Data/Armadilhas.csv:
+//   - o que acontece com quem é ARREMESSADO ou LANÇADO nela (o golpe forte do cenário; inimigo comum pode morrer na
+//     hora, chefe só leva o dano);
+//   - o que acontece com quem só ENCOSTA andando (queima um pouco, espeta, prende);
+//   - o sino badala e deixa tonto quem está em volta;
+//   - o raio da torre cai de tempos em tempos onde a marca acende, e acerta quem estiver em cima.
+// Quem jogou o inimigo na armadilha ganha pontos e chi a mais.
+#pragma once
+
+#include "PDSRegras.h"
+
+#include <string>
+#include <vector>
+
+namespace PDS
+{
+namespace Regras
+{
+
+enum class EComoChegou
+{
+    Andando,        // encostou de pé (ou parado em cima)
+    Arremessado,    // voando de um arremesso
+    Lancado,        // voando de um golpe (lançado, derrubado)
+};
+
+struct FArmadilha
+{
+    std::string Id;                 // coluna Name
+    std::string Nome;
+    ENatureza Natureza = ENatureza::Pancada;
+    float DanoNoVoo = 0;            // arremessado ou lançado nela
+    bool MataNoVoo = false;         // inimigo comum morre na hora (chefe e monge só levam o dano)
+    float DanoAndando = 0;          // só de encostar (0 = nada)
+    float PrendeAndando = 0;        // s preso só de encostar (raízes)
+    float Recarga = 1;              // s até a mesma armadilha pegar o mesmo lutador de novo (andando)
+    float RaioDoTonto = 0;          // cm em volta que fica tonto quando alguém bate nela (sino)
+    float TontoPor = 0;             // s
+    float Ciclo = 0;                // s entre um raio e outro (0 = não é de tempo)
+    float Aviso = 0;                // s com a marca acesa antes do raio
+    float DanoDoRaio = 0;
+    int PontosDeEstilo = 0;         // para quem jogou
+    int ChiDeEstilo = 0;
+    bool AfetaMonges = true;        // falso: só inimigos (o monge sabe onde pisa)
+};
+
+std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::string>& Erros);
+const FArmadilha* AcharArmadilha(const std::vector<FArmadilha>& Todas, const std::string& Id);
+
+struct FContato
+{
+    EComoChegou Como = EComoChegou::Andando;
+    ELado Lado = ELado::Inimigo;
+    bool Chefe = false;
+    float DesdeOUltimo = 1e9f;      // s desde que esta armadilha pegou este lutador
+};
+
+struct FEfeitoDaArmadilha
+{
+    bool Nada = true;
+    FAcertoEntrada Acerto;          // o golpe do cenário (ignora defesa)
+    bool Mata = false;              // inimigo comum no voo: morre na hora
+    float Preso = 0;                // s preso
+    bool Badalou = false;           // o sino: tonto em volta (RaioDoTonto, TontoPor)
+    bool DaEstilo = false;          // conta pontos e chi para quem jogou
+};
+
+FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& Contato);
+
+// Pontos e chi para quem jogou (com o multiplicador do combo nos pontos). Devolve os pontos.
+int EstiloDaArmadilha(FCombo& Combo, const FArmadilha& Armadilha);
+
+// ── Raio da torre ────────────────────────────────────────────────────────────────────────
+enum class EEventoDoRaio { Nada, AcenderMarca, Cair };
+
+struct FRelogioDoRaio
+{
+    float Tempo = 0;
+    bool MarcaAcesa = false;
+};
+
+// Começa no meio do ciclo para os raios de uma fase não caírem todos juntos (Desfase de 0 a 1).
+FRelogioDoRaio ComecarRaio(const FArmadilha& Armadilha, float Desfase);
+EEventoDoRaio AvancarRaio(const FArmadilha& Armadilha, FRelogioDoRaio& Relogio, float Dt);
+FAcertoEntrada AcertoDoRaio(const FArmadilha& Armadilha);
+
+} // namespace Regras
+} // namespace PDS

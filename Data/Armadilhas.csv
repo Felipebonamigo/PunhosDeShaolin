@@ -1,0 +1,9 @@
+Name,Nome,Natureza,DanoNoVoo,MataNoVoo,DanoAndando,PrendeAndando,Recarga,RaioDoTonto,TontoPor,Ciclo,Aviso,DanoDoRaio,PontosDeEstilo,ChiDeEstilo,AfetaMonges
+braseiro,Braseiro,fogo,18,False,4,0,1,0,0,0,0,0,300,10,True
+sino,Sino do Templo,pancada,15,False,0,0,1.5,500,2,0,0,0,400,10,True
+estacas,Estacas de Bambu,corte,30,True,0,0,1,0,0,0,0,0,500,15,False
+raizes,Raízes que Prendem,pancada,0,False,0,1.2,4,0,0,0,0,0,0,0,True
+abismo,Abismo,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True
+espetos,Espetos,corte,30,True,6,0,1,0,0,0,0,0,500,15,True
+beirada,Beirada da Torre,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True
+raio,Raio da Tempestade,fogo,0,False,0,0,1,0,0,7,1.2,20,0,0,True

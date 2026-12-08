@@ -1,6 +1,7 @@
 // Testes das regras puras (Source/PunhosDeShaolin/Nucleo). Rodam na nuvem e no PC:
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
@@ -1370,6 +1371,107 @@ void PoderesEFuria()
     CONFERIR(AvancarProjetil(O, 2.f) && !O.VirouAgora);
 }
 
+void Armadilhas()
+{
+    CasoAtual = "Data/Armadilhas.csv";
+    std::vector<std::string> Erros;
+    const std::vector<FArmadilha> Todas = LerArmadilhas(LerArquivo("Data/Armadilhas.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(Todas.size() == 8);
+    const FArmadilha* Braseiro = AcharArmadilha(Todas, "braseiro");
+    const FArmadilha* Sino = AcharArmadilha(Todas, "sino");
+    const FArmadilha* Estacas = AcharArmadilha(Todas, "estacas");
+    const FArmadilha* Raizes = AcharArmadilha(Todas, "raizes");
+    const FArmadilha* Raio = AcharArmadilha(Todas, "raio");
+    CONFERIR(Braseiro && Sino && Estacas && Raizes && Raio);
+    CONFERIR(AcharArmadilha(Todas, "nada") == nullptr);
+    if (!Braseiro || !Sino || !Estacas || !Raizes || !Raio) return;
+
+    // Inimigo comum arremessado nas estacas: morre, e quem jogou ganha estilo.
+    FContato Voo;
+    Voo.Como = EComoChegou::Arremessado;
+    FEfeitoDaArmadilha E = TocarArmadilha(*Estacas, Voo);
+    CONFERIR(!E.Nada && E.Mata && E.DaEstilo && E.Acerto.IgnoraDefesa && E.Acerto.Derruba);
+    CONFERIR(E.Acerto.Natureza == ENatureza::Corte);
+    // Chefe só leva o dano.
+    FContato Chefe = Voo;
+    Chefe.Chefe = true;
+    E = TocarArmadilha(*Estacas, Chefe);
+    CONFERIR(!E.Nada && !E.Mata && E.Acerto.Dano > 0.f);
+    // O monge sabe onde pisa nas estacas (AfetaMonges falso)...
+    FContato Monge = Voo;
+    Monge.Lado = ELado::Jogador;
+    CONFERIR(TocarArmadilha(*Estacas, Monge).Nada);
+    // ...mas o braseiro queima monge lançado, sem dar estilo e sem matar.
+    Monge.Como = EComoChegou::Lancado;
+    E = TocarArmadilha(*Braseiro, Monge);
+    CONFERIR(!E.Nada && !E.Mata && !E.DaEstilo && E.Acerto.Natureza == ENatureza::Fogo);
+
+    // Andando no braseiro: queima pouco, sem derrubar; logo em seguida, nada (recarga).
+    FContato Andando;
+    Andando.DesdeOUltimo = 5.f;
+    E = TocarArmadilha(*Braseiro, Andando);
+    CONFERIR(!E.Nada && !E.Acerto.Derruba && E.Acerto.Dano < Braseiro->DanoNoVoo && !E.DaEstilo);
+    Andando.DesdeOUltimo = 0.2f;
+    CONFERIR(TocarArmadilha(*Braseiro, Andando).Nada);
+    // Andando nas estacas: nada (só no voo).
+    Andando.DesdeOUltimo = 5.f;
+    CONFERIR(TocarArmadilha(*Estacas, Andando).Nada);
+    // Raízes prendem quem pisa, sem dano.
+    E = TocarArmadilha(*Raizes, Andando);
+    CONFERIR(!E.Nada && E.Preso > 1.f && E.Acerto.Dano == 0.f);
+
+    // O sino badala quando alguém bate nele voando.
+    E = TocarArmadilha(*Sino, Voo);
+    CONFERIR(E.Badalou && !E.Mata && Sino->RaioDoTonto > 0.f && Sino->TontoPor > 0.f);
+    CONFERIR(TocarArmadilha(*Sino, Andando).Nada);
+
+    // Estilo: pontos com o multiplicador do combo e chi até o teto.
+    FCombo Combo;
+    Combo.Contagem = 10;    // x2
+    Combo.Chi = 95;
+    const int Pontos = EstiloDaArmadilha(Combo, *Estacas);
+    CONFERIR(Pontos == Estacas->PontosDeEstilo * 2);
+    CONFERIR(Combo.Pontos == Pontos);
+    CONFERIR(Combo.Chi == ChiMaximo);
+
+    // O raio: a marca acende antes, depois cai, e o ciclo recomeça.
+    FRelogioDoRaio Relogio = ComecarRaio(*Raio, 0.f);
+    CONFERIR(!Relogio.MarcaAcesa);
+    int Marcas = 0, Quedas = 0;
+    float PrimeiraMarca = -1.f, PrimeiraQueda = -1.f;
+    for (int i = 1; i <= 1500; ++i)  // 15 s a 100 quadros por segundo
+    {
+        const EEventoDoRaio Ev = AvancarRaio(*Raio, Relogio, 0.01f);
+        if (Ev == EEventoDoRaio::AcenderMarca) { ++Marcas; if (PrimeiraMarca < 0.f) PrimeiraMarca = i * 0.01f; }
+        if (Ev == EEventoDoRaio::Cair) { ++Quedas; if (PrimeiraQueda < 0.f) PrimeiraQueda = i * 0.01f; }
+    }
+    CONFERIR(Marcas == 2 && Quedas == 2);
+    CONFERIR(std::fabs(PrimeiraMarca - (Raio->Ciclo - Raio->Aviso)) < 0.02f);
+    CONFERIR(std::fabs(PrimeiraQueda - Raio->Ciclo) < 0.02f);
+    const FRelogioDoRaio Meio = ComecarRaio(*Raio, 0.95f);
+    CONFERIR(Meio.MarcaAcesa);
+    const FAcertoEntrada Acerto = AcertoDoRaio(*Raio);
+    CONFERIR(Acerto.Dano == Raio->DanoDoRaio && Acerto.Lanca > 0.f && Acerto.IgnoraDefesa);
+    // Armadilha sem ciclo não tem raio.
+    FRelogioDoRaio Nenhum = ComecarRaio(*Braseiro, 0.5f);
+    CONFERIR(AvancarRaio(*Braseiro, Nenhum, 100.f) == EEventoDoRaio::Nada);
+
+    // Linhas ruins.
+    Erros.clear();
+    const std::vector<FArmadilha> Ruins = LerArmadilhas("Name,Natureza,DanoNoVoo,MataNoVoo,Recarga,RaioDoTonto,TontoPor,Ciclo,Aviso,DanoDoRaio\n"
+                                                         "ok,corte,10,True,1,0,0,0,0,0\n"
+                                                         "a,gelo,10,False,1,0,0,0,0,0\n"       // natureza desconhecida
+                                                         "b,corte,0,True,1,0,0,0,0,0\n"        // mata sem dano
+                                                         "c,corte,10,False,0,0,0,0,0,0\n"      // recarga zero
+                                                         "d,fogo,0,False,1,0,0,5,6,10\n"       // aviso maior que o ciclo
+                                                         "e,pancada,5,False,1,300,0,0,0,0\n"   // sino sem tempo de tonto
+                                                         ",corte,10,False,1,0,0,0,0,0\n", Erros); // sem id
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 6);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -1399,6 +1501,7 @@ int main()
     LutaDosChefes();
     GolpeConjunto();
     PoderesEFuria();
+    Armadilhas();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
