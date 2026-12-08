@@ -366,6 +366,10 @@ public:
 
     bool EhChefe() const { return bChefe; }
 
+    // O botão de agarrar está apertado (segurar perto do companheiro caído o levanta).
+    void DefinirSegurandoAgarrar(bool bSegurando) { bSegurandoAgarrar = bSegurando; }
+    bool EstaSegurandoAgarrar() const { return bSegurandoAgarrar; }
+
     // ── O caminho do monge ───────────────────────────────────────────────────────────────
     // Já ficou tonto alguma vez (o inimigo que cai depois disso conta como finalizado ou poupado).
     bool FicouTonto() const { return bFicouTonto; }
@@ -536,6 +540,8 @@ private:
     FTimerHandle TimerDaEsquiva;
     void AtualizarEsquiva(float DeltaTime);
     void CameraLentaDaEsquiva();
+
+    bool bSegurandoAgarrar = false;
 
     // Caminho do monge.
     bool bFicouTonto = false;

@@ -143,6 +143,8 @@ private:
     void VizinhoAgarrar();
     void VizinhoComecouFuria();
     void VizinhoSoltouFuria();
+    void VizinhoSoltouAgarrar();
+    void SoltouAgarrar();
     void ComecouFuria();
     void SoltouFuria();
 

@@ -197,11 +197,19 @@ void APDSDiretorDaFase::ComecarOnda()
     }
     if (!Onda.Chefe.empty())
     {
-        FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f);
+        // O chefe cresce com o grupo (os comuns já vêm em maior número).
+        FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
+            MultiplicadorDoChefe(JogadoresNaOnda));
     }
 }
 
-APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado)
+float APDSDiretorDaFase::GetProgressoParaLevantar(APDSLutador* Jogador) const
+{
+    const FPDSRegistroDoJogador* Registro = Registros.Find(Jogador);
+    return Registro ? FracaoDoLevantar(Registro->Levantar) : 0.f;
+}
+
+APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida)
 {
     UWorld* Mundo = GetWorld();
     const FName Id(*Tipo);
@@ -230,6 +238,7 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
         return nullptr;
     }
     Novo->IdDoLutador = Id;
+    Novo->MultiplicadorDeVida = MultiplicadorDeVida;
     UGameplayStatics::FinishSpawningActor(Novo, Transformada);
     return Novo;
 }
@@ -296,6 +305,28 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 Registro.bMorteContada = false;
                 Situacao.Vivo = true;
                 AoJogadorRenascer.Broadcast(Jogador);
+            }
+            else if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Fora)
+            {
+                // Sem vidas: os companheiros vivos ao lado, segurando o agarrar, o levantam.
+                int32 Ajudando = 0;
+                for (const APDSLutador* Outro : Jogadores)
+                {
+                    const UPDSComponenteCombate* OutroCombate = Outro ? Outro->Combate.Get() : nullptr;
+                    if (Outro != Jogador && OutroCombate && OutroCombate->EstaVivo() && OutroCombate->EstaSegurandoAgarrar()
+                        && FVector::Dist2D(Outro->GetActorLocation(), Jogador->GetActorLocation()) <= DistanciaParaLevantar)
+                    {
+                        ++Ajudando;
+                    }
+                }
+                if (AvancarLevantar(Registro.Levantar, Ajudando, DeltaSeconds))
+                {
+                    Combate->Renascer();
+                    Combate->DefinirVida(Combate->VidaMaxima * VidaAoLevantar);
+                    Registro.bMorteContada = false;
+                    Situacao.Vivo = true;
+                    AoJogadorLevantado.Broadcast(Jogador);
+                }
             }
         }
         Situacao.Vidas = Registro.Vidas;

@@ -15,6 +15,7 @@
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
 #include "PDSFase.h"
+#include "PDSJuntos.h"
 #include "PDSDiretorDaFase.generated.h"
 
 class APDSInimigo;
@@ -30,6 +31,8 @@ struct FPDSRegistroDoJogador
     int32 Vidas = PDS::Regras::VidasIniciais;
     float TempoMorto = 0.f;
     bool bMorteContada = false;
+    // Sem vidas: o companheiro pode levantá-lo (Nucleo/PDSJuntos.h).
+    PDS::Regras::FLevantar Levantar;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoOnda, int32, Onda, int32, Total);
@@ -121,6 +124,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase")
     FPDSAoJogador AoJogadorRenascer;
 
+    // Um companheiro levantou este monge, que estava sem vidas.
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoJogador AoJogadorLevantado;
+
+    // De 0 a 1: quanto falta para o monge caído levantar (o círculo sobre ele). 0 se não está caído sem vidas.
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    float GetProgressoParaLevantar(APDSLutador* Jogador) const;
+
     // ── Comandos e leitura ──────────────────────────────────────────────────────────────
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
     UFUNCTION(BlueprintCallable, Category = "Fase")
@@ -155,7 +166,7 @@ private:
 
     bool LerTabelas();
     void ComecarOnda();
-    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado);
+    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado, float MultiplicadorDeVida = 1.f);
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;

@@ -107,7 +107,11 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(AcaoMover, ETriggerEvent::Triggered, this, &APDSLutador::Mover);
         Entrada->BindAction(AcaoMover, ETriggerEvent::Completed, this, &APDSLutador::SoltouMover);
     }
-    if (AcaoAgarrar) { Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Started, this, &APDSLutador::ApertouAgarrar); }
+    if (AcaoAgarrar)
+    {
+        Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Started, this, &APDSLutador::ApertouAgarrar);
+        Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Completed, this, &APDSLutador::SoltouAgarrar);
+    }
     if (AcaoSoco) { Entrada->BindAction(AcaoSoco, ETriggerEvent::Started, this, &APDSLutador::ApertouSoco); }
     if (AcaoChute) { Entrada->BindAction(AcaoChute, ETriggerEvent::Started, this, &APDSLutador::ApertouChute); }
     if (AcaoEspecial) { Entrada->BindAction(AcaoEspecial, ETriggerEvent::Started, this, &APDSLutador::ApertouEspecial); }
@@ -144,7 +148,11 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(W.Defender, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouDefesa);
     }
     if (W.Pular) { Entrada->BindAction(W.Pular, ETriggerEvent::Started, this, &APDSLutador::VizinhoPulo); }
-    if (W.Agarrar) { Entrada->BindAction(W.Agarrar, ETriggerEvent::Started, this, &APDSLutador::VizinhoAgarrar); }
+    if (W.Agarrar)
+    {
+        Entrada->BindAction(W.Agarrar, ETriggerEvent::Started, this, &APDSLutador::VizinhoAgarrar);
+        Entrada->BindAction(W.Agarrar, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouAgarrar);
+    }
     if (W.Furia)
     {
         Entrada->BindAction(W.Furia, ETriggerEvent::Started, this, &APDSLutador::VizinhoComecouFuria);
@@ -168,6 +176,7 @@ void APDSLutador::VizinhoPulo() { if (APDSLutador* V = Vizinho()) { V->ApertouPu
 void APDSLutador::VizinhoAgarrar() { if (APDSLutador* V = Vizinho()) { V->ApertouAgarrar(); } }
 void APDSLutador::VizinhoComecouFuria() { if (APDSLutador* V = Vizinho()) { V->ComecouFuria(); } }
 void APDSLutador::VizinhoSoltouFuria() { if (APDSLutador* V = Vizinho()) { V->SoltouFuria(); } }
+void APDSLutador::VizinhoSoltouAgarrar() { if (APDSLutador* V = Vizinho()) { V->SoltouAgarrar(); } }
 
 void APDSLutador::ComecouFuria()
 {
@@ -247,7 +256,16 @@ void APDSLutador::SoltouMover()
 
 void APDSLutador::ApertouAgarrar()
 {
-    if (Combate) { Combate->Agarrar(); }
+    if (Combate)
+    {
+        Combate->DefinirSegurandoAgarrar(true);
+        Combate->Agarrar();
+    }
+}
+
+void APDSLutador::SoltouAgarrar()
+{
+    if (Combate) { Combate->DefinirSegurandoAgarrar(false); }
 }
 
 void APDSLutador::ApertouSoco()

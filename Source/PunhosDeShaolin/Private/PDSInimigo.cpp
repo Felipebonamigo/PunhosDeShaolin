@@ -122,7 +122,7 @@ void APDSInimigo::AplicarTabela()
     if (bUsarTabela)
     {
         // A vida da tabela é a do Normal; Fácil e Difícil mudam a dos inimigos (0,7× e 1,3×), como no protótipo.
-        Combate->VidaMaxima = Linha->Vida * DificuldadeDaPartida(this).Vida;
+        Combate->VidaMaxima = Linha->Vida * DificuldadeDaPartida(this).Vida * FMath::Max(0.1f, MultiplicadorDeVida);
         Combate->bArmadura = Linha->Armadura;
         Combate->bChefe = Linha->Chefe;
         Combate->Pontos = Linha->Pontos;

@@ -45,6 +45,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
     FName IdDoLutador = TEXT("sombra");
 
+    // Vezes a vida da tabela (o diretor põe antes do BeginPlay: o chefe cresce com o número de monges).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1"))
+    float MultiplicadorDeVida = 1.f;
+
     // Usa a vida, a armadura e a velocidade da tabela (desligar para ajustar à mão no Blueprint).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
     bool bUsarTabela = true;
