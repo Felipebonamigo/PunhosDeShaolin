@@ -16,6 +16,8 @@ finalizações, num visual fotorrealista.
 3. **Estilo é recompensa.** Lançar, emendar no ar, usar o cenário e finalizar dá mais pontos e mais chi do que
    apertar soco.
 4. **Juntos é melhor.** No cooperativo (até 4 na mesma tela), quem está de chi cheio junto solta o Golpe Conjunto.
+   O monge que cai sem vidas é levantado pelo companheiro que segura B ao lado dele (2,5 s, volta com 40%), e o
+   chefe cresce com o grupo (1× a 2,5× a vida). Regras em `Nucleo/PDSJuntos.*`.
 5. **Parece real.** Luz, pele, pano, pedra e fogo com cara de filme. Animação de luta de gente de verdade.
 
 ## 3. Câmera e controle

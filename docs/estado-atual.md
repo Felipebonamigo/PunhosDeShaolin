@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-21 na nuvem (juntos é melhor)
+- Núcleo `Nucleo/PDSJuntos.*`, testado: levantar o companheiro caído sem vidas e a vida do chefe pelo número de
+  monges. 742 conferências.
+- Diretor levanta e escala o chefe; lutador registra o B segurado. Conferidor: 0 erros em 69 (e duas regras novas
+  nele). Comparar fontes vira PC-22.
+
 ## 08/12/2026: PC-20 na nuvem (nota de estilo)
 - Núcleo `Nucleo/PDSEstilo.*`, testado: valor das ações, perda na repetição, queda parado e ao apanhar, notas e
   bônus. 728 conferências.
