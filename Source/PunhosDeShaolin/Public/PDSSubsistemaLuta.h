@@ -8,6 +8,10 @@
 #include "PDSRegras.h"
 #include "PDSSubsistemaLuta.generated.h"
 
+class APDSInimigo;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
+
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSSubsistemaLuta : public UWorldSubsystem
 {
@@ -27,6 +31,19 @@ public:
     UFUNCTION(BlueprintPure, Category = "Luta")
     int32 GetAtacantes() const { return Fichas.EmUso(); }
 
+    // ── Chefe: a barra de vida grande e o anúncio (WBP_BarraDoChefe escuta estes eventos) ──
+    UPROPERTY(BlueprintAssignable, Category = "Luta")
+    FPDSAoChefe AoChefeAparecer;
+
+    UPROPERTY(BlueprintAssignable, Category = "Luta")
+    FPDSAoChefe AoChefeCair;
+
+    UFUNCTION(BlueprintPure, Category = "Luta")
+    APDSInimigo* GetChefe() const { return Chefe.Get(); }
+
+    void AnunciarChefe(APDSInimigo* Novo);
+    void ChefeCaiu(APDSInimigo* Quem);
+
     // Linha da tabela de lutadores, ou nulo.
     const PDS::Regras::FLutador* AcharLutador(FName Id) const;
 
@@ -44,4 +61,7 @@ private:
     std::vector<PDS::Regras::FLutador> Lutadores;
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;
+
+    UPROPERTY()
+    TWeakObjectPtr<APDSInimigo> Chefe;
 };

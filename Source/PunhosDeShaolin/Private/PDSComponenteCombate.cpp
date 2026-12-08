@@ -270,6 +270,18 @@ void UPDSComponenteCombate::Restaurar()
     }
 }
 
+void UPDSComponenteCombate::Recompor()
+{
+    InterromperGolpe();
+    SoltarPreso();
+    MudarEstado(EPDSEstado::Livre);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->GravityScale = GravidadeNormal;
+        Movimento->StopMovementImmediately();
+    }
+}
+
 void UPDSComponenteCombate::InterromperGolpe()
 {
     if (bTemGolpe)

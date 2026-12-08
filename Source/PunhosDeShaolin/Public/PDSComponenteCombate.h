@@ -186,6 +186,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     bool IniciarGolpe(FName Golpe);
 
+    // Volta ao estado livre sem mexer na vida (o chefe que some no meio do combo volta pronto para agir).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Recompor();
+
     // Volta à vida cheia e ao estado livre (boneco de treino, recomeço de fase).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Restaurar();

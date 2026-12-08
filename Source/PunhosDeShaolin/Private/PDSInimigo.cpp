@@ -41,9 +41,14 @@ void APDSInimigo::BeginPlay()
     AplicarTabela();
     Super::BeginPlay();
     Combate->AoMorrer.AddDynamic(this, &APDSInimigo::QuandoMorrer);
+    Combate->AoReceber.AddDynamic(this, &APDSInimigo::QuandoReceber);
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Cerebro = CriarCerebro(Luta->GetAleatorio());
+        if (Combate->bChefe)
+        {
+            Luta->AnunciarChefe(this);
+        }
     }
 }
 
@@ -68,6 +73,7 @@ void APDSInimigo::AplicarTabela()
         return;
     }
     Perfil = Linha->Ia;
+    NomeNaTela = FText::FromString(UTF8_TO_TCHAR(Linha->Nome.c_str()));
     if (bUsarTabela)
     {
         Combate->VidaMaxima = Linha->Vida;
@@ -83,7 +89,97 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());
+        if (Combate->bChefe)
+        {
+            Luta->ChefeCaiu(this);
+        }
     }
+}
+
+void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante)
+{
+    // Para o teleporte do chefe: conta o golpe que passou (defendido não conta).
+    if (Reacao != EPDSReacao::Bloqueou && Dano > 0.f)
+    {
+        ChefeApanhou(MemoriaDoChefe);
+    }
+}
+
+bool APDSInimigo::UsarPoderDeChefe(AActor* OAlvo)
+{
+    if (Perfil.Teleporta <= 0 && !Perfil.Invoca)
+    {
+        return false;
+    }
+    const EPDSEstado Estado = Combate->GetEstado();
+    const bool bNoChao = !GetCharacterMovement()->IsFalling();
+    const bool bPodeSumir = bNoChao && (Estado == EPDSEstado::Livre || Estado == EPDSEstado::Atingido);
+    switch (PensarChefe(Perfil, MemoriaDoChefe, Combate->GetVida(), Combate->VidaMaxima, bPodeSumir, OAlvo != nullptr))
+    {
+    case EAcaoDoChefe::Teleportar:
+        Teleportar(OAlvo, DistanciaDoTeleporte * Perfil.Escala);
+        return true;
+    case EAcaoDoChefe::Invocar:
+        Invocar();
+        // Depois de chamar ajuda, some para longe, atrás do alvo, se puder agir.
+        if (Estado == EPDSEstado::Livre)
+        {
+            Teleportar(OAlvo, DistanciaDoTeleporteDaInvocacao);
+        }
+        return true;
+    case EAcaoDoChefe::Nada:
+        break;
+    }
+    return false;
+}
+
+void APDSInimigo::Teleportar(AActor* OAlvo, float Distancia)
+{
+    if (!OAlvo)
+    {
+        return;
+    }
+    const FVector De = GetActorLocation();
+    // Atrás de quem bateu: do lado contrário para onde ele olha.
+    FVector Para = OAlvo->GetActorLocation() - OAlvo->GetActorForwardVector().GetSafeNormal2D() * Distancia;
+    Para.Z = De.Z;
+    const FRotator Olhando(0.f, (OAlvo->GetActorLocation() - Para).Rotation().Yaw, 0.f);
+    // TeleportTo procura um lugar livre perto do pedido (parede, outro lutador).
+    if (!TeleportTo(Para, Olhando))
+    {
+        return;
+    }
+    if (UPDSSubsistemaLuta* Luta = GetLuta())
+    {
+        Luta->DevolverFicha(IdDaFicha());
+    }
+    Combate->Recompor();
+    Teleportou(MemoriaDoChefe, Cerebro);
+    AoTeleportar.Broadcast(De, GetActorLocation());
+}
+
+void APDSInimigo::Invocar()
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo)
+    {
+        return;
+    }
+    TSubclassOf<APDSInimigo> Classe = ClasseDosInvocados ? ClasseDosInvocados : TSubclassOf<APDSInimigo>(APDSInimigo::StaticClass());
+    const FVector Eixo = EixoDoCerco.GetSafeNormal2D();
+    TArray<APDSInimigo*> Invocados;
+    for (int32 i = 0; i < InvocadosPorVez; ++i)
+    {
+        const float Lado = (i % 2 == 0) ? 1.f : -1.f;
+        const FVector Onde = GetActorLocation() + Eixo * (Lado * DistanciaDosInvocados);
+        FActorSpawnParameters Parametros;
+        Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+        if (APDSInimigo* Novo = Mundo->SpawnActor<APDSInimigo>(Classe, Onde, GetActorRotation(), Parametros))
+        {
+            Invocados.Add(Novo);
+        }
+    }
+    AoInvocar.Broadcast(Invocados);
 }
 
 void APDSInimigo::Tick(float DeltaSeconds)
@@ -102,6 +198,12 @@ void APDSInimigo::Tick(float DeltaSeconds)
     {
         Alvo = ProcurarAlvo();
         CombateDoAlvo = Alvo.IsValid() ? Alvo->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    }
+
+    // Chefe: sumir e chamar ajuda vêm antes do cérebro comum (como no protótipo).
+    if (CombateDoAlvo && UsarPoderDeChefe(Alvo.Get()))
+    {
+        return;
     }
 
     const FVisaoIa Visao = Olhar(Alvo.Get(), CombateDoAlvo);

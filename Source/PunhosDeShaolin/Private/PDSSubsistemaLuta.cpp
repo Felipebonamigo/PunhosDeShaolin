@@ -4,6 +4,7 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSInimigo.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -36,6 +37,21 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
 void UPDSSubsistemaLuta::DefinirMaximoDeAtacantes(int32 Maximo)
 {
     Fichas = FFichasDeAtaque(FMath::Max(1, Maximo));
+}
+
+void UPDSSubsistemaLuta::AnunciarChefe(APDSInimigo* Novo)
+{
+    Chefe = Novo;
+    AoChefeAparecer.Broadcast(Novo);
+}
+
+void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
+{
+    if (Chefe.Get() == Quem)
+    {
+        Chefe.Reset();
+    }
+    AoChefeCair.Broadcast(Quem);
 }
 
 const FLutador* UPDSSubsistemaLuta::AcharLutador(FName Id) const

@@ -13,6 +13,10 @@
 
 class UPDSComponenteCombate;
 class UPDSSubsistemaLuta;
+class APDSInimigo;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSInimigo : public ACharacter
@@ -61,6 +65,22 @@ public:
     UFUNCTION(BlueprintPure, Category = "Inimigo")
     AActor* GetAlvo() const { return Alvo.Get(); }
 
+    // ── Chefe ────────────────────────────────────────────────────────────────────────────
+    // Nome para a barra de vida e o anúncio (coluna Nome da tabela).
+    UFUNCTION(BlueprintPure, Category = "Chefe")
+    FText GetNomeNaTela() const { return NomeNaTela; }
+
+    // Quem o Feiticeiro chama (BP_Sombra). Sem classe, nasce o APDSInimigo puro (sem malha).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TSubclassOf<APDSInimigo> ClasseDosInvocados;
+
+    // Para o efeito de sumir e aparecer (fumaça, som): onde estava e onde apareceu.
+    UPROPERTY(BlueprintAssignable, Category = "Chefe")
+    FPDSAoTeleportar AoTeleportar;
+
+    UPROPERTY(BlueprintAssignable, Category = "Chefe")
+    FPDSAoInvocar AoInvocar;
+
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
@@ -69,6 +89,13 @@ protected:
 private:
     UFUNCTION()
     void QuandoMorrer(AActor* Origem);
+
+    UFUNCTION()
+    void QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
+
+    bool UsarPoderDeChefe(AActor* OAlvo);
+    void Teleportar(AActor* OAlvo, float Distancia);
+    void Invocar();
 
     void AplicarTabela();
     AActor* ProcurarAlvo() const;
@@ -82,5 +109,7 @@ private:
 
     PDS::Regras::FPerfilIa Perfil;
     PDS::Regras::FCerebroIa Cerebro;
+    PDS::Regras::FMemoriaDoChefe MemoriaDoChefe;
+    FText NomeNaTela;
     TWeakObjectPtr<AActor> Alvo;
 };
