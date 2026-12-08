@@ -28,10 +28,11 @@ const escrever = (arquivo, cabecalho, linhas) => {
 };
 
 // ── Golpes ─────────────────────────────────────────────────────────────────────────────
+// IaPeso: chance relativa de a IA escolher o golpe quando está perto (0 = a IA não usa de perto).
 // A primeira coluna, Name, é a chave da linha no DataTable do Unreal: "<lutador>.<golpe>".
 const cabecalhoGolpes = ['Name', 'Lutador', 'Golpe', 'Nome', 'Tipo', 'Projetil', 'Dano', 'Chi', 'Inicio', 'Ativo', 'Total',
     'Alcance', 'Altura', 'Recuo', 'Lanca', 'Avanco', 'Velocidade', 'Repete', 'Congela', 'Tremor',
-    'Derruba', 'DerrubaNoFim', 'DosDoisLados', 'Proximo', 'Texto', 'Som'];
+    'Derruba', 'DerrubaNoFim', 'DosDoisLados', 'Proximo', 'Texto', 'Som', 'IaPeso'];
 const golpes = [];
 const todos = Object.assign({}, Motor.PERSONAGENS, Motor.INIMIGOS);
 for (const [idLutador, def] of Object.entries(todos)) {
@@ -40,7 +41,8 @@ for (const [idLutador, def] of Object.entries(todos)) {
             num(g.dano), num(g.chi), num(g.inicio), num(g.ativo), num(g.total),
             cm(g.alcance), cm(g.altura), cm(g.recuo), cm(g.lanca), cm(g.avanco), cm(g.velocidade), num(g.repete),
             num(g.congela), num(g.tremor), bool(g.derruba), bool(g.derrubaNoFim), bool(g.dosDoisLados),
-            g.proximo ? `${idLutador}.${g.proximo}` : '', g.texto || '', g.som || '']);
+            g.proximo ? `${idLutador}.${g.proximo}` : '', g.texto || '', g.som || '',
+            num(def.ia && def.ia.pesos ? def.ia.pesos[idGolpe] : 0)]);
     }
 }
 escrever('Golpes.csv', cabecalhoGolpes, golpes);

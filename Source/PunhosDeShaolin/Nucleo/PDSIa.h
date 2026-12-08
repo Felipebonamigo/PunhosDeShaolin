@@ -1,0 +1,95 @@
+// PUNHOS DE SHAOLIN — como o inimigo pensa. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// Porta da função controlarInimigo do protótipo web (web/js/motor.js). A cada quadro a ponte conta o que o inimigo
+// vê (FVisaoIa) e recebe uma decisão: esperar, aproximar, afastar, atacar com tal golpe ou defender. Onde ele pisa,
+// como contorna o alvo e qual montagem toca é com a ponte; quando atacar e com o quê é daqui.
+//
+// O que deixa o cerco justo: só quem tem ficha de ataque bate de perto (FFichasDeAtaque, 2 por padrão), a pausa
+// entre ataques e a troca de lado do cerco. Os chefes que somem e invocam ficam para o cartão dos chefes.
+#pragma once
+
+#include "PDSRegras.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace PDS
+{
+namespace Regras
+{
+
+// Sorteio próprio e previsível (xorshift), para o teste repetir e a ponte não depender do aleatório da Unreal.
+class FAleatorio
+{
+public:
+    explicit FAleatorio(uint32_t Semente = 12345u) : Estado(Semente ? Semente : 1u) {}
+    float Proximo();                                    // [0, 1)
+    bool Chance(float P) { return Proximo() < P; }
+    float Entre(float A, float B) { return A + (B - A) * Proximo(); }
+
+private:
+    uint32_t Estado;
+};
+
+enum class EAcaoIa
+{
+    Nada,       // não pode agir agora (apanhando, caído, golpeando): a ponte não mexe
+    Esperar,    // parado, encarando o alvo
+    Aproximar,  // ir até DistanciaAlvo do alvo, pelo lado LadoDoCerco
+    Afastar,    // recuar até DistanciaAlvo (atirador)
+    Atacar,     // começar o golpe Golpe
+    Defender,   // segurar a defesa
+};
+
+// O que o inimigo vê neste quadro (a ponte preenche).
+struct FVisaoIa
+{
+    bool TemAlvo = true;
+    bool PodeAgir = true;               // livre (não está golpeando, apanhando nem caído)
+    float Distancia = 0;                // cm até o alvo, no chão
+    bool AlvoIniciandoGolpe = false;    // o alvo começou um golpe há menos de JanelaDeReacao
+    bool FichaLivre = true;             // conseguiria uma ficha de ataque agora
+};
+
+// A memória do inimigo entre um quadro e outro.
+struct FCerebroIa
+{
+    float Pausa = 0;            // s parado antes de agir de novo
+    int LadoDoCerco = 1;        // +1 ou -1: de que lado do alvo ele chega
+    float DefendendoPor = 0;    // s de defesa que ainda faltam
+};
+
+struct FDecisaoIa
+{
+    EAcaoIa Acao = EAcaoIa::Nada;
+    std::string Golpe;          // id da coluna "Golpe" (só em Atacar)
+    bool PedeFicha = false;     // golpe de perto: a ponte pede a ficha antes de começar
+    float DistanciaAlvo = 0;    // cm (Aproximar e Afastar)
+    int LadoDoCerco = 1;
+};
+
+// Valores do protótipo, de px para cm (× 2,5).
+constexpr float JanelaDeReacao = 0.05f;         // s: a IA só "vê" o golpe no comecinho
+constexpr float DistanciaParaDefender = 275.f;
+constexpr float DuracaoDaDefesaIa = 0.55f;
+constexpr float FolgaDoAlcance = 20.f;          // ataca um pouco além do alcance
+constexpr float RecuoDoCerco = 15.f;            // para um pouco antes do alcance
+constexpr float ArremessoMin = 550.f;           // chefe só arremessa de longe
+constexpr float InvestidaMin = 350.f;
+constexpr float InvestidaMax = 900.f;
+constexpr float AtiradorPertoDemais = 150.f;    // atirador encurralado dá um soco
+constexpr float ChanceDeTrocarDeLado = 0.3f;
+
+// Cérebro novo: começa com uma pausa curta e um lado sorteado (os inimigos não chegam todos juntos).
+FCerebroIa CriarCerebro(FAleatorio& Rng);
+
+// Sorteia o golpe de perto pelo PesoIa. Vazio se nenhum golpe tem peso.
+std::string EscolherGolpe(const std::vector<FGolpe>& GolpesDoLutador, FAleatorio& Rng);
+
+// Decide o quadro. `GolpesDoLutador` são só os golpes deste lutador (coluna Lutador).
+FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,
+                    const FVisaoIa& Visao, float Dt, FAleatorio& Rng);
+
+} // namespace Regras
+} // namespace PDS

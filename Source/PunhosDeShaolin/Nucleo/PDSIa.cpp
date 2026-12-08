@@ -1,0 +1,160 @@
+// PUNHOS DE SHAOLIN — como o inimigo pensa. Ver PDSIa.h.
+#include "PDSIa.h"
+
+namespace PDS
+{
+namespace Regras
+{
+
+float FAleatorio::Proximo()
+{
+    Estado ^= Estado << 13;
+    Estado ^= Estado >> 17;
+    Estado ^= Estado << 5;
+    return static_cast<float>(Estado >> 8) / 16777216.f;   // 24 bits: nunca chega a 1
+}
+
+FCerebroIa CriarCerebro(FAleatorio& Rng)
+{
+    FCerebroIa C;
+    C.Pausa = Rng.Entre(0.2f, 0.5f);
+    C.LadoDoCerco = Rng.Chance(0.5f) ? 1 : -1;
+    return C;
+}
+
+std::string EscolherGolpe(const std::vector<FGolpe>& GolpesDoLutador, FAleatorio& Rng)
+{
+    float Total = 0;
+    for (const FGolpe& G : GolpesDoLutador) Total += G.PesoIa > 0 ? G.PesoIa : 0;
+    if (Total <= 0) return std::string();
+    float Sorteio = Rng.Proximo() * Total;
+    const FGolpe* Ultimo = nullptr;
+    for (const FGolpe& G : GolpesDoLutador)
+    {
+        if (G.PesoIa <= 0) continue;
+        Ultimo = &G;
+        Sorteio -= G.PesoIa;
+        if (Sorteio <= 0) return G.Id;
+    }
+    return Ultimo ? Ultimo->Id : std::string();
+}
+
+namespace
+{
+const FGolpe* GolpePorId(const std::vector<FGolpe>& Golpes, const char* Id)
+{
+    for (const FGolpe& G : Golpes)
+        if (G.Id == Id) return &G;
+    return nullptr;
+}
+
+const FGolpe* PrimeiroProjetil(const std::vector<FGolpe>& Golpes)
+{
+    for (const FGolpe& G : Golpes)
+        if (G.Tipo == ETipoGolpe::Projetil) return &G;
+    return nullptr;
+}
+
+FDecisaoIa Decisao(EAcaoIa Acao, const FCerebroIa& Cerebro)
+{
+    FDecisaoIa D;
+    D.Acao = Acao;
+    D.LadoDoCerco = Cerebro.LadoDoCerco;
+    return D;
+}
+
+FDecisaoIa Ataque(const std::string& Golpe, bool PedeFicha, const FCerebroIa& Cerebro)
+{
+    FDecisaoIa D = Decisao(EAcaoIa::Atacar, Cerebro);
+    D.Golpe = Golpe;
+    D.PedeFicha = PedeFicha;
+    return D;
+}
+
+FDecisaoIa Pausar(const FPerfilIa& Perfil, FCerebroIa& Cerebro, FAleatorio& Rng)
+{
+    Cerebro.Pausa = Rng.Entre(Perfil.PausaMin, Perfil.PausaMax);
+    return Decisao(EAcaoIa::Esperar, Cerebro);
+}
+} // namespace
+
+FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,
+                    const FVisaoIa& Visao, float Dt, FAleatorio& Rng)
+{
+    // Segurando a defesa: continua até o tempo acabar.
+    if (Cerebro.DefendendoPor > 0)
+    {
+        Cerebro.DefendendoPor -= Dt;
+        return Decisao(Cerebro.DefendendoPor > 0 ? EAcaoIa::Defender : EAcaoIa::Esperar, Cerebro);
+    }
+    if (!Visao.TemAlvo || !Visao.PodeAgir) return Decisao(EAcaoIa::Nada, Cerebro);
+
+    // Defender quando o alvo começa um golpe de perto.
+    if (Perfil.Defende > 0 && Visao.AlvoIniciandoGolpe && Visao.Distancia < DistanciaParaDefender && Rng.Chance(Perfil.Defende))
+    {
+        Cerebro.DefendendoPor = DuracaoDaDefesaIa;
+        return Decisao(EAcaoIa::Defender, Cerebro);
+    }
+
+    if (Cerebro.Pausa > 0)
+    {
+        Cerebro.Pausa -= Dt;
+        return Decisao(EAcaoIa::Esperar, Cerebro);
+    }
+
+    // Atirador: fica na faixa de distância e atira de lá. Atirar não pede ficha (a ficha é para o cerco de perto).
+    if (Perfil.DistanciaMax > 0)
+    {
+        if (Visao.Distancia >= Perfil.DistanciaMin && Visao.Distancia <= Perfil.DistanciaMax)
+        {
+            if (Rng.Chance(Perfil.Agressividade))
+            {
+                const std::string Golpe = EscolherGolpe(GolpesDoLutador, Rng);
+                if (!Golpe.empty()) return Ataque(Golpe, false, Cerebro);
+            }
+            return Pausar(Perfil, Cerebro, Rng);
+        }
+        if (Visao.Distancia < AtiradorPertoDemais && GolpePorId(GolpesDoLutador, "soco1") && Rng.Chance(0.5f))
+        {
+            return Ataque("soco1", false, Cerebro);
+        }
+        FDecisaoIa D = Decisao(Visao.Distancia < Perfil.DistanciaMin ? EAcaoIa::Afastar : EAcaoIa::Aproximar, Cerebro);
+        D.DistanciaAlvo = 0.5f * (Perfil.DistanciaMin + Perfil.DistanciaMax);
+        return D;
+    }
+
+    // Chefe que arremessa de longe.
+    if (Perfil.Arremessa > 0 && Visao.Distancia > ArremessoMin)
+    {
+        const FGolpe* Projetil = PrimeiroProjetil(GolpesDoLutador);
+        if (Projetil && Rng.Chance(Perfil.Arremessa * Dt * 4.f)) return Ataque(Projetil->Id, false, Cerebro);
+    }
+
+    // Investida de meia distância (precisa de ficha: chega batendo).
+    if (Perfil.Investe > 0 && Visao.Distancia > InvestidaMin && Visao.Distancia < InvestidaMax && Visao.FichaLivre &&
+        GolpePorId(GolpesDoLutador, "investida") && Rng.Chance(Perfil.Investe * Dt * 3.f))
+    {
+        return Ataque("investida", true, Cerebro);
+    }
+
+    // Perto: ataca (se tiver ficha e vontade) ou pausa e às vezes troca de lado no cerco.
+    if (Visao.Distancia <= Perfil.Alcance + FolgaDoAlcance)
+    {
+        if (Visao.FichaLivre && Rng.Chance(Perfil.Agressividade))
+        {
+            const std::string Golpe = EscolherGolpe(GolpesDoLutador, Rng);
+            if (!Golpe.empty()) return Ataque(Golpe, true, Cerebro);
+        }
+        FDecisaoIa D = Pausar(Perfil, Cerebro, Rng);
+        if (Rng.Chance(ChanceDeTrocarDeLado)) Cerebro.LadoDoCerco = -Cerebro.LadoDoCerco;
+        D.LadoDoCerco = Cerebro.LadoDoCerco;
+        return D;
+    }
+
+    FDecisaoIa D = Decisao(EAcaoIa::Aproximar, Cerebro);
+    D.DistanciaAlvo = Perfil.Alcance - RecuoDoCerco;
+    return D;
+}
+
+} // namespace Regras
+} // namespace PDS

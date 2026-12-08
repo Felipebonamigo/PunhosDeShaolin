@@ -6,5 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 saida="$(mktemp -d)/testes-nucleo"
 "${CXX:-g++}" -std=c++17 -O1 -Wall -Wextra -Wshadow -Werror -fno-exceptions -fno-rtti \
-    Source/PunhosDeShaolin/Nucleo/PDSRegras.cpp Tests/Nucleo/testes.cpp -o "$saida"
+    Source/PunhosDeShaolin/Nucleo/*.cpp Tests/Nucleo/testes.cpp -o "$saida"
 "$saida"

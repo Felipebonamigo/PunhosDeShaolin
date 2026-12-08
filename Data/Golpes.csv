@@ -1,39 +1,39 @@
-Name,Lutador,Golpe,Nome,Tipo,Projetil,Dano,Chi,Inicio,Ativo,Total,Alcance,Altura,Recuo,Lanca,Avanco,Velocidade,Repete,Congela,Tremor,Derruba,DerrubaNoFim,DosDoisLados,Proximo,Texto,Som
-long.soco1,long,soco1,,normal,,5,0,0.06,0.08,0.26,155,213,200,0,0,0,0,0.03,0,False,False,False,long.soco2,,soco
-long.soco2,long,soco2,,normal,,6,0,0.06,0.08,0.28,165,213,250,0,0,0,0,0.03,0,False,False,False,long.soco3,,soco
-long.soco3,long,soco3,,normal,,10,0,0.1,0.1,0.46,175,238,350,1400,0,0,0,0.06,0,False,False,False,,LANÇOU!,chute
-long.chute,long,chute,,normal,,12,0,0.12,0.1,0.5,210,238,950,0,0,0,0,0.06,0,True,False,False,,,chute
-long.chuteAereo,long,chuteAereo,,normal,,10,0,0.05,0.28,0.45,180,325,800,0,0,0,0,0.05,0,True,False,False,,,chute
-long.investida,long,investida,,normal,,14,0,0.08,0.24,0.55,205,250,1100,0,1000,0,0,0.07,0,True,False,False,,VOO DO DRAGÃO,chute
-long.especial,long,especial,Sopro do Dragão,projetil,fogo,22,30,0.22,0,0.62,0,238,800,0,0,1600,0,0,0,True,False,False,,,fogo
-long.joelhada,long,joelhada,,normal,,7,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco
-shen.soco1,shen,soco1,,normal,,7,0,0.07,0.09,0.3,205,225,225,0,0,0,0,0.03,0,False,False,False,shen.soco2,,bastao
-shen.soco2,shen,soco2,,normal,,7,0,0.07,0.09,0.3,215,225,275,0,0,0,0,0.03,0,False,False,False,shen.soco3,,bastao
-shen.soco3,shen,soco3,,normal,,12,0,0.12,0.1,0.5,225,250,400,1500,0,0,0,0.06,0,False,False,False,,LANÇOU!,bastao
-shen.chute,shen,chute,,normal,,10,0,0.14,0.12,0.55,230,150,750,0,0,0,0,0.05,0,True,False,True,,VARRIDA,bastao
-shen.chuteAereo,shen,chuteAereo,,normal,,12,0,0.06,0.26,0.45,200,325,800,0,0,0,0,0.05,0,True,False,False,,,bastao
-shen.investida,shen,investida,,normal,,16,0,0.08,0.22,0.55,260,250,1150,0,900,0,0,0.07,0,True,False,False,,ESTOCADA,bastao
-shen.especial,shen,especial,Tempestade do Bastão,giro,,9,35,0.1,0.5,0.75,250,275,650,0,0,0,0.16,0.03,0,False,True,True,,,bastao
-shen.joelhada,shen,joelhada,,normal,,8,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco
-sombra.soco1,sombra,soco1,,normal,,6,0,0.18,0.1,0.5,145,213,300,0,0,0,0,0.02,0,False,False,False,,,soco
-sombra.chute,sombra,chute,,normal,,9,0,0.26,0.1,0.68,180,225,700,0,0,0,0,0.04,0,True,False,False,,,chute
-garra.soco1,garra,soco1,,normal,,9,0,0.16,0.1,0.48,160,225,350,0,0,0,0,0.03,0,False,False,False,,,lamina
-garra.investida,garra,investida,,normal,,13,0,0.1,0.3,0.7,175,238,950,0,1075,0,0,0.05,0,True,False,False,,,lamina
-bruto.soco1,bruto,soco1,,normal,,16,0,0.36,0.12,0.95,200,250,1000,0,0,0,0,0.07,0,True,False,False,,,pancada
-bruto.pancada,bruto,pancada,,normal,,20,0,0.5,0.14,1.2,275,100,1050,0,0,0,0,0.09,1,True,False,True,,,pancada
-arqueiro.flecha,arqueiro,flecha,,projetil,flecha,8,0,0.45,0,0.95,0,213,500,0,0,1400,0,0,0,False,False,False,,,flecha
-arqueiro.soco1,arqueiro,soco1,,normal,,5,0,0.18,0.1,0.5,125,213,500,0,0,0,0,0.02,0,False,False,False,,,soco
-mestreSombra.soco1,mestreSombra,soco1,,normal,,7,0,0.12,0.09,0.36,155,220,275,0,0,0,0,0.03,0,False,False,False,mestreSombra.soco2,,soco
-mestreSombra.soco2,mestreSombra,soco2,,normal,,7,0,0.1,0.09,0.36,165,220,300,0,0,0,0,0.03,0,False,False,False,mestreSombra.soco3,,soco
-mestreSombra.soco3,mestreSombra,soco3,,normal,,12,0,0.14,0.1,0.55,180,238,400,1300,0,0,0,0.05,0,False,False,False,,,chute
-mestreSombra.chute,mestreSombra,chute,,normal,,14,0,0.22,0.12,0.65,210,238,950,0,0,0,0,0.06,0,True,False,False,,,chute
-mestreSombra.shuriken,mestreSombra,shuriken,,projetil,shuriken,10,0,0.3,0,0.7,0,213,500,0,0,1750,0,0,0,False,False,False,,,flecha
-graoPresa.soco1,graoPresa,soco1,,normal,,14,0,0.18,0.1,0.55,225,275,500,0,0,0,0,0.04,0,False,False,False,graoPresa.soco2,,lamina
-graoPresa.soco2,graoPresa,soco2,,normal,,16,0,0.16,0.12,0.65,240,275,950,0,0,0,0,0.05,0,True,False,False,,,lamina
-graoPresa.investida,graoPresa,investida,,normal,,18,0,0.12,0.34,0.85,225,275,1150,0,1200,0,0,0.07,0,True,False,False,,,lamina
-graoPresa.pancada,graoPresa,pancada,,normal,,20,0,0.55,0.14,1.3,325,125,1100,0,0,0,0,0.09,1,True,False,True,,,pancada
-gigante.soco1,gigante,soco1,,normal,,20,0,0.4,0.14,1.05,275,325,1150,0,0,0,0,0.08,0,True,False,False,,,pancada
-gigante.pancada,gigante,pancada,,normal,,26,0,0.6,0.16,1.45,400,125,1200,0,0,0,0,0.1,1.5,True,False,True,,,pancada
-feiticeiro.soco1,feiticeiro,soco1,,normal,,9,0,0.14,0.1,0.45,165,225,400,0,0,0,0,0.03,0,False,False,False,,,soco
-feiticeiro.chama,feiticeiro,chama,,normal,,18,0,0.4,0.16,1,300,150,1050,0,0,0,0,0.08,0,True,False,True,,CHAMA DAS ALMAS,fogo
-feiticeiro.caveira,feiticeiro,caveira,,projetil,caveira,14,0,0.35,0,0.8,0,225,800,0,0,1300,0,0,0,True,False,False,,,fogo
+Name,Lutador,Golpe,Nome,Tipo,Projetil,Dano,Chi,Inicio,Ativo,Total,Alcance,Altura,Recuo,Lanca,Avanco,Velocidade,Repete,Congela,Tremor,Derruba,DerrubaNoFim,DosDoisLados,Proximo,Texto,Som,IaPeso
+long.soco1,long,soco1,,normal,,5,0,0.06,0.08,0.26,155,213,200,0,0,0,0,0.03,0,False,False,False,long.soco2,,soco,0
+long.soco2,long,soco2,,normal,,6,0,0.06,0.08,0.28,165,213,250,0,0,0,0,0.03,0,False,False,False,long.soco3,,soco,0
+long.soco3,long,soco3,,normal,,10,0,0.1,0.1,0.46,175,238,350,1400,0,0,0,0.06,0,False,False,False,,LANÇOU!,chute,0
+long.chute,long,chute,,normal,,12,0,0.12,0.1,0.5,210,238,950,0,0,0,0,0.06,0,True,False,False,,,chute,0
+long.chuteAereo,long,chuteAereo,,normal,,10,0,0.05,0.28,0.45,180,325,800,0,0,0,0,0.05,0,True,False,False,,,chute,0
+long.investida,long,investida,,normal,,14,0,0.08,0.24,0.55,205,250,1100,0,1000,0,0,0.07,0,True,False,False,,VOO DO DRAGÃO,chute,0
+long.especial,long,especial,Sopro do Dragão,projetil,fogo,22,30,0.22,0,0.62,0,238,800,0,0,1600,0,0,0,True,False,False,,,fogo,0
+long.joelhada,long,joelhada,,normal,,7,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco,0
+shen.soco1,shen,soco1,,normal,,7,0,0.07,0.09,0.3,205,225,225,0,0,0,0,0.03,0,False,False,False,shen.soco2,,bastao,0
+shen.soco2,shen,soco2,,normal,,7,0,0.07,0.09,0.3,215,225,275,0,0,0,0,0.03,0,False,False,False,shen.soco3,,bastao,0
+shen.soco3,shen,soco3,,normal,,12,0,0.12,0.1,0.5,225,250,400,1500,0,0,0,0.06,0,False,False,False,,LANÇOU!,bastao,0
+shen.chute,shen,chute,,normal,,10,0,0.14,0.12,0.55,230,150,750,0,0,0,0,0.05,0,True,False,True,,VARRIDA,bastao,0
+shen.chuteAereo,shen,chuteAereo,,normal,,12,0,0.06,0.26,0.45,200,325,800,0,0,0,0,0.05,0,True,False,False,,,bastao,0
+shen.investida,shen,investida,,normal,,16,0,0.08,0.22,0.55,260,250,1150,0,900,0,0,0.07,0,True,False,False,,ESTOCADA,bastao,0
+shen.especial,shen,especial,Tempestade do Bastão,giro,,9,35,0.1,0.5,0.75,250,275,650,0,0,0,0.16,0.03,0,False,True,True,,,bastao,0
+shen.joelhada,shen,joelhada,,normal,,8,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco,0
+sombra.soco1,sombra,soco1,,normal,,6,0,0.18,0.1,0.5,145,213,300,0,0,0,0,0.02,0,False,False,False,,,soco,3
+sombra.chute,sombra,chute,,normal,,9,0,0.26,0.1,0.68,180,225,700,0,0,0,0,0.04,0,True,False,False,,,chute,1
+garra.soco1,garra,soco1,,normal,,9,0,0.16,0.1,0.48,160,225,350,0,0,0,0,0.03,0,False,False,False,,,lamina,3
+garra.investida,garra,investida,,normal,,13,0,0.1,0.3,0.7,175,238,950,0,1075,0,0,0.05,0,True,False,False,,,lamina,0
+bruto.soco1,bruto,soco1,,normal,,16,0,0.36,0.12,0.95,200,250,1000,0,0,0,0,0.07,0,True,False,False,,,pancada,3
+bruto.pancada,bruto,pancada,,normal,,20,0,0.5,0.14,1.2,275,100,1050,0,0,0,0,0.09,1,True,False,True,,,pancada,1
+arqueiro.flecha,arqueiro,flecha,,projetil,flecha,8,0,0.45,0,0.95,0,213,500,0,0,1400,0,0,0,False,False,False,,,flecha,1
+arqueiro.soco1,arqueiro,soco1,,normal,,5,0,0.18,0.1,0.5,125,213,500,0,0,0,0,0.02,0,False,False,False,,,soco,0
+mestreSombra.soco1,mestreSombra,soco1,,normal,,7,0,0.12,0.09,0.36,155,220,275,0,0,0,0,0.03,0,False,False,False,mestreSombra.soco2,,soco,3
+mestreSombra.soco2,mestreSombra,soco2,,normal,,7,0,0.1,0.09,0.36,165,220,300,0,0,0,0,0.03,0,False,False,False,mestreSombra.soco3,,soco,0
+mestreSombra.soco3,mestreSombra,soco3,,normal,,12,0,0.14,0.1,0.55,180,238,400,1300,0,0,0,0.05,0,False,False,False,,,chute,0
+mestreSombra.chute,mestreSombra,chute,,normal,,14,0,0.22,0.12,0.65,210,238,950,0,0,0,0,0.06,0,True,False,False,,,chute,2
+mestreSombra.shuriken,mestreSombra,shuriken,,projetil,shuriken,10,0,0.3,0,0.7,0,213,500,0,0,1750,0,0,0,False,False,False,,,flecha,0
+graoPresa.soco1,graoPresa,soco1,,normal,,14,0,0.18,0.1,0.55,225,275,500,0,0,0,0,0.04,0,False,False,False,graoPresa.soco2,,lamina,3
+graoPresa.soco2,graoPresa,soco2,,normal,,16,0,0.16,0.12,0.65,240,275,950,0,0,0,0,0.05,0,True,False,False,,,lamina,0
+graoPresa.investida,graoPresa,investida,,normal,,18,0,0.12,0.34,0.85,225,275,1150,0,1200,0,0,0.07,0,True,False,False,,,lamina,0
+graoPresa.pancada,graoPresa,pancada,,normal,,20,0,0.55,0.14,1.3,325,125,1100,0,0,0,0,0.09,1,True,False,True,,,pancada,1
+gigante.soco1,gigante,soco1,,normal,,20,0,0.4,0.14,1.05,275,325,1150,0,0,0,0,0.08,0,True,False,False,,,pancada,2
+gigante.pancada,gigante,pancada,,normal,,26,0,0.6,0.16,1.45,400,125,1200,0,0,0,0,0.1,1.5,True,False,True,,,pancada,2
+feiticeiro.soco1,feiticeiro,soco1,,normal,,9,0,0.14,0.1,0.45,165,225,400,0,0,0,0,0.03,0,False,False,False,,,soco,2
+feiticeiro.chama,feiticeiro,chama,,normal,,18,0,0.4,0.16,1,300,150,1050,0,0,0,0,0.08,0,True,False,True,,CHAMA DAS ALMAS,fogo,2
+feiticeiro.caveira,feiticeiro,caveira,,projetil,caveira,14,0,0.35,0,0.8,0,225,800,0,0,1300,0,0,0,True,False,False,,,fogo,0

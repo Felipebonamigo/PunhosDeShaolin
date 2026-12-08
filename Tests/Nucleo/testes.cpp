@@ -1,6 +1,7 @@
 // Testes das regras puras (Source/PunhosDeShaolin/Nucleo). Rodam na nuvem e no PC:
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 
 #include <cmath>
@@ -296,6 +297,185 @@ void TabelaDoJogo()
     const FGolpe* Tempestade = AcharGolpe(Golpes, "shen.especial");
     CONFERIR(Tempestade && Tempestade->Tipo == ETipoGolpe::Giro && Tempestade->DosDoisLados);
 }
+std::vector<FGolpe> GolpesDe(const std::vector<FGolpe>& Todos, const std::string& Lutador)
+{
+    std::vector<FGolpe> Saida;
+    for (const FGolpe& G : Todos)
+        if (G.Lutador == Lutador) Saida.push_back(G);
+    return Saida;
+}
+
+struct FTabelas
+{
+    std::vector<FGolpe> Golpes;
+    std::vector<FLutador> Lutadores;
+};
+
+FTabelas LerTabelas()
+{
+    FTabelas T;
+    std::vector<std::string> Erros;
+    T.Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    T.Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    return T;
+}
+
+void TabelaDeLutadores()
+{
+    CasoAtual = "Data/Lutadores.csv";
+    const FTabelas T = LerTabelas();
+    CONFERIR(T.Lutadores.size() == 10);
+    const FLutador* Long = AcharLutador(T.Lutadores, "long");
+    CONFERIR(Long && Long->Lado == ELado::Jogador && Long->Vida == 100.f);
+    const FLutador* Sombra = AcharLutador(T.Lutadores, "sombra");
+    CONFERIR(Sombra && Sombra->Lado == ELado::Inimigo && Sombra->Vida == 30.f);
+    // O alcance da IA já vem na escala do lutador: 140 cm × 0,98.
+    if (Sombra) PERTO(Sombra->Ia.Alcance, 137.2f);
+    const FLutador* Mestre = AcharLutador(T.Lutadores, "mestreSombra");
+    CONFERIR(Mestre && Mestre->Chefe && Mestre->Teleporta == 3);
+    // Todo inimigo tem ao menos um golpe que a IA escolhe.
+    for (const FLutador& L : T.Lutadores)
+    {
+        if (L.Lado != ELado::Inimigo) continue;
+        std::vector<FGolpe> Seus = GolpesDe(T.Golpes, L.Id);
+        FAleatorio Rng(7);
+        Conferir(!EscolherGolpe(Seus, Rng).empty(), (L.Id + " tem golpe para a IA").c_str(), __LINE__);
+    }
+}
+
+void Ia()
+{
+    CasoAtual = "IA do inimigo";
+    const FTabelas T = LerTabelas();
+    const FLutador* Sombra = AcharLutador(T.Lutadores, "sombra");
+    const FLutador* Arqueiro = AcharLutador(T.Lutadores, "arqueiro");
+    const FLutador* Mestre = AcharLutador(T.Lutadores, "mestreSombra");
+    const FLutador* Garra = AcharLutador(T.Lutadores, "garra");
+    CONFERIR(Sombra && Arqueiro && Mestre && Garra);
+    if (!Sombra || !Arqueiro || !Mestre || !Garra) return;
+    const std::vector<FGolpe> GolpesSombra = GolpesDe(T.Golpes, "sombra");
+
+    // Sorteio previsível e dentro de [0, 1).
+    {
+        FAleatorio A(99), B(99);
+        bool Iguais = true, NoIntervalo = true;
+        for (int i = 0; i < 1000; ++i)
+        {
+            const float X = A.Proximo();
+            Iguais = Iguais && X == B.Proximo();
+            NoIntervalo = NoIntervalo && X >= 0.f && X < 1.f;
+        }
+        CONFERIR(Iguais);
+        CONFERIR(NoIntervalo);
+    }
+
+    // O Sombra escolhe soco 3 vezes mais que chute (pesos 3 e 1).
+    {
+        FAleatorio Rng(3);
+        int Socos = 0;
+        for (int i = 0; i < 4000; ++i) Socos += EscolherGolpe(GolpesSombra, Rng) == "soco1" ? 1 : 0;
+        CONFERIR(Socos > 2800 && Socos < 3200);
+    }
+
+    FPerfilIa Bravo = Sombra->Ia;
+    Bravo.Agressividade = 1.f;
+    const float Dt = 1.f / 60.f;
+
+    // Sem poder agir (apanhando, caído) a IA não mexe.
+    {
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.PodeAgir = false;
+        CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Nada);
+    }
+    // Pausado espera; a pausa acaba.
+    {
+        FAleatorio Rng; FCerebroIa C; C.Pausa = 0.1f; FVisaoIa V; V.Distancia = 100;
+        CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, 0.05f, Rng).Acao == EAcaoIa::Esperar);
+        CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, 0.06f, Rng).Acao == EAcaoIa::Esperar);
+        CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Atacar);
+    }
+    // Longe: aproxima até um pouco antes do alcance.
+    {
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.Distancia = 800;
+        const FDecisaoIa D = PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Aproximar);
+        PERTO(D.DistanciaAlvo, Bravo.Alcance - RecuoDoCerco);
+    }
+    // Perto e com ficha: ataca com um golpe de perto e pede a ficha.
+    {
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.Distancia = 120;
+        const FDecisaoIa D = PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Atacar && D.PedeFicha);
+        CONFERIR(D.Golpe == "soco1" || D.Golpe == "chute");
+    }
+    // Perto sem ficha: espera a vez (a pausa da tabela), não bate.
+    {
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.Distancia = 120; V.FichaLivre = false;
+        const FDecisaoIa D = PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Esperar);
+        CONFERIR(C.Pausa >= Bravo.PausaMin && C.Pausa <= Bravo.PausaMax);
+    }
+    // Defesa: o alvo começa um golpe perto; segura 0,55 s e solta.
+    {
+        FPerfilIa Defensor = Bravo; Defensor.Defende = 1.f;
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.Distancia = 200; V.AlvoIniciandoGolpe = true;
+        CONFERIR(PensarIa(Defensor, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Defender);
+        V.AlvoIniciandoGolpe = false;
+        CONFERIR(PensarIa(Defensor, GolpesSombra, C, V, 0.5f, Rng).Acao == EAcaoIa::Defender);
+        CONFERIR(PensarIa(Defensor, GolpesSombra, C, V, 0.1f, Rng).Acao == EAcaoIa::Esperar);
+        // Longe demais não defende.
+        FCerebroIa C2; V.Distancia = 400; V.AlvoIniciandoGolpe = true;
+        CONFERIR(PensarIa(Defensor, GolpesSombra, C2, V, Dt, Rng).Acao != EAcaoIa::Defender);
+    }
+    // Arqueiro: recua se perto, vem se longe, atira na faixa e sem pedir ficha.
+    {
+        FPerfilIa Perfil = Arqueiro->Ia; Perfil.Agressividade = 1.f;
+        const std::vector<FGolpe> Seus = GolpesDe(T.Golpes, "arqueiro");
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V;
+        V.Distancia = Perfil.DistanciaMin - 100.f;
+        CONFERIR(PensarIa(Perfil, Seus, C, V, Dt, Rng).Acao == EAcaoIa::Afastar);
+        V.Distancia = Perfil.DistanciaMax + 100.f;
+        CONFERIR(PensarIa(Perfil, Seus, C, V, Dt, Rng).Acao == EAcaoIa::Aproximar);
+        V.Distancia = 0.5f * (Perfil.DistanciaMin + Perfil.DistanciaMax); V.FichaLivre = false;
+        const FDecisaoIa D = PensarIa(Perfil, Seus, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Atacar && D.Golpe == "flecha" && !D.PedeFicha);
+    }
+    // Chefe arremessa de longe em menos de 2 s (chance por segundo de 4 × 0,35).
+    {
+        const std::vector<FGolpe> Seus = GolpesDe(T.Golpes, "mestreSombra");
+        FAleatorio Rng(11); FCerebroIa C; FVisaoIa V; V.Distancia = 1000;
+        bool Arremessou = false;
+        for (int i = 0; i < 120 && !Arremessou; ++i)
+        {
+            const FDecisaoIa D = PensarIa(Mestre->Ia, Seus, C, V, Dt, Rng);
+            Arremessou = D.Acao == EAcaoIa::Atacar && D.Golpe == "shuriken";
+        }
+        CONFERIR(Arremessou);
+    }
+    // A Garra investe de meia distância, mas só com ficha.
+    {
+        const std::vector<FGolpe> Seus = GolpesDe(T.Golpes, "garra");
+        FAleatorio Rng(5); FCerebroIa C; FVisaoIa V; V.Distancia = 600;
+        bool Investiu = false;
+        V.FichaLivre = false;
+        for (int i = 0; i < 300; ++i) Investiu = Investiu || PensarIa(Garra->Ia, Seus, C, V, Dt, Rng).Acao == EAcaoIa::Atacar;
+        CONFERIR(!Investiu);
+        V.FichaLivre = true;
+        for (int i = 0; i < 300 && !Investiu; ++i)
+        {
+            const FDecisaoIa D = PensarIa(Garra->Ia, Seus, C, V, Dt, Rng);
+            Investiu = D.Acao == EAcaoIa::Atacar && D.Golpe == "investida" && D.PedeFicha;
+        }
+        CONFERIR(Investiu);
+    }
+    // O cerco troca de lado às vezes, durante as pausas.
+    {
+        FAleatorio Rng(21); FCerebroIa C; C.LadoDoCerco = 1; FVisaoIa V; V.Distancia = 100; V.FichaLivre = false;
+        bool Trocou = false;
+        for (int i = 0; i < 50 && !Trocou; ++i) { C.Pausa = 0; PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng); Trocou = C.LadoDoCerco == -1; }
+        CONFERIR(Trocou);
+    }
+}
 } // namespace
 
 int main()
@@ -312,6 +492,8 @@ int main()
     Projetil();
     LeituraDeCsv();
     TabelaDoJogo();
+    TabelaDeLutadores();
+    Ia();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

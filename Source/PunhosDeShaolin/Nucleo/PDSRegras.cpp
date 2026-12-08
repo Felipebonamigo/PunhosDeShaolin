@@ -287,6 +287,7 @@ std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& 
             else if (Nome == "Proximo") G.Proximo = V;
             else if (Nome == "Texto") G.Texto = V;
             else if (Nome == "Som") G.Som = V;
+            else if (Nome == "IaPeso") Num(G.PesoIa);
         }
         if (!Ok)
         {
@@ -302,6 +303,93 @@ const FGolpe* AcharGolpe(const std::vector<FGolpe>& Golpes, const std::string& C
 {
     for (const FGolpe& G : Golpes)
         if (G.Chave == Chave) return &G;
+    return nullptr;
+}
+
+std::vector<FLutador> LerLutadores(const std::string& Csv, std::vector<std::string>& Erros)
+{
+    std::vector<FLutador> Lutadores;
+    std::vector<std::string> Cabecalho;
+    size_t Inicio = 0;
+    int NumeroDaLinha = 0;
+    while (Inicio < Csv.size())
+    {
+        size_t Fim = Csv.find('\n', Inicio);
+        if (Fim == std::string::npos) Fim = Csv.size();
+        const std::string Linha = Csv.substr(Inicio, Fim - Inicio);
+        Inicio = Fim + 1;
+        ++NumeroDaLinha;
+        if (Linha.empty() || Linha == "\r") continue;
+
+        const std::vector<std::string> Campos = SepararLinha(Linha);
+        if (Cabecalho.empty()) { Cabecalho = Campos; continue; }
+        if (Campos.size() != Cabecalho.size())
+        {
+            Erros.push_back("linha " + std::to_string(NumeroDaLinha) + ": " + std::to_string(Campos.size()) +
+                            " colunas, o cabeçalho tem " + std::to_string(Cabecalho.size()));
+            continue;
+        }
+
+        FLutador L;
+        bool Ok = true;
+        std::string Problema;
+        for (size_t c = 0; c < Campos.size() && Ok; ++c)
+        {
+            const std::string& Nome = Cabecalho[c];
+            const std::string& V = Campos[c];
+            float Numero = 0.f;
+            auto Num = [&](float& Destino) { if (!LerNumero(V, Destino)) { Ok = false; Problema = Nome + "='" + V + "'"; } };
+            auto Bool = [&](bool& Destino) { if (!LerBooleano(V, Destino)) { Ok = false; Problema = Nome + "='" + V + "'"; } };
+
+            if (Nome == "Name") L.Id = V;
+            else if (Nome == "Nome") L.Nome = V;
+            else if (Nome == "Titulo") L.Titulo = V;
+            else if (Nome == "Lado")
+            {
+                if (V == "jogador") L.Lado = ELado::Jogador;
+                else if (V == "inimigo") L.Lado = ELado::Inimigo;
+                else { Ok = false; Problema = "Lado='" + V + "'"; }
+            }
+            else if (Nome == "Vida") Num(L.Vida);
+            else if (Nome == "Velocidade") Num(L.Velocidade);
+            else if (Nome == "Corrida") Num(L.Corrida);
+            else if (Nome == "Escala") Num(L.Escala);
+            else if (Nome == "Pontos") { Num(Numero); L.Pontos = static_cast<int>(Numero); }
+            else if (Nome == "Chefe") Bool(L.Chefe);
+            else if (Nome == "Armadura") Bool(L.Armadura);
+            else if (Nome == "Teleporta") { Num(Numero); L.Teleporta = static_cast<int>(Numero); }
+            else if (Nome == "Invoca") Bool(L.Invoca);
+            else if (Nome == "Arma") L.Arma = V;
+            else if (Nome == "IaAlcance") Num(L.Ia.Alcance);
+            else if (Nome == "IaAgressividade") Num(L.Ia.Agressividade);
+            else if (Nome == "IaDefende") Num(L.Ia.Defende);
+            else if (Nome == "IaPausaMin") Num(L.Ia.PausaMin);
+            else if (Nome == "IaPausaMax") Num(L.Ia.PausaMax);
+            else if (Nome == "IaInveste") Num(L.Ia.Investe);
+            else if (Nome == "IaArremessa") Num(L.Ia.Arremessa);
+            else if (Nome == "IaDistanciaMin") Num(L.Ia.DistanciaMin);
+            else if (Nome == "IaDistanciaMax") Num(L.Ia.DistanciaMax);
+        }
+        if (!Ok)
+        {
+            Erros.push_back("linha " + std::to_string(NumeroDaLinha) + ": valor inválido em " + Problema);
+            continue;
+        }
+        if (L.Escala <= 0.f) L.Escala = 1.f;
+        L.Ia.Alcance *= L.Escala;
+        L.Ia.DistanciaMin *= L.Escala;
+        L.Ia.DistanciaMax *= L.Escala;
+        Lutadores.push_back(L);
+    }
+    return Lutadores;
+}
+
+const FLutador* AcharLutador(const std::vector<FLutador>& Lutadores, const std::string& Id)
+{
+    for (const FLutador& L : Lutadores)
+    {
+        if (L.Id == Id) return &L;
+    }
     return nullptr;
 }
 

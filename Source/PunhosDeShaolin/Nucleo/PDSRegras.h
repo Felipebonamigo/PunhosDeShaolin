@@ -47,6 +47,7 @@ struct FGolpe
     std::string Proximo;        // chave do próximo golpe da sequência
     std::string Texto;
     std::string Som;
+    float PesoIa = 0;           // chance relativa de a IA escolher este golpe de perto (0 = não usa)
 };
 
 enum class EFaseDoGolpe { Preparo, Ativo, Recuperacao, Terminado };
@@ -167,6 +168,8 @@ public:
     void Devolver(int IdInimigo);
     bool Tem(int IdInimigo) const;
     int EmUso() const { return static_cast<int>(Donos.size()); }
+    // Este inimigo conseguiria uma ficha agora (já tem uma ou sobra alguma)?
+    bool TemLivre(int IdInimigo) const { return Tem(IdInimigo) || EmUso() < Maximo; }
 
 private:
     int Maximo;
@@ -211,6 +214,45 @@ std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& 
 std::vector<std::string> ConferirGolpes(const std::vector<FGolpe>& Golpes);
 
 const FGolpe* AcharGolpe(const std::vector<FGolpe>& Golpes, const std::string& Chave);
+
+// ── Tabela de lutadores ──────────────────────────────────────────────────────────────────
+// Como o inimigo pensa (Data/Lutadores.csv, colunas Ia*). Distâncias em cm, já na escala do lutador.
+struct FPerfilIa
+{
+    float Alcance = 0;          // perto o bastante para atacar
+    float Agressividade = 0;    // chance de atacar quando está perto (senão pausa)
+    float Defende = 0;          // chance de defender quando o alvo começa um golpe perto
+    float PausaMin = 0;         // s de pausa entre ataques
+    float PausaMax = 0;
+    float Investe = 0;          // investida de meia distância (por segundo, mais ou menos)
+    float Arremessa = 0;        // arremesso de longe (por segundo, mais ou menos)
+    float DistanciaMin = 0;     // atirador: faixa de distância que ele mantém (0 = luta de perto)
+    float DistanciaMax = 0;
+};
+
+struct FLutador
+{
+    std::string Id;
+    std::string Nome;
+    std::string Titulo;
+    ELado Lado = ELado::Inimigo;
+    float Vida = 100;
+    float Velocidade = 0;       // cm/s andando
+    float Corrida = 0;          // cm/s correndo (só heróis)
+    float Escala = 1;
+    int Pontos = 0;
+    bool Chefe = false;
+    bool Armadura = false;
+    int Teleporta = 0;          // chefe: some depois de tantos golpes seguidos levados
+    bool Invoca = false;
+    std::string Arma;
+    FPerfilIa Ia;
+};
+
+// Lê Data/Lutadores.csv. O alcance e a faixa de distância da IA saem multiplicados pela escala do lutador.
+std::vector<FLutador> LerLutadores(const std::string& Csv, std::vector<std::string>& Erros);
+
+const FLutador* AcharLutador(const std::vector<FLutador>& Lutadores, const std::string& Id);
 
 } // namespace Regras
 } // namespace PDS
