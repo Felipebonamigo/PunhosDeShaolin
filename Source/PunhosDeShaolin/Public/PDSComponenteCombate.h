@@ -11,6 +11,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "PDSArmadilha.h"
 #include "PDSChefe.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
@@ -291,6 +292,24 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void EncherChi() { Combo.Chi = PDS::Regras::ChiMaximo; }
 
+    // ── Armadilhas do cenário (APDSArmadilha) ────────────────────────────────────────────
+    // Como este lutador está chegando: voando de um arremesso, lançado por um golpe, ou andando.
+    PDS::Regras::EComoChegou ComoEstaChegando() const;
+
+    // Quem o arremessou ou lançou por último (o estilo da armadilha vai para ele), ou nulo.
+    UPDSComponenteCombate* GetQuemMeJogou() const;
+
+    // O sino: tonto por `Segundos` (pode ser finalizado). Quem não pode ficar tonto só cambaleia.
+    void Atordoar(float Segundos);
+
+    // As raízes: preso no lugar por `Segundos`, de pé (cambaleando, sem agir).
+    void Prender(float Segundos);
+
+    // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
+    int32 GanharEstilo(const PDS::Regras::FArmadilha& Armadilha);
+
+    bool EhChefe() const { return bChefe; }
+
     // Começa a parte deste monge no Golpe Conjunto: gasta o chi, fica parado e intocável até o fim do golpe.
     void FazerGolpeConjunto();
 
@@ -442,6 +461,10 @@ private:
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+
+    // Armadilhas: duração do tonto ou do preso fora do padrão (0 = a do núcleo), e quem me lançou por golpe.
+    float DuracaoForcada = 0.f;
+    TWeakObjectPtr<UPDSComponenteCombate> QuemMeLancou;
 
     // Chefes e Golpe Conjunto.
     float PisoDeVida = 0.f;

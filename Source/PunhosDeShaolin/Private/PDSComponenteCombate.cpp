@@ -187,6 +187,7 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
 {
     Estado = Novo;
     TempoNoEstado = 0.f;
+    DuracaoForcada = 0.f;
 }
 
 // ── Comandos ─────────────────────────────────────────────────────────────────────────────
@@ -804,6 +805,8 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     case EReacao::Morto:
         InterromperGolpe();
         MudarEstado(Resultado.Reacao == EReacao::Morto ? EPDSEstado::Morto : EPDSEstado::Lancado);
+        // Lembra quem me lançou: se eu cair numa armadilha, o estilo é dele.
+        QuemMeLancou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
         if (Movimento) { Movimento->GravityScale = GravidadeNoAr; }
         if (Personagem)
         {
@@ -830,7 +833,7 @@ void UPDSComponenteCombate::AtualizarCorpo()
     switch (Estado)
     {
     case EPDSEstado::Atingido:
-        if (TempoNoEstado >= DuracaoAtingido) { MudarEstado(EPDSEstado::Livre); }
+        if (TempoNoEstado >= FMath::Max(DuracaoAtingido, DuracaoForcada)) { MudarEstado(EPDSEstado::Livre); }
         break;
     case EPDSEstado::Lancado:
         if (TempoNoEstado >= TempoMinimoNoAr && Movimento && Movimento->IsMovingOnGround())
@@ -851,7 +854,7 @@ void UPDSComponenteCombate::AtualizarCorpo()
         }
         break;
     case EPDSEstado::Tonto:
-        if (TempoNoEstado >= DuracaoTonto) { MudarEstado(EPDSEstado::Livre); }
+        if (TempoNoEstado >= (DuracaoForcada > 0.f ? DuracaoForcada : DuracaoTonto)) { MudarEstado(EPDSEstado::Livre); }
         break;
     case EPDSEstado::Agarrado:
         // A posição quem dá é o captor; sem captor (ele apanhou ou sumiu), volta a agir.

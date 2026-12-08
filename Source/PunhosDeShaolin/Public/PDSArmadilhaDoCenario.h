@@ -1,0 +1,104 @@
+// PUNHOS DE SHAOLIN — armadilha do cenário: braseiro, estacas, sino, raízes, abismo, espetos, beirada, raio da torre.
+// A caixa (Area) cobre a armadilha; o que ela faz com quem chega voando ou andando é do núcleo
+// (Nucleo/PDSArmadilha.h), com os números de Data/Armadilhas.csv (coluna Name = IdDaArmadilha).
+// Montagem no mapa: arrastar um BP_Armadilha_<id>, escolher o IdDaArmadilha, ajustar a caixa e pôr a malha e os efeitos.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "PDSArmadilha.h"
+#include "PDSArmadilhaDoCenario.generated.h"
+
+class UBoxComponent;
+class UNiagaraComponent;
+class UNiagaraSystem;
+class USoundBase;
+class UStaticMeshComponent;
+
+// Alguém caiu na armadilha (bMatou: inimigo comum morto na hora). Para o texto de estilo na tela.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoCairNaArmadilha, AActor*, Vitima, bool, bMatou);
+// Quem jogou ganhou pontos de estilo.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEstilo, AActor*, Quem, int32, Pontos);
+
+UCLASS()
+class PUNHOSDESHAOLIN_API APDSArmadilhaDoCenario : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    APDSArmadilhaDoCenario();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    TObjectPtr<UBoxComponent> Area;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    TObjectPtr<UStaticMeshComponent> Malha;
+
+    // Linha de Data/Armadilhas.csv.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    FName IdDaArmadilha = TEXT("braseiro");
+
+    // Raio da torre: de 0 a 1, onde o ciclo começa (para os raios da fase não caírem juntos).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (ClampMin = "0", ClampMax = "1"))
+    float Desfase = 0.f;
+
+    // Abismo e beirada: o monge que cai volta por aqui (relativo à armadilha), com o dano. Zero: não volta.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (MakeEditWidget = "true"))
+    FVector PontoDeVolta = FVector::ZeroVector;
+
+    // ── Efeitos ─────────────────────────────────────────────────────────────────────────
+    // Sempre ligado (o fogo do braseiro, a névoa do abismo).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoParado = nullptr;
+
+    // Em quem cai (faíscas, lascas de bambu, poeira).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDoToque = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<USoundBase> SomDoToque = nullptr;
+
+    // Sino: a onda que deixa tonto, e a badalada.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDaBadalada = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<USoundBase> SomDaBadalada = nullptr;
+
+    // Raio da torre: a marca no chão (acesa o tempo do Aviso) e o raio.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDaMarca = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDoRaio = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<USoundBase> SomDoRaio = nullptr;
+
+    UPROPERTY(BlueprintAssignable, Category = "Armadilha")
+    FPDSAoCairNaArmadilha AoCairNaArmadilha;
+
+    UPROPERTY(BlueprintAssignable, Category = "Armadilha")
+    FPDSAoEstilo AoEstilo;
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+
+private:
+    void Tocar(AActor* Ator);
+    void Badalar(const FVector& Centro);
+    void CairORaio();
+    void ApagarMarca();
+
+    // Cópia da linha da tabela (membro simples, fora de TArray: tem std::string).
+    PDS::Regras::FArmadilha Dados;
+    bool bTemDados = false;
+    PDS::Regras::FRelogioDoRaio Relogio;
+
+    // Quando esta armadilha pegou cada lutador pela última vez (s do mundo).
+    TMap<TWeakObjectPtr<AActor>, double> UltimoToque;
+
+    UPROPERTY()
+    TObjectPtr<UNiagaraComponent> Marca = nullptr;
+};

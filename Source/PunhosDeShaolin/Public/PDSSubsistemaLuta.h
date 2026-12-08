@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "PDSArmadilha.h"
 #include "PDSChefe.h"
 #include "PDSIa.h"
 #include "PDSRegras.h"
@@ -55,6 +56,9 @@ public:
     // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
     const PDS::Regras::FChefe* AcharChefe(FName Id) const;
 
+    // Linha de Data/Armadilhas.csv, ou nulo (APDSArmadilha).
+    const PDS::Regras::FArmadilha* AcharArmadilha(FName Id) const;
+
     UPROPERTY(BlueprintAssignable, Category = "Luta")
     FPDSAoGolpeConjunto AoGolpeConjunto;
 
@@ -89,6 +93,7 @@ private:
     // Vetores do C++ padrão (não TArray): o FLutador tem std::string.
     std::vector<PDS::Regras::FLutador> Lutadores;
     std::vector<PDS::Regras::FChefe> Chefes;
+    std::vector<PDS::Regras::FArmadilha> Armadilhas;
     void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;

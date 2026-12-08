@@ -55,7 +55,24 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     {
         UE_LOG(LogPunhos, Error, TEXT("Chefes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
-    return Erros.empty() && ErrosDosChefes.empty();
+
+    // As armadilhas do cenário (braseiro, estacas, sino, raio...).
+    FString TextoDasArmadilhas;
+    std::vector<std::string> ErrosDasArmadilhas;
+    if (FFileHelper::LoadFileToString(TextoDasArmadilhas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armadilhas.csv"))))
+    {
+        Armadilhas = LerArmadilhas(std::string(TCHAR_TO_UTF8(*TextoDasArmadilhas)), ErrosDasArmadilhas);
+    }
+    else
+    {
+        Armadilhas.clear();
+        ErrosDasArmadilhas.push_back("não consegui ler Data/Armadilhas.csv: as armadilhas ficam desligadas");
+    }
+    for (const std::string& Erro : ErrosDasArmadilhas)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Armadilhas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    return Erros.empty() && ErrosDosChefes.empty() && ErrosDasArmadilhas.empty();
 }
 
 void UPDSSubsistemaLuta::DefinirMaximoDeAtacantes(int32 Maximo)
@@ -81,6 +98,11 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
 const FChefe* UPDSSubsistemaLuta::AcharChefe(FName Id) const
 {
     return PDS::Regras::AcharChefe(Chefes, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+}
+
+const FArmadilha* UPDSSubsistemaLuta::AcharArmadilha(FName Id) const
+{
+    return PDS::Regras::AcharArmadilha(Armadilhas, std::string(TCHAR_TO_UTF8(*Id.ToString())));
 }
 
 namespace
