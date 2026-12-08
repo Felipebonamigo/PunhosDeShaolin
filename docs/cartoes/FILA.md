@@ -27,6 +27,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-20](PC-20-nota-de-estilo.md) | Vídeo de 60 s: a nota de estilo subindo de Noviço a Dragão variando os golpes, caindo ao apanhar, e o bônus no fim da fase | nuvem pronta (C++ escrito, não compilado) |
 | [PC-21](PC-21-juntos-e-melhor.md) | Vídeo de 60 s com 3 monges: um levanta o companheiro caído sem vidas segurando B, e o chefe com a vida do tamanho do grupo | nuvem pronta (C++ escrito, não compilado) |
 | [PC-23](PC-23-golpe-final-dos-chefes.md) | Vídeo de 90 s: as cenas finais dos quatro chefes, uma perfeita e uma com erros | nuvem pronta (C++ escrito, não compilado) |
+| [PC-24](PC-24-conquistas.md) | Vídeo de 45 s: o aviso de uma conquista na luta e a tela de conquistas no menu | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

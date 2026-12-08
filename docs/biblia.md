@@ -172,6 +172,13 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
   `Nucleo/PDSSom.*`.
 - Vozes nas cinemáticas: atores ou IA aprovada pelo Felipe.
 
-## 11. Fora do escopo por ora
+## 11. Conquistas
+
+Vinte conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+(inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
+(nota Dragão, fase sem perder vida, vencer no difícil). Ficam no progresso, o novo jogo não as tira. A Steam só
+espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
+
+## 12. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

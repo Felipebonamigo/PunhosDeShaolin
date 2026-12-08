@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-24 na nuvem (conquistas) e revisão da ponte
+- Núcleo `Nucleo/PDSConquistas.*`, testado: 20 conquistas em `Data/Conquistas.csv`, guardadas no progresso. 806
+  conferências. Ponte na instância e medidas ligadas no combate, no diretor, no subsistema e no chefe.
+- Revisão da ponte inteira por três leitores: dois includes faltando (UWorld no lutador, material no sangue), o mapa
+  de entrar dos jogadores 2 a 4 e duas sombras de nome, tudo corrigido. Conferidor com regra nova (GetWorld()-> sem
+  Engine/World.h): 0 erros em 73.
+
 ## 08/12/2026: PC-23 na nuvem (golpe final de cada chefe)
 - Núcleo `Nucleo/PDSGolpeFinal.*`, testado: cena de botões no tempo no fim de cada chefe, cooperativa, com
   `Data/GolpesFinais.csv`. 782 conferências.
