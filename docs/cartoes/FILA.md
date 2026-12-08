@@ -10,6 +10,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | nuvem pronta (C++ escrito, não compilado) |
 | [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | nuvem pronta (C++ escrito, não compilado) |
 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | nuvem pronta (C++ escrito, não compilado) |
+| [PC-06](PC-06-agarrao.md) | Vídeo de 40 s: agarrão com joelhadas, arremesso que derruba dois Sombras e finalização de um tonto | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-06: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-07: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

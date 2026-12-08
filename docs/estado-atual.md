@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-06 na nuvem (o agarrão)
+- Regras do agarrão no núcleo, testadas: botão único (finaliza o tonto, agarra, ou soca no vazio), joelhada,
+  arremesso que atropela, queda, finalização (pontos e chi cheio). 168 conferências, 0 falhas.
+- Mudança em relação ao protótipo: a quarta joelhada vira arremesso (lá a joelhada repetia sem fim).
+- Componente com 6 estados novos e `PDSComponenteCombateAgarrao.cpp`; `APDSLutador` com `AcaoAgarrar` e a mira do
+  arremesso pelo analógico. `RegistrarAcertoDeProjetil` virou `RegistrarAcertoSemChi`. Conferidor: 0 erros.
+- Finalização deste cartão é provisória; a de verdade terá cartão próprio.
+
 ## 08/12/2026: PC-05 na nuvem (o Sombra luta de volta)
 - Cérebro do inimigo no núcleo (`Nucleo/PDSIa.*`), porta de `controlarInimigo` do protótipo: cerco pelos lados,
   fichas de ataque, pausa, troca de lado, defesa, atirador, arremesso do chefe, investida. Sorteio próprio
