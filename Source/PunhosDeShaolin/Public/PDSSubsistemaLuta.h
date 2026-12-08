@@ -11,6 +11,7 @@
 class APDSInimigo;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSSubsistemaLuta : public UWorldSubsystem
@@ -40,6 +41,12 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Luta")
     APDSInimigo* GetChefe() const { return Chefe.Get(); }
+
+    // Todo inimigo que cai (pontos, item, contagem da onda).
+    UPROPERTY(BlueprintAssignable, Category = "Luta")
+    FPDSAoInimigoMorrer AoInimigoMorrer;
+
+    void InimigoMorreu(APDSInimigo* Quem, AActor* Origem) { AoInimigoMorrer.Broadcast(Quem, Origem); }
 
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);

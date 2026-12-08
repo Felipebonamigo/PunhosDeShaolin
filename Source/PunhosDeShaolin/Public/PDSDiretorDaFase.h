@@ -1,0 +1,138 @@
+// PUNHOS DE SHAOLIN — o diretor da fase: um ator posto no mapa no começo da fase, olhando para onde ela anda.
+//
+// Lê Data/Fases.csv e Data/Ondas.csv e segue as regras do núcleo (Nucleo/PDSFase.h): quando o jogador mais adiantado
+// passa da distância da onda, tranca a arena, faz os inimigos entrarem pelos dois lados e, quando todos caem, libera.
+// Cuida também das vidas (renascer, fim de jogo), dos pontos por inimigo e dos itens que caem.
+//
+// Eixo da fase: o X do diretor (a seta dele no editor). Distâncias da tabela contam a partir do diretor.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "PDSFase.h"
+#include "PDSDiretorDaFase.generated.h"
+
+class APDSInimigo;
+class APDSItem;
+class APDSLutador;
+class UArrowComponent;
+
+// Vidas e morte de cada jogador nesta fase (C++ puro, fora da classe: a UHT não precisa vê-lo).
+struct FPDSRegistroDoJogador
+{
+    int32 Vidas = PDS::Regras::VidasIniciais;
+    float TempoMorto = 0.f;
+    bool bMorteContada = false;
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoOnda, int32, Onda, int32, Total);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoFase);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoJogador, APDSLutador*, Jogador);
+
+UCLASS()
+class PUNHOSDESHAOLIN_API APDSDiretorDaFase : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    APDSDiretorDaFase();
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Fase")
+    TObjectPtr<UArrowComponent> Seta;
+
+    // Linha de Data/Fases.csv (0 = sala de treino, sem ondas).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
+    int32 Fase = 1;
+
+    // Blueprint de cada lutador da tabela (sombra → BP_Sombra). Tipo sem Blueprint nasce como APDSInimigo puro.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
+    TMap<FName, TSubclassOf<APDSInimigo>> Inimigos;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Itens")
+    TSubclassOf<APDSItem> ClasseDoCha;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Itens")
+    TSubclassOf<APDSItem> ClasseDoPergaminho;
+
+    // Largura do chão (cm, de lado a lado do eixo): os inimigos nascem espalhados nela.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase", meta = (ClampMin = "100"))
+    float ProfundidadeDaArena = 900.f;
+
+    // Quanto fora da arena os inimigos nascem (cm), para entrarem andando.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase", meta = (ClampMin = "0"))
+    float DistanciaDeEntrada = 150.f;
+
+    // Altura acima do diretor onde os lutadores nascem (cm): o diretor fica no chão.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
+    float AlturaDeNascimento = 100.f;
+
+    // Desenha a arena trancada e as distâncias das ondas.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fase")
+    bool bMostrarArena = false;
+
+    // ── Eventos (interface, som, música) ────────────────────────────────────────────────
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoOnda AoOndaComecar;
+
+    // A onda caiu: "siga".
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoOnda AoOndaVencida;
+
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoFase AoCaminhoLivre;
+
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoFase AoFaseConcluida;
+
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoFase AoFimDeJogo;
+
+    UPROPERTY(BlueprintAssignable, Category = "Fase")
+    FPDSAoJogador AoJogadorRenascer;
+
+    // ── Comandos e leitura ──────────────────────────────────────────────────────────────
+    // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
+    UFUNCTION(BlueprintCallable, Category = "Fase")
+    void RecomecarFase();
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    int32 GetVidas(const APDSLutador* Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    FText GetNomeDaFase() const { return NomeDaFase; }
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    int32 GetOnda() const { return Estado.Onda; }
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    int32 GetTotalDeOndas() const { return static_cast<int32>(Ondas.size()); }
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    bool EstaTrancada() const { return Estado.Travado; }
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+
+private:
+    UFUNCTION()
+    void QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem);
+
+    bool LerTabelas();
+    void ComecarOnda();
+    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado);
+    void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
+    void ManterNaArena(APDSLutador* Jogador) const;
+    float NoEixo(const FVector& Lugar) const;
+    FVector NoMundo(float Eixo, float Lado) const;
+    void Desenhar() const;
+
+    FText NomeDaFase;
+    float Comprimento = 0.f;
+    std::vector<PDS::Regras::FOnda> Ondas;
+    PDS::Regras::FEstadoDaFase Estado;
+    TMap<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador> Registros;
+    int32 JogadoresNaOnda = 1;
+    bool bFimDeJogo = false;
+    bool bTabelasOk = false;
+};

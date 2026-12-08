@@ -11,6 +11,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "PDSFase.h"
 #include "PDSRegras.h"
 #include "PDSTipos.h"
 #include "PDSComponenteCombate.generated.h"
@@ -190,6 +191,24 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Recompor();
 
+    // Renasce na fase: vida cheia, chi de pelo menos 30, combo zerado, pontos mantidos e intocável por 2,5 s.
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void Renascer();
+
+    // Pontos por derrotar um inimigo (a finalização já paga a dela).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void GanharPontos(int32 Quantos);
+
+    // Foi derrotado por finalização (para não pagar os pontos duas vezes).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool FoiFinalizado() const { return bFoiFinalizado; }
+
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaIntocavel() const { return Intocavel > 0.f; }
+
+    // Chá ou pergaminho (regras do núcleo).
+    void PegarItem(PDS::Regras::EItem Item);
+
     // Volta à vida cheia e ao estado livre (boneco de treino, recomeço de fase).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Restaurar();
@@ -305,6 +324,9 @@ private:
     PDS::Regras::FCombo Combo;
 
     // Agarrão: os dois lados se conhecem; o arremessado lembra quem o jogou e em quem já bateu no voo.
+    float Intocavel = 0.f;
+    bool bFoiFinalizado = false;
+
     TWeakObjectPtr<UPDSComponenteCombate> Preso;
     TWeakObjectPtr<UPDSComponenteCombate> Captor;
     TWeakObjectPtr<UPDSComponenteCombate> Arremessador;

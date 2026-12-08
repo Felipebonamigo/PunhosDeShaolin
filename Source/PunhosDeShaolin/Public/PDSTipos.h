@@ -44,6 +44,13 @@ enum class EPDSReacao : uint8
 };
 
 UENUM(BlueprintType)
+enum class EPDSItem : uint8
+{
+    Cha,            // cura 35
+    Pergaminho,     // enche 60 de chi
+};
+
+UENUM(BlueprintType)
 enum class EPDSDificuldade : uint8
 {
     Facil,

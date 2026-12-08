@@ -93,6 +93,7 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
         {
             Luta->ChefeCaiu(this);
         }
+        Luta->InimigoMorreu(this, Origem);
     }
 }
 

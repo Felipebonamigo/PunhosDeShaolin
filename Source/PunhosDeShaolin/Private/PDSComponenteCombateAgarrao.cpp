@@ -373,6 +373,7 @@ void UPDSComponenteCombate::SerFinalizado(UPDSComponenteCombate* Quem)
     SoltarPreso();
     Captor.Reset();
     Finalizador = Quem;
+    bFoiFinalizado = true;
     MudarEstado(EPDSEstado::Finalizado);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {

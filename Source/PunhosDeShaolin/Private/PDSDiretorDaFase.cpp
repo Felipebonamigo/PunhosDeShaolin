@@ -1,0 +1,349 @@
+// PUNHOS DE SHAOLIN — o diretor da fase. Ver PDSDiretorDaFase.h.
+#include "PDSDiretorDaFase.h"
+
+#include "Components/ArrowComponent.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "PDSComponenteCombate.h"
+#include "PDSInimigo.h"
+#include "PDSItem.h"
+#include "PDSLutador.h"
+#include "PDSSubsistemaLuta.h"
+#include "PunhosDeShaolin.h"
+
+using namespace PDS::Regras;
+
+namespace
+{
+bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
+{
+    const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Nome);
+    FString Texto;
+    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s."), *Caminho);
+        return false;
+    }
+    Saida = TCHAR_TO_UTF8(*Texto);
+    return true;
+}
+} // namespace
+
+APDSDiretorDaFase::APDSDiretorDaFase()
+{
+    PrimaryActorTick.bCanEverTick = true;
+    Seta = CreateDefaultSubobject<UArrowComponent>(TEXT("Seta"));
+    Seta->ArrowSize = 4.f;
+    RootComponent = Seta;
+}
+
+void APDSDiretorDaFase::BeginPlay()
+{
+    Super::BeginPlay();
+    bTabelasOk = LerTabelas();
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->AoInimigoMorrer.AddDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
+    }
+}
+
+bool APDSDiretorDaFase::LerTabelas()
+{
+    std::string TextoFases, TextoOndas;
+    if (!LerArquivoDeDados(TEXT("Fases.csv"), TextoFases) || !LerArquivoDeDados(TEXT("Ondas.csv"), TextoOndas))
+    {
+        return false;
+    }
+    std::vector<std::string> Erros;
+    const std::vector<FFase> Fases = LerFases(TextoFases, Erros);
+    const std::vector<FOnda> Todas = LerOndas(TextoOndas, Erros);
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Fases/Ondas: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    const FFase* Esta = AcharFase(Fases, Fase);
+    if (!Esta)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("%s: a fase %d não está em Data/Fases.csv."), *GetName(), Fase);
+        return false;
+    }
+    NomeDaFase = FText::FromString(UTF8_TO_TCHAR(Esta->Nome.c_str()));
+    Comprimento = Esta->Comprimento;
+    Ondas = OndasDaFase(Todas, Fase);
+    UE_LOG(LogPunhos, Log, TEXT("Fase %d (%s): %d ondas, %.0f cm."), Fase, *NomeDaFase.ToString(), static_cast<int32>(Ondas.size()), Comprimento);
+    return true;
+}
+
+float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
+{
+    return FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D());
+}
+
+FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
+{
+    return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
+}
+
+void APDSDiretorDaFase::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (!bTabelasOk)
+    {
+        return;
+    }
+
+    TArray<APDSLutador*> Jogadores;
+    float Avanco = 0.f, Soma = 0.f;
+    int32 Vivos = 0;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        APDSLutador* Jogador = *It;
+        Jogadores.Add(Jogador);
+        if (Jogador->Combate && Jogador->Combate->EstaVivo())
+        {
+            const float Onde = NoEixo(Jogador->GetActorLocation());
+            Avanco = Vivos == 0 ? Onde : FMath::Max(Avanco, Onde);
+            Soma += Onde;
+            ++Vivos;
+        }
+    }
+
+    int32 InimigosVivos = 0;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        if (It->Combate && It->Combate->EstaVivo())
+        {
+            ++InimigosVivos;
+        }
+    }
+
+    if (Vivos > 0)
+    {
+        JogadoresNaOnda = Jogadores.Num();
+        switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos))
+        {
+        case EEventoDaFase::OndaComecou:
+            ComecarOnda();
+            AoOndaComecar.Broadcast(Estado.Onda + 1, static_cast<int32>(Ondas.size()));
+            break;
+        case EEventoDaFase::OndaVencida:
+            AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
+            break;
+        case EEventoDaFase::CaminhoLivre:
+            AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
+            AoCaminhoLivre.Broadcast();
+            break;
+        case EEventoDaFase::FaseConcluida:
+            AoFaseConcluida.Broadcast();
+            break;
+        case EEventoDaFase::Nada:
+            break;
+        }
+    }
+
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador->Combate && Jogador->Combate->EstaVivo())
+        {
+            ManterNaArena(Jogador);
+        }
+    }
+    CuidarDosJogadores(DeltaSeconds, Jogadores);
+
+    if (bMostrarArena)
+    {
+        Desenhar();
+    }
+}
+
+void APDSDiretorDaFase::ComecarOnda()
+{
+    const FOnda& Onda = Ondas[static_cast<size_t>(Estado.Onda)];
+    UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+    const float Meia = LarguraDaArena * 0.5f;
+    // Entram pelos dois lados, alternando, começando por um lado sorteado (como no protótipo).
+    float Lado = (Luta && Luta->GetAleatorio().Chance(0.5f)) ? 1.f : -1.f;
+    for (const std::string& Tipo : QuemNasce(Onda, JogadoresNaOnda))
+    {
+        const float Extra = Luta ? Luta->GetAleatorio().Entre(0.f, 200.f) : 0.f;
+        const float AoLado = Luta ? Luta->GetAleatorio().Entre(-0.5f, 0.5f) * ProfundidadeDaArena : 0.f;
+        FazerNascer(UTF8_TO_TCHAR(Tipo.c_str()), Estado.CentroDaArena + Lado * (Meia + DistanciaDeEntrada + Extra), AoLado);
+        Lado = -Lado;
+    }
+    if (!Onda.Chefe.empty())
+    {
+        FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f);
+    }
+}
+
+APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado)
+{
+    UWorld* Mundo = GetWorld();
+    const FName Id(*Tipo);
+    TSubclassOf<APDSInimigo> Classe = APDSInimigo::StaticClass();
+    if (const TSubclassOf<APDSInimigo>* Escolhida = Inimigos.Find(Id))
+    {
+        if (*Escolhida)
+        {
+            Classe = *Escolhida;
+        }
+    }
+    else
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: sem Blueprint para '%s'; nasce o APDSInimigo puro."), *GetName(), *Tipo);
+    }
+    const FVector Onde = NoMundo(NaFase, AoLado) + FVector(0.f, 0.f, AlturaDeNascimento);
+    // Olhando para dentro da arena.
+    const float Sentido = NaFase > Estado.CentroDaArena ? -1.f : 1.f;
+    const FRotator Giro(0.f, (GetActorForwardVector() * Sentido).Rotation().Yaw, 0.f);
+    const FTransform Transformada(Giro, Onde);
+    // Adiado para pôr o IdDoLutador antes do BeginPlay (que lê a tabela).
+    APDSInimigo* Novo = Mundo->SpawnActorDeferred<APDSInimigo>(Classe, Transformada, nullptr, nullptr,
+        ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+    if (!Novo)
+    {
+        return nullptr;
+    }
+    Novo->IdDoLutador = Id;
+    UGameplayStatics::FinishSpawningActor(Novo, Transformada);
+    return Novo;
+}
+
+void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador) const
+{
+    float Minimo = 0.f, Maximo = 0.f;
+    LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+    const float Onde = NoEixo(Jogador->GetActorLocation());
+    const float Corrigido = FMath::Clamp(Onde, Minimo, Maximo);
+    if (!FMath::IsNearlyEqual(Onde, Corrigido))
+    {
+        const FVector Ajuste = GetActorForwardVector().GetSafeNormal2D() * (Corrigido - Onde);
+        Jogador->SetActorLocation(Jogador->GetActorLocation() + Ajuste, true);
+    }
+}
+
+void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores)
+{
+    std::vector<FSituacaoDoJogador> Situacoes;
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        UPDSComponenteCombate* Combate = Jogador->Combate;
+        if (!Combate)
+        {
+            continue;
+        }
+        FPDSRegistroDoJogador& Registro = Registros.FindOrAdd(Jogador);
+        FSituacaoDoJogador Situacao;
+        Situacao.Vivo = Combate->EstaVivo();
+        if (!Situacao.Vivo)
+        {
+            if (!Registro.bMorteContada)
+            {
+                Registro.bMorteContada = true;
+                Registro.TempoMorto = 0.f;
+                Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
+            }
+            Registro.TempoMorto += DeltaSeconds;
+            if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Renascer)
+            {
+                // Volta dentro da arena (ou onde caiu, se a arena está aberta), no centro da largura do chão.
+                float Minimo = 0.f, Maximo = 0.f;
+                LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+                const float Onde = FMath::Clamp(NoEixo(Jogador->GetActorLocation()), Minimo + 200.f, Maximo - 200.f);
+                Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), Jogador->GetActorRotation());
+                Combate->Renascer();
+                Registro.bMorteContada = false;
+                Situacao.Vivo = true;
+                AoJogadorRenascer.Broadcast(Jogador);
+            }
+        }
+        Situacao.Vidas = Registro.Vidas;
+        Situacoes.push_back(Situacao);
+    }
+    if (!bFimDeJogo && FimDeJogo(Situacoes))
+    {
+        bFimDeJogo = true;
+        AoFimDeJogo.Broadcast();
+    }
+}
+
+void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem)
+{
+    if (!Inimigo || !Inimigo->Combate)
+    {
+        return;
+    }
+    // Pontos de quem derrubou (a finalização já pagou os dela).
+    if (Origem && !Inimigo->Combate->FoiFinalizado())
+    {
+        if (UPDSComponenteCombate* QuemDerrubou = Origem->FindComponentByClass<UPDSComponenteCombate>())
+        {
+            if (QuemDerrubou->Lado == EPDSLado::Jogador)
+            {
+                QuemDerrubou->GanharPontos(Inimigo->Combate->Pontos);
+            }
+        }
+    }
+
+    // Item: chá se alguém está com menos de 60% de vida, senão pergaminho.
+    UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+    if (!Luta)
+    {
+        return;
+    }
+    bool bAlguemPrecisa = false;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        const UPDSComponenteCombate* Combate = It->Combate;
+        bAlguemPrecisa = bAlguemPrecisa || (Combate && Combate->EstaVivo() && Combate->GetVida() < Combate->VidaMaxima * PrecisaDeVida);
+    }
+    const EItem Item = SortearItem(Inimigo->Combate->bChefe, bAlguemPrecisa, Luta->GetAleatorio());
+    if (Item == EItem::Nenhum)
+    {
+        return;
+    }
+    TSubclassOf<APDSItem> Classe = Item == EItem::Cha ? ClasseDoCha : ClasseDoPergaminho;
+    if (!Classe)
+    {
+        Classe = APDSItem::StaticClass();
+    }
+    FActorSpawnParameters Parametros;
+    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, Inimigo->GetActorLocation(), FRotator::ZeroRotator, Parametros))
+    {
+        Novo->Tipo = Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho;
+    }
+}
+
+int32 APDSDiretorDaFase::GetVidas(const APDSLutador* Jogador) const
+{
+    const FPDSRegistroDoJogador* Registro = Registros.Find(TWeakObjectPtr<APDSLutador>(const_cast<APDSLutador*>(Jogador)));
+    return Registro ? Registro->Vidas : VidasIniciais;
+}
+
+void APDSDiretorDaFase::RecomecarFase()
+{
+    UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
+}
+
+void APDSDiretorDaFase::Desenhar() const
+{
+    UWorld* Mundo = GetWorld();
+    const float Meia = ProfundidadeDaArena * 0.5f;
+    float Minimo = 0.f, Maximo = 0.f;
+    LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+    const FColor Cor = Estado.Travado ? FColor::Red : FColor::Green;
+    for (const float Borda : { Minimo, Maximo })
+    {
+        DrawDebugLine(Mundo, NoMundo(Borda, -Meia), NoMundo(Borda, Meia), Cor, false, 0.f, 0, 6.f);
+    }
+    for (const FOnda& Onda : Ondas)
+    {
+        DrawDebugLine(Mundo, NoMundo(Onda.Distancia, -Meia), NoMundo(Onda.Distancia, Meia), FColor::Yellow, false, 0.f, 0, 2.f);
+    }
+    DrawDebugLine(Mundo, NoMundo(Comprimento - FolgaDoFim, -Meia), NoMundo(Comprimento - FolgaDoFim, Meia), FColor::Blue, false, 0.f, 0, 4.f);
+}

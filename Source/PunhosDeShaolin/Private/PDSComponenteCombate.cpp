@@ -263,11 +263,42 @@ void UPDSComponenteCombate::Restaurar()
     InterromperGolpe();
     Vida = VidaMaxima;
     Combo = FCombo();
+    Intocavel = 0.f;
+    bFoiFinalizado = false;
     MudarEstado(EPDSEstado::Livre);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
         Movimento->GravityScale = GravidadeNormal;
     }
+}
+
+void UPDSComponenteCombate::Renascer()
+{
+    InterromperGolpe();
+    SoltarPreso();
+    Captor.Reset();
+    Vida = VidaMaxima;
+    Combo.Chi = FMath::Max(Combo.Chi, ChiAoRenascer);
+    Combo.Contagem = 0;
+    Combo.Tempo = 0.f;
+    Intocavel = InvulneravelAoRenascer;
+    bFoiFinalizado = false;
+    MudarEstado(EPDSEstado::Livre);
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->GravityScale = GravidadeNormal;
+        Movimento->StopMovementImmediately();
+    }
+}
+
+void UPDSComponenteCombate::GanharPontos(int32 Quantos)
+{
+    Combo.Pontos += FMath::Max(0, Quantos);
+}
+
+void UPDSComponenteCombate::PegarItem(EItem Item)
+{
+    PDS::Regras::PegarItem(Item, Vida, VidaMaxima, Combo);
 }
 
 void UPDSComponenteCombate::Recompor()
@@ -318,6 +349,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     // anda devagar junto com a animação.
     TempoNoEstado += DeltaTime;
     AvancarCombo(Combo, DeltaTime);
+    Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
 
     if (Estado == EPDSEstado::Atacando)
     {
@@ -546,7 +578,7 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
 FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entrada, AActor* Origem)
 {
     // Intocável: finalizando, sendo finalizado ou já morto.
-    if (Estado == EPDSEstado::Finalizando || Estado == EPDSEstado::Finalizado || Estado == EPDSEstado::Morto)
+    if (Intocavel > 0.f || Estado == EPDSEstado::Finalizando || Estado == EPDSEstado::Finalizado || Estado == EPDSEstado::Morto)
     {
         FAcertoResultado Nada;
         Nada.Reacao = EReacao::Aguentou;
