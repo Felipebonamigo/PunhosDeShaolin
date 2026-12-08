@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-14 na nuvem (poderes e Fúria)
+- `Data/Poderes.csv` e `Data/GolpesDosPoderes.csv`; núcleo `Nucleo/PDSPoderes.*`, testado: três poderes por monge
+  pela direção, liberados por capítulo, e a Fúria (LT + RT). Projétil que atravessa e que volta. 565 conferências.
+- Ponte no combate, no projétil e no lutador (`AcaoFuria`). Conferidor: 0 erros em 49. Comparar fontes vira PC-15.
+
 ## 08/12/2026: PC-13 na nuvem (chefes das fases)
 - `Data/Chefes.csv` e `Data/GolpesDosChefes.csv`; núcleo `Nucleo/PDSChefe.*`, testado: fúria aos 50% com grito,
   fim de cada chefe pela história (Mestre Sombra foge, Grão-Presa morre, Gigante se rende, Feiticeiro renasce e

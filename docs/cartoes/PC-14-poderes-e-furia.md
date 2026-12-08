@@ -1,0 +1,57 @@
+# PC-14: os três poderes de cada monge e a Fúria
+
+**Objetivo:** cada monge passa a ter os três poderes de chi da bíblia, escolhidos pela direção na hora do RT, e eles
+liberam capítulo a capítulo. E a Fúria (LT + RT com o chi cheio): por 8 s o monge bate 1,5× mais forte, anda mais
+rápido e aguenta golpe sem parar o seu.
+**O que o Felipe vê:** vídeo de 60 a 90 s no `L_Treino`: o Long soltando Sopro do Dragão, Garra Flamejante
+(atravessando três Sombras) e Dragão Ascendente (lançando para o malabarismo); o Shen com Tempestade do Bastão,
+Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta para a mão); e a Fúria de cada um.
+**Teto de tempo:** 6 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-04 (Sopro do Dragão) fechado.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- `Data/Poderes.csv`: qual golpe sai em cada direção (parado, frente, trás) e em que capítulo libera (1, 2, 3; na
+  sala de treino, fase 0, todos valem).
+- `Data/GolpesDosPoderes.csv` (mesmas colunas da `Golpes.csv`, mais `Atravessa` e `Volta`): Garra Flamejante,
+  Dragão Ascendente, Racha-Montanha, Bastão Eco.
+- Núcleo `Nucleo/PDSPoderes.*`, testado (565 conferências): leitura, comando pela direção em relação a para onde o
+  monge olha, liberação por capítulo (trancado sai o primeiro), Fúria (chi cheio, 8 s, dano 1,5×, rapidez 1,15×,
+  armadura, chi não enche). Projétil que atravessa (acerta cada um uma vez) e que volta na metade do alcance.
+- `UPDSComponenteCombate`: o RT escolhe o poder; `DefinirFuria` (segurando LT), `EstaNaFuria`, `GetFuriaRestante`,
+  `AoMudarFuria`, `GetPoderesLiberados`; golpe com `Atravessa` faz a cápsula passar pelos lutadores.
+- `APDSProjetil`: o que atravessa não some no acerto; o que volta segue o dono e some na mão dele.
+- `APDSLutador`: `AcaoFuria` (segurar) e `Furia` nas ações do WASD.
+
+## Passos
+1. Compilar com o editor fechado. Erro: corrigir no C++ e anotar o que o conferidor deixou passar.
+2. Controles: `IA_Furia` (booleano, segurar) no `IMC_Luta` com LT e Shift esquerdo; no mapa do WASD, Q. Ligar em
+   `AcaoFuria` do `BP_Long` e do `BP_Shen` e em `AcoesDoWasd.Furia`.
+3. Montagens pela coluna Golpe em `Montagens`: `garraFlamejante`, `dragaoAscendente` (Long), `rachaMontanha`,
+   `bastaoEco` (Shen). A Garra avança 1,4 m/s por 0,35 s com os punhos em chamas; o Dragão sobe em espiral.
+4. Projéteis: `Projeteis["ondaDePedra"]` → `BP_OndaDePedra` (lascas rasgando o chão, sem luz própria);
+   `Projeteis["bastao"]` → `BP_BastaoEco` (o bastão girando; esconder o bastão da mão do Shen enquanto ele voa).
+5. Efeitos: fogo nos punhos da Garra, espiral do Dragão, poeira da onda, rastro do bastão. Fúria: aura (calor no ar,
+   brasas no Long, poeira e pedrinhas no Shen), olhos acesos, batida grave na música; some no `AoMudarFuria(false)`.
+6. Interface: os ícones dos poderes liberados (`GetPoderesLiberados`) ao lado da barra de chi; barra da Fúria
+   esvaziando (`GetFuriaRestante` / 8).
+7. Conferir jogando no `L_Treino` (fase 0: todos liberados) e na fase 1 (só o primeiro):
+   - parado, frente e trás dão os três poderes; na fase 1 frente e trás dão o primeiro;
+   - a Garra atravessa o grupo e acerta cada um algumas vezes; o Dragão lança alto para o malabarismo;
+   - a onda de pedra passa por todos; o bastão acerta na ida e na volta e volta para a mão;
+   - Fúria só com o chi cheio; 8 s mais forte e mais rápido; golpe fraco não interrompe; o chi não enche nela;
+   - com dois monges de chi cheio, RT juntos ainda dá o Golpe Conjunto (LT não segurado).
+8. Vídeo (1920×1080, 60 fps) em `docs/img/pc-14/poderes-e-furia.mp4`.
+
+## Regras
+- **Originalidade:** os poderes são os da bíblia, com forma nossa. Nada de golpe característico de outro jogo (nem
+  bastão de três partes, nem gancho com nome de outro jogo).
+- Nada pago. Assets só no repositório de arte; linha em `docs/licencas.csv`.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências do passo 7 passam, jogando.
+- Vídeo e diário com os números ajustados (`GolpesDosPoderes.csv`, constantes da Fúria).
+- Em uma linha no diário: o que isto mudou na diversão e no visual.
+
+## Diário
+(o PC escreve aqui)
