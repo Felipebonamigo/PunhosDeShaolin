@@ -174,9 +174,9 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e uma conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
-(nota Dragão, fase sem perder vida, vencer no difícil). Ficam no progresso, o novo jogo não as tira. A Steam só
+(nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
 ## 12. Dicas
@@ -199,6 +199,12 @@ No fim de cada fase, depois da cena: a ficha de cada monge lado a lado e destaqu
 empate, nenhum jogando sozinho: o placar é para rir junto, não para brigar. Tabela em `Data/Destaques.csv`, regras em
 `Nucleo/PDSResultado.*`.
 
-## 15. Fora do escopo por ora
+## 15. Sobrevivência
+
+Um modo à parte: uma arena, ondas sem fim que crescem com o número da onda e com o grupo, um chefe de 5 em 5 (em
+rodízio, mais forte a cada volta), no máximo 8 inimigos vivos. Vale o recorde de ondas e de pontos. Não mexe na
+história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivencia.*`.
+
+## 16. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

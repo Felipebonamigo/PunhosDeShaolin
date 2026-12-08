@@ -32,6 +32,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-26](PC-26-pausa.md) | Vídeo de 45 s com 2 controles: pausa de um jogador, o menu, a pergunta, recomeçar a fase e o controle desligado pausando | nuvem pronta (C++ escrito, não compilado) |
 | [PC-27](PC-27-cenas-da-historia.md) | Vídeo de 90 s da fase 1: as três cenas com legenda, uma fala adiantada e uma cena pulada segurando B | nuvem pronta (C++ escrito, não compilado; falas são rascunho) |
 | [PC-28](PC-28-resultado-da-fase.md) | Vídeo de 40 s com 3 monges: a tela de resultado da fase 1 com as fichas, os destaques e os "pronto" | nuvem pronta (C++ escrito, não compilado) |
+| [PC-29](PC-29-sobrevivencia.md) | Vídeo de 2 min com 2 monges: as ondas 1 a 6 da Sobrevivência, o chefe da 5 e a tela de fim com recorde | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

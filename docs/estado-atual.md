@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-29 na nuvem (modo Sobrevivência)
+- Núcleo `Nucleo/PDSSobrevivencia.*`, testado: ondas sem fim por orçamento, `Data/Sobrevivencia.csv`, chefe de 5 em
+  5 em rodízio, no máximo 8 vivos, recorde no progresso, conquista "Inabalável". 2263 conferências. O diretor roda o
+  modo com `bSobrevivencia`; a arena é a linha 10 de `Data/Fases.csv`. Conferidor: 0 erros em 83.
+
 ## 08/12/2026: PC-28 na nuvem (resultado da fase)
 - Núcleo `Nucleo/PDSResultado.*`, testado: ficha de cada monge, dez destaques em `Data/Destaques.csv` (um por monge,
   sem empate, só com 2 ou mais), tela que espera todos. 992 conferências. Ficha contada no combate e no diretor;
