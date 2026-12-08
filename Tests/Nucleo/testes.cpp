@@ -1,6 +1,7 @@
 // Testes das regras puras (Source/PunhosDeShaolin/Nucleo). Rodam na nuvem e no PC:
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 
@@ -585,6 +586,116 @@ void Chefes()
     const FGolpe* Pancada = AcharGolpe(T.Golpes, "gigante.pancada");
     CONFERIR(Pancada && Pancada->DosDoisLados && Pancada->Derruba);
 }
+void Fase()
+{
+    CasoAtual = "fase";
+    std::vector<std::string> Erros;
+    const std::vector<FFase> Fases = LerFases(LerArquivo("Data/Fases.csv"), Erros);
+    const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(Fases.size() == 5 && Ondas.size() == 18);
+
+    // Toda onda tem lutadores que existem e todo chefe é chefe.
+    const FTabelas T = LerTabelas();
+    for (const FOnda& O : Ondas)
+    {
+        for (const auto& G : O.Inimigos)
+            Conferir(AcharLutador(T.Lutadores, G.first) != nullptr, (G.first + " existe").c_str(), __LINE__);
+        if (!O.Chefe.empty())
+        {
+            const FLutador* Chefe = AcharLutador(T.Lutadores, O.Chefe);
+            Conferir(Chefe && Chefe->Chefe, (O.Chefe + " é chefe").c_str(), __LINE__);
+        }
+    }
+
+    // Fase 1: 4 ondas em ordem, a última com o Mestre Sombra.
+    const FFase* Patio = AcharFase(Fases, 1);
+    CONFERIR(Patio && Patio->Nome == "Pátio do Templo" && Patio->Comprimento == 9000.f);
+    if (!Patio) return;
+    const std::vector<FOnda> DoPatio = OndasDaFase(Ondas, 1);
+    CONFERIR(DoPatio.size() == 4);
+    if (DoPatio.size() != 4) return;
+    CONFERIR(DoPatio[0].Distancia < DoPatio[1].Distancia && DoPatio[3].Chefe == "mestreSombra");
+    CONFERIR(QuemNasce(DoPatio[2], 1).size() == 3);       // sombrax2 garrax1
+    CONFERIR(QuemNasce(DoPatio[2], 2).size() == 4);       // dois jogadores: um a mais...
+    CONFERIR(QuemNasce(DoPatio[2], 2).back() == "sombra"); // ...do primeiro tipo
+    FOnda SoChefe; SoChefe.Chefe = "feiticeiro";
+    CONFERIR(QuemNasce(SoChefe, 1).empty() && QuemNasce(SoChefe, 2).size() == 1);
+
+    // Andar a fase inteira.
+    FEstadoDaFase E;
+    const float C = Patio->Comprimento;
+    CONFERIR(AvancarFase(E, DoPatio, C, 100, 100, 0) == EEventoDaFase::Nada);
+    CONFERIR(AvancarFase(E, DoPatio, C, DoPatio[0].Distancia, 500, 0) == EEventoDaFase::OndaComecou);
+    CONFERIR(E.Travado);
+    PERTO(E.CentroDaArena, LarguraDaArena * 0.5f);          // perto do começo, a arena não passa do início
+    float Min = 0, Max = 0;
+    LimitesDoJogador(E, C, Min, Max);
+    CONFERIR(Min >= 0.f && Max <= LarguraDaArena && Max > Min);
+    CONFERIR(AvancarFase(E, DoPatio, C, 5000, 5000, 2) == EEventoDaFase::Nada);   // travado: não pula onda
+    CONFERIR(AvancarFase(E, DoPatio, C, 1300, 1300, 0) == EEventoDaFase::OndaVencida);
+    CONFERIR(!E.Travado && E.Onda == 1);
+    LimitesDoJogador(E, C, Min, Max);
+    CONFERIR(Min == 0.f && Max == C);
+    for (int i = 1; i < 3; ++i)
+    {
+        AvancarFase(E, DoPatio, C, DoPatio[static_cast<size_t>(i)].Distancia, DoPatio[static_cast<size_t>(i)].Distancia, 0);
+        AvancarFase(E, DoPatio, C, DoPatio[static_cast<size_t>(i)].Distancia, DoPatio[static_cast<size_t>(i)].Distancia, 0);
+    }
+    CONFERIR(E.Onda == 3);
+    CONFERIR(AvancarFase(E, DoPatio, C, 8900, 8900, 0) == EEventoDaFase::OndaComecou);   // o chefe
+    PERTO(E.CentroDaArena, C - LarguraDaArena * 0.5f);      // perto do fim, a arena não passa do fim
+    CONFERIR(AvancarFase(E, DoPatio, C, 8900, 8900, 0) == EEventoDaFase::CaminhoLivre);
+    CONFERIR(AvancarFase(E, DoPatio, C, 8700, 8700, 0) == EEventoDaFase::Nada);
+    CONFERIR(AvancarFase(E, DoPatio, C, 8850, 8850, 0) == EEventoDaFase::FaseConcluida);
+    CONFERIR(AvancarFase(E, DoPatio, C, 8950, 8950, 0) == EEventoDaFase::Nada);         // só uma vez
+
+    // A sala de treino não tem ondas: conclui no fim.
+    FEstadoDaFase Treino;
+    CONFERIR(AvancarFase(Treino, OndasDaFase(Ondas, 0), 10000, 9900, 9900, 0) == EEventoDaFase::FaseConcluida);
+
+    // Tabela com erro.
+    std::vector<std::string> ErrosRuins;
+    LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,100,sombra2,\nb,1,2,200,sombrax0,\n", ErrosRuins);
+    CONFERIR(ErrosRuins.size() == 2);
+}
+
+void Vidas()
+{
+    CasoAtual = "vidas e itens";
+    CONFERIR(DepoisDaMorte(1.0f, 2) == EDepoisDaMorte::Esperar);
+    CONFERIR(DepoisDaMorte(1.7f, 2) == EDepoisDaMorte::Renascer);
+    CONFERIR(DepoisDaMorte(1.7f, 0) == EDepoisDaMorte::Fora);
+    FSituacaoDoJogador Morto; Morto.Vivo = false; Morto.Vidas = 0;
+    FSituacaoDoJogador Vivo;
+    FSituacaoDoJogador Esperando; Esperando.Vivo = false; Esperando.Vidas = 1;
+    CONFERIR(FimDeJogo({ Morto }));
+    CONFERIR(!FimDeJogo({ Morto, Vivo }));          // o parceiro segura a fase
+    CONFERIR(!FimDeJogo({ Morto, Esperando }));
+    CONFERIR(!FimDeJogo({}));
+
+    FAleatorio Rng(17);
+    int Itens = 0, Chas = 0;
+    for (int i = 0; i < 10000; ++i)
+    {
+        const EItem Item = SortearItem(false, true, Rng);
+        Itens += Item != EItem::Nenhum ? 1 : 0;
+        Chas += Item == EItem::Cha ? 1 : 0;
+    }
+    CONFERIR(Itens > 1200 && Itens < 1600);         // 14%
+    CONFERIR(Chas == Itens);                        // alguém precisa de vida: só chá
+    CONFERIR(SortearItem(false, false, Rng) != EItem::Cha);
+    bool ChefeSoltou = false;
+    for (int i = 0; i < 1000; ++i) ChefeSoltou = ChefeSoltou || SortearItem(true, true, Rng) != EItem::Nenhum;
+    CONFERIR(!ChefeSoltou);
+
+    float Vida = 80; FCombo Combo; Combo.Chi = 70;
+    PegarItem(EItem::Cha, Vida, 100, Combo);
+    PERTO(Vida, 100.f);                             // não passa do máximo
+    PegarItem(EItem::Pergaminho, Vida, 100, Combo);
+    CONFERIR(Combo.Chi == ChiMaximo && Combo.Pontos == 2 * PontosDoItem);
+}
 } // namespace
 
 int main()
@@ -605,6 +716,8 @@ int main()
     Ia();
     Agarrao();
     Chefes();
+    Fase();
+    Vidas();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

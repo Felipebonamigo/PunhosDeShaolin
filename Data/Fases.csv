@@ -1,0 +1,6 @@
+Name,Numero,Nome,Cenario,Comprimento
+fase0,0,Sala de Treino,patio,10000
+fase1,1,Pátio do Templo,patio,9000
+fase2,2,Floresta Viva,floresta,10000
+fase3,3,Poço das Almas,poco,10500
+fase4,4,Torre do Feiticeiro,torre,8500

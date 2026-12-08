@@ -279,6 +279,39 @@ bool LerBooleano(const std::string& Texto, bool& Saida)
 }
 } // namespace
 
+std::vector<FLinhaCsv> LerCsv(const std::string& Csv, std::vector<std::string>& Cabecalho, std::vector<std::string>& Erros)
+{
+    std::vector<FLinhaCsv> Linhas;
+    Cabecalho.clear();
+    size_t Inicio = 0;
+    int NumeroDaLinha = 0;
+    while (Inicio < Csv.size())
+    {
+        size_t Fim = Csv.find('\n', Inicio);
+        if (Fim == std::string::npos) Fim = Csv.size();
+        const std::string Linha = Csv.substr(Inicio, Fim - Inicio);
+        Inicio = Fim + 1;
+        ++NumeroDaLinha;
+        if (Linha.empty() || Linha == "\r") continue;
+
+        FLinhaCsv L;
+        L.Numero = NumeroDaLinha;
+        L.Campos = SepararLinha(Linha);
+        if (Cabecalho.empty()) { Cabecalho = L.Campos; continue; }
+        if (L.Campos.size() != Cabecalho.size())
+        {
+            Erros.push_back("linha " + std::to_string(NumeroDaLinha) + ": " + std::to_string(L.Campos.size()) +
+                            " colunas, o cabeçalho tem " + std::to_string(Cabecalho.size()));
+            continue;
+        }
+        Linhas.push_back(L);
+    }
+    return Linhas;
+}
+
+bool LerNumeroDoCsv(const std::string& Texto, float& Saida) { return LerNumero(Texto, Saida); }
+bool LerBooleanoDoCsv(const std::string& Texto, bool& Saida) { return LerBooleano(Texto, Saida); }
+
 std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& Erros)
 {
     std::vector<FGolpe> Golpes;

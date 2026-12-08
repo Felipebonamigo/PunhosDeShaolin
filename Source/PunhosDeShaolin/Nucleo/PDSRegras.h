@@ -265,6 +265,18 @@ bool AvancarProjetil(FProjetil& Projetil, float Dt);
 // O acerto que o projétil entrega a quem ele atinge.
 FAcertoEntrada AcertoDoProjetil(const FProjetil& Projetil);
 
+// ── CSV ──────────────────────────────────────────────────────────────────────────────────
+// Leitura comum das tabelas de Data/: separa as linhas (com aspas) e confere o número de colunas.
+struct FLinhaCsv
+{
+    int Numero = 0;                     // linha no arquivo, para a mensagem de erro
+    std::vector<std::string> Campos;
+};
+
+std::vector<FLinhaCsv> LerCsv(const std::string& Csv, std::vector<std::string>& Cabecalho, std::vector<std::string>& Erros);
+bool LerNumeroDoCsv(const std::string& Texto, float& Saida);
+bool LerBooleanoDoCsv(const std::string& Texto, bool& Saida);
+
 // ── Tabela de golpes ─────────────────────────────────────────────────────────────────────
 // Lê Data/Golpes.csv. Linhas com erro não entram; a mensagem vai para `Erros`.
 std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& Erros);

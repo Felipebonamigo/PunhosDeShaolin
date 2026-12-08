@@ -74,3 +74,8 @@ for (const fase of Motor.FASES) {
     });
 }
 escrever('Ondas.csv', cabecalhoOndas, ondas);
+
+// ── Fases ──────────────────────────────────────────────────────────────────────────────
+// Comprimento: do início da fase até onde o jogador termina, em cm (no mapa, ao longo do eixo do diretor da fase).
+const cabecalhoFases = ['Name', 'Numero', 'Nome', 'Cenario', 'Comprimento'];
+escrever('Fases.csv', cabecalhoFases, Motor.FASES.map(f => [`fase${f.numero}`, f.numero, f.nome, f.cenario, cm(f.comprimento)]));
