@@ -43,7 +43,9 @@ std::vector<FOnda> LerOndas(const std::string& Csv, std::vector<std::string>& Er
 const FFase* AcharFase(const std::vector<FFase>& Fases, int Numero);
 std::vector<FOnda> OndasDaFase(const std::vector<FOnda>& Ondas, int Fase);
 
-// Quem nasce na onda (sem o chefe). Com dois jogadores, um a mais (do primeiro tipo da onda, ou Sombra).
+// Quem nasce na onda (sem o chefe). Um a mais por jogador além do primeiro (até 4 jogadores), revezando os tipos
+// da onda, ou Sombra numa onda só de chefe.
+constexpr int MaximoDeJogadores = 4;
 std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores);
 
 // ── Andamento ────────────────────────────────────────────────────────────────────────────

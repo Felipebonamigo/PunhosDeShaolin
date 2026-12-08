@@ -76,28 +76,56 @@ enum class EItemDoMenu { NovoJogo, Continuar, Opcoes, Sair };
 std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso);
 
 // ── Escolha dos monges ───────────────────────────────────────────────────────────────────
-// O jogador 1 escolhe e confirma; o jogador 2 entra com o próprio botão (já no outro monge), escolhe e confirma.
-// Os dois podem ser o mesmo monge. Começa quando o 1 confirmou e o 2 não entrou, ou confirmou também.
+// Até 4 jogadores na mesma tela. O jogador 1 está sempre dentro; os outros entram com o próprio botão (já num
+// monge diferente do anterior), escolhem e confirmam. Vários podem ser o mesmo monge. Começa quando todos os que
+// entraram confirmaram. Jogadores contam de 1 a 4.
+
 struct FEscolha
 {
     std::vector<std::string> Monges = { "long", "shen" };
-    int Jogador1 = 0;
-    int Jogador2 = 1;
-    bool Jogador1Confirmou = false;
-    bool Jogador2Entrou = false;
-    bool Jogador2Confirmou = false;
+    int Monge[MaximoDeJogadores] = { 0, 1, 0, 1 };
+    bool Entrou[MaximoDeJogadores] = { true, false, false, false };
+    bool Confirmou[MaximoDeJogadores] = { false, false, false, false };
 };
 
 void MudarMonge(FEscolha& Escolha, int Jogador, int Passo);     // Passo +1 ou -1, dá a volta
 void ConfirmarMonge(FEscolha& Escolha, int Jogador);
-void EntrarJogador2(FEscolha& Escolha);
-// Voltar: o 2 sai (se entrou e não confirmou), senão desfaz a confirmação; falso se não há o que desfazer (volta ao menu).
-bool VoltarNaEscolha(FEscolha& Escolha);
+// Entra no monge seguinte ao de quem entrou por último (com 2 monges: Long, Shen, Long, Shen).
+void EntrarJogador(FEscolha& Escolha, int Jogador);
+// Voltar de um jogador: desfaz a confirmação dele, senão ele sai. Falso só para o jogador 1 sem nada a desfazer
+// (a tela volta ao menu).
+bool VoltarNaEscolha(FEscolha& Escolha, int Jogador);
 bool EscolhaPronta(const FEscolha& Escolha);
-std::vector<std::string> MongesEscolhidos(const FEscolha& Escolha);
+int JogadoresNaEscolha(const FEscolha& Escolha);
+// Id do monge do jogador; vazio se ele não entrou.
+std::string MongeDoJogador(const FEscolha& Escolha, int Jogador);
+
+// ── Controles ────────────────────────────────────────────────────────────────────────────
+// Quem joga com o quê. Com algum controle conectado, o teclado é todo do jogador 1. Sem nenhum, o teclado se divide
+// como no protótipo: jogador 1 nas setas, jogador 2 no WASD (e o J do WASD o faz entrar). Os controles vão em ordem.
+enum class ETeclado { Nenhum, Inteiro, Setas, Wasd };
+
+struct FControleDoJogador
+{
+    ETeclado Teclado = ETeclado::Nenhum;
+    int Controle = -1;          // índice do controle conectado, -1 = nenhum
+    bool Pode = false;          // tem com o que jogar
+};
+
+struct FDistribuicao
+{
+    std::vector<FControleDoJogador> Jogadores;
+    // O controle 0 vai para o jogador 2 (o teclado fica sozinho com o 1).
+    bool ControlesDepoisDoTeclado = false;
+};
+
+FDistribuicao DistribuirControles(int Controles, int Jogadores);
+// Quantos jogadores cabem com estes controles (de 1 a 4).
+int JogadoresPossiveis(int Controles);
 
 // ── De uma fase para a outra ─────────────────────────────────────────────────────────────
 // Quem passou de fase leva vidas, chi, pontos e pelo menos metade da vida.
+// Cada jogador (1 a 4) leva o que é dele.
 struct FJogadorSalvo
 {
     int Vidas = VidasIniciais;

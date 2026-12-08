@@ -111,7 +111,12 @@ std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores)
     std::vector<std::string> Lista;
     for (const auto& Grupo : Onda.Inimigos)
         for (int i = 0; i < Grupo.second; ++i) Lista.push_back(Grupo.first);
-    if (Jogadores > 1) Lista.push_back(Onda.Inimigos.empty() ? std::string("sombra") : Onda.Inimigos.front().first);
+    // Um a mais por jogador além do primeiro, revezando os tipos da onda (onda só de chefe: Sombras).
+    for (int Extra = 0; Extra < std::min(Jogadores, MaximoDeJogadores) - 1; ++Extra)
+    {
+        const size_t Tipos = Onda.Inimigos.size();
+        Lista.push_back(Tipos == 0 ? std::string("sombra") : Onda.Inimigos[static_cast<size_t>(Extra) % Tipos].first);
+    }
     return Lista;
 }
 

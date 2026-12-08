@@ -165,51 +165,105 @@ std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso)
     return Itens;
 }
 
+namespace
+{
+bool Valido(int Jogador) { return Jogador >= 1 && Jogador <= MaximoDeJogadores; }
+} // namespace
+
 void MudarMonge(FEscolha& Escolha, int Jogador, int Passo)
 {
     const int Total = static_cast<int>(Escolha.Monges.size());
-    if (Total == 0) return;
-    int& Atual = Jogador == 1 ? Escolha.Jogador1 : Escolha.Jogador2;
-    const bool Travado = Jogador == 1 ? Escolha.Jogador1Confirmou : (!Escolha.Jogador2Entrou || Escolha.Jogador2Confirmou);
-    if (Travado) return;
-    Atual = ((Atual + Passo) % Total + Total) % Total;
+    if (Total == 0 || !Valido(Jogador)) return;
+    const int i = Jogador - 1;
+    if (!Escolha.Entrou[i] || Escolha.Confirmou[i]) return;
+    Escolha.Monge[i] = ((Escolha.Monge[i] + Passo) % Total + Total) % Total;
 }
 
 void ConfirmarMonge(FEscolha& Escolha, int Jogador)
 {
-    if (Jogador == 1) Escolha.Jogador1Confirmou = true;
-    else if (Escolha.Jogador2Entrou) Escolha.Jogador2Confirmou = true;
+    if (!Valido(Jogador)) return;
+    const int i = Jogador - 1;
+    if (Escolha.Entrou[i]) Escolha.Confirmou[i] = true;
 }
 
-void EntrarJogador2(FEscolha& Escolha)
+void EntrarJogador(FEscolha& Escolha, int Jogador)
 {
-    if (Escolha.Jogador2Entrou) return;
-    Escolha.Jogador2Entrou = true;
-    Escolha.Jogador2Confirmou = false;
+    if (!Valido(Jogador)) return;
+    const int i = Jogador - 1;
+    if (Escolha.Entrou[i]) return;
+    // O monge seguinte ao do jogador anterior que está dentro.
+    int Anterior = 0;
+    for (int k = i - 1; k >= 0; --k)
+        if (Escolha.Entrou[k]) { Anterior = k; break; }
     const int Total = static_cast<int>(Escolha.Monges.size());
-    Escolha.Jogador2 = Total > 1 ? (Escolha.Jogador1 + 1) % Total : 0;
+    Escolha.Monge[i] = Total > 0 ? (Escolha.Monge[Anterior] + 1) % Total : 0;
+    Escolha.Entrou[i] = true;
+    Escolha.Confirmou[i] = false;
 }
 
-bool VoltarNaEscolha(FEscolha& Escolha)
+bool VoltarNaEscolha(FEscolha& Escolha, int Jogador)
 {
-    if (Escolha.Jogador2Confirmou) { Escolha.Jogador2Confirmou = false; return true; }
-    if (Escolha.Jogador2Entrou) { Escolha.Jogador2Entrou = false; return true; }
-    if (Escolha.Jogador1Confirmou) { Escolha.Jogador1Confirmou = false; return true; }
+    if (!Valido(Jogador)) return true;
+    const int i = Jogador - 1;
+    if (Escolha.Confirmou[i]) { Escolha.Confirmou[i] = false; return true; }
+    if (i > 0) { Escolha.Entrou[i] = false; return true; }
     return false;
 }
 
 bool EscolhaPronta(const FEscolha& Escolha)
 {
-    return Escolha.Jogador1Confirmou && (!Escolha.Jogador2Entrou || Escolha.Jogador2Confirmou);
+    for (int i = 0; i < MaximoDeJogadores; ++i)
+        if (Escolha.Entrou[i] && !Escolha.Confirmou[i]) return false;
+    return Escolha.Entrou[0];
 }
 
-std::vector<std::string> MongesEscolhidos(const FEscolha& Escolha)
+int JogadoresNaEscolha(const FEscolha& Escolha)
 {
-    std::vector<std::string> Lista;
-    if (Escolha.Monges.empty()) return Lista;
-    Lista.push_back(Escolha.Monges[static_cast<size_t>(Escolha.Jogador1)]);
-    if (Escolha.Jogador2Entrou) Lista.push_back(Escolha.Monges[static_cast<size_t>(Escolha.Jogador2)]);
-    return Lista;
+    int N = 0;
+    for (bool Dentro : Escolha.Entrou) N += Dentro ? 1 : 0;
+    return N;
+}
+
+std::string MongeDoJogador(const FEscolha& Escolha, int Jogador)
+{
+    if (!Valido(Jogador) || !Escolha.Entrou[Jogador - 1]) return std::string();
+    const int Indice = Escolha.Monge[Jogador - 1];
+    if (Indice < 0 || Indice >= static_cast<int>(Escolha.Monges.size())) return std::string();
+    return Escolha.Monges[static_cast<size_t>(Indice)];
+}
+
+FDistribuicao DistribuirControles(int Controles, int Jogadores)
+{
+    Controles = std::max(0, Controles);
+    Jogadores = std::max(1, std::min(MaximoDeJogadores, Jogadores));
+    FDistribuicao D;
+    D.Jogadores.resize(static_cast<size_t>(Jogadores));
+    if (Controles == 0)
+    {
+        // Sem controle o teclado já começa dividido, mesmo sozinho: o WASD fica livre para o 2 entrar (J).
+        D.Jogadores[0].Teclado = ETeclado::Setas;
+        if (Jogadores >= 2) D.Jogadores[1].Teclado = ETeclado::Wasd;
+    }
+    else
+    {
+        // Controle para todos: o controle 0 é do 1 (que também tem o teclado). Faltando um: o 1 fica com o teclado.
+        D.ControlesDepoisDoTeclado = Controles < Jogadores;
+        D.Jogadores[0].Teclado = ETeclado::Inteiro;
+        const int Desvio = D.ControlesDepoisDoTeclado ? 1 : 0;
+        for (int i = 0; i < Jogadores; ++i)
+        {
+            const int Controle = i - Desvio;
+            if (Controle >= 0 && Controle < Controles) D.Jogadores[static_cast<size_t>(i)].Controle = Controle;
+        }
+    }
+    for (FControleDoJogador& J : D.Jogadores)
+        J.Pode = J.Teclado != ETeclado::Nenhum || J.Controle >= 0;
+    return D;
+}
+
+int JogadoresPossiveis(int Controles)
+{
+    return Controles <= 0 ? 2 : std::min(MaximoDeJogadores, Controles + 1);
 }
 
 float VidaAoEntrarNaFase(const FJogadorSalvo& Salvo, float VidaMax)

@@ -1,6 +1,7 @@
 // Testes das regras puras (Source/PunhosDeShaolin/Nucleo). Rodam na nuvem e no PC:
 //   Tools/testar-nucleo.sh
 // Cada caso confere uma decisão de design herdada do protótipo web.
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSIa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
@@ -623,6 +624,11 @@ void Fase()
     CONFERIR(QuemNasce(DoPatio[2], 2).back() == "sombra"); // ...do primeiro tipo
     FOnda SoChefe; SoChefe.Chefe = "feiticeiro";
     CONFERIR(QuemNasce(SoChefe, 1).empty() && QuemNasce(SoChefe, 2).size() == 1);
+    // Até 4 jogadores: um a mais por jogador, revezando os tipos da onda; acima de 4 não cresce.
+    const std::vector<std::string> Quatro = QuemNasce(DoPatio[2], 4);
+    CONFERIR(Quatro.size() == 6 && Quatro[3] == "sombra" && Quatro[4] == "garra" && Quatro[5] == "sombra");
+    CONFERIR(QuemNasce(DoPatio[2], 9).size() == 6);
+    CONFERIR(QuemNasce(SoChefe, 4).size() == 3);
 
     // Andar a fase inteira.
     FEstadoDaFase E;
@@ -760,34 +766,129 @@ void Escolha()
     CasoAtual = "escolha dos monges";
     FEscolha E;
     CONFERIR(!EscolhaPronta(E));
+    CONFERIR(JogadoresNaEscolha(E) == 1);
     MudarMonge(E, 1, +1);
-    CONFERIR(E.Jogador1 == 1);
+    CONFERIR(E.Monge[0] == 1);
     MudarMonge(E, 1, +1);
-    CONFERIR(E.Jogador1 == 0);                         // dá a volta
+    CONFERIR(E.Monge[0] == 0);                         // dá a volta
     MudarMonge(E, 1, -1);
-    CONFERIR(E.Jogador1 == 1);
+    CONFERIR(E.Monge[0] == 1);
     MudarMonge(E, 2, +1);
-    CONFERIR(E.Jogador2 == 1);                         // o 2 não mexe sem entrar
+    CONFERIR(E.Monge[1] == 1);                         // o 2 não mexe sem entrar
+    ConfirmarMonge(E, 2);
+    CONFERIR(!E.Confirmou[1]);                         // nem confirma
     ConfirmarMonge(E, 1);
     MudarMonge(E, 1, +1);
-    CONFERIR(E.Jogador1 == 1);                         // confirmado não muda
+    CONFERIR(E.Monge[0] == 1);                         // confirmado não muda
     CONFERIR(EscolhaPronta(E));
-    CONFERIR(MongesEscolhidos(E).size() == 1 && MongesEscolhidos(E)[0] == "shen");
+    CONFERIR(MongeDoJogador(E, 1) == "shen" && MongeDoJogador(E, 2).empty());
 
-    EntrarJogador2(E);
-    CONFERIR(E.Jogador2 == 0);                         // entra no outro monge
+    EntrarJogador(E, 2);
+    CONFERIR(MongeDoJogador(E, 2) == "long");          // entra no outro monge
     CONFERIR(!EscolhaPronta(E));                       // espera o 2 confirmar
+    EntrarJogador(E, 4);
+    CONFERIR(MongeDoJogador(E, 4) == "shen");          // o seguinte ao do 2
+    EntrarJogador(E, 3);
+    CONFERIR(MongeDoJogador(E, 3) == "shen");          // o seguinte ao do 2 (quem entrou antes dele na fila)
+    CONFERIR(JogadoresNaEscolha(E) == 4);
     MudarMonge(E, 2, +1);
-    CONFERIR(E.Jogador2 == 1);                         // pode ser o mesmo monge
+    CONFERIR(MongeDoJogador(E, 2) == "shen");          // podem ser todos o mesmo monge
     ConfirmarMonge(E, 2);
+    ConfirmarMonge(E, 3);
+    CONFERIR(!EscolhaPronta(E));                       // o 4 ainda não confirmou
+    ConfirmarMonge(E, 4);
     CONFERIR(EscolhaPronta(E));
-    CONFERIR(MongesEscolhidos(E).size() == 2 && MongesEscolhidos(E)[1] == "shen");
+    EntrarJogador(E, 5);                               // não existe
+    CONFERIR(JogadoresNaEscolha(E) == 4 && MongeDoJogador(E, 5).empty());
 
-    // Voltar desfaz na ordem: confirmação do 2, entrada do 2, confirmação do 1, e então sai para o menu.
-    CONFERIR(VoltarNaEscolha(E) && !E.Jogador2Confirmou);
-    CONFERIR(VoltarNaEscolha(E) && !E.Jogador2Entrou);
-    CONFERIR(VoltarNaEscolha(E) && !E.Jogador1Confirmou);
-    CONFERIR(!VoltarNaEscolha(E));
+    // Voltar é de cada um: desfaz a confirmação, depois sai. Só o 1 volta ao menu.
+    CONFERIR(VoltarNaEscolha(E, 3) && !E.Confirmou[2] && E.Entrou[2]);
+    CONFERIR(VoltarNaEscolha(E, 3) && !E.Entrou[2]);
+    CONFERIR(EscolhaPronta(E));                        // quem saiu não segura os outros
+    CONFERIR(VoltarNaEscolha(E, 1) && !E.Confirmou[0]);
+    CONFERIR(!VoltarNaEscolha(E, 1));
+    CONFERIR(E.Entrou[0]);                             // o 1 nunca sai
+}
+
+void Controles()
+{
+    CasoAtual = "controles de até 4 jogadores";
+    // Sozinho: teclado e o controle 0.
+    FDistribuicao D = DistribuirControles(1, 1);
+    CONFERIR(D.Jogadores.size() == 1 && D.Jogadores[0].Teclado == ETeclado::Inteiro && D.Jogadores[0].Controle == 0);
+    CONFERIR(!D.ControlesDepoisDoTeclado);
+    // Sem controle o teclado já começa dividido, mesmo sozinho; dois sem controle: um em cada metade.
+    D = DistribuirControles(0, 1);
+    CONFERIR(D.Jogadores[0].Teclado == ETeclado::Setas && D.Jogadores[0].Pode);
+    D = DistribuirControles(0, 2);
+    CONFERIR(D.Jogadores[0].Teclado == ETeclado::Setas && D.Jogadores[1].Teclado == ETeclado::Wasd);
+    CONFERIR(D.Jogadores[0].Pode && D.Jogadores[1].Pode);
+    // Dois com um controle: o 1 no teclado, o 2 no controle 0.
+    D = DistribuirControles(1, 2);
+    CONFERIR(D.ControlesDepoisDoTeclado && D.Jogadores[0].Controle == -1 && D.Jogadores[1].Controle == 0);
+    // Quatro com três controles; com quatro, cada um o seu.
+    D = DistribuirControles(3, 4);
+    CONFERIR(D.Jogadores[3].Controle == 2 && D.Jogadores[3].Pode);
+    D = DistribuirControles(4, 4);
+    CONFERIR(!D.ControlesDepoisDoTeclado && D.Jogadores[0].Controle == 0 && D.Jogadores[3].Controle == 3);
+    // Faltando controle, o último não pode.
+    D = DistribuirControles(1, 3);
+    CONFERIR(D.Jogadores[1].Pode && !D.Jogadores[2].Pode);
+    CONFERIR(DistribuirControles(9, 9).Jogadores.size() == 4);
+    CONFERIR(JogadoresPossiveis(0) == 2 && JogadoresPossiveis(1) == 2 && JogadoresPossiveis(2) == 3);
+    CONFERIR(JogadoresPossiveis(3) == 4 && JogadoresPossiveis(8) == 4);
+}
+
+void Camera()
+{
+    CasoAtual = "câmera do grupo";
+    FEstadoDaFase Livre;
+    FEnquadramento Atual;
+    // Um jogador: perto, olhando um pouco adiante.
+    FEnquadramento A = EnquadrarGrupo({ { 1000, 0 } }, Livre, 9000, Atual);
+    PERTO(A.Eixo, 1000 + OlharAdiante);
+    PERTO(A.Distancia, DistanciaMinimaDaCamera);
+    // Quatro espalhados: olha o meio da caixa e se afasta, sem passar do máximo.
+    A = EnquadrarGrupo({ { 1000, -200 }, { 1100, 200 }, { 1200, 0 }, { 2400, 0 } }, Livre, 9000, Atual);
+    PERTO(A.Eixo, 1700 + OlharAdiante);
+    CONFERIR(A.Distancia > DistanciaMinimaDaCamera && A.Distancia <= DistanciaMaximaDaCamera);
+    A = EnquadrarGrupo({ { 0, 0 }, { 5000, 0 } }, Livre, 9000, Atual);
+    PERTO(A.Distancia, DistanciaMaximaDaCamera);
+    // Profundidade pesa mais.
+    const FEnquadramento Fundo = EnquadrarGrupo({ { 1000, -400 }, { 1000, 400 } }, Livre, 9000, Atual);
+    const FEnquadramento Lado = EnquadrarGrupo({ { 600, 0 }, { 1400, 0 } }, Livre, 9000, Atual);
+    CONFERIR(Fundo.Distancia > Lado.Distancia);
+    // Não olha além do fim da fase; arena trancada segura o meio perto do centro.
+    PERTO(EnquadrarGrupo({ { 8990, 0 } }, Livre, 9000, Atual).Eixo, 9000.f);
+    FEstadoDaFase Travado; Travado.Travado = true; Travado.CentroDaArena = 3000;
+    PERTO(EnquadrarGrupo({ { 4000, 0 } }, Travado, 9000, Atual).Eixo, 3000 + FolgaNaArena);
+    // Ninguém vivo: fica onde está.
+    Atual.Eixo = 123;
+    PERTO(EnquadrarGrupo({}, Livre, 9000, Atual).Eixo, 123.f);
+    // Suaviza sem passar do alvo e chega com o tempo.
+    FEnquadramento Alvo; Alvo.Eixo = 1000; Alvo.Distancia = 900;
+    FEnquadramento Meio = SuavizarCamera(Atual, Alvo, 1.f / 60.f);
+    CONFERIR(Meio.Eixo > Atual.Eixo && Meio.Eixo < Alvo.Eixo);
+    for (int i = 0; i < 300; ++i) Meio = SuavizarCamera(Meio, Alvo, 1.f / 60.f);
+    PERTO(Meio.Eixo, 1000.f);
+    PERTO(SuavizarCamera(Atual, Alvo, 0).Eixo, Atual.Eixo);
+
+    CasoAtual = "grupo na mesma tela";
+    float Minimo = 0, Maximo = 9000;
+    LimitesNoGrupo({}, Minimo, Maximo);
+    PERTO(Minimo, 0.f); PERTO(Maximo, 9000.f);
+    LimitesNoGrupo({ 2000, 2500 }, Minimo, Maximo);
+    PERTO(Minimo, 2500 - SeparacaoMaxima);
+    PERTO(Maximo, 2000 + SeparacaoMaxima);
+    // Outros longe demais entre si: não prende ninguém.
+    Minimo = 0; Maximo = 9000;
+    LimitesNoGrupo({ 0, 5000 }, Minimo, Maximo);
+    PERTO(Minimo, 0.f); PERTO(Maximo, 9000.f);
+    // Entrar no meio da fase: atrás do meio do grupo, dentro dos limites.
+    PERTO(EixoDeEntrada({ { 1000, 0 }, { 1400, 0 } }, Livre, 9000), 1200 - EntradaAtrasDoGrupo);
+    PERTO(EixoDeEntrada({ { 50, 0 } }, Livre, 9000), 0.f);
+    const float NaArena = EixoDeEntrada({}, Travado, 9000);
+    PERTO(NaArena, 3000.f);
 }
 } // namespace
 
@@ -813,6 +914,8 @@ int main()
     Vidas();
     Progresso();
     Escolha();
+    Controles();
+    Camera();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
