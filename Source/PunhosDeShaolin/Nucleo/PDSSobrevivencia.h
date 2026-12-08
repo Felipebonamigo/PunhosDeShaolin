@@ -28,6 +28,7 @@ struct FTipoDaSobrevivencia
 
 std::vector<FTipoDaSobrevivencia> LerSobrevivencia(const std::string& Csv, std::vector<std::string>& Erros);
 
+constexpr int FaseDaSobrevivencia = 10;    // o número da linha dela em Data/Fases.csv
 constexpr int OndasPorChefe = 5;
 constexpr int MaximoNaTela = 8;
 constexpr float DescansoEntreOndas = 4.f;   // s

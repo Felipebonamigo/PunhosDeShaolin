@@ -623,7 +623,8 @@ void Fase()
     const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
     for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
     CONFERIR(Erros.empty());
-    CONFERIR(Fases.size() == 5 && Ondas.size() == 18);
+    CONFERIR(Fases.size() == 6 && Ondas.size() == 18);
+    CONFERIR(AcharFase(Fases, FaseDaSobrevivencia) && OndasDaFase(Ondas, FaseDaSobrevivencia).empty());
 
     // Toda onda tem lutadores que existem e todo chefe é chefe.
     const FTabelas T = LerTabelas();
