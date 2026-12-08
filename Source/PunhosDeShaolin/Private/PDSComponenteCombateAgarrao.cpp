@@ -186,9 +186,9 @@ void UPDSComponenteCombate::Joelhada()
     }
 
     AActor* AlvoAtor = Alvo->GetOwner();
-    FAcertoEntrada Joelhada = AcertoDaJoelhada(*Dados);
-    Joelhada.Dano *= MultiplicadorDeDano;
-    const FAcertoResultado Resultado = Alvo->ReceberGolpe(Joelhada, GetOwner());
+    FAcertoEntrada AcertoDoJoelho = AcertoDaJoelhada(*Dados);
+    AcertoDoJoelho.Dano *= MultiplicadorDeDano;
+    const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDoJoelho, GetOwner());
     if (Lado == EPDSLado::Jogador)
     {
         SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));

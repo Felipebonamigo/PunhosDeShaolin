@@ -11,6 +11,8 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/TimerHandle.h"
+#include "Templates/SubclassOf.h"
 #include "PDSArmadilha.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
