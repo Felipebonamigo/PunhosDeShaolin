@@ -16,6 +16,7 @@ class APDSDiretorDaFase;
 class APDSLutador;
 class APDSInimigo;
 class UDecalComponent;
+class UPDSComponenteCombate;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);

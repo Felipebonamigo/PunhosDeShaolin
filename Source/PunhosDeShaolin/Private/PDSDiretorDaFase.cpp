@@ -489,6 +489,16 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
+    // Quem já está no mapa entra agora, mesmo que a cena do começo segure o resto do quadro: senão, ao fim da cena,
+    // todos pareceriam ter chegado no meio da fase (teleporte e intocável).
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador->Combate && !Registros.Contains(Jogador))
+        {
+            ComecarJogador(Jogador, Registros.Add(Jogador));
+        }
+    }
+
     // Tela de resultado: a luta já acabou; só a câmera anda.
     if (bNoResultado)
     {
