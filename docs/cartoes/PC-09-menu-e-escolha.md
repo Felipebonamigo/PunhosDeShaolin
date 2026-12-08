@@ -19,7 +19,7 @@ escolha do Shen, o começo da fase com o Shen dando a Tempestade do Bastão, e "
 - `Data/Fases.csv` ganhou a coluna `Mapa` (L_Treino, L_Fase1_Patio, L_Fase2_Floresta, L_Fase3_Poco, L_Fase4_Torre).
 - `UPDSInstanciaDoJogo` (já em `Config/DefaultEngine.ini` como `GameInstanceClass`): lê e grava
   `Saved/Progresso.txt`; `GetItensDoMenu`, `NovoJogo(dificuldade)`, `Continuar`, `Sair`, `ApagarProgresso`;
-  escolha (`MudarMonge`, `ConfirmarMonge`, `EntrarJogador2`, `VoltarNaEscolha`, `EscolhaPronta`, `ComecarLuta`,
+  escolha (`MudarMonge`, `ConfirmarMonge`, `EntrarJogador`, `VoltarNaEscolha`, `EscolhaPronta`, `ComecarLuta`,
   `GetMonge`, evento `AoMudarEscolha`); `AbrirFase`, `IrParaMenu`, `IrParaProximaFase`, `ConsumirVitoria`;
   `GetOpcoes`/`DefinirOpcoes` (aplica tela cheia, qualidade e volume, e grava). Jogador na tela: 0 e 1.
 - `APDSModoDeLuta`: põe em campo o monge escolhido pela tabela `Monges` (long → BP_Long, shen → BP_Shen).
@@ -49,7 +49,7 @@ escolha do Shen, o começo da fase com o Shen dando a Tempestade do Bastão, e "
    - `WBP_Titulo`: nome do jogo e "aperte qualquer botão";
    - `WBP_Menu`: os itens de `GetItensDoMenu`; mostra o recorde; se `ConsumirVitoria`, primeiro a tela de vitória;
    - `WBP_Dificuldade`: Fácil, Normal, Difícil → `NovoJogo`;
-   - `WBP_Selecao`: os dois monges, nome e título (de `Data/Lutadores.csv`), quem confirmou, "Jogador 2: aperte
+   - `WBP_Selecao`: os dois monges, nome e título (de `Data/Lutadores.csv`), quem confirmou, "Jogador 2, 3, 4: aperte
      Start"; redesenha em `AoMudarEscolha`; Voltar falso → menu; com `EscolhaPronta`, `ComecarLuta`;
    - `WBP_Opcoes`: barras de música e efeitos, tremor, tela cheia, qualidade, sangue → `DefinirOpcoes`; e "Apagar
      progresso" com confirmação.

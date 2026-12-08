@@ -15,5 +15,9 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-08](PC-08-patio-do-templo.md) | Executável e vídeo de 2 a 3 min: a fase 1 inteira, com ondas, itens, vidas, fim de jogo e o Mestre Sombra | nuvem pronta (C++ escrito, não compilado) |
 | [PC-09](PC-09-menu-e-escolha.md) | Executável e vídeo de 60 a 90 s: título, menu, dificuldade, escolha do Shen e a fase com ele; "Continuar" depois de reabrir | nuvem pronta (C++ escrito, não compilado) |
 
+| [PC-10](PC-10-quatro-na-mesma-tela.md) | Vídeo de 60 a 90 s: 4 monges na mesma tela contra a onda maior, a câmera enquadrando todos e um jogador entrando com Start | nuvem pronta (C++ escrito, não compilado) |
+
 Reserva (escrever o cartão quando o anterior fechar):
-- PC-10: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+- PC-11: sangue e desmembramento. Bastante sangue (jatos, poças, respingos na roupa e no chão), membros e cabeça
+  arrancados na finalização e nos golpes fortes que matam; desligável no menu. Próximo trabalho da nuvem.
+- PC-12: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

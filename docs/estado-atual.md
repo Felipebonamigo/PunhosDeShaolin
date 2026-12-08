@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-10 na nuvem (até 4 na mesma tela)
+- Decisões novas do Felipe em `CLAUDE.md`: até 4 jogadores na mesma tela; sensação de *Shaolin Monks* como
+  referência (sem copiar nada de MK); muito realismo e efeito; bastante sangue e desmembramento, desligável.
+- Núcleo: `Nucleo/PDSCamera.*` (câmera do grupo, grupo junto, entrada no meio da fase), escolha para 4, repartição
+  dos controles, um inimigo a mais por jogador. 349 conferências, 0 falhas.
+- Ponte: `APDSControleDoJogador`, modo de luta com 4 jogadores locais e entrada com Start, câmera única no diretor,
+  teclado dividido no lutador; os mapas de controle passaram para `NotifyControllerChanged`. Conferidor: 0 erros em
+  37 arquivos.
+
 ## 08/12/2026: PC-09 na nuvem (menu e escolha do monge)
 - Núcleo `Nucleo/PDSProgresso.*`, testado: progresso em texto tolerante (qualquer arquivo vira progresso válido),
   fase alcançada, recorde, dificuldade, opções, estatísticas; itens do menu; escolha dos dois monges; o que passa
