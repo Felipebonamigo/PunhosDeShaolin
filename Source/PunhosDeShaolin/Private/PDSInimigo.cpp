@@ -191,6 +191,11 @@ void APDSInimigo::Tick(float DeltaSeconds)
     {
         return;
     }
+    // Golpeando: o soco só emenda na recuperação de um golpe que acertou (regra do núcleo); fora disso não faz nada.
+    if (bEmendaSequencia && Combate->GetEstado() == EPDSEstado::Atacando)
+    {
+        Combate->Soco();
+    }
 
     // Troca de alvo só quando o atual sai da luta (no cooperativo, vai em quem estiver mais perto).
     const UPDSComponenteCombate* CombateDoAlvo = Alvo.IsValid() ? Alvo->FindComponentByClass<UPDSComponenteCombate>() : nullptr;

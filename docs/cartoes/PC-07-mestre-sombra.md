@@ -14,6 +14,8 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
 - `APDSInimigo`: o poder de chefe roda antes do cérebro comum. Eventos `AoTeleportar(De, Para)` e
   `AoInvocar(Invocados)` para fumaça e som; `ClasseDosInvocados` (BP_Sombra); `GetNomeNaTela`.
 - `UPDSSubsistemaLuta`: `AoChefeAparecer`, `AoChefeCair` e `GetChefe` para a barra de vida do chefe.
+- O inimigo agora emenda a sequência da tabela quando acerta (`bEmendaSequencia`), com a regra do jogador. No
+  protótipo isso não existia: o soco2 e o soco3 do Mestre Sombra nunca saíam. Se ficar cruel, desligar e anotar.
 - `UPDSComponenteCombate::Recompor`: volta a livre sem mexer na vida (o chefe sai do combo ao sumir).
 
 ## Regras
@@ -31,7 +33,7 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
    subsistema da luta e some no `AoChefeCair`. Anúncio do nome grande na entrada por 2 s.
 5. Mapa `L_Treino`: dois `BP_Sombra` e o `BP_MestreSombra` entrando depois. Jogar e conferir:
    - 3 golpes que passam e ele some, reaparecendo atrás; defendido não conta;
-   - de longe ele atira estrelas; de perto emenda socos e às vezes defende;
+   - de longe ele atira estrelas; de perto emenda os 3 socos quando acerta (o terceiro lança) e às vezes defende;
    - não dá para agarrá-lo; ele fica tonto só com 10% e a finalização funciona;
    - a barra aparece com o nome e some quando ele cai.
 6. Ensaio do Feiticeiro, sem arte final: `BP_Feiticeiro` com o Manny (`IdDoLutador` = `feiticeiro`,

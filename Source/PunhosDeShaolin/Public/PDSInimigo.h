@@ -41,6 +41,11 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1", ClampMax = "2"))
     float EscalaDaVelocidade = 1.f;
 
+    // Emenda a sequência da tabela (coluna Proximo) quando o golpe acerta, com a mesma regra do jogador. O protótipo
+    // não fazia isso: a sequência do Mestre Sombra e do Grão-Presa nunca saía.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
+    bool bEmendaSequencia = true;
+
     // Para ensaiar: o inimigo não pensa (fica parado como o boneco de treino).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
     bool bIaLigada = true;
