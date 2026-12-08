@@ -8,12 +8,15 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "GameFramework/PlayerController.h"
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSInimigo.h"
 #include "PDSItem.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
+#include "TimerManager.h"
 
 using namespace PDS::Regras;
 
@@ -138,6 +141,7 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             AoCaminhoLivre.Broadcast();
             break;
         case EEventoDaFase::FaseConcluida:
+            ConcluirFase(Jogadores);
             AoFaseConcluida.Broadcast();
             break;
         case EEventoDaFase::Nada:
@@ -236,7 +240,13 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
         {
             continue;
         }
-        FPDSRegistroDoJogador& Registro = Registros.FindOrAdd(Jogador);
+        FPDSRegistroDoJogador* Achado = Registros.Find(Jogador);
+        if (!Achado)
+        {
+            Achado = &Registros.Add(Jogador);
+            ComecarJogador(Jogador, *Achado);
+        }
+        FPDSRegistroDoJogador& Registro = *Achado;
         FSituacaoDoJogador Situacao;
         Situacao.Vivo = Combate->EstaVivo();
         if (!Situacao.Vivo)
@@ -267,6 +277,16 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
     if (!bFimDeJogo && FimDeJogo(Situacoes))
     {
         bFimDeJogo = true;
+        GetWorldTimerManager().ClearTimer(TimerDaProximaFase);
+        if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        {
+            int64 Melhor = 0;
+            for (const APDSLutador* Jogador : Jogadores)
+            {
+                Melhor = Jogador->Combate ? FMath::Max(Melhor, Jogador->Combate->GetPontos()) : Melhor;
+            }
+            Instancia->RegistrarFimDeJogo(Melhor);
+        }
         AoFimDeJogo.Broadcast();
     }
 }
@@ -287,6 +307,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
                 QuemDerrubou->GanharPontos(Inimigo->Combate->Pontos);
             }
         }
+    }
+
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado());
     }
 
     // Item: chá se alguém está com menos de 60% de vida, senão pergaminho.
@@ -328,6 +353,67 @@ int32 APDSDiretorDaFase::GetVidas(const APDSLutador* Jogador) const
 void APDSDiretorDaFase::RecomecarFase()
 {
     UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
+}
+
+void APDSDiretorDaFase::IrParaMenu()
+{
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->IrParaMenu();
+    }
+}
+
+int32 APDSDiretorDaFase::IndiceDoJogador(const APDSLutador* Jogador)
+{
+    APlayerController* Controle = Jogador ? Cast<APlayerController>(Jogador->GetController()) : nullptr;
+    return Controle ? UGameplayStatics::GetPlayerControllerID(Controle) : 0;
+}
+
+void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const
+{
+    // Quem vem da fase anterior traz vidas, chi, pontos e pelo menos metade da vida (regra do núcleo).
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    FJogadorSalvo Salvo;
+    if (Fase <= 0 || !Instancia || Instancia->GetFaseAtual() != Fase || !Jogador->Combate
+        || !Instancia->PegarJogadorSalvo(IndiceDoJogador(Jogador), Salvo))
+    {
+        return;
+    }
+    Registro.Vidas = Salvo.Vidas;
+    UPDSComponenteCombate* Combate = Jogador->Combate;
+    Combate->CarregarEstado(VidaAoEntrarNaFase(Salvo, Combate->VidaMaxima), Salvo.Chi, Salvo.Pontos);
+}
+
+void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
+{
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia || Fase <= 0)
+    {
+        return;
+    }
+    TArray<APDSLutador*> PorIndice;
+    TArray<int32> Vidas;
+    PorIndice.Init(nullptr, 2);
+    Vidas.Init(VidasIniciais, 2);
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        const int32 Indice = IndiceDoJogador(Jogador);
+        if (PorIndice.IsValidIndex(Indice))
+        {
+            PorIndice[Indice] = Jogador;
+            Vidas[Indice] = GetVidas(Jogador);
+        }
+    }
+    Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);
+    GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, FMath::Max(0.01f, TempoAteAProximaFase));
+}
+
+void APDSDiretorDaFase::AbrirProximaFase()
+{
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->IrParaProximaFase();
+    }
 }
 
 void APDSDiretorDaFase::Desenhar() const

@@ -195,6 +195,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Renascer();
 
+    // O que o jogador trouxe da fase anterior (a instância do jogo guarda; o diretor da fase devolve).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    void CarregarEstado(float NovaVida, int32 NovoChi, int64 NovosPontos);
+
     // Pontos por derrotar um inimigo (a finalização já paga a dela).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void GanharPontos(int32 Quantos);

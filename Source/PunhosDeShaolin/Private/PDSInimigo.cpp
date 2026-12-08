@@ -8,10 +8,24 @@
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
+
+namespace
+{
+FDificuldade DificuldadeDaPartida(const UObject* Contexto)
+{
+    switch (UPDSInstanciaDoJogo::DificuldadeAtual(Contexto))
+    {
+    case EPDSDificuldade::Facil: return FDificuldade::Facil();
+    case EPDSDificuldade::Dificil: return FDificuldade::Dificil();
+    default: return FDificuldade::Normal();
+    }
+}
+} // namespace
 
 APDSInimigo::APDSInimigo()
 {
@@ -76,7 +90,8 @@ void APDSInimigo::AplicarTabela()
     NomeNaTela = FText::FromString(UTF8_TO_TCHAR(Linha->Nome.c_str()));
     if (bUsarTabela)
     {
-        Combate->VidaMaxima = Linha->Vida;
+        // A vida da tabela é a do Normal; Fácil e Difícil mudam a dos inimigos (0,7× e 1,3×), como no protótipo.
+        Combate->VidaMaxima = Linha->Vida * DificuldadeDaPartida(this).Vida;
         Combate->bArmadura = Linha->Armadura;
         Combate->bChefe = Linha->Chefe;
         Combate->Pontos = Linha->Pontos;

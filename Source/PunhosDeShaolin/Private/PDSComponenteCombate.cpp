@@ -15,6 +15,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
 #include "TimerManager.h"
 
@@ -75,6 +76,11 @@ UPDSComponenteCombate::UPDSComponenteCombate()
 void UPDSComponenteCombate::BeginPlay()
 {
     Super::BeginPlay();
+    // A dificuldade do menu vale para todos; sem instância do jogo (mapa aberto direto) fica a do editor.
+    if (UPDSInstanciaDoJogo::Obter(this))
+    {
+        Dificuldade = UPDSInstanciaDoJogo::DificuldadeAtual(this);
+    }
     Vida = VidaMaxima;
     if (const UCharacterMovementComponent* Movimento = GetMovimento())
     {
@@ -270,6 +276,13 @@ void UPDSComponenteCombate::Restaurar()
     {
         Movimento->GravityScale = GravidadeNormal;
     }
+}
+
+void UPDSComponenteCombate::CarregarEstado(float NovaVida, int32 NovoChi, int64 NovosPontos)
+{
+    Vida = FMath::Clamp(NovaVida, 1.f, VidaMaxima);
+    Combo.Chi = FMath::Clamp(NovoChi, 0, ChiMaximo);
+    Combo.Pontos = FMath::Max<int64>(0, NovosPontos);
 }
 
 void UPDSComponenteCombate::Renascer()
@@ -739,6 +752,11 @@ void UPDSComponenteCombate::DescongelarTudo()
 void UPDSComponenteCombate::TremerCamera(float Forca) const
 {
     if (!TremorDeAcerto || Forca <= 0.f)
+    {
+        return;
+    }
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia && !Instancia->QuerTremor())
     {
         return;
     }

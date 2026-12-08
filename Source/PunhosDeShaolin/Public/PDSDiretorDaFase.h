@@ -66,6 +66,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
     float AlturaDeNascimento = 100.f;
 
+    // Segundos entre "fase concluída" e abrir a próxima (a tela de vitória da fase cabe aqui).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase", meta = (ClampMin = "0"))
+    float TempoAteAProximaFase = 4.f;
+
     // Desenha a arena trancada e as distâncias das ondas.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fase")
     bool bMostrarArena = false;
@@ -94,6 +98,10 @@ public:
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
     UFUNCTION(BlueprintCallable, Category = "Fase")
     void RecomecarFase();
+
+    // Desistir: volta ao menu (Esc na tela de fim de jogo).
+    UFUNCTION(BlueprintCallable, Category = "Fase")
+    void IrParaMenu();
 
     UFUNCTION(BlueprintPure, Category = "Fase")
     int32 GetVidas(const APDSLutador* Jogador) const;
@@ -126,6 +134,10 @@ private:
     float NoEixo(const FVector& Lugar) const;
     FVector NoMundo(float Eixo, float Lado) const;
     void Desenhar() const;
+    static int32 IndiceDoJogador(const APDSLutador* Jogador);
+    void ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const;
+    void ConcluirFase(const TArray<APDSLutador*>& Jogadores);
+    void AbrirProximaFase();
 
     FText NomeDaFase;
     float Comprimento = 0.f;
@@ -135,4 +147,5 @@ private:
     int32 JogadoresNaOnda = 1;
     bool bFimDeJogo = false;
     bool bTabelasOk = false;
+    FTimerHandle TimerDaProximaFase;
 };

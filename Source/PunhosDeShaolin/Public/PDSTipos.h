@@ -57,3 +57,46 @@ enum class EPDSDificuldade : uint8
     Normal,
     Dificil,
 };
+
+// Opções do menu principal (PDS::Regras::EItemDoMenu).
+UENUM(BlueprintType)
+enum class EPDSItemDoMenu : uint8
+{
+    NovoJogo,
+    Continuar,
+    Opcoes,
+    Sair,
+};
+
+UENUM(BlueprintType)
+enum class EPDSQualidade : uint8
+{
+    Alta,
+    Media,
+};
+
+// As opções guardadas em Saved/Progresso.txt, do jeito que a tela de opções lê e devolve.
+USTRUCT(BlueprintType)
+struct FPDSOpcoes
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções", meta = (ClampMin = "0", ClampMax = "1"))
+    float Musica = 0.7f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções", meta = (ClampMin = "0", ClampMax = "1"))
+    float Efeitos = 0.8f;
+
+    // Tremor de câmera nos golpes (há quem passe mal).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
+    bool bTremor = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
+    bool bTelaCheia = true;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
+    EPDSQualidade Qualidade = EPDSQualidade::Alta;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções")
+    bool bSangue = true;
+};
