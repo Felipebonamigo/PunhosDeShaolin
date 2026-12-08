@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 08/12/2026: PC-28 na nuvem (resultado da fase)
+- Núcleo `Nucleo/PDSResultado.*`, testado: ficha de cada monge, dez destaques em `Data/Destaques.csv` (um por monge,
+  sem empate, só com 2 ou mais), tela que espera todos. 992 conferências. Ficha contada no combate e no diretor;
+  a tela vem depois da cena do fim. Conferidor: 0 erros em 81.
+
 ## 08/12/2026: PC-27 na nuvem (cenas da história com legendas)
 - Núcleo `Nucleo/PDSHistoria.*`, testado: `Data/Cenas.csv` (18 cenas) e `Data/Falas.csv` (rascunho das falas, para
   o Felipe aprovar), adiantar e pular. 965 conferências. O diretor toca as cenas no começo, no chefe, na

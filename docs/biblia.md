@@ -192,6 +192,13 @@ Cenas curtas nos pontos do roteiro: no começo da fase, antes do chefe, na trans
 pula a cena. A transformação não para a luta. Tabelas em `Data/Cenas.csv` e `Data/Falas.csv` (falas em rascunho até
 o Felipe aprovar), regras em `Nucleo/PDSHistoria.*`.
 
-## 14. Fora do escopo por ora
+## 14. Resultado da fase
+
+No fim de cada fase, depois da cena: a ficha de cada monge lado a lado e destaques para quem brilhou em alguma coisa
+(derrubou mais, apanhou menos, levantou o companheiro, caiu mais vezes e voltou). Um destaque por monge, nenhum no
+empate, nenhum jogando sozinho: o placar é para rir junto, não para brigar. Tabela em `Data/Destaques.csv`, regras em
+`Nucleo/PDSResultado.*`.
+
+## 15. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
