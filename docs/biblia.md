@@ -36,7 +36,7 @@ finalizações, num visual fotorrealista.
 | A | Pulo; no ar, X ou Y é golpe aéreo |
 | B | Agarrar; perto de inimigo tonto, finaliza (parado, para frente ou para trás: três finalizações; especial com 50 de chi perto do tonto: a de chi) |
 | RB | Defender; com direção, esquiva |
-| RT | Poder de chi: parado, para a frente ou para trás escolhe qual dos 3 (trancado sai o primeiro) |
+| RT | Poder de chi: parado, para a frente ou para trás escolhe qual dos 3 (trancado sai o primeiro; "trás" é em relação a onde o monge olhava antes de virar, por 0,4 s) |
 | LT + RT | Fúria (chi cheio): 8 s com dano 1,5×, mais rapidez e sem ser interrompido; o chi não enche nela |
 | Os dois jogadores, RT juntos | Golpe Conjunto |
 

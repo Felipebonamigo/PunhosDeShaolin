@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: o "trás + RT" do poder
+- O monge vira para a mira a 900°/s, então o poder "para trás" quase nunca saía. O núcleo agora lembra para onde
+  ele olhava quando o analógico foi para o lado novo e usa esse olhar por 0,4 s (`FOlharAntesDaMira`). A finalização
+  não tinha o problema (compara com a direção do inimigo agarrado). Conferir no PC junto do PC-18. 3836 conferências.
+
 ## 09/12/2026: PC-50 na nuvem (santuário entre as fases)
 - Núcleo `Nucleo/PDSSantuario.*`, testado; o diretor abre o santuário depois do resultado e a próxima fase espera
   todos seguirem (ou 2 minutos). As compras usam a loja do PC-17. 3826 conferências.
