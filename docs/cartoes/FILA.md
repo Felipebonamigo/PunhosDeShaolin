@@ -42,6 +42,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-36](PC-36-trajes.md) | Vídeo de 30 s: na escolha, o Long passa do Manto do Templo para a Seda do Dragão e entra na fase com ela | nuvem pronta (C++ escrito, não compilado) |
 | [PC-37](PC-37-placar-local.md) | Vídeo de 30 s: fim de jogo, as três letras escolhidas com o direcional e o placar com a linha nova piscando | nuvem pronta (C++ escrito, não compilado) |
 | [PC-38](PC-38-desafio-do-dia.md) | Vídeo de 40 s: a tela do desafio de hoje com os dois modificadores e uma partida com eles valendo | nuvem pronta (C++ escrito, não compilado) |
+| [PC-39](PC-39-armas-do-cenario.md) | Vídeo de 40 s: pegar um bastão e um jarro do chão, bater até quebrar, arremessar, a arma que o inimigo larga | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

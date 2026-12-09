@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e cinco conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e seis conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -254,6 +254,15 @@ Noite das Elites, Jejum (sem chá)... Todo PC sorteia os mesmos no mesmo dia, se
 valem mais pontos. O recorde é só do dia e não entra no placar. Jogar em sete dias diferentes dá a conquista "Todo
 Dia". Tabela em `Data/Modificadores.csv`, regras em `Nucleo/PDSDesafioDoDia.*`.
 
-## 23. Fora do escopo por ora
+## 23. Armas do cenário
+
+Bastão de treino, lança quebrada, jarro de barro, galho nodoso, corrente do poço e tocha da torre: cada fase tem as
+suas, postas no chão ou largadas por inimigo comum. O monge pega com o botão de agarrar (quando não há ninguém para
+segurar) e bate com o soco e o chute de sempre, com o alcance e o peso da arma; cada golpe que acerta gasta um uso,
+e a arma quebra no último. Agarrar de novo arremessa: derruba quem pegar, e o jarro e a tocha se espatifam. Quem cai
+larga a arma. O especial é sempre do monge. Quebrar 20 armas dá a conquista "Tudo Serve". Tabela em
+`Data/Armas.csv`, regras em `Nucleo/PDSArmas.*`.
+
+## 24. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

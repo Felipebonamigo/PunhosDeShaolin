@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-39 na nuvem (armas do cenário) e correções da ponte
+- Núcleo `Nucleo/PDSArmas.*`, testado: 6 armas em `Data/Armas.csv` com usos, alcance, arremesso e as fases de cada
+  uma; o inimigo comum larga uma arma da fase 8% das vezes. Conquista "Tudo Serve" (26 conquistas). 3232
+  conferências. Ponte: `APDSArmaNoChao`; o agarrar pega e arremessa.
+- A revisão da ponte dos PC-34 a PC-38 achou 6 problemas, corrigidos: teclas padrão vazias no menu (instância tem
+  `LutadorDasTeclasPadrao`), cópias de mapa que ficavam no jogador, gatilhos perdidos na tecla trocada, edição de
+  iniciais que passava de partida, recorde do desafio na virada do dia, elite sem efeito no inimigo sem tabela.
+
 ## 09/12/2026: relatório de balanço
 - `Tools/gerar-balanco.sh` escreve `docs/balanco.md` com as regras do núcleo e as tabelas: vida, sequências de socos
   para derrubar e dano no monge de cada inimigo, por dificuldade, Aprendiz, elites e chefes por tamanho do grupo.
