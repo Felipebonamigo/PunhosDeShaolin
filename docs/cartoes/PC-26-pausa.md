@@ -1,8 +1,8 @@
 # PC-26: pausa com até 4 jogadores
 
 **Objetivo:** pausar a luta a qualquer hora. Start (Esc no teclado) de qualquer monge na luta pausa, e quem pausou é
-o dono do menu: só ele anda, confirma e volta; os outros esperam. Menu: Continuar, Opções, Recomeçar a fase, Voltar
-ao menu. As duas últimas perguntam "Tem certeza?" com o Não marcado. Um controle de quem está na luta que se
+o dono do menu: só ele anda, confirma e volta; os outros esperam. Menu: Continuar, Opções, Modo foto (PC-54),
+Recomeçar a fase, Voltar ao menu. As duas últimas perguntam "Tem certeza?" com o Não marcado. Um controle de quem está na luta que se
 desconecta pausa o jogo, com ele de dono.
 **O que o Felipe vê:** vídeo de 45 s com 2 controles: o jogador 2 pausa, o 1 tenta mexer e não consegue, o 2 abre as
 opções, desiste de voltar ao menu, recomeça a fase; depois um controle desligado pausa sozinho.

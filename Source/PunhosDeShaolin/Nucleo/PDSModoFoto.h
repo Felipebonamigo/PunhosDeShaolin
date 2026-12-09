@@ -1,6 +1,6 @@
 // PUNHOS DE SHAOLIN — o modo foto, aberto pela pausa. Regras puras, sem Unreal (ver PDSRegras.h).
 //
-// Bíblia, seção 37: o jogo é para ser bonito de ver, e o jogador vai querer guardar o golpe. Na pausa, o item "Modo
+// Bíblia, seção 36: o jogo é para ser bonito de ver, e o jogador vai querer guardar o golpe. Na pausa, o item "Modo
 // foto" solta a câmera do grupo: quem pausou (o dono) a leva para onde quiser dentro de um raio em volta do ponto que
 // a câmera olhava (não dá para atravessar o mapa nem ver por trás do cenário), gira, aproxima e escolhe filtro,
 // desfoque e vinheta num painel. Confirmar esconde o painel para a foto (a captura é a da Steam, F12, ou a do

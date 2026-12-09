@@ -344,6 +344,13 @@ acertos, o inimigo tonto pede "FINALIZE!", e há "ARREMESSO!", "FINALIZAÇÃO", 
 vermelho na morte por finalização (a opção "clarões" suaviza). A chegada e a queda do chefe tremem a tela. Regras em
 `Nucleo/PDSAnuncios.*`.
 
-## 36. Fora do escopo por ora
+## 36. Modo foto
+
+Na pausa, o dono dela solta a câmera: anda até 15 m em volta do grupo (sem atravessar parede nem o chão), gira,
+inclina e escolhe campo de visão, desfoque, foco, filtro (Natural, Preto e branco, Sépia, Nanquim, Entardecer,
+Inverno) e vinheta. Um botão esconde o painel para a foto. O jogo fica parado; ao sair, a câmera volta ao grupo.
+Regras em `Nucleo/PDSModoFoto.*`.
+
+## 37. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

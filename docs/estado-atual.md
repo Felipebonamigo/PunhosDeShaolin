@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: modo foto (PC-54)
+- A pausa ganhou "Modo foto": o dono solta a câmera (até 15 m do grupo, sem atravessar parede nem o chão), com
+  campo de visão, desfoque, foco, 6 filtros e vinheta; um botão esconde o painel. A câmera e a pós-produção voltam
+  como estavam ao sair. Núcleo em `Nucleo/PDSModoFoto.*`, 4063 conferências; ponte não compilada.
+
 ## 09/12/2026: auditoria dos dados e a conquista dos vasos
 - Cruzei as tabelas com o roteiro e a bíblia: tudo se referencia certo; acertados só textos. A dica da Fúria (é
   segurar e apertar o especial), a "estrela" do Arqueiro que os monges não têm, os trajes de chefe trocados de tema,
