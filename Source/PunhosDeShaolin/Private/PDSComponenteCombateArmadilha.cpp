@@ -85,7 +85,8 @@ void UPDSComponenteCombate::Enroscar(float Segundos)
     }
     InterromperGolpe();
     SoltarPreso();
-    MudarEstado(EPDSEstado::Atingido);
+    // Enroscado fica tonto (pode ser finalizado); quem não pode ficar tonto (o chefe) só fica preso.
+    MudarEstado(bPodeFicarTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
     DuracaoForcada = Segundos;
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {

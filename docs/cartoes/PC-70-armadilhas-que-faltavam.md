@@ -34,7 +34,7 @@ inimigo enroscado nas correntes e finalizado, o vitral estourando, e o ritual pu
 4. Troncos: arrastar `InicioDoTronco` e `FimDoTronco` no mapa; a malha do tronco deita no eixo Y do componente (o giro
    é em torno dele). Conferir que quem está no caminho leva um golpe só por passada.
 5. Correntes: quem é jogado para no ar e cai ali, enroscado 2 s (animação de enroscado, se houver; senão a de
-   atingido). Conferir que o monge pode finalizar o enroscado se ele também ficou tonto, e que o chefe solta em 1 s.
+   atingido). Enroscado fica tonto: conferir que o monge pode finalizá-lo, e que o chefe (que não fica tonto) só fica preso 1 s.
 6. Vitral: quebra uma vez só; depois some a malha e não acerta mais ninguém. Cacos e som de vidro.
 7. Ritual: só na arena do chefe final; conferir que a marca do aviso cobre o círculo todo.
 8. Vídeo em `docs/img/pc-70/armadilhas.mp4`.

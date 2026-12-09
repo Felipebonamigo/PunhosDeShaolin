@@ -502,7 +502,7 @@ public:
     // As raízes: preso no lugar por `Segundos`, de pé (cambaleando, sem agir).
     void Prender(float Segundos);
 
-    // As correntes: quem chega voando fica enroscado por `Segundos` (para no ar e cai ali mesmo, sem agir).
+    // As correntes: quem chega voando fica enroscado por `Segundos` (para no ar e cai ali mesmo, tonto: pode ser finalizado).
     void Enroscar(float Segundos);
 
     // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
