@@ -63,6 +63,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-57](PC-57-camera-lenta-do-fim.md) | Vídeo de 40 s: a última Sombra da arena em câmera lenta e a volta da câmera no Mestre Sombra derrotado | nuvem pronta (C++ escrito, não compilado) |
 | [PC-58](PC-58-continuar.md) | Vídeo de 30 s: o grupo cai sem vidas, a contagem "CONTINUAR?", o Start e a volta com os pontos zerados; depois a contagem até o fim | nuvem pronta (C++ escrito, não compilado) |
 | [PC-59](PC-59-vibracao-do-controle.md) | Sentir com o controle: uma luta da fase 1 com a vibração em 100% e em 30% | nuvem pronta (C++ escrito, não compilado) |
+| [PC-60](PC-60-aviso-pelas-costas.md) | Vídeo de 20 s: um monge cercado, as marcas dos golpes de trás no chão e a esquiva na hora | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

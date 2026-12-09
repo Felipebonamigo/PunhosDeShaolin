@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: aviso de golpe pelas costas (PC-60)
+- No cerco de 360°, o inimigo que prepara um golpe pelas costas de um monge acende uma marca no chão em volta dele,
+  apontando para o inimigo e enchendo até a hora do acerto (até 3). Núcleo em `Nucleo/PDSAvisoDeGolpe.*`, 4247
+  conferências; ponte não compilada; a marca em si (decal) é do PC.
+
 ## 09/12/2026: revisão do PC-57/58
 - A câmera lenta curta vinha logo depois da do chefe e podia deixar o mundo lento na tela de resultado e no
   santuário: agora o relógio anda neles e a curta não vem depois da do chefe. No Continuar: quem entra de pé

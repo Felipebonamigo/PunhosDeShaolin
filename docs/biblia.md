@@ -382,6 +382,12 @@ Cada controle sente o próprio monge: um toque curto no soco que entra, um baque
 leva, os dois motores na queda, na finalização e na Fúria, um zumbido seco na esquiva perfeita. A opção de
 vibração escala tudo; pausado, o controle fica quieto.
 
-## 42. Fora do escopo por ora
+## 42. Aviso de golpe pelas costas
+
+No cerco de 360°, o inimigo de trás não pega ninguém de surpresa: enquanto prepara um golpe contra um monge, fora
+da vista dele, uma marca no chão em volta do monge, na cor do jogador, aponta para o inimigo e enche até a hora do
+acerto. Até 3 marcas por monge. Regras em `Nucleo/PDSAvisoDeGolpe.*`.
+
+## 43. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
