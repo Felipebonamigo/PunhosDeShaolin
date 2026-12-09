@@ -68,6 +68,14 @@ void UPDSInstanciaDoJogo::Init()
     // Sem arquivo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
     FFileHelper::LoadFileToString(Texto, *CaminhoDoProgresso());
     Progresso = LerProgresso(std::string(TCHAR_TO_UTF8(*Texto)));
+    if (LutadorDasTeclasPadrao)
+    {
+        GetDefault<APDSLutador>(LutadorDasTeclasPadrao)->AnotarPadroesEm(this);
+    }
+    else
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("LutadorDasTeclasPadrao vazio: as teclas padrão só aparecem nas opções depois da primeira luta."));
+    }
 
     // As melhorias que a experiência compra.
     FString TextoDasMelhorias;
@@ -456,6 +464,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
         return false;
     }
     FaseAtual = Fase;
+    FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     AplicarControles();
     UGameplayStatics::OpenLevel(this, FName(UTF8_TO_TCHAR(Linha->Mapa.c_str())));
@@ -466,8 +475,27 @@ void UPDSInstanciaDoJogo::IrParaMenu()
 {
     FaseAtual = 0;
     bDesafioDoDia = false;
+    FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
+}
+
+void UPDSInstanciaDoJogo::FecharIniciais()
+{
+    // Saiu do mapa com a tela de iniciais aberta: fica o que já estava escrito, e a edição não passa para a próxima partida.
+    if (!bEscrevendoIniciais)
+    {
+        return;
+    }
+    EscreverIniciaisNaLinha();
+    if (IniciaisValidas(EditorDeIniciais.Letras))
+    {
+        Progresso.Placar.UltimasIniciais = EditorDeIniciais.Letras;
+    }
+    bEscrevendoIniciais = false;
+    PosicaoEmEdicao = -1;
+    EditorDeIniciais = FEditorDeIniciais();
+    Salvar();
 }
 
 bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas)
@@ -722,6 +750,16 @@ EPDSMedalha UPDSInstanciaDoJogo::GetMedalhaDoTempo(int32 Fase, float Tempo) cons
 
 EPDSResultadoDaTroca UPDSInstanciaDoJogo::TrocarTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, FKey Tecla)
 {
+    // Sem o padrão do perfil não dá para ver conflito (a tecla nova acabaria em dois botões): não troca.
+    bool bTemPadrao = false;
+    for (const std::string& Padrao : PadroesDasTeclas.Perfis[static_cast<int32>(Perfil)].Tecla)
+    {
+        bTemPadrao = bTemPadrao || !Padrao.empty();
+    }
+    if (!bTemPadrao)
+    {
+        return EPDSResultadoDaTroca::NaoServe;
+    }
     const EResultadoDaTroca Resultado = PDS::Regras::TrocarTecla(Progresso.Teclas, PadroesDasTeclas, static_cast<EPerfilDeTeclas>(Perfil),
         static_cast<EBotaoDoJogo>(Botao), std::string(TCHAR_TO_UTF8(*Tecla.GetFName().ToString())));
     if (Resultado == EResultadoDaTroca::Trocou || Resultado == EResultadoDaTroca::Permutou)
@@ -797,12 +835,14 @@ bool UPDSInstanciaDoJogo::AbrirDesafioDoDia()
     {
         return false;
     }
-    EfeitoDoDia = SomarModificadores(ModificadoresDoDia(TabelaDeModificadores, Hoje()));
+    const FData Dia = Hoje();
+    EfeitoDoDia = SomarModificadores(ModificadoresDoDia(TabelaDeModificadores, Dia));
     if (!AbrirSobrevivencia())
     {
         return false;
     }
     bDesafioDoDia = true;
+    DiaDoDesafio = Dia;
     return true;
 }
 
@@ -843,7 +883,7 @@ bool UPDSInstanciaDoJogo::RegistrarSobrevivencia(int32 Vencidas, int64 Pontos)
     // O desafio do dia tem o recorde dele (as regras mudam todo dia: não entra no placar nem no recorde da arena).
     if (bDesafioDoDia)
     {
-        const bool bDoDia = AnotarDesafioDoDia(Progresso.DesafioDoDia, Hoje(), Vencidas, Pontos);
+        const bool bDoDia = AnotarDesafioDoDia(Progresso.DesafioDoDia, DiaDoDesafio, Vencidas, Pontos);
         Salvar();
         ConferirAgora();
         return bDoDia;

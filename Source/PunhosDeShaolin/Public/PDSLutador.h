@@ -14,6 +14,7 @@ class UInputMappingContext;
 class UPDSComponenteCombate;
 class UPDSComponenteSangue;
 class UPDSComponenteSom;
+class UPDSInstanciaDoJogo;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -124,12 +125,16 @@ public:
 
 protected:
     virtual void NotifyControllerChanged() override;
+    virtual void UnPossessed() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 public:
     // Refaz os mapas de controle (o teclado se divide ou se junta quando alguém entra ou um controle chega).
     UFUNCTION(BlueprintCallable, Category = "Controles")
     void LigarMapas();
+
+    // Passa à instância as teclas padrão dos mapas (serve no objeto padrão da classe, sem mundo).
+    void AnotarPadroesEm(UPDSInstanciaDoJogo* Instancia) const;
 
     // ── Traje (Data/Trajes.csv; regras em Nucleo/PDSTrajes.h) ────────────────────────────
     // O diretor veste no começo da fase o traje que o jogador escolheu. Só aparência: o Blueprint troca as malhas e
@@ -146,7 +151,8 @@ private:
     // Trocar os botões (Nucleo/PDSControles.h): a ação de cada botão (do WASD ou a própria), o padrão lido dos
     // assets e a cópia do mapa com as teclas do jogador (o asset nunca muda).
     UInputAction* AcaoDoBotao(PDS::Regras::EBotaoDoJogo Botao, bool bWasd) const;
-    void AnotarPadroes(const UInputMappingContext* Mapa, PDS::Regras::EPerfilDeTeclas Perfil, bool bWasd) const;
+    void AnotarPadroes(UPDSInstanciaDoJogo* Instancia, const UInputMappingContext* Mapa, PDS::Regras::EPerfilDeTeclas Perfil, bool bWasd) const;
+    void DesligarMapas();
     UInputMappingContext* MapaComTeclas(UInputMappingContext* Base, bool bWasd, bool bControleETeclado, PDS::Regras::EPerfilDeTeclas Perfil);
 
     // Os mapas ligados agora (o asset ou a cópia), para tirar quando refizer.

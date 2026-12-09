@@ -46,6 +46,11 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jogo")
     FName MapaDoMenu = TEXT("L_Menu");
 
+    // O lutador de onde saem as teclas padrão (os mapas de controle dele), lidas já no Init: a tela de opções do
+    // menu principal mostra e troca as teclas certas antes da primeira luta.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jogo|Controles")
+    TSubclassOf<APDSLutador> LutadorDasTeclasPadrao;
+
     // Volume das opções: o mix é empurrado uma vez e cada classe de som ganha o volume guardado.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jogo|Som")
     TObjectPtr<USoundMix> MixDasOpcoes;
@@ -483,6 +488,9 @@ private:
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
     static PDS::Regras::FData Hoje();
+    // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
+    PDS::Regras::FData DiaDoDesafio;
+    void FecharIniciais();
     PDS::Regras::FEditorDeIniciais EditorDeIniciais;
     bool bEscrevendoIniciais = false;
     EPDSModoDoPlacar ModoEmEdicao = EPDSModoDoPlacar::Historia;

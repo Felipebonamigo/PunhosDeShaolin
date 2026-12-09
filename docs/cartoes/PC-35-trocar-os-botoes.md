@@ -20,6 +20,10 @@ o X, sozinho); volta ao jogo e o monge soca com o A.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+   Na Blueprint da instância do jogo, pôr em `LutadorDasTeclasPadrao` o Blueprint do monge (o que tem os mapas de
+   controle): é dele que saem as teclas padrão já no menu principal. Vazio, a troca devolve `NaoServe` até a
+   primeira luta. Se algum botão usa gatilho por ligação (segurar, tocar), conferir que ele continua igual depois
+   de trocado.
 2. `WBP_Opcoes`, aba Controles: um seletor por perfil (Controle, Teclado, Setas, WASD) e, para cada um dos sete
    botões, um `InputKeySelector` que mostra `GetTecla` e chama `TrocarTecla`. Mensagem curta para `NaoServe` ("Essa
    tecla não pode ser usada") e `DoOutroLado` ("Essa tecla é do outro jogador"). Botão "Voltar ao padrão".

@@ -6,6 +6,8 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
+#include "InputModifiers.h"
+#include "InputTriggers.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -75,7 +77,15 @@ void APDSLutador::NotifyControllerChanged()
     LigarMapas();
 }
 
-void APDSLutador::LigarMapas()
+void APDSLutador::UnPossessed()
+{
+    // Antes do Super, que solta o controle: as cópias do mapa são deste lutador e não podem ficar no jogador local
+    // (o monge que renasce ligaria as dele por cima, e a tecla antiga continuaria valendo).
+    DesligarMapas();
+    Super::UnPossessed();
+}
+
+void APDSLutador::DesligarMapas()
 {
     const APlayerController* Controle = Cast<APlayerController>(GetController());
     UEnhancedInputLocalPlayerSubsystem* Subsistema = Controle && Controle->GetLocalPlayer()
@@ -93,14 +103,31 @@ void APDSLutador::LigarMapas()
         if (Mapa) { Subsistema->RemoveMappingContext(Mapa); }
     }
     MapasLigados.Reset();
-    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+}
+
+void APDSLutador::AnotarPadroesEm(UPDSInstanciaDoJogo* Instancia) const
+{
     // O padrão de cada perfil sai dos assets (a tela de opções mostra a tecla certa mesmo sem nada trocado).
+    AnotarPadroes(Instancia, MapaDeControles, EPerfilDeTeclas::Controle, false);
+    AnotarPadroes(Instancia, MapaDeControles, EPerfilDeTeclas::Teclado, false);
+    AnotarPadroes(Instancia, MapaDasSetas, EPerfilDeTeclas::Setas, false);
+    AnotarPadroes(Instancia, MapaDoWasd, EPerfilDeTeclas::Wasd, true);
+}
+
+void APDSLutador::LigarMapas()
+{
+    const APlayerController* Controle = Cast<APlayerController>(GetController());
+    UEnhancedInputLocalPlayerSubsystem* Subsistema = Controle && Controle->GetLocalPlayer()
+        ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controle->GetLocalPlayer()) : nullptr;
+    if (!Subsistema)
+    {
+        return;
+    }
+    DesligarMapas();
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (Instancia)
     {
-        AnotarPadroes(MapaDeControles, EPerfilDeTeclas::Controle, false);
-        AnotarPadroes(MapaDeControles, EPerfilDeTeclas::Teclado, false);
-        AnotarPadroes(MapaDasSetas, EPerfilDeTeclas::Setas, false);
-        AnotarPadroes(MapaDoWasd, EPerfilDeTeclas::Wasd, true);
+        AnotarPadroesEm(Instancia);
     }
     const bool bDividido = Instancia && Instancia->TecladoDividido() && MapaDasSetas && MapaDoWasd;
     const int32 Indice = UGameplayStatics::GetPlayerControllerID(const_cast<APlayerController*>(Controle));
@@ -152,9 +179,8 @@ UInputAction* APDSLutador::AcaoDoBotao(EBotaoDoJogo Botao, bool bWasd) const
     return nullptr;
 }
 
-void APDSLutador::AnotarPadroes(const UInputMappingContext* Mapa, EPerfilDeTeclas Perfil, bool bWasd) const
+void APDSLutador::AnotarPadroes(UPDSInstanciaDoJogo* Instancia, const UInputMappingContext* Mapa, EPerfilDeTeclas Perfil, bool bWasd) const
 {
-    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (!Mapa || !Instancia)
     {
         return;
@@ -221,11 +247,19 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
                 continue;
             }
             // Tira as teclas do mesmo tipo (controle ou teclado) deste botão e põe a do jogador.
+            // A ligação nova herda os gatilhos (segurar, tocar) e modificadores da primeira que sai.
             TArray<FKey, TInlineAllocator<4>> Antigas;
+            TArray<TObjectPtr<UInputTrigger>> Gatilhos;
+            TArray<TObjectPtr<UInputModifier>> Modificadores;
             for (const FEnhancedActionKeyMapping& Ligacao : Copia->GetMappings())
             {
                 if (Ligacao.Action == Acao && Ligacao.Key.IsGamepadKey() == bDoControle)
                 {
+                    if (Antigas.IsEmpty())
+                    {
+                        Gatilhos = Ligacao.Triggers;
+                        Modificadores = Ligacao.Modifiers;
+                    }
                     Antigas.Add(Ligacao.Key);
                 }
             }
@@ -233,7 +267,9 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
             {
                 Copia->UnmapKey(Acao, Antiga);
             }
-            Copia->MapKey(Acao, FKey(FName(UTF8_TO_TCHAR(Deste.Tecla[b].c_str()))));
+            FEnhancedActionKeyMapping& Nova = Copia->MapKey(Acao, FKey(FName(UTF8_TO_TCHAR(Deste.Tecla[b].c_str()))));
+            Nova.Triggers = Gatilhos;
+            Nova.Modifiers = Modificadores;
         }
     }
     return Copia;
