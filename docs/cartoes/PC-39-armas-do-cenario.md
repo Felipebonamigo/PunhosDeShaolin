@@ -13,8 +13,9 @@ larga a arma e o parceiro pega.
   nodoso, corrente do poço, tocha da torre), com as fases em que cada uma aparece. 3232 conferências.
 - `APDSArmaNoChao`: a arma posta no nível ou caída (`IdDaArma`, `Usos`; 0 = nova). Desce até o chão ao nascer.
 - `UPDSComponenteCombate`:
-  - o agarrar pega a arma mais perto (`RaioDePegarArma`, 130 cm) quando não há ninguém para segurar;
-  - com arma na mão, o agarrar arremessa (projétil que derruba; a arma que não quebra cai onde ele parar);
+  - o agarrar pega a arma mais perto (`RaioDePegarArma`, 130 cm) quando não há ninguém que dê para segurar;
+  - com arma na mão, o agarrar arremessa (projétil que derruba; a arma que não quebra cai onde ele parar), menos
+    perto de um tonto: aí finaliza e a arma cai no chão;
   - soco e chute com a arma usam o dano, o alcance e a natureza dela, e gastam um uso por golpe que acerta;
   - quem cai, é agarrado ou morre larga a arma com os usos que sobraram;
   - `TemArma`, `GetArma`, `GetUsosDaArma` e os eventos `AoMudarArma` e `AoQuebrarArma`.
@@ -33,7 +34,9 @@ larga a arma e o parceiro pega.
    de arma, com a malha girando no ar (sem ele voa o projétil puro, sem malha).
 5. HUD: um ícone pequeno da arma com os usos ao lado da vida.
 6. Conferir jogando:
-   - o agarrar ainda agarra e finaliza quando há inimigo perto; a arma só é pega quando não há;
+   - o agarrar ainda agarra e finaliza quando há inimigo perto; a arma é pega quando não há ninguém que dê para
+     segurar (nem o chefe na frente impede);
+   - com arma na mão, perto de um tonto, o agarrar finaliza (a arma cai); longe, arremessa;
    - o bastão quebra no oitavo golpe que acerta; o giro que acerta três vezes gasta um uso só;
    - o especial (custa chi) sai sem a arma e não gasta;
    - o jarro arremessado quebra; o bastão arremessado volta ao chão com os usos que tinha;

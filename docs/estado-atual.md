@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão da ponte dos PC-39 a PC-41
+- 6 bugs corrigidos: arma arremessada sumia em inimigo colado; com arma, o agarrar não finalizava o tonto; arma não
+  era pega com alguém na frente; vencer o Desafio dos Quatro não encerrava a partida; "tentar de novo" levava as
+  iniciais abertas; inimigo sem tabela sem a velocidade do desafio do dia. Mais 4 ajustes menores.
+
 ## 09/12/2026: PC-43 na nuvem (estatísticas)
 - Núcleo `Nucleo/PDSEstatisticas.*`, testado: as linhas da tela do menu, com o texto em português. 3447
   conferências. Achado: tempo jogado, itens e quedas existiam no progresso, mas a ponte nunca somava; agora soma.
