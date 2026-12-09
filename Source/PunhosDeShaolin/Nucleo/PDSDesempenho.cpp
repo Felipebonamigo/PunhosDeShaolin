@@ -1,0 +1,55 @@
+// PUNHOS DE SHAOLIN — o perfil de desempenho por plataforma (ver PDSDesempenho.h).
+#include "PDSDesempenho.h"
+
+#include "PDSSangue.h"
+
+#include <cctype>
+
+namespace PDS
+{
+namespace Regras
+{
+
+const char* NomeDoPerfilDeDesempenho(EPerfilDeDesempenho Perfil)
+{
+    return Perfil == EPerfilDeDesempenho::Portatil ? "portatil" : "completo";
+}
+
+bool LerPerfilDeDesempenho(const std::string& Nome, EPerfilDeDesempenho& Saida)
+{
+    if (Nome == "completo") { Saida = EPerfilDeDesempenho::Completo; return true; }
+    if (Nome == "portatil") { Saida = EPerfilDeDesempenho::Portatil; return true; }
+    return false;
+}
+
+EPerfilDeDesempenho PerfilDaPlataforma(const std::string& NomeDaPlataforma)
+{
+    std::string Nome = NomeDaPlataforma;
+    for (char& C : Nome) C = static_cast<char>(std::tolower(static_cast<unsigned char>(C)));
+    return Nome.find("switch") != std::string::npos ? EPerfilDeDesempenho::Portatil : EPerfilDeDesempenho::Completo;
+}
+
+FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil)
+{
+    FLimitesDeEfeitos L;
+    L.PartesNoChao = PartesNoChaoNoMaximo;
+    L.Manchas = ManchasNoMaximo;
+    L.TempoDasPartes = TempoDasPartes;
+    L.TempoDasManchas = TempoDasManchas;
+    L.Jatos = JatosNoMaximo;
+    L.EscalaDeEfeitos = 1.f;
+    if (Perfil == EPerfilDeDesempenho::Portatil)
+    {
+        // Metade do que fica no chão e por menos tempo; o sangue continua forte no golpe (a violência é a mesma).
+        L.PartesNoChao = 12;
+        L.Manchas = 30;
+        L.TempoDasPartes = 20.f;
+        L.TempoDasManchas = 45.f;
+        L.Jatos = 4;
+        L.EscalaDeEfeitos = 0.5f;
+    }
+    return L;
+}
+
+} // namespace Regras
+} // namespace PDS

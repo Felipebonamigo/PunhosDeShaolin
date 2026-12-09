@@ -15,6 +15,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDoDia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDesempenho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGravacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesenhosDeBotao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
@@ -5174,6 +5175,35 @@ void ConfirmarNaPlataforma()
         == "Enter Esc");
 }
 
+void PerfilDeDesempenho()
+{
+    CasoAtual = "perfil de desempenho";
+    CONFERIR(PerfilDaPlataforma("Windows") == EPerfilDeDesempenho::Completo);
+    CONFERIR(PerfilDaPlataforma("PS5") == EPerfilDeDesempenho::Completo);
+    CONFERIR(PerfilDaPlataforma("XSX") == EPerfilDeDesempenho::Completo);
+    CONFERIR(PerfilDaPlataforma("Switch2") == EPerfilDeDesempenho::Portatil);
+    CONFERIR(PerfilDaPlataforma("Switch") == EPerfilDeDesempenho::Portatil);
+    const FLimitesDeEfeitos C = LimitesDoPerfil(EPerfilDeDesempenho::Completo);
+    const FLimitesDeEfeitos P = LimitesDoPerfil(EPerfilDeDesempenho::Portatil);
+    // O completo é o de sempre (as constantes do sangue).
+    CONFERIR(C.PartesNoChao == PartesNoChaoNoMaximo && C.Manchas == ManchasNoMaximo && C.Jatos == JatosNoMaximo);
+    CONFERIR(C.TempoDasPartes == TempoDasPartes && C.TempoDasManchas == TempoDasManchas && C.EscalaDeEfeitos == 1.f);
+    // O portátil tem menos de tudo, mas nunca zero (o sangue continua lá).
+    CONFERIR(P.PartesNoChao < C.PartesNoChao && P.PartesNoChao > 0);
+    CONFERIR(P.Manchas < C.Manchas && P.Manchas > 0);
+    CONFERIR(P.TempoDasPartes < C.TempoDasPartes && P.TempoDasManchas < C.TempoDasManchas);
+    CONFERIR(P.TempoDasManchas > 5.f);     // a ponte some a mancha nos últimos 5 s
+    CONFERIR(P.Jatos < C.Jatos && P.Jatos > 0);
+    CONFERIR(P.EscalaDeEfeitos > 0.f && P.EscalaDeEfeitos < 1.f);
+    for (EPerfilDeDesempenho Perfil : {EPerfilDeDesempenho::Completo, EPerfilDeDesempenho::Portatil})
+    {
+        EPerfilDeDesempenho Lido = EPerfilDeDesempenho::Completo;
+        CONFERIR(LerPerfilDeDesempenho(NomeDoPerfilDeDesempenho(Perfil), Lido) && Lido == Perfil);
+    }
+    EPerfilDeDesempenho Lixo = EPerfilDeDesempenho::Completo;
+    CONFERIR(!LerPerfilDeDesempenho("ultra", Lixo));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5261,6 +5291,7 @@ int main()
     Gravacao();
     ComandoComMarcasDaLista();
     ConfirmarNaPlataforma();
+    PerfilDeDesempenho();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

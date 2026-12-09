@@ -1,0 +1,39 @@
+// PUNHOS DE SHAOLIN — o perfil de desempenho por plataforma. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// A jogabilidade é a mesma em todo lugar (os números do combate não mudam). O que muda é o quanto de efeito fica
+// na tela: partes e manchas de sangue no chão, por quanto tempo, quantos jatos, e uma escala para as partículas
+// (o Niagara lê "EscalaDeEfeitos"). O PC, o PlayStation 5 e o Xbox Series X|S usam o perfil completo; o Switch 2,
+// o portátil (decisão do Felipe, 09/12/2026: ele entra com perfil próprio). A luz (Lumen ou não) e a resolução são
+// da configuração de aparelho de cada plataforma, não daqui.
+#pragma once
+
+#include <string>
+
+namespace PDS
+{
+namespace Regras
+{
+
+enum class EPerfilDeDesempenho { Completo, Portatil };
+
+struct FLimitesDeEfeitos
+{
+    int PartesNoChao = 24;
+    int Manchas = 60;
+    float TempoDasPartes = 30.f;        // s até a parte sumir
+    float TempoDasManchas = 90.f;       // s até a mancha sumir
+    int Jatos = 7;                      // jatos de sangue por acerto, no máximo
+    float EscalaDeEfeitos = 1.f;        // multiplica a quantidade de partículas
+};
+
+const char* NomeDoPerfilDeDesempenho(EPerfilDeDesempenho Perfil);   // "completo", "portatil"
+bool LerPerfilDeDesempenho(const std::string& Nome, EPerfilDeDesempenho& Saida);
+
+// O perfil da plataforma, pelo nome que a Unreal dá (UGameplayStatics::GetPlatformName): portátil no Switch 2;
+// completo no resto.
+EPerfilDeDesempenho PerfilDaPlataforma(const std::string& NomeDaPlataforma);
+
+FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil);
+
+} // namespace Regras
+} // namespace PDS
