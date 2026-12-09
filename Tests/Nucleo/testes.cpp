@@ -4678,8 +4678,10 @@ void Quique()
     const FPlano Parede{ -1.f, 0.f };   // parede à direita (+X), normal apontando de volta
     // Rápido contra a parede: quica; devagar ou de raspão: não.
     CONFERIR(QuicaNaParede(Q, FPlano{ 800.f, 0.f }, Parede));
-    CONFERIR(!QuicaNaParede(Q, FPlano{ 300.f, 0.f }, Parede));
+    CONFERIR(!QuicaNaParede(Q, FPlano{ 200.f, 0.f }, Parede));
     CONFERIR(!QuicaNaParede(Q, FPlano{ 100.f, 900.f }, Parede));
+    // O terceiro soco (recuo 350) quica.
+    CONFERIR(QuicaNaParede(Q, FPlano{ 350.f, 0.f }, Parede));
     CONFERIR(!QuicaNaParede(Q, FPlano{ -800.f, 0.f }, Parede));   // indo embora da parede
     CONFERIR(!QuicaNaParede(Q, FPlano{ 800.f, 0.f }, FPlano{ 0.f, 0.f }));
     // A volta: o que ia contra volta com 45%; o que ia ao longo fica pela metade.

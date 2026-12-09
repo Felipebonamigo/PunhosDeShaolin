@@ -133,7 +133,7 @@ struct FAcertoResultado
     float DanoAplicado = 0;
     float VidaRestante = 0;
     EReacao Reacao = EReacao::Atingido;
-    float VelocidadeVertical = 0;   // cm/s, para cima
+    float VelocidadeVertical = 0;   // cm/s, para cima (negativa: cravado, para baixo)
     float VelocidadeHorizontal = 0; // cm/s, no sentido do golpe
     bool Forte = false;             // som e efeito de acerto forte
     bool Aparado = false;           // o alvo aparou (Nucleo/PDSAparar.h): não conta como acerto para quem bateu
