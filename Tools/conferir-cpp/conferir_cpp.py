@@ -214,6 +214,15 @@ def conferir_cabecalho(caminho, texto, limpo, modulo, achados):
             achados.append(('AVISO', caminho, linha_de(limpo, abre), f'{nome} liga o Tick no cabeçalho: confira se precisa (desempenho é requisito)'))
         for f in re.finditer(r'UFUNCTION\s*\(([^)]*)\)', corpo):
             esp = f.group(1)
+            # Método const com BlueprintCallable vira Pure na Unreal (sem pino de execução, reavaliado a cada uso do
+            # resultado). Escapou no PC-44 e no PC-46, em funções que leem arquivo; a revisão achou (09/12/2026).
+            if 'BlueprintCallable' in esp and 'BlueprintPure' not in esp:
+                assinatura = re.match(r'[^;{]*?\)\s*const\b', corpo[f.end():])
+                if assinatura:
+                    nomef = re.search(r'(\w+)\s*\(', assinatura.group(0))
+                    achados.append(('ERRO', caminho, linha_de(limpo, abre + f.start()),
+                        f'{nome}::{nomef.group(1) if nomef else "?"} é const e BlueprintCallable: a Unreal a trata como Pure; '
+                        'escreva BlueprintPure (se é barata) ou BlueprintPure = false (se tem efeito ou custa)'))
             if re.search(r'\b(Server|Client|NetMulticast|BlueprintNativeEvent)\b', esp):
                 nomef = re.search(r'(\w+)\s*\(', corpo[f.end():])
                 if nomef:
