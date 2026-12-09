@@ -29,6 +29,7 @@ using PDS::Regras::EBotaoDoJogo;
 using PDS::Regras::EPerfilDeTeclas;
 using PDS::Regras::FTeclas;
 using PDS::Regras::FTeclasDoPerfil;
+using PDS::Regras::FTeclasFixasDoPerfil;
 using PDS::Regras::NumeroDeBotoes;
 
 APDSLutador::APDSLutador()
@@ -200,6 +201,23 @@ void APDSLutador::AnotarPadroes(UPDSInstanciaDoJogo* Instancia, const UInputMapp
         }
     }
     Instancia->AnotarPadraoDasTeclas(Perfil, Padrao);
+
+    // As que não trocam (andar, golpe direcional, provocar), só para o desenho das marcas nas dicas.
+    FTeclasFixasDoPerfil Fixas;
+    const auto Juntar = [&](const UInputAction* Acao, std::vector<std::string>& Saida)
+    {
+        for (const FEnhancedActionKeyMapping& Ligacao : Mapa->GetMappings())
+        {
+            if (Acao && Ligacao.Action == Acao && Ligacao.Key.IsGamepadKey() == bDoControle)
+            {
+                Saida.push_back(TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString()));
+            }
+        }
+    };
+    Juntar(bWasd ? AcoesDoWasd.Mover.Get() : AcaoMover.Get(), Fixas.Mover);
+    Juntar(bWasd ? nullptr : AcaoDirecional.Get(), Fixas.Direcional);
+    Juntar(bWasd ? AcoesDoWasd.Provocar.Get() : AcaoProvocar.Get(), Fixas.Provocar);
+    Instancia->AnotarTeclasFixas(Perfil, Fixas);
 }
 
 UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, bool bWasd, bool bControleETeclado, EPerfilDeTeclas Perfil)

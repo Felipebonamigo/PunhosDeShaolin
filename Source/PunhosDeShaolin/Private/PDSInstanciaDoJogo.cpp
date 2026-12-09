@@ -9,6 +9,7 @@
 #include "GameMapsSettings.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
+#include "GameFramework/InputDeviceSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CoreDelegates.h"
@@ -76,6 +77,15 @@ void UPDSInstanciaDoJogo::Init()
     Progresso = LerProgresso(LerTextoSalvo());
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
+    // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador.
+    for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
+    {
+        FamiliaVista[Jogador] = CalcularFamiliaDeBotoes(Jogador);
+    }
+    if (UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get())
+    {
+        Aparelhos->OnInputHardwareDeviceChanged.AddDynamic(this, &UPDSInstanciaDoJogo::QuandoMudouOAparelho);
+    }
     if (LutadorDasTeclasPadrao)
     {
         GetDefault<APDSLutador>(LutadorDasTeclasPadrao)->AnotarPadroesEm(this);
@@ -1032,6 +1042,70 @@ void UPDSInstanciaDoJogo::AnotarPadraoDasTeclas(EPerfilDeTeclas Perfil, const FT
     PadroesDasTeclas.Perfis[static_cast<int>(Perfil)] = Padrao;
 }
 
+void UPDSInstanciaDoJogo::AnotarTeclasFixas(EPerfilDeTeclas Perfil, const FTeclasFixasDoPerfil& Fixas)
+{
+    TeclasFixas.Perfis[static_cast<int>(Perfil)] = Fixas;
+}
+
+static_assert(static_cast<int>(EPDSFamiliaDeBotoes::Nintendo) == static_cast<int>(EFamiliaDeBotoes::Nintendo)
+    && static_cast<int>(EPDSFamiliaDeBotoes::Teclado) == static_cast<int>(EFamiliaDeBotoes::Teclado), "mesma ordem do núcleo");
+
+EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::CalcularFamiliaDeBotoes(int32 Jogador) const
+{
+    const int32 Indice = FMath::Clamp(Jogador, 0, PDS::Regras::MaximoDeJogadores - 1);
+    const std::string Plataforma = TCHAR_TO_UTF8(*UGameplayStatics::GetPlatformName());
+    EFamiliaDeBotoes DoConsole;
+    if (FamiliaDaPlataforma(Plataforma, DoConsole))
+    {
+        return static_cast<EPDSFamiliaDeBotoes>(DoConsole);
+    }
+    // Teclado dividido: os dois primeiros jogam no teclado.
+    if (bTecladoDividido && Indice <= 1)
+    {
+        return EPDSFamiliaDeBotoes::Teclado;
+    }
+    const ULocalPlayer* Local = GetLocalPlayerByIndex(Indice);
+    const UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get();
+    if (!Local || !Aparelhos)
+    {
+        return FamiliaVista[Indice];
+    }
+    const FHardwareDeviceIdentifier Ultimo = Aparelhos->GetMostRecentlyUsedHardwareDevice(Local->GetPlatformUserId());
+    if (Ultimo.PrimaryDeviceType == EHardwareDevicePrimaryType::Unspecified)
+    {
+        return FamiliaVista[Indice];    // nada usado ainda: fica o que se viu
+    }
+    const bool bControle = Ultimo.PrimaryDeviceType == EHardwareDevicePrimaryType::Gamepad;
+    return static_cast<EPDSFamiliaDeBotoes>(FamiliaDoAparelho(TCHAR_TO_UTF8(*Ultimo.HardwareDeviceIdentifier.ToString()), bControle));
+}
+
+EPerfilDeTeclas UPDSInstanciaDoJogo::PerfilDoJogador(int32 Jogador) const
+{
+    if (bTecladoDividido && Jogador <= 1)
+    {
+        return Jogador == 0 ? EPerfilDeTeclas::Setas : EPerfilDeTeclas::Wasd;
+    }
+    return EPerfilDeTeclas::Teclado;    // o núcleo troca pelo do controle quando a família é de controle
+}
+
+EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::GetFamiliaDeBotoes(int32 Jogador) const
+{
+    return CalcularFamiliaDeBotoes(Jogador);
+}
+
+void UPDSInstanciaDoJogo::QuandoMudouOAparelho(const FPlatformUserId Usuario, const FInputDeviceId Aparelho)
+{
+    for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
+    {
+        const EPDSFamiliaDeBotoes Agora = CalcularFamiliaDeBotoes(Jogador);
+        if (Agora != FamiliaVista[Jogador])
+        {
+            FamiliaVista[Jogador] = Agora;
+            AoMudarFamiliaDeBotoes.Broadcast(Jogador, Agora);
+        }
+    }
+}
+
 bool UPDSInstanciaDoJogo::MarcarDesafioFeito(FName Id)
 {
     if (!MarcarDesafio(Progresso.Desafios, std::string(TCHAR_TO_UTF8(*Id.ToString()))))
@@ -1177,6 +1251,22 @@ FText TextoDoNucleo(const std::string& Texto)
     return FText::FromString(UTF8_TO_TCHAR(Texto.c_str()));
 }
 } // namespace
+
+FText UPDSInstanciaDoJogo::TrocarMarcasDeBotao(const FText& Texto, int32 Jogador) const
+{
+    const std::string Saida = PDS::Regras::TrocarMarcas(TCHAR_TO_UTF8(*Texto.ToString()),
+        static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)), PerfilDoJogador(Jogador), Progresso.Teclas,
+        PadroesDasTeclas, TeclasFixas);
+    return TextoDoNucleo(Saida);
+}
+
+FText UPDSInstanciaDoJogo::TrocarMarcasPorNomes(const FText& Texto, int32 Jogador) const
+{
+    const std::string Saida = PDS::Regras::TrocarMarcasPorNomes(TCHAR_TO_UTF8(*Texto.ToString()),
+        static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)), PerfilDoJogador(Jogador), Progresso.Teclas,
+        PadroesDasTeclas, TeclasFixas);
+    return TextoDoNucleo(Saida);
+}
 
 void UPDSInstanciaDoJogo::ConferirAgora()
 {
@@ -1805,6 +1895,10 @@ void UPDSInstanciaDoJogo::Shutdown()
     FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
     FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
+    if (UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get())
+    {
+        Aparelhos->OnInputHardwareDeviceChanged.RemoveDynamic(this, &UPDSInstanciaDoJogo::QuandoMudouOAparelho);
+    }
     // As respostas da plataforma que chegarem depois daqui não fazem mais nada.
     bDesligando = true;
     bPlataformaPronta = false;

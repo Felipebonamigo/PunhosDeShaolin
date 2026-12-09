@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
 #include "PDSCarregamento.h"
+#include "PDSDesenhosDeBotao.h"
 #include "PDSCreditos.h"
 #include "PDSEscolherFase.h"
 #include "PDSEstatisticas.h"
@@ -28,6 +29,8 @@ class UUserWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
+// O jogador trocou de aparelho (do teclado para o controle, ou de controle): as dicas e as opções redesenham os botões.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarFamiliaDeBotoes, int32, Jogador, EPDSFamiliaDeBotoes, Familia);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEntrarNoPlacar, EPDSModoDoPlacar, Modo, int32, Posicao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarIniciais);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarBestiario, FName, Id, EPDSEstadoDaFicha, Estado);
@@ -582,6 +585,27 @@ public:
     // O lutador lê o padrão dos mapas de controle (os assets) e passa para cá; e pega as teclas para montar os mapas.
     void AnotarPadraoDasTeclas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasDoPerfil& Padrao);
     const PDS::Regras::FTeclas& GetTeclas() const { return Progresso.Teclas; }
+    // As teclas que não trocam (andar, golpe direcional, provocar), para o desenho das marcas {mover}, {direcional} e
+    // {provocar}. O lutador as lê dos mesmos mapas.
+    void AnotarTeclasFixas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasFixasDoPerfil& Fixas);
+
+    // ── Desenho dos botões (Nucleo/PDSDesenhosDeBotao.h) ─────────────────────────────────
+    // A família de botões do jogador: a do console, sempre; no PC, a do último aparelho que ele usou.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    EPDSFamiliaDeBotoes GetFamiliaDeBotoes(int32 Jogador = 0) const;
+
+    // O texto com as marcas ({soco}, {poder}, {mover}...) trocadas pelo desenho do botão do jogador, em texto rico:
+    // <img id="Xbox_Baixo"/> (o decorador de imagem do URichTextBlock lê a linha em DT_DesenhosDeBotao) ou
+    // <tecla>Z</> (o estilo "tecla" da tabela de estilos). O WBP_Dica e o WBP_Carregamento usam este.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    FText TrocarMarcasDeBotao(const FText& Texto, int32 Jogador = 0) const;
+
+    // O mesmo texto só com os nomes dos botões ("Cruz", "Shift"), para o leitor de tela e as legendas.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    FText TrocarMarcasPorNomes(const FText& Texto, int32 Jogador = 0) const;
+
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Controles")
+    FPDSAoMudarFamiliaDeBotoes AoMudarFamiliaDeBotoes;
 
     // ── Conquistas (Nucleo/PDSConquistas.h, Data/Conquistas.csv) ─────────────────────────
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Conquistas")
@@ -725,6 +749,14 @@ private:
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
     PDS::Regras::FTeclas PadroesDasTeclas;
+    PDS::Regras::FTeclasFixas TeclasFixas;
+
+    // O desenho dos botões: a família que cada jogador viu por último (para só avisar quando muda).
+    EPDSFamiliaDeBotoes FamiliaVista[PDS::Regras::MaximoDeJogadores] = {};
+    EPDSFamiliaDeBotoes CalcularFamiliaDeBotoes(int32 Jogador) const;
+    PDS::Regras::EPerfilDeTeclas PerfilDoJogador(int32 Jogador) const;
+    UFUNCTION()
+    void QuandoMudouOAparelho(const FPlatformUserId Usuario, const FInputDeviceId Aparelho);
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
     std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
     std::vector<PDS::Regras::FFichaDoBestiario> TabelaDoBestiario;

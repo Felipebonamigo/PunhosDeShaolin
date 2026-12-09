@@ -398,6 +398,16 @@ enum class EPDSBotaoDoJogo : uint8
     Furia,
 };
 
+// O desenho dos botões nas dicas e nas opções (Nucleo/PDSDesenhosDeBotao.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSFamiliaDeBotoes : uint8
+{
+    Teclado,
+    Xbox,
+    PlayStation,
+    Nintendo,
+};
+
 UENUM(BlueprintType)
 enum class EPDSPerfilDeTeclas : uint8
 {
