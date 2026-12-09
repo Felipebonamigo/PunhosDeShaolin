@@ -15,6 +15,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Engine/LocalPlayer.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSBonecoDeTreino.h"
@@ -472,6 +473,14 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
     // Golpes já vem só deste lutador, com os da tabela dos poderes; as finalizações vêm todas e o núcleo filtra.
     const std::vector<FEntradaDaLista> Lista = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes,
         std::string(TCHAR_TO_UTF8(*Lutador.ToString())), FaseDaPartida());
+    // O desenho dos botões é o do jogador deste monge: a posição do LocalPlayer dele (não o ControllerId, que o
+    // "controles depois do teclado" desloca); 0 sem jogador.
+    const UPDSInstanciaDoJogo* InstanciaDaLista = UPDSInstanciaDoJogo::Obter(this);
+    const APawn* Peao = Cast<APawn>(GetOwner());
+    const APlayerController* ControleDoDono = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
+    const ULocalPlayer* LocalDoDono = ControleDoDono ? ControleDoDono->GetLocalPlayer() : nullptr;
+    const int32 JogadorDaLista = InstanciaDaLista && LocalDoDono
+        ? FMath::Max(InstanciaDaLista->GetLocalPlayers().IndexOfByKey(LocalDoDono), 0) : 0;
     for (const FEntradaDaLista& Entrada : Lista)
     {
         FPDSGolpeDaLista Novo;
@@ -480,6 +489,8 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
         Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(Entrada.Descricao.c_str()));
         Novo.bLiberado = Entrada.Liberado;
         Novo.Capitulo = Entrada.Capitulo;
+        const FText ComMarcas = FText::FromString(UTF8_TO_TCHAR(ComandoComMarcas(Entrada.Comando).c_str()));
+        Novo.ComandoNoAparelho = InstanciaDaLista ? InstanciaDaLista->TrocarMarcasDeBotao(ComMarcas, JogadorDaLista) : ComMarcas;
         std::vector<std::vector<std::string>> PassosLidos;
         PassosDoComando(Entrada.Comando, PassosLidos);
         for (const std::vector<std::string>& PassoLido : PassosLidos)
