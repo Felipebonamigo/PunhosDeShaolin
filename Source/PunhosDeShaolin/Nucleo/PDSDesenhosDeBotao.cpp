@@ -131,7 +131,7 @@ int IndiceDaPosicao(const std::string& Posicao)
     return -1;
 }
 
-enum class ETipoDeMarca { Botao, Mover, Direcional, Provocar };
+enum class ETipoDeMarca { Botao, Mover, Direcional, Provocar, Confirmar, Voltar };
 
 struct FMarca
 {
@@ -151,6 +151,8 @@ const FMarca Marcas[] = {
     {"mover", ETipoDeMarca::Mover, EBotaoDoJogo::Soco},
     {"direcional", ETipoDeMarca::Direcional, EBotaoDoJogo::Soco},
     {"provocar", ETipoDeMarca::Provocar, EBotaoDoJogo::Soco},
+    {"confirmar", ETipoDeMarca::Confirmar, EBotaoDoJogo::Soco},
+    {"voltar", ETipoDeMarca::Voltar, EBotaoDoJogo::Soco},
 };
 
 const FMarca* AcharMarca(const std::string& Nome)
@@ -178,6 +180,13 @@ std::vector<std::string> TeclasDaMarca(const FMarca& Marca, EPerfilDeTeclas Perf
     case ETipoDeMarca::Mover: return Fixo.Mover;
     case ETipoDeMarca::Direcional: return Fixo.Direcional;
     case ETipoDeMarca::Provocar: return Fixo.Provocar;
+    case ETipoDeMarca::Confirmar:
+    case ETipoDeMarca::Voltar:
+    {
+        const bool bConfirmar = Marca.Tipo == ETipoDeMarca::Confirmar;
+        if (Perfil != EPerfilDeTeclas::Controle) return {bConfirmar ? "Enter" : "Escape"};
+        return {TeclaDoMenuNaPlataforma(bConfirmar ? "Gamepad_FaceButton_Bottom" : "Gamepad_FaceButton_Right", Fixas.ConfirmarADireita)};
+    }
     case ETipoDeMarca::Botao: break;
     }
     const std::string& Tecla = TeclaEfetiva(Teclas, Padroes, Perfil, Marca.Botao);

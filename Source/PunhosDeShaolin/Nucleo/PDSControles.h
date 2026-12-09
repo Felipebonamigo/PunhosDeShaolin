@@ -55,6 +55,13 @@ enum class EResultadoDaTroca
 EResultadoDaTroca TrocarTecla(FTeclas& Teclas, const FTeclas& Padroes, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const std::string& Tecla);
 void VoltarAoPadrao(FTeclas& Teclas, EPerfilDeTeclas Perfil);
 
+// Confirmar e voltar nos menus seguem a plataforma: na Nintendo, confirmar é o botão da direita (A) e voltar o de
+// baixo (B), ao contrário do Xbox e do PlayStation. A ponte pergunta à Unreal qual é a tecla de confirmar da
+// plataforma (FPlatformInput::GetGamepadAcceptKey); se for a da direita, as teclas de controle de confirmar e voltar
+// dos menus trocam entre si (as dos golpes, não: o pulo fica embaixo em todo lugar).
+bool ConfirmarFicaADireita(const std::string& TeclaDeConfirmarDaPlataforma);
+std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADireita);
+
 // No progresso: "tecla.<perfil>.<botão>=<FKey>", só dos perfis mudados.
 bool LerLinhaDasTeclas(FTeclas& Teclas, const std::string& Chave, const std::string& Valor);
 std::string EscreverTeclas(const FTeclas& Teclas);

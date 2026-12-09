@@ -160,5 +160,18 @@ std::string EscreverTeclas(const FTeclas& Teclas)
     return T;
 }
 
+bool ConfirmarFicaADireita(const std::string& TeclaDeConfirmarDaPlataforma)
+{
+    return TeclaDeConfirmarDaPlataforma == "Gamepad_FaceButton_Right";
+}
+
+std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADireita)
+{
+    if (!bConfirmarADireita) return Tecla;
+    if (Tecla == "Gamepad_FaceButton_Bottom") return "Gamepad_FaceButton_Right";
+    if (Tecla == "Gamepad_FaceButton_Right") return "Gamepad_FaceButton_Bottom";
+    return Tecla;
+}
+
 } // namespace Regras
 } // namespace PDS

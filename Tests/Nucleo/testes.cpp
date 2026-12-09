@@ -5145,6 +5145,35 @@ void ComandoComMarcasDaLista()
         CONFERIR(ConferirMarcas(ComandoComMarcas(TextoDoComandoDaFinalizacao(C))).empty() && !ComandoComMarcas(TextoDoComandoDaFinalizacao(C)).empty());
 }
 
+void ConfirmarNaPlataforma()
+{
+    CasoAtual = "confirmar na plataforma";
+    CONFERIR(!ConfirmarFicaADireita("Gamepad_FaceButton_Bottom"));
+    CONFERIR(ConfirmarFicaADireita("Gamepad_FaceButton_Right"));
+    CONFERIR(!ConfirmarFicaADireita(""));
+    CONFERIR(TeclaDoMenuNaPlataforma("Gamepad_FaceButton_Bottom", false) == "Gamepad_FaceButton_Bottom");
+    CONFERIR(TeclaDoMenuNaPlataforma("Gamepad_FaceButton_Bottom", true) == "Gamepad_FaceButton_Right");
+    CONFERIR(TeclaDoMenuNaPlataforma("Gamepad_FaceButton_Right", true) == "Gamepad_FaceButton_Bottom");
+    CONFERIR(TeclaDoMenuNaPlataforma("Enter", true) == "Enter");
+    CONFERIR(TeclaDoMenuNaPlataforma("Gamepad_FaceButton_Top", true) == "Gamepad_FaceButton_Top");
+    // Trocar duas vezes volta ao começo.
+    CONFERIR(TeclaDoMenuNaPlataforma(TeclaDoMenuNaPlataforma("Gamepad_FaceButton_Right", true), true) == "Gamepad_FaceButton_Right");
+    // As marcas {confirmar} e {voltar}: no Switch 2, A confirma e B volta; no PC com o mesmo controle, a posição de baixo.
+    FTeclas Teclas, Padroes;
+    FTeclasFixas Fixas;
+    CONFERIR(TrocarMarcasPorNomes("{confirmar} segue, {voltar} volta", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle,
+        Teclas, Padroes, Fixas) == "A segue, B volta");
+    CONFERIR(TrocarMarcasPorNomes("{confirmar}", EFamiliaDeBotoes::PlayStation, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "Cruz");
+    CONFERIR(TrocarMarcasPorNomes("{confirmar}", EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "B");
+    Fixas.ConfirmarADireita = true;
+    CONFERIR(TrocarMarcasPorNomes("{confirmar} / {voltar}", EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Controle, Teclas, Padroes,
+        Fixas) == "A / B");
+    CONFERIR(TrocarMarcas("{confirmar}", EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "<img id=\"Nintendo_Direita\"/>");
+    CONFERIR(TrocarMarcasPorNomes("{confirmar} {voltar}", EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Teclado, Teclas, Padroes, Fixas)
+        == "Enter Esc");
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5231,6 +5260,7 @@ int main()
     DesenhosDeBotao();
     Gravacao();
     ComandoComMarcasDaLista();
+    ConfirmarNaPlataforma();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
