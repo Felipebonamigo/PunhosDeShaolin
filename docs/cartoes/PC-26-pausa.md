@@ -21,7 +21,8 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Assets de entrada: `IA_Pausar` (Start, Esc), `IA_NavegarNaPausa` (eixo: analógico e direcional para cima e para
    baixo, setas), `IA_ConfirmarNaPausa` (A, Enter), `IA_VoltarNaPausa` (B, Backspace), todos com **Trigger when
-   Paused** ligado, no mapa dos monges; ligar no `BP_ControleDoJogador`.
+   Paused** ligado, no mapa dos monges; ligar no `BP_ControleDoJogador`. Junto, `IA_Mudo` (M) em `AcaoMudo`, também
+   com Trigger when Paused, no mapa dos monges e no de quem está fora (para valer no menu também).
 3. `WBP_Pausa`: fundo escurecido com a luta parada atrás, os 4 itens, o marcador no item do `GetItemDaPausa`, a
    pergunta quando `EstaPerguntando`, e "Pausado pelo jogador N" (cor do jogador). Escuta `AoMudarPausa`. No
    `AoAbrirOpcoesNaPausa`, abre o `WBP_Opcoes` por cima e, ao fechar, chama `FecharOpcoesDaPausa`.
@@ -30,6 +31,7 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
    - Recomeçar e Voltar ao menu com Não marcado não fazem nada sem querer;
    - recomeçar a fase devolve vida, chi e pontos de quando a fase começou;
    - desligar o controle de um monge pausa; o de quem está fora não pausa;
+   - M cala a música e os efeitos e devolve no mesmo volume das Opções;
    - no jogo empacotado (ou em Standalone), um alt-tab no meio da luta pausa com o jogador 1 de dono (no editor não
      pausa, de propósito; `bPausarSemFoco` desliga);
    - com o jogo parado, nenhum golpe sai ao confirmar (só as ações da pausa respondem);
