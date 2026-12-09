@@ -1,0 +1,39 @@
+# PC-68: quique na parede e no chão
+
+**Objetivo:** o que o plano prometeu na seção 5 ("lançamento e combos no ar, quique na parede e no chão") e ainda não
+existia. Duas regras:
+- **Parede:** o inimigo lançado que bate numa parede a 4,5 m/s ou mais leva 6 de dano, sobe um pouco e volta para o
+  meio da luta, ainda no ar, para emendar o malabarismo. Uma vez por voo; o estilo é de quem o lançou.
+- **Chão:** o monge no ar que acerta um inimigo no ar com o chute aéreo o **crava**: ele desce rápido (14 m/s), bate
+  no chão, leva 4 e quica para o alto, pronto para mais. Uma vez por voo.
+**O que o Felipe vê:** vídeo de 20 s, com trechos em câmera lenta: o terceiro soco joga um inimigo contra a parede do
+Pátio, ele quica e volta para o combo; Shen pula, crava um inimigo no ar e o pega de novo no quique.
+**Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** o combate básico e os malabarismos (PC do combate) fechados.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Núcleo `Nucleo/PDSQuique.*` (quando quica na parede, a volta, o golpe da parede; cravar, quicar no chão, o golpe
+  do quique) e `FAcertoEntrada::Crava`/`FAcertoResultado::Cravado` no `ResolverAcerto`. 4420 conferências.
+- Ponte: ver "Notas da ponte" (escrita depois da revisão do PC-67, no mesmo componente).
+
+## Passos
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+2. `AoQuicar(bParede)` no `BP_` do inimigo: poeira e rachadura na parede (decalque que some), baque surdo; no chão,
+   poeira em anel. Anotar aqui os `NS_`/`SW_` usados.
+3. Conferir que a parede é achada: o traço vai na direção do voo, no canal `WorldStatic`; paredes de malha que não
+   são `WorldStatic` (portões que se mexem) não quicam. Anotar quais paredes de cada fase quicam.
+4. Sentir: 4,5 m/s contra a parede é o começo (o terceiro soco lança a uns 8 m/s). Se quicar demais ou de menos,
+   mudar `VelocidadeParaQuicar` em `Nucleo/PDSQuique.h` (e o teste) e anotar.
+5. Conferir: uma vez por voo em cada; quem morre na parede cai ali; o chefe com `PisoDeVida` não morre na parede.
+6. Vídeo em `docs/img/pc-68/quique.mp4`.
+
+## Regras
+- Nada pago.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- A conferência do passo 5 passa.
+- Vídeo e diário.
+
+## Diário
+(o PC escreve aqui)

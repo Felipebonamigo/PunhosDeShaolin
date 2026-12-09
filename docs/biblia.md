@@ -440,6 +440,13 @@ quebra, e o inimigo que defende também cai depois de cinco ou seis socos seguid
 Uma barra pequena perto do lutador mostra a postura quando ela não está vazia. Conquista "Quebra-Muralha" (30
 guardas abertas). Regras em `Nucleo/PDSPostura.*`.
 
-## 50. Fora do escopo por ora
+## 50. Quique na parede e no chão
+
+O lançado que bate numa parede rápido o bastante leva um pouco de dano e volta quicando para o meio da luta, ainda
+no ar: o combo continua. O monge no ar que acerta um inimigo no ar com o chute aéreo o crava no chão, e ele quica
+para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos são de quem lançou. Regras em
+`Nucleo/PDSQuique.*`.
+
+## 51. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
