@@ -171,6 +171,10 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase|História")
     FPDSAoFala AoFala;
 
+    // O nome para a legenda ("Mestre Wu"), de Data/QuemFala.csv; sem linha, o próprio id.
+    UFUNCTION(BlueprintPure, Category = "Fase|História")
+    FText GetNomeDeQuemFala(FName Quem) const;
+
     // A cena acabou (ou foi pulada): o Blueprint para a sequência e tira a legenda.
     UPROPERTY(BlueprintAssignable, Category = "Fase|História")
     FPDSAoFimDaCena AoFimDaCena;
@@ -394,6 +398,7 @@ private:
 
     std::vector<PDS::Regras::FCenaDaHistoria> CenasDaHistoria;
     std::vector<PDS::Regras::FFala> Falas;
+    std::vector<PDS::Regras::FQuemFala> TabelaDeQuemFala;
     std::vector<std::string> FilaDeCenas;
     PDS::Regras::FTocadorDeCena Tocador;
     bool bNaHistoria = false;

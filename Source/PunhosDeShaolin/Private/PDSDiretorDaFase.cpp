@@ -150,6 +150,11 @@ bool APDSDiretorDaFase::LerHistoria()
     std::vector<std::string> Erros;
     CenasDaHistoria = LerCenas(TextoCenas, Erros);
     Falas = LerFalas(TextoFalas, CenasDaHistoria, Erros);
+    std::string TextoQuemFala;
+    if (LerArquivoDeDados(TEXT("QuemFala.csv"), TextoQuemFala))
+    {
+        TabelaDeQuemFala = LerQuemFala(TextoQuemFala, Erros);
+    }
     std::string TextoDestaques;
     if (LerArquivoDeDados(TEXT("Destaques.csv"), TextoDestaques))
     {
@@ -160,6 +165,12 @@ bool APDSDiretorDaFase::LerHistoria()
         UE_LOG(LogPunhos, Error, TEXT("Cenas/Falas: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
     return true;
+}
+
+FText APDSDiretorDaFase::GetNomeDeQuemFala(FName Quem) const
+{
+    const std::string Nome = NomeDeQuemFala(TabelaDeQuemFala, std::string(TCHAR_TO_UTF8(*Quem.ToString())));
+    return FText::FromString(UTF8_TO_TCHAR(Nome.c_str()));
 }
 
 bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria Depois)
