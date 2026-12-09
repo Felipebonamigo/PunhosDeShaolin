@@ -56,6 +56,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSLegendasDeSom.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAparar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPisao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSPostura.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2019,7 +2020,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 34);
+    CONFERIR(Todas.size() == 35);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2088,7 +2089,7 @@ void Dicas()
     std::vector<std::string> Erros;
     const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 19);
+    CONFERIR(Todas.size() == 20);
     for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
 
     std::vector<std::string> ErrosRuins;
@@ -4607,6 +4608,60 @@ void Pisao()
     }
 }
 
+void Postura()
+{
+    CasoAtual = "postura";
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 1e-3f; };
+    FPostura P;
+    // Soco de 6: 8 + 9 = 17 por golpe; o sexto quebra (102), não o quinto (85).
+    int Golpes = 0;
+    bool Quebrou = false;
+    while (!Quebrou && Golpes < 20)
+    {
+        Quebrou = DefenderNaPostura(P, 6.f);
+        ++Golpes;
+    }
+    CONFERIR(Quebrou && Golpes == 6 && P.Valor == 0.f);
+    // O Aprendiz enche mais devagar: o mesmo soco leva mais golpes.
+    FPostura Aprendiz;
+    int GolpesDoAprendiz = 0;
+    Quebrou = false;
+    while (!Quebrou && GolpesDoAprendiz < 20)
+    {
+        Quebrou = DefenderNaPostura(Aprendiz, 6.f, PosturaNoAprendiz);
+        ++GolpesDoAprendiz;
+    }
+    CONFERIR(GolpesDoAprendiz > Golpes);
+    // O descanso: no primeiro segundo nada esvazia; depois, 30 por segundo.
+    FPostura D;
+    DefenderNaPostura(D, 12.f);   // 8 + 18 = 26
+    CONFERIR(Perto(D.Valor, 26.f) && Perto(FracaoDaPostura(D), 0.26f));
+    AvancarPostura(D, 0.5f);
+    CONFERIR(Perto(D.Valor, 26.f));
+    AvancarPostura(D, 0.7f);      // 0,2 s depois do descanso
+    CONFERIR(Perto(D.Valor, 20.f));
+    AvancarPostura(D, 5.f);
+    CONFERIR(D.Valor == 0.f);
+    // Um golpe defendido reinicia o descanso.
+    DefenderNaPostura(D, 0.f);
+    AvancarPostura(D, 0.9f);
+    CONFERIR(Perto(D.Valor, 8.f));
+    // Aparar zera; tempo negativo não faz nada; o chefe fica aberto menos tempo.
+    ZerarPostura(D);
+    CONFERIR(D.Valor == 0.f && FracaoDaPostura(D) == 0.f);
+    AvancarPostura(D, -3.f);
+    CONFERIR(D.Valor == 0.f);
+    CONFERIR(TempoDaGuardaQuebrada(true) < TempoDaGuardaQuebrada(false));
+    // A conquista conta as guardas abertas.
+    std::vector<std::string> Erros;
+    bool Achou = false;
+    for (const FConquista& C : LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros))
+    {
+        if (C.Id == "quebraMuralha") Achou = C.Medida == "guardasQuebradas" && C.Meta == 30;
+    }
+    CONFERIR(Achou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4687,6 +4742,7 @@ int main()
     LegendasDeSom();
     Aparar();
     Pisao();
+    Postura();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

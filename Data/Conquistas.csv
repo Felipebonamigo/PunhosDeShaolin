@@ -33,3 +33,4 @@ iscaDeSombras,Isca de Sombras,Provoque 25 vezes com inimigos por perto.,provocac
 guardiaoDaMemoria,Guardião da Memória,Encontre as 8 relíquias escondidas nas fases.,reliquias,8,False
 mestreDoTemplo,Mestre do Templo,Vença o Caminho do Mestre.,vitoria.mestre,1,False
 maoDeSeda,Mão de Seda,Apare 25 golpes (defenda no instante em que o golpe chega).,aparos,25,False
+quebraMuralha,Quebra-Muralha,Abra a guarda de 30 inimigos (bata em quem defende até a guarda quebrar).,guardasQuebradas,30,False

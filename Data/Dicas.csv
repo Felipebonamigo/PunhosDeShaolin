@@ -18,3 +18,4 @@ cenaFinal,cenaFinal,"Aperte o botão que acender, na hora.",1,10,3
 item,itemNoChao,"Chá enche a vida; pergaminho enche o chi. Passe por cima para pegar.",1,1,4
 aprendizNaPausa,quedasSeguidas,"Está difícil? Na pausa, o Modo Aprendiz faz você apanhar menos e dá mais folga para esquivar e aparar. Liga e desliga quando quiser.",3,8,6
 aparar,defendeuUmGolpe,"Defender segura quase tudo. Aperte {defesa} no instante em que o golpe chega e você apara: não perde nada e quem bateu fica aberto.",2,6,5
+guardaQuebrada,guardaQuebrada,"Sua guarda quebrou: defender sem parar cansa. Esquive, apare no tempo ou saia do caminho, e a postura descansa.",2,9,5
