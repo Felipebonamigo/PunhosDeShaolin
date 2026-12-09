@@ -238,6 +238,11 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Reliquias.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+    // Um id que saiu da tabela sai do progresso (só com a tabela lida: sem ela, nada se perde).
+    if (!TabelaDeReliquias.empty())
+    {
+        PodarReliquias(Progresso.Reliquias, TabelaDeReliquias);
+    }
 
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
@@ -343,7 +348,7 @@ void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre)
 
 void UPDSInstanciaDoJogo::Continuar()
 {
-    PrepararEscolha(Progresso.FaseAlcancada);
+    PrepararEscolha(FaseParaContinuar(Progresso));
 }
 
 void UPDSInstanciaDoJogo::Sair()
@@ -1619,16 +1624,28 @@ TArray<FPDSFaseParaEscolher> UPDSInstanciaDoJogo::GetFasesParaEscolher() const
     return Saida;
 }
 
+const FReliquia* UPDSInstanciaDoJogo::ReliquiaDoId(FName Id) const
+{
+    for (const FReliquia& Reliquia : TabelaDeReliquias)
+    {
+        if (FName(UTF8_TO_TCHAR(Reliquia.Id.c_str())) == Id)
+        {
+            return &Reliquia;
+        }
+    }
+    return nullptr;
+}
+
 bool UPDSInstanciaDoJogo::GuardarReliquiaAchada(FName Id)
 {
-    const std::string Chave(TCHAR_TO_UTF8(*Id.ToString()));
-    const FReliquia* Reliquia = AcharReliquia(TabelaDeReliquias, Chave);
+    const FReliquia* Reliquia = ReliquiaDoId(Id);
     if (!Reliquia)
     {
         UE_LOG(LogPunhos, Warning, TEXT("Relíquia %s não está em Data/Reliquias.csv"), *Id.ToString());
         return false;
     }
-    if (!GuardarReliquia(Progresso.Reliquias, Chave))
+    // O id da tabela, com as maiúsculas dela.
+    if (!GuardarReliquia(Progresso.Reliquias, Reliquia->Id))
     {
         return false;
     }
@@ -1640,7 +1657,8 @@ bool UPDSInstanciaDoJogo::GuardarReliquiaAchada(FName Id)
 
 bool UPDSInstanciaDoJogo::TemReliquiaAchada(FName Id) const
 {
-    return TemReliquia(Progresso.Reliquias, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+    const FReliquia* Reliquia = ReliquiaDoId(Id);
+    return Reliquia && TemReliquia(Progresso.Reliquias, Reliquia->Id);
 }
 
 TArray<FPDSFichaDaReliquia> UPDSInstanciaDoJogo::GetReliquias() const

@@ -95,8 +95,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     bool EstaNoCaminhoDoMestre() const { return Progresso.CaminhoDoMestre; }
 
-    // Para o diretor, o inimigo e o combate: o Caminho do Mestre vale nesta fase? Só nas fases da história, fora da
-    // fase avulsa e dos desafios.
+    // O Caminho do Mestre vale nesta fase? Só nas fases da história, fora da fase avulsa e dos desafios. O diretor,
+    // o inimigo e o combate perguntam; o selo do HUD usa este, não o EstaNoCaminhoDoMestre (que é da volta salva).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Menu", meta = (WorldContext = "Contexto"))
     static bool MestreNestaFase(const UObject* Contexto);
 
     // Começa da fase mais adiantada já alcançada, com a dificuldade guardada.
@@ -368,6 +369,10 @@ public:
     // ── Relíquias escondidas (Data/Reliquias.csv; regras em Nucleo/PDSReliquias.h) ───────────
     // O APDSReliquia guarda ao ser achada. Verdadeiro se é nova (grava na hora: é rara e o jogador não pode perdê-la).
     bool GuardarReliquiaAchada(FName Id);
+
+    // O Id está em Data/Reliquias.csv? (O APDSReliquia confere no BeginPlay e avisa o erro de montagem.)
+    UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
+    bool ReliquiaExiste(FName Id) const { return ReliquiaDoId(Id) != nullptr; }
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
     bool TemReliquiaAchada(FName Id) const;
@@ -678,6 +683,8 @@ private:
     std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
     std::vector<PDS::Regras::FFichaDoBestiario> TabelaDoBestiario;
     std::vector<PDS::Regras::FReliquia> TabelaDeReliquias;
+    // A linha da tabela, sem diferenciar maiúsculas (o FName do editor não diferencia).
+    const PDS::Regras::FReliquia* ReliquiaDoId(FName Id) const;
     std::vector<PDS::Regras::FItemDosCreditos> ItensDosCreditos;
     PDS::Regras::FRolagem RolagemDosCreditos;
     // Nome e se é chefe, de Data/Lutadores.csv (a instância vive também no menu, sem o subsistema da luta).

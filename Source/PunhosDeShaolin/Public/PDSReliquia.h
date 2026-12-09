@@ -53,4 +53,5 @@ private:
     void QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro, UPrimitiveComponent* OutroComponente,
                         int32 Indice, bool bVarredura, const FHitResult& Batida);
     void TentarAchar(AActor* Outro);
+    bool bSemTabela = false;    // Id fora de Data/Reliquias.csv: fica parada e avisa uma vez
 };

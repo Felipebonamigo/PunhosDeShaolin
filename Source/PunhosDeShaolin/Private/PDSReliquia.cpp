@@ -6,6 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PunhosDeShaolin.h"
 
 APDSReliquia::APDSReliquia()
 {
@@ -27,17 +28,39 @@ APDSReliquia::APDSReliquia()
 
 void APDSReliquia::BeginPlay()
 {
-    Super::BeginPlay();
+    // Antes do Super: o BeginPlay do Blueprint já vê o bJaAchada (para o material apagado).
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia && !Instancia->ReliquiaExiste(Id))
+    {
+        UE_LOG(LogPunhos, Error, TEXT("%s: a relíquia %s não está em Data/Reliquias.csv (Id errado no mapa?)"),
+            *GetName(), *Id.ToString());
+        bSemTabela = true;
+    }
     bJaAchada = Instancia && Instancia->TemReliquiaAchada(Id);
-    if (bJaAchada)
+    const bool bQuieta = bJaAchada || bSemTabela;
+    if (bQuieta)
     {
         // Fica de enfeite: não gira nem conta.
         SetActorTickEnabled(false);
         Area->SetGenerateOverlapEvents(false);
+    }
+    Super::BeginPlay();
+    if (bQuieta)
+    {
         return;
     }
     Area->OnComponentBeginOverlap.AddDynamic(this, &APDSReliquia::QuandoEncostar);
+    // Alguém já em cima quando a fase começa: pega na hora (a sobreposição antiga não dispara de novo).
+    TArray<AActor*> JaEncostados;
+    Area->GetOverlappingActors(JaEncostados);
+    for (AActor* Outro : JaEncostados)
+    {
+        TentarAchar(Outro);
+        if (bJaAchada)
+        {
+            break;
+        }
+    }
 }
 
 void APDSReliquia::Tick(float DeltaSeconds)
@@ -57,7 +80,7 @@ void APDSReliquia::QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro
 
 void APDSReliquia::TentarAchar(AActor* Outro)
 {
-    if (bJaAchada || !Outro)
+    if (bJaAchada || bSemTabela || !Outro)
     {
         return;
     }
