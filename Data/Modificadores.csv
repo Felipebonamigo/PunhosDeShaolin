@@ -1,0 +1,9 @@
+Id,Nome,Descricao,Grupo,VidaDosInimigos,DanoDosInimigos,VelocidadeDosInimigos,ChanceDeElite,Pontos,SemCha
+peleDePedra,Pele de Pedra,Inimigos com metade a mais de vida.,vida,1.5,1,1,0,1.3,False
+papelDeArroz,Papel de Arroz,Inimigos com menos vida; vale menos pontos.,vida,0.7,1,1,0,0.8,False
+maosPesadas,Mãos Pesadas,Inimigos batem bem mais forte.,dano,1,1.4,1,0,1.3,False
+tudoOuNada,Tudo ou Nada,Inimigos com metade da vida e o dobro do dano.,dano,0.5,2,1,0,1.2,False
+ventoNasCostas,Vento nas Costas,Inimigos mais rápidos.,velocidade,1,1,1.25,0,1.2,False
+lamaNoPatio,Lama no Pátio,Inimigos mais lentos; vale menos pontos.,velocidade,1,1,0.8,0,0.85,False
+noiteDasElites,Noite das Elites,Muito mais inimigos de elite.,elite,1,1,1,0.3,1.3,False
+jejum,Jejum,Sem chá no descanso entre as ondas.,cha,1,1,1,0,1.25,True

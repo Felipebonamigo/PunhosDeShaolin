@@ -105,6 +105,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (LerLinhaDosDesafios(P.Desafios, Chave, V)) {}
         else if (LerLinhaDasTeclas(P.Teclas, Chave, V)) {}
         else if (LerLinhaDoPlacar(P.Placar, Chave, V)) {}
+        else if (LerLinhaDoDesafioDoDia(P.DesafioDoDia, Chave, V)) {}
         else if (LerLinhaDasMedalhas(P.RecordesDasFases, Chave, V)) {}
         else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
@@ -150,6 +151,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += EscreverDesafios(P.Desafios);
     T += EscreverTeclas(P.Teclas);
     T += EscreverPlacar(P.Placar);
+    T += EscreverDesafioDoDia(P.DesafioDoDia);
     T += EscreverMedalhas(P.RecordesDasFases);
     return T;
 }
@@ -163,6 +165,7 @@ FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso)
         {"finalizados", Progresso.Caminho.Finalizados}, {"poupados", Progresso.Caminho.Poupados},
         {"sobrevivencia.onda", Progresso.Sobrevivencia.Onda},
         {"desafios", static_cast<long long>(Progresso.Desafios.Ids.size())},
+        {"diasDeDesafio", Progresso.DesafioDoDia.DiasJogados},
         {"medalhasDeOuro", static_cast<long long>(MedalhasDe(Progresso.RecordesDasFases, EMedalha::Ouro))},
     };
 }

@@ -7,6 +7,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDoDia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
@@ -1935,7 +1936,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 24);
+    CONFERIR(Todas.size() == 25);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2935,6 +2936,92 @@ void PlacarLocal()
     CONFERIR(static_cast<int>(Ruim.Placar.Linhas[1].size()) == TamanhoDoPlacar && Ruim.Placar.Linhas[1][0].Pontos == 114);
 }
 
+void DesafioDoDia()
+{
+    CasoAtual = "desafio do dia";
+    std::vector<std::string> Erros;
+    const std::vector<FModificador> Todos = LerModificadores(LerArquivo("Data/Modificadores.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todos.size() == 8);
+    for (const FModificador& M : Todos) CONFERIR(M.Descricao.size() < 70);
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FModificador> Ruins = LerModificadores(
+        "Id,Nome,Descricao,Grupo,VidaDosInimigos,DanoDosInimigos,VelocidadeDosInimigos,ChanceDeElite,Pontos,SemCha\n"
+        "a,A,,g,1,1,1,0,1,False\n"
+        "a,Repetido,,g,1,1,1,0,1,False\n"
+        "b,B,,,1,1,1,0,1,False\n"
+        "c,C,,g,9,1,1,0,1,False\n"
+        "d,D,,g,1,1,1,2,1,False\n"
+        "e,E,,g,1,x,1,0,1,False\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 5);
+
+    // Datas.
+    FData D;
+    CONFERIR(LerData("2026-12-08", D) && D.Ano == 2026 && D.Mes == 12 && D.Dia == 8 && TextoDaData(D) == "2026-12-08");
+    CONFERIR(!LerData("2026-02-30", D) && !LerData("2026-13-01", D) && !LerData("26-12-08", D) && !LerData("2026/12/08", D));
+    CONFERIR(LerData("2028-02-29", D) && !LerData("2027-02-29", D));
+
+    // O sorteio: o mesmo para a mesma data, dois por dia, nunca do mesmo grupo; muda ao longo dos dias.
+    FData Hoje;
+    Hoje.Ano = 2026; Hoje.Mes = 12; Hoje.Dia = 8;
+    const std::vector<FModificador> A = ModificadoresDoDia(Todos, Hoje);
+    const std::vector<FModificador> B = ModificadoresDoDia(Todos, Hoje);
+    CONFERIR(A.size() == 2 && A[0].Id == B[0].Id && A[1].Id == B[1].Id && A[0].Grupo != A[1].Grupo);
+    std::vector<std::string> Vistos;
+    int DiasIguaisAoAnterior = 0;
+    std::string Anterior;
+    for (int Dia = 1; Dia <= 31; ++Dia)
+    {
+        FData Qual;
+        Qual.Ano = 2027; Qual.Mes = 1; Qual.Dia = Dia;
+        const std::vector<FModificador> DoDia = ModificadoresDoDia(Todos, Qual);
+        CONFERIR(DoDia.size() == 2 && DoDia[0].Grupo != DoDia[1].Grupo);
+        const std::string Par = DoDia[0].Id + "+" + DoDia[1].Id;
+        DiasIguaisAoAnterior += Par == Anterior ? 1 : 0;
+        Anterior = Par;
+        for (const FModificador& M : DoDia)
+            if (std::find(Vistos.begin(), Vistos.end(), M.Id) == Vistos.end()) Vistos.push_back(M.Id);
+    }
+    CONFERIR(Vistos.size() == Todos.size());       // num mês, todos aparecem
+    CONFERIR(DiasIguaisAoAnterior <= 3);
+    CONFERIR(ModificadoresDoDia({}, Hoje).empty());
+
+    // Somando: multiplica, soma a chance (com teto), junta o "sem chá".
+    std::vector<FModificador> Par(2);
+    Par[0].VidaDosInimigos = 1.5f; Par[0].Pontos = 1.3f; Par[0].ChanceDeElite = 0.8f;
+    Par[1].VidaDosInimigos = 0.5f; Par[1].DanoDosInimigos = 2.f; Par[1].Pontos = 1.2f; Par[1].ChanceDeElite = 0.5f; Par[1].SemCha = true;
+    const FEfeitoDoDia Efeito = SomarModificadores(Par);
+    CONFERIR(Efeito.VidaDosInimigos == 0.75f && Efeito.DanoDosInimigos == 2.f && Efeito.ChanceDeElite == 1.f && Efeito.SemCha);
+    CONFERIR(Efeito.Pontos > 1.559f && Efeito.Pontos < 1.561f);
+
+    // O recorde do dia.
+    FRecordeDoDia R;
+    CONFERIR(AnotarDesafioDoDia(R, Hoje, 5, 3000) && R.DiasJogados == 1);
+    CONFERIR(!AnotarDesafioDoDia(R, Hoje, 4, 2000) && R.Ondas == 5 && R.DiasJogados == 1);
+    CONFERIR(AnotarDesafioDoDia(R, Hoje, 4, 4000) && R.Pontos == 4000);
+    FData Amanha = Hoje;
+    Amanha.Dia = 9;
+    CONFERIR(RecordeDeHoje(R, Amanha).Ondas == 0 && RecordeDeHoje(R, Hoje).Ondas == 5);
+    CONFERIR(AnotarDesafioDoDia(R, Amanha, 1, 10) && R.DiasJogados == 2 && R.Ondas == 1);
+    FProgresso P;
+    P.DesafioDoDia = R;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Lido.DesafioDoDia.Data == "2026-12-09" && Lido.DesafioDoDia.Ondas == 1 && Lido.DesafioDoDia.Pontos == 10 && Lido.DesafioDoDia.DiasJogados == 2);
+    CONFERIR(LerProgresso("desafioDoDia.data=ontem\ndesafioDoDia.ondas=-3\n").DesafioDoDia.Data.empty());
+    CONFERIR(EscreverProgresso(FProgresso()).find("desafioDoDia") == std::string::npos);
+    // Os desafios de combo continuam lendo os deles (o prefixo é parecido).
+    CONFERIR(LerProgresso("desafioDoDia.dias=3\n").Desafios.Ids.empty());
+
+    // Sete dias dão a conquista.
+    FProgresso Semana;
+    Semana.DesafioDoDia.DiasJogados = 7;
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    bool Ganhou = false;
+    for (const std::string& N : ConferirConquistasDoProgresso(Conquistas, Semana)) Ganhou = Ganhou || N == "todoDia";
+    CONFERIR(Ganhou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -2985,6 +3072,7 @@ int main()
     TrocarBotoes();
     TrajesDosMonges();
     PlacarLocal();
+    DesafioDoDia();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

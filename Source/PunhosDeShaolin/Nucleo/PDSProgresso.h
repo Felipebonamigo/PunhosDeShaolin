@@ -9,6 +9,7 @@
 #include "PDSCaminho.h"
 #include "PDSConquistas.h"
 #include "PDSControles.h"
+#include "PDSDesafioDoDia.h"
 #include "PDSDesafios.h"
 #include "PDSDicas.h"
 #include "PDSFase.h"
@@ -73,6 +74,7 @@ struct FProgresso
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
     FConquistas Conquistas;     // contadores e conquistas ganhas (Nucleo/PDSConquistas.h); o novo jogo não zera
     FDicasVistas DicasVistas;   // quantas vezes cada dica já apareceu (Nucleo/PDSDicas.h); o novo jogo não zera
+    FRecordeDoDia DesafioDoDia; // o recorde do desafio do dia e quantos dias jogou (Nucleo/PDSDesafioDoDia.h)
     FPlacar Placar;             // os dez melhores da história e da Sobrevivência (Nucleo/PDSPlacar.h); o novo jogo não zera
     FTeclas Teclas;             // os botões trocados de cada perfil (Nucleo/PDSControles.h); o novo jogo não zera
     FDesafiosFeitos Desafios;   // desafios de combo feitos na sala de treino (Nucleo/PDSDesafios.h); o novo jogo não zera
