@@ -22,7 +22,8 @@ monges): o que se aprova aqui é a hora, o ritmo e a legenda.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. `WBP_Legenda`: faixa embaixo, nome de quem fala na cor do personagem (Long, Shen, Wu, Kuro, Feiticeiro, almas),
+2. `WBP_Legenda`: faixa embaixo, nome de quem fala (`GetNomeDeQuemFala(Quem)`, de `Data/QuemFala.csv`) na cor do
+   personagem (Long, Shen, Wu, Kuro, Feiticeiro, almas),
    texto em até duas linhas, e o círculo de "segure B para pular" quando `GetFracaoDoPular` > 0. Escuta `AoFala` e
    `AoFimDaCena` do diretor. Respeita o tamanho de texto das opções, se houver.
 3. No `BP_DiretorDaFase`, `AoComecarCena`: tocar o Level Sequence `L_Cena_<id>` (ponto vira traço baixo: "1.2" →

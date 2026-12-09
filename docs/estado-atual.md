@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: auditoria dos dados e a conquista dos vasos
+- Cruzei as tabelas com o roteiro e a bíblia: tudo se referencia certo; acertados só textos. A dica da Fúria (é
+  segurar e apertar o especial), a "estrela" do Arqueiro que os monges não têm, os trajes de chefe trocados de tema,
+  correntes e vitrais do roteiro (só cenário), e o nome de quem fala na legenda (`Data/QuemFala.csv`; wu, kuro e
+  almas não tinham nome). A coluna Arma de `Lutadores.csv` é lida e não usada (fica para a arte dos monges).
+- Conquista nova, Oleiro Desastrado (30 vasos): agora são 30. 3992 conferências.
+
 ## 09/12/2026: pausa ao perder o foco e a tecla de mudo
 - Como no protótipo, um alt-tab no meio da luta pausa (`PausarPorFoco`, testado; o modo de luta olha o foco 4 vezes
   por segundo, fora do editor) e M cala o som (`AlternarMudo`, sem mexer nos volumes guardados). Entraram no PC-26.
