@@ -3667,16 +3667,16 @@ void CercoDe360()
     CONFERIR(Vagas.size() == 3 && Vagas[0] != Vagas[1] && Vagas[1] != Vagas[2] && Vagas[0] != Vagas[2]);
     CONFERIR(DistribuirVagas({}, VagasDoCerco(0)).empty());
 
-    // Ângulos no mundo: a direita da tela é o eixo; para dentro é 90.
+    // Ângulos no mundo (eixos da Unreal): a direita da tela é o eixo; para dentro (longe da câmera de yaw -90, -Y) é 90.
     const FPlano X{1.f, 0.f};
     PERTO(AnguloEmVolta(FPlano{3.f, 0.f}, X), 0.f);
-    PERTO(AnguloEmVolta(FPlano{0.f, 2.f}, X), 90.f);
+    PERTO(AnguloEmVolta(FPlano{0.f, 2.f}, X), 270.f);
     PERTO(AnguloEmVolta(FPlano{-1.f, 0.f}, X), 180.f);
-    PERTO(AnguloEmVolta(FPlano{0.f, -1.f}, X), 270.f);
+    PERTO(AnguloEmVolta(FPlano{0.f, -1.f}, X), 90.f);
     // Câmera girada: a direita da tela é o Y do mundo.
     const FPlano Y{0.f, 5.f};
     PERTO(AnguloEmVolta(FPlano{0.f, 1.f}, Y), 0.f);
-    PERTO(AnguloEmVolta(FPlano{-1.f, 0.f}, Y), 90.f);
+    PERTO(AnguloEmVolta(FPlano{-1.f, 0.f}, Y), 270.f);
     for (const float G : {0.f, 45.f, 90.f, 200.f, 315.f})
     {
         const FPlano D = DirecaoDaVaga(G, Y);

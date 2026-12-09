@@ -5,7 +5,8 @@
 // dois inimigos, os dois lados da tela (o mais legível, como no protótipo); com mais, um círculo inteiro, sempre com
 // uma vaga em cada lado da tela. Cada inimigo fica com a vaga livre mais perto do ângulo em que já está, o par mais
 // perto primeiro: ninguém atravessa o monge para chegar ao outro lado, e quem chega preenche o buraco.
-// Ângulos em graus, 0 = direita da tela, 90 = para dentro da tela, no sentido anti-horário visto de cima.
+// Ângulos em graus, 0 = direita da tela, 90 = para dentro da tela (longe da câmera), 180 = esquerda, 270 = perto da
+// câmera. Os eixos são os da Unreal (canhota): com a direita da tela em +X, "para dentro" é -Y.
 #pragma once
 
 #include "PDSEsquiva.h"

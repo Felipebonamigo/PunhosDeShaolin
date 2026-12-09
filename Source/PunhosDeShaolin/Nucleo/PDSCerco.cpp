@@ -78,8 +78,8 @@ std::vector<int> DistribuirVagas(const std::vector<float>& AngulosAtuais, const 
 float AnguloEmVolta(FPlano Relativo, FPlano Direita)
 {
     const FPlano D = Unitario(Direita);
-    // "Para dentro" é a direita girada 90° no sentido anti-horário.
-    const FPlano Dentro{-D.Y, D.X};
+    // "Para dentro" é a direita girada 90° como na Unreal (canhota: com a direita em +X, a frente é -Y).
+    const FPlano Dentro{D.Y, -D.X};
     const float NaDireita = Relativo.X * D.X + Relativo.Y * D.Y;
     const float NoDentro = Relativo.X * Dentro.X + Relativo.Y * Dentro.Y;
     if (std::fabs(NaDireita) < 1e-6f && std::fabs(NoDentro) < 1e-6f) return 0.f;
@@ -89,7 +89,7 @@ float AnguloEmVolta(FPlano Relativo, FPlano Direita)
 FPlano DirecaoDaVaga(float Graus, FPlano Direita)
 {
     const FPlano D = Unitario(Direita);
-    const FPlano Dentro{-D.Y, D.X};
+    const FPlano Dentro{D.Y, -D.X};
     const float R = Graus * Pi / 180.f;
     return FPlano{D.X * std::cos(R) + Dentro.X * std::sin(R), D.Y * std::cos(R) + Dentro.Y * std::sin(R)};
 }
