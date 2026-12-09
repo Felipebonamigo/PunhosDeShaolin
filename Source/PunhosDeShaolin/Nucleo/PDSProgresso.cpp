@@ -347,8 +347,9 @@ bool AlternarAprendizNaLuta(FEscolha& Escolha, int Jogador)
 bool ContarQuedaParaAjuda(FOfertaDoAprendiz& Oferta, int Jogador, bool JaEhAprendiz)
 {
     if (Jogador < 0 || Jogador >= MaximoDeJogadores) return false;
+    if (JaEhAprendiz) return false; // queda com o Aprendiz ligado não conta
     ++Oferta.Quedas[Jogador];
-    if (JaEhAprendiz || Oferta.Oferecida[Jogador] || Oferta.Quedas[Jogador] < QuedasParaOferecerAprendiz) return false;
+    if (Oferta.Oferecida[Jogador] || Oferta.Quedas[Jogador] < QuedasParaOferecerAprendiz) return false;
     Oferta.Oferecida[Jogador] = true;
     return true;
 }

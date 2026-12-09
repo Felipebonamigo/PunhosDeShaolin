@@ -39,7 +39,8 @@ void PausarPorControle(FPausa& Pausa, int Jogador);
 void PausarPorFoco(FPausa& Pausa);
 // Cima e baixo (Passo -1 ou +1) no menu; na pergunta, qualquer passo troca entre Sim e Não.
 void MoverNaPausa(FPausa& Pausa, int Jogador, int Passo);
-// Confirmar: Continuar, Opções e Modo foto (Nucleo/PDSModoFoto.h, com o jogo ainda pausado) saem na hora; Recomeçar e Menu abrem a pergunta, e só saem com o Sim.
+// Confirmar: Continuar, Opções e Modo foto (Nucleo/PDSModoFoto.h, com o jogo ainda pausado) saem na hora; Modo
+// Aprendiz liga ou desliga o do dono e a pausa segue aberta; Recomeçar e Menu abrem a pergunta, e só saem com o Sim.
 EAcaoDaPausa ConfirmarNaPausa(FPausa& Pausa, int Jogador);
 // Voltar: fecha a pergunta, ou continua o jogo.
 EAcaoDaPausa VoltarNaPausa(FPausa& Pausa, int Jogador);

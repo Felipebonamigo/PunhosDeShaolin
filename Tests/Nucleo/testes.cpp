@@ -2219,6 +2219,8 @@ void Pausa()
     CONFERIR(ContarQuedaParaAjuda(O, 0, false));
     CONFERIR(!ContarQuedaParaAjuda(O, 0, false));
     for (int I = 0; I < 5; ++I) CONFERIR(!ContarQuedaParaAjuda(O, 1, true));
+    // As quedas com o Aprendiz ligado não contam: depois de desligar, precisa cair 3 vezes de novo.
+    CONFERIR(!ContarQuedaParaAjuda(O, 1, false) && !ContarQuedaParaAjuda(O, 1, false) && ContarQuedaParaAjuda(O, 1, false));
     CONFERIR(!ContarQuedaParaAjuda(O, -1, false) && !ContarQuedaParaAjuda(O, 4, false));
     // A janela perdeu o foco: pausa com o jogador 1; já pausado (por outro), o dono fica.
     FPausa Foco;

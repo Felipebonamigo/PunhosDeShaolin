@@ -3,7 +3,7 @@
 // Para quem joga sem ouvir: o som que avisa de algo que a tela não mostra vira uma linha no canto da tela, entre
 // colchetes, com o lado de onde veio: "◀ [passos se aproximando]", "[rugido de chefe] ▶". O golpe na tela não precisa
 // de legenda; o que vem de fora dela, sim. Até 3 linhas; o mesmo som de novo do mesmo lado renova a linha e conta
-// "×2". Cheia, a linha nova tira a de prioridade menor (e, empatando, a mais perto de sumir). Desligada por padrão
+// "×2". Cheia, a linha nova tira a de prioridade menor ou igual (e, empatando, a mais perto de sumir). Desligada por padrão
 // (Opções, "legendas de som"). A tabela é Data/LegendasDeSom.csv; o PC pode legendar sons do cenário (sino, trovão)
 // pelo Blueprint com os ids dela.
 #pragma once

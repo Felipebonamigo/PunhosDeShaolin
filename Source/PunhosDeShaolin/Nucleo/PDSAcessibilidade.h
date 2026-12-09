@@ -32,7 +32,7 @@ float DiferencaDeCor(const FCor& A, const FCor& B);                 // ΔE76
 float MenorDiferencaDaPaleta(EPaletaDosJogadores Paleta, EVisaoDeCor Visao);
 constexpr float DiferencaQueSeVe = 20.f;    // ΔE: bem distintas de longe, num jogo corrido
 
-// ── Modo Aprendiz (por jogador, na tela de escolha) ─────────────────────────────────────
+// ── Modo Aprendiz (por jogador, na tela de escolha ou na pausa) ─────────────────────────────────────
 // Para jogar junto com quem está começando, sem deixar o jogo fácil para os outros: o aprendiz apanha menos, ganha
 // mais chi por acerto e tem mais folga na esquiva perfeita. Não tira conquista nem pontos de ninguém.
 struct FAjudaDoAprendiz
