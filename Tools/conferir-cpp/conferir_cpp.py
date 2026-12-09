@@ -996,6 +996,47 @@ def conferir_tipos_no_cpp(caminho, limpo, raiz, achados):
                             f'{tipo} é usado aqui por inteiro e vem de {os.path.relpath(onde, raiz)}, que este .cpp não inclui (nem por outro include): #include "{inc}"'))
 
 
+_NOMES_DO_NUCLEO = {}
+
+
+def nomes_do_nucleo(raiz):
+    """{nome de tipo ou constante do núcleo: cabeçalho de Nucleo/ que o define}."""
+    if raiz in _NOMES_DO_NUCLEO:
+        return _NOMES_DO_NUCLEO[raiz]
+    nomes = {}
+    pasta = os.path.join(raiz, 'Source', 'PunhosDeShaolin', 'Nucleo')
+    if os.path.isdir(pasta):
+        for nome in sorted(os.listdir(pasta)):
+            if not nome.endswith('.h'):
+                continue
+            caminho = os.path.abspath(os.path.join(pasta, nome))
+            limpo = sem_comentarios(open(caminho, encoding='utf-8', errors='replace').read())
+            for m in re.finditer(r'\b(?:struct|class|enum\s+class)\s+(\w+)\s*(?:\{|:)|\bconstexpr\s+\w+\s+(\w+)\s*=|\busing\s+(\w+)\s*=', limpo):
+                tipo = next(g for g in m.groups() if g)
+                nomes.setdefault(tipo, caminho)
+    _NOMES_DO_NUCLEO[raiz] = nomes
+    return nomes
+
+
+def conferir_nucleo_incluido(caminho, limpo, raiz, achados):
+    """C2039/C2061: a ponte usa PDS::Regras::Tipo sem alcançar o cabeçalho do núcleo que o define (08/12/2026: o
+    PDSDiretorDaFase.h guardava um PDS::Regras::FEfeitoDoDia sem incluir o PDSDesafioDoDia.h). Um aviso por nome."""
+    if not os.path.isdir(os.path.join(raiz, 'Source')) or os.sep + 'Nucleo' + os.sep in os.path.abspath(caminho):
+        return
+    nomes = nomes_do_nucleo(raiz)
+    eu = os.path.abspath(caminho)
+    alcanca = includes_fechados(eu, raiz) | {eu}
+    vistos = set()
+    for m in re.finditer(r'\bPDS::Regras::(\w+)', limpo):
+        nome = m.group(1)
+        onde = nomes.get(nome)
+        if nome in vistos or not onde or onde in alcanca:
+            continue
+        vistos.add(nome)
+        achados.append(('ERRO', caminho, linha_de(limpo, m.start(1)),
+                        f'PDS::Regras::{nome} vem de {os.path.relpath(onde, raiz)}, que este arquivo não inclui (nem por outro include): #include "{os.path.basename(onde)}"'))
+
+
 def conferir_spec_nome(caminho, limpo, raiz, achados):
     """C2011/C2371: BEGIN_DEFINE_SPEC(Nome, ...) com o nome de um struct ou classe do repositório (FDNCrossTrafficSpec era o spec e o
     struct de dados, 10/11/2026)."""
@@ -1174,6 +1215,7 @@ def main():
         if caminho.endswith('.h'):
             conferir_tipos_incluidos(caminho, limpo, raiz, achados)
             conferir_tipos_declarados(caminho, limpo, raiz, achados)
+            conferir_nucleo_incluido(caminho, limpo, raiz, achados)
             conferir_cabecalho(caminho, texto, limpo, modulo, achados)
             mudou_cabecalho.append(caminho)
             if REFLEXAO.search(limpo) or re.search(r'\bU(PROPERTY|FUNCTION)\s*\(', limpo):
@@ -1188,6 +1230,7 @@ def main():
             conferir_acesso(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)
+            conferir_nucleo_incluido(caminho, limpo, raiz, achados)
         conferir_campos_do_motor(caminho, limpo, achados)
         conferir_includes(caminho, texto, pasta, modulo, achados)
     ordem = {'ERRO': 0, 'AVISO': 1, 'NOTA': 2}
