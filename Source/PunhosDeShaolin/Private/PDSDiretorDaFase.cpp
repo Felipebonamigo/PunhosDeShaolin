@@ -1085,49 +1085,100 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
 
     if (!bFimDeJogo && FimDeJogo(Situacoes))
     {
+        // bFimDeJogo já fica ligado com a tela aberta: a luta não acaba duas vezes.
         bFimDeJogo = true;
-        GetWorldTimerManager().ClearTimer(TimerDaProximaFase);
-        if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        if (PodeContinuar(bSobrevivencia, bDesafioDosQuatro))
         {
-            int64 Melhor = 0;
+            AbrirContinuar(Continuar);
+            AoAbrirContinuar.Broadcast();
+        }
+        else
+        {
+            EncerrarJogo(Jogadores);
+        }
+    }
+    // A contagem anda no tempo real: a câmera lenta não a estica.
+    if (Continuar.Aberto && AvancarContinuar(Continuar, GetWorld()->DeltaRealTimeSeconds))
+    {
+        EncerrarJogo(Jogadores);
+    }
+}
+
+bool APDSDiretorDaFase::AceitarContinuar()
+{
+    if (!PDS::Regras::AceitarContinuar(Continuar))
+    {
+        return false;
+    }
+    bFimDeJogo = false;
+    float Minimo = 0.f, Maximo = 0.f;
+    LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+    for (TPair<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador>& Par : Registros)
+    {
+        APDSLutador* Jogador = Par.Key.Get();
+        UPDSComponenteCombate* Combate = Jogador ? Jogador->Combate.Get() : nullptr;
+        if (!Combate)
+        {
+            continue;
+        }
+        FPDSRegistroDoJogador& Registro = Par.Value;
+        Registro = FPDSRegistroDoJogador();
+        // Volta onde caiu, dentro da arena, como no renascer de sempre.
+        const float Onde = FMath::Clamp(NoEixo(Jogador->GetActorLocation()), Minimo + 200.f, Maximo - 200.f);
+        Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), Jogador->GetActorRotation());
+        Combate->Renascer();
+        // Os pontos voltam a zero: o placar não premia quem comprou mais tempo.
+        Combate->CarregarEstado(Combate->VidaMaxima, Combate->GetChi(), 0);
+        AoJogadorRenascer.Broadcast(Jogador);
+    }
+    UPDSInstanciaDoJogo::MedirPor(this, TEXT("continuou"));
+    AoContinuar.Broadcast();
+    return true;
+}
+
+void APDSDiretorDaFase::EncerrarJogo(const TArray<APDSLutador*>& Jogadores)
+{
+    GetWorldTimerManager().ClearTimer(TimerDaProximaFase);
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        int64 Melhor = 0;
+        for (const APDSLutador* Jogador : Jogadores)
+        {
+            Melhor = Jogador->Combate ? FMath::Max(Melhor, Jogador->Combate->GetPontos()) : Melhor;
+        }
+        if (bDesafioDosQuatro)
+        {
+            const int32 Chefes = ChefesVencidos(EstadoDosQuatro);
+            const float Tempo = EstadoDosQuatro.TempoDeLuta;
+            AoFimDosQuatro.Broadcast(false, Chefes, Tempo, Instancia->RegistrarDesafioDosQuatro(false, Chefes, Tempo));
+        }
+        else if (bSobrevivencia)
+        {
+            const int64 DoGrupo = PontosDoGrupo(Jogadores);
+            const int32 Vencidas = EstadoDaSobrevivencia.Vencidas;
+            AoFimDaSobrevivencia.Broadcast(Vencidas, DoGrupo, Instancia->RegistrarSobrevivencia(Vencidas, DoGrupo));
+        }
+        else
+        {
+            // A fase avulsa não entra no recorde de pontos nem no placar.
+            if (!RegrasDaPartida(Instancia->EhFaseAvulsa()).EntraNoPlacar)
+            {
+                Melhor = 0;
+            }
+            Instancia->RegistrarFimDeJogo(Melhor);
+            // O placar é do grupo, com tudo o que juntou desde a fase 1; a fase em que caiu não conta como vencida.
+            int64 Total = 0;
             for (const APDSLutador* Jogador : Jogadores)
             {
-                Melhor = Jogador->Combate ? FMath::Max(Melhor, Jogador->Combate->GetPontos()) : Melhor;
+                Total += Jogador->Combate ? Jogador->Combate->GetPontos() : 0;
             }
-            if (bDesafioDosQuatro)
+            if (Fase > 0 && !Instancia->EhFaseAvulsa())
             {
-                const int32 Chefes = ChefesVencidos(EstadoDosQuatro);
-                const float Tempo = EstadoDosQuatro.TempoDeLuta;
-                AoFimDosQuatro.Broadcast(false, Chefes, Tempo, Instancia->RegistrarDesafioDosQuatro(false, Chefes, Tempo));
-            }
-            else if (bSobrevivencia)
-            {
-                const int64 DoGrupo = PontosDoGrupo(Jogadores);
-                const int32 Vencidas = EstadoDaSobrevivencia.Vencidas;
-                AoFimDaSobrevivencia.Broadcast(Vencidas, DoGrupo, Instancia->RegistrarSobrevivencia(Vencidas, DoGrupo));
-            }
-            else
-            {
-                // A fase avulsa não entra no recorde de pontos nem no placar.
-                if (!RegrasDaPartida(Instancia->EhFaseAvulsa()).EntraNoPlacar)
-                {
-                    Melhor = 0;
-                }
-                Instancia->RegistrarFimDeJogo(Melhor);
-                // O placar é do grupo, com tudo o que juntou desde a fase 1; a fase em que caiu não conta como vencida.
-                int64 Total = 0;
-                for (const APDSLutador* Jogador : Jogadores)
-                {
-                    Total += Jogador->Combate ? Jogador->Combate->GetPontos() : 0;
-                }
-                if (Fase > 0 && !Instancia->EhFaseAvulsa())
-                {
-                    Instancia->AnotarNoPlacar(EPDSModoDoPlacar::Historia, Total, Fase - 1);
-                }
+                Instancia->AnotarNoPlacar(EPDSModoDoPlacar::Historia, Total, Fase - 1);
             }
         }
-        AoFimDeJogo.Broadcast();
     }
+    AoFimDeJogo.Broadcast();
 }
 
 void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem)

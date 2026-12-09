@@ -15,6 +15,7 @@
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
 #include "PDSCameraLenta.h"
+#include "PDSContinuar.h"
 #include "PDSDesafioDoDia.h"
 #include "PDSElites.h"
 #include "PDSFase.h"
@@ -152,6 +153,30 @@ public:
 
     UPROPERTY(BlueprintAssignable, Category = "Fase")
     FPDSAoFase AoFimDeJogo;
+
+    // Todos caíram sem vidas na história: a tela "CONTINUAR?" com a contagem (Nucleo/PDSContinuar.h). Se ninguém
+    // apertar Start até o zero, vem o AoFimDeJogo de sempre.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Continuar")
+    FPDSAoFase AoAbrirContinuar;
+
+    // Alguém apertou Start: o grupo volta de vida cheia e vidas do começo, com os pontos zerados.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Continuar")
+    FPDSAoFase AoContinuar;
+
+    // O número grande da tela (10, 9... 1); 0 com a tela fechada.
+    UFUNCTION(BlueprintPure, Category = "Fase|Continuar")
+    int32 GetNumeroDoContinuar() const { return PDS::Regras::NumeroDoContinuar(Continuar); }
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Continuar")
+    bool EstaNoContinuar() const { return Continuar.Aberto; }
+
+    // Quantas vezes o grupo continuou nesta fase.
+    UFUNCTION(BlueprintPure, Category = "Fase|Continuar")
+    int32 GetContinuacoes() const { return Continuar.Usados; }
+
+    // O Start de qualquer jogador com a tela aberta (o modo de luta encaminha). Falso se não havia o que aceitar.
+    UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
+    bool AceitarContinuar();
 
     UPROPERTY(BlueprintAssignable, Category = "Fase")
     FPDSAoJogador AoJogadorRenascer;
@@ -360,6 +385,9 @@ private:
         const PDS::Regras::FElite* Elite = nullptr);
     int32 DificuldadeEmNumero() const;
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
+    // O fim de jogo de verdade: recordes, placar e o AoFimDeJogo (direto, ou quando a contagem do Continuar zera).
+    void EncerrarJogo(const TArray<APDSLutador*>& Jogadores);
+    PDS::Regras::FContinuar Continuar;
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;

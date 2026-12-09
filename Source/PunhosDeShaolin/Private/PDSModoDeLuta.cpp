@@ -150,6 +150,18 @@ void APDSModoDeLuta::AplicarPausa()
 
 void APDSModoDeLuta::ApertouPausa(int32 Jogador)
 {
+    // Com a tela "CONTINUAR?" aberta, o Start de qualquer um continua em vez de pausar.
+    if (!Pausa.Pausado)
+    {
+        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        {
+            if (It->EstaNoContinuar())
+            {
+                It->AceitarContinuar();
+                return;
+            }
+        }
+    }
     const bool bEstava = Pausa.Pausado;
     const PDS::Regras::EAcaoDaPausa Acao = PDS::Regras::ApertarPausa(Pausa, Jogador);
     if (!bEstava && Pausa.Pausado)
