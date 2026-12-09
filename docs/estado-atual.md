@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-65
+- Quem é aparado toca a animação de atingido; o chefe protegido não cambaleia; o projétil aparado não conta como
+  acerto. Não há golpe de chefe imbloqueável: os textos que falavam dele foram corrigidos.
+
 ## 09/12/2026: aparar (PC-65)
 - Defender no instante em que o golpe chega apara: sem dano, chi, quem bateu cambaleia e abre o contra-ataque.
   Conquista "Mão de Seda" (agora 34), dica e linha na lista de golpes (textos em **rascunho**). Núcleo em

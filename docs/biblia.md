@@ -51,7 +51,7 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 - **Fases do golpe:** preparo, ativo, recuperação (tabela `Data/Golpes.csv`).
 - **Sequência:** o próximo soco só entra na recuperação de um golpe que **acertou**.
 - **Cancelar em especial:** golpe que acertou pode virar poder de chi, se houver chi.
-- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero.
+- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero. No instante do golpe, apara (seção 47).
 - **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
 - **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
 - **Nota de estilo:** Noviço, Discípulo, Monge, Mestre, Dragão. Sobe variando (repetir rende cada vez menos), cai
@@ -210,7 +210,7 @@ história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivenci
 ## 16. Acessibilidade
 
 Modo Aprendiz por jogador, ligado na escolha ou na pausa (seção 46): quem está começando apanha menos, ganha mais chi e tem mais folga na
-esquiva, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
+esquiva e no aparar, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
 do teclado dividido); andar, o direcional e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
 vibração ajustáveis, e legendas de som (seção 45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
@@ -420,7 +420,7 @@ disso (uma vez por fase). Ninguém é empurrado: o jogo só oferece. Regras em `
 Defender segura 80% do golpe; defender no instante em que ele chega (0,15 s depois de apertar) é aparar: não tira
 nada, enche chi, deixa quem bateu cambaleando (menos no chefe) e abre a mesma janela de contra-ataque da esquiva
 perfeita. É a resposta de quem prefere ficar parado a sair do lugar: o par da esquiva perfeita. Apertar sem parar
-não apara (a janela só reabre 0,6 s depois); agarrão, armadilha e o golpe imbloqueável do chefe não se aparam. O
+não apara (a janela só reabre 0,6 s depois); o que fura a defesa (armadilha, o Conjunto) não se apara. O
 Aprendiz ganha 0,1 s de folga. Conquista "Mão de Seda" (25 aparos). Regras em `Nucleo/PDSAparar.*`.
 
 ## 48. Fora do escopo por ora

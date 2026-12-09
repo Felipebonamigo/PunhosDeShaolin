@@ -3,8 +3,8 @@
 **Objetivo:** dar ao monge que gosta de ficar plantado a mesma recompensa de quem esquiva. Defender no instante em
 que o golpe chega (até 0,15 s depois de apertar a defesa) é **aparar**: o golpe não tira nada, o monge ganha chi,
 quem bateu de perto fica cambaleando (0,9 s; o chefe, 0,35 s) e abre a janela de contra-ataque da esquiva perfeita
-(o próximo golpe tira 1,5×). Apertar sem parar não apara: a janela só reabre 0,6 s depois. Agarrão, armadilha e o
-golpe imbloqueável do chefe não se aparam; o projétil aparado só some.
+(o próximo golpe tira 1,5×). Apertar sem parar não apara: a janela só reabre 0,6 s depois. O que fura a defesa
+(armadilha, a queda do arremesso, o Conjunto) não se apara; o projétil aparado some sem contar como acerto.
 **O que o Felipe vê:** vídeo de 20 s, com trechos em câmera lenta: aparar o soco do Bruto, a faísca, ele cambaleando
 e o contra; aparar o chefe da fase 1; e uma defesa comum para comparar.
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
@@ -23,8 +23,7 @@ e o contra; aparar o chefe da fase 1; e uma defesa comum para comparar.
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. No `BP_` do monge, ligar `AoAparar`: faísca (`NS_`) entre o punho e quem bateu, som de impacto seco (`SW_`), o
-   mesmo brilho do contra da esquiva. Quem bateu toca a animação de "atingido" enquanto está preso (o `Prender` só
-   para o movimento): anotar aqui qual montagem ficou.
+   mesmo brilho do contra da esquiva. Quem bateu já toca a `MontagemAtingido`; conferir se ela lê como desequilíbrio.
 3. Sentir a janela: 0,15 s é o começo. Se ficar difícil demais ou fácil demais jogando o Bruto e o chefe da fase 1,
    mudar `JanelaDoAparar` em `Nucleo/PDSAparar.h` (e o teste) e anotar aqui o valor e o porquê.
 4. Conferir: apertar e segurar a defesa antes do golpe vira defesa comum (20% do dano); apertar sem parar não apara;
@@ -40,6 +39,14 @@ e o contra; aparar o chefe da fase 1; e uma defesa comum para comparar.
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - A conferência do passo 4 passa; a janela foi sentida jogando (passo 3).
 - Vídeo e diário.
+
+## Notas da revisão (09/12/2026)
+- Quem bateu agora toca a montagem de atingido ao ser desequilibrado (o `Prender` só parava o golpe); o chefe
+  protegido ou intocável não cambaleia; o golpe aparado não pega mais ninguém no mesmo quadro.
+- `FAcertoResultado::Aparado`: o projétil aparado não congela o monge nem conta acerto para quem atirou.
+- Não existe golpe de chefe imbloqueável: todo golpe de chefe se apara (só armadilha, queda do arremesso e Conjunto
+  furam a defesa). Se o Felipe quiser um golpe que não se apara, vira coluna nova nos golpes.
+- A Fúria não impede o chi do aparo, como o da esquiva perfeita (o acerto na Fúria não enche chi). Sentir no PC.
 
 ## Diário
 (o PC escreve aqui)
