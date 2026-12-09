@@ -16,6 +16,7 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/InputDeviceSubsystem.h"
 #include "Engine/LocalPlayer.h"
+#include "HAL/PlatformInput.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CoreDelegates.h"
@@ -84,7 +85,9 @@ void UPDSInstanciaDoJogo::Init()
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
-    // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador.
+    // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador. E
+    // confirmar nos menus fica onde a plataforma manda (na Nintendo, o da direita).
+    TeclasFixas.ConfirmarADireita = ConfirmarFicaADireita(TCHAR_TO_UTF8(*FPlatformInput::GetGamepadAcceptKey().GetFName().ToString()));
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {
         FamiliaVista[Jogador] = CalcularFamiliaDeBotoes(Jogador);

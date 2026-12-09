@@ -16,7 +16,9 @@
 #include "InputActionValue.h"
 #include "Math/RotationMatrix.h"
 #include "Kismet/GameplayStatics.h"
+#include "HAL/PlatformInput.h"
 #include "PDSComponenteCombate.h"
+#include "PDSControleDoJogador.h"
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
 #include "PDSInstanciaDoJogo.h"
@@ -243,12 +245,42 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
     {
         bAlgumMudado = bAlgumMudado || Teclas.Perfis[static_cast<int32>(P)].Mudado;
     }
-    if (!bAlgumMudado)
+    // Confirmar e voltar dos menus na posição da plataforma (na Nintendo, confirmar é o da direita).
+    const APDSControleDoJogador* Dono = Cast<APDSControleDoJogador>(GetController());
+    const UInputAction* Confirmar = Dono ? Dono->AcaoConfirmarNaPausa.Get() : nullptr;
+    const UInputAction* Voltar = Dono ? Dono->AcaoVoltarNaPausa.Get() : nullptr;
+    const bool bConfirmarADireita = PDS::Regras::ConfirmarFicaADireita(
+        TCHAR_TO_UTF8(*FPlatformInput::GetGamepadAcceptKey().GetFName().ToString()));
+    const bool bTrocarMenu = bConfirmarADireita && (Confirmar || Voltar);
+    if (!bAlgumMudado && !bTrocarMenu)
     {
         return Base;
     }
     // Cópia só deste lutador: o asset fica como está (e o "voltar ao padrão" é só ligar o asset de novo).
     UInputMappingContext* Copia = DuplicateObject<UInputMappingContext>(Base, this);
+    if (bTrocarMenu)
+    {
+        // Junta primeiro e troca depois: confirmar e voltar trocam de tecla entre si.
+        TArray<FEnhancedActionKeyMapping> DoMenu;
+        for (const FEnhancedActionKeyMapping& Ligacao : Copia->GetMappings())
+        {
+            if ((Ligacao.Action == Confirmar || Ligacao.Action == Voltar) && Ligacao.Key.IsGamepadKey())
+            {
+                DoMenu.Add(Ligacao);
+            }
+        }
+        for (const FEnhancedActionKeyMapping& Ligacao : DoMenu)
+        {
+            Copia->UnmapKey(Ligacao.Action, Ligacao.Key);
+        }
+        for (const FEnhancedActionKeyMapping& Ligacao : DoMenu)
+        {
+            const std::string Nome = PDS::Regras::TeclaDoMenuNaPlataforma(TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString()), true);
+            FEnhancedActionKeyMapping& Nova = Copia->MapKey(Ligacao.Action, FKey(FName(UTF8_TO_TCHAR(Nome.c_str()))));
+            Nova.Triggers = Ligacao.Triggers;
+            Nova.Modifiers = Ligacao.Modifiers;
+        }
+    }
     for (EPerfilDeTeclas P : Perfis)
     {
         const FTeclasDoPerfil& Deste = Teclas.Perfis[static_cast<int32>(P)];
