@@ -119,6 +119,12 @@ void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
     Super::EndPlay(Motivo);
 }
 
+bool APDSModoDeLuta::DonoDaPausaEhAprendiz() const
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    return Pausa.Pausado && Instancia && Instancia->EhAprendiz(Pausa.Dono);
+}
+
 EPDSItemDaPausa APDSModoDeLuta::GetItemDaPausa() const
 {
     switch (PDS::Regras::ItemSelecionado(Pausa))
@@ -127,6 +133,7 @@ EPDSItemDaPausa APDSModoDeLuta::GetItemDaPausa() const
     case PDS::Regras::EItemDaPausa::ModoFoto: return EPDSItemDaPausa::ModoFoto;
     case PDS::Regras::EItemDaPausa::RecomecarFase: return EPDSItemDaPausa::RecomecarFase;
     case PDS::Regras::EItemDaPausa::VoltarAoMenu: return EPDSItemDaPausa::VoltarAoMenu;
+    case PDS::Regras::EItemDaPausa::ModoAprendiz: return EPDSItemDaPausa::ModoAprendiz;
     case PDS::Regras::EItemDaPausa::Continuar: break;
     }
     return EPDSItemDaPausa::Continuar;
@@ -257,6 +264,21 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::AbrirModoFoto:
         SoltarCameraDaFoto();
         return;
+    case PDS::Regras::EAcaoDaPausa::AlternarAprendiz:
+    {
+        // Vale já, no monge do dono da pausa, e nas fases seguintes (fica na escolha). A pausa continua aberta.
+        const bool bLigado = Instancia ? Instancia->AlternarAprendizNaLuta(Pausa.Dono) : false;
+        APlayerController* Controle = UGameplayStatics::GetPlayerController(this, Pausa.Dono);
+        if (APDSLutador* Monge = Controle ? Cast<APDSLutador>(Controle->GetPawn()) : nullptr)
+        {
+            if (Monge->Combate)
+            {
+                Monge->Combate->DefinirAprendiz(bLigado);
+            }
+        }
+        AoMudarPausa.Broadcast();
+        return;
+    }
     case PDS::Regras::EAcaoDaPausa::Continuar:
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();

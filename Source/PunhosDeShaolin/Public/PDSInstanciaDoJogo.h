@@ -175,6 +175,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     void AlternarAprendiz(int32 Jogador);
 
+    // Na luta, pela pausa: liga ou desliga o Aprendiz de quem entrou (0 a 3). Devolve como ficou.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
+    bool AlternarAprendizNaLuta(int32 Jogador);
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool EhAprendiz(int32 Jogador) const;
 

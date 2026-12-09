@@ -67,6 +67,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
     EPDSItemDaPausa GetItemDaPausa() const;
 
+    // Para o item "Modo Aprendiz" da pausa mostrar LIGADO ou DESLIGADO para quem abriu a pausa.
+    UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
+    bool DonoDaPausaEhAprendiz() const;
+
     // A pergunta "Tem certeza?" aberta, e se o Sim está marcado.
     UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
     bool EstaPerguntando() const { return Pausa.Confirmando; }

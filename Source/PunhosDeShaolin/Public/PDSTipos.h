@@ -280,6 +280,7 @@ enum class EPDSItemDaPausa : uint8
     ModoFoto,
     RecomecarFase,
     VoltarAoMenu,
+    ModoAprendiz,   // liga e desliga o Aprendiz do dono da pausa (aparece entre Opções e Modo foto)
 };
 
 // O painel do modo foto (Nucleo/PDSModoFoto.h; mesma ordem do EAjusteDaFoto e do EFiltroDaFoto).

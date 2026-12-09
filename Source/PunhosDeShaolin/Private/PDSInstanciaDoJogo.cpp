@@ -376,6 +376,13 @@ void UPDSInstanciaDoJogo::AlternarAprendiz(int32 Jogador)
     AoMudarEscolha.Broadcast();
 }
 
+bool UPDSInstanciaDoJogo::AlternarAprendizNaLuta(int32 Jogador)
+{
+    const bool bLigado = PDS::Regras::AlternarAprendizNaLuta(Escolha, NoNucleo(Jogador));
+    AoMudarEscolha.Broadcast();
+    return bLigado;
+}
+
 bool UPDSInstanciaDoJogo::EhAprendiz(int32 Jogador) const
 {
     return PDS::Regras::EhAprendiz(Escolha, NoNucleo(Jogador));

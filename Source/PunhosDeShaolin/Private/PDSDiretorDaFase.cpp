@@ -1034,6 +1034,11 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 {
                     Instancia->ContarQueda();
                 }
+                // Três quedas na fase sem o Aprendiz: a dica lembra que a pausa o liga (uma vez por fase).
+                if (PDS::Regras::ContarQuedaParaAjuda(OfertaDoAprendiz, IndiceDoJogador(Jogador), Combate->EhAprendiz()))
+                {
+                    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("quedasSeguidas"));
+                }
             }
             Registro.TempoMorto += DeltaSeconds;
             if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Renascer)

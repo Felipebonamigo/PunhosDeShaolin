@@ -21,6 +21,7 @@
 #include "PDSFase.h"
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
+#include "PDSProgresso.h"
 #include "PDSResultado.h"
 #include "PDSSantuario.h"
 #include "PDSDesafioDosQuatro.h"
@@ -392,6 +393,8 @@ private:
     // O fim de jogo de verdade: recordes, placar e o AoFimDeJogo (direto, ou quando a contagem do Continuar zera).
     void EncerrarJogo(const TArray<APDSLutador*>& Jogadores);
     PDS::Regras::FContinuar Continuar;
+    // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
+    PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
     bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
