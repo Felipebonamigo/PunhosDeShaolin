@@ -72,6 +72,7 @@ struct FProgresso
     int FaseAlcancada = 1;      // 1 a UltimaFase: onde "Continuar" começa
     long long Recorde = 0;
     ENivelDeDificuldade Dificuldade = ENivelDeDificuldade::Normal;
+    bool CaminhoDoMestre = false;   // a volta atual é o Caminho do Mestre (Nucleo/PDSCaminhoDoMestre.h)
     FOpcoes Opcoes;
     FEstatisticas Estatisticas;
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)

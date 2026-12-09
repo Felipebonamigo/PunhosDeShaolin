@@ -52,6 +52,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVibracao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAvisoDeGolpe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSReliquias.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDoMestre.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2015,7 +2016,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 32);
+    CONFERIR(Todas.size() == 33);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -4373,6 +4374,47 @@ void Reliquias()
     CONFERIR(!LerLinhaDasReliquias(B, "bestiario.sombra", "1"));
 }
 
+void CaminhoDoMestre()
+{
+    CasoAtual = "caminho do mestre";
+    FProgresso P;
+    CONFERIR(!CaminhoDoMestreLiberado(P));
+    // Sem vencer a história, o pedido de Mestre vira um novo jogo comum.
+    P.Caminho.Experiencia = 500;
+    ComecarVolta(P, true);
+    CONFERIR(!P.CaminhoDoMestre && P.Caminho.Experiencia == 0);
+
+    P.Estatisticas.Vitorias = 1;
+    CONFERIR(CaminhoDoMestreLiberado(P));
+    P.Caminho.Experiencia = 800;
+    P.Caminho.Finalizados = 12;
+    P.Caminho.Poupados = 3;
+    P.Caminho.Niveis.push_back({"long", "vida", 2});
+    ComecarVolta(P, true);
+    // Guarda as melhorias e a experiência; o placar do final recomeça.
+    CONFERIR(P.CaminhoDoMestre && P.Caminho.Experiencia == 800 && P.Caminho.Niveis.size() == 1);
+    CONFERIR(P.Caminho.Finalizados == 0 && P.Caminho.Poupados == 0);
+    // Vai e volta pelo progresso (o "Continuar" segue na mesma volta).
+    CONFERIR(LerProgresso(EscreverProgresso(P)).CaminhoDoMestre);
+    CONFERIR(!LerProgresso(EscreverProgresso(FProgresso())).CaminhoDoMestre);
+    // O novo jogo comum tira a marca e zera tudo.
+    ComecarVolta(P, false);
+    CONFERIR(!P.CaminhoDoMestre && P.Caminho.Experiencia == 0 && P.Caminho.Niveis.empty());
+
+    // Por cima da dificuldade escolhida.
+    const FDificuldade Dificil = DificuldadeNoMestre(FDificuldade::Dificil(), true);
+    PERTO(Dificil.Vida, 1.3f * VidaNoMestre);
+    PERTO(Dificil.Dano, 1.4f * DanoNoMestre);
+    const FDificuldade Igual = DificuldadeNoMestre(FDificuldade::Facil(), false);
+    PERTO(Igual.Vida, 0.7f);
+    PERTO(Igual.Dano, 0.65f);
+    // Elites: mais onde já há; nenhuma onde não há; nunca passa de 1.
+    PERTO(ChanceDeEliteNoMestre(0.2f, true), 0.35f);
+    PERTO(ChanceDeEliteNoMestre(0.2f, false), 0.2f);
+    PERTO(ChanceDeEliteNoMestre(0.f, true), 0.f);
+    PERTO(ChanceDeEliteNoMestre(0.95f, true), 1.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4449,6 +4491,7 @@ int main()
     Vibracao();
     AvisoDeGolpe();
     Reliquias();
+    CaminhoDoMestre();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
