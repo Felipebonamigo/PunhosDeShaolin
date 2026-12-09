@@ -443,7 +443,7 @@ guardas abertas). Regras em `Nucleo/PDSPostura.*`.
 ## 50. Quique na parede e no chão
 
 O lançado que bate numa parede rápido o bastante leva um pouco de dano e volta quicando para o meio da luta, ainda
-no ar: o combo continua. O monge no ar que acerta um inimigo no ar com o chute aéreo o crava no chão, e ele quica
+no ar, à altura do malabarismo: o combo continua. O monge no ar que acerta um inimigo no ar com o chute aéreo o crava no chão, e ele quica
 para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos são de quem lançou. Regras em
 `Nucleo/PDSQuique.*`.
 

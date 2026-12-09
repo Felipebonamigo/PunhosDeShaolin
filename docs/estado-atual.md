@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-68
+- O quique na parede agora acontece de verdade: limite de 3 m/s (o terceiro soco chega), volta à altura do
+  malabarismo, esfera em vez de linha; dá pontos e estilo a quem lançou; só o chute aéreo crava. 4423 conferências.
+
 ## 09/12/2026: página da Steam (PC-69)
 - Rascunho dos textos da loja em `docs/steam/pagina.md` (descrições, etiquetas, conteúdo adulto, capturas, roteiro
   do trailer). Preço e taxa do Steam Direct esperam o Felipe. O cartão PC-69 faz capturas, trailer e requisitos.
