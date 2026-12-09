@@ -12,7 +12,7 @@ trancado ("capítulo 3"); trocar o soco de botão (PC-35) e ver o ícone mudar n
   junta os poderes (`Poderes.csv`, com o nome da tabela de golpes e o custo de chi) e as finalizações
   (`Finalizacoes.csv`, com a descrição de lá). O comando vem em passos e peças: `agarrar chute`, `frente+especial`.
   Peças: `soco`, `chute`, `especial`, `defender`, `pular`, `agarrar`, `furia`, `frente`, `tras`, `direcao`, `mira`,
-  `segurar`. Na sala de treino (fase 0) tudo vem liberado, como no jogo. 3599 conferências.
+  `segurar`, `correr`. Na sala de treino (fase 0) tudo vem liberado, como no jogo. 3599 conferências.
 - `UPDSComponenteCombate::GetListaDeGolpes()`: a lista do monge, cada item com grupo, nome, passos, descrição,
   `bLiberado` e `Capitulo`. Não é Pure: lê a tabela do disco; chamar ao abrir a tela e guardar.
 

@@ -11,7 +11,7 @@ namespace Regras
 namespace
 {
 const char* const Pecas[] = {"soco", "chute", "especial", "defender", "pular", "agarrar", "furia",
-                             "frente", "tras", "direcao", "mira", "segurar"};
+                             "frente", "tras", "direcao", "mira", "segurar", "correr"};
 
 bool PecaConhecida(const std::string& Peca)
 {

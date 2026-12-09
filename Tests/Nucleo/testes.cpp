@@ -39,6 +39,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDupla.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3439,7 +3440,7 @@ void ListaDeGolpes()
 
     std::vector<std::string> Erros;
     const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros);
-    CONFERIR(Erros.empty() && Linhas.size() == 14);
+    CONFERIR(Erros.empty() && Linhas.size() == 15);
     std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
     const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
     Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
@@ -3451,7 +3452,7 @@ void ListaDeGolpes()
     for (const char* Monge : {"long", "shen"})
     {
         const std::vector<FEntradaDaLista> Capitulo1 = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 1);
-        CONFERIR(Capitulo1.size() == 14 + 3 + 4);
+        CONFERIR(Capitulo1.size() == 15 + 3 + 4);
         // Na ordem dos grupos; todo comando é legível e todo poder tem nome e custo.
         int GrupoAntes = 0, Trancados = 0;
         for (const FEntradaDaLista& E : Capitulo1)
@@ -3493,6 +3494,54 @@ void ListaDeGolpes()
         "long,juntos,Bom,,Sem botão\n", ErrosRuins);
     CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 3);
     CONFERIR(ErrosRuins.size() == 3 && ErrosRuins[0].rfind("linha 2:", 0) == 0);
+}
+
+void CorrerEInvestida()
+{
+    CasoAtual = "correr e investida";
+    FCorrida C;
+    // Empurrar até o fim por TempoParaCorrer: corre (e avisa só no quadro em que muda).
+    CONFERIR(!AvancarCorrida(C, 1.f, true, 0.2f) && !C.Correndo);
+    CONFERIR(AvancarCorrida(C, 1.f, true, 0.1f) && C.Correndo);
+    CONFERIR(!AvancarCorrida(C, 0.95f, true, 0.5f) && C.Correndo);
+    // Afrouxar o analógico para.
+    CONFERIR(AvancarCorrida(C, 0.5f, true, 0.016f) && !C.Correndo && C.Empurrando == 0.f);
+    // Meio empurrado nunca corre; não poder andar zera a conta.
+    for (int I = 0; I < 60; ++I) AvancarCorrida(C, 0.8f, true, 0.1f);
+    CONFERIR(!C.Correndo);
+    AvancarCorrida(C, 1.f, true, 0.25f);
+    CONFERIR(!AvancarCorrida(C, 1.f, false, 0.1f) && C.Empurrando == 0.f);
+    CONFERIR(!AvancarCorrida(C, 1.f, true, -1.f) && C.Empurrando == 0.f);
+    AvancarCorrida(C, 1.f, true, 1.f);
+    CONFERIR(PararCorrida(C) && !C.Correndo && !PararCorrida(C));
+
+    // A razão vem da tabela; sem corrida (inimigo) é 1.
+    std::vector<std::string> Erros;
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    const FLutador* Long = AcharLutador(Lutadores, "long");
+    const FLutador* Shen = AcharLutador(Lutadores, "shen");
+    const FLutador* Sombra = AcharLutador(Lutadores, "sombra");
+    CONFERIR(Long && Shen && Sombra);
+    if (Long && Shen && Sombra)
+    {
+        PERTO(RazaoDaCorrida(*Long), 1075.f / 625.f);
+        CONFERIR(RazaoDaCorrida(*Shen) > 1.5f && RazaoDaCorrida(*Sombra) == 1.f);
+    }
+    FLutador Ruim;
+    Ruim.Velocidade = 0.f;
+    Ruim.Corrida = 500.f;
+    CONFERIR(RazaoDaCorrida(Ruim) == 1.f);
+
+    PERTO(VelocidadeDoMonge(450.f, 1.72f, false, false), 450.f);
+    PERTO(VelocidadeDoMonge(450.f, 1.72f, true, false), 450.f * 1.72f);
+    PERTO(VelocidadeDoMonge(450.f, 1.72f, true, true), 450.f * 1.72f * RapidezNaFuria);
+    PERTO(VelocidadeDoMonge(450.f, 0.5f, true, false), 450.f);
+
+    CONFERIR(GolpeDoSoco(false, false) == "soco1" && GolpeDoSoco(false, true) == "investida" && GolpeDoSoco(true, true) == "chuteAereo");
+    CONFERIR(GolpeDoChute(false, false) == "chute" && GolpeDoChute(false, true) == "investida" && GolpeDoChute(true, false) == "chuteAereo");
+    // Os dois monges têm a investida na tabela (é ela que o botão chama).
+    const std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    CONFERIR(AcharGolpe(Golpes, "long.investida") && AcharGolpe(Golpes, "shen.investida"));
 }
 
 int main()
@@ -3554,6 +3603,7 @@ int main()
     EscolherFase();
     AtaqueEmDupla();
     ListaDeGolpes();
+    CorrerEInvestida();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

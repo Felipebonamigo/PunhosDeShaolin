@@ -1,6 +1,7 @@
 Lutador,Grupo,Nome,Comando,Descricao
 todos,basicos,Sequência de socos,soco soco soco,"Três socos; o terceiro joga o inimigo para o alto."
 todos,basicos,Chute,chute,Empurra o inimigo para longe.
+todos,basicos,Investida,correr soco,"Correndo, soco ou chute: o monge se joga no inimigo e o derruba."
 todos,basicos,Golpe aéreo,pular soco,"No ar, soco ou chute: pega quem está no alto e o mantém lá."
 todos,basicos,Golpe direcional,mira,"Um toque no analógico direito gira o monge e golpeia para aquele lado."
 todos,basicos,Defesa,defender,Segura só o que vem pela frente; o golpe tira bem menos.

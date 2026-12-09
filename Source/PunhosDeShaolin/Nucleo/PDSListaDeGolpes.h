@@ -7,7 +7,7 @@
 //
 // O comando é uma sequência de passos separados por espaço; num passo, "+" junta o que se aperta ao mesmo tempo.
 // Peças: os botões (soco, chute, especial, defender, pular, agarrar, furia), as direções (frente, tras, direcao,
-// mira = analógico direito) e "segurar". A interface troca cada peça pelo ícone do botão do perfil do jogador.
+// mira = analógico direito), "segurar" e "correr" (analógico até o fim). A interface troca cada peça pelo ícone do botão do perfil do jogador.
 #pragma once
 
 #include "PDSFinalizacao.h"
