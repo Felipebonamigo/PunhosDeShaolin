@@ -62,6 +62,14 @@ void APDSDiretorDaFase::BeginPlay()
     bTabelasOk = LerTabelas();
     if (bTabelasOk && bSobrevivencia)
     {
+        if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        {
+            if (const FEfeitoDoDia* DoDia = Instancia->GetEfeitoDoDia())
+            {
+                EfeitoDoDia = *DoDia;
+                bComEfeitoDoDia = true;
+            }
+        }
         std::string Texto;
         std::vector<std::string> Erros;
         if (LerArquivoDeDados(TEXT("Sobrevivencia.csv"), Texto))
@@ -376,7 +384,7 @@ void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosViv
         }
         OndaDaSobrevivencia = GerarOnda(TiposDaSobrevivencia, EstadoDaSobrevivencia.Onda, Monges, Luta->GetAleatorio());
         ElitesNaOnda = 0;
-        if (OndaDaSobrevivencia.ChaNoComeco)
+        if (OndaDaSobrevivencia.ChaNoComeco && !(bComEfeitoDoDia && EfeitoDoDia.SemCha))
         {
             PorChaNoMeio();
         }
@@ -418,7 +426,8 @@ void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
         if (Luta && ElitesNaOnda < MaximoDeElitesPorOnda)
         {
             const std::vector<std::string> Sorteada = SortearElites(Elites, 1, FaseDaSobrevivencia,
-                ChanceDeEliteNaSobrevivencia(EstadoDaSobrevivencia.Onda, DificuldadeEmNumero()), Luta->GetAleatorio());
+                FMath::Min(1.f, ChanceDeEliteNaSobrevivencia(EstadoDaSobrevivencia.Onda, DificuldadeEmNumero())
+                    + (bComEfeitoDoDia ? EfeitoDoDia.ChanceDeElite : 0.f)), Luta->GetAleatorio());
             Elite = AcharElite(Elites, Sorteada[0]);
             ElitesNaOnda += Elite ? 1 : 0;
         }
@@ -708,6 +717,13 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     }
     Novo->IdDoLutador = Id;
     Novo->MultiplicadorDeVida = MultiplicadorDeVida;
+    if (bComEfeitoDoDia)
+    {
+        Novo->MultiplicadorDeVida *= EfeitoDoDia.VidaDosInimigos;
+        Novo->EscalaDaVelocidade *= EfeitoDoDia.VelocidadeDosInimigos;
+        Novo->MultiplicadorDeDanoExtra = EfeitoDoDia.DanoDosInimigos;
+        Novo->MultiplicadorDePontos = EfeitoDoDia.Pontos;
+    }
     if (Elite)
     {
         Novo->DefinirElite(*Elite);

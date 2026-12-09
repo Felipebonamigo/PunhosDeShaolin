@@ -377,3 +377,19 @@ struct FPDSLinhaDoPlacar
     UPROPERTY(BlueprintReadOnly, Category = "Placar")
     TArray<FName> Monges;
 };
+
+// Um modificador do desafio do dia (Nucleo/PDSDesafioDoDia.h), para a tela que anuncia o dia.
+USTRUCT(BlueprintType)
+struct FPDSModificador
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Desafio do dia")
+    FName Id;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Desafio do dia")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Desafio do dia")
+    FText Descricao;
+};

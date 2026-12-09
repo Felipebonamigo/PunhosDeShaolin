@@ -221,6 +221,30 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")
     bool AbrirSobrevivencia();
 
+    // ── Desafio do dia (Data/Modificadores.csv; regras em Nucleo/PDSDesafioDoDia.h) ─────
+    // A arena da Sobrevivência com os dois modificadores de hoje (a data do PC). O recorde é só do dia.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Desafio do dia")
+    bool AbrirDesafioDoDia();
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
+    bool EhDesafioDoDia() const { return bDesafioDoDia; }
+
+    // Os de hoje (a tela do menu mostra antes de entrar).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
+    TArray<FPDSModificador> GetModificadoresDeHoje() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
+    int64 GetRecordeDeHojeEmOndas() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
+    int64 GetRecordeDeHojeEmPontos() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
+    int64 GetDiasDeDesafio() const { return Progresso.DesafioDoDia.DiasJogados; }
+
+    // O efeito somado de hoje, para o diretor; nulo fora do desafio do dia.
+    const PDS::Regras::FEfeitoDoDia* GetEfeitoDoDia() const { return bDesafioDoDia ? &EfeitoDoDia : nullptr; }
+
     // O diretor avisa: a partida acabou. Guarda o recorde; verdadeiro se bateu o de ondas ou o de pontos.
     bool RegistrarSobrevivencia(int32 Vencidas, int64 Pontos);
 
@@ -455,6 +479,10 @@ private:
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;
     PDS::Regras::FTeclas PadroesDasTeclas;
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
+    std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
+    PDS::Regras::FEfeitoDoDia EfeitoDoDia;
+    bool bDesafioDoDia = false;
+    static PDS::Regras::FData Hoje();
     PDS::Regras::FEditorDeIniciais EditorDeIniciais;
     bool bEscrevendoIniciais = false;
     EPDSModoDoPlacar ModoEmEdicao = EPDSModoDoPlacar::Historia;

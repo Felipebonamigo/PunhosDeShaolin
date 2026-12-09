@@ -131,8 +131,8 @@ void APDSInimigo::AplicarTabela()
         Combate->VidaMaxima = Valores.Vida * DificuldadeDaPartida(this).Vida * FMath::Max(0.1f, MultiplicadorDeVida);
         Combate->bArmadura = Valores.Armadura;
         Combate->bChefe = Valores.Chefe;
-        Combate->Pontos = Valores.Pontos;
-        Combate->DefinirMultiplicadorDeDano(bElite ? Elite.Dano : 1.f);
+        Combate->Pontos = FMath::RoundToInt(Valores.Pontos * FMath::Max(0.1f, MultiplicadorDePontos));
+        Combate->DefinirMultiplicadorDeDano((bElite ? Elite.Dano : 1.f) * FMath::Max(0.1f, MultiplicadorDeDanoExtra));
         GetCharacterMovement()->MaxWalkSpeed = Valores.Velocidade * EscalaDaVelocidade;
     }
     VelocidadeDaTabela = GetCharacterMovement()->MaxWalkSpeed;

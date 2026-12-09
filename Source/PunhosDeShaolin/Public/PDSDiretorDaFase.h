@@ -14,6 +14,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
+#include "PDSDesafioDoDia.h"
 #include "PDSElites.h"
 #include "PDSFase.h"
 #include "PDSHistoria.h"
@@ -327,5 +328,8 @@ private:
     PDS::Regras::FOndaDaSobrevivencia OndaDaSobrevivencia;
     std::vector<PDS::Regras::FElite> Elites;     // Data/Elites.csv (vazio: ninguém vira elite)
     int32 ElitesNaOnda = 0;                     // Sobrevivência: quantas já entraram nesta onda
+    // O desafio do dia (cópia do efeito da instância, lida no BeginPlay).
+    PDS::Regras::FEfeitoDoDia EfeitoDoDia;
+    bool bComEfeitoDoDia = false;
     float LadoDaEntrada = 1.f;
 };

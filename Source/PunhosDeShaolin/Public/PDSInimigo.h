@@ -58,6 +58,13 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1"))
     float MultiplicadorDeVida = 1.f;
 
+    // Vezes o dano e os pontos (o diretor põe antes do BeginPlay: o desafio do dia).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1"))
+    float MultiplicadorDeDanoExtra = 1.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "0.1"))
+    float MultiplicadorDePontos = 1.f;
+
     // Usa a vida, a armadura e a velocidade da tabela (desligar para ajustar à mão no Blueprint).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
     bool bUsarTabela = true;

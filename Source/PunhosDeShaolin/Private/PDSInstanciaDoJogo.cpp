@@ -133,6 +133,22 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Trajes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // Os modificadores do desafio do dia. Sem a tabela, o desafio do dia não abre.
+    FString TextoDosModificadores;
+    std::vector<std::string> ErrosDosModificadores;
+    if (FFileHelper::LoadFileToString(TextoDosModificadores, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Modificadores.csv"))))
+    {
+        TabelaDeModificadores = LerModificadores(std::string(TCHAR_TO_UTF8(*TextoDosModificadores)), ErrosDosModificadores);
+    }
+    else
+    {
+        ErrosDosModificadores.push_back("não consegui ler Data/Modificadores.csv: o desafio do dia fica fechado");
+    }
+    for (const std::string& Erro : ErrosDosModificadores)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Modificadores.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
     std::vector<std::string> ErrosDasMedalhas;
@@ -449,6 +465,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 void UPDSInstanciaDoJogo::IrParaMenu()
 {
     FaseAtual = 0;
+    bDesafioDoDia = false;
     LimparMostrador(MostradorDeDicas);
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
 }
@@ -763,8 +780,59 @@ bool UPDSInstanciaDoJogo::MarcarDesafioFeito(FName Id)
     return true;
 }
 
+FData UPDSInstanciaDoJogo::Hoje()
+{
+    // A data do relógio do PC: muda à meia-noite de quem joga.
+    const FDateTime Agora = FDateTime::Now();
+    FData Data;
+    Data.Ano = Agora.GetYear();
+    Data.Mes = Agora.GetMonth();
+    Data.Dia = Agora.GetDay();
+    return Data;
+}
+
+bool UPDSInstanciaDoJogo::AbrirDesafioDoDia()
+{
+    if (TabelaDeModificadores.empty())
+    {
+        return false;
+    }
+    EfeitoDoDia = SomarModificadores(ModificadoresDoDia(TabelaDeModificadores, Hoje()));
+    if (!AbrirSobrevivencia())
+    {
+        return false;
+    }
+    bDesafioDoDia = true;
+    return true;
+}
+
+TArray<FPDSModificador> UPDSInstanciaDoJogo::GetModificadoresDeHoje() const
+{
+    TArray<FPDSModificador> Saida;
+    for (const FModificador& M : ModificadoresDoDia(TabelaDeModificadores, Hoje()))
+    {
+        FPDSModificador Novo;
+        Novo.Id = FName(UTF8_TO_TCHAR(M.Id.c_str()));
+        Novo.Nome = FText::FromString(UTF8_TO_TCHAR(M.Nome.c_str()));
+        Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(M.Descricao.c_str()));
+        Saida.Add(Novo);
+    }
+    return Saida;
+}
+
+int64 UPDSInstanciaDoJogo::GetRecordeDeHojeEmOndas() const
+{
+    return RecordeDeHoje(Progresso.DesafioDoDia, Hoje()).Ondas;
+}
+
+int64 UPDSInstanciaDoJogo::GetRecordeDeHojeEmPontos() const
+{
+    return RecordeDeHoje(Progresso.DesafioDoDia, Hoje()).Pontos;
+}
+
 bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 {
+    bDesafioDoDia = false;
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
     return AbrirFase(FaseDaSobrevivencia);
@@ -772,6 +840,14 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 
 bool UPDSInstanciaDoJogo::RegistrarSobrevivencia(int32 Vencidas, int64 Pontos)
 {
+    // O desafio do dia tem o recorde dele (as regras mudam todo dia: não entra no placar nem no recorde da arena).
+    if (bDesafioDoDia)
+    {
+        const bool bDoDia = AnotarDesafioDoDia(Progresso.DesafioDoDia, Hoje(), Vencidas, Pontos);
+        Salvar();
+        ConferirAgora();
+        return bDoDia;
+    }
     const bool bRecorde = AnotarSobrevivencia(Progresso.Sobrevivencia, Vencidas, Pontos);
     AnotarNoPlacar(EPDSModoDoPlacar::Sobrevivencia, Pontos, Vencidas);
     Salvar();
