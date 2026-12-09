@@ -47,6 +47,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSModoFoto.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCarregamento.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProvocacao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCameraLenta.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4135,6 +4136,57 @@ void Provocacao()
     CONFERIR(TemIsca && Erros.empty());
 }
 
+void CameraLentaDoFim()
+{
+    CasoAtual = "câmera lenta do fim";
+    FCameraLenta L;
+    PERTO(PesoDaCameraLenta(L), 0.f);
+    PERTO(DilatacaoDaCameraLenta(L), 1.f);
+    CONFERIR(!AvancarCameraLenta(L, 0.1f));
+    // A do chefe: sobe suave, fica no ritmo, gira, desce e acaba no tempo.
+    const FDadosDaCameraLenta Chefe = DadosDaCameraLenta(ECameraLenta::Chefe);
+    CONFERIR(Chefe.MoveCamera && Chefe.Volta > 0 && Chefe.Ritmo < 1 && Chefe.Entrada + Chefe.Saida < Chefe.Duracao);
+    CONFERIR(ComecarCameraLenta(L, ECameraLenta::Chefe));
+    PERTO(PesoDaCameraLenta(L), 0.f);                         // no primeiro instante ainda não mudou nada
+    PERTO(DilatacaoDaCameraLenta(L), 1.f);
+    AvancarCameraLenta(L, Chefe.Entrada * 0.5f);
+    PERTO(PesoDaCameraLenta(L), 0.5f);
+    AvancarCameraLenta(L, Chefe.Entrada);
+    PERTO(PesoDaCameraLenta(L), 1.f);
+    PERTO(DilatacaoDaCameraLenta(L), Chefe.Ritmo);
+    // A volta anda sempre para a frente e chega ao total no fim.
+    float GiroAntes = GiroDaCameraLenta(L);
+    bool SempreAndou = true;
+    float Peso = 1.f;
+    while (L.Tempo + 0.05f < Chefe.Duracao)
+    {
+        AvancarCameraLenta(L, 0.05f);
+        SempreAndou = SempreAndou && GiroDaCameraLenta(L) > GiroAntes;
+        GiroAntes = GiroDaCameraLenta(L);
+        Peso = PesoDaCameraLenta(L);
+    }
+    CONFERIR(SempreAndou);
+    CONFERIR(Peso < 0.1f);                                    // já voltando, perto do fim
+    CONFERIR(GiroAntes > Chefe.Volta * 0.95f && GiroAntes <= Chefe.Volta);
+    // O último da arena não passa por cima do chefe.
+    CONFERIR(!ComecarCameraLenta(L, ECameraLenta::UltimoDaArena) && L.Tipo == ECameraLenta::Chefe);
+    CONFERIR(AvancarCameraLenta(L, 1.f));                     // acabou neste quadro
+    CONFERIR(!L.Ativa);
+    PERTO(DilatacaoDaCameraLenta(L), 1.f);
+    // O último da arena: curta, sem mexer a câmera; o chefe passa por cima dela.
+    CONFERIR(!DadosDaCameraLenta(ECameraLenta::UltimoDaArena).MoveCamera);
+    CONFERIR(ComecarCameraLenta(L, ECameraLenta::UltimoDaArena));
+    AvancarCameraLenta(L, 0.3f);
+    PERTO(DilatacaoDaCameraLenta(L), DadosDaCameraLenta(ECameraLenta::UltimoDaArena).Ritmo);
+    PERTO(GiroDaCameraLenta(L), 0.f);
+    CONFERIR(ComecarCameraLenta(L, ECameraLenta::Chefe) && L.Tipo == ECameraLenta::Chefe);
+    PERTO(L.Tempo, 0.f);
+    FCameraLenta Curta;
+    ComecarCameraLenta(Curta, ECameraLenta::UltimoDaArena);
+    CONFERIR(!AvancarCameraLenta(Curta, 0.f));                // tempo parado não anda
+    CONFERIR(AvancarCameraLenta(Curta, DadosDaCameraLenta(ECameraLenta::UltimoDaArena).Duracao));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4206,6 +4258,7 @@ int main()
     ModoFoto();
     Carregamento();
     Provocacao();
+    CameraLentaDoFim();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
