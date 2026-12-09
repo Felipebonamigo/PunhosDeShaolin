@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: pausa ao perder o foco
+- Como no protótipo, um alt-tab no meio da luta pausa (`PausarPorFoco`, testado; o modo de luta olha o foco 4 vezes
+  por segundo, fora do editor). Entrou no passo 4 do PC-26.
+
 ## 09/12/2026: PC-53 na nuvem (anúncios, clarões e tremores) e a revisão do PC-51 e do PC-52
 - Uma varredura do protótipo contra o 3D achou o que faltava na tela: os textos do golpe e do combo, os clarões, os
   tremores do chefe, o aviso do especial sem chi. Núcleo `Nucleo/PDSAnuncios.*`, testado; a ponte anuncia pelo
@@ -10,7 +14,7 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   sem ninguém vivo dentro de um trecho; o pergaminho do vaso curava quem estava colado; inimigo empacava no vaso; o
   olhar guardado falhava girando o analógico; o vizinho do teclado não escolhia no santuário.
 - Para o Felipe decidir: no protótipo a vida dos inimigos cresce 15% por fase; no 3D só as elites e a dificuldade
-  mudam a vida. Fica como está até ele dizer. Também ficaram de fora a pausa ao perder o foco da janela, a tecla de
+  mudam a vida. Fica como está até ele dizer. Também ficaram de fora a tecla de
   mudo e o congelamento do mundo inteiro no acerto (no 3D só quem bate e quem apanha congelam, pensando em 4
   jogadores).
 

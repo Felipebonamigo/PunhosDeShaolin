@@ -30,6 +30,8 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
    - Recomeçar e Voltar ao menu com Não marcado não fazem nada sem querer;
    - recomeçar a fase devolve vida, chi e pontos de quando a fase começou;
    - desligar o controle de um monge pausa; o de quem está fora não pausa;
+   - no jogo empacotado (ou em Standalone), um alt-tab no meio da luta pausa com o jogador 1 de dono (no editor não
+     pausa, de propósito; `bPausarSemFoco` desliga);
    - com o jogo parado, nenhum golpe sai ao confirmar (só as ações da pausa respondem);
    - o som e a câmera lenta voltam ao normal depois da pausa.
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-26/pausa.mp4`.
