@@ -195,9 +195,11 @@ struct FDistribuicao
     bool ControlesDepoisDoTeclado = false;
 };
 
-FDistribuicao DistribuirControles(int Controles, int Jogadores);
-// Quantos jogadores cabem com estes controles (de 1 a 4).
-int JogadoresPossiveis(int Controles);
+// bComTeclado: falso nos consoles, onde não há teclado para jogar: cada jogador tem o seu controle, em ordem, e
+// quem passar do número de controles fica sem (não Pode).
+FDistribuicao DistribuirControles(int Controles, int Jogadores, bool bComTeclado = true);
+// Quantos jogadores cabem com estes controles (de 1 a 4; no console, ao menos 1, à espera do controle).
+int JogadoresPossiveis(int Controles, bool bComTeclado = true);
 
 // ── De uma fase para a outra ─────────────────────────────────────────────────────────────
 // Quem passou de fase leva vidas, chi, pontos e pelo menos metade da vida.
