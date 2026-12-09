@@ -74,7 +74,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-68](PC-68-quique.md) | Vídeo de 20 s: o inimigo quicando na parede do Pátio de volta para o combo, e o chute aéreo cravando e pegando de novo no quique | nuvem pronta (C++ escrito, não compilado) |
 | [PC-69](PC-69-pagina-da-steam.md) | As 10 capturas, o trailer e os requisitos medidos para a página da Steam (depois das fases com arte) | nuvem pronta (textos em rascunho) |
 | [PC-70](PC-70-armadilhas-que-faltavam.md) | Vídeo de 30 s: escadaria, tronco rolando, correntes, vitral e o círculo do ritual, nos mapas | nuvem pronta (C++ escrito, não compilado) |
-| [PC-71](PC-71-prologo-e-arqueiro-no-patio.md) | Vídeo de 40 s: Novo jogo com o prólogo (festival, sinos) e o arqueiro na terceira onda do Pátio | nuvem pronta (C++ escrito, não compilado) |
+| [PC-71](PC-71-prologo-e-bruto-no-patio.md) | Vídeo de 40 s: Novo jogo com o prólogo (festival, sinos) e o Bruto na terceira onda do Pátio | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
