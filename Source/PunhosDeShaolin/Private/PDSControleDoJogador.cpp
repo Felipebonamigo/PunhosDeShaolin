@@ -7,6 +7,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Kismet/GameplayStatics.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 
 int32 APDSControleDoJogador::GetIndiceDoJogador() const
@@ -51,6 +52,18 @@ void APDSControleDoJogador::SetupInputComponent()
         {
             Entrada->BindAction(AcaoVoltarNaPausa, ETriggerEvent::Started, this, &APDSControleDoJogador::VoltouNaPausa);
         }
+        if (AcaoMudo)
+        {
+            Entrada->BindAction(AcaoMudo, ETriggerEvent::Started, this, &APDSControleDoJogador::ApertouMudo);
+        }
+    }
+}
+
+void APDSControleDoJogador::ApertouMudo()
+{
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->AlternarMudo();
     }
 }
 

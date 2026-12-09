@@ -1299,6 +1299,12 @@ bool UPDSInstanciaDoJogo::CameraLentaPermitida(const UObject* Contexto)
     return !Instancia || Instancia->QuerCameraLenta();
 }
 
+void UPDSInstanciaDoJogo::AlternarMudo()
+{
+    bMudo = !bMudo;
+    AplicarOpcoes();
+}
+
 void UPDSInstanciaDoJogo::AplicarOpcoes()
 {
     const FOpcoes& O = Progresso.Opcoes;
@@ -1316,11 +1322,11 @@ void UPDSInstanciaDoJogo::AplicarOpcoes()
     {
         if (ClasseDaMusica)
         {
-            UGameplayStatics::SetSoundMixClassOverride(this, MixDasOpcoes, ClasseDaMusica, O.Musica, 1.f, 0.f, true);
+            UGameplayStatics::SetSoundMixClassOverride(this, MixDasOpcoes, ClasseDaMusica, bMudo ? 0.f : O.Musica, 1.f, 0.f, true);
         }
         if (ClasseDosEfeitos)
         {
-            UGameplayStatics::SetSoundMixClassOverride(this, MixDasOpcoes, ClasseDosEfeitos, O.Efeitos, 1.f, 0.f, true);
+            UGameplayStatics::SetSoundMixClassOverride(this, MixDasOpcoes, ClasseDosEfeitos, bMudo ? 0.f : O.Efeitos, 1.f, 0.f, true);
         }
         UGameplayStatics::PushSoundMixModifier(this, MixDasOpcoes);
     }

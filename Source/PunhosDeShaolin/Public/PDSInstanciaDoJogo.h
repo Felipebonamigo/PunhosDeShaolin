@@ -436,6 +436,14 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     float GetIntensidadeDosClaroes() const { return Progresso.Opcoes.Claroes ? 1.f : 0.35f; }
 
+    // Mudo (a tecla M, como no protótipo): cala música e efeitos sem mexer nos volumes guardados. Vale até fechar
+    // o jogo ou apertar de novo.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Som")
+    void AlternarMudo();
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Som")
+    bool EstaMudo() const { return bMudo; }
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     bool QuerCameraLenta() const { return Progresso.Opcoes.CameraLenta; }
 
@@ -588,6 +596,7 @@ private:
     FString CaminhoDoProgresso() const;
 
     PDS::Regras::FProgresso Progresso;
+    bool bMudo = false;
     // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
     std::vector<PDS::Regras::FMelhoria> Melhorias;
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;

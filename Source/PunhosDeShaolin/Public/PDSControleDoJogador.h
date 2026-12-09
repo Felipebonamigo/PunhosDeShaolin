@@ -40,6 +40,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Pausa")
     TObjectPtr<UInputAction> AcaoVoltarNaPausa;
 
+    // M no teclado: mudo (UPDSInstanciaDoJogo::AlternarMudo). Também com "Trigger when Paused".
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> AcaoMudo;
+
     // 0 a 3.
     UFUNCTION(BlueprintPure, Category = "Controles")
     int32 GetIndiceDoJogador() const;
@@ -60,6 +64,7 @@ private:
     void NavegouNaPausa(const FInputActionValue& Valor);
     void ConfirmouNaPausa();
     void VoltouNaPausa();
+    void ApertouMudo();
     class APDSModoDeLuta* GetModo() const;
     void LigarMapaDeQuemEstaFora(bool bLigar);
 };
