@@ -235,6 +235,31 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     bool EhDesafioDoDia() const { return bDesafioDoDia; }
 
+    // ── Desafio dos Quatro (Nucleo/PDSDesafioDosQuatro.h) ────────────────────────────────
+    // Os quatro chefes em sequência na arena da Sobrevivência; liberado depois de vencer a história.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Desafio dos Quatro")
+    bool AbrirDesafioDosQuatro();
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    bool EhDesafioDosQuatro() const { return bDesafioDosQuatro; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    bool DesafioDosQuatroLiberado() const;
+
+    // Segundos (0 = nunca venceu).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    float GetMelhorTempoDosQuatro() const { return static_cast<float>(Progresso.Quatro.MelhorTempo) / 1000.f; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    int64 GetVitoriasNosQuatro() const { return Progresso.Quatro.Vitorias; }
+
+    // Mais chefes vencidos numa partida (0 a 4), para "chegou ao Gigante" antes da primeira vitória.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    int32 GetMaisLongeNosQuatro() const { return Progresso.Quatro.MaisLonge; }
+
+    // O diretor chama no fim (vencendo ou sem vidas). Devolve verdadeiro se é melhor tempo novo.
+    bool RegistrarDesafioDosQuatro(bool bVitoria, int32 Chefes, float Tempo);
+
     // Os de hoje (a tela do menu mostra antes de entrar).
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     TArray<FPDSModificador> GetModificadoresDeHoje() const;
@@ -509,6 +534,7 @@ private:
     std::vector<PDS::Regras::FLutador> LutadoresDoBestiario;
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
+    bool bDesafioDosQuatro = false;
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
     PDS::Regras::FData DiaDoDesafio;

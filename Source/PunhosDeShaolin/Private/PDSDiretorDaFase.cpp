@@ -70,6 +70,8 @@ void APDSDiretorDaFase::BeginPlay()
                 EfeitoDoDia = *DoDia;
                 bComEfeitoDoDia = true;
             }
+            bDesafioDosQuatro = Instancia->EhDesafioDosQuatro();
+            EstadoDosQuatro = FDesafioDosQuatro();
         }
         std::string Texto;
         std::vector<std::string> Erros;
@@ -413,6 +415,59 @@ void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosViv
     }
 }
 
+void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 InimigosVivos, const TArray<APDSLutador*>& Jogadores)
+{
+    if (bFimDeJogo)
+    {
+        return;
+    }
+    switch (AvancarDesafioDosQuatro(EstadoDosQuatro, DeltaSeconds, InimigosVivos))
+    {
+    case EEventoDoDesafio::ChefeEntra:
+    {
+        const FString Chefe = UTF8_TO_TCHAR(ChefeDoDesafio(EstadoDosQuatro.Chefe).c_str());
+        FazerNascer(Chefe, Estado.CentroDaArena + LarguraDaArena * 0.5f + DistanciaDeEntrada + 150.f, 0.f,
+            MultiplicadorDoChefe(Jogadores.Num()));
+        AoChefeDoDesafio.Broadcast(EstadoDosQuatro.Chefe + 1, FName(*Chefe));
+        break;
+    }
+    case EEventoDoDesafio::ChefeVencido:
+        // O descanso devolve parte da vida a quem está de pé.
+        for (APDSLutador* Jogador : Jogadores)
+        {
+            if (Jogador && Jogador->Combate && Jogador->Combate->EstaVivo())
+            {
+                Jogador->Combate->DefinirVida(CurarEntreChefes(Jogador->Combate->GetVida(), Jogador->Combate->VidaMaxima));
+            }
+        }
+        AoOndaVencida.Broadcast(ChefesVencidos(EstadoDosQuatro), ChefesDoDesafio);
+        break;
+    case EEventoDoDesafio::Venceu:
+        if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        {
+            const float Tempo = EstadoDosQuatro.TempoDeLuta;
+            AoFimDosQuatro.Broadcast(true, ChefesDoDesafio, Tempo, Instancia->RegistrarDesafioDosQuatro(true, ChefesDoDesafio, Tempo));
+        }
+        break;
+    case EEventoDoDesafio::Nada:
+        break;
+    }
+}
+
+float APDSDiretorDaFase::GetDescansoDosQuatro() const
+{
+    if (!bDesafioDosQuatro)
+    {
+        return 0.f;
+    }
+    switch (EstadoDosQuatro.Etapa)
+    {
+    case EEtapaDoDesafio::Entrada: return FMath::Max(0.f, EntradaDoChefe - EstadoDosQuatro.Tempo);
+    case EEtapaDoDesafio::Descanso: return FMath::Max(0.f, DescansoEntreChefes - EstadoDosQuatro.Tempo);
+    default: return 0.f;
+    }
+}
+
 void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
 {
     UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
@@ -590,7 +645,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
-    if (Vivos > 0 && bSobrevivencia)
+    if (Vivos > 0 && bSobrevivencia && bDesafioDosQuatro)
+    {
+        RodarDesafioDosQuatro(DeltaSeconds, InimigosVivos, Jogadores);
+    }
+    else if (Vivos > 0 && bSobrevivencia)
     {
         RodarSobrevivencia(DeltaSeconds, InimigosVivos, Jogadores.Num());
     }
@@ -857,7 +916,13 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             {
                 Melhor = Jogador->Combate ? FMath::Max(Melhor, Jogador->Combate->GetPontos()) : Melhor;
             }
-            if (bSobrevivencia)
+            if (bDesafioDosQuatro)
+            {
+                const int32 Chefes = ChefesVencidos(EstadoDosQuatro);
+                const float Tempo = EstadoDosQuatro.TempoDeLuta;
+                AoFimDosQuatro.Broadcast(false, Chefes, Tempo, Instancia->RegistrarDesafioDosQuatro(false, Chefes, Tempo));
+            }
+            else if (bSobrevivencia)
             {
                 const int64 DoGrupo = PontosDoGrupo(Jogadores);
                 const int32 Vencidas = EstadoDaSobrevivencia.Vencidas;

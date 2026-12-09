@@ -502,6 +502,7 @@ void UPDSInstanciaDoJogo::IrParaMenu()
 {
     FaseAtual = 0;
     bDesafioDoDia = false;
+    bDesafioDosQuatro = false;
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
@@ -900,6 +901,7 @@ int64 UPDSInstanciaDoJogo::GetRecordeDeHojeEmPontos() const
 bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 {
     bDesafioDoDia = false;
+    bDesafioDosQuatro = false;
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
     return AbrirFase(FaseDaSobrevivencia);
@@ -1321,4 +1323,28 @@ TArray<FPDSFichaDoBestiario> UPDSInstanciaDoJogo::GetBestiario() const
 int32 UPDSInstanciaDoJogo::GetFichasReveladas() const
 {
     return FichasReveladas(TabelaDoBestiario, Progresso.Bestiario);
+}
+
+bool UPDSInstanciaDoJogo::DesafioDosQuatroLiberado() const
+{
+    return PDS::Regras::DesafioDosQuatroLiberado(Progresso.Estatisticas.Vitorias);
+}
+
+bool UPDSInstanciaDoJogo::AbrirDesafioDosQuatro()
+{
+    if (!DesafioDosQuatroLiberado() || !AbrirSobrevivencia())
+    {
+        return false;
+    }
+    // Depois do AbrirSobrevivencia, que zera os modos da arena; o mapa só abre no tique seguinte.
+    bDesafioDosQuatro = true;
+    return true;
+}
+
+bool UPDSInstanciaDoJogo::RegistrarDesafioDosQuatro(bool bVitoria, int32 Chefes, float Tempo)
+{
+    const bool bRecorde = PDS::Regras::RegistrarDesafioDosQuatro(Progresso.Quatro, bVitoria, Chefes, Tempo);
+    Salvar();
+    ConferirAgora();
+    return bRecorde;
 }

@@ -20,6 +20,7 @@
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
 #include "PDSResultado.h"
+#include "PDSDesafioDosQuatro.h"
 #include "PDSSobrevivencia.h"
 #include "PDSTipos.h"
 #include "PDSDiretorDaFase.generated.h"
@@ -52,6 +53,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSF
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoTempoDaFase, float, Tempo, EPDSMedalha, Medalha, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFimDaSobrevivencia, int32, Vencidas, int64, Pontos, bool, bRecorde);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoChefeDoDesafio, int32, Numero, FName, Chefe);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoFimDosQuatro, bool, bVenceu, int32, Chefes, float, Tempo, bool, bRecorde);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSDiretorDaFase : public AActor
@@ -226,6 +229,27 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|Sobrevivência")
     float GetDescansoQueFalta() const;
 
+    // ── Desafio dos Quatro (Nucleo/PDSDesafioDosQuatro.h) ────────────────────────────────
+    // No mesmo diretor da arena: liga sozinho quando a instância abriu o desafio. Os quatro chefes, um de cada vez.
+    UFUNCTION(BlueprintPure, Category = "Fase|Desafio dos Quatro")
+    bool EhDesafioDosQuatro() const { return bDesafioDosQuatro; }
+
+    // O chefe que entra agora (1 a 4) e o id dele: o HUD anuncia "2 de 4: Grão-Presa".
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Desafio dos Quatro")
+    FPDSAoChefeDoDesafio AoChefeDoDesafio;
+
+    // Venceu os quatro, ou todos sem vidas (vem antes do AoFimDeJogo).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Desafio dos Quatro")
+    FPDSAoFimDosQuatro AoFimDosQuatro;
+
+    // O relógio do HUD: só o tempo de luta.
+    UFUNCTION(BlueprintPure, Category = "Fase|Desafio dos Quatro")
+    float GetTempoDosQuatro() const { return EstadoDosQuatro.TempoDeLuta; }
+
+    // Segundos até o próximo chefe (0 lutando).
+    UFUNCTION(BlueprintPure, Category = "Fase|Desafio dos Quatro")
+    float GetDescansoDosQuatro() const;
+
     // ── Comandos e leitura ──────────────────────────────────────────────────────────────
     // Tentar de novo: abre o mesmo mapa (a fase começa do zero, com 3 vidas).
     UFUNCTION(BlueprintCallable, Category = "Fase")
@@ -337,5 +361,8 @@ private:
     // O desafio do dia (cópia do efeito da instância, lida no BeginPlay).
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bComEfeitoDoDia = false;
+    bool bDesafioDosQuatro = false;
+    PDS::Regras::FDesafioDosQuatro EstadoDosQuatro;
+    void RodarDesafioDosQuatro(float DeltaSeconds, int32 InimigosVivos, const TArray<APDSLutador*>& Jogadores);
     float LadoDaEntrada = 1.f;
 };
