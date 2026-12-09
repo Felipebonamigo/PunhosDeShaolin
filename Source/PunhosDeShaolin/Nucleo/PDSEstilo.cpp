@@ -23,6 +23,7 @@ float ValorDaAcao(EAcaoDeEstilo Acao)
     case EAcaoDeEstilo::EsquivaPerfeita: return 15.f;
     case EAcaoDeEstilo::Contra: return 12.f;
     case EAcaoDeEstilo::Dupla: return 6.f;
+    case EAcaoDeEstilo::Aparar: return 15.f;
     }
     return 0.f;
 }

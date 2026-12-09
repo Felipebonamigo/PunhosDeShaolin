@@ -40,6 +40,7 @@ struct FAjudaDoAprendiz
     float DanoRecebido = 1.f;   // multiplica o dano que os inimigos dão nele
     int ChiExtraPorAcerto = 0;
     float FolgaDaEsquiva = 0.f; // s a mais no fim da invulnerabilidade (e da esquiva perfeita)
+    float FolgaDoAparar = 0.f;  // s a mais na janela de aparar (Nucleo/PDSAparar.h)
 };
 
 FAjudaDoAprendiz AjudaDoAprendiz(bool Aprendiz);

@@ -54,6 +54,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSReliquias.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDoMestre.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSLegendasDeSom.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSAparar.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2017,7 +2018,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 33);
+    CONFERIR(Todas.size() == 34);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2086,7 +2087,7 @@ void Dicas()
     std::vector<std::string> Erros;
     const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 18);
+    CONFERIR(Todas.size() == 19);
     for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
 
     std::vector<std::string> ErrosRuins;
@@ -3547,7 +3548,7 @@ void ListaDeGolpes()
 
     std::vector<std::string> Erros;
     const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros);
-    CONFERIR(Erros.empty() && Linhas.size() == 15);
+    CONFERIR(Erros.empty() && Linhas.size() == 16);
     std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
     const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
     Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
@@ -3559,7 +3560,7 @@ void ListaDeGolpes()
     for (const char* Monge : {"long", "shen"})
     {
         const std::vector<FEntradaDaLista> Capitulo1 = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 1);
-        CONFERIR(Capitulo1.size() == 15 + 3 + 4);
+        CONFERIR(Capitulo1.size() == 16 + 3 + 4);
         // Na ordem dos grupos; todo comando é legível e todo poder tem nome e custo.
         int GrupoAntes = 0, Trancados = 0;
         for (const FEntradaDaLista& E : Capitulo1)
@@ -4501,6 +4502,60 @@ void LegendasDeSom()
     CONFERIR(LerProgresso(EscreverProgresso(P)).Opcoes.LegendasDeSom);
 }
 
+void Aparar()
+{
+    CasoAtual = "aparar";
+    FAparar A;
+    FEsquiva E;
+    FCombo Combo;
+    FAcertoEntrada Golpe;
+    Golpe.Dano = 10.f;
+    Golpe.LadoDaOrigem = ELado::Inimigo;
+    // Sem apertar: fora da janela.
+    CONFERIR(!ApararGolpe(A, E, Combo, Golpe, true, true));
+    CONFERIR(ApertouDefesa(A) && NaJanelaDoAparar(A));
+    // Na janela: apara, enche o chi e abre o contra.
+    AvancarAparar(A, 0.1f);
+    CONFERIR(ApararGolpe(A, E, Combo, Golpe, true, true));
+    CONFERIR(Combo.Chi == ChiDoAparar && EmContra(E));
+    // Dois golpes no mesmo instante: os dois.
+    CONFERIR(ApararGolpe(A, E, Combo, Golpe, true, true) && Combo.Chi == 2 * ChiDoAparar);
+    // Pelas costas, sem defender ou golpe que fura a defesa: não.
+    CONFERIR(!ApararGolpe(A, E, Combo, Golpe, true, false));
+    CONFERIR(!ApararGolpe(A, E, Combo, Golpe, false, true));
+    FAcertoEntrada Agarrao = Golpe;
+    Agarrao.IgnoraDefesa = true;
+    CONFERIR(!ApararGolpe(A, E, Combo, Agarrao, true, true));
+    // Passou da janela: vira defesa comum; com a folga do Aprendiz, ainda apara.
+    AvancarAparar(A, 0.1f);
+    CONFERIR(!NaJanelaDoAparar(A));
+    CONFERIR(NaJanelaDoAparar(A, AjudaDoAprendiz(true).FolgaDoAparar));
+    CONFERIR(AjudaDoAprendiz(false).FolgaDoAparar == 0.f);
+    // Apertar sem parar não reabre a janela antes do intervalo.
+    CONFERIR(!ApertouDefesa(A));
+    AvancarAparar(A, IntervaloDoAparar);
+    CONFERIR(ApertouDefesa(A) && NaJanelaDoAparar(A));
+    AvancarAparar(A, -5.f);
+    CONFERIR(NaJanelaDoAparar(A));
+    // O chi não passa do máximo.
+    Combo.Chi = ChiMaximo - 3;
+    CONFERIR(ApararGolpe(A, E, Combo, Golpe, true, true) && Combo.Chi == ChiMaximo);
+    CONFERIR(DesequilibrioDeQuemBateu(true) < DesequilibrioDeQuemBateu(false));
+    // Estilo, ficha e conquista.
+    CONFERIR(ValorDaAcao(EAcaoDeEstilo::Aparar) > 0.f);
+    FFichaDaFase Ficha;
+    Ficha.Aparos = 3;
+    double Valor = 0;
+    CONFERIR(ValorDaFicha(Ficha, "aparos", Valor) && Valor == 3);
+    std::vector<std::string> Erros;
+    bool Achou = false;
+    for (const FConquista& C : LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros))
+    {
+        if (C.Id == "maoDeSeda") Achou = C.Medida == "aparos" && C.Meta == 25;
+    }
+    CONFERIR(Achou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4579,6 +4634,7 @@ int main()
     Reliquias();
     CaminhoDoMestre();
     LegendasDeSom();
+    Aparar();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

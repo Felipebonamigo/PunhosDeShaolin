@@ -19,6 +19,7 @@ bool ValorDaFicha(const FFichaDaFase& Ficha, const std::string& Medida, double& 
     else if (Medida == "esquivasPerfeitas") Saida = Ficha.EsquivasPerfeitas;
     else if (Medida == "armadilhas") Saida = Ficha.Armadilhas;
     else if (Medida == "duplas") Saida = Ficha.Duplas;
+    else if (Medida == "aparos") Saida = Ficha.Aparos;
     else return false;
     return true;
 }

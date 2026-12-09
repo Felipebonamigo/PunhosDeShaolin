@@ -113,6 +113,7 @@ FAjudaDoAprendiz AjudaDoAprendiz(bool Aprendiz)
         Ajuda.DanoRecebido = 0.6f;
         Ajuda.ChiExtraPorAcerto = 2;
         Ajuda.FolgaDaEsquiva = 0.1f;
+        Ajuda.FolgaDoAparar = 0.1f;
     }
     return Ajuda;
 }
