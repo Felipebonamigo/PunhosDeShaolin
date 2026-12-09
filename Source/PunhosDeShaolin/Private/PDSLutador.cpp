@@ -16,7 +16,6 @@
 #include "InputActionValue.h"
 #include "Math/RotationMatrix.h"
 #include "Kismet/GameplayStatics.h"
-#include "HAL/PlatformInput.h"
 #include "PDSComponenteCombate.h"
 #include "PDSControleDoJogador.h"
 #include "PDSComponenteSangue.h"
@@ -249,9 +248,7 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
     const APDSControleDoJogador* Dono = Cast<APDSControleDoJogador>(GetController());
     const UInputAction* Confirmar = Dono ? Dono->AcaoConfirmarNaPausa.Get() : nullptr;
     const UInputAction* Voltar = Dono ? Dono->AcaoVoltarNaPausa.Get() : nullptr;
-    const bool bConfirmarADireita = PDS::Regras::ConfirmarFicaADireita(
-        TCHAR_TO_UTF8(*FPlatformInput::GetGamepadAcceptKey().GetFName().ToString()));
-    const bool bTrocarMenu = bConfirmarADireita && (Confirmar || Voltar);
+    const bool bTrocarMenu = UPDSInstanciaDoJogo::ConfirmarADireitaNaPlataforma() && (Confirmar || Voltar);
     if (!bAlgumMudado && !bTrocarMenu)
     {
         return Base;
@@ -276,9 +273,11 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
         for (const FEnhancedActionKeyMapping& Ligacao : DoMenu)
         {
             const std::string Nome = PDS::Regras::TeclaDoMenuNaPlataforma(TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString()), true);
-            FEnhancedActionKeyMapping& Nova = Copia->MapKey(Ligacao.Action, FKey(FName(UTF8_TO_TCHAR(Nome.c_str()))));
-            Nova.Triggers = Ligacao.Triggers;
-            Nova.Modifiers = Ligacao.Modifiers;
+            const FKey Tecla(FName(UTF8_TO_TCHAR(Nome.c_str())));
+            FEnhancedActionKeyMapping& Nova = Copia->MapKey(Ligacao.Action, Tecla);
+            // A ligação inteira (gatilhos, modificadores e o resto), só com a tecla trocada.
+            Nova = Ligacao;
+            Nova.Key = Tecla;
         }
     }
     for (EPerfilDeTeclas P : Perfis)

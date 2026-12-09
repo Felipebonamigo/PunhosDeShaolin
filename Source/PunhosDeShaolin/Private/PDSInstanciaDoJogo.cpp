@@ -87,7 +87,7 @@ void UPDSInstanciaDoJogo::Init()
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
     // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador. E
     // confirmar nos menus fica onde a plataforma manda (na Nintendo, o da direita).
-    TeclasFixas.ConfirmarADireita = ConfirmarFicaADireita(TCHAR_TO_UTF8(*FPlatformInput::GetGamepadAcceptKey().GetFName().ToString()));
+    TeclasFixas.ConfirmarADireita = ConfirmarADireitaNaPlataforma();
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {
         FamiliaVista[Jogador] = CalcularFamiliaDeBotoes(Jogador);
@@ -768,6 +768,12 @@ const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
 float UPDSInstanciaDoJogo::GetEscalaDeEfeitos()
 {
     return LimitesDeEfeitos().EscalaDeEfeitos;
+}
+
+bool UPDSInstanciaDoJogo::ConfirmarADireitaNaPlataforma()
+{
+    return FParse::Param(FCommandLine::Get(), TEXT("ConfirmarADireita"))
+        || ConfirmarFicaADireita(TCHAR_TO_UTF8(*FPlatformInput::GetGamepadAcceptKey().GetFName().ToString()));
 }
 
 bool UPDSInstanciaDoJogo::TemTecladoParaJogar()

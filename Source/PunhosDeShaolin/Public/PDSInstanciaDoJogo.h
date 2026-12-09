@@ -140,6 +140,10 @@ public:
     // Há teclado para jogar (só no PC): a distribuição dos controles e a conta deles dependem disto.
     static bool TemTecladoParaJogar();
 
+    // Confirmar dos menus fica à direita (a tecla de confirmar da plataforma é o botão da direita, como na Nintendo).
+    // No PC, -ConfirmarADireita na linha de comando força, para testar o caminho do Switch 2 sem o kit.
+    static bool ConfirmarADireitaNaPlataforma();
+
     // O perfil de desempenho da plataforma (Nucleo/PDSDesempenho.h): portátil no Switch 2, completo no resto. No PC,
     // -Perfil=portatil na linha de comando simula o do Switch 2. Escolhido uma vez, na primeira pergunta.
     static const PDS::Regras::FLimitesDeEfeitos& LimitesDeEfeitos();
