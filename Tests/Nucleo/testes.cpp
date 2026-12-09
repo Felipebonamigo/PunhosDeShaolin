@@ -5241,6 +5241,15 @@ void DesenhosNasOpcoes()
     CONFERIR(TrocarMarcasPorNomes("a<b {soco}", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, FTeclas(), Padroes, Fixas) == "a<b X");
 }
 
+void LimitesPadraoSaoOsDoSangue()
+{
+    CasoAtual = "limites padrão";
+    const FLimitesDeEfeitos Padrao;
+    CONFERIR(Padrao.PartesNoChao == PartesNoChaoNoMaximo && Padrao.Manchas == ManchasNoMaximo);
+    CONFERIR(Padrao.TempoDasPartes == TempoDasPartes && Padrao.TempoDasManchas == TempoDasManchas);
+    CONFERIR(Padrao.Jatos == JatosNoMaximo && Padrao.EscalaDeEfeitos == 1.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5330,6 +5339,7 @@ int main()
     ConfirmarNaPlataforma();
     PerfilDeDesempenho();
     DesenhosNasOpcoes();
+    LimitesPadraoSaoOsDoSangue();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

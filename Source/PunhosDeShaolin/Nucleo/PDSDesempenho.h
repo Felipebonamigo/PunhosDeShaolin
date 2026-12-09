@@ -7,6 +7,8 @@
 // da configuração de aparelho de cada plataforma, não daqui.
 #pragma once
 
+#include "PDSSangue.h"
+
 #include <string>
 
 namespace PDS
@@ -16,13 +18,15 @@ namespace Regras
 
 enum class EPerfilDeDesempenho { Completo, Portatil };
 
+// Os valores padrão são os do perfil completo, as constantes do sangue (PDSSangue.h), com o nome do namespace porque
+// os campos têm o mesmo nome.
 struct FLimitesDeEfeitos
 {
-    int PartesNoChao = 24;
-    int Manchas = 60;
-    float TempoDasPartes = 30.f;        // s até a parte sumir
-    float TempoDasManchas = 90.f;       // s até a mancha sumir
-    int Jatos = 7;                      // jatos de sangue por acerto, no máximo
+    int PartesNoChao = PDS::Regras::PartesNoChaoNoMaximo;
+    int Manchas = PDS::Regras::ManchasNoMaximo;
+    float TempoDasPartes = PDS::Regras::TempoDasPartes;     // s até a parte sumir
+    float TempoDasManchas = PDS::Regras::TempoDasManchas;   // s até a mancha sumir
+    int Jatos = PDS::Regras::JatosNoMaximo;                 // jatos de sangue por acerto, no máximo
     float EscalaDeEfeitos = 1.f;        // multiplica a quantidade de partículas
 };
 
