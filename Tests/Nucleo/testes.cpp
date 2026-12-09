@@ -42,6 +42,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3744,6 +3745,32 @@ static void ParaTrasDoPoder()
     PERTO(X * X + Y * Y, 1.f);
 }
 
+// Vasos: o golpe do monge quebra e solta o que o vaso guarda.
+static void Vasos()
+{
+    CasoAtual = "vasos";
+    FVaso V = NovoVaso(1);
+    CONFERIR(GolpesQueFaltam(V) == 1);
+    CONFERIR(!AcertarVaso(V, false));       // inimigo não quebra
+    CONFERIR(V.Golpes == 0);
+    CONFERIR(AcertarVaso(V, true));
+    CONFERIR(V.Quebrado);
+    CONFERIR(!AcertarVaso(V, true));        // quebra uma vez só
+    CONFERIR(GolpesQueFaltam(V) == 0);
+    FVaso Urna = NovoVaso(3);
+    CONFERIR(!AcertarVaso(Urna, true));
+    CONFERIR(!AcertarVaso(Urna, true));
+    CONFERIR(GolpesQueFaltam(Urna) == 1);
+    CONFERIR(AcertarVaso(Urna, true));
+    CONFERIR(NovoVaso(0).Resistencia == 1);
+    CONFERIR(NovoVaso(99).Resistencia == ResistenciaMaximaDoVaso);
+    CONFERIR(ItemDoVaso(EConteudoDoVaso::Nada, true) == EItem::Nenhum);
+    CONFERIR(ItemDoVaso(EConteudoDoVaso::Cha, false) == EItem::Cha);
+    CONFERIR(ItemDoVaso(EConteudoDoVaso::Pergaminho, true) == EItem::Pergaminho);
+    CONFERIR(ItemDoVaso(EConteudoDoVaso::Sorteado, true) == EItem::Cha);
+    CONFERIR(ItemDoVaso(EConteudoDoVaso::Sorteado, false) == EItem::Pergaminho);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3809,6 +3836,7 @@ int main()
     CercoDe360();
     Santuario();
     ParaTrasDoPoder();
+    Vasos();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
