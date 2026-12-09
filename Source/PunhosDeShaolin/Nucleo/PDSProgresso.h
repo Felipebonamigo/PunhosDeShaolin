@@ -51,6 +51,7 @@ struct FOpcoes
     bool Claroes = true;        // clarões fortes na tela (finalização, poder, raio); desligado, ficam suaves
     bool CameraLenta = true;    // câmera lenta da esquiva perfeita e da finalização
     float Vibracao = 1.f;       // 0 a 1
+    bool LegendasDeSom = false; // o som de fora da tela vira texto (Nucleo/PDSLegendasDeSom.h)
 };
 
 struct FEstatisticas

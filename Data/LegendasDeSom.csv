@@ -1,0 +1,12 @@
+Id,Texto,Prioridade,Duracao
+chefeEntra,rugido de chefe,3,3.5
+companheiroCaido,companheiro pedindo ajuda,3,3
+inimigosChegando,passos se aproximando,2,2.5
+projetil,algo voando na sua direção,2,1.5
+armadilha,mecanismo disparando,2,2
+chefeInvoca,chefe chamando reforços,3,2.5
+chefeSome,chefe sumindo na fumaça,2,2
+sino,sino tocando,1,3
+trovao,trovão,1,2.5
+fogo,fogo crepitando,1,2.5
+madeiraRangendo,madeira rangendo,1,2

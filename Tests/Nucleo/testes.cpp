@@ -53,6 +53,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAvisoDeGolpe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSReliquias.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDoMestre.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSLegendasDeSom.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4427,6 +4428,59 @@ void CaminhoDoMestre()
     PERTO(ChanceDeEliteNoMestre(0.95f, true), 1.f);
 }
 
+void LegendasDeSom()
+{
+    CasoAtual = "legendas de som";
+    std::vector<std::string> Erros;
+    const std::vector<FLegendaDeSom> Todas = LerLegendasDeSom(LerArquivo("Data/LegendasDeSom.csv"), Erros);
+    CONFERIR(Erros.empty() && Todas.size() >= 8);
+    for (const char* Id : {"chefeEntra", "companheiroCaido", "inimigosChegando", "projetil", "armadilha", "chefeInvoca", "chefeSome", "sino", "trovao"})
+    {
+        CONFERIR(AcharLegendaDeSom(Todas, Id) != nullptr);        // os que a ponte chama
+    }
+    Erros.clear();
+    CONFERIR(LerLegendasDeSom("Id,Texto,Prioridade,Duracao\nboa,texto,2,2\nboa,de novo,2,2\nsemTexto,,1,2\n"
+                              "prio,texto,4,2\ncurta,texto,1,0.2\n", Erros).size() == 1 && Erros.size() == 4);
+
+    // O lado pela tela.
+    CONFERIR(LadoNaTela(0.f) == ELadoDoSom::Centro && LadoNaTela(0.3f) == ELadoDoSom::Centro);
+    CONFERIR(LadoNaTela(-0.5f) == ELadoDoSom::Esquerda && LadoNaTela(2.5f) == ELadoDoSom::Direita);
+    CONFERIR(LadoNaTela(std::nanf("")) == ELadoDoSom::Centro);
+
+    const FLegendaDeSom Passos{"passos", "passos se aproximando", 2, 2.f};
+    const FLegendaDeSom Sino{"sino", "sino tocando", 1, 3.f};
+    const FLegendaDeSom Chefe{"chefe", "rugido de chefe", 3, 3.f};
+    FLegendas L;
+    CONFERIR(MostrarLegenda(L, Passos, ELadoDoSom::Esquerda, 0.f));
+    CONFERIR(TextoDaLegenda(L.Linhas[0]) == "\xE2\x97\x80 [passos se aproximando]");
+    // De novo do mesmo lado: renova e conta.
+    CONFERIR(MostrarLegenda(L, Passos, ELadoDoSom::Esquerda, 1.5f) && L.Linhas.size() == 1 && L.Linhas[0].Vezes == 2);
+    CONFERIR(TextoDaLegenda(L.Linhas[0]) == "\xE2\x97\x80 [passos se aproximando] \xC3\x97" "2");
+    CONFERIR(LinhasDaLegenda(L, 3.4f).size() == 1);           // renovada até 3,5
+    CONFERIR(LinhasDaLegenda(L, 3.5f).empty());
+    // Do outro lado é outra linha.
+    MostrarLegenda(L, Passos, ELadoDoSom::Esquerda, 10.f);
+    MostrarLegenda(L, Passos, ELadoDoSom::Direita, 10.f);
+    CONFERIR(L.Linhas.size() == 2 && TextoDaLegenda(L.Linhas[1]) == "[passos se aproximando] \xE2\x96\xB6");
+    // Cheia: o sino entra no lugar de nada mais importante? Não: só tira o de prioridade igual ou menor.
+    CONFERIR(MostrarLegenda(L, Sino, ELadoDoSom::Centro, 10.f) && L.Linhas.size() == 3);
+    const FLegendaDeSom Sino2{"sino2", "outro sino", 1, 3.f};
+    CONFERIR(MostrarLegenda(L, Sino2, ELadoDoSom::Centro, 10.5f) && L.Linhas.size() == 3);       // tira o sino
+    CONFERIR(L.Linhas[2].Id == "sino2" && L.Linhas[0].Id == "passos" && L.Linhas[1].Id == "passos");
+    // O chefe tira um dos passos (o que some antes); o sino não entra com três mais importantes.
+    CONFERIR(MostrarLegenda(L, Chefe, ELadoDoSom::Direita, 11.f) && L.Linhas.size() == 3);
+    CONFERIR(MostrarLegenda(L, Chefe, ELadoDoSom::Esquerda, 11.f));
+    CONFERIR(MostrarLegenda(L, Chefe, ELadoDoSom::Centro, 11.f));
+    CONFERIR(!MostrarLegenda(L, Sino, ELadoDoSom::Centro, 11.f));
+    for (const FLinhaDeLegenda& Linha : L.Linhas) CONFERIR(Linha.Id == "chefe");
+
+    // A opção vai e volta pelo progresso, desligada por padrão.
+    FProgresso P;
+    CONFERIR(!P.Opcoes.LegendasDeSom);
+    P.Opcoes.LegendasDeSom = true;
+    CONFERIR(LerProgresso(EscreverProgresso(P)).Opcoes.LegendasDeSom);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4504,6 +4558,7 @@ int main()
     AvisoDeGolpe();
     Reliquias();
     CaminhoDoMestre();
+    LegendasDeSom();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
