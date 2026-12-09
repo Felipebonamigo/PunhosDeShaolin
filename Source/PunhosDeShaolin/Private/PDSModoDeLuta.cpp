@@ -267,13 +267,17 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::AlternarAprendiz:
     {
         // Vale já, no monge do dono da pausa, e nas fases seguintes (fica na escolha). A pausa continua aberta.
-        const bool bLigado = Instancia ? Instancia->AlternarAprendizNaLuta(Pausa.Dono) : false;
-        APlayerController* Controle = UGameplayStatics::GetPlayerController(this, Pausa.Dono);
-        if (APDSLutador* Monge = Controle ? Cast<APDSLutador>(Controle->GetPawn()) : nullptr)
+        // Sem instância (mapa aberto direto) ou dono fora da escolha: nada muda, nem no monge.
+        if (Instancia && Instancia->JogadorEntrou(Pausa.Dono))
         {
-            if (Monge->Combate)
+            const bool bLigado = Instancia->AlternarAprendizNaLuta(Pausa.Dono);
+            APlayerController* Controle = UGameplayStatics::GetPlayerControllerFromID(this, Pausa.Dono);
+            if (APDSLutador* Monge = Controle ? Cast<APDSLutador>(Controle->GetPawn()) : nullptr)
             {
-                Monge->Combate->DefinirAprendiz(bLigado);
+                if (Monge->Combate)
+                {
+                    Monge->Combate->DefinirAprendiz(bLigado);
+                }
             }
         }
         AoMudarPausa.Broadcast();

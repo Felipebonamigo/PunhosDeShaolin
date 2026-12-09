@@ -511,7 +511,7 @@ void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosViv
         {
             APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(OndaDaSobrevivencia.Chefe.c_str()),
                 Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
-                MultiplicadorDoChefe(Monges) * OndaDaSobrevivencia.VidaDoChefe);
+                MultiplicadorDoChefe(Monges) * OndaDaSobrevivencia.VidaDoChefe, nullptr, false);
             InimigosVivos += Chefe ? 1 : 0;
         }
         FazerEntrarDaFila(InimigosVivos);
@@ -542,7 +542,7 @@ void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 Inimigos
     {
         const FString Chefe = UTF8_TO_TCHAR(ChefeDoDesafio(EstadoDosQuatro.Chefe).c_str());
         if (APDSInimigo* Novo = FazerNascer(Chefe, Estado.CentroDaArena + LarguraDaArena * 0.5f + DistanciaDeEntrada + 150.f, 0.f,
-            MultiplicadorDoChefe(Jogadores.Num())))
+            MultiplicadorDoChefe(Jogadores.Num()), nullptr, false))
         {
             Novo->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
         }
@@ -904,7 +904,7 @@ void APDSDiretorDaFase::ComecarOnda()
     {
         // O chefe cresce com o grupo (os comuns já vêm em maior número).
         APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
-            MultiplicadorDoChefe(JogadoresNaOnda));
+            MultiplicadorDoChefe(JogadoresNaOnda), nullptr, false);
         if (Chefe)
         {
             Chefe->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
@@ -928,7 +928,8 @@ int32 APDSDiretorDaFase::DificuldadeEmNumero() const
     }
 }
 
-APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida, const FElite* Elite)
+APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida, const FElite* Elite,
+    bool bLegendar)
 {
     UWorld* Mundo = GetWorld();
     const FName Id(*Tipo);
@@ -971,7 +972,10 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     }
     UGameplayStatics::FinishSpawningActor(Novo, Transformada);
     // Quem chega de fora da tela é ouvido antes de ser visto.
-    UPDSSubsistemaLuta::LegendarPor(this, TEXT("inimigosChegando"), Novo->GetActorLocation(), true);
+    if (bLegendar)
+    {
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("inimigosChegando"), Novo->GetActorLocation(), true);
+    }
     return Novo;
 }
 

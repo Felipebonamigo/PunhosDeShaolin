@@ -486,6 +486,10 @@ void UPDSSubsistemaLuta::Legendar(FName Id, FVector Onde, bool bSoForaDaTela)
             UE_LOG(LogPunhos, Error, TEXT("LegendasDeSom.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
         }
     }
+    if (TabelaDeLegendas.empty())
+    {
+        return; // o erro de leitura já foi registrado uma vez
+    }
     const FLegendaDeSom* Legenda = AcharLegendaDeSom(TabelaDeLegendas, std::string(TCHAR_TO_UTF8(*Id.ToString())));
     if (!Legenda)
     {
@@ -500,7 +504,8 @@ void UPDSSubsistemaLuta::Legendar(FName Id, FVector Onde, bool bSoForaDaTela)
         return;
     }
     // O relógio de verdade: a câmera lenta não segura a legenda na tela.
-    MostrarLegenda(Legendas, *Legenda, bTemCamera ? LadoNaTela(X) : ELadoDoSom::Centro, GetWorld()->GetRealTimeSeconds());
+    MostrarLegenda(Legendas, *Legenda, bTemCamera ? LadoNaTela(X) : ELadoDoSom::Centro,
+        static_cast<float>(GetWorld()->GetRealTimeSeconds()));
 }
 
 void UPDSSubsistemaLuta::LegendarPor(const UObject* Contexto, FName Id, const FVector& Onde, bool bSoForaDaTela)
@@ -519,7 +524,13 @@ TArray<FPDSLinhaDeLegenda> UPDSSubsistemaLuta::GetLegendas()
     {
         return Saida;
     }
-    for (const FLinhaDeLegenda& Linha : LinhasDaLegenda(Legendas, GetWorld()->GetRealTimeSeconds()))
+    // Desligada no meio da luta: o que estava na tela some junto.
+    if (!UPDSInstanciaDoJogo::QuerLegendasDeSom(this))
+    {
+        Legendas = FLegendas();
+        return Saida;
+    }
+    for (const FLinhaDeLegenda& Linha : LinhasDaLegenda(Legendas, static_cast<float>(GetWorld()->GetRealTimeSeconds())))
     {
         FPDSLinhaDeLegenda& Nova = Saida.AddDefaulted_GetRef();
         Nova.Texto = FText::FromString(UTF8_TO_TCHAR(TextoDaLegenda(Linha).c_str()));
