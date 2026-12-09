@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-46 na nuvem (lista de golpes)
+- Núcleo `Nucleo/PDSListaDeGolpes.*`, testado: a lista da pausa por monge, com poderes e finalizações tirados das
+  tabelas deles e o resto de `Data/ListaDeGolpes.csv` (texto em **rascunho**). 3599 conferências. Achado: a
+  investida do Long e do Shen está na tabela, mas nenhum botão a dispara (só a IA dos inimigos usa).
+
 ## 09/12/2026: revisão da ponte dos PC-42 a PC-44
 - 7 achados corrigidos: créditos parados na segunda abertura e a posição da lista; estatísticas perdidas ao sair
   pela pausa ou fechar o jogo; fase 4 avulsa tocava o final; câmera lenta tirava tempo jogado; avulsa gravava

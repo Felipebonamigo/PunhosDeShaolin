@@ -301,6 +301,13 @@ dano, e a corrente sobe a cada troca de monge. Na quarta troca, o inimigo vai pa
 Sozinho não há dupla; golpe defendido não conta. Vale estilo, o destaque "Dois Punhos" e a conquista "Irmãos de
 Templo". Regras em `Nucleo/PDSDupla.*`.
 
-## 30. Fora do escopo por ora
+## 30. Lista de golpes
+
+Na pausa, cada monge tem a sua lista: básicos, agarrão, os três poderes (os trancados com o capítulo), as quatro
+finalizações e o que se faz junto, com os ícones dos botões do perfil de quem pausou. Os poderes e as finalizações
+saem das tabelas deles, para a lista nunca mentir; o resto vem de `Data/ListaDeGolpes.csv` (textos em rascunho).
+Regras em `Nucleo/PDSListaDeGolpes.*`.
+
+## 31. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
