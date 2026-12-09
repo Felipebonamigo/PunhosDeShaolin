@@ -134,6 +134,7 @@ struct FAcertoResultado
     float VelocidadeVertical = 0;   // cm/s, para cima
     float VelocidadeHorizontal = 0; // cm/s, no sentido do golpe
     bool Forte = false;             // som e efeito de acerto forte
+    bool Aparado = false;           // o alvo aparou (Nucleo/PDSAparar.h): não conta como acerto para quem bateu
 };
 
 // Velocidades fixas das reações, em cm/s (protótipo × 2,5).
