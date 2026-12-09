@@ -321,6 +321,13 @@ o círculo inteiro. Cada inimigo fica com a vaga livre mais perto de onde está,
 da tela é o da câmera que se vê. Só dois atacam por vez (as fichas); os outros esperam na vaga. Regras em
 `Nucleo/PDSCerco.*`.
 
-## 33. Fora do escopo por ora
+## 33. Santuário entre as fases
+
+Depois do resultado de uma fase da história que tem próxima, o santuário: cada jogador gasta os pontos nas melhorias
+do Caminho do Monge e aperta "Seguir"; pode voltar atrás enquanto os outros não seguiram. A próxima fase abre quando
+todos seguem, ou depois de 2 minutos. Não há santuário na fase avulsa, na sobrevivência nem depois da última fase.
+Regras em `Nucleo/PDSSantuario.*`.
+
+## 34. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
