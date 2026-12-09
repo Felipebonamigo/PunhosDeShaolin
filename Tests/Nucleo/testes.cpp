@@ -8,6 +8,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSBestiario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDosQuatro.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCreditos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDoDia.h"
@@ -3220,6 +3221,53 @@ void DesafioDosQuatro()
     CONFERIR(Medida == 3);
 }
 
+void Creditos()
+{
+    CasoAtual = "créditos";
+    std::vector<std::string> Erros;
+    const std::vector<FLinhaDosCreditos> Equipe = LerCreditos(LerArquivo("Data/Creditos.csv"), Erros);
+    const std::vector<FLinhaDosCreditos> Terceiros = LerCreditos(LerArquivo("Data/CreditosDeTerceiros.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(!Equipe.empty());
+    // O gerado está em dia com docs/licencas.csv: um crédito para cada asset com a coluna "credito" preenchida.
+    std::vector<std::string> Cabecalho;
+    size_t ComCredito = 0;
+    for (const FLinhaCsv& Linha : LerCsv(LerArquivo("docs/licencas.csv"), Cabecalho, Erros))
+        for (size_t c = 0; c < Cabecalho.size(); ++c)
+            if (Cabecalho[c] == "credito" && !Linha.Campos[c].empty()) ++ComCredito;
+    CONFERIR(Erros.empty());
+    CONFERIR(Terceiros.size() == ComCredito);
+    for (const FLinhaDosCreditos& L : Terceiros) CONFERIR(L.Secao == "Recursos de terceiros");
+
+    std::vector<std::string> ErrosRuins;
+    CONFERIR(LerCreditos("Secao,Nome,Papel\nA,x,\n,y,z\nB,,z\n", ErrosRuins).size() == 1 && ErrosRuins.size() == 2);
+
+    // Montar: a seção uma vez, na ordem em que aparece; a que volta junta os nomes à primeira.
+    const std::vector<FLinhaDosCreditos> Um = { {"A", "n1", ""}, {"B", "n2", "p"}, {"A", "n3", ""} };
+    const std::vector<FLinhaDosCreditos> Dois = { {"C", "n4", ""}, {"B", "n5", ""} };
+    const std::vector<FItemDosCreditos> Itens = MontarCreditos({Um, Dois});
+    CONFERIR(Itens.size() == 8);
+    CONFERIR(Itens[0].Tipo == ETipoNosCreditos::Secao && Itens[0].Texto == "A");
+    CONFERIR(Itens[1].Texto == "n1" && Itens[2].Texto == "n3");
+    CONFERIR(Itens[3].Texto == "B" && Itens[4].Texto == "n2" && Itens[4].Papel == "p" && Itens[5].Texto == "n5");
+    CONFERIR(Itens[6].Texto == "C" && Itens[7].Texto == "n4");
+    CONFERIR(AlturaDosCreditos(Itens) == 3 * AlturaDaSecao + 5 * AlturaDoNome);
+    CONFERIR(MontarCreditos({}).empty() && AlturaDosCreditos({}) == 0.f);
+
+    // Rolagem: no tempo certo, e segurando quatro vezes mais rápido.
+    const float Altura = AlturaDosCreditos(Itens);
+    const float Tela = 1080.f;
+    const float Normal = (Altura + Tela) / VelocidadeDosCreditos;
+    FRolagem R;
+    CONFERIR(!AvancarCreditos(R, Normal - 0.1f, false, Altura, Tela));
+    CONFERIR(AvancarCreditos(R, 0.2f, false, Altura, Tela) && R.Acabou);
+    CONFERIR(!AvancarCreditos(R, 1.f, false, Altura, Tela));
+    FRolagem Rapida;
+    CONFERIR(AvancarCreditos(Rapida, Normal / AceleracaoSegurando + 0.01f, true, Altura, Tela));
+    FRolagem Parada;
+    CONFERIR(!AvancarCreditos(Parada, -5.f, false, Altura, Tela) && Parada.Subiu == 0.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3274,6 +3322,7 @@ int main()
     ArmasDoCenario();
     Bestiario();
     DesafioDosQuatro();
+    Creditos();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
