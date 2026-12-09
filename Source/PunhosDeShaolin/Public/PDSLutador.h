@@ -186,6 +186,8 @@ private:
     FVector DirecaoNoChao(const FVector2D& Eixo) const;
     // Com a cena final do chefe rodando, o botão vai para ela (devolve true) e não vira golpe.
     bool BotaoDaCena(EPDSBotaoDoFim Botao);
+    // O pulo, a Fúria e o direcional: só adiantam a fala da história (não têm papel na cena final).
+    bool AdiantarFala();
     bool CenaRodando() const;
     FVector2D UltimoDirecional = FVector2D::ZeroVector;
     void SoltouMover();

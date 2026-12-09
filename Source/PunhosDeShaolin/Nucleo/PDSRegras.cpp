@@ -57,7 +57,12 @@ FAcertoResultado ResolverAcerto(const FAcertoEntrada& Golpe, const FAlvo& Alvo, 
         R.Reacao = EReacao::Morto;
         return R;
     }
-    if (Golpe.Lanca > 0.f)
+    if (Alvo.Inabalavel && !Alvo.NoAr)
+    {
+        R.Reacao = EReacao::Aguentou;
+        R.VelocidadeHorizontal = RecuoArmadura;
+    }
+    else if (Golpe.Lanca > 0.f)
     {
         R.Reacao = EReacao::Lancado;
         R.VelocidadeVertical = Golpe.Lanca;
@@ -75,7 +80,7 @@ FAcertoResultado ResolverAcerto(const FAcertoEntrada& Golpe, const FAlvo& Alvo, 
         R.VelocidadeVertical = VelocidadeDerrubada;
         R.VelocidadeHorizontal = Golpe.Recuo > 0.f ? Golpe.Recuo : RecuoDerrubadaPadrao;
     }
-    else if (Alvo.Armadura && Alvo.Atacando)
+    else if ((Alvo.Armadura && Alvo.Atacando) || Alvo.Firme)
     {
         R.Reacao = EReacao::Aguentou;
         R.VelocidadeHorizontal = RecuoArmadura;

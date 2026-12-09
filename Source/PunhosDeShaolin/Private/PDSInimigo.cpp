@@ -130,6 +130,7 @@ void APDSInimigo::AplicarTabela()
         const FLutador Valores = bElite ? AplicarElite(*Linha, Elite) : *Linha;
         Combate->VidaMaxima = Valores.Vida * DificuldadeDaPartida(this).Vida * FMath::Max(0.1f, MultiplicadorDeVida);
         Combate->bArmadura = Valores.Armadura;
+        Combate->bFirme = bElite && Elite.Armadura;
         Combate->bChefe = Valores.Chefe;
         Combate->Pontos = FMath::RoundToInt(Valores.Pontos * FMath::Max(0.1f, MultiplicadorDePontos));
         Combate->DefinirMultiplicadorDeDano((bElite ? Elite.Dano : 1.f) * FMath::Max(0.1f, MultiplicadorDeDanoExtra));
@@ -140,6 +141,7 @@ void APDSInimigo::AplicarTabela()
         // Valores do Blueprint: a elite e o desafio do dia multiplicam o que ele trouxe (senão a elite só brilharia).
         Combate->VidaMaxima *= (bElite ? Elite.Vida : 1.f) * FMath::Max(0.1f, MultiplicadorDeVida);
         Combate->bArmadura = Combate->bArmadura || (bElite && Elite.Armadura);
+        Combate->bFirme = Combate->bFirme || (bElite && Elite.Armadura);
         Combate->Pontos = FMath::RoundToInt(Combate->Pontos * (bElite ? Elite.Pontos : 1.f) * FMath::Max(0.1f, MultiplicadorDePontos));
         Combate->DefinirMultiplicadorDeDano((bElite ? Elite.Dano : 1.f) * FMath::Max(0.1f, MultiplicadorDeDanoExtra));
         GetCharacterMovement()->MaxWalkSpeed *= (bElite ? Elite.Velocidade : 1.f) * EscalaDaVelocidade;

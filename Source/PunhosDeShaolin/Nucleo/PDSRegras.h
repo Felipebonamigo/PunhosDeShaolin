@@ -87,7 +87,9 @@ struct FAlvo
     bool Defendendo = false;
     bool GolpeVemDeFrente = true;   // a defesa só segura o que vem pela frente
     bool NoAr = false;
-    bool Armadura = false;          // golpe leve machuca mas não interrompe quem está atacando
+    bool Armadura = false;          // golpe leve machuca mas não interrompe quem está atacando (o Bruto)
+    bool Firme = false;             // golpe leve não faz cambalear nem parado (a elite Couraçada)
+    bool Inabalavel = false;        // em pé, nada além da morte o tira do lugar: não cai nem voa (a Fúria)
     bool Atacando = false;
     bool Chefe = false;
 };

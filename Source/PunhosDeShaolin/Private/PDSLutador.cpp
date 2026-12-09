@@ -361,6 +361,7 @@ void APDSLutador::VizinhoSoltouAgarrar() { if (APDSLutador* V = Vizinho()) { V->
 
 void APDSLutador::ComecouFuria()
 {
+    if (AdiantarFala()) { return; }
     if (Combate) { Combate->DefinirFuria(true); }
 }
 
@@ -426,7 +427,12 @@ void APDSLutador::Direcional(const FInputActionValue& Valor)
     const PDS::Regras::FPlano Antes{ static_cast<float>(UltimoDirecional.X), static_cast<float>(UltimoDirecional.Y) };
     const PDS::Regras::FPlano Agora{ static_cast<float>(Eixo.X), static_cast<float>(Eixo.Y) };
     UltimoDirecional = Eixo;
-    if (Combate && !CenaRodando() && PDS::Regras::PetelecoNoAnalogico(Antes, Agora))
+    if (!PDS::Regras::PetelecoNoAnalogico(Antes, Agora))
+    {
+        return;
+    }
+    if (AdiantarFala()) { return; }
+    if (Combate && !CenaRodando())
     {
         Combate->GolpeNaDirecao(DirecaoNoChao(Eixo));
     }
@@ -444,6 +450,14 @@ bool APDSLutador::BotaoDaCena(EPDSBotaoDoFim Botao)
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
     return Luta && (Luta->ApertarNaHistoria(this) || Luta->ApertarNaCenaFinal(this, Botao));
+}
+
+bool APDSLutador::AdiantarFala()
+{
+    // Na cena da história qualquer botão adianta a fala; os da cena final do chefe têm papel e ficam no BotaoDaCena.
+    UWorld* Mundo = GetWorld();
+    UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    return Luta && Luta->ApertarNaHistoria(this);
 }
 
 void APDSLutador::SoltouDirecional()
@@ -509,6 +523,7 @@ void APDSLutador::SoltouDefesa()
 
 void APDSLutador::ApertouPulo()
 {
+    if (AdiantarFala()) { return; }
     if (Combate && Combate->PodeAndar() && !CenaRodando())
     {
         Jump();

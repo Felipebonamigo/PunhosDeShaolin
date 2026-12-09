@@ -3548,6 +3548,48 @@ void CorrerEInvestida()
     CONFERIR(AcharGolpe(Golpes, "long.investida") && AcharGolpe(Golpes, "shen.investida"));
 }
 
+void FuriaECouracado()
+{
+    CasoAtual = "fúria e couraçado";
+    FAcertoEntrada Leve;
+    Leve.Dano = 5.f;
+    FAcertoEntrada Lanca = Leve;
+    Lanca.Lanca = 1400.f;
+    FAcertoEntrada Derruba = Leve;
+    Derruba.Derruba = true;
+    FAlvo Furia;
+    Furia.Lado = ELado::Jogador;
+    Furia.Inabalavel = true;
+    // Na Fúria, parado ou andando: nada o tira do lugar, mas o dano entra.
+    for (const FAcertoEntrada& G : {Leve, Lanca, Derruba})
+    {
+        const FAcertoResultado R = ResolverAcerto(G, Furia, FDificuldade::Normal());
+        CONFERIR(R.Reacao == EReacao::Aguentou && R.DanoAplicado > 0.f && R.VelocidadeVertical == 0.f);
+    }
+    // Mata do mesmo jeito; defendendo, defende; no ar, quica.
+    Furia.Vida = 3.f;
+    CONFERIR(ResolverAcerto(Leve, Furia, FDificuldade::Normal()).Reacao == EReacao::Morto);
+    Furia.Vida = 100.f;
+    Furia.Defendendo = true;
+    CONFERIR(ResolverAcerto(Lanca, Furia, FDificuldade::Normal()).Reacao == EReacao::Bloqueou);
+    Furia.Defendendo = false;
+    Furia.NoAr = true;
+    CONFERIR(ResolverAcerto(Lanca, Furia, FDificuldade::Normal()).Reacao == EReacao::Lancado);
+
+    // Couraçado: golpe leve não faz cambalear nem parado; o que derruba ou lança, sim.
+    FAlvo Couracado;
+    Couracado.Firme = true;
+    CONFERIR(ResolverAcerto(Leve, Couracado, FDificuldade::Normal()).Reacao == EReacao::Aguentou);
+    CONFERIR(ResolverAcerto(Derruba, Couracado, FDificuldade::Normal()).Reacao == EReacao::Derrubado);
+    CONFERIR(ResolverAcerto(Lanca, Couracado, FDificuldade::Normal()).Reacao == EReacao::Lancado);
+    // O Bruto (armadura) continua: só aguenta atacando.
+    FAlvo Bruto;
+    Bruto.Armadura = true;
+    CONFERIR(ResolverAcerto(Leve, Bruto, FDificuldade::Normal()).Reacao == EReacao::Atingido);
+    Bruto.Atacando = true;
+    CONFERIR(ResolverAcerto(Leve, Bruto, FDificuldade::Normal()).Reacao == EReacao::Aguentou);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3608,6 +3650,7 @@ int main()
     AtaqueEmDupla();
     ListaDeGolpes();
     CorrerEInvestida();
+    FuriaECouracado();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

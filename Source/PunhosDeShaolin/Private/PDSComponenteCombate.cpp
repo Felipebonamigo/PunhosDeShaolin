@@ -774,7 +774,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         // Ataque em dupla: a conta vai numa cópia e só fica se o golpe passou (defendido não conta).
         FDupla DuplaDepois = AlvoCombate->Dupla;
         FAcertoEmDupla EmDupla;
-        const bool bAlvoPesado = AlvoCombate->bChefe || AlvoCombate->bArmadura;
+        const bool bAlvoPesado = AlvoCombate->bChefe || AlvoCombate->bArmadura || AlvoCombate->bFirme;
         if (Lado == EPDSLado::Jogador)
         {
             EmDupla = AnotarGolpeNaDupla(DuplaDepois, Ficha.Jogador);
@@ -904,7 +904,10 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
     Retrato.VidaMax = VidaMaxima;
     Retrato.Defendendo = Estado == EPDSEstado::Defendendo;
     Retrato.Atacando = Estado == EPDSEstado::Atacando;
-    Retrato.Armadura = bArmadura || PDS::Regras::EstaNaFuria(Furia);
+    Retrato.Armadura = bArmadura;
+    Retrato.Firme = bFirme;
+    // Na Fúria nada interrompe o monge (bíblia, §3): não cai nem voa, só o dano entra.
+    Retrato.Inabalavel = PDS::Regras::EstaNaFuria(Furia);
     Retrato.Chefe = bChefe;
     const UCharacterMovementComponent* Movimento = GetMovimento();
     Retrato.NoAr = Estado == EPDSEstado::Lancado || (Movimento && Movimento->IsFalling());

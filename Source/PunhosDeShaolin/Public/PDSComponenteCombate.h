@@ -79,6 +79,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     bool bArmadura = false;
 
+    // Golpe leve não o faz cambalear nem parado (a elite Couraçada; o inimigo liga ao nascer).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    bool bFirme = false;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     bool bChefe = false;
 
