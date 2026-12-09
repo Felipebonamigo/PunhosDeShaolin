@@ -157,6 +157,27 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Modificadores.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // Os créditos: a equipe e os recursos de terceiros (gerados de docs/licencas.csv).
+    std::vector<std::vector<FLinhaDosCreditos>> ListasDosCreditos;
+    for (const TCHAR* Arquivo : { TEXT("Creditos.csv"), TEXT("CreditosDeTerceiros.csv") })
+    {
+        FString TextoDosCreditos;
+        std::vector<std::string> ErrosDosCreditos;
+        if (FFileHelper::LoadFileToString(TextoDosCreditos, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Arquivo)))
+        {
+            ListasDosCreditos.push_back(LerCreditos(std::string(TCHAR_TO_UTF8(*TextoDosCreditos)), ErrosDosCreditos));
+        }
+        else
+        {
+            ErrosDosCreditos.push_back("não consegui ler o arquivo");
+        }
+        for (const std::string& Erro : ErrosDosCreditos)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("%s: %s"), Arquivo, UTF8_TO_TCHAR(Erro.c_str()));
+        }
+    }
+    ItensDosCreditos = MontarCreditos(ListasDosCreditos);
+
     // O bestiário: as fichas e, de Data/Lutadores.csv, o nome e se é chefe.
     FString TextoDosLutadores;
     std::vector<std::string> ErrosDoBestiario;
@@ -1347,4 +1368,29 @@ bool UPDSInstanciaDoJogo::RegistrarDesafioDosQuatro(bool bVitoria, int32 Chefes,
     Salvar();
     ConferirAgora();
     return bRecorde;
+}
+
+TArray<FPDSItemDosCreditos> UPDSInstanciaDoJogo::GetCreditos() const
+{
+    TArray<FPDSItemDosCreditos> Saida;
+    for (const FItemDosCreditos& Item : ItensDosCreditos)
+    {
+        FPDSItemDosCreditos Novo;
+        Novo.bSecao = Item.Tipo == ETipoNosCreditos::Secao;
+        Novo.Texto = FText::FromString(UTF8_TO_TCHAR(Item.Texto.c_str()));
+        Novo.Papel = FText::FromString(UTF8_TO_TCHAR(Item.Papel.c_str()));
+        Novo.Altura = Novo.bSecao ? AlturaDaSecao : AlturaDoNome;
+        Saida.Add(Novo);
+    }
+    return Saida;
+}
+
+void UPDSInstanciaDoJogo::ComecarCreditos()
+{
+    RolagemDosCreditos = FRolagem();
+}
+
+bool UPDSInstanciaDoJogo::AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela)
+{
+    return PDS::Regras::AvancarCreditos(RolagemDosCreditos, Dt, bSegurando, AlturaDosCreditos(ItensDosCreditos), AlturaDaTela);
 }

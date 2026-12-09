@@ -394,6 +394,26 @@ struct FPDSModificador
     FText Descricao;
 };
 
+// Uma linha dos créditos (Nucleo/PDSCreditos.h): título de seção ou nome com o papel.
+USTRUCT(BlueprintType)
+struct FPDSItemDosCreditos
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Créditos")
+    bool bSecao = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Créditos")
+    FText Texto;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Créditos")
+    FText Papel;
+
+    // Altura da linha na lista (px), a mesma que a rolagem usa.
+    UPROPERTY(BlueprintReadOnly, Category = "Créditos")
+    float Altura = 0.f;
+};
+
 // O bestiário (Nucleo/PDSBestiario.h), na ordem do núcleo.
 UENUM(BlueprintType)
 enum class EPDSEstadoDaFicha : uint8

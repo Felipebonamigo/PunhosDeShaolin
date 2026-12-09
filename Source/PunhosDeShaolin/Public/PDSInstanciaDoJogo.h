@@ -10,6 +10,7 @@
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
+#include "PDSCreditos.h"
 #include "PDSProgresso.h"
 #include "PDSTrajes.h"
 #include "PDSTipos.h"
@@ -273,6 +274,22 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     int64 GetDiasDeDesafio() const { return Progresso.DesafioDoDia.DiasJogados; }
 
+    // ── Créditos (Data/Creditos.csv e Data/CreditosDeTerceiros.csv; Nucleo/PDSCreditos.h) ─
+    // A lista na ordem de subir. A tela (depois do final e no menu) põe os itens um embaixo do outro, cada um com a
+    // sua Altura, e desloca a lista para cima pela GetSubidaDosCreditos.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
+    TArray<FPDSItemDosCreditos> GetCreditos() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Créditos")
+    void ComecarCreditos();
+
+    // A tela chama a cada quadro; segurar um botão acelera. Devolve verdadeiro no quadro em que a lista acaba.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Créditos")
+    bool AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela = 1080.f);
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
+    float GetSubidaDosCreditos() const { return RolagemDosCreditos.Subiu; }
+
     // ── Bestiário (Data/Bestiario.csv; regras em Nucleo/PDSBestiario.h) ──────────────────
     // O diretor (inimigo comum) e o subsistema da luta (chefe que cai ou foge) anotam cada derrota.
     void AnotarNoBestiario(FName IdDoLutador);
@@ -530,6 +547,8 @@ private:
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
     std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
     std::vector<PDS::Regras::FFichaDoBestiario> TabelaDoBestiario;
+    std::vector<PDS::Regras::FItemDosCreditos> ItensDosCreditos;
+    PDS::Regras::FRolagem RolagemDosCreditos;
     // Nome e se é chefe, de Data/Lutadores.csv (a instância vive também no menu, sem o subsistema da luta).
     std::vector<PDS::Regras::FLutador> LutadoresDoBestiario;
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
