@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: gravar sem travar e o aviso de "salvando" (PC-75)
+- O progresso grava numa thread de trabalho, uma gravação de cada vez, com nova tentativa e aviso de erro; o jogo
+  indo para o fundo grava na hora. Aviso de "salvando" de no mínimo 1,5 s. 4779 conferências; ponte não compilada.
+
 ## 09/12/2026: o desenho dos botões por aparelho (PC-74)
 - As marcas das dicas ({soco}, {mover}...) viram o desenho do botão do aparelho de cada jogador: teclado, Xbox,
   PlayStation ou Nintendo; no console, sempre o do console. 4742 conferências; ponte não compilada; os desenhos são
