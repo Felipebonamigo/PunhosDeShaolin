@@ -162,6 +162,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     if (SomDoToque)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoToque, Onde);
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
     }
     AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata);
 }
@@ -180,6 +181,7 @@ void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
     if (SomDaBadalada)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDaBadalada, GetActorLocation());
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("sino"), GetActorLocation());
     }
     // Só os inimigos ficam tontos: o sino é a ferramenta dos monges.
     const float RaioAoQuadrado = Dados.RaioDoTonto * Dados.RaioDoTonto;
@@ -209,6 +211,7 @@ void APDSArmadilhaDoCenario::CairORaio()
     if (SomDoRaio)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorLocation());
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("trovao"), GetActorLocation());
     }
     const FAcertoEntrada Raio = AcertoDoRaio(Dados);
     TArray<AActor*> Dentro;

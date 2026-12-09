@@ -497,6 +497,8 @@ public:
 
     // Sem instância (teste no editor sem o jogo), a câmera lenta vale.
     static bool CameraLentaPermitida(const UObject* Contexto);
+    // As legendas de som estão ligadas nas Opções? (Sem instância, não.)
+    static bool QuerLegendasDeSom(const UObject* Contexto);
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     bool QuerSangue() const { return Progresso.Opcoes.Sangue; }

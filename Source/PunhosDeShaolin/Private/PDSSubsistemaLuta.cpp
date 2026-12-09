@@ -2,7 +2,10 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "Components/DecalComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "PDSComponenteCombate.h"
 #include "TimerManager.h"
@@ -126,6 +129,10 @@ void UPDSSubsistemaLuta::AnunciarChefe(APDSInimigo* Novo)
 {
     Chefe = Novo;
     AoChefeAparecer.Broadcast(Novo);
+    if (Novo)
+    {
+        Legendar(TEXT("chefeEntra"), Novo->GetActorLocation());
+    }
     TremerATela(TremorDaChegadaDoChefe);
 }
 
@@ -424,4 +431,101 @@ void UPDSSubsistemaLuta::RegistrarMancha(UDecalComponent* Mancha)
         Manchas.RemoveAt(0);
     }
     Manchas.Add(Mancha);
+}
+
+// ── Legendas de som ──────────────────────────────────────────────────────────────────────
+
+bool UPDSSubsistemaLuta::PosicaoNaTela(const FVector& Onde, float& X, bool& bNaTela) const
+{
+    APlayerController* Primeiro = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+    if (!Primeiro || !Primeiro->PlayerCameraManager)
+    {
+        return false;
+    }
+    int32 Largura = 0, Altura = 0;
+    Primeiro->GetViewportSize(Largura, Altura);
+    const FVector Camera = Primeiro->PlayerCameraManager->GetCameraLocation();
+    const FRotator Olhar = Primeiro->PlayerCameraManager->GetCameraRotation();
+    FVector2D NaTela;
+    if (Largura > 0 && Altura > 0 && FVector::DotProduct(Onde - Camera, Olhar.Vector()) > 0.f
+        && Primeiro->ProjectWorldLocationToScreen(Onde, NaTela, true))
+    {
+        X = static_cast<float>(NaTela.X / (Largura * 0.5) - 1.0);
+        const float Y = static_cast<float>(NaTela.Y / (Altura * 0.5) - 1.0);
+        bNaTela = FMath::Abs(X) <= 1.f && FMath::Abs(Y) <= 1.f;
+        return true;
+    }
+    // Atrás da câmera: o lado pela direita dela.
+    const FVector Direita = FRotationMatrix(Olhar).GetUnitAxis(EAxis::Y);
+    X = FVector::DotProduct(Onde - Camera, Direita) >= 0.f ? 2.f : -2.f;
+    bNaTela = false;
+    return true;
+}
+
+void UPDSSubsistemaLuta::Legendar(FName Id, FVector Onde, bool bSoForaDaTela)
+{
+    if (!UPDSInstanciaDoJogo::QuerLegendasDeSom(this) || !GetWorld())
+    {
+        return;
+    }
+    if (!bLegendasLidas)
+    {
+        bLegendasLidas = true;
+        FString Texto;
+        std::vector<std::string> Erros;
+        if (FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("LegendasDeSom.csv"))))
+        {
+            TabelaDeLegendas = LerLegendasDeSom(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
+        }
+        else
+        {
+            Erros.push_back("não consegui ler Data/LegendasDeSom.csv: sem legendas de som");
+        }
+        for (const std::string& Erro : Erros)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("LegendasDeSom.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+        }
+    }
+    const FLegendaDeSom* Legenda = AcharLegendaDeSom(TabelaDeLegendas, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+    if (!Legenda)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("Legenda de som %s não está em Data/LegendasDeSom.csv"), *Id.ToString());
+        return;
+    }
+    float X = 0.f;
+    bool bNaTela = true;
+    const bool bTemCamera = PosicaoNaTela(Onde, X, bNaTela);
+    if (bSoForaDaTela && bTemCamera && bNaTela)
+    {
+        return;
+    }
+    // O relógio de verdade: a câmera lenta não segura a legenda na tela.
+    MostrarLegenda(Legendas, *Legenda, bTemCamera ? LadoNaTela(X) : ELadoDoSom::Centro, GetWorld()->GetRealTimeSeconds());
+}
+
+void UPDSSubsistemaLuta::LegendarPor(const UObject* Contexto, FName Id, const FVector& Onde, bool bSoForaDaTela)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->Legendar(Id, Onde, bSoForaDaTela);
+    }
+}
+
+TArray<FPDSLinhaDeLegenda> UPDSSubsistemaLuta::GetLegendas()
+{
+    TArray<FPDSLinhaDeLegenda> Saida;
+    if (!GetWorld())
+    {
+        return Saida;
+    }
+    for (const FLinhaDeLegenda& Linha : LinhasDaLegenda(Legendas, GetWorld()->GetRealTimeSeconds()))
+    {
+        FPDSLinhaDeLegenda& Nova = Saida.AddDefaulted_GetRef();
+        Nova.Texto = FText::FromString(UTF8_TO_TCHAR(TextoDaLegenda(Linha).c_str()));
+        Nova.Lado = Linha.Lado == ELadoDoSom::Esquerda ? EPDSLadoDoSom::Esquerda
+            : (Linha.Lado == ELadoDoSom::Direita ? EPDSLadoDoSom::Direita : EPDSLadoDoSom::Centro);
+        Nova.Prioridade = Linha.Prioridade;
+    }
+    return Saida;
 }

@@ -970,6 +970,8 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
         Novo->DefinirElite(*Elite);
     }
     UGameplayStatics::FinishSpawningActor(Novo, Transformada);
+    // Quem chega de fora da tela é ouvido antes de ser visto.
+    UPDSSubsistemaLuta::LegendarPor(this, TEXT("inimigosChegando"), Novo->GetActorLocation(), true);
     return Novo;
 }
 
@@ -1023,6 +1025,11 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 Registro.TempoMorto = 0.f;
                 Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
                 ++Combate->Ficha.Quedas;
+                // Caiu sem vidas com companheiros na luta: ele precisa ser levantado.
+                if (Registro.Vidas == 0 && Jogadores.Num() > 1)
+                {
+                    UPDSSubsistemaLuta::LegendarPor(this, TEXT("companheiroCaido"), Jogador->GetActorLocation());
+                }
                 if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
                 {
                     Instancia->ContarQueda();

@@ -558,9 +558,11 @@ bool APDSInimigo::UsarPoderDeChefe(AActor* OAlvo)
     switch (PensarChefe(Perfil, MemoriaDoChefe, Combate->GetVida(), Combate->VidaMaxima, bPodeSumir, OAlvo != nullptr))
     {
     case EAcaoDoChefe::Teleportar:
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeSome"), GetActorLocation());
         Teleportar(OAlvo, DistanciaDoTeleporte * Perfil.Escala);
         return true;
     case EAcaoDoChefe::Invocar:
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeInvoca"), GetActorLocation());
         Invocar();
         // Depois de chamar ajuda, some para longe, atrás do alvo, se puder agir.
         if (Estado == EPDSEstado::Livre)

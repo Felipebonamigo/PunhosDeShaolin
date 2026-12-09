@@ -1321,6 +1321,7 @@ FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
     Saida.bClaroes = O.Claroes;
     Saida.bCameraLenta = O.CameraLenta;
     Saida.Vibracao = O.Vibracao;
+    Saida.bLegendasDeSom = O.LegendasDeSom;
     return Saida;
 }
 
@@ -1339,6 +1340,7 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.Claroes = Novas.bClaroes;
     O.CameraLenta = Novas.bCameraLenta;
     O.Vibracao = FMath::Clamp(Novas.Vibracao, 0.f, 1.f);
+    O.LegendasDeSom = Novas.bLegendasDeSom;
     AplicarOpcoes();
     Salvar();
 }
@@ -1354,6 +1356,12 @@ FLinearColor UPDSInstanciaDoJogo::GetCorDoJogador(int32 Jogador) const
 EPDSFormaDoJogador UPDSInstanciaDoJogo::GetFormaDoJogador(int32 Jogador) const
 {
     return static_cast<EPDSFormaDoJogador>(static_cast<uint8>(PDS::Regras::FormaDoJogador(Jogador)));
+}
+
+bool UPDSInstanciaDoJogo::QuerLegendasDeSom(const UObject* Contexto)
+{
+    const UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    return Instancia && Instancia->Progresso.Opcoes.LegendasDeSom;
 }
 
 bool UPDSInstanciaDoJogo::CameraLentaPermitida(const UObject* Contexto)

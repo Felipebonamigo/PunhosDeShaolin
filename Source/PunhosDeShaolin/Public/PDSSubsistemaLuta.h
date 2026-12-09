@@ -6,6 +6,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "PDSAnuncios.h"
 #include "PDSArmadilha.h"
+#include "PDSLegendasDeSom.h"
 #include "PDSArmas.h"
 #include "PDSChefe.h"
 #include "PDSGolpeFinal.h"
@@ -91,6 +92,19 @@ public:
     // Treme a câmera de todos os monges (chegada e queda do chefe).
     void TremerATela(float Forca);
 
+    // ── Legendas de som (Data/LegendasDeSom.csv; regras em Nucleo/PDSLegendasDeSom.h) ────
+    // Mostra a legenda do som Id que tocou em Onde (com a opção ligada). bSoForaDaTela: só se Onde está fora da
+    // tela (o que se vê não precisa de legenda). O Blueprint do cenário legenda os dele (sino, trovão, fogo).
+    UFUNCTION(BlueprintCallable, Category = "Luta|Legendas de som")
+    void Legendar(FName Id, FVector Onde, bool bSoForaDaTela = false);
+
+    // O mesmo, de qualquer ator ou componente, sem precisar achar o subsistema.
+    static void LegendarPor(const UObject* Contexto, FName Id, const FVector& Onde, bool bSoForaDaTela = false);
+
+    // As linhas na tela agora, a mais nova embaixo (até 3).
+    UFUNCTION(BlueprintPure, Category = "Luta|Legendas de som")
+    TArray<FPDSLinhaDeLegenda> GetLegendas();
+
     // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
     const PDS::Regras::FChefe* AcharChefe(FName Id) const;
 
@@ -164,6 +178,12 @@ public:
     void RegistrarMancha(UDecalComponent* Mancha);
 
 private:
+    std::vector<PDS::Regras::FLegendaDeSom> TabelaDeLegendas;
+    PDS::Regras::FLegendas Legendas;
+    bool bLegendasLidas = false;
+    // -1 a 1 na largura da tela; fora disso, fora da tela (atrás da câmera: ±2 pelo lado). Falso sem câmera.
+    bool PosicaoNaTela(const FVector& Onde, float& X, bool& bNaTela) const;
+
     // Vetores do C++ padrão (não TArray): o FLutador tem std::string.
     std::vector<PDS::Regras::FLutador> Lutadores;
     std::vector<PDS::Regras::FChefe> Chefes;

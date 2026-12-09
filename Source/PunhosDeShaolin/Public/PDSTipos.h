@@ -187,6 +187,10 @@ struct FPDSOpcoes
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade", meta = (ClampMin = "0", ClampMax = "1"))
     float Vibracao = 1.f;
+
+    // O som de fora da tela vira texto no canto (Nucleo/PDSLegendasDeSom.h). Desligado por padrão.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Opções|Acessibilidade")
+    bool bLegendasDeSom = false;
 };
 
 // Parte do corpo que o desmembramento arranca (PDS::Regras::EParte).
@@ -668,4 +672,30 @@ struct FPDSFichaDaReliquia
 
     UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
     FText Texto;
+};
+
+// De que lado da tela veio o som legendado (PDS::Regras::ELadoDoSom).
+UENUM(BlueprintType)
+enum class EPDSLadoDoSom : uint8
+{
+    Centro,
+    Esquerda,
+    Direita,
+};
+
+// Uma linha das legendas de som, pronta para a tela ("◀ [passos se aproximando] ×2").
+USTRUCT(BlueprintType)
+struct FPDSLinhaDeLegenda
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Legendas de som")
+    FText Texto;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Legendas de som")
+    EPDSLadoDoSom Lado = EPDSLadoDoSom::Centro;
+
+    // 3 é perigo (chefe, companheiro caído): a tela pode pintar de outra cor.
+    UPROPERTY(BlueprintReadOnly, Category = "Legendas de som")
+    int32 Prioridade = 1;
 };

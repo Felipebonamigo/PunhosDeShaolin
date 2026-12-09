@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — projétil. Ver PDSProjetil.h.
 #include "PDSProjetil.h"
+#include "PDSSubsistemaLuta.h"
 
 #include "PunhosDeShaolin.h"
 #include "Components/PointLightComponent.h"
@@ -73,6 +74,11 @@ void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDo
     if (SomDeDisparo)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDeDisparo, GetActorLocation());
+    }
+    // O tiro de inimigo que sai de fora da tela vira legenda.
+    if (Dados.Lado == ELado::Inimigo)
+    {
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("projetil"), GetActorLocation(), true);
     }
 
     // Quem já estava encostado na hora do disparo (inimigo colado no Long) também é acertado.
