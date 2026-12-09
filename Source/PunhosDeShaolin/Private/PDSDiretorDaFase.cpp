@@ -426,8 +426,11 @@ void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 Inimigos
     case EEventoDoDesafio::ChefeEntra:
     {
         const FString Chefe = UTF8_TO_TCHAR(ChefeDoDesafio(EstadoDosQuatro.Chefe).c_str());
-        FazerNascer(Chefe, Estado.CentroDaArena + LarguraDaArena * 0.5f + DistanciaDeEntrada + 150.f, 0.f,
-            MultiplicadorDoChefe(Jogadores.Num()));
+        if (APDSInimigo* Novo = FazerNascer(Chefe, Estado.CentroDaArena + LarguraDaArena * 0.5f + DistanciaDeEntrada + 150.f, 0.f,
+            MultiplicadorDoChefe(Jogadores.Num())))
+        {
+            Novo->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
+        }
         AoChefeDoDesafio.Broadcast(EstadoDosQuatro.Chefe + 1, FName(*Chefe));
         break;
     }
@@ -443,6 +446,9 @@ void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 Inimigos
         AoOndaVencida.Broadcast(ChefesVencidos(EstadoDosQuatro), ChefesDoDesafio);
         break;
     case EEventoDoDesafio::Venceu:
+        // Acabou: quem cair depois (numa armadilha) não vira derrota.
+        bFimDeJogo = true;
+        GetWorldTimerManager().ClearTimer(TimerDaProximaFase);
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
         {
             const float Tempo = EstadoDosQuatro.TempoDeLuta;
@@ -516,7 +522,7 @@ int64 APDSDiretorDaFase::PontosDoGrupo(const TArray<APDSLutador*>& Jogadores) co
 
 float APDSDiretorDaFase::GetDescansoQueFalta() const
 {
-    return bSobrevivencia && EstadoDaSobrevivencia.Etapa == EEtapaDaSobrevivencia::Descanso
+    return bSobrevivencia && !bDesafioDosQuatro && EstadoDaSobrevivencia.Etapa == EEtapaDaSobrevivencia::Descanso
         ? FMath::Max(0.f, DescansoEntreOndas - EstadoDaSobrevivencia.Tempo) : 0.f;
 }
 
@@ -982,7 +988,7 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
         Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto());
     }
     // O chefe vai ao bestiário pelo subsistema da luta (que também vê o que foge).
-    if (Instancia && !Inimigo->Combate->bChefe)
+    if (Instancia && !Inimigo->Combate->bChefe && !Inimigo->TemEtapas())
     {
         Instancia->AnotarNoBestiario(Inimigo->IdDoLutador);
     }
@@ -1049,6 +1055,16 @@ int32 APDSDiretorDaFase::GetVidas(const APDSLutador* Jogador) const
 
 void APDSDiretorDaFase::RecomecarFase()
 {
+    // Pela instância, como a pausa: fecha a tela de iniciais aberta no fim de jogo e mantém o modo da arena.
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Instancia && Instancia->GetFaseAtual() > 0 && Instancia->AbrirFase(Instancia->GetFaseAtual()))
+    {
+        return;
+    }
+    if (Instancia)
+    {
+        Instancia->FecharIniciais();
+    }
     UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }
 

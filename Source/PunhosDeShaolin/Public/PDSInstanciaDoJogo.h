@@ -491,6 +491,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Conquistas")
     void AnotarMedidaMaxima(FName Medida, int64 Valor);
 
+    // Saiu do mapa com a tela de iniciais aberta: fica o que já estava escrito e salva (AbrirFase e IrParaMenu já
+    // chamam; quem abre mapa por fora, também).
+    void FecharIniciais();
+
     // O maior combo de um monge (vai para as estatísticas).
     void AnotarCombo(int32 Contagem);
 
@@ -570,7 +574,6 @@ private:
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
     PDS::Regras::FData DiaDoDesafio;
-    void FecharIniciais();
     PDS::Regras::FEditorDeIniciais EditorDeIniciais;
     bool bEscrevendoIniciais = false;
     EPDSModoDoPlacar ModoEmEdicao = EPDSModoDoPlacar::Historia;

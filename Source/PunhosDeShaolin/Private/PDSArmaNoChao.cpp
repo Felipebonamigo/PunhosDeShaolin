@@ -40,7 +40,8 @@ void APDSArmaNoChao::BeginPlay()
     FHitResult Chao;
     FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSArmaNoChao), false, this);
     const FVector Inicio = GetActorLocation() + FVector(0.f, 0.f, 50.f);
-    if (Mundo->LineTraceSingleByChannel(Chao, Inicio, Inicio - FVector(0.f, 0.f, 1000.f), ECC_WorldStatic, Parametros))
+    // Pelo tipo do objeto, não pelo canal: a cápsula ou o corpo de um lutador embaixo não é chão.
+    if (Mundo->LineTraceSingleByObjectType(Chao, Inicio, Inicio - FVector(0.f, 0.f, 1000.f), FCollisionObjectQueryParams(ECC_WorldStatic), Parametros))
     {
         SetActorLocation(Chao.ImpactPoint + FVector(0.f, 0.f, 5.f));
     }

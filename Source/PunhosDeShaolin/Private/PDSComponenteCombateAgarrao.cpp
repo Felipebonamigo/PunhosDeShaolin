@@ -42,24 +42,7 @@ void UPDSComponenteCombate::Agarrar()
     {
         return;
     }
-    // Com arma na mão, o agarrar arremessa a arma.
-    if (TemArma())
-    {
-        ArremessarArmaDaMao();
-        return;
-    }
     UPDSComponenteCombate* Alvo = AcharQuemAgarrar();
-    // Ninguém para segurar e uma arma no chão perto: o monge pega.
-    if (!Alvo && Lado == EPDSLado::Jogador)
-    {
-        if (APDSArmaNoChao* Arma = APDSArmaNoChao::MaisPerto(GetOwner(), RaioDePegarArma))
-        {
-            if (Arma->SerPega(this))
-            {
-                return;
-            }
-        }
-    }
     FAlvoDoAgarrao Retrato;
     if (Alvo)
     {
@@ -73,7 +56,32 @@ void UPDSComponenteCombate::Agarrar()
         Retrato.Chefe = Alvo->bChefe;
         Retrato.Armadura = Alvo->bArmadura;
     }
-    switch (DecidirAgarrar(Retrato))
+    const EAgarrar Decisao = DecidirAgarrar(Retrato);
+    // O tonto é finalizado mesmo com arma na mão (ela cai no chão). Fora isso, a arma na mão vai arremessada; e
+    // mão vazia sem ninguém para segurar pega a arma do chão que estiver perto.
+    if (TemArma())
+    {
+        if (Decisao == EAgarrar::Finalizar)
+        {
+            SoltarArma();
+        }
+        else
+        {
+            ArremessarArmaDaMao();
+            return;
+        }
+    }
+    else if (Decisao == EAgarrar::Soco && Lado == EPDSLado::Jogador)
+    {
+        if (APDSArmaNoChao* Arma = APDSArmaNoChao::MaisPerto(GetOwner(), RaioDePegarArma))
+        {
+            if (Arma->SerPega(this))
+            {
+                return;
+            }
+        }
+    }
+    switch (Decisao)
     {
     case EAgarrar::Finalizar: Finalizar(Alvo, ComandoContra(Alvo, false)); break;
     case EAgarrar::Agarrar: ComecarAgarrao(Alvo); break;

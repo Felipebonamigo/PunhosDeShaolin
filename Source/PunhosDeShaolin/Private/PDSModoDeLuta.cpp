@@ -186,6 +186,10 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
         {
             return;
         }
+        if (Instancia)
+        {
+            Instancia->FecharIniciais();
+        }
         UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
         return;
     case PDS::Regras::EAcaoDaPausa::VoltarAoMenu:

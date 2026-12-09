@@ -87,12 +87,13 @@ void UPDSComponenteCombate::ArremessarArmaDaMao()
         Dados.Velocidade = VelocidadeDaArmaArremessada;
         Dados.AlcanceMaximo = AlcanceDaArmaArremessada;
         Dados.Vida = VidaDaArmaArremessada;
-        Projetil->Iniciar(Dados, this, Frente);
-        // Arma que não quebra cai onde parar, com os usos que tinha.
+        // Arma que não quebra cai onde parar, com os usos que tinha. Antes do Iniciar: com alguém colado, ele já
+        // acerta e explode lá dentro.
         if (!bQuebra && ClasseDaArma)
         {
             Projetil->DeixarArma(ClasseDaArma, Id, UsosQueSobram);
         }
+        Projetil->Iniciar(Dados, this, Frente);
     }
     else
     {
