@@ -1,0 +1,41 @@
+# PC-57: câmera lenta do fim
+
+**Objetivo:** o golpe que derruba o chefe merece ser visto. Quando o chefe cai (morto, rendido ou fugindo), o mundo
+fica quatro vezes mais lento, a câmera sai do grupo, chega perto dele e dá uma volta de 70° em torno, e volta ao
+grupo em 2,4 s; só então a fase segue (resultado, cena). O último inimigo de cada arena ganha uma câmera lenta curta
+(0,9 s), sem mexer a câmera. Tudo entra e sai suave. Com "câmera lenta" desligada nas Opções, a câmera ainda dá a
+volta, mas o mundo não fica lento.
+**O que o Felipe vê:** vídeo de 40 s: a última Sombra de uma arena da fase 1 caindo devagar, e o Mestre Sombra
+derrotado com a volta da câmera, até a tela de resultado.
+**Teto de tempo:** 1 h 30. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-52 (câmera da arena) fechado.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Núcleo `Nucleo/PDSCameraLenta.*`: os dois tipos com os tempos, o ritmo do mundo, a volta e a aproximação; o peso
+  que sobe e desce suave; a do chefe passa por cima da curta, a curta não interrompe a do chefe. 4189 conferências.
+- `APDSDiretorDaFase`: `bCameraLentaNoFim`, `QuandoChefeCair` (ligado no `AoChefeCair` do subsistema), a curta no
+  "caminho livre", a mistura da câmera do grupo com a volta em `MoverCamera`, o relógio em tempo real
+  (`FApp::GetDeltaTime`), a fase segurada durante a do chefe, e o mundo devolvido ao ritmo normal no fim e no
+  `EndPlay`. Não briga com a câmera lenta da esquiva nem da finalização: se outra já deixou o mundo lento, esta só
+  mexe a câmera.
+
+## Passos
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+2. Jogar a fase 1 até o chefe: conferir que a volta não entra em parede (se entrar no salão, diminuir a volta ou
+   aproximar menos em `DadosDaCameraLenta` e anotar aqui); que a tela de resultado só vem depois; que o som também
+   fica lento (se não ficar, é a classe de som sem "Apply Time Dilation"? anotar).
+3. Conferir com a finalização no chefe (a câmera lenta dela e depois esta) e com uma esquiva perfeita no exato
+   momento: o mundo sempre volta ao normal.
+4. Conferir com "câmera lenta" desligada: a volta acontece, o mundo não fica lento.
+5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-57/camera-lenta.mp4`.
+
+## Regras
+- Nada pago.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências dos passos 2 a 4 passam.
+- Vídeo e diário.
+
+## Diário
+(o PC escreve aqui)

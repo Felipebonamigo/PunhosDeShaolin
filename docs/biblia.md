@@ -364,6 +364,12 @@ caçavam e vêm nele, o que tira o cerco de cima do companheiro caído enquanto 
 nisso. Aguentar o gesto até o fim sem apanhar, tendo puxado alguém, rende chi; há uma recarga de 8 s. Regras em
 `Nucleo/PDSProvocacao.*`.
 
-## 39. Fora do escopo por ora
+## 39. Câmera lenta do fim
+
+O chefe que cai deixa o mundo lento, e a câmera chega perto e dá uma volta em torno dele antes de a fase seguir. O
+último inimigo de cada arena cai numa câmera lenta curta. A opção "câmera lenta" desligada deixa só a volta da
+câmera. Regras em `Nucleo/PDSCameraLenta.*`.
+
+## 40. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

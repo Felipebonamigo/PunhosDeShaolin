@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: câmera lenta do fim (PC-57)
+- O chefe que cai: mundo 4× mais lento e a câmera dando uma volta de 70° perto dele por 2,4 s, com a fase esperando;
+  o último inimigo de cada arena: câmera lenta curta. Respeita a opção "câmera lenta" e não briga com a da esquiva
+  e a da finalização. Núcleo em `Nucleo/PDSCameraLenta.*`, 4189 conferências; ponte não compilada.
+
 ## 09/12/2026: provocação (PC-56)
 - Botão novo (direcional para baixo; T): o monge chama os até 4 inimigos mais perto (chefe não), para proteger o
   caído enquanto outro o levanta; aguentar o gesto até o fim rende 12 de chi, recarga de 8 s. Estado novo
