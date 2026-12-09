@@ -20,6 +20,7 @@
 #include "PDSHistoria.h"
 #include "PDSJuntos.h"
 #include "PDSResultado.h"
+#include "PDSSantuario.h"
 #include "PDSDesafioDosQuatro.h"
 #include "PDSSobrevivencia.h"
 #include "PDSTipos.h"
@@ -52,6 +53,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFimDaCena, FName, Cena, bool,
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSFichaDaFase>&, Fichas, const TArray<FPDSDestaque>&, Destaques);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoTempoDaFase, float, Tempo, EPDSMedalha, Medalha, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoSeguirNoSantuario, int32, Jogador, bool, bSeguiu);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFimDaSobrevivencia, int32, Vencidas, int64, Pontos, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoChefeDoDesafio, int32, Numero, FName, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoFimDosQuatro, bool, bVenceu, int32, Chefes, float, Tempo, bool, bRecorde);
@@ -212,6 +214,37 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|Resultado")
     float GetTempoQueFaltaNoResultado() const;
 
+    // ── Santuário entre as fases (Nucleo/PDSSantuario.h) ───────────────────────────────────
+    // Depois do resultado de uma fase da história com próxima: o Blueprint abre o WBP_Santuario (as melhorias da
+    // instância: GetMelhorias, ComprarMelhoria...). Sem santuário, a próxima fase vem como antes.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoFase AoAbrirSantuario;
+
+    // Um jogador seguiu (bSeguiu) ou voltou atrás para comprar mais.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoSeguirNoSantuario AoSeguirNoSantuario;
+
+    // Todos seguiram (ou o tempo acabou): o Blueprint fecha a tela; a próxima fase abre em seguida.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoFase AoFecharSantuario;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
+    bool EstaNoSantuario() const { return bNoSantuario; }
+
+    // O botão "Seguir" do jogador (0 a 3). Falso se não mudou nada.
+    UFUNCTION(BlueprintCallable, Category = "Fase|Santuário")
+    bool SeguirDoSantuario(int32 Jogador);
+
+    // Voltar atrás depois de seguir, para comprar mais (enquanto os outros não seguiram).
+    UFUNCTION(BlueprintCallable, Category = "Fase|Santuário")
+    bool VoltarAoSantuario(int32 Jogador);
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
+    bool JaSeguiuDoSantuario(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
+    float GetTempoQueFaltaNoSantuario() const;
+
     // ── Sobrevivência (Data/Sobrevivencia.csv; regras em Nucleo/PDSSobrevivencia.h) ─────
     // Ligado no diretor do mapa L_Sobrevivencia: a arena fica trancada e as ondas não acabam. A fase dele é a
     // FaseDaSobrevivencia (10). AoOndaComecar e AoOndaVencida valem aqui também (o total vem 0).
@@ -352,6 +385,10 @@ private:
     std::vector<PDS::Regras::FDestaque> Destaques;
     PDS::Regras::FTelaDeResultado TelaDeResultado;
     bool bNoResultado = false;
+    PDS::Regras::FTelaDeResultado TelaDoSantuario;
+    bool bNoSantuario = false;
+    bool AbrirSantuario();
+    void FecharSantuario();
 
     std::vector<PDS::Regras::FTipoDaSobrevivencia> TiposDaSobrevivencia;
     PDS::Regras::FSobrevivencia EstadoDaSobrevivencia;

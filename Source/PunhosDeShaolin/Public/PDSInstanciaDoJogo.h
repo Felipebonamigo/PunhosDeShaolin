@@ -214,6 +214,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Fases")
     void IrParaProximaFase();
 
+    // A fase que a história abre depois desta (0 se nenhuma: última, avulsa, arena).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Fases")
+    int32 GetProximaFase() const { return ProximaFase; }
+
     // O diretor avisa: todos sem vidas. Guarda o recorde. Verdadeiro se é recorde novo.
     bool RegistrarFimDeJogo(int64 Pontos);
 

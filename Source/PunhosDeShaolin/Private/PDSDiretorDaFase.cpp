@@ -346,7 +346,70 @@ void APDSDiretorDaFase::FecharResultado()
         Luta->TerminouHistoria(this);
     }
     AoFecharResultado.Broadcast();
+    if (!AbrirSantuario())
+    {
+        EsperarProximaFase();
+    }
+}
+
+bool APDSDiretorDaFase::AbrirSantuario()
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia || bSobrevivencia || Instancia->EhFaseAvulsa() || !TemSantuario(Fase, Instancia->GetProximaFase())
+        || TelaDeResultado.Presentes == 0)
+    {
+        return false;
+    }
+    // Os mesmos presentes do resultado; a luta continua parada (como numa cena).
+    TelaDoSantuario = ComecarSantuario(TelaDeResultado.Presentes);
+    bNoSantuario = true;
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->ComecouHistoria(this);
+    }
+    AoAbrirSantuario.Broadcast();
+    return true;
+}
+
+void APDSDiretorDaFase::FecharSantuario()
+{
+    bNoSantuario = false;
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->TerminouHistoria(this);
+    }
+    AoFecharSantuario.Broadcast();
     EsperarProximaFase();
+}
+
+bool APDSDiretorDaFase::SeguirDoSantuario(int32 Jogador)
+{
+    if (!bNoSantuario || !PDS::Regras::SeguirNoSantuario(TelaDoSantuario, Jogador))
+    {
+        return false;
+    }
+    AoSeguirNoSantuario.Broadcast(Jogador, true);
+    return true;
+}
+
+bool APDSDiretorDaFase::VoltarAoSantuario(int32 Jogador)
+{
+    if (!bNoSantuario || !PDS::Regras::VoltarNoSantuario(TelaDoSantuario, Jogador))
+    {
+        return false;
+    }
+    AoSeguirNoSantuario.Broadcast(Jogador, false);
+    return true;
+}
+
+bool APDSDiretorDaFase::JaSeguiuDoSantuario(int32 Jogador) const
+{
+    return bNoSantuario && EstaPronto(TelaDoSantuario, Jogador);
+}
+
+float APDSDiretorDaFase::GetTempoQueFaltaNoSantuario() const
+{
+    return bNoSantuario ? FMath::Max(0.f, MaximoNoSantuario - TelaDoSantuario.Tempo) : 0.f;
 }
 
 bool APDSDiretorDaFase::EstaProntoNoResultado(int32 Jogador) const
@@ -603,6 +666,16 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
+    // Santuário: as compras são da interface; aqui só o relógio e a câmera.
+    if (bNoSantuario)
+    {
+        if (AvancarSantuario(TelaDoSantuario, DeltaSeconds))
+        {
+            FecharSantuario();
+        }
+        MoverCamera(DeltaSeconds, Jogadores);
+        return;
+    }
     // Tela de resultado: a luta já acabou; só a câmera anda.
     if (bNoResultado)
     {
