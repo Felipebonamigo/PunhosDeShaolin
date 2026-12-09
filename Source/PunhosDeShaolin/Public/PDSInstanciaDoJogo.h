@@ -606,6 +606,20 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
     void VoltarTeclasAoPadrao(EPDSPerfilDeTeclas Perfil);
 
+    // As colunas que o WBP_Opcoes mostra: no PC, controle e os três teclados; no console, só o controle.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    TArray<EPDSPerfilDeTeclas> GetPerfisNasOpcoes() const;
+
+    // O desenho da tecla do botão no perfil, em texto rico (como TrocarMarcasDeBotao): a coluna do controle no
+    // desenho do aparelho do jogador (Xbox se ele está no teclado; no console, o do console); as do teclado, em
+    // <tecla>. Vazio sem tecla (a tela mostra um traço).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    FText GetDesenhoDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador = 0) const;
+
+    // O mesmo em texto ("Quadrado", "Shift"), para o leitor de tela.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    FText GetNomeDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador = 0) const;
+
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Controles")
     FPDSAoMudarTeclas AoMudarTeclas;
 

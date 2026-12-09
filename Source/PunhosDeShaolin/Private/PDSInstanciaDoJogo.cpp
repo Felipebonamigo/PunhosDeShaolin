@@ -1236,6 +1236,16 @@ FKey UPDSInstanciaDoJogo::GetTecla(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Bo
     return Nome.empty() ? FKey() : FKey(FName(UTF8_TO_TCHAR(Nome.c_str())));
 }
 
+TArray<EPDSPerfilDeTeclas> UPDSInstanciaDoJogo::GetPerfisNasOpcoes() const
+{
+    TArray<EPDSPerfilDeTeclas> Saida;
+    for (const EPerfilDeTeclas Perfil : PerfisNasOpcoes(TemTecladoParaJogar()))
+    {
+        Saida.Add(static_cast<EPDSPerfilDeTeclas>(Perfil));
+    }
+    return Saida;
+}
+
 bool UPDSInstanciaDoJogo::TeclasMudadas(EPDSPerfilDeTeclas Perfil) const
 {
     return Progresso.Teclas.Perfis[static_cast<int32>(Perfil)].Mudado;
@@ -1500,6 +1510,18 @@ FText UPDSInstanciaDoJogo::TrocarMarcasPorNomes(const FText& Texto, int32 Jogado
         static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)), PerfilDoJogador(Jogador), Progresso.Teclas,
         PadroesDasTeclas, TeclasFixas);
     return TextoDoNucleo(Saida);
+}
+
+FText UPDSInstanciaDoJogo::GetDesenhoDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador) const
+{
+    return TextoDoNucleo(DesenhoDoBotao(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)),
+        static_cast<EPerfilDeTeclas>(Perfil), static_cast<EBotaoDoJogo>(Botao), Progresso.Teclas, PadroesDasTeclas));
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador) const
+{
+    return TextoDoNucleo(NomeDoBotaoNoAparelho(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)),
+        static_cast<EPerfilDeTeclas>(Perfil), static_cast<EBotaoDoJogo>(Botao), Progresso.Teclas, PadroesDasTeclas));
 }
 
 void UPDSInstanciaDoJogo::ConferirAgora()
