@@ -66,6 +66,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-60](PC-60-aviso-pelas-costas.md) | Vídeo de 20 s: um monge cercado, as marcas dos golpes de trás no chão e a esquiva na hora | nuvem pronta (C++ escrito, não compilado) |
 | [PC-61](PC-61-reliquias.md) | Captura da aba "Relíquias" do bestiário e vídeo de 15 s achando uma na fase 1 | nuvem pronta (C++ escrito, não compilado) |
 | [PC-62](PC-62-caminho-do-mestre.md) | Captura do Novo jogo com o "Caminho do Mestre" e vídeo de 30 s da fase 2 nele | nuvem pronta (C++ escrito, não compilado) |
+| [PC-63](PC-63-legendas-de-som.md) | Vídeo de 20 s da fase 1 sem som, com as legendas de som mostrando de onde vem cada ameaça | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

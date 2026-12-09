@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: legendas de som (PC-63)
+- Opção de acessibilidade (desligada por padrão): o som que avisa de algo fora da tela vira texto no canto, com o
+  lado ("◀ [passos se aproximando]"). Até 3 linhas por prioridade. Núcleo em `Nucleo/PDSLegendasDeSom.*`, tabela
+  `Data/LegendasDeSom.csv` (textos em **rascunho**), 4322 conferências; ponte não compilada.
+
 ## 09/12/2026: revisão do PC-61/62
 - O "Continuar" de um Caminho do Mestre interrompido pulava para a fase 4 (agora guarda a fase da volta); o selo do
   HUD usa `MestreNestaFase`. Relíquias: o Blueprint já vê o `bJaAchada`, quem está em cima pega na hora, o `Id` não

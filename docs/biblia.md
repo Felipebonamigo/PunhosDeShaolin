@@ -212,7 +212,7 @@ história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivenci
 Modo Aprendiz por jogador, ligado na escolha: quem está começando apanha menos, ganha mais chi e tem mais folga na
 esquiva, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
 do teclado dividido); andar, o direcional e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
-vibração ajustáveis. Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
+vibração ajustáveis, e legendas de som (seção 45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
 
 ## 17. Sala de treino
@@ -401,6 +401,13 @@ Depois de vencer a história, o "Novo jogo" oferece o Caminho do Mestre: a hist�
 experiência guardadas, mas com os inimigos mais duros (35% mais vida, 25% mais dano, por cima da dificuldade) e mais
 elites. O final recomeça do zero. Vencer dá a conquista "Mestre do Templo". Regras em `Nucleo/PDSCaminhoDoMestre.*`.
 
-## 45. Fora do escopo por ora
+## 45. Legendas de som
+
+Opção de acessibilidade, desligada por padrão: o som que avisa de algo que a tela não mostra (passos chegando, o
+rugido do chefe, o companheiro caído, a flecha vindo, o sino) vira uma linha no canto, entre colchetes, com o lado
+de onde veio. Até 3 linhas; o perigo tem prioridade. Regras em `Nucleo/PDSLegendasDeSom.*`; a tabela é
+`Data/LegendasDeSom.csv`.
+
+## 46. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
