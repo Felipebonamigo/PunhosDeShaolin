@@ -337,6 +337,22 @@ bool EhAprendiz(const FEscolha& Escolha, int Jogador)
     return Valido(Jogador) && Escolha.Entrou[Jogador - 1] && Escolha.Aprendiz[Jogador - 1];
 }
 
+bool AlternarAprendizNaLuta(FEscolha& Escolha, int Jogador)
+{
+    if (!Valido(Jogador) || !Escolha.Entrou[Jogador - 1]) return false;
+    Escolha.Aprendiz[Jogador - 1] = !Escolha.Aprendiz[Jogador - 1];
+    return Escolha.Aprendiz[Jogador - 1];
+}
+
+bool ContarQuedaParaAjuda(FOfertaDoAprendiz& Oferta, int Jogador, bool JaEhAprendiz)
+{
+    if (Jogador < 0 || Jogador >= MaximoDeJogadores) return false;
+    ++Oferta.Quedas[Jogador];
+    if (JaEhAprendiz || Oferta.Oferecida[Jogador] || Oferta.Quedas[Jogador] < QuedasParaOferecerAprendiz) return false;
+    Oferta.Oferecida[Jogador] = true;
+    return true;
+}
+
 bool EscolhaPronta(const FEscolha& Escolha)
 {
     for (int i = 0; i < MaximoDeJogadores; ++i)

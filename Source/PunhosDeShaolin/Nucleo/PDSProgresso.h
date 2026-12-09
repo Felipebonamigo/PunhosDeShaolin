@@ -156,6 +156,19 @@ bool VoltarNaEscolha(FEscolha& Escolha, int Jogador);
 // Liga ou desliga o modo Aprendiz de quem entrou e ainda não confirmou.
 void AlternarAprendiz(FEscolha& Escolha, int Jogador);
 bool EhAprendiz(const FEscolha& Escolha, int Jogador);
+// Na luta (pela pausa): liga ou desliga o Aprendiz de quem entrou, mesmo já confirmado. Devolve como ficou.
+bool AlternarAprendizNaLuta(FEscolha& Escolha, int Jogador);
+
+// A oferta do Modo Aprendiz: quem cai 3 vezes na mesma fase sem ele ganha, uma vez por fase, a dica de que a pausa
+// o liga. Jogador de 0 a 3.
+constexpr int QuedasParaOferecerAprendiz = 3;
+struct FOfertaDoAprendiz
+{
+    int Quedas[MaximoDeJogadores] = { 0, 0, 0, 0 };
+    bool Oferecida[MaximoDeJogadores] = { false, false, false, false };
+};
+// Verdadeiro na queda em que a oferta deve aparecer.
+bool ContarQuedaParaAjuda(FOfertaDoAprendiz& Oferta, int Jogador, bool JaEhAprendiz);
 bool EscolhaPronta(const FEscolha& Escolha);
 int JogadoresNaEscolha(const FEscolha& Escolha);
 // Id do monge do jogador; vazio se ele não entrou.

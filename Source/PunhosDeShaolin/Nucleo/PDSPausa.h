@@ -13,9 +13,10 @@ namespace PDS
 namespace Regras
 {
 
-enum class EItemDaPausa { Continuar, Opcoes, ModoFoto, RecomecarFase, VoltarAoMenu };
+enum class EItemDaPausa { Continuar, Opcoes, ModoFoto, RecomecarFase, VoltarAoMenu, ModoAprendiz };
 
-enum class EAcaoDaPausa { Nada, Continuar, AbrirOpcoes, AbrirModoFoto, RecomecarFase, VoltarAoMenu };
+// AlternarAprendiz liga ou desliga o Modo Aprendiz do DONO da pausa e a pausa continua aberta.
+enum class EAcaoDaPausa { Nada, Continuar, AbrirOpcoes, AbrirModoFoto, RecomecarFase, VoltarAoMenu, AlternarAprendiz };
 
 struct FPausa
 {

@@ -16,3 +16,4 @@ conjunto,doisChiCheio,"Os dois de chi cheio: apertem {poder} juntos para o Golpe
 protecao,chefeProtegido,"Só o Golpe Conjunto quebra a proteção.",2,10,5
 cenaFinal,cenaFinal,"Aperte o botão que acender, na hora.",1,10,3
 item,itemNoChao,"Chá enche a vida; pergaminho enche o chi. Passe por cima para pegar.",1,1,4
+aprendizNaPausa,quedasSeguidas,"Está difícil? Na pausa, o Modo Aprendiz faz você apanhar menos e esquivar com mais folga. Liga e desliga quando quiser.",3,8,6

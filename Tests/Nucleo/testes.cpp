@@ -2086,7 +2086,7 @@ void Dicas()
     std::vector<std::string> Erros;
     const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 17);
+    CONFERIR(Todas.size() == 18);
     for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
 
     std::vector<std::string> ErrosRuins;
@@ -2170,6 +2170,9 @@ void Pausa()
     MoverNaPausa(P, 1, 1);
     CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AbrirOpcoes);
     MoverNaPausa(P, 1, 1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::ModoAprendiz);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AlternarAprendiz && P.Pausado && !P.Confirmando);
+    MoverNaPausa(P, 1, 1);
     CONFERIR(ItemSelecionado(P) == EItemDaPausa::ModoFoto);
     CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AbrirModoFoto && P.Pausado);
     // Recomeçar pergunta com o Não marcado; confirmar no Não volta à lista.
@@ -2201,7 +2204,22 @@ void Pausa()
     PausarPorControle(P, 3);
     CONFERIR(P.Dono == 3);
     CONFERIR(ApertarPausa(P, -1) == EAcaoDaPausa::Nada);
-    CONFERIR(ItensDaPausa().size() == 5);
+    CONFERIR(ItensDaPausa().size() == 6);
+    // O Aprendiz na luta: só de quem entrou, mesmo confirmado; liga e desliga.
+    FEscolha E;
+    CONFERIR(!AlternarAprendizNaLuta(E, 2) && !EhAprendiz(E, 2));
+    E.Entrou[1] = true;
+    E.Confirmou[1] = true;
+    CONFERIR(AlternarAprendizNaLuta(E, 2) && EhAprendiz(E, 2));
+    CONFERIR(!AlternarAprendizNaLuta(E, 2) && !EhAprendiz(E, 2));
+    CONFERIR(!AlternarAprendizNaLuta(E, 0) && !AlternarAprendizNaLuta(E, 5));
+    // A oferta: na terceira queda, uma vez; nunca a quem já é aprendiz.
+    FOfertaDoAprendiz O;
+    CONFERIR(!ContarQuedaParaAjuda(O, 0, false) && !ContarQuedaParaAjuda(O, 0, false));
+    CONFERIR(ContarQuedaParaAjuda(O, 0, false));
+    CONFERIR(!ContarQuedaParaAjuda(O, 0, false));
+    for (int I = 0; I < 5; ++I) CONFERIR(!ContarQuedaParaAjuda(O, 1, true));
+    CONFERIR(!ContarQuedaParaAjuda(O, -1, false) && !ContarQuedaParaAjuda(O, 4, false));
     // A janela perdeu o foco: pausa com o jogador 1; já pausado (por outro), o dono fica.
     FPausa Foco;
     PausarPorFoco(Foco);
