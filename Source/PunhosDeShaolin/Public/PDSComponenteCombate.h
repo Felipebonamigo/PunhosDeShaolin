@@ -721,6 +721,9 @@ private:
     PDS::Regras::FAparar EstadoDoAparar;
     // Postura: enche a cada golpe defendido; cheia, a guarda quebra.
     PDS::Regras::FPostura Postura;
+    // O monge segura o botão de defesa: ao voltar a ficar livre (depois da guarda quebrada, de apanhar), defende de
+    // novo sem abrir a janela de aparar.
+    bool bDefesaSegura = false;
     // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.
     int32 PisoesNestaQueda = 0;
     // Os caídos à frente que ainda aguentam pisão, relativos a este lutador (para o chute virar pisão).

@@ -539,6 +539,11 @@ void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, f
     {
         UltimoAgressor = Origem;
     }
+    // Segurou o golpe e segue defendendo: insiste na defesa (até a guarda quebrar, Nucleo/PDSPostura.h).
+    if (Reacao == EPDSReacao::Bloqueou && Combate->GetEstado() == EPDSEstado::Defendendo)
+    {
+        PDS::Regras::ManterDefesaAoBloquear(Cerebro);
+    }
     // Para o teleporte do chefe: conta o golpe que passou (defendido não conta).
     if (Reacao != EPDSReacao::Bloqueou && Dano > 0.f)
     {

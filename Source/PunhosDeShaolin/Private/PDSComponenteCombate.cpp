@@ -16,6 +16,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSBonecoDeTreino.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
 #include "PDSSubsistemaLuta.h"
@@ -526,6 +527,7 @@ void UPDSComponenteCombate::AtualizarAtravessar()
 
 void UPDSComponenteCombate::DefinirDefesa(bool bDefender)
 {
+    bDefesaSegura = bDefender && Lado == EPDSLado::Jogador;
     // RB com direção: esquiva em vez de defesa.
     if (bDefender && Lado == EPDSLado::Jogador && Mira.SizeSquared() >= FMath::Square(LimiarDoDirecional) && Esquivar(Mira))
     {
@@ -597,6 +599,7 @@ void UPDSComponenteCombate::Restaurar()
     InterromperGolpe();
     Vida = VidaMaxima;
     Combo = FCombo();
+    ZerarPostura(Postura);
     Intocavel = 0.f;
     bFoiFinalizado = false;
     bMorteNoRoteiro = false;
@@ -737,6 +740,10 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarEsquiva(DeltaTime);
     AvancarAparar(EstadoDoAparar, DeltaTime);
     AvancarPostura(Postura, DeltaTime);
+    if (bDefesaSegura && Estado == EPDSEstado::Livre)
+    {
+        MudarEstado(EPDSEstado::Defendendo);
+    }
     AtualizarProvocacao(DeltaTime);
     if (Lado == EPDSLado::Jogador && GetOwner())
     {
@@ -1138,13 +1145,14 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     FAcertoResultado Resultado = Entrada.NoChao && Estado == EPDSEstado::Caido
         ? ResolverPisao(Entrada, RetratoComoAlvo(Origem))
         : ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
-    if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Bloqueou)
+    // Cada golpe defendido enche a postura; cheia, a guarda quebra (o efeito vem no switch, no lugar do bloqueio).
+    // Vale o dano do golpe como sai de quem bate (elite, Fúria), sem a dificuldade: ela muda a vida, não a guarda.
+    const bool bQuebrouGuarda = Resultado.Reacao == EReacao::Bloqueou
+        && DefenderNaPostura(Postura, Entrada.Dano, Lado == EPDSLado::Jogador && bAprendiz ? PosturaNoAprendiz : 1.f);
+    if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Bloqueou && !bQuebrouGuarda)
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("defendeuUmGolpe"));
     }
-    // Cada golpe defendido enche a postura; cheia, a guarda quebra (o efeito vem no switch, no lugar do bloqueio).
-    const bool bQuebrouGuarda = Resultado.Reacao == EReacao::Bloqueou
-        && DefenderNaPostura(Postura, Entrada.Dano, Lado == EPDSLado::Jogador && bAprendiz ? PosturaNoAprendiz : 1.f);
     // Piso de vida (chefe que não morre por golpe): o golpe que mataria derruba.
     if (PisoDeVida > 0.f && Resultado.VidaRestante < PisoDeVida)
     {
@@ -1209,15 +1217,17 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             // Guarda quebrada: aberto, cambaleando, sem defender (Nucleo/PDSPostura.h).
             Prender(TempoDaGuardaQuebrada(bChefe));
             if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
-            AoQuebrarGuarda.Broadcast(Origem);
+            // O projétil nasce com o atirador de Instigator: a quebra é de quem atirou.
+            AActor* Autor = Origem && Origem->GetInstigator() ? Origem->GetInstigator() : Origem;
+            AoQuebrarGuarda.Broadcast(Autor);
             if (Lado == EPDSLado::Jogador)
             {
                 UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("guardaQuebrada"));
             }
-            else if (UPDSComponenteCombate* QuemQuebrou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr)
+            else if (UPDSComponenteCombate* QuemQuebrou = Autor ? Autor->FindComponentByClass<UPDSComponenteCombate>() : nullptr)
             {
-                // O monge que abriu a guarda do inimigo: conta para a conquista.
-                if (QuemQuebrou->Lado == EPDSLado::Jogador)
+                // O monge que abriu a guarda do inimigo: conta para a conquista (o boneco da sala de treino não).
+                if (QuemQuebrou->Lado == EPDSLado::Jogador && !GetOwner()->IsA<APDSBonecoDeTreino>())
                 {
                     UPDSInstanciaDoJogo::MedirPor(QuemQuebrou, TEXT("guardasQuebradas"));
                 }
