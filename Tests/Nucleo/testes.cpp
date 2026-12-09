@@ -44,6 +44,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAnuncios.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSModoFoto.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2159,6 +2160,9 @@ void Pausa()
     CONFERIR(ItemSelecionado(P) == EItemDaPausa::Continuar);
     MoverNaPausa(P, 1, 1);
     CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AbrirOpcoes);
+    MoverNaPausa(P, 1, 1);
+    CONFERIR(ItemSelecionado(P) == EItemDaPausa::ModoFoto);
+    CONFERIR(ConfirmarNaPausa(P, 1) == EAcaoDaPausa::AbrirModoFoto && P.Pausado);
     // Recomeçar pergunta com o Não marcado; confirmar no Não volta à lista.
     MoverNaPausa(P, 1, 1);
     CONFERIR(ItemSelecionado(P) == EItemDaPausa::RecomecarFase);
@@ -2188,7 +2192,7 @@ void Pausa()
     PausarPorControle(P, 3);
     CONFERIR(P.Dono == 3);
     CONFERIR(ApertarPausa(P, -1) == EAcaoDaPausa::Nada);
-    CONFERIR(ItensDaPausa().size() == 4);
+    CONFERIR(ItensDaPausa().size() == 5);
     // A janela perdeu o foco: pausa com o jogador 1; já pausado (por outro), o dono fica.
     FPausa Foco;
     PausarPorFoco(Foco);
@@ -3901,6 +3905,125 @@ static void QuemFala()
     CONFERIR(LerQuemFala("Id,Nome\na,A\na,B\nb,\n", ErrosRuins).size() == 1 && ErrosRuins.size() == 2);
 }
 
+void ModoFoto()
+{
+    CasoAtual = "modo foto";
+    FModoFoto F;
+    const FPonto3 Centro{0, 0, 100};
+    const FPonto3 Camera{-1000, 0, 600};
+    // Fechado, nada responde.
+    CONFERIR(!MoverFoto(F, 0, 1, 0, 0, 0.1f) && !AjustarFoto(F, 0, 1) && !AlternarPainelDaFoto(F, 0));
+    AbrirModoFoto(F, 1, Centro, 0, Camera, 0, -28, 55);
+    CONFERIR(F.Aberto && F.Dono == 1);
+    PERTO(F.CampoDeVisao, 55.f);
+    PERTO(F.Vinheta, VinhetaDaFoto);
+    PERTO(RaioDestaFoto(F), RaioDaFoto);
+    // Só o dono mexe.
+    CONFERIR(!MoverFoto(F, 0, 1, 0, 0, 0.1f) && !GirarFoto(F, 2, 1, 0, 0.1f) && !MoverNoPainelDaFoto(F, 0, 1));
+    CONFERIR(!MoverFoto(F, 1, 0, 0, 0, 0.1f));                    // parado não conta
+    // Para a frente com a guinada 0 anda em X; com 90, em Y; a direita de 0 é +Y.
+    CONFERIR(MoverFoto(F, 1, 1, 0, 0, 1.f));
+    PERTO(F.Posicao.X, -1000.f + VelocidadeDaFoto);
+    PERTO(F.Posicao.Y, 0.f);
+    MoverFoto(F, 1, 0, 1, 0, 0.5f);
+    PERTO(F.Posicao.Y, VelocidadeDaFoto * 0.5f);
+    F.Guinada = 90;
+    const float YAntes = F.Posicao.Y;
+    MoverFoto(F, 1, 1, 0, 0, 0.2f);
+    PERTO(F.Posicao.Y, YAntes + VelocidadeDaFoto * 0.2f);
+    // O raio segura a câmera; o chão também.
+    for (int I = 0; I < 100; ++I) MoverFoto(F, 1, 1, 0, 0, 0.1f);
+    const float Dx = F.Posicao.X - Centro.X, Dy = F.Posicao.Y - Centro.Y, Dz = F.Posicao.Z - Centro.Z;
+    PERTO(std::sqrt(Dx * Dx + Dy * Dy + Dz * Dz), RaioDaFoto);
+    for (int I = 0; I < 100; ++I) MoverFoto(F, 1, 0, 0, -1, 0.1f);
+    PERTO(F.Posicao.Z, AcimaDoChaoNaFoto);
+    // Uma câmera que já abre longe ganha o raio dela.
+    FModoFoto Longe;
+    AbrirModoFoto(Longe, 0, Centro, 0, FPonto3{-2000, 0, 100}, 0, 0, 55);
+    PERTO(RaioDestaFoto(Longe), 2000.f);
+    MoverFoto(Longe, 0, -1, 0, 0, 0.5f);
+    PERTO(Longe.Posicao.X, -2000.f);
+    // O giro dá a volta na guinada e prende a inclinação.
+    F.Guinada = 170;
+    GirarFoto(F, 1, 1, 0, 0.5f);
+    PERTO(F.Guinada, 170.f + GiroDaFoto * 0.5f - 360.f);
+    for (int I = 0; I < 50; ++I) GirarFoto(F, 1, 0, 1, 0.1f);
+    PERTO(F.Inclinacao, InclinacaoMaximaDaFoto);
+    // O painel dá a volta; cada item muda o seu valor.
+    CONFERIR(AjusteMarcado(F) == EAjusteDaFoto::CampoDeVisao);
+    MoverNoPainelDaFoto(F, 1, -1);
+    CONFERIR(AjusteMarcado(F) == EAjusteDaFoto::Recentrar);
+    MoverNoPainelDaFoto(F, 1, 1);
+    for (int I = 0; I < 30; ++I) AjustarFoto(F, 1, -1);
+    PERTO(F.CampoDeVisao, CampoMinimoDaFoto);
+    CONFERIR(ValorDoAjusteDaFoto(F, EAjusteDaFoto::CampoDeVisao) == "20°");
+    MoverNoPainelDaFoto(F, 1, 1);
+    CONFERIR(AjusteMarcado(F) == EAjusteDaFoto::Desfoque);
+    for (int I = 0; I < 3; ++I) AjustarFoto(F, 1, 1);
+    PERTO(F.Desfoque, 0.3f);
+    CONFERIR(ValorDoAjusteDaFoto(F, EAjusteDaFoto::Desfoque) == "30%");
+    for (int I = 0; I < 20; ++I) AjustarFoto(F, 1, 1);
+    PERTO(F.Desfoque, 1.f);
+    PERTO(AberturaDaFoto(0), AberturaSemDesfoque);
+    PERTO(AberturaDaFoto(1), AberturaComDesfoque);
+    CONFERIR(AberturaDaFoto(0.5f) < AberturaSemDesfoque && AberturaDaFoto(0.5f) > AberturaComDesfoque);
+    MoverNoPainelDaFoto(F, 1, 1);
+    CONFERIR(ValorDoAjusteDaFoto(F, EAjusteDaFoto::Foco) == "Automático");
+    // O foco automático é a distância até o ponto olhado.
+    FModoFoto Perto;
+    AbrirModoFoto(Perto, 0, Centro, 0, FPonto3{-300, 0, 500}, 0, 0, 55);
+    PERTO(DistanciaDoFoco(Perto), 500.f);
+    AjustarFoto(F, 1, -1);
+    PERTO(F.Foco, 0.f);
+    AjustarFoto(F, 1, 1);
+    AjustarFoto(F, 1, 1);
+    PERTO(DistanciaDoFoco(F), 2.f * PassoDoFoco);
+    CONFERIR(ValorDoAjusteDaFoto(F, EAjusteDaFoto::Foco) == "1.0 m");
+    MoverNoPainelDaFoto(F, 1, 1);
+    CONFERIR(AjusteMarcado(F) == EAjusteDaFoto::Filtro);
+    AjustarFoto(F, 1, -1);
+    CONFERIR(F.Filtro == EFiltroDaFoto::Inverno && ValorDoAjusteDaFoto(F, EAjusteDaFoto::Filtro) == "Inverno");
+    AjustarFoto(F, 1, 1);
+    AjustarFoto(F, 1, 1);
+    CONFERIR(F.Filtro == EFiltroDaFoto::PretoEBranco);
+    PERTO(DadosDoFiltro(F.Filtro).Saturacao, 0.f);
+    PERTO(DadosDoFiltro(EFiltroDaFoto::Natural).Contraste, 1.f);
+    CONFERIR(DadosDoFiltro(EFiltroDaFoto::Nanquim).Contraste > 1.5f && DadosDoFiltro(EFiltroDaFoto::Sepia).B < 1.f);
+    for (int I = 0; I < QuantosFiltrosDaFoto; ++I)
+    {
+        CONFERIR(!NomeDoFiltroDaFoto(static_cast<EFiltroDaFoto>(I)).empty());
+    }
+    MoverNoPainelDaFoto(F, 1, 1);
+    for (int I = 0; I < 20; ++I) AjustarFoto(F, 1, -1);
+    PERTO(F.Vinheta, 0.f);
+    CONFERIR(ValorDoAjusteDaFoto(F, EAjusteDaFoto::Vinheta) == "0%");
+    MoverNoPainelDaFoto(F, 1, 1);
+    for (int I = 0; I < 20; ++I) AjustarFoto(F, 1, 1);
+    PERTO(F.Rolagem, RolagemMaximaDaFoto);
+    for (int I = 0; I < QuantosAjustesDaFoto; ++I)
+    {
+        CONFERIR(!NomeDoAjusteDaFoto(static_cast<EAjusteDaFoto>(I)).empty());
+    }
+    // Recentrar devolve a câmera e mantém filtro e desfoque.
+    MoverNoPainelDaFoto(F, 1, 1);
+    CONFERIR(AjusteMarcado(F) == EAjusteDaFoto::Recentrar && ValorDoAjusteDaFoto(F, EAjusteDaFoto::Recentrar).empty());
+    CONFERIR(AjustarFoto(F, 1, 1));
+    PERTO(F.Posicao.X, Camera.X);
+    PERTO(F.Posicao.Z, Camera.Z);
+    PERTO(F.Guinada, 0.f);
+    PERTO(F.Inclinacao, -28.f);
+    PERTO(F.CampoDeVisao, 55.f);
+    PERTO(F.Rolagem, 0.f);
+    CONFERIR(F.Filtro == EFiltroDaFoto::PretoEBranco);
+    PERTO(F.Desfoque, 1.f);
+    // Confirmar esconde e mostra o painel; fechar zera tudo.
+    CONFERIR(AlternarPainelDaFoto(F, 1) && F.PainelEscondido);
+    AlternarPainelDaFoto(F, 1);
+    CONFERIR(!F.PainelEscondido);
+    FecharModoFoto(F);
+    CONFERIR(!F.Aberto && F.Dono == -1 && F.Filtro == EFiltroDaFoto::Natural);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3969,6 +4092,7 @@ int main()
     Vasos();
     Anuncios();
     QuemFala();
+    ModoFoto();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

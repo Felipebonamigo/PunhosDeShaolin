@@ -9,7 +9,7 @@ namespace Regras
 const std::vector<EItemDaPausa>& ItensDaPausa()
 {
     static const std::vector<EItemDaPausa> Itens = {
-        EItemDaPausa::Continuar, EItemDaPausa::Opcoes, EItemDaPausa::RecomecarFase, EItemDaPausa::VoltarAoMenu,
+        EItemDaPausa::Continuar, EItemDaPausa::Opcoes, EItemDaPausa::ModoFoto, EItemDaPausa::RecomecarFase, EItemDaPausa::VoltarAoMenu,
     };
     return Itens;
 }
@@ -92,6 +92,7 @@ EAcaoDaPausa ConfirmarNaPausa(FPausa& Pausa, int Jogador)
     {
     case EItemDaPausa::Continuar: return EAcaoDaPausa::Continuar;
     case EItemDaPausa::Opcoes: return EAcaoDaPausa::AbrirOpcoes;
+    case EItemDaPausa::ModoFoto: return EAcaoDaPausa::AbrirModoFoto;
     case EItemDaPausa::RecomecarFase:
     case EItemDaPausa::VoltarAoMenu:
         Pausa.Confirmando = true;
