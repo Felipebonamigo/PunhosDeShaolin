@@ -71,6 +71,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Controles")
     int32 GetIndiceDoJogador() const;
 
+    // Os golpes que vêm pelas costas do meu monge, do mais urgente ao menos (até 3). A interface desenha a marca no
+    // chão em volta dele, na cor do jogador.
+    UFUNCTION(BlueprintPure, Category = "Controles|Aviso de golpe")
+    const TArray<FPDSAvisoDeGolpe>& GetAvisosDeGolpe() const { return AvisosDeGolpe; }
+
     // Os jogadores 2 a 4 nascem depois do Play: o BeginPlay deles roda antes de terem o jogador local, então o mapa
     // de entrar é ligado aqui (quando o jogador local chega).
     virtual void ReceivedPlayer() override;
@@ -104,6 +109,9 @@ private:
     void OuvirCombate(APawn* Peao);
     void TocarVibracao(PDS::Regras::EVibracao Tipo);
     uint64 MandarMotor(uint64 Puxador, float Forca, bool bGrande);
+
+    TArray<FPDSAvisoDeGolpe> AvisosDeGolpe;
+    void OlharAsCostas();
     UFUNCTION()
     void QuandoMeuAcerto(AActor* Alvo, float Dano, EPDSReacao Reacao, FVector Local);
     UFUNCTION()

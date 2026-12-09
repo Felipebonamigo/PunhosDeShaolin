@@ -529,6 +529,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetTempoNoGolpe() const { return bTemGolpe ? TempoNoGolpe : 0.f; }
 
+    // O golpe sendo preparado (antes de o acerto ligar): quanto falta, o preparo inteiro e o alcance. Falso fora do
+    // preparo. O aviso de golpe pelas costas usa (Nucleo/PDSAvisoDeGolpe.h).
+    bool LerPreparo(float& Restante, float& Total, float& Alcance) const;
+
     // Golpes deste lutador, lidos da tabela (a IA escolhe entre eles).
     const std::vector<PDS::Regras::FGolpe>& GetGolpes() const { return Golpes; }
 

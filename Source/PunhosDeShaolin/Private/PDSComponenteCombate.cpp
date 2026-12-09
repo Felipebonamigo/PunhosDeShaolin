@@ -1231,3 +1231,15 @@ void UPDSComponenteCombate::TremerCamera(float Forca) const
         Controle->ClientStartCameraShake(TremorDeAcerto, Forca);
     }
 }
+
+bool UPDSComponenteCombate::LerPreparo(float& Restante, float& Total, float& Alcance) const
+{
+    if (!bTemGolpe || Estado != EPDSEstado::Atacando || GolpeAtual.Inicio <= 0.f || TempoNoGolpe >= GolpeAtual.Inicio)
+    {
+        return false;
+    }
+    Restante = GolpeAtual.Inicio - TempoNoGolpe;
+    Total = GolpeAtual.Inicio;
+    Alcance = GolpeAtual.Alcance;
+    return true;
+}

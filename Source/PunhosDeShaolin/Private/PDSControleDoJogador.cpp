@@ -7,7 +7,11 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Kismet/GameplayStatics.h"
+#include "Camera/PlayerCameraManager.h"
+#include "EngineUtils.h"
+#include "PDSAvisoDeGolpe.h"
 #include "PDSComponenteCombate.h"
+#include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 
@@ -213,6 +217,57 @@ void APDSControleDoJogador::PlayerTick(float DeltaTime)
     const PDS::Regras::FMotores Motores = PDS::Regras::MotoresDaVibracao(Vibracao);
     PuxadorForte = MandarMotor(PuxadorForte, Motores.Forte, true);
     PuxadorFraco = MandarMotor(PuxadorFraco, Motores.Fraco, false);
+    OlharAsCostas();
+}
+
+void APDSControleDoJogador::OlharAsCostas()
+{
+    AvisosDeGolpe.Reset();
+    APawn* Meu = GetPawn();
+    const UPDSComponenteCombate* MeuCombate = CombateOuvido.Get();
+    if (!Meu || !MeuCombate || !MeuCombate->EstaVivo() || UGameplayStatics::IsGamePaused(this))
+    {
+        return;
+    }
+    // A câmera é uma só (a do jogador 1): o "para cima" da tela é para onde ela olha no chão.
+    const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+    if (!Camera)
+    {
+        return;
+    }
+    const FVector OlharDaCamera = Camera->GetCameraRotation().Vector();
+    const FVector Lugar = Meu->GetActorLocation();
+    const FVector Frente = Meu->GetActorForwardVector();
+    std::vector<PDS::Regras::FAmeaca> Ameacas;
+    TArray<FVector, TInlineAllocator<8>> OndeEstao;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        const UPDSComponenteCombate* Dele = It->Combate;
+        PDS::Regras::FAmeaca Ameaca;
+        if (!Dele || It->GetAlvo() != Meu || !Dele->LerPreparo(Ameaca.PreparoRestante, Ameaca.PreparoTotal, Ameaca.Alcance))
+        {
+            continue;
+        }
+        const FVector Onde = It->GetActorLocation();
+        Ameaca.Posicao = {static_cast<float>(Onde.X), static_cast<float>(Onde.Y)};
+        Ameaca.ContraEsteMonge = true;
+        Ameacas.push_back(Ameaca);
+        OndeEstao.Add(Onde);
+    }
+    if (Ameacas.empty())
+    {
+        return;
+    }
+    const std::vector<PDS::Regras::FAvisoDeGolpe> Avisos = PDS::Regras::AvisosDeGolpe(
+        {static_cast<float>(Lugar.X), static_cast<float>(Lugar.Y)}, {static_cast<float>(Frente.X), static_cast<float>(Frente.Y)},
+        {static_cast<float>(OlharDaCamera.X), static_cast<float>(OlharDaCamera.Y)}, Ameacas);
+    for (const PDS::Regras::FAvisoDeGolpe& Aviso : Avisos)
+    {
+        FPDSAvisoDeGolpe& Novo = AvisosDeGolpe.AddDefaulted_GetRef();
+        Novo.Angulo = Aviso.Angulo;
+        Novo.Urgencia = Aviso.Urgencia;
+        Novo.Direcao = (OndeEstao[Aviso.Ameaca] - Lugar).GetSafeNormal2D();
+    }
 }
 
 void APDSControleDoJogador::ApertouEntrar()

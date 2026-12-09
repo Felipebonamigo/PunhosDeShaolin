@@ -627,3 +627,22 @@ struct FPDSGolpeDaLista
     UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
     int32 Capitulo = 1;
 };
+
+// Um aviso de golpe pelas costas (Nucleo/PDSAvisoDeGolpe.h): a marca no chão em volta do monge.
+USTRUCT(BlueprintType)
+struct FPDSAvisoDeGolpe
+{
+    GENERATED_BODY()
+
+    // Graus na tela: 0 para cima, 90 para a direita, -90 para a esquerda, 180 para baixo.
+    UPROPERTY(BlueprintReadOnly, Category = "Aviso de golpe")
+    float Angulo = 0.f;
+
+    // 0 começou a preparar, 1 é a hora do acerto (a marca enche).
+    UPROPERTY(BlueprintReadOnly, Category = "Aviso de golpe")
+    float Urgencia = 0.f;
+
+    // Para onde aponta no mundo (do monge para o inimigo, no chão), para a marca no chão.
+    UPROPERTY(BlueprintReadOnly, Category = "Aviso de golpe")
+    FVector Direcao = FVector::ForwardVector;
+};
