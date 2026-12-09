@@ -4,6 +4,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAcessibilidade.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSArmas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
@@ -1936,7 +1937,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 25);
+    CONFERIR(Todas.size() == 26);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -3022,6 +3023,73 @@ void DesafioDoDia()
     CONFERIR(Ganhou);
 }
 
+void ArmasDoCenario()
+{
+    CasoAtual = "armas do cenário";
+    std::vector<std::string> Erros;
+    const std::vector<FArma> Armas = LerArmas(LerArquivo("Data/Armas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Armas.size() == 6);
+    // Toda fase da história (e o treino e a arena) tem ao menos uma arma.
+    for (int Fase : { 0, 1, 2, 3, 4, 10 }) CONFERIR(!ArmasDaFase(Armas, Fase).empty());
+    CONFERIR(ArmasDaFase(Armas, 7).empty());
+    const FArma* Jarro = AcharArma(Armas, "jarroDeBarro");
+    CONFERIR(Jarro && Jarro->Usos == 1 && Jarro->Derruba && Jarro->QuebraAoArremessar);
+    CONFERIR(AcharArma(Armas, "tochaDaTorre")->Natureza == ENatureza::Fogo);
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FArma> Ruins = LerArmas(
+        "Id,Nome,Usos,Dano,Alcance,Natureza,DanoDoArremesso,Derruba,QuebraAoArremessar,Fases\n"
+        "a,A,3,5,10,pancada,5,False,False,1\n"
+        "a,Repetida,3,5,10,pancada,5,False,False,1\n"
+        "b,B,0,5,10,pancada,5,False,False,1\n"
+        "c,C,3,5,10,gelo,5,False,False,1\n"
+        "d,D,3,5,10,pancada,5,False,False,\n"
+        "e,E,3,5,500,pancada,5,False,False,1\n"
+        "f,F,3,5,10,pancada,5,False,False,1 x\n"
+        "g,G,3,0,10,pancada,5,False,False,1\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 7);
+
+    // Na mão: gasta no acerto, quebra no último uso; arremessar solta.
+    const FArma* Bastao = AcharArma(Armas, "bastaoDeTreino");
+    FArmaNaMao Mao;
+    CONFERIR(!TemArma(Mao) && !GastarArma(Mao));
+    Mao = PegarArma(*Bastao);
+    CONFERIR(TemArma(Mao) && Mao.Usos == 8);
+    for (int i = 0; i < 7; ++i) CONFERIR(!GastarArma(Mao));
+    CONFERIR(GastarArma(Mao) && !TemArma(Mao) && Mao.Id.empty());
+    Mao = PegarArma(*Bastao);
+    CONFERIR(!ArremessarArma(Mao, *Bastao) && !TemArma(Mao));      // o bastão cai inteiro
+    Mao = PegarArma(*Jarro);
+    CONFERIR(ArremessarArma(Mao, *Jarro));                          // o jarro quebra
+    CONFERIR(!ArremessarArma(Mao, *Jarro));                         // mão vazia: nada
+
+    // Os acertos.
+    const FAcertoEntrada Golpe = AcertoDaArma(*Bastao);
+    CONFERIR(Golpe.Dano == 9.f && !Golpe.Derruba && Golpe.LadoDaOrigem == ELado::Jogador && Golpe.Recuo == RecuoDaArma);
+    const FAcertoEntrada Voando = AcertoDoArremesso(*Bastao);
+    CONFERIR(Voando.Dano == 12.f && Voando.Derruba && Voando.Recuo == RecuoDoArremesso);
+    FAlvo Alvo;
+    Alvo.Vida = 30.f;
+    Alvo.VidaMax = 30.f;
+    CONFERIR(ResolverAcerto(AcertoDaArma(*AcharArma(Armas, "lancaQuebrada")), Alvo, FDificuldade::Normal()).DanoAplicado == 12.f);
+
+    // O que cai de inimigo: às vezes, e só da fase.
+    FAleatorio Aleatorio(99u);
+    int Cairam = 0;
+    for (int i = 0; i < 5000; ++i)
+    {
+        const std::string Id = ArmaQueCai(Armas, 3, Aleatorio);
+        if (Id.empty()) continue;
+        ++Cairam;
+        bool DaFase = false;
+        for (const FArma& A : ArmasDaFase(Armas, 3)) DaFase = DaFase || A.Id == Id;
+        CONFERIR(DaFase);
+    }
+    CONFERIR(Cairam > 250 && Cairam < 550);     // por volta de 8%
+    CONFERIR(ArmaQueCai(Armas, 7, Aleatorio).empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3073,6 +3141,7 @@ int main()
     TrajesDosMonges();
     PlacarLocal();
     DesafioDoDia();
+    ArmasDoCenario();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
