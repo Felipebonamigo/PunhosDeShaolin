@@ -80,6 +80,7 @@ std::vector<FFinalizacao> LerFinalizacoes(const std::string& Csv, std::vector<st
             else if (Coluna == "Lutador") F.Lutador = V;
             else if (Coluna == "Id") F.Id = V;
             else if (Coluna == "Nome") F.Nome = V;
+            else if (Coluna == "Descricao") F.Descricao = V;
             else if (Coluna == "Comando") { if (!LerComando(V, F.Comando)) { Ok = false; Problema = "comando desconhecido: " + V; } }
             else if (Coluna == "Natureza") { if (!LerNatureza(V, F.Natureza)) { Ok = false; Problema = "natureza desconhecida: " + V; } }
             else if (Coluna == "Duracao") Ok = LerNumeroDoCsv(V, F.Duracao) && Ok;

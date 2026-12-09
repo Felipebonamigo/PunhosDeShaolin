@@ -38,6 +38,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSTrajes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDupla.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3422,6 +3423,78 @@ void AtaqueEmDupla()
     CONFERIR(ValorDaFicha(Ficha, "duplas", Valor) && Valor == 7);
 }
 
+void ListaDeGolpes()
+{
+    CasoAtual = "lista de golpes";
+    std::vector<std::vector<std::string>> Passos;
+    CONFERIR(PassosDoComando("agarrar chute", Passos) && Passos.size() == 2 && Passos[1][0] == "chute");
+    CONFERIR(PassosDoComando("furia+especial", Passos) && Passos.size() == 1 && Passos[0].size() == 2);
+    CONFERIR(PassosDoComando("", Passos) && Passos.empty());
+    CONFERIR(!PassosDoComando("soco  soco", Passos) && Passos.empty());
+    CONFERIR(!PassosDoComando("soco+", Passos) && !PassosDoComando("hadouken", Passos));
+    CONFERIR(TextoDoComandoDoPoder(EComandoDoPoder::Tras) == "tras+especial" && TextoDoComandoDaFinalizacao(EComandoDeFinalizacao::Frente) == "frente+agarrar");
+    for (const std::string& C : {TextoDoComandoDoPoder(EComandoDoPoder::Parado), TextoDoComandoDoPoder(EComandoDoPoder::Frente),
+                                 TextoDoComandoDaFinalizacao(EComandoDeFinalizacao::Agarrar), TextoDoComandoDaFinalizacao(EComandoDeFinalizacao::Especial)})
+        CONFERIR(PassosDoComando(C, Passos));
+
+    std::vector<std::string> Erros;
+    const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros);
+    CONFERIR(Erros.empty() && Linhas.size() == 14);
+    std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
+    Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
+    const std::vector<FPoder> Poderes = LerPoderes(LerArquivo("Data/Poderes.csv"), Erros);
+    const std::vector<FFinalizacao> Finalizacoes = LerFinalizacoes(LerArquivo("Data/Finalizacoes.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(!Finalizacoes.empty() && !Finalizacoes[0].Descricao.empty());
+
+    for (const char* Monge : {"long", "shen"})
+    {
+        const std::vector<FEntradaDaLista> Capitulo1 = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 1);
+        CONFERIR(Capitulo1.size() == 14 + 3 + 4);
+        // Na ordem dos grupos; todo comando é legível e todo poder tem nome e custo.
+        int GrupoAntes = 0, Trancados = 0;
+        for (const FEntradaDaLista& E : Capitulo1)
+        {
+            CONFERIR(static_cast<int>(E.Grupo) >= GrupoAntes);
+            GrupoAntes = static_cast<int>(E.Grupo);
+            CONFERIR(PassosDoComando(E.Comando, Passos) && !E.Nome.empty() && !E.Descricao.empty());
+            if (E.Grupo == EGrupoDaLista::Poderes) CONFERIR(E.Descricao.find("de chi") != std::string::npos);
+            if (!E.Liberado) ++Trancados;
+        }
+        CONFERIR(Trancados == 2);
+        CONFERIR(Capitulo1.front().Grupo == EGrupoDaLista::Basicos && Capitulo1.back().Grupo == EGrupoDaLista::Juntos);
+        int TrancadosNo3 = 0;
+        for (const FEntradaDaLista& E : MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 3))
+            if (!E.Liberado) ++TrancadosNo3;
+        CONFERIR(TrancadosNo3 == 0);
+        // Fase 0 é a sala de treino: tudo liberado, como no jogo.
+        int TrancadosNo0 = 0;
+        for (const FEntradaDaLista& E : MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 0))
+            if (!E.Liberado) ++TrancadosNo0;
+        CONFERIR(TrancadosNo0 == 0);
+    }
+    const std::vector<FEntradaDaLista> Long = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, "long", 2);
+    bool TemSopro = false, TemShen = false;
+    for (const FEntradaDaLista& E : Long)
+    {
+        TemSopro = TemSopro || (E.Nome == "Sopro do Dragão" && E.Comando == "especial" && E.Liberado);
+        TemShen = TemShen || E.Nome == "Tempestade do Bastão" || E.Nome == "Golpe do Pilão";
+    }
+    CONFERIR(TemSopro && !TemShen);
+
+    // Linhas ruins.
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FLinhaDaLista> Ruins = LerListaDeGolpes(
+        "Lutador,Grupo,Nome,Comando,Descricao\n"
+        "todos,poderes,X,soco,Y\n"
+        "todos,basicos,X,voadora,Y\n"
+        "todos,basicos,,soco,Y\n"
+        "long,juntos,Bom,,Sem botão\n", ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 3);
+    CONFERIR(ErrosRuins.size() == 3 && ErrosRuins[0].rfind("linha 2:", 0) == 0);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3480,6 +3553,7 @@ int main()
     EstatisticasDoMenu();
     EscolherFase();
     AtaqueEmDupla();
+    ListaDeGolpes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

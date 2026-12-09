@@ -41,6 +41,7 @@ struct FFinalizacao
     float LentaEm = 0;          // câmera lenta: começa em
     float LentaPor = 0;         // e dura (0 = sem)
     bool NoChefe = false;       // pode ser feita num chefe
+    std::string Descricao;      // a linha da lista de golpes da pausa
 };
 
 // Lê Data/Finalizacoes.csv. Cortes: "0.7:bracoDireito 1.9:cabeca". Linha com erro não entra.
