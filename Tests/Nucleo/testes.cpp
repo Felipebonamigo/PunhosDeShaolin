@@ -46,6 +46,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAnuncios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSModoFoto.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCarregamento.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSProvocacao.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2009,7 +2010,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 30);
+    CONFERIR(Todas.size() == 31);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2078,7 +2079,7 @@ void Dicas()
     std::vector<std::string> Erros;
     const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 16);
+    CONFERIR(Todas.size() == 17);
     for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
 
     std::vector<std::string> ErrosRuins;
@@ -4041,7 +4042,7 @@ void Carregamento()
         for (const FFraseDeCarregamento& F : Todas) TemSua = TemSua || F.Fase == Fase.Numero;
         CONFERIR(TemSua);
     }
-    const char* Marcas[] = {"{soco}", "{chute}", "{defesa}", "{direcional}", "{agarrar}", "{poder}", "{furia}", "{mover}"};
+    const char* Marcas[] = {"{soco}", "{chute}", "{defesa}", "{direcional}", "{agarrar}", "{poder}", "{furia}", "{mover}", "{provocar}"};
     int Conselhos = 0;
     for (const FFraseDeCarregamento& F : Todas)
     {
@@ -4083,6 +4084,55 @@ void Carregamento()
     for (int I = 0; I < 90; ++I) Acentos += "ç";
     PERTO(TempoDoCarregamento(Acentos), TempoDoCarregamento(std::string(90, 'a')));
     PERTO(TempoDoCarregamento(std::string(1000, 'a')), LeituraMaximaDoCarregamento);
+}
+
+void Provocacao()
+{
+    CasoAtual = "provocação";
+    FProvocacao P;
+    CONFERIR(PodeProvocar(P, true) && !PodeProvocar(P, false));
+    // Puxa os mais perto, sem chefe, sem quem não pode trocar, dentro do raio, até o máximo.
+    std::vector<FPuxavel> Em;
+    auto Pux = [](float D, bool Chefe = false, bool Pode = true) { FPuxavel X; X.Distancia = D; X.Chefe = Chefe; X.PodeTrocar = Pode; return X; };
+    Em.push_back(Pux(900));
+    Em.push_back(Pux(200, true));
+    Em.push_back(Pux(300));
+    Em.push_back(Pux(RaioDaProvocacao + 1));
+    Em.push_back(Pux(100, false, false));
+    Em.push_back(Pux(500));
+    Em.push_back(Pux(400));
+    Em.push_back(Pux(RaioDaProvocacao));
+    const std::vector<int> Puxados = ComecarProvocacao(P, Em);
+    CONFERIR(Puxados.size() == static_cast<size_t>(MaximoPuxadosPelaProvocacao));
+    CONFERIR(Puxados[0] == 2 && Puxados[1] == 6 && Puxados[2] == 5 && Puxados[3] == 0);
+    CONFERIR(P.Provocando && P.PuxouAlguem);
+    PERTO(P.Recarga, RecargaDaProvocacao);
+    CONFERIR(!PodeProvocar(P, true));                               // provocando
+    // Aguentou até o fim: chi; acabou, mas a recarga segura a próxima.
+    CONFERIR(TerminarProvocacao(P, true) == ChiDaProvocacao);
+    CONFERIR(!P.Provocando && !PodeProvocar(P, true));
+    CONFERIR(TerminarProvocacao(P, true) == 0);                     // terminar de novo não paga
+    PassarRecargaDaProvocacao(P, RecargaDaProvocacao - 0.5f);
+    CONFERIR(!PodeProvocar(P, true));
+    PassarRecargaDaProvocacao(P, 1.f);
+    PERTO(P.Recarga, 0.f);
+    CONFERIR(PodeProvocar(P, true));
+    // Apanhou no meio: sem chi. Ninguém em volta: sem chi (provocar o vento não enche).
+    ComecarProvocacao(P, Em);
+    CONFERIR(TerminarProvocacao(P, false) == 0);
+    FProvocacao Sozinho;
+    CONFERIR(ComecarProvocacao(Sozinho, {Pux(200, true), Pux(5000)}).empty() && !Sozinho.PuxouAlguem);
+    CONFERIR(TerminarProvocacao(Sozinho, true) == 0);
+    // O empate fica na ordem de entrada.
+    FProvocacao Empate;
+    const std::vector<int> Iguais = ComecarProvocacao(Empate, {Pux(300), Pux(300), Pux(100)});
+    CONFERIR(Iguais.size() == 3 && Iguais[0] == 2 && Iguais[1] == 0 && Iguais[2] == 1);
+    // A conquista conta pela medida "provocacoes" (a ponte soma uma por provocação que puxou alguém).
+    std::vector<std::string> Erros;
+    bool TemIsca = false;
+    for (const FConquista& C : LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros))
+        TemIsca = TemIsca || (C.Medida == "provocacoes" && C.Meta == 25);
+    CONFERIR(TemIsca && Erros.empty());
 }
 
 int main()
@@ -4155,6 +4205,7 @@ int main()
     QuemFala();
     ModoFoto();
     Carregamento();
+    Provocacao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

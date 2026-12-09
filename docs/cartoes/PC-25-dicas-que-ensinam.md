@@ -21,7 +21,7 @@ controle e no teclado.
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Dica`: faixa de pincel no terço de baixo da tela, sem tapar as barras. Trocar as marcas `{soco}`, `{chute}`,
-   `{agarrar}`, `{defesa}`, `{poder}`, `{furia}`, `{direcional}`, `{mover}` pelo desenho do botão do aparelho que o
+   `{agarrar}`, `{defesa}`, `{poder}`, `{furia}`, `{direcional}`, `{mover}`, `{provocar}` (PC-56) pelo desenho do botão do aparelho que o
    jogador 1 está usando (controle ou teclado). Entra e sai com um fade de 0,2 s.
 3. No menu de opções, a caixa "Dicas" (`bDicas`).
 4. Conferir jogando, com o progresso apagado:

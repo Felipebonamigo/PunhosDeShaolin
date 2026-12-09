@@ -11,6 +11,7 @@ especial,chiCheio,"Chi cheio: {poder} solta o especial do monge.",2,7,4
 furia,chiCheio,"Com o chi cheio, segurar {furia} e apertar {poder} solta a Fúria: mais rápido e mais forte por uns segundos.",2,6,5
 estilo,notaSubiu,"Variar os golpes sobe a nota de estilo. Repetir o mesmo rende cada vez menos.",1,1,4
 levantar,companheiroCaido,"Seu companheiro caiu! Segure {agarrar} ao lado dele para levantá-lo.",3,10,5
+provocar,companheiroCaido,"Inimigos em cima do caído? {provocar} chama os mais perto para você.",2,9,5
 conjunto,doisChiCheio,"Os dois de chi cheio: apertem {poder} juntos para o Golpe Conjunto.",2,9,5
 protecao,chefeProtegido,"Só o Golpe Conjunto quebra a proteção.",2,10,5
 cenaFinal,cenaFinal,"Aperte o botão que acender, na hora.",1,10,3
