@@ -196,6 +196,11 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     {
         SoltarArma();
     }
+    // Saiu da provocação antes do fim (apanhou, foi agarrado, caiu): sem chi. O fim certo já a terminou antes.
+    if (Estado == EPDSEstado::Provocando && Novo != EPDSEstado::Provocando)
+    {
+        TerminarProvocacao(Provocacao, false);
+    }
     Estado = Novo;
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
@@ -663,6 +668,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarFuria(DeltaTime);
     AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
+    AtualizarProvocacao(DeltaTime);
     if (Lado == EPDSLado::Jogador && GetOwner())
     {
         const FVector Olhar = GetOwner()->GetActorForwardVector();

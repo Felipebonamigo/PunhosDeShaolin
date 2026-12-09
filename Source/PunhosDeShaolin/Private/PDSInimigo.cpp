@@ -739,6 +739,16 @@ void APDSInimigo::Tick(float DeltaSeconds)
     Obedecer(Decisao, Alvo.Get(), DeltaSeconds);
 }
 
+void APDSInimigo::SerProvocado(AActor* Provocador)
+{
+    if (Provocador && Provocador != Alvo.Get())
+    {
+        Alvo = Provocador;
+        // Reage na hora, sem terminar a pausa em que estava.
+        Cerebro.Pausa = 0.f;
+    }
+}
+
 AActor* APDSInimigo::ProcurarAlvo() const
 {
     AActor* Melhor = nullptr;

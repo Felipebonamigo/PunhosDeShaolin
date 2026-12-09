@@ -293,6 +293,7 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Started, this, &APDSLutador::ApertouAgarrar);
         Entrada->BindAction(AcaoAgarrar, ETriggerEvent::Completed, this, &APDSLutador::SoltouAgarrar);
     }
+    if (AcaoProvocar) { Entrada->BindAction(AcaoProvocar, ETriggerEvent::Started, this, &APDSLutador::ApertouProvocar); }
     if (AcaoSoco) { Entrada->BindAction(AcaoSoco, ETriggerEvent::Started, this, &APDSLutador::ApertouSoco); }
     if (AcaoChute) { Entrada->BindAction(AcaoChute, ETriggerEvent::Started, this, &APDSLutador::ApertouChute); }
     if (AcaoEspecial) { Entrada->BindAction(AcaoEspecial, ETriggerEvent::Started, this, &APDSLutador::ApertouEspecial); }
@@ -329,6 +330,7 @@ void APDSLutador::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
         Entrada->BindAction(W.Defender, ETriggerEvent::Completed, this, &APDSLutador::VizinhoSoltouDefesa);
     }
     if (W.Pular) { Entrada->BindAction(W.Pular, ETriggerEvent::Started, this, &APDSLutador::VizinhoPulo); }
+    if (W.Provocar) { Entrada->BindAction(W.Provocar, ETriggerEvent::Started, this, &APDSLutador::VizinhoProvocar); }
     if (W.Agarrar)
     {
         Entrada->BindAction(W.Agarrar, ETriggerEvent::Started, this, &APDSLutador::VizinhoAgarrar);
@@ -354,6 +356,7 @@ void APDSLutador::VizinhoEspecial() { if (APDSLutador* V = Vizinho()) { V->Apert
 void APDSLutador::VizinhoComecouDefesa() { if (APDSLutador* V = Vizinho()) { V->ComecouDefesa(); } }
 void APDSLutador::VizinhoSoltouDefesa() { if (APDSLutador* V = Vizinho()) { V->SoltouDefesa(); } }
 void APDSLutador::VizinhoPulo() { if (APDSLutador* V = Vizinho()) { V->ApertouPulo(); } }
+void APDSLutador::VizinhoProvocar() { if (APDSLutador* V = Vizinho()) { V->ApertouProvocar(); } }
 void APDSLutador::VizinhoAgarrar() { if (APDSLutador* V = Vizinho()) { V->ApertouAgarrar(); } }
 void APDSLutador::VizinhoComecouFuria() { if (APDSLutador* V = Vizinho()) { V->ComecouFuria(); } }
 void APDSLutador::VizinhoSoltouFuria() { if (APDSLutador* V = Vizinho()) { V->SoltouFuria(); } }
@@ -532,6 +535,14 @@ void APDSLutador::ComecouDefesa()
 void APDSLutador::SoltouDefesa()
 {
     if (Combate) { Combate->DefinirDefesa(false); }
+}
+
+void APDSLutador::ApertouProvocar()
+{
+    if (Combate && !CenaRodando())
+    {
+        Combate->Provocar();
+    }
 }
 
 void APDSLutador::ApertouPulo()

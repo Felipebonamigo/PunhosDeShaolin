@@ -26,6 +26,7 @@
 #include "PDSFinalizacao.h"
 #include "PDSListaDeGolpes.h"
 #include "PDSPoderes.h"
+#include "PDSProvocacao.h"
 #include "PDSRegras.h"
 #include "PDSResultado.h"
 #include "PDSTipos.h"
@@ -250,6 +251,21 @@ public:
     // um peteleco no analógico é esquiva (RB com direção).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void DefinirMira(FVector Direcao);
+
+    // ── Provocação (Nucleo/PDSProvocacao.h) ──────────────────────────────────────────────
+    // Chama os inimigos mais perto (os chefes não caem): eles largam quem caçavam e vêm neste monge. Parado por
+    // DuracaoDaProvocacao; aguentando até o fim, e tendo puxado alguém, ganha chi. Falso fora da hora (ocupado, na
+    // recarga, inimigo).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    bool Provocar();
+
+    // Segundos até poder provocar de novo (0 = pronto), para o ícone do HUD.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetRecargaDaProvocacao() const { return Provocacao.Recarga; }
+
+    // A animação de chamar para a luta (um gesto de 1,2 s, sem sair do lugar).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Montagens")
+    TObjectPtr<UAnimMontage> MontagemDaProvocacao = nullptr;
 
     // ── Esquiva e golpe direcional (Nucleo/PDSEsquiva.h) ─────────────────────────────────
     // O passo da esquiva na direção (no mundo). Falso se não deu (ocupado, no ar, na recarga).
@@ -679,6 +695,8 @@ private:
     bool bLentaDaEsquiva = false;
     FTimerHandle TimerDaEsquiva;
     void AtualizarEsquiva(float DeltaTime);
+    void AtualizarProvocacao(float DeltaTime);
+    PDS::Regras::FProvocacao Provocacao;
     void CameraLentaDaEsquiva();
 
     bool bSegurandoAgarrar = false;

@@ -30,6 +30,7 @@ enum class EPDSEstado : uint8
     Finalizando,    // intocável até o fim da finalização
     Finalizado,     // morre no meio da finalização
     Esquivando,     // o passo da esquiva (invulnerável no meio)
+    Provocando,     // parado chamando os inimigos (Nucleo/PDSProvocacao.h): não age nem defende
 };
 
 UENUM(BlueprintType)

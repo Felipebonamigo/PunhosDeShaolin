@@ -48,6 +48,9 @@ struct FPDSAcoes
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> Furia;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> Provocar;
 };
 
 UCLASS()
@@ -106,6 +109,10 @@ public:
     // Segurar (LT; no teclado, Shift): com ele, o poder (RT) vira a Fúria.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoFuria;
+
+    // A provocação (direcional para baixo; T no teclado): chama os inimigos mais perto.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
+    TObjectPtr<UInputAction> AcaoProvocar;
 
     // Valor 2D (analógico direito): um peteleco ataca na direção apontada (golpe direcional).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
@@ -171,6 +178,7 @@ private:
     void VizinhoComecouDefesa();
     void VizinhoSoltouDefesa();
     void VizinhoPulo();
+    void VizinhoProvocar();
     void VizinhoAgarrar();
     void VizinhoComecouFuria();
     void VizinhoSoltouFuria();
@@ -200,4 +208,5 @@ private:
     void ComecouDefesa();
     void SoltouDefesa();
     void ApertouPulo();
+    void ApertouProvocar();
 };

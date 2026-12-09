@@ -102,6 +102,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Inimigo")
     AActor* GetAlvo() const { return Alvo.Get(); }
 
+    // Um monge provocou (UPDSComponenteCombate::Provocar): larga o alvo de agora e vai nele. Como qualquer alvo,
+    // só troca de novo quando ele sair da luta (ou outro monge provocar).
+    void SerProvocado(AActor* Provocador);
+
     // ── Elite (Data/Elites.csv; regras em Nucleo/PDSElites.h) ────────────────────────────
     // O diretor marca antes do BeginPlay. O Blueprint, no BeginPlay dele, acende o brilho na cor da elite (contorno
     // e olhos) e põe o nome dela na barra de vida.
