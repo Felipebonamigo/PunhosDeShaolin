@@ -93,6 +93,7 @@ void UPDSInstanciaDoJogo::Init()
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {
         FamiliaVista[Jogador] = CalcularFamiliaDeBotoes(Jogador);
+        UltimoControle[Jogador] = FamiliaVista[Jogador];
     }
     if (UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get())
     {
@@ -1292,6 +1293,29 @@ void UPDSInstanciaDoJogo::AnotarTeclasFixas(EPerfilDeTeclas Perfil, const FTecla
 
 static_assert(static_cast<int>(EPDSFamiliaDeBotoes::Nintendo) == static_cast<int>(EFamiliaDeBotoes::Nintendo)
     && static_cast<int>(EPDSFamiliaDeBotoes::Teclado) == static_cast<int>(EFamiliaDeBotoes::Teclado), "mesma ordem do núcleo");
+static_assert(static_cast<int>(EPDSPerfilDeTeclas::Controle) == static_cast<int>(EPerfilDeTeclas::Controle)
+    && static_cast<int>(EPDSPerfilDeTeclas::Wasd) == static_cast<int>(EPerfilDeTeclas::Wasd), "mesma ordem do núcleo");
+static_assert(static_cast<int>(EPDSBotaoDoJogo::Soco) == static_cast<int>(EBotaoDoJogo::Soco)
+    && static_cast<int>(EPDSBotaoDoJogo::Furia) == static_cast<int>(EBotaoDoJogo::Furia), "mesma ordem do núcleo");
+
+EFamiliaDeBotoes UPDSInstanciaDoJogo::FamiliaDaColuna(EPDSPerfilDeTeclas Perfil, int32 Jogador) const
+{
+    const int32 Quem = FMath::Clamp(Jogador, 0, PDS::Regras::MaximoDeJogadores - 1);
+    if (Perfil != EPDSPerfilDeTeclas::Controle)
+    {
+        return EFamiliaDeBotoes::Teclado;
+    }
+    std::vector<EFamiliaDeBotoes> DosOutros;
+    for (int32 Outro = 0; Outro < PDS::Regras::MaximoDeJogadores; ++Outro)
+    {
+        if (Outro != Quem)
+        {
+            DosOutros.push_back(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Outro)));
+        }
+    }
+    return FamiliaDoControleNasOpcoes(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Quem)),
+        static_cast<EFamiliaDeBotoes>(UltimoControle[Quem]), DosOutros);
+}
 
 EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::CalcularFamiliaDeBotoes(int32 Jogador) const
 {
@@ -1357,6 +1381,10 @@ void UPDSInstanciaDoJogo::RecalcularFamilias()
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {
         const EPDSFamiliaDeBotoes Agora = CalcularFamiliaDeBotoes(Jogador);
+        if (Agora != EPDSFamiliaDeBotoes::Teclado)
+        {
+            UltimoControle[Jogador] = Agora;
+        }
         if (Agora != FamiliaVista[Jogador])
         {
             FamiliaVista[Jogador] = Agora;
@@ -1529,13 +1557,13 @@ FText UPDSInstanciaDoJogo::TrocarMarcasPorNomes(const FText& Texto, int32 Jogado
 
 FText UPDSInstanciaDoJogo::GetDesenhoDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador) const
 {
-    return TextoDoNucleo(DesenhoDoBotao(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)),
+    return TextoDoNucleo(DesenhoDoBotao(FamiliaDaColuna(Perfil, Jogador),
         static_cast<EPerfilDeTeclas>(Perfil), static_cast<EBotaoDoJogo>(Botao), Progresso.Teclas, PadroesDasTeclas));
 }
 
 FText UPDSInstanciaDoJogo::GetNomeDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador) const
 {
-    return TextoDoNucleo(NomeDoBotaoNoAparelho(static_cast<EFamiliaDeBotoes>(CalcularFamiliaDeBotoes(Jogador)),
+    return TextoDoNucleo(NomeDoBotaoNoAparelho(FamiliaDaColuna(Perfil, Jogador),
         static_cast<EPerfilDeTeclas>(Perfil), static_cast<EBotaoDoJogo>(Botao), Progresso.Teclas, PadroesDasTeclas));
 }
 

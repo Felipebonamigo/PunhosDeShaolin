@@ -616,8 +616,9 @@ public:
     TArray<EPDSPerfilDeTeclas> GetPerfisNasOpcoes() const;
 
     // O desenho da tecla do botão no perfil, em texto rico (como TrocarMarcasDeBotao): a coluna do controle no
-    // desenho do aparelho do jogador (Xbox se ele está no teclado; no console, o do console); as do teclado, em
-    // <tecla>. Vazio sem tecla (a tela mostra um traço).
+    // desenho do controle do jogador (o que está na mão; se ele está no mouse, o último controle que usou; senão o
+    // de outro jogador; senão Xbox; no console, o do console); as do teclado, em <tecla>. Vazio sem tecla (a tela
+    // mostra um traço). Jogador: o índice de quem abriu as opções.
     UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
     FText GetDesenhoDoBotao(EPDSPerfilDeTeclas Perfil, EPDSBotaoDoJogo Botao, int32 Jogador = 0) const;
 
@@ -810,6 +811,9 @@ private:
 
     // O desenho dos botões: a família que cada jogador viu por último (para só avisar quando muda).
     EPDSFamiliaDeBotoes FamiliaVista[PDS::Regras::MaximoDeJogadores] = {};
+    // O último controle de cada jogador (Teclado se nunca usou um), para a coluna do controle nas opções.
+    EPDSFamiliaDeBotoes UltimoControle[PDS::Regras::MaximoDeJogadores] = {};
+    PDS::Regras::EFamiliaDeBotoes FamiliaDaColuna(EPDSPerfilDeTeclas Perfil, int32 Jogador) const;
     EPDSFamiliaDeBotoes CalcularFamiliaDeBotoes(int32 Jogador) const;
     PDS::Regras::EPerfilDeTeclas PerfilDoJogador(int32 Jogador) const;
     void RecalcularFamilias();
