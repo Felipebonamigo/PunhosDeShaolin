@@ -104,7 +104,8 @@ public:
 
     // Com uma cena da história (ou o resultado da fase) na tela, o botão é dela: adianta a fala ou marca o monge
     // como pronto (devolve true e o lutador não golpeia).
-    bool ApertarNaHistoria(APDSLutador* Monge);
+    bool ApertarNaHistoria(APDSLutador* Monge, EPDSToqueNaHistoria Toque = EPDSToqueNaHistoria::Qualquer,
+                           FVector2D Direcao = FVector2D::ZeroVector);
 
     void AnunciarChefe(APDSInimigo* Novo);
     void ChefeCaiu(APDSInimigo* Quem);

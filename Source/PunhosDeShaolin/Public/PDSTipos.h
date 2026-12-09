@@ -207,6 +207,17 @@ enum class EPDSNotaDeEstilo : uint8
     Dragao,
 };
 
+// O papel de um botão do monge com a história (cena, resultado, santuário) na tela. Só o santuário distingue:
+// soco ou pulo confirma (compra), agarrar segue ou volta atrás, o direcional escolhe.
+UENUM(BlueprintType)
+enum class EPDSToqueNaHistoria : uint8
+{
+    Qualquer,
+    Confirmar,
+    SeguirOuVoltar,
+    Direcional,
+};
+
 // Os botões da cena final do chefe (Nucleo/PDSGolpeFinal.h): o que acende sobre o monge.
 UENUM(BlueprintType)
 enum class EPDSBotaoDoFim : uint8

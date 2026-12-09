@@ -54,6 +54,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoResultado, const TArray<FPDSF
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoTempoDaFase, float, Tempo, EPDSMedalha, Medalha, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMongePronto, int32, Jogador);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoSeguirNoSantuario, int32, Jogador, bool, bSeguiu);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoConfirmarNoSantuario, int32, Jogador);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEscolherNoSantuario, int32, Jogador, FVector2D, Direcao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoFimDaSobrevivencia, int32, Vencidas, int64, Pontos, bool, bRecorde);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoChefeDoDesafio, int32, Numero, FName, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoFimDosQuatro, bool, bVenceu, int32, Chefes, float, Tempo, bool, bRecorde);
@@ -181,7 +183,7 @@ public:
     float GetFracaoDoPular() const;
 
     // Um botão de um monge (pelo subsistema): na cena, adianta a fala; no resultado, marca o monge como pronto.
-    void ApertouNaHistoria(APDSLutador* Monge);
+    void ApertouNaHistoria(APDSLutador* Monge, EPDSToqueNaHistoria Toque, FVector2D Direcao);
 
     // ── Resultado da fase (Data/Destaques.csv; regras em Nucleo/PDSResultado.h) ─────────
     // Depois da cena do fim: as fichas dos monges e os destaques. O Blueprint abre o WBP_Resultado.
@@ -227,6 +229,15 @@ public:
     // Todos seguiram (ou o tempo acabou): o Blueprint fecha a tela; a próxima fase abre em seguida.
     UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
     FPDSAoFase AoFecharSantuario;
+
+    // Os botões de cada monge no santuário (cada um na sua coluna, sem disputar o foco da interface): o direcional
+    // escolhe a melhoria (um peteleco por vez), soco ou pulo compra a escolhida. Agarrar segue ou volta atrás aqui no
+    // C++ (chega pelo AoSeguirNoSantuario).
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoEscolherNoSantuario AoEscolherNoSantuario;
+
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoConfirmarNoSantuario AoConfirmarNoSantuario;
 
     UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
     bool EstaNoSantuario() const { return bNoSantuario; }

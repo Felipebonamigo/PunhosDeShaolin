@@ -268,7 +268,7 @@ void APDSDiretorDaFase::AcabarHistoria()
     }
 }
 
-void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge)
+void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge, EPDSToqueNaHistoria Toque, FVector2D Direcao)
 {
     if (bNaHistoria)
     {
@@ -276,6 +276,29 @@ void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge)
         return;
     }
     const int32 Jogador = IndiceDoJogador(Monge);
+    if (bNoSantuario)
+    {
+        if (Jogador < 0)
+        {
+            return;
+        }
+        if (Toque == EPDSToqueNaHistoria::SeguirOuVoltar)
+        {
+            if (!SeguirDoSantuario(Jogador))
+            {
+                VoltarAoSantuario(Jogador);
+            }
+        }
+        else if (Toque == EPDSToqueNaHistoria::Confirmar && !JaSeguiuDoSantuario(Jogador))
+        {
+            AoConfirmarNoSantuario.Broadcast(Jogador);
+        }
+        else if (Toque == EPDSToqueNaHistoria::Direcional && !JaSeguiuDoSantuario(Jogador))
+        {
+            AoEscolherNoSantuario.Broadcast(Jogador, Direcao);
+        }
+        return;
+    }
     if (bNoResultado && ConfirmarNoResultado(TelaDeResultado, Jogador))
     {
         AoMongePronto.Broadcast(Jogador);

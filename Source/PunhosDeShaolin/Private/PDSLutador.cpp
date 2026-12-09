@@ -431,7 +431,7 @@ void APDSLutador::Direcional(const FInputActionValue& Valor)
     {
         return;
     }
-    if (AdiantarFala()) { return; }
+    if (AdiantarFala(EPDSToqueNaHistoria::Direcional, Eixo)) { return; }
     if (Combate && !CenaRodando())
     {
         Combate->GolpeNaDirecao(DirecaoNoChao(Eixo));
@@ -449,15 +449,17 @@ bool APDSLutador::BotaoDaCena(EPDSBotaoDoFim Botao)
 {
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-    return Luta && (Luta->ApertarNaHistoria(this) || Luta->ApertarNaCenaFinal(this, Botao));
+    const EPDSToqueNaHistoria Toque = Botao == EPDSBotaoDoFim::Soco ? EPDSToqueNaHistoria::Confirmar
+        : Botao == EPDSBotaoDoFim::Agarrar ? EPDSToqueNaHistoria::SeguirOuVoltar : EPDSToqueNaHistoria::Qualquer;
+    return Luta && (Luta->ApertarNaHistoria(this, Toque) || Luta->ApertarNaCenaFinal(this, Botao));
 }
 
-bool APDSLutador::AdiantarFala()
+bool APDSLutador::AdiantarFala(EPDSToqueNaHistoria Toque, FVector2D Direcao)
 {
     // Na cena da história qualquer botão adianta a fala; os da cena final do chefe têm papel e ficam no BotaoDaCena.
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-    return Luta && Luta->ApertarNaHistoria(this);
+    return Luta && Luta->ApertarNaHistoria(this, Toque, Direcao);
 }
 
 void APDSLutador::SoltouDirecional()
@@ -523,7 +525,7 @@ void APDSLutador::SoltouDefesa()
 
 void APDSLutador::ApertouPulo()
 {
-    if (AdiantarFala()) { return; }
+    if (AdiantarFala(EPDSToqueNaHistoria::Confirmar)) { return; }
     if (Combate && Combate->PodeAndar() && !CenaRodando())
     {
         Jump();
