@@ -775,6 +775,8 @@ private:
     EPDSFamiliaDeBotoes FamiliaVista[PDS::Regras::MaximoDeJogadores] = {};
     EPDSFamiliaDeBotoes CalcularFamiliaDeBotoes(int32 Jogador) const;
     PDS::Regras::EPerfilDeTeclas PerfilDoJogador(int32 Jogador) const;
+    void RecalcularFamilias();
+    PDS::Regras::FDistribuicao DistribuicaoDosControles;
     UFUNCTION()
     void QuandoMudouOAparelho(const FPlatformUserId Usuario, const FInputDeviceId Aparelho);
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;

@@ -704,6 +704,9 @@ void UPDSInstanciaDoJogo::AplicarControles()
     bTecladoDividido = !Distribuicao.Jogadores.empty() && Distribuicao.Jogadores[0].Teclado == ETeclado::Setas;
     // "Skip Assigning Gamepad to Player 1": o controle 0 vai para o jogador 1 (o teclado fica sozinho com o 0).
     GetMutableDefault<UGameMapsSettings>()->bOffsetPlayerGamepadIds = Distribuicao.ControlesDepoisDoTeclado;
+    // Quem joga com o quê mudou: o desenho dos botões de cada um pode ter mudado junto.
+    DistribuicaoDosControles = Distribuicao;
+    RecalcularFamilias();
 }
 
 bool UPDSInstanciaDoJogo::PodeJogar(int32 Jogador) const
@@ -1146,28 +1149,39 @@ EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::CalcularFamiliaDeBotoes(int32 Jogador) 
     {
         return static_cast<EPDSFamiliaDeBotoes>(DoConsole);
     }
-    // Teclado dividido: os dois primeiros jogam no teclado.
-    if (bTecladoDividido && Indice <= 1)
+    // Quem tem o quê sai da distribuição dos controles (a mesma de AplicarControles); antes dela, um jogador só, com
+    // teclado e o controle 0.
+    FControleDoJogador Quem;
+    if (Indice < static_cast<int32>(DistribuicaoDosControles.Jogadores.size()))
     {
-        return EPDSFamiliaDeBotoes::Teclado;
+        Quem = DistribuicaoDosControles.Jogadores[Indice];
     }
-    const ULocalPlayer* Local = GetLocalPlayerByIndex(Indice);
-    const UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get();
-    if (!Local || !Aparelhos)
+    else if (Indice == 0)
     {
-        return FamiliaVista[Indice];
+        Quem.Teclado = ETeclado::Inteiro;
+        Quem.Controle = 0;
     }
-    const FHardwareDeviceIdentifier Ultimo = Aparelhos->GetMostRecentlyUsedHardwareDevice(Local->GetPlatformUserId());
-    if (Ultimo.PrimaryDeviceType == EHardwareDevicePrimaryType::Unspecified)
+    // O último aparelho do usuário da plataforma do controle dele (o teclado é do usuário 0). O "controles depois do
+    // teclado" desloca só o ControllerId do viewport, não o usuário do aparelho: por isso não se usa o do LocalPlayer.
+    bool bUsouAlgo = false;
+    bool bAparelhoEhControle = false;
+    std::string NomeDoAparelho;
+    if (const UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get())
     {
-        return FamiliaVista[Indice];    // nada usado ainda: fica o que se viu
+        const int32 UsuarioDoAparelho = Quem.Controle >= 0 ? Quem.Controle : 0;
+        const FHardwareDeviceIdentifier Ultimo =
+            Aparelhos->GetMostRecentlyUsedHardwareDevice(FPlatformMisc::GetPlatformUserForUserIndex(UsuarioDoAparelho));
+        bUsouAlgo = Ultimo.PrimaryDeviceType != EHardwareDevicePrimaryType::Unspecified;
+        bAparelhoEhControle = Ultimo.PrimaryDeviceType == EHardwareDevicePrimaryType::Gamepad;
+        NomeDoAparelho = TCHAR_TO_UTF8(*Ultimo.HardwareDeviceIdentifier.ToString());
     }
-    const bool bControle = Ultimo.PrimaryDeviceType == EHardwareDevicePrimaryType::Gamepad;
-    return static_cast<EPDSFamiliaDeBotoes>(FamiliaDoAparelho(TCHAR_TO_UTF8(*Ultimo.HardwareDeviceIdentifier.ToString()), bControle));
+    return static_cast<EPDSFamiliaDeBotoes>(FamiliaDoJogador(Quem, bUsouAlgo, NomeDoAparelho, bAparelhoEhControle,
+        static_cast<EFamiliaDeBotoes>(FamiliaVista[Indice])));
 }
 
 EPerfilDeTeclas UPDSInstanciaDoJogo::PerfilDoJogador(int32 Jogador) const
 {
+    Jogador = FMath::Clamp(Jogador, 0, PDS::Regras::MaximoDeJogadores - 1);
     if (bTecladoDividido && Jogador <= 1)
     {
         return Jogador == 0 ? EPerfilDeTeclas::Setas : EPerfilDeTeclas::Wasd;
@@ -1181,6 +1195,11 @@ EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::GetFamiliaDeBotoes(int32 Jogador) const
 }
 
 void UPDSInstanciaDoJogo::QuandoMudouOAparelho(const FPlatformUserId Usuario, const FInputDeviceId Aparelho)
+{
+    RecalcularFamilias();
+}
+
+void UPDSInstanciaDoJogo::RecalcularFamilias()
 {
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {

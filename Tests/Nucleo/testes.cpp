@@ -4892,6 +4892,22 @@ void DesenhosDeBotao()
     CONFERIR(FamiliaDaPlataforma("XSX", F) && F == EFamiliaDeBotoes::Xbox);
     CONFERIR(FamiliaDaPlataforma("Switch", F) && F == EFamiliaDeBotoes::Nintendo);
     CONFERIR(!FamiliaDaPlataforma("Windows", F) && !FamiliaDaPlataforma("Linux", F) && !FamiliaDaPlataforma("Mac", F));
+    CONFERIR(!FamiliaDaPlataforma("WinGDK", F));    // o PC pela loja da Microsoft: vale o aparelho
+    CONFERIR(FamiliaDaPlataforma("XboxOneGDK", F) && F == EFamiliaDeBotoes::Xbox);
+    // Por jogador, pela distribuição dos controles.
+    FControleDoJogador SoTeclado; SoTeclado.Teclado = ETeclado::Inteiro; SoTeclado.Pode = true;
+    FControleDoJogador SoControle; SoControle.Controle = 0; SoControle.Pode = true;
+    FControleDoJogador Ambos; Ambos.Teclado = ETeclado::Inteiro; Ambos.Controle = 0; Ambos.Pode = true;
+    CONFERIR(FamiliaDoJogador(SoTeclado, true, "DualSense", true, EFamiliaDeBotoes::Xbox) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(FamiliaDoJogador(SoControle, true, "DualSense", true, EFamiliaDeBotoes::Xbox) == EFamiliaDeBotoes::PlayStation);
+    // O teclado do usuário 0 não é de quem só tem o controle 0.
+    CONFERIR(FamiliaDoJogador(SoControle, true, "KBM", false, EFamiliaDeBotoes::PlayStation) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoJogador(SoControle, true, "KBM", false, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoJogador(SoControle, false, "", false, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoJogador(Ambos, true, "KBM", false, EFamiliaDeBotoes::Xbox) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(FamiliaDoJogador(Ambos, true, "XInputController", true, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoJogador(Ambos, false, "", false, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(FamiliaDoJogador(FControleDoJogador(), true, "DualSense", true, EFamiliaDeBotoes::Nintendo) == EFamiliaDeBotoes::Nintendo);
     CONFERIR(FamiliaDoAparelho("DualSense", true) == EFamiliaDeBotoes::PlayStation);
     CONFERIR(FamiliaDoAparelho("DualShock4", true) == EFamiliaDeBotoes::PlayStation);
     CONFERIR(FamiliaDoAparelho("SwitchProController", true) == EFamiliaDeBotoes::Nintendo);
@@ -4990,6 +5006,11 @@ void DesenhosDeBotao()
     CONFERIR(TrocarMarcas("{voar}", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "[voar]");
     CONFERIR(TrocarMarcas("sem marca", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "sem marca");
     CONFERIR(TrocarMarcas("aberta {soco", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "aberta {soco");
+    // Texto rico: o que não é marca vai escapado; só nomes, não.
+    CONFERIR(TrocarMarcas("a<b & \"c\">", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "a&lt;b &amp; &quot;c&quot;&gt;");
+    CONFERIR(TrocarMarcasPorNomes("a<b", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "a<b");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Teclado, "LeftMouseButton") == "Botão esquerdo do mouse");
 
     // Conferir marcas, e as tabelas que as usam.
     CONFERIR(ConferirMarcas("{soco} e {chute}").empty());

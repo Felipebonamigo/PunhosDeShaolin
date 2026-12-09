@@ -51,7 +51,7 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
 - aviso de "salvando" enquanto grava, e não desligar durante: a gravação já é em segundo plano, com o aviso de no
   mínimo 1,5 s e o de erro (`Nucleo/PDSGravacao.*`, PC-75); o tempo mínimo de cada plataforma, a conferir no
   cadastro;
-- o desenho dos botões de cada controle nas dicas e na lista de golpes: o núcleo já escolhe a família (a do
+- o desenho dos botões de cada controle nas dicas (e, quando tiver marcas, na lista de golpes e nas opções): o núcleo já escolhe a família (a do
   console manda; no PC, a do último aparelho) e a posição de cada botão (`Nucleo/PDSDesenhosDeBotao.*`, PC-74); os
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);

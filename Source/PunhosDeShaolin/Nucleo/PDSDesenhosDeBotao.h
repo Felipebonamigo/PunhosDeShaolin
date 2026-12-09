@@ -9,10 +9,12 @@
 // que o jogador usou.
 //
 // A saída é texto rico da Unreal: <img id="Xbox_Baixo"/> (o decorador de imagem lê a linha da tabela de desenhos) ou,
-// no teclado, <tecla>Z</> (um estilo de texto em forma de tecla). Nada aqui tem nome nem desenho de outro jogo.
+// no teclado, <tecla>Z</> (um estilo de texto em forma de tecla); o resto do texto vai com &, <, > e " escapados.
+// Nada aqui tem nome nem desenho de outro jogo.
 #pragma once
 
 #include "PDSControles.h"
+#include "PDSProgresso.h"
 
 #include <string>
 #include <vector>
@@ -38,6 +40,16 @@ EFamiliaDeBotoes FamiliaDoAparelho(const std::string& NomeDoAparelho, bool bEhCo
 
 // A família que vale: a do console, se houver; senão a do aparelho.
 EFamiliaDeBotoes FamiliaQueVale(const std::string& NomeDaPlataforma, const std::string& NomeDoAparelho, bool bEhControle);
+
+// No PC, a família de um jogador pelo que a distribuição dos controles deu a ele (PDSProgresso.h) e pelo último
+// aparelho usado no usuário da plataforma do controle dele (no PC, o teclado e o controle 0 dividem o usuário 0):
+// - só teclado: teclado;
+// - só controle: o aparelho, se o último usado foi um controle; senão o que já valia, ou Xbox se valia o teclado
+//   (o teclado do usuário 0 não é dele);
+// - teclado e controle (um jogador só): o último aparelho usado;
+// - sem nada usado ainda: o que já valia (Antes), ou Xbox para quem só tem controle.
+EFamiliaDeBotoes FamiliaDoJogador(const FControleDoJogador& Quem, bool bUsouAlgo, const std::string& NomeDoAparelho,
+    bool bAparelhoEhControle, EFamiliaDeBotoes Antes);
 
 // A posição de uma tecla do controle ("Baixo", "OmbroDireito", "AnalogicoEsquerdo"...); vazio se não for do controle
 // ou não tiver desenho (os eixos soltos, como Gamepad_LeftX, entram pelo analógico inteiro).

@@ -1,6 +1,6 @@
 # PC-74: o desenho dos botões de cada aparelho
 
-**Objetivo:** as dicas, a tela de carregamento e as opções mostram o botão do aparelho que o jogador tem na mão:
+**Objetivo:** as dicas e a tela de carregamento mostram o botão do aparelho que o jogador tem na mão:
 tecla no teclado, A/B/X/Y no controle do Xbox, cruz/círculo/quadrado/triângulo no do PlayStation, e o da Nintendo.
 No console, sempre o do console (as plataformas exigem; ver `docs/consoles.md`).
 **O que o Felipe vê:** a dica "{mover} anda. {soco} soca..." com os desenhos dos botões; trocando do teclado para o
@@ -15,8 +15,9 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
   `Carregamento.csv` só usam marcas conhecidas.
 - Ponte: `UPDSInstanciaDoJogo::TrocarMarcasDeBotao(Texto, Jogador)` devolve `<img id="Xbox_Baixo"/>` (desenho) ou
   `<tecla>Z</>` (teclado); `TrocarMarcasPorNomes` devolve só os nomes; `GetFamiliaDeBotoes(Jogador)`; o evento
-  `AoMudarFamiliaDeBotoes(Jogador, Familia)`. A família no PC sai do `UInputDeviceSubsystem` (o último aparelho do
-  usuário de cada jogador). O lutador anota as teclas de andar, do golpe direcional e de provocar dos mapas.
+  `AoMudarFamiliaDeBotoes(Jogador, Familia)` (também quando a distribuição dos controles muda). A família no PC sai
+  da distribuição dos controles (só teclado, só controle, os dois) e do `UInputDeviceSubsystem` (o último aparelho do
+  usuário da plataforma do controle do jogador; o teclado é do usuário 0). O lutador anota as teclas de andar, do golpe direcional e de provocar dos mapas.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -27,8 +28,8 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
    conjunto.
 3. `WBP_Dica` e `WBP_Carregamento`: trocar o texto por um `URichTextBlock` com o decorador de imagem apontando para
    `DT_DesenhosDeBotao` e um estilo `tecla` (letra branca numa tecla escura arredondada) na tabela de estilos. O texto
-   passa por `TrocarMarcasDeBotao` antes de ir para a tela; ao receber `AoMudarFamiliaDeBotoes` do jogador 0, refazer
-   o texto da dica que está na tela.
+   passa por `TrocarMarcasDeBotao` antes de ir para a tela; ao receber `AoMudarFamiliaDeBotoes` do jogador 1 (índice
+   0), refazer o texto da dica que está na tela. A fonte do estilo `tecla` precisa ter as setas ↑ ↓ ← →.
 4. Conferir que o `UInputDeviceSubsystem` acompanha o último aparelho (se `GetMostRecentlyUsedHardwareDevice` vier
    sempre `Unspecified`, ver a configuração de aparelhos em Project Settings > Input e anotar no diário o que foi
    preciso ligar). Anotar no diário o `HardwareDeviceIdentifier` do teclado, de um controle de Xbox e de um DualSense,
@@ -38,7 +39,11 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
    - apertar um botão do controle e esperar a próxima dica: desenho do controle;
    - com o `-SimularConsole` ainda vale o aparelho (a família só é imposta pelo nome da plataforma do console);
    - trocar o soco nas opções: a dica seguinte já mostra a tecla nova;
-   - teclado dividido: a dica do jogador 1 mostra as setas.
+   - teclado dividido: a dica do jogador 1 (índice 0) mostra as setas (o WASD do jogador 2 não tem golpe direcional:
+     se um dia a dica for para ele, a marca `{direcional}` sai como "[direcional]");
+   - dois jogadores, teclado e um controle ("controles depois do teclado"): apertar o controle do jogador 2 não muda
+     as dicas do jogador 1 para o desenho de controle. O núcleo supõe que o controle N da distribuição é o usuário N
+     da plataforma: anotar no diário se não for.
 6. Captura (1920×1080) de uma dica com teclado e com controle em `docs/img/pc-74/`.
 
 ## Regras
@@ -50,5 +55,12 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - As conferências do passo 5 passam, jogando; nenhuma chave `{...}` aparece na tela.
 - Diário: os identificadores dos aparelhos e se o desenho troca rápido o bastante.
+
+## Notas da revisão (09/12/2026)
+- A família de cada jogador vem da distribuição dos controles, não do usuário do `LocalPlayer` (o "controles depois
+  do teclado" só desloca o ControllerId do viewport). Quem só tem controle e ainda não apertou nada vê Xbox.
+- A WinGDK (PC pela loja da Microsoft) segue o aparelho, como qualquer PC.
+- O texto rico sai com `&`, `<`, `>` e `"` escapados; os botões do mouse têm nome escrito.
+- A conferir no PC: `GetMostRecentlyUsedHardwareDevice` ser `const` e `HardwareDeviceIdentifier` ser `FName`.
 
 ## Diário

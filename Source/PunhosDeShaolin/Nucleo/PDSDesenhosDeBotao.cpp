@@ -105,6 +105,8 @@ const FNomeDeTecla NomesDoTeclado[] = {
     {"Equals", "="}, {"LeftBracket", "["}, {"RightBracket", "]"}, {"Apostrophe", "'"}, {"Tilde", "~"},
     {"Insert", "Insert"}, {"Delete", "Delete"}, {"Home", "Home"}, {"End", "End"}, {"PageUp", "Page Up"},
     {"PageDown", "Page Down"},
+    {"LeftMouseButton", "Botão esquerdo do mouse"}, {"RightMouseButton", "Botão direito do mouse"},
+    {"MiddleMouseButton", "Botão do meio do mouse"}, {"Quote", "'"},
 };
 
 const char* PrefixoDaFamilia(EFamiliaDeBotoes Familia)
@@ -183,6 +185,25 @@ std::vector<std::string> TeclasDaMarca(const FMarca& Marca, EPerfilDeTeclas Perf
     return {Tecla};
 }
 
+// O texto rico da Unreal lê &, <, > e " como marcação.
+std::string Escapar(const std::string& Texto, bool bEscapar)
+{
+    if (!bEscapar) return Texto;
+    std::string Saida;
+    for (const char C : Texto)
+    {
+        switch (C)
+        {
+        case '&': Saida += "&amp;"; break;
+        case '<': Saida += "&lt;"; break;
+        case '>': Saida += "&gt;"; break;
+        case '"': Saida += "&quot;"; break;
+        default: Saida += C; break;
+        }
+    }
+    return Saida;
+}
+
 std::string TrocarMarcasComo(const std::string& Texto, EFamiliaDeBotoes Familia, EPerfilDeTeclas Perfil, const FTeclas& Teclas,
     const FTeclas& Padroes, const FTeclasFixas& Fixas, bool bDesenho)
 {
@@ -194,13 +215,13 @@ std::string TrocarMarcasComo(const std::string& Texto, EFamiliaDeBotoes Familia,
         const size_t Abre = Texto.find('{', i);
         if (Abre == std::string::npos)
         {
-            Saida += Texto.substr(i);
+            Saida += Escapar(Texto.substr(i), bDesenho);
             break;
         }
         const size_t Fecha = Texto.find('}', Abre);
         if (Fecha == std::string::npos)
         {
-            Saida += Texto.substr(i);
+            Saida += Escapar(Texto.substr(i), bDesenho);
             break;
         }
         Saida += Texto.substr(i, Abre - i);
@@ -209,7 +230,7 @@ std::string TrocarMarcasComo(const std::string& Texto, EFamiliaDeBotoes Familia,
         const FMarca* Marca = AcharMarca(Nome);
         if (!Marca)
         {
-            Saida += "[" + Nome + "]";
+            Saida += Escapar("[" + Nome + "]", bDesenho);
             continue;
         }
         std::vector<std::string> Usadas;      // sem repetir desenho (os quatro eixos do analógico são um desenho só)
@@ -234,10 +255,10 @@ std::string TrocarMarcasComo(const std::string& Texto, EFamiliaDeBotoes Familia,
             }
             else
             {
-                Pedaco += "<tecla>" + Escrito + "</>";
+                Pedaco += "<tecla>" + Escapar(Escrito, true) + "</>";
             }
         }
-        Saida += Pedaco.empty() ? "[" + Nome + "]" : Pedaco;
+        Saida += Pedaco.empty() ? Escapar("[" + Nome + "]", bDesenho) : Pedaco;
     }
     return Saida;
 }
@@ -278,7 +299,8 @@ bool FamiliaDaPlataforma(const std::string& NomeDaPlataforma, EFamiliaDeBotoes& 
         Saida = EFamiliaDeBotoes::PlayStation;
         return true;
     }
-    if (Contem(Nome, "xbox") || Nome == "xsx" || Nome == "xb1" || Nome == "wingdk")
+    // A WinGDK é o PC pela loja da Microsoft: lá vale o aparelho, como em qualquer PC.
+    if (Contem(Nome, "xbox") || Nome == "xsx" || Nome == "xb1")
     {
         Saida = EFamiliaDeBotoes::Xbox;
         return true;
@@ -305,6 +327,21 @@ EFamiliaDeBotoes FamiliaDoAparelho(const std::string& NomeDoAparelho, bool bEhCo
         return EFamiliaDeBotoes::Nintendo;
     }
     return EFamiliaDeBotoes::Xbox;
+}
+
+EFamiliaDeBotoes FamiliaDoJogador(const FControleDoJogador& Quem, bool bUsouAlgo, const std::string& NomeDoAparelho,
+    bool bAparelhoEhControle, EFamiliaDeBotoes Antes)
+{
+    const bool bTeclado = Quem.Teclado != ETeclado::Nenhum;
+    const bool bControle = Quem.Controle >= 0;
+    if (bTeclado && !bControle) return EFamiliaDeBotoes::Teclado;
+    if (bControle && !bTeclado)
+    {
+        if (bUsouAlgo && bAparelhoEhControle) return FamiliaDoAparelho(NomeDoAparelho, true);
+        return Antes == EFamiliaDeBotoes::Teclado ? EFamiliaDeBotoes::Xbox : Antes;
+    }
+    if (bTeclado && bControle && bUsouAlgo) return FamiliaDoAparelho(NomeDoAparelho, bAparelhoEhControle);
+    return Antes;
 }
 
 EFamiliaDeBotoes FamiliaQueVale(const std::string& NomeDaPlataforma, const std::string& NomeDoAparelho, bool bEhControle)
