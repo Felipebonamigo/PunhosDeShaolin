@@ -450,6 +450,18 @@ EFamiliaDeBotoes FamiliaDoPerfil(EPerfilDeTeclas Perfil, EFamiliaDeBotoes DoJoga
     return DoJogador == EFamiliaDeBotoes::Teclado ? EFamiliaDeBotoes::Xbox : DoJogador;
 }
 
+EFamiliaDeBotoes FamiliaDoControleNasOpcoes(EFamiliaDeBotoes DoJogador, EFamiliaDeBotoes UltimoControleDele,
+    const std::vector<EFamiliaDeBotoes>& DosOutros)
+{
+    if (DoJogador != EFamiliaDeBotoes::Teclado) return DoJogador;
+    if (UltimoControleDele != EFamiliaDeBotoes::Teclado) return UltimoControleDele;
+    for (const EFamiliaDeBotoes Outro : DosOutros)
+    {
+        if (Outro != EFamiliaDeBotoes::Teclado) return Outro;
+    }
+    return EFamiliaDeBotoes::Xbox;
+}
+
 std::string DesenhoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla)
 {
     if (Tecla.empty()) return "";

@@ -80,8 +80,15 @@ struct FTeclasFixas
 
 // ── A tela de opções (trocar os botões) ──
 // A família de uma coluna das opções: as colunas do teclado (teclado inteiro, setas, WASD) são do teclado; a do
-// controle é a do aparelho do jogador, ou Xbox se ele está no teclado (no console, sempre a do console).
+// controle é a do aparelho do jogador, ou Xbox se ele está no teclado (no console, sempre a do console). Para a
+// coluna do controle, passar em DoJogador o que FamiliaDoControleNasOpcoes dá.
 EFamiliaDeBotoes FamiliaDoPerfil(EPerfilDeTeclas Perfil, EFamiliaDeBotoes DoJogador);
+
+// A família da coluna do controle para quem abriu as opções: a dele, se está num controle; senão o último controle
+// que ele usou (quem navega as opções de mouse continua vendo o DualSense que tem na mão); senão o controle de outro
+// jogador (o perfil do controle é de todos os controles); senão Xbox.
+EFamiliaDeBotoes FamiliaDoControleNasOpcoes(EFamiliaDeBotoes DoJogador, EFamiliaDeBotoes UltimoControleDele,
+    const std::vector<EFamiliaDeBotoes>& DosOutros);
 // Uma tecla em texto rico, como nas marcas: <img id="Xbox_Baixo"/> ou <tecla>Z</>; vazio se não há tecla.
 std::string DesenhoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla);
 // O desenho da tecla que vale para o botão do jogo no perfil (a trocada ou a do padrão), na família da coluna.

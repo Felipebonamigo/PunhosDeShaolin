@@ -5211,6 +5211,12 @@ void DesenhosNasOpcoes()
     CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Controle, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Xbox);
     CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Setas, EFamiliaDeBotoes::Nintendo) == EFamiliaDeBotoes::Teclado);
     CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Teclado, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Teclado);
+    // A coluna do controle: o aparelho na mão, o último controle dele, o de outro jogador, Xbox.
+    const EFamiliaDeBotoes Tec = EFamiliaDeBotoes::Teclado;
+    CONFERIR(FamiliaDoControleNasOpcoes(EFamiliaDeBotoes::Nintendo, EFamiliaDeBotoes::PlayStation, {}) == EFamiliaDeBotoes::Nintendo);
+    CONFERIR(FamiliaDoControleNasOpcoes(Tec, EFamiliaDeBotoes::PlayStation, {EFamiliaDeBotoes::Xbox}) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoControleNasOpcoes(Tec, Tec, {Tec, EFamiliaDeBotoes::PlayStation}) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoControleNasOpcoes(Tec, Tec, {Tec, Tec, Tec}) == EFamiliaDeBotoes::Xbox);
     CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Nintendo, "Gamepad_FaceButton_Right") == "<img id=\"Nintendo_Direita\"/>");
     CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Teclado, "SpaceBar") == "<tecla>Espaço</>");
     CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Teclado, "").empty());
