@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão da ponte dos PC-42 a PC-44
+- 7 achados corrigidos: créditos parados na segunda abertura e a posição da lista; estatísticas perdidas ao sair
+  pela pausa ou fechar o jogo; fase 4 avulsa tocava o final; câmera lenta tirava tempo jogado; avulsa gravava
+  recorde de pontos; a lista de fases lia o disco a cada avaliação.
+
 ## 09/12/2026: PC-45 na nuvem (ataque em dupla)
 - Núcleo `Nucleo/PDSDupla.*`, testado: dois monges alternando no mesmo inimigo ganham dano e, na quarta troca,
   lançam. Destaque "Dois Punhos" e conquista "Irmãos de Templo" (29 conquistas). 3483 conferências.
