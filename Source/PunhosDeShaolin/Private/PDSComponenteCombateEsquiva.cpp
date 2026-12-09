@@ -42,6 +42,7 @@ bool UPDSComponenteCombate::Esquivar(FVector Direcao)
         return false;
     }
     MudarEstado(EPDSEstado::Esquivando);
+    DirecaoDaEsquiva = Para;
     Personagem->LaunchCharacter(Para * VelocidadeDaEsquiva(), true, false);
 
     // O passo certo para o lado em relação a onde o monge olha (ele não gira na esquiva).
@@ -62,6 +63,16 @@ bool UPDSComponenteCombate::Esquivar(FVector Direcao)
 
 void UPDSComponenteCombate::AtualizarEsquiva(float DeltaTime)
 {
+    // O passo anda inteiro: a velocidade é reaplicada até o fim da invulnerabilidade (como o avanço dos golpes).
+    if (Estado == EPDSEstado::Esquivando && EsquivaAndando(Esquiva))
+    {
+        if (UCharacterMovementComponent* Movimento = GetMovimento())
+        {
+            const FVector Passo = DirecaoDaEsquiva * VelocidadeDaEsquiva();
+            Movimento->Velocity.X = Passo.X;
+            Movimento->Velocity.Y = Passo.Y;
+        }
+    }
     if (AvancarEsquiva(Esquiva, DeltaTime) && Estado == EPDSEstado::Esquivando)
     {
         if (UCharacterMovementComponent* Movimento = GetMovimento())

@@ -55,6 +55,11 @@ float VelocidadeDaEsquiva()
     return DistanciaDaEsquiva / InvulneravelAte;
 }
 
+bool EsquivaAndando(const FEsquiva& E)
+{
+    return E.Tempo >= 0.f && E.Tempo < InvulneravelAte;
+}
+
 bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita, float Folga)
 {
     Perfeita = false;

@@ -3590,6 +3590,23 @@ void FuriaECouracado()
     CONFERIR(ResolverAcerto(Leve, Bruto, FDificuldade::Normal()).Reacao == EReacao::Aguentou);
 }
 
+void PassoDaEsquiva()
+{
+    CasoAtual = "passo da esquiva";
+    FEsquiva E;
+    CONFERIR(!EsquivaAndando(E));
+    CONFERIR(ComecarEsquiva(E) && EsquivaAndando(E));
+    // Andando com a velocidade cheia até o fim da invulnerabilidade, cobre a distância da bíblia.
+    float Andou = 0.f;
+    for (int I = 0; I < 60; ++I)
+    {
+        if (EsquivaAndando(E)) Andou += VelocidadeDaEsquiva() / 60.f;
+        AvancarEsquiva(E, 1.f / 60.f);
+    }
+    CONFERIR(std::fabs(Andou - DistanciaDaEsquiva) < VelocidadeDaEsquiva() / 60.f + 0.01f);
+    CONFERIR(!EsquivaAndando(E));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3651,6 +3668,7 @@ int main()
     ListaDeGolpes();
     CorrerEInvestida();
     FuriaECouracado();
+    PassoDaEsquiva();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

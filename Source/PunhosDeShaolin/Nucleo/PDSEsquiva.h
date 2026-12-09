@@ -49,6 +49,9 @@ bool EstaEsquivando(const FEsquiva& E);
 bool EstaInvulneravel(const FEsquiva& E, float Folga = 0.f);
 // Velocidade do passo (cm/s), para cobrir a distância antes do fim da invulnerabilidade.
 float VelocidadeDaEsquiva();
+// O passo anda com a velocidade cheia até o fim da invulnerabilidade (a ponte reaplica a cada quadro: um impulso só,
+// o atrito do chão parava o monge em cerca de 1 m); depois freia.
+bool EsquivaAndando(const FEsquiva& E);
 
 // Um golpe chegou. Na invulnerabilidade, não pega (devolve true); na primeira de cada esquiva, é a perfeita: enche
 // chi e abre o contra-ataque (Perfeita = true).

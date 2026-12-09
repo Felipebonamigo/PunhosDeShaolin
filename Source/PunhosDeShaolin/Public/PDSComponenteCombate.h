@@ -663,6 +663,7 @@ private:
 
     // Esquiva.
     PDS::Regras::FEsquiva Esquiva;
+    FVector DirecaoDaEsquiva = FVector::ZeroVector;
     bool bLentaDaEsquiva = false;
     FTimerHandle TimerDaEsquiva;
     void AtualizarEsquiva(float DeltaTime);
