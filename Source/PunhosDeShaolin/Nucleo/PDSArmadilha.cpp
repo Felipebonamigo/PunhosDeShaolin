@@ -108,7 +108,13 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
     {
         return Efeito;
     }
-    const bool NoVoo = Contato.Como != EComoChegou::Andando;
+    // Caído só conta na escadaria (rola até o pé); nas outras é como andando.
+    const bool Rolando = Armadilha.Desce > 0.f && Contato.Como == EComoChegou::Caido;
+    if (Armadilha.Desce > 0.f && (Contato.Como != EComoChegou::Andando) && Contato.Degraus >= MaximoDeDegrausPorQueda)
+    {
+        return Efeito;
+    }
+    const bool NoVoo = Contato.Como == EComoChegou::Arremessado || Contato.Como == EComoChegou::Lancado || Rolando;
     if (NoVoo && (Armadilha.DanoNoVoo > 0.f || Armadilha.PrendeNoVoo > 0.f || Armadilha.Desce > 0.f))
     {
         Efeito.Nada = false;
@@ -117,13 +123,13 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
         Efeito.Badalou = Armadilha.RaioDoTonto > 0.f;
         // O chefe se solta na metade do tempo.
         Efeito.Preso = Contato.Chefe ? Armadilha.PrendeNoVoo * 0.5f : Armadilha.PrendeNoVoo;
+        Efeito.Enroscou = Efeito.Preso > 0.f;
         Efeito.Desce = Armadilha.Desce;
         Efeito.Quebrou = Armadilha.Quebra;
-        // Enroscado nas correntes, fica pendurado: sem cair nem recuar.
-        if (Efeito.Preso > 0.f)
+        // Enroscado nas correntes não cai (a ponte para o voo e zera o lançamento).
+        if (Efeito.Enroscou)
         {
             Efeito.Acerto.Derruba = false;
-            Efeito.Acerto.Recuo = 0.f;
         }
         // Na escadaria, só o primeiro degrau tem quem jogou (a ponte esquece o lançador depois do golpe do cenário).
         Efeito.DaEstilo = Contato.Lado == ELado::Inimigo;

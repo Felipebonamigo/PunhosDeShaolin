@@ -1607,6 +1607,20 @@ void ArmadilhasQueFaltavam()
     FContato Degrau = Voo;
     Degrau.DesdeOUltimo = Escadaria->Recarga + 0.01f;
     CONFERIR(!TocarArmadilha(*Escadaria, Degrau).Nada);
+    // Caído no degrau segue rolando; nas outras armadilhas caído é como andando.
+    FContato NoDegrau;
+    NoDegrau.Como = EComoChegou::Caido;
+    NoDegrau.Degraus = 3;
+    E = TocarArmadilha(*Escadaria, NoDegrau);
+    CONFERIR(!E.Nada && E.Desce > 0.f);
+    NoDegrau.Degraus = MaximoDeDegrausPorQueda;
+    CONFERIR(TocarArmadilha(*Escadaria, NoDegrau).Nada);
+    FContato CaidoNasEstacas;
+    CaidoNasEstacas.Como = EComoChegou::Caido;
+    CONFERIR(TocarArmadilha(*Estacas, CaidoNasEstacas).Nada);
+    // As raízes prendem de pé, nunca enroscam (nem quem chega voando).
+    const FArmadilha* Raizes = AcharArmadilha(Todas, "raizes");
+    CONFERIR(Raizes && !TocarArmadilha(*Raizes, Voo).Enroscou && TocarArmadilha(*Raizes, Voo).Preso > 0.f);
     // O monge também rola (sem estilo).
     FContato Monge = Voo;
     Monge.Lado = ELado::Jogador;
@@ -1615,7 +1629,7 @@ void ArmadilhasQueFaltavam()
 
     // Correntes: quem é jogado fica enroscado, sem cair nem recuar; andando, nada.
     E = TocarArmadilha(*Correntes, Voo);
-    CONFERIR(!E.Nada && E.Preso >= 1.f && !E.Acerto.Derruba && E.Acerto.Recuo == 0.f && E.DaEstilo && !E.Mata);
+    CONFERIR(!E.Nada && E.Preso >= 1.f && E.Enroscou && !E.Acerto.Derruba && E.DaEstilo && !E.Mata);
     CONFERIR(TocarArmadilha(*Correntes, Andando).Nada);
     FContato ChefeNaCorrente = Voo;
     ChefeNaCorrente.Chefe = true;

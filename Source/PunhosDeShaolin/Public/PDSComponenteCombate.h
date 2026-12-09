@@ -505,6 +505,9 @@ public:
     // As correntes: quem chega voando fica enroscado por `Segundos` (para no ar e cai ali mesmo, tonto: pode ser finalizado).
     void Enroscar(float Segundos);
 
+    // Intocável (finalizando, sendo finalizado, logo depois de levantar) ou com a proteção do chefe: o cenário não pega.
+    bool EstaIntocavel() const { return Intocavel > 0.f || bProtegido; }
+
     // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
     int32 GanharEstilo(const PDS::Regras::FArmadilha& Armadilha);
 

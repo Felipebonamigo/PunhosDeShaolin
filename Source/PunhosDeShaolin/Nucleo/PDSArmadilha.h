@@ -30,7 +30,11 @@ enum class EComoChegou
     Andando,        // encostou de pé (ou parado em cima)
     Arremessado,    // voando de um arremesso
     Lancado,        // voando de um golpe (lançado, derrubado)
+    Caido,          // no chão: para as outras armadilhas é como andando; na escadaria, segue rolando
 };
+
+// Escadaria: quantos degraus alguém rola numa queda, no máximo (a caixa mal virada contra a parede não prende ninguém).
+constexpr int MaximoDeDegrausPorQueda = 8;
 
 struct FArmadilha
 {
@@ -65,6 +69,7 @@ struct FContato
     ELado Lado = ELado::Inimigo;
     bool Chefe = false;
     float DesdeOUltimo = 1e9f;      // s desde que esta armadilha pegou este lutador
+    int Degraus = 0;                // escadaria: degraus que já rolou nesta queda
 };
 
 struct FEfeitoDaArmadilha
@@ -73,6 +78,7 @@ struct FEfeitoDaArmadilha
     FAcertoEntrada Acerto;          // o golpe do cenário (ignora defesa)
     bool Mata = false;              // inimigo comum no voo: morre na hora
     float Preso = 0;                // s preso
+    bool Enroscou = false;          // preso no voo (correntes): tonto, a ponte para o voo; senão preso de pé (raízes)
     bool Badalou = false;           // o sino: tonto em volta (RaioDoTonto, TontoPor)
     float Desce = 0;                // cm/s escada abaixo (a ponte empurra para a frente da armadilha)
     bool Quebrou = false;           // o vitral se foi: a armadilha desliga

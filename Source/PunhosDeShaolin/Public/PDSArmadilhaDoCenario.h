@@ -149,6 +149,13 @@ private:
     float DesdeQueSoltou = 0.f;
     TSet<TWeakObjectPtr<AActor>> AtropeladosNestaPassada;
 
+    // Escadaria: degraus rolados por cada lutador na queda atual (zera quando ele para de rolar).
+    TMap<TWeakObjectPtr<AActor>, int32> DegrausNaQueda;
+
+    // O efeito sempre ligado (apagado quando o vitral quebra).
+    UPROPERTY()
+    TObjectPtr<UNiagaraComponent> Parado = nullptr;
+
     UPROPERTY()
     TObjectPtr<UNiagaraComponent> Marca = nullptr;
 };

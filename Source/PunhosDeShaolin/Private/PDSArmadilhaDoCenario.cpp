@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "CollisionQueryParams.h"
+#include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -26,6 +27,10 @@ constexpr float DanoQueMata = 100000.f;
 constexpr float SubidaNaEscada = 250.f;
 // Troncos: quantas voltas o tronco dá por segundo (só a imagem).
 constexpr float GirosDoTroncoPorSegundo = 1.5f;
+// Escadaria: sem tocar os degraus por mais que isto, a próxima vez é outra queda (zera a conta de degraus).
+constexpr float TempoQueEncerraAQueda = 1.f;
+// Troncos: o mínimo que o tronco empurra quem atropela, no sentido em que rola (cm/s).
+constexpr float RecuoDoTronco = 500.f;
 }
 
 APDSArmadilhaDoCenario::APDSArmadilhaDoCenario()
@@ -66,9 +71,13 @@ void APDSArmadilhaDoCenario::BeginPlay()
     Dados = *Linha;
     bTemDados = true;
     Relogio = ComecarRaio(Dados, Desfase);
+    if (Dados.Rola > 0.f && LegendaDoGolpe == FName(TEXT("trovao")))
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s: tronco com a legenda 'trovao' no golpe; trocar LegendaDoGolpe no BP."), *GetName());
+    }
     if (EfeitoParado)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
+        Parado = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
             EAttachLocation::KeepRelativeOffset, false);
     }
 }
@@ -131,6 +140,13 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     {
         Contato.DesdeOUltimo = static_cast<float>(Agora - *Ultimo);
     }
+    // Escadaria: os degraus contam enquanto ele segue rolando; parou mais de um segundo, é outra queda.
+    int32& Degraus = DegrausNaQueda.FindOrAdd(Ator);
+    if (Contato.DesdeOUltimo > TempoQueEncerraAQueda)
+    {
+        Degraus = 0;
+    }
+    Contato.Degraus = Degraus;
     const FEfeitoDaArmadilha Efeito = TocarArmadilha(Dados, Contato);
     if (Efeito.Nada)
     {
@@ -142,6 +158,8 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     UPDSComponenteCombate* QuemJogou = Efeito.DaEstilo ? Combate->GetQuemMeJogou() : nullptr;
     const FVector Onde = Ator->GetActorLocation();
 
+    // Pegou: o golpe do cenário entrou (não estava intocável nem com a proteção do chefe).
+    bool bPegou = !Combate->EstaIntocavel();
     if (Efeito.Acerto.Dano > 0.f)
     {
         FAcertoEntrada Entrada = Efeito.Acerto;
@@ -149,23 +167,29 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         {
             Entrada.Dano = DanoQueMata;
         }
-        Combate->ReceberGolpe(Entrada, this);
+        const FAcertoResultado Resultado = Combate->ReceberGolpe(Entrada, this);
+        bPegou = Resultado.DanoAplicado > 0.f || Resultado.Reacao != EReacao::Aguentou;
     }
-    if (Efeito.Preso > 0.f && Combate->EstaVivo())
+    if (bPegou && Efeito.Preso > 0.f && Combate->EstaVivo())
     {
-        // No voo (correntes): enroscado; andando (raízes): preso.
-        if (Contato.Como == EComoChegou::Andando)
-        {
-            Combate->Prender(Efeito.Preso);
-        }
-        else
+        // No voo (correntes): enroscado; andando (raízes): preso de pé.
+        if (Efeito.Enroscou)
         {
             Combate->Enroscar(Efeito.Preso);
         }
+        else
+        {
+            Combate->Prender(Efeito.Preso);
+        }
     }
-    if (Efeito.Desce > 0.f && Combate->EstaVivo())
+    if (bPegou && Efeito.Desce > 0.f && Combate->EstaVivo())
     {
+        ++Degraus;
         Rolar(Ator, Efeito.Desce);
+    }
+    if (!bPegou)
+    {
+        QuemJogou = nullptr;
     }
     if (Efeito.Badalou)
     {
@@ -246,10 +270,10 @@ void APDSArmadilhaDoCenario::CairORaio()
     if (SomDoRaio)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorLocation());
-    }
-    if (!LegendaDoGolpe.IsNone())
-    {
-        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorLocation());
+        if (!LegendaDoGolpe.IsNone())
+        {
+            UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorLocation());
+        }
     }
     const FAcertoEntrada Raio = AcertoDoRaio(Dados);
     TArray<AActor*> Dentro;
@@ -282,10 +306,10 @@ void APDSArmadilhaDoCenario::AcenderAviso()
     if (SomDoAviso)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoAviso, Onde);
-    }
-    if (!LegendaDoAviso.IsNone())
-    {
-        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoAviso, Onde);
+        if (!LegendaDoAviso.IsNone())
+        {
+            UPDSSubsistemaLuta::LegendarPor(this, LegendaDoAviso, Onde);
+        }
     }
 }
 
@@ -299,6 +323,11 @@ void APDSArmadilhaDoCenario::Quebrar()
     PararTronco();
     ApagarMarca();
     Malha->SetVisibility(false);
+    if (Parado)
+    {
+        Parado->Deactivate();
+        Parado = nullptr;
+    }
     Area->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetActorTickEnabled(false);
     UWorld* Mundo = GetWorld();
@@ -336,10 +365,10 @@ void APDSArmadilhaDoCenario::SoltarTronco()
     if (SomDoRaio)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorTransform().TransformPosition(InicioDoTronco));
-    }
-    if (!LegendaDoGolpe.IsNone())
-    {
-        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorTransform().TransformPosition(InicioDoTronco));
+        if (!LegendaDoGolpe.IsNone())
+        {
+            UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorTransform().TransformPosition(InicioDoTronco));
+        }
     }
 }
 
@@ -379,8 +408,24 @@ void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
         {
             continue;
         }
+        // Atrás de parede ou embaixo do piso, o tronco não pega.
+        FHitResult Parede;
+        FCollisionQueryParams ParametrosDaParede(SCENE_QUERY_STAT(PDSTroncoParede), false, this);
+        ParametrosDaParede.AddIgnoredActor(Ator);
+        if (Mundo->LineTraceSingleByChannel(Parede, Onde, Ator->GetActorLocation(), ECC_WorldStatic, ParametrosDaParede))
+        {
+            continue;
+        }
         AtropeladosNestaPassada.Add(Ator);
-        Combate->ReceberGolpe(Pancada, this);
+        const FAcertoResultado Resultado = Combate->ReceberGolpe(Pancada, this);
+        // O tronco joga para onde rola, não para longe do centro da encosta.
+        ACharacter* Personagem = Cast<ACharacter>(Ator);
+        if (Personagem && Combate->EstaVivo() && Resultado.VelocidadeVertical > 0.f)
+        {
+            const FVector Sentido = GetActorTransform().TransformVector(FimDoTronco - InicioDoTronco).GetSafeNormal2D();
+            Personagem->LaunchCharacter(Sentido * FMath::Max(Resultado.VelocidadeHorizontal, RecuoDoTronco)
+                + FVector(0.f, 0.f, Resultado.VelocidadeVertical), true, true);
+        }
         if (EfeitoDoToque)
         {
             UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Ator->GetActorLocation());

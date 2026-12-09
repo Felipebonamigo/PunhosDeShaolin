@@ -32,6 +32,10 @@ EComoChegou UPDSComponenteCombate::ComoEstaChegando() const
     {
         return EComoChegou::Lancado;
     }
+    if (Estado == EPDSEstado::Caido)
+    {
+        return EComoChegou::Caido;
+    }
     return EComoChegou::Andando;
 }
 
@@ -79,17 +83,20 @@ void UPDSComponenteCombate::Enroscar(float Segundos)
 {
     // Chega voando (Lancado, Arremessado) ou o golpe do cenário já o pôs em Atingido.
     const bool bVoando = Estado == EPDSEstado::Lancado || Estado == EPDSEstado::Arremessado;
-    if (!EstaVivo() || Segundos <= 0.f || !(bVoando || EstaDePe(Estado)))
+    if (!EstaVivo() || Segundos <= 0.f || EstaIntocavel() || !(bVoando || EstaDePe(Estado)))
     {
         return;
     }
     InterromperGolpe();
     SoltarPreso();
-    // Enroscado fica tonto (pode ser finalizado); quem não pode ficar tonto (o chefe) só fica preso.
-    MudarEstado(bPodeFicarTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
+    // O inimigo enroscado fica tonto (pode ser finalizado); o chefe (que não fica tonto) e o monge só ficam presos.
+    MudarEstado(Lado == EPDSLado::Inimigo && bPodeFicarTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
     DuracaoForcada = Segundos;
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
+        // Para no ar e cai ali: sem o lançamento pendente do golpe e com a gravidade de quem está de pé.
+        Movimento->GravityScale = GravidadeNormal;
+        Movimento->ClearAccumulatedForces();
         Movimento->StopMovementImmediately();
     }
     if (MontagemAtingido)
