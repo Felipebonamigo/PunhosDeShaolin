@@ -844,6 +844,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
         }
 
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
+        // Aparado: este golpe acabou (quem bateu cambaleia) e não pega mais ninguém.
+        if (Resultado.Aparado)
+        {
+            break;
+        }
         bAcertouNoGolpe = true;
         bAcertouAlguem = true;
 
@@ -1045,15 +1050,22 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             UPDSInstanciaDoJogo::MedirPor(this, TEXT("aparos"));
             ++Ficha.Aparos;
             UPDSComponenteCombate* QuemBateu = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
-            if (QuemBateu && QuemBateu->Lado != Lado)
+            // O chefe protegido (só o Conjunto o quebra) ou intocável não perde o golpe.
+            if (QuemBateu && QuemBateu->Lado != Lado && !QuemBateu->bProtegido && QuemBateu->Intocavel <= 0.f)
             {
                 QuemBateu->Prender(DesequilibrioDeQuemBateu(QuemBateu->bChefe));
+                // O Prender para o golpe e o movimento; a montagem de atingido mostra o desequilíbrio.
+                if (QuemBateu->MontagemAtingido)
+                {
+                    QuemBateu->TocarMontagem(QuemBateu->MontagemAtingido, QuemBateu->MontagemAtingido->GetPlayLength());
+                }
             }
             CameraLentaDaEsquiva();
             AoAparar.Broadcast(Origem);
             FAcertoResultado Nada;
             Nada.Reacao = EReacao::Aguentou;
             Nada.VidaRestante = Vida;
+            Nada.Aparado = true;
             return Nada;
         }
     }

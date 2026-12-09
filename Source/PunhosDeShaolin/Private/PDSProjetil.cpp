@@ -175,8 +175,12 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     // A origem do golpe é o próprio projétil: o alvo é empurrado no sentido em que o fogo vinha, e a defesa
     // segura se o fogo chega pela frente, mesmo que quem disparou esteja de lado.
     const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDoProjetil(Dados), this);
-    Alvo->Congelar(Dados.Congela);
-    if (UPDSComponenteCombate* QuemDisparou = Dono.Get())
+    if (!Resultado.Aparado)
+    {
+        Alvo->Congelar(Dados.Congela);
+    }
+    UPDSComponenteCombate* QuemDisparou = Resultado.Aparado ? nullptr : Dono.Get();
+    if (QuemDisparou)
     {
         QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado);
     }
