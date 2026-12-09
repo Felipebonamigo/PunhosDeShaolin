@@ -1,0 +1,57 @@
+// PUNHOS DE SHAOLIN — o aviso de golpe pelas costas (ver PDSAvisoDeGolpe.h).
+#include "PDSAvisoDeGolpe.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace PDS
+{
+namespace Regras
+{
+
+namespace
+{
+constexpr float Graus = 57.2957795f;
+
+bool Normalizar(FPontoNoChao& P)
+{
+    const float Tamanho = std::sqrt(P.X * P.X + P.Y * P.Y);
+    if (Tamanho < 1e-4f) return false;
+    P.X /= Tamanho;
+    P.Y /= Tamanho;
+    return true;
+}
+}
+
+std::vector<FAvisoDeGolpe> AvisosDeGolpe(FPontoNoChao Posicao, FPontoNoChao Frente, FPontoNoChao FrenteDaCamera,
+    const std::vector<FAmeaca>& Ameacas)
+{
+    std::vector<FAvisoDeGolpe> Avisos;
+    if (!Normalizar(Frente) || !Normalizar(FrenteDaCamera)) return Avisos;
+    // A direita da tela no chão: como na Unreal, olhando para +X a direita é +Y, então a direita de (x, y) é (-y, x).
+    const FPontoNoChao DireitaDaCamera{-FrenteDaCamera.Y, FrenteDaCamera.X};
+    const float CosDoCone = std::cos(ConeDaFrenteDoAviso / Graus);
+    for (int I = 0; I < static_cast<int>(Ameacas.size()); ++I)
+    {
+        const FAmeaca& A = Ameacas[I];
+        if (!A.ContraEsteMonge || A.PreparoRestante <= 0 || A.PreparoTotal <= 0) continue;
+        FPontoNoChao Direcao{A.Posicao.X - Posicao.X, A.Posicao.Y - Posicao.Y};
+        const float Distancia = std::sqrt(Direcao.X * Direcao.X + Direcao.Y * Direcao.Y);
+        if (Distancia > A.Alcance + FolgaDoAviso) continue;
+        if (!Normalizar(Direcao)) continue;     // em cima do monge: não há para onde apontar
+        if (Direcao.X * Frente.X + Direcao.Y * Frente.Y >= CosDoCone) continue;    // na frente: ele vê
+        FAvisoDeGolpe Aviso;
+        Aviso.Ameaca = I;
+        Aviso.Angulo = std::atan2(Direcao.X * DireitaDaCamera.X + Direcao.Y * DireitaDaCamera.Y,
+            Direcao.X * FrenteDaCamera.X + Direcao.Y * FrenteDaCamera.Y) * Graus;
+        Aviso.Urgencia = std::clamp(1.f - A.PreparoRestante / A.PreparoTotal, 0.f, 1.f);
+        Avisos.push_back(Aviso);
+    }
+    std::stable_sort(Avisos.begin(), Avisos.end(),
+        [](const FAvisoDeGolpe& A, const FAvisoDeGolpe& B) { return A.Urgencia > B.Urgencia; });
+    if (static_cast<int>(Avisos.size()) > MaximoDeAvisos) Avisos.resize(MaximoDeAvisos);
+    return Avisos;
+}
+
+} // namespace Regras
+} // namespace PDS

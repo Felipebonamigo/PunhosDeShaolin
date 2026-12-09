@@ -50,6 +50,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCameraLenta.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSContinuar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVibracao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSAvisoDeGolpe.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4271,6 +4272,51 @@ void Vibracao()
     CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f));
 }
 
+void AvisoDeGolpe()
+{
+    CasoAtual = "aviso de golpe";
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 1e-2f; };
+    auto Ameaca = [](float X, float Y, float Restante)
+    {
+        FAmeaca A;
+        A.Posicao = {X, Y};
+        A.PreparoTotal = 0.4f;
+        A.PreparoRestante = Restante;
+        A.Alcance = 120.f;
+        A.ContraEsteMonge = true;
+        return A;
+    };
+    const FPontoNoChao Zero{0, 0}, ParaX{1, 0}, Camera{1, 0};
+    // Pelas costas (o monge olha para +X, o inimigo em -X): avisa, apontando para baixo na tela.
+    std::vector<FAvisoDeGolpe> V = AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(-150, 0, 0.3f)});
+    CONFERIR(V.size() == 1 && V[0].Ameaca == 0 && Perto(std::fabs(V[0].Angulo), 180.f) && Perto(V[0].Urgencia, 0.25f));
+    // Na frente: ele vê, sem aviso. De lado (90°) está dentro do cone de 100°.
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(150, 0, 0.3f)}).empty());
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(0, 150, 0.3f)}).empty());
+    // Atrás e à direita (+Y é a direita olhando para +X): o ângulo é positivo.
+    V = AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(-100, 100, 0.2f)});
+    CONFERIR(V.size() == 1 && Perto(V[0].Angulo, 135.f));
+    V = AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(-100, -100, 0.2f)});
+    CONFERIR(V.size() == 1 && Perto(V[0].Angulo, -135.f));
+    // A tela segue a câmera: olhando para +Y, a direita é -X, então o inimigo em -X fica à direita da tela.
+    V = AvisosDeGolpe(Zero, ParaX, FPontoNoChao{0, 1}, {Ameaca(-150, 0, 0.2f)});
+    CONFERIR(V.size() == 1 && Perto(V[0].Angulo, 90.f));
+    // Longe demais (alcance 120 + folga 150), contra outro monge, sem preparar, já batendo: nada.
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(-300, 0, 0.3f)}).empty());
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(-260, 0, 0.3f)}).size() == 1);
+    FAmeaca Outro = Ameaca(-150, 0, 0.3f);
+    Outro.ContraEsteMonge = false;
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Outro, Ameaca(-150, 0, 0.f)}).empty());
+    // Em cima do monge ou sem frente: nada para apontar.
+    CONFERIR(AvisosDeGolpe(Zero, ParaX, Camera, {Ameaca(0, 0, 0.2f)}).empty());
+    CONFERIR(AvisosDeGolpe(Zero, Zero, Camera, {Ameaca(-150, 0, 0.2f)}).empty());
+    // Até 3, os mais urgentes primeiro.
+    V = AvisosDeGolpe(Zero, ParaX, Camera,
+        {Ameaca(-150, 0, 0.35f), Ameaca(-150, 20, 0.05f), Ameaca(-150, -20, 0.2f), Ameaca(-140, 0, 0.3f)});
+    CONFERIR(V.size() == 3 && V[0].Ameaca == 1 && V[1].Ameaca == 2 && V[2].Ameaca == 3);
+    CONFERIR(V[0].Urgencia > V[1].Urgencia && V[1].Urgencia > V[2].Urgencia);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4345,6 +4391,7 @@ int main()
     CameraLentaDoFim();
     Continuar();
     Vibracao();
+    AvisoDeGolpe();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
