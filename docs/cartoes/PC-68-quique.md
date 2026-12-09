@@ -14,7 +14,11 @@ Pátio, ele quica e volta para o combo; Shen pula, crava um inimigo no ar e o pe
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSQuique.*` (quando quica na parede, a volta, o golpe da parede; cravar, quicar no chão, o golpe
   do quique) e `FAcertoEntrada::Crava`/`FAcertoResultado::Cravado` no `ResolverAcerto`. 4420 conferências.
-- Ponte: ver "Notas da ponte" (escrita depois da revisão do PC-67, no mesmo componente).
+- Ponte (`UPDSComponenteCombate`): `QuicarNaParedeSePrecisar` no voo (`AtualizarCorpo`, estado Lançado): um
+  traço curto na direção do voo, canal `WorldStatic`, normal quase horizontal; o baque é um `ReceberGolpe` de quem
+  lançou (estilo de malabarismo e a medida `quiquesNaParede` para ele) e a volta é um `LaunchCharacter`. Só o
+  inimigo quica. O chute do monge no ar num inimigo no ar crava (`Entrada.Crava`); ao tocar o chão, o cravado leva
+  `AcertoDoQuiqueNoChao` e sobe. `AoQuicar(bParede)` para os efeitos; os quiques zeram ao cair, levantar ou morrer.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
