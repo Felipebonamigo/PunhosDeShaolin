@@ -2137,7 +2137,7 @@ void Conquistas()
         std::sort(NomesDeApi.begin(), NomesDeApi.end());
         CONFERIR(std::adjacent_find(NomesDeApi.begin(), NomesDeApi.end()) == NomesDeApi.end());
         const std::string Csv = LerArquivo("docs/steam/conquistas.csv");
-        for (const FConquista& Q : Todas) CONFERIR(Csv.find(NomeDeApiDaConquista(Q.Id) + ",") != std::string::npos);
+        for (const FConquista& Q : Todas) CONFERIR(Csv.find("\n" + NomeDeApiDaConquista(Q.Id) + ",") != std::string::npos);
     }
     for (const char* Id : {"trezentosAnos", "maoAberta", "punhoFechado", "caminhoIngreme", "mestreDoTemplo"})
     {
@@ -2366,6 +2366,13 @@ void Pausa()
     ApertarPausa(Foco, 2);
     PausarPorFoco(Foco);
     CONFERIR(Foco.Dono == 2);
+    // Suspenso com o jogador 1 fora da luta: o dono é quem a ponte indicar.
+    FPausa Fundo;
+    PausarPorFoco(Fundo, 3);
+    CONFERIR(Fundo.Pausado && Fundo.Dono == 3);
+    FPausa SemNinguem;
+    PausarPorFoco(SemNinguem, -1);
+    CONFERIR(SemNinguem.Dono == 0);
 }
 
 void CenasDaHistoria()

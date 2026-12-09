@@ -35,8 +35,10 @@ EItemDaPausa ItemSelecionado(const FPausa& Pausa);
 EAcaoDaPausa ApertarPausa(FPausa& Pausa, int Jogador);
 // O controle do jogador caiu: pausa com ele de dono (se já estava pausado, a pausa passa a ser dele).
 void PausarPorControle(FPausa& Pausa, int Jogador);
-// A janela do jogo perdeu o foco (alt-tab): pausa com o jogador 1 de dono, como no protótipo. Já pausado, nada muda.
-void PausarPorFoco(FPausa& Pausa);
+// A janela do jogo perdeu o foco (alt-tab) ou o console suspendeu o jogo: pausa com o jogador 1 de dono, como no
+// protótipo, ou com quem a ponte disser (no console, o primeiro que ainda tem monge na luta: o jogador 1 pode ter
+// saído, e só o dono despausa). Já pausado, nada muda.
+void PausarPorFoco(FPausa& Pausa, int Dono = 0);
 // Cima e baixo (Passo -1 ou +1) no menu; na pergunta, qualquer passo troca entre Sim e Não.
 void MoverNaPausa(FPausa& Pausa, int Jogador, int Passo);
 // Confirmar: Continuar, Opções e Modo foto (Nucleo/PDSModoFoto.h, com o jogo ainda pausado) saem na hora; Modo
