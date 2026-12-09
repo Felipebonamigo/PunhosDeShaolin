@@ -18,6 +18,10 @@ da Memória" (agora são 32).
   `GetReliquiasAchadas`, `GetTotalDeReliquias` e `AoAcharReliquia`.
 - Ator `APDSReliquia` (`Id`, `SomDeAchar`, `Giro`, `bJaAchada`, o evento `AoSerAchada`): pega quando um monge vivo
   encosta; já achada num jogo anterior, fica apagada no lugar e não conta.
+- Revisão: o `bJaAchada` já vale no BeginPlay do Blueprint; quem está em cima quando a fase começa pega na hora;
+  o `Id` não diferencia maiúsculas, e um `Id` fora da tabela dá um Error no log e deixa a relíquia parada
+  (`ReliquiaExiste`); um id que saiu da tabela sai do progresso. O "Elo Partido" virou "Elo Gasto" (não adianta
+  a fuga do Feiticeiro).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).

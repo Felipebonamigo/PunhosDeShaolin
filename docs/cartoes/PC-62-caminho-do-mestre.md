@@ -17,11 +17,15 @@ nas fases da história (não na avulsa, na Sobrevivência nem nos desafios). Ven
 - `UPDSInstanciaDoJogo`: `NovoJogo(Nivel, bCaminhoDoMestre)`, `CaminhoDoMestreLiberado`, `EstaNoCaminhoDoMestre`,
   `MestreNestaFase` (a medida `vitoria.mestre` na vitória). O inimigo nasce com a vida do Mestre, o monge apanha
   com o dano do Mestre (`UPDSComponenteCombate::bCaminhoDoMestre`) e o diretor sorteia mais elites.
+- Revisão: o "Continuar" da volta do Mestre abre na fase aonde ela chegou (`FaseDoMestre`), não na mais longe de
+  sempre (senão um Mestre interrompido pularia para a Torre). Inimigo com `bUsarTabela` desligado não recebe nem a
+  dificuldade nem o Mestre (como já era): só os de teste usam isso.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Menu: no Novo jogo, depois da dificuldade, a escolha "Caminho comum / Caminho do Mestre" só quando
-   `CaminhoDoMestreLiberado`; uma marca discreta (um selo) no "Continuar" e no HUD quando `EstaNoCaminhoDoMestre`.
+   `CaminhoDoMestreLiberado`; uma marca discreta (um selo) no "Continuar" quando `EstaNoCaminhoDoMestre` e no HUD
+   quando `MestreNestaFase` (na Sobrevivência e na fase avulsa o Mestre não vale, então o HUD não mostra).
 3. Jogar a fase 2 no normal com o Mestre: deve ser duro mas justo para quem tem melhorias. Se ficar injusto, baixar
    `VidaNoMestre`/`DanoNoMestre` e anotar aqui.
 4. Conferir: a fase avulsa e a Sobrevivência não mudam com o Mestre ligado; o "Novo jogo" comum desliga.

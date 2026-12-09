@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-61/62
+- O "Continuar" de um Caminho do Mestre interrompido pulava para a fase 4 (agora guarda a fase da volta); o selo do
+  HUD usa `MestreNestaFase`. Relíquias: o Blueprint já vê o `bJaAchada`, quem está em cima pega na hora, o `Id` não
+  diferencia maiúsculas e um `Id` errado avisa; o "Elo Partido" virou "Elo Gasto". 4289 conferências.
+
 ## 09/12/2026: revisão do PC-59/60
 - O aviso pelas costas agora vale para o projétil (o alcance é o voo) e para a investida (soma o avanço); o controle
   para de vibrar ao trocar de mapa e na pausa, e o golpe aguentado sem dano não vibra.
