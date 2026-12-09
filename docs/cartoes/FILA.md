@@ -52,6 +52,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-46](PC-46-lista-de-golpes.md) | Vídeo de 30 s: a lista de golpes do Long na pausa, um poder trancado e o ícone mudando ao trocar o botão | nuvem pronta (C++ escrito, não compilado) |
 | [PC-47](PC-47-correr-e-investida.md) | Vídeo de 30 s: o Long correndo com o analógico até o fim, a investida derrubando duas Sombras e a Estocada do Shen | nuvem pronta (C++ escrito, não compilado) |
 | [PC-48](PC-48-menu-completo.md) | Capturas do menu com o progresso apagado (10 itens) e com a história vencida (13 itens) | nuvem pronta (C++ escrito, não compilado) |
+| [PC-49](PC-49-cerco-de-360.md) | Vídeo de 40 s: 6 Sombras se espalhando em volta do Long, de todos os lados | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

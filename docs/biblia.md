@@ -314,6 +314,13 @@ Empurrar o analógico até o fim por um instante corre (no teclado, segurar a di
 Corrida/Velocidade de `Data/Lutadores.csv`, e a Fúria acelera os dois. Correndo, soco ou chute é a investida do
 monge (Voo do Dragão, Estocada), que derruba. Regras em `Nucleo/PDSCorrida.*`.
 
-## 32. Fora do escopo por ora
+## 32. Cerco de 360°
+
+Em volta de cada monge abrem-se vagas espaçadas por igual: com um ou dois inimigos, os dois lados da tela; com mais,
+o círculo inteiro. Cada inimigo fica com a vaga livre mais perto de onde está, e ninguém atravessa o monge. O lado
+da tela é o da câmera que se vê. Só dois atacam por vez (as fichas); os outros esperam na vaga. Regras em
+`Nucleo/PDSCerco.*`.
+
+## 33. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

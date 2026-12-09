@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-49 na nuvem (cerco de 360°)
+- Núcleo `Nucleo/PDSCerco.*`, testado: vagas em volta do monge, cada inimigo na mais perto. O cerco segue a câmera
+  (antes era o X do mundo, fixo). 3813 conferências.
+
 ## 09/12/2026: PC-48 na nuvem (menu completo) e a bíblia comparada com o código
 - Uma varredura da bíblia contra o código achou 9 diferenças. Corrigidas na nuvem: a Fúria e o Couraçado eram
   interrompidos; a esquiva andava cerca de 1 m em vez de 380 cm; pulo, Fúria e direcional não adiantavam a fala; o
