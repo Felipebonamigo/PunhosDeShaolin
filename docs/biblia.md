@@ -282,6 +282,12 @@ Quatro Mestres". Regras em `Nucleo/PDSDesafioDosQuatro.*`.
 Sobem depois do final e pelo item "Créditos" do menu: a equipe e, em "Recursos de terceiros", cada asset que pede
 atribuição, gerado de `docs/licencas.csv`. Segurar um botão acelera. Regras em `Nucleo/PDSCreditos.*`.
 
-## 27. Fora do escopo por ora
+## 27. Estatísticas
+
+Uma tela do menu com a jornada (tempo jogado, partidas, fases, vezes que venceu, recorde), o combate (inimigos,
+finalizações, maior combo, itens, quedas), a coleção (conquistas, bestiário, medalhas de ouro, desafios de combo) e as
+arenas (Sobrevivência, desafio do dia, Desafio dos Quatro). Regras em `Nucleo/PDSEstatisticas.*`.
+
+## 28. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

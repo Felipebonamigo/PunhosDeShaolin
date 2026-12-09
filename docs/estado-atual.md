@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-43 na nuvem (estatísticas)
+- Núcleo `Nucleo/PDSEstatisticas.*`, testado: as linhas da tela do menu, com o texto em português. 3447
+  conferências. Achado: tempo jogado, itens e quedas existiam no progresso, mas a ponte nunca somava; agora soma.
+
 ## 09/12/2026: PC-42 na nuvem (créditos)
 - Núcleo `Nucleo/PDSCreditos.*`, testado: a equipe em `Data/Creditos.csv` (o Felipe confere o próprio nome) e os
   créditos de terceiros gerados de `docs/licencas.csv` por `Tools/gerar-creditos.py`; o teste falha se o gerado
