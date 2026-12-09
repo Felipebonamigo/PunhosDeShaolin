@@ -188,7 +188,7 @@ FAcertoEntrada AcertoDoGolpe(const FGolpe& Golpe)
     E.Lanca = Golpe.Lanca;
     E.Derruba = Golpe.Derruba;
     E.Natureza = NaturezaDoGolpe(Golpe);
-    E.ComOPe = Golpe.Id.rfind("chute", 0) == 0 || Golpe.Id == "investida" || Golpe.Id == "joelhada";
+    E.ComOPe = Golpe.Id.rfind("chute", 0) == 0 || Golpe.Id == "investida" || Golpe.Id == "joelhada" || Golpe.Id == "pisao";
     E.Especial = Golpe.Chi > 0 || Golpe.Id == "especial";
     return E;
 }

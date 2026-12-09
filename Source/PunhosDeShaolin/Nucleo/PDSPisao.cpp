@@ -13,7 +13,16 @@ namespace Regras
 bool ChuteViraPisao(bool NoAr, bool Correndo, const std::vector<FPlano>& Caidos, FPlano Frente)
 {
     if (NoAr || Correndo || Caidos.empty()) return false;
-    return EscolherAlvoNaDirecao(Caidos, Frente, AlcanceDoPisao, MeioConeDoPisao) >= 0;
+    // A distância para o lado conta no referencial de quem pisa: só vale o caído que a caixa do acerto alcança.
+    const float Tamanho = std::sqrt(Frente.X * Frente.X + Frente.Y * Frente.Y);
+    if (Tamanho <= 1e-4f) return false;
+    std::vector<FPlano> Alcancaveis;
+    for (const FPlano& C : Caidos)
+    {
+        const float Lado = std::fabs((C.X * -Frente.Y + C.Y * Frente.X) / Tamanho);
+        if (Lado <= LarguraDoPisao) Alcancaveis.push_back(C);
+    }
+    return EscolherAlvoNaDirecao(Alcancaveis, Frente, AlcanceDoPisao, MeioConeDoPisao) >= 0;
 }
 
 std::string GolpeDoChuteOuPisao(bool NoAr, bool Correndo, const std::vector<FPlano>& Caidos, FPlano Frente)

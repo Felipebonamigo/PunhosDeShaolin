@@ -4570,6 +4570,15 @@ void Pisao()
     CONFERIR(GolpeDoChuteOuPisao(false, false, Nenhum, Frente) == "chute");
     CONFERIR(GolpeDoChuteOuPisao(false, false, Longe, Frente) == "chute");
     CONFERIR(GolpeDoChuteOuPisao(false, false, Atras, Frente) == "chute");
+    // Muito de lado (fora do cone ou longe da caixa do acerto): chute.
+    const std::vector<FPlano> DeLado{ { 120.f, 100.f } };
+    CONFERIR(GolpeDoChuteOuPisao(false, false, DeLado, Frente) == "chute");
+    const std::vector<FPlano> DeLadoPerto{ { 150.f, LarguraDoPisao + 5.f } };
+    CONFERIR(GolpeDoChuteOuPisao(false, false, DeLadoPerto, Frente) == "chute");
+    // O pisão é do pé: no sangue, arranca perna, não braço.
+    FGolpe PisaoDaTabela;
+    PisaoDaTabela.Id = "pisao";
+    CONFERIR(AcertoDoGolpe(PisaoDaTabela).ComOPe);
     CONFERIR(GolpeDoChuteOuPisao(true, false, AFrente, Frente) == "chuteAereo");
     CONFERIR(GolpeDoChuteOuPisao(false, true, AFrente, Frente) == "investida");
     // Duas vezes por queda.
