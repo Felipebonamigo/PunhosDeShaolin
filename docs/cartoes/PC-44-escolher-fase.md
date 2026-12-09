@@ -18,7 +18,8 @@ na tela.
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Menu: item "Escolher fase" (aparece quando a fase alcançada passar da 1). `WBP_EscolherFase`: um cartão por fase
-   com o nome, a medalha (bronze, prata, ouro ou vazia), o melhor tempo e um cadeado nas não liberadas; escolher
+   com o nome, a medalha (bronze, prata, ouro ou vazia), o melhor tempo e um cadeado nas não liberadas (a lista vem
+   de `GetFasesParaEscolher`, chamada uma vez no Construct e guardada numa variável); escolher
    chama `EscolherFase` e abre a escolha dos monges.
 3. HUD e tela de resultado: um selo pequeno "fase avulsa" quando `EhFaseAvulsa`; no fim, o botão leva ao menu.
 4. Conferir jogando:

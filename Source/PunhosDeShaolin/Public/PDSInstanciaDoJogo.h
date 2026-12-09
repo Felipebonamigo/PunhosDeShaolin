@@ -40,6 +40,7 @@ class PUNHOSDESHAOLIN_API UPDSInstanciaDoJogo : public UGameInstance
 
 public:
     virtual void Init() override;
+    virtual void Shutdown() override;
 
     // A instância do jogo, se for esta classe (nula no editor sem a configuração, ou em mapas de teste).
     static UPDSInstanciaDoJogo* Obter(const UObject* Contexto);
@@ -85,7 +86,8 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolher fase")
     bool EscolherFase(int32 Fase);
 
-    UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")
+    // Lê Data/Fases.csv do disco: chamar uma vez ao abrir a tela e guardar (por isso não é Pure).
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolher fase")
     TArray<FPDSFaseParaEscolher> GetFasesParaEscolher() const;
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")
@@ -294,8 +296,9 @@ public:
     TArray<FPDSLinhaDeEstatistica> GetEstatisticas() const;
 
     // ── Créditos (Data/Creditos.csv e Data/CreditosDeTerceiros.csv; Nucleo/PDSCreditos.h) ─
-    // A lista na ordem de subir. A tela (depois do final e no menu) põe os itens um embaixo do outro, cada um com a
-    // sua Altura, e desloca a lista para cima pela GetSubidaDosCreditos.
+    // A lista na ordem de subir. A tela (depois do final e no menu) chama ComecarCreditos ao abrir, põe os itens um
+    // embaixo do outro, cada um com a sua Altura, e a cada quadro põe o topo da lista em Y = GetPosicaoDosCreditos
+    // (começa logo abaixo da tela e sobe), com a mesma AlturaDaTela passada a AvancarCreditos.
     UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
     TArray<FPDSItemDosCreditos> GetCreditos() const;
 
@@ -308,6 +311,10 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
     float GetSubidaDosCreditos() const { return RolagemDosCreditos.Subiu; }
+
+    // Y do topo da lista na tela: AlturaDaTela − subida.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
+    float GetPosicaoDosCreditos(float AlturaDaTela = 1080.f) const;
 
     // ── Bestiário (Data/Bestiario.csv; regras em Nucleo/PDSBestiario.h) ──────────────────
     // O diretor (inimigo comum) e o subsistema da luta (chefe que cai ou foge) anotam cada derrota.

@@ -168,6 +168,11 @@ bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria D
     if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
     {
         Final = Instancia->GetFinalDaHistoria() == EPDSFinal::Raiva ? EFinalDaCena::Raiva : EFinalDaCena::Disciplina;
+        // Fase avulsa não decide a história: fora as cenas de um dos finais (a 4.5), que levam aos créditos.
+        if (Instancia->EhFaseAvulsa())
+        {
+            Final = EFinalDaCena::Qualquer;
+        }
     }
     FilaDeCenas = CenasDoMomento(CenasDaHistoria, Fase, Momento, Final);
     if (FilaDeCenas.empty())
@@ -554,7 +559,8 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     if (Instancia)
     {
         Instancia->PassarTempoDasDicas(DeltaSeconds);
-        Instancia->SomarTempoJogado(DeltaSeconds);
+        // O tempo real: a câmera lenta da esquiva e da finalização não tira tempo da conta.
+        Instancia->SomarTempoJogado(GetWorld()->DeltaRealTimeSeconds);
     }
     if (!bTabelasOk)
     {
@@ -1203,7 +1209,9 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
     }
     // O tempo antes do registro: a conquista do ouro confere junto com o resto.
     bRelogioParado = true;
-    MedalhaDaFase = Instancia->RegistrarTempoDaFase(Fase, TempoDeLuta, PontosDoGrupo(Jogadores), bRecordeDeTempo);
+    // Na avulsa vale o tempo e a medalha; os pontos não entram no recorde da fase.
+    MedalhaDaFase = Instancia->RegistrarTempoDaFase(Fase, TempoDeLuta,
+        Instancia->EhFaseAvulsa() ? 0 : PontosDoGrupo(Jogadores), bRecordeDeTempo);
     bTemTempoDaFase = true;
     Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);
     if (Trilha)

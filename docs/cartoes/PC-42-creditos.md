@@ -20,10 +20,13 @@ um botão acelera; no fim, volta ao menu. O mesmo pelo item "Créditos".
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Creditos`: uma caixa vertical com os itens de `GetCreditos` (seção maior e dourada; nome com o papel em
-   letra menor ao lado ou embaixo), deslocada para cima por `GetSubidaDosCreditos`; no Tick, `AvancarCreditos` com o
+   letra menor ao lado ou embaixo). No Construct, `ComecarCreditos` (sem ele a segunda abertura fica parada no fim).
+   O topo da lista fica em Y = `GetPosicaoDosCreditos(1080)` (começa abaixo da tela); no Tick, `AvancarCreditos` com o
    botão de confirmar segurado; quando devolver verdadeiro, volta ao menu (`IrParaMenu`). Fundo: um cenário do jogo
    em câmera lenta, ou preto.
-3. Depois da última cena da história (os dois finais), abrir `WBP_Creditos`; no menu, um item "Créditos".
+3. No `WBP_Menu`, quando `ConsumirVitoria` for verdadeiro (PC-09), abrir `WBP_Creditos` logo depois da tela de
+   vitória: só a história vencida chega lá (a fase 4 avulsa não toca o final nem rola os créditos). No menu, um item
+   "Créditos".
 4. Conferir a obrigação da Unreal: o EULA da Epic pede algum aviso ou logotipo nos créditos ou na abertura? Se pedir,
    pôr como manda e anotar no diário.
 5. Toda vez que um asset com crédito entrar em `docs/licencas.csv`, rodar `python3 Tools/gerar-creditos.py` (o

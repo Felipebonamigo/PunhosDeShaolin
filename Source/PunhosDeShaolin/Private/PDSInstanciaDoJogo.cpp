@@ -528,6 +528,9 @@ void UPDSInstanciaDoJogo::IrParaMenu()
     bFaseAvulsa = false;
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
+    ComecarCreditos();
+    // Quem sai pela pausa leva o que a fase somou (tempo, itens, quedas, inimigos) até o arquivo.
+    Salvar();
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
 }
 
@@ -1405,6 +1408,18 @@ TArray<FPDSItemDosCreditos> UPDSInstanciaDoJogo::GetCreditos() const
         Saida.Add(Novo);
     }
     return Saida;
+}
+
+void UPDSInstanciaDoJogo::Shutdown()
+{
+    // Fechar o jogo no meio da fase não perde as estatísticas da sessão.
+    Salvar();
+    Super::Shutdown();
+}
+
+float UPDSInstanciaDoJogo::GetPosicaoDosCreditos(float AlturaDaTela) const
+{
+    return AlturaDaTela - RolagemDosCreditos.Subiu;
 }
 
 void UPDSInstanciaDoJogo::ComecarCreditos()
