@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — regras de combate puras. Ver PDSRegras.h.
 #include "PDSRegras.h"
+#include "PDSQuique.h"
 
 #include <algorithm>
 #include <cmath>
@@ -67,6 +68,15 @@ FAcertoResultado ResolverAcerto(const FAcertoEntrada& Golpe, const FAlvo& Alvo, 
         R.Reacao = EReacao::Lancado;
         R.VelocidadeVertical = Golpe.Lanca;
         R.VelocidadeHorizontal = Golpe.Recuo > 0.f ? Golpe.Recuo : RecuoPadrao;
+    }
+    else if (Alvo.NoAr && Golpe.Crava)
+    {
+        // Cravado: o malabarismo para baixo; a ponte faz quicar ao tocar o chão (Nucleo/PDSQuique.h).
+        R.Reacao = EReacao::Malabarismo;
+        R.VelocidadeVertical = -VelocidadeCravada;
+        R.VelocidadeHorizontal = 200.f;
+        R.Cravado = true;
+        R.Forte = true;
     }
     else if (Alvo.NoAr)
     {

@@ -57,6 +57,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAparar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPisao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPostura.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSQuique.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4662,6 +4663,65 @@ void Postura()
     CONFERIR(Achou);
 }
 
+void Quique()
+{
+    CasoAtual = "quique";
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 1e-2f; };
+    FQuique Q;
+    const FPlano Parede{ -1.f, 0.f };   // parede à direita (+X), normal apontando de volta
+    // Rápido contra a parede: quica; devagar ou de raspão: não.
+    CONFERIR(QuicaNaParede(Q, FPlano{ 800.f, 0.f }, Parede));
+    CONFERIR(!QuicaNaParede(Q, FPlano{ 300.f, 0.f }, Parede));
+    CONFERIR(!QuicaNaParede(Q, FPlano{ 100.f, 900.f }, Parede));
+    CONFERIR(!QuicaNaParede(Q, FPlano{ -800.f, 0.f }, Parede));   // indo embora da parede
+    CONFERIR(!QuicaNaParede(Q, FPlano{ 800.f, 0.f }, FPlano{ 0.f, 0.f }));
+    // A volta: o que ia contra volta com 45%; o que ia ao longo fica pela metade.
+    const FPlano Depois = VelocidadeDepoisDaParede(FPlano{ 800.f, 200.f }, Parede);
+    CONFERIR(Perto(Depois.X, -800.f * RetornoDaParede) && Perto(Depois.Y, 200.f * AtritoDaParede));
+    // A normal sem tamanho 1 dá o mesmo.
+    const FPlano Depois2 = VelocidadeDepoisDaParede(FPlano{ 800.f, 200.f }, FPlano{ -3.f, 0.f });
+    CONFERIR(Perto(Depois2.X, Depois.X) && Perto(Depois2.Y, Depois.Y));
+    // O golpe da parede: dano, sobe, fura a defesa; uma vez por voo.
+    const FAcertoEntrada Batida = AcertoDaParede(Q);
+    CONFERIR(Batida.Dano == DanoDaParede && Batida.Lanca == SubidaDaParede && Batida.IgnoraDefesa);
+    CONFERIR(!QuicaNaParede(Q, FPlano{ 800.f, 0.f }, Parede));
+    NovoVoo(Q);
+    CONFERIR(QuicaNaParede(Q, FPlano{ 800.f, 0.f }, Parede));
+    // Cravar: só monge no ar, golpe que derruba, alvo no ar, uma vez por voo.
+    CONFERIR(CravaNoChao(Q, true, true, true));
+    CONFERIR(!CravaNoChao(Q, false, true, true) && !CravaNoChao(Q, true, false, true) && !CravaNoChao(Q, true, true, false));
+    FAcertoEntrada Chute;
+    Chute.Dano = 10.f;
+    Chute.Derruba = true;
+    Chute.Crava = true;
+    FAlvo NoAr;
+    NoAr.Vida = 50.f;
+    NoAr.NoAr = true;
+    FAcertoResultado R = ResolverAcerto(Chute, NoAr, FDificuldade::Normal());
+    CONFERIR(R.Reacao == EReacao::Malabarismo && R.Cravado && R.VelocidadeVertical < 0.f);
+    // Sem cravar, o chute aéreo no ar é o malabarismo de sempre (para cima).
+    Chute.Crava = false;
+    R = ResolverAcerto(Chute, NoAr, FDificuldade::Normal());
+    CONFERIR(R.Reacao == EReacao::Malabarismo && !R.Cravado && R.VelocidadeVertical > 0.f);
+    // Tocou o chão cravado: quica uma vez; depois, não crava mais neste voo.
+    Q.VaiQuicarNoChao = true;
+    CONFERIR(!CravaNoChao(Q, true, true, true));
+    CONFERIR(QuicarAoTocarOChao(Q) && !QuicarAoTocarOChao(Q));
+    CONFERIR(!CravaNoChao(Q, true, true, true));
+    const FAcertoEntrada Chao = AcertoDoQuiqueNoChao();
+    CONFERIR(Chao.Lanca == SubidaDoQuiqueNoChao && Chao.Dano == DanoDoQuiqueNoChao && Chao.IgnoraDefesa);
+    // O quique lança de volta (Lancado), mesmo no ar.
+    FAlvo Caindo;
+    Caindo.Vida = 50.f;
+    Caindo.NoAr = true;
+    R = ResolverAcerto(Chao, Caindo, FDificuldade::Normal());
+    CONFERIR(R.Reacao == EReacao::Lancado && R.VelocidadeVertical == SubidaDoQuiqueNoChao);
+    // A velocidade cravada da regra bate com a do quique.
+    Chute.Crava = true;
+    R = ResolverAcerto(Chute, NoAr, FDificuldade::Normal());
+    CONFERIR(R.VelocidadeVertical == -VelocidadeCravada);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4743,6 +4803,7 @@ int main()
     Aparar();
     Pisao();
     Postura();
+    Quique();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

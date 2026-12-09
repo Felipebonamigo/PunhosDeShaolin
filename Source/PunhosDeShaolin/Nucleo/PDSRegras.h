@@ -114,6 +114,7 @@ struct FAcertoEntrada
     bool ComOPe = false;        // chute, investida, joelhada: o golpe arranca perna, não braço
     bool Especial = false;      // poder de chi: mais chance de arrancar
     bool NoChao = false;        // o pisão no caído (Nucleo/PDSPisao.h): resolve com ResolverPisao
+    bool Crava = false;         // no alvo no ar: em vez de subir, desce cravado e quica no chão (Nucleo/PDSQuique.h)
 };
 
 enum class EReacao
@@ -136,6 +137,7 @@ struct FAcertoResultado
     float VelocidadeHorizontal = 0; // cm/s, no sentido do golpe
     bool Forte = false;             // som e efeito de acerto forte
     bool Aparado = false;           // o alvo aparou (Nucleo/PDSAparar.h): não conta como acerto para quem bateu
+    bool Cravado = false;           // desceu cravado (VelocidadeVertical negativa): quica ao tocar o chão
 };
 
 // Velocidades fixas das reações, em cm/s (protótipo × 2,5).
