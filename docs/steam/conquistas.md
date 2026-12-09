@@ -43,4 +43,4 @@ tradução, depois que o Felipe aprovar os textos.
 | `GUARDIAO_DA_MEMORIA` | Guardião da Memória | Encontre as 8 relíquias escondidas nas fases. | não |
 | `MESTRE_DO_TEMPLO` | Mestre do Templo | Vença o Caminho do Mestre. | não |
 | `MAO_DE_SEDA` | Mão de Seda | Apare 25 golpes (defenda no instante em que o golpe chega). | não |
-| `QUEBRA_MURALHA` | Quebra-Muralha | Abra a guarda de 30 inimigos (bata em quem defende até a guarda quebrar). | não |
+| `QUEBRA_MURALHA` | Quebra-Muralha | Quebre 30 guardas (bata em quem defende até a guarda abrir). | não |

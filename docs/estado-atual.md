@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-67 e núcleo do quique (PC-68)
+- A IA que segura um golpe agora insiste na defesa (antes a guarda dela nunca quebrava); o monge que segura a defesa
+  volta a defender depois da quebra; o boneco de treino não conta para a conquista. 4422 conferências.
+- Quique na parede e no chão: núcleo em `Nucleo/PDSQuique.*` e cartão PC-68; a ponte vem a seguir.
+
 ## 09/12/2026: postura e guarda quebrada (PC-67)
 - Cada golpe defendido enche a postura; cheia, a guarda quebra e quem defendia fica aberto. Vale para monges e
   inimigos; aparar zera. Conquista "Quebra-Muralha" (agora 35) e dica (textos em **rascunho**). Núcleo em

@@ -436,7 +436,7 @@ fecho brutal do combo, o que o gênero pede. Regras em `Nucleo/PDSPisao.*`; o go
 Cada golpe defendido enche a postura de quem defende (um pouco por golpe, mais pelo peso dele). Cheia, a guarda
 quebra: quem defendia fica aberto, cambaleando, por pouco mais de um segundo (o chefe, metade). Sem defender nada
 por um segundo, a postura esvazia; aparar zera. Vale para os dois lados: o monge que só se esconde atrás da defesa
-quebra, e o inimigo que defende também cai depois de cinco ou seis socos seguidos. O Aprendiz enche mais devagar.
+quebra, e o inimigo que segura um golpe insiste na defesa até cair, depois de cinco ou seis socos. O Aprendiz enche mais devagar.
 Uma barra pequena perto do lutador mostra a postura quando ela não está vazia. Conquista "Quebra-Muralha" (30
 guardas abertas). Regras em `Nucleo/PDSPostura.*`.
 
