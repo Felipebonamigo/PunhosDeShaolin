@@ -36,7 +36,7 @@ def main():
     pasta = os.path.join(RAIZ, 'docs', 'steam')
     os.makedirs(pasta, exist_ok=True)
     with open(os.path.join(pasta, 'conquistas.csv'), 'w', encoding='utf-8', newline='') as saida:
-        escritor = csv.writer(saida)
+        escritor = csv.writer(saida, lineterminator='\n')
         escritor.writerow(['NomeDeApi', 'Nome', 'Descricao', 'Oculta', 'Id'])
         for linha in linhas:
             escritor.writerow([nome_de_api(linha['Id']), linha['Nome'], linha['Descricao'], linha['Oculta'], linha['Id']])
