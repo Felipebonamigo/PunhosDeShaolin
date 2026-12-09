@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-47 na nuvem (correr e investida)
+- Achado: no 3D o monge não corria (andar fixo, coluna Corrida sem uso) e a investida dos monges não tinha botão.
+  Núcleo `Nucleo/PDSCorrida.*`, testado; a ponte acerta a velocidade a cada quadro (Fúria incluída). 3622
+  conferências.
+
 ## 09/12/2026: PC-46 na nuvem (lista de golpes)
 - Núcleo `Nucleo/PDSListaDeGolpes.*`, testado: a lista da pausa por monge, com poderes e finalizações tirados das
   tabelas deles e o resto de `Data/ListaDeGolpes.csv` (texto em **rascunho**). 3599 conferências. Achado: a

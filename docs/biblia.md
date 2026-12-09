@@ -308,6 +308,12 @@ finalizações e o que se faz junto, com os ícones dos botões do perfil de que
 saem das tabelas deles, para a lista nunca mentir; o resto vem de `Data/ListaDeGolpes.csv` (textos em rascunho).
 Regras em `Nucleo/PDSListaDeGolpes.*`.
 
-## 31. Fora do escopo por ora
+## 31. Correr e investida
+
+Empurrar o analógico até o fim por um instante corre (no teclado, segurar a direção); correr é o andar vezes a razão
+Corrida/Velocidade de `Data/Lutadores.csv`, e a Fúria acelera os dois. Correndo, soco ou chute é a investida do
+monge (Voo do Dragão, Estocada), que derruba. Regras em `Nucleo/PDSCorrida.*`.
+
+## 32. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
