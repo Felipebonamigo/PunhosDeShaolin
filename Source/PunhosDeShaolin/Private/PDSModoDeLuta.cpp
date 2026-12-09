@@ -17,6 +17,7 @@
 #include "PDSFase.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
+#include "Misc/CoreDelegates.h"
 #include "PunhosDeShaolin.h"
 
 APDSModoDeLuta::APDSModoDeLuta()
@@ -29,6 +30,8 @@ void APDSModoDeLuta::StartPlay()
     Super::StartPlay();
     // Um controle que cai no meio da luta pausa o jogo.
     AvisoDeAparelho = IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddUObject(this, &APDSModoDeLuta::QuandoAparelhoMudar);
+    // O console suspende o jogo (o aparelho dorme, o jogador vai ao menu do sistema): volta pausado.
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &APDSModoDeLuta::QuandoForParaOFundo);
     // A janela que perde o foco pausa (fora do editor). Com o jogo pausado o relógio para, e tanto faz: já pausou.
     if (bPausarSemFoco && !GetWorld()->IsPlayInEditor())
     {
@@ -107,6 +110,7 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
 void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
 {
     IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().Remove(AvisoDeAparelho);
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
     if (Foto.Aberto)
     {
         DevolverCameraDaFoto();
@@ -327,6 +331,15 @@ void APDSModoDeLuta::ConferirFoco()
         AplicarPausa();
     }
     bTinhaFoco = bTemFoco;
+}
+
+void APDSModoDeLuta::QuandoForParaOFundo()
+{
+    if (!Pausa.Pausado)
+    {
+        PDS::Regras::PausarPorFoco(Pausa);
+        AplicarPausa();
+    }
 }
 
 void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho)

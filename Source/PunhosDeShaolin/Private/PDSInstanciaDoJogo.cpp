@@ -11,7 +11,11 @@
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/FileHelper.h"
+#include "OnlineSubsystem.h"
+#include "Interfaces/OnlineAchievementsInterface.h"
+#include "Interfaces/OnlineIdentityInterface.h"
 #include "Misc/Parse.h"
 #include "Misc/CommandLine.h"
 #include "HAL/FileManager.h"
@@ -69,6 +73,8 @@ void UPDSInstanciaDoJogo::Init()
     Super::Init();
     // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
     Progresso = LerProgresso(LerTextoSalvo());
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
+    PrepararConquistasDaPlataforma();
     if (LutadorDasTeclasPadrao)
     {
         GetDefault<APDSLutador>(LutadorDasTeclasPadrao)->AnotarPadroesEm(this);
@@ -1182,8 +1188,102 @@ void UPDSInstanciaDoJogo::ConferirAgora()
     {
         const FConquista* Conquista = AcharConquista(TabelaDeConquistas, Id);
         AoGanharConquista.Broadcast(FName(UTF8_TO_TCHAR(Id.c_str())), Conquista ? TextoDoNucleo(Conquista->Nome) : FText::GetEmpty());
+        DestravarNaPlataforma(Id);
     }
     // Conquista é rara: grava na hora (uma queda do jogo não a leva).
+    Salvar();
+}
+
+void UPDSInstanciaDoJogo::PrepararConquistasDaPlataforma()
+{
+    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    IOnlineIdentityPtr Identidade = Plataforma ? Plataforma->GetIdentityInterface() : nullptr;
+    if (!Plataforma || !Identidade || !Plataforma->GetAchievementsInterface())
+    {
+        UE_LOG(LogPunhos, Log, TEXT("Sem conquistas da plataforma (sem Online Subsystem): ficam só no jogo."));
+        return;
+    }
+    const int32 Usuario = UsuarioDoSalvo();
+    const FUniqueNetIdPtr Id = Identidade->GetUniquePlayerId(Usuario);
+    if (Id.IsValid())
+    {
+        QuandoEntrouNaPlataforma(Usuario, true, *Id, FString());
+        return;
+    }
+    // Ainda sem usuário (o subsistema Null, ou o console antes de escolher o perfil): entra e continua depois.
+    AvisoDeEntrada = Identidade->AddOnLoginCompleteDelegate_Handle(Usuario,
+        FOnLoginCompleteDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma));
+    Identidade->AutoLogin(Usuario);
+}
+
+void UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma(int32 Usuario, bool bOk, const FUniqueNetId& Id, const FString& Erro)
+{
+    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    if (Plataforma && AvisoDeEntrada.IsValid())
+    {
+        if (IOnlineIdentityPtr Identidade = Plataforma->GetIdentityInterface())
+        {
+            Identidade->ClearOnLoginCompleteDelegate_Handle(Usuario, AvisoDeEntrada);
+        }
+        AvisoDeEntrada.Reset();
+    }
+    IOnlineAchievementsPtr Conquistas = Plataforma ? Plataforma->GetAchievementsInterface() : nullptr;
+    if (!bOk || !Conquistas)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("Não entrei na plataforma (%s): as conquistas ficam só no jogo."), *Erro);
+        return;
+    }
+    Conquistas->QueryAchievements(Id, FOnQueryAchievementsCompleteDelegate::CreateUObject(this,
+        &UPDSInstanciaDoJogo::QuandoConsultouConquistas));
+}
+
+void UPDSInstanciaDoJogo::QuandoConsultouConquistas(const FUniqueNetId& Id, const bool bOk)
+{
+    if (!bOk)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("A plataforma não devolveu as conquistas: ficam só no jogo nesta sessão."));
+        return;
+    }
+    bPlataformaPronta = true;
+    // Regrava as ganhas: as que saíram sem internet (ou antes de entrar) sobem agora. Gravar de novo não faz mal.
+    for (const std::string& Ganha : Progresso.Conquistas.Ganhas)
+    {
+        ConquistasParaAPlataforma.AddUnique(UTF8_TO_TCHAR(NomeDeApiDaConquista(Ganha).c_str()));
+    }
+    EnviarConquistasDaPlataforma();
+}
+
+void UPDSInstanciaDoJogo::DestravarNaPlataforma(const std::string& IdDaConquista)
+{
+    ConquistasParaAPlataforma.AddUnique(UTF8_TO_TCHAR(NomeDeApiDaConquista(IdDaConquista).c_str()));
+    if (bPlataformaPronta)
+    {
+        EnviarConquistasDaPlataforma();
+    }
+}
+
+void UPDSInstanciaDoJogo::EnviarConquistasDaPlataforma()
+{
+    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    IOnlineIdentityPtr Identidade = Plataforma ? Plataforma->GetIdentityInterface() : nullptr;
+    IOnlineAchievementsPtr Conquistas = Plataforma ? Plataforma->GetAchievementsInterface() : nullptr;
+    const FUniqueNetIdPtr Id = Identidade ? Identidade->GetUniquePlayerId(UsuarioDoSalvo()) : nullptr;
+    if (!Conquistas || !Id.IsValid() || ConquistasParaAPlataforma.IsEmpty())
+    {
+        return;
+    }
+    FOnlineAchievementsWriteRef Escrita = MakeShared<FOnlineAchievementsWrite, ESPMode::ThreadSafe>();
+    for (const FString& Nome : ConquistasParaAPlataforma)
+    {
+        Escrita->SetFloatStat(FName(*Nome), 100.f);     // 100% = destravada
+    }
+    ConquistasParaAPlataforma.Reset();
+    Conquistas->WriteAchievements(*Id, Escrita);
+}
+
+void UPDSInstanciaDoJogo::QuandoForParaOFundo()
+{
+    // O console pode fechar o jogo dormindo sem avisar de novo: o progresso vai já.
     Salvar();
 }
 
@@ -1653,6 +1753,14 @@ void UPDSInstanciaDoJogo::Shutdown()
 {
     FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
     FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
+    if (IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get())
+    {
+        if (IOnlineIdentityPtr Identidade = Plataforma->GetIdentityInterface())
+        {
+            Identidade->ClearOnLoginCompleteDelegate_Handle(UsuarioDoSalvo(), AvisoDeEntrada);
+        }
+    }
     // Fechar o jogo no meio da fase não perde as estatísticas da sessão.
     Salvar();
     Super::Shutdown();

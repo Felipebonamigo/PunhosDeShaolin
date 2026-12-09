@@ -142,6 +142,8 @@ private:
     float PesoDoPosAntesDaFoto = 1.f;
     void AplicarPausa();
     void QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho);
+    // O console suspendeu o jogo: pausa (volta pausado, como quando a janela perde o foco no PC).
+    void QuandoForParaOFundo();
 
     PDS::Regras::FPausa Pausa;
     FDelegateHandle AvisoDeAparelho;

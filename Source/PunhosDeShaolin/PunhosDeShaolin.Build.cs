@@ -20,8 +20,9 @@ public class PunhosDeShaolin : ModuleRules
 		// EngineSettings: UGameMapsSettings, para mandar o controle 0 ao jogador 2 quando o 1 está no teclado.
 		// ApplicationCore: IPlatformInputDeviceMapper, para contar os controles conectados.
 		// MoviePlayer, UMG, Slate e SlateCore: a tela de carregamento entre as fases (UPDSInstanciaDoJogo).
+		// OnlineSubsystem e OnlineSubsystemUtils: as conquistas na plataforma (Steam; nos consoles, a mesma interface).
 		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule", "EngineSettings", "ApplicationCore",
-			"MoviePlayer", "UMG", "Slate", "SlateCore" });
+			"MoviePlayer", "UMG", "Slate", "SlateCore", "OnlineSubsystem", "OnlineSubsystemUtils" });
 
 		// Data/*.csv vai dentro do pacote (UFS), em todas as plataformas: o jogo lê as tabelas na hora do Play pelo
 		// FPaths::ProjectDir()/Data, e nos consoles não há arquivo solto ao lado do executável. A lista é feita quando o

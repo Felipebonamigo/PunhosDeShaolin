@@ -19,6 +19,8 @@
 #include "PDSTipos.h"
 #include "PDSInstanciaDoJogo.generated.h"
 
+class FUniqueNetId;
+
 class APDSLutador;
 class USoundClass;
 class USoundMix;
@@ -693,6 +695,22 @@ private:
     static const FString NomeDoSalvo;
     static const FString NomeDaReserva;
     static int32 UsuarioDoSalvo();
+
+    // ── Conquistas na plataforma (Steam; nos consoles, a mesma interface) ──
+    // Pelo Online Subsystem da Unreal: entra com o usuário, consulta as conquistas (a Steam exige antes de gravar),
+    // e então grava as ganhas, pelo nome de API (NomeDeApiDaConquista). Sem subsistema (ou sem conquistas nele),
+    // não faz nada. Ao ficar pronto, regrava todas as ganhas (as do jogo sem internet sobem depois).
+    void PrepararConquistasDaPlataforma();
+    void QuandoEntrouNaPlataforma(int32 Usuario, bool bOk, const FUniqueNetId& Id, const FString& Erro);
+    void QuandoConsultouConquistas(const FUniqueNetId& Id, const bool bOk);
+    void DestravarNaPlataforma(const std::string& IdDaConquista);
+    void EnviarConquistasDaPlataforma();
+    bool bPlataformaPronta = false;
+    TArray<FString> ConquistasParaAPlataforma;     // nomes de API
+    FDelegateHandle AvisoDeEntrada;
+
+    // O console vai dormir (ou o jogo vai para o fundo no celular do sistema): grava já.
+    void QuandoForParaOFundo();
 
     PDS::Regras::FProgresso Progresso;
     bool bMudo = false;
