@@ -1,7 +1,10 @@
 // PUNHOS DE SHAOLIN — a instância do jogo. Ver PDSInstanciaDoJogo.h.
 #include "PDSInstanciaDoJogo.h"
 #include "Async/Async.h"
-#include "HAL/ThreadSafeCounter.h"
+#include "Async/TaskGraphInterfaces.h"
+#include "Containers/Ticker.h"
+#include "PlatformFeatures.h"
+#include "SaveGameSystem.h"
 #include "PDSCaminhoDoMestre.h"
 
 #include "Blueprint/UserWidget.h"
@@ -79,6 +82,7 @@ void UPDSInstanciaDoJogo::Init()
     Progresso = LerProgresso(LerTextoSalvo());
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
+    RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
     // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador.
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
     {
@@ -372,6 +376,10 @@ std::string UPDSInstanciaDoJogo::LerTextoSalvo() const
 
 void UPDSInstanciaDoJogo::Salvar() const
 {
+    if (bDesligando)
+    {
+        return;     // o Shutdown já grava na hora
+    }
     const std::string Texto = EscreverProgresso(Progresso);
     if (PedirGravacao(Gravacao, Texto, FPlatformTime::Seconds()))
     {
@@ -379,18 +387,35 @@ void UPDSInstanciaDoJogo::Salvar() const
     }
 }
 
-void UPDSInstanciaDoJogo::SalvarNaHora() const
+void UPDSInstanciaDoJogo::SalvarNaHora(bool bReabrir) const
 {
-    // Uma gravação em segundo plano que terminasse depois desta poria o texto velho por cima: espera ela acabar
-    // (no máximo 2 s; ela grava em outra thread, então esperar aqui não a trava).
-    const double Limite = FPlatformTime::Seconds() + 2.0;
-    while (GravacoesEmVoo->GetValue() > 0 && FPlatformTime::Seconds() < Limite)
+    // Fecha a fila e espera a gravação em curso terminar (até 1 s), atendendo as respostas que chegam na thread do
+    // jogo: gravar por cima de uma em curso poderia misturar os arquivos, ou deixar a velha por cima.
+    FecharFila(Gravacao);
+    const double Limite = FPlatformTime::Seconds() + 1.0;
+    while (Gravacao.Gravando && FPlatformTime::Seconds() < Limite)
     {
-        FPlatformProcess::Sleep(0.005f);
+        FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+        if (Gravacao.Gravando)
+        {
+            FPlatformProcess::Sleep(0.005f);
+        }
     }
     const std::string Texto = EscreverProgresso(Progresso);
+    if (Gravacao.Gravando)
+    {
+        // A em curso não terminou: não grava por cima. Se o jogo segue, o texto novo entra na fila depois dela.
+        UE_LOG(LogPunhos, Warning, TEXT("A gravação em segundo plano não terminou a tempo: %s."),
+            bReabrir ? TEXT("o progresso novo vai depois dela") : TEXT("o progresso desde a última gravação pode se perder"));
+        if (bReabrir)
+        {
+            Gravacao.Fechada = false;
+            PedirGravacao(Gravacao, Texto, FPlatformTime::Seconds());
+        }
+        return;
+    }
     const bool bDeuCerto = GravarBytesNaHora(Texto);
-    GravarNaHora(Gravacao, Texto, FPlatformTime::Seconds(), bDeuCerto);
+    GravouNaHora(Gravacao, FPlatformTime::Seconds(), bDeuCerto, bReabrir);
     if (bDeuCerto)
     {
         TirarOArquivoAntigo();
@@ -415,34 +440,67 @@ bool UPDSInstanciaDoJogo::GravarBytesNaHora(const std::string& Texto) const
 
 void UPDSInstanciaDoJogo::GravarEmSegundoPlano(const std::string& Texto) const
 {
-    // Numa thread de trabalho, como a própria Unreal faz no AsyncSaveGameToSlot: o salvo da plataforma (SaveGame) não
-    // mexe em UObject. A resposta volta na thread do jogo; a instância pode já ter ido embora (jogo fechando).
-    TArray<uint8> Bytes;
-    Bytes.Append(reinterpret_cast<const uint8*>(Texto.data()), static_cast<int32>(Texto.size()));
-    const int32 Usuario = UsuarioDoSalvo();
-    const TWeakObjectPtr<UPDSInstanciaDoJogo> Fraco(const_cast<UPDSInstanciaDoJogo*>(this));
-    TSharedRef<FThreadSafeCounter> Contador = GravacoesEmVoo;
-    Contador->Increment();
-    const FString Principal = NomeDoSalvo;
-    const FString Reserva = NomeDaReserva;
-    Async(EAsyncExecution::ThreadPool, [Bytes = MoveTemp(Bytes), Usuario, Fraco, Contador, Principal, Reserva]()
+    // Pelo SaveGameAsync da plataforma (o mesmo caminho do AsyncSaveGameToSlot da Unreal): no PC, a implementação
+    // genérica grava numa tarefa de trabalho; nos consoles, a API nativa de cada um. O usuário é resolvido aqui, na
+    // thread do jogo. A resposta volta na thread do jogo; a instância pode já ter ido embora (jogo fechando).
+    ISaveGameSystem* Sistema = IPlatformFeaturesModule::Get().GetSaveGameSystem();
+    if (!Sistema)
     {
-        const bool bPrincipal = UGameplayStatics::SaveDataToSlot(Bytes, Principal, Usuario);
-        const bool bReserva = UGameplayStatics::SaveDataToSlot(Bytes, Reserva, Usuario);
-        Contador->Decrement();
-        if (!bPrincipal || !bReserva)
+        QuandoGravou(GravarBytesNaHora(Texto));
+        return;
+    }
+    TSharedRef<TArray<uint8>> Bytes = MakeShared<TArray<uint8>>();
+    Bytes->Append(reinterpret_cast<const uint8*>(Texto.data()), static_cast<int32>(Texto.size()));
+    const FPlatformUserId Usuario = FPlatformMisc::GetPlatformUserForUserIndex(UsuarioDoSalvo());
+    const TWeakObjectPtr<const UPDSInstanciaDoJogo> Fraco(this);
+    const FString Reserva = NomeDaReserva;
+    const double Inicio = FPlatformTime::Seconds();
+    const auto Responder = [Fraco, Inicio](bool bDeuCerto)
+    {
+        const auto NaThreadDoJogo = [Fraco, Inicio, bDeuCerto]()
         {
-            UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar o progresso em segundo plano (%s: %d, %s: %d)."), *Principal,
-                bPrincipal ? 1 : 0, *Reserva, bReserva ? 1 : 0);
-        }
-        AsyncTask(ENamedThreads::GameThread, [Fraco, bDeuCerto = bPrincipal && bReserva]()
-        {
+            UE_LOG(LogPunhos, Log, TEXT("Progresso gravado em segundo plano em %.0f ms (%s)."),
+                (FPlatformTime::Seconds() - Inicio) * 1000.0, bDeuCerto ? TEXT("certo") : TEXT("falhou"));
             if (const UPDSInstanciaDoJogo* Instancia = Fraco.Get())
             {
                 Instancia->QuandoGravou(bDeuCerto);
             }
+        };
+        if (IsInGameThread())
+        {
+            NaThreadDoJogo();
+        }
+        else
+        {
+            AsyncTask(ENamedThreads::GameThread, NaThreadDoJogo);
+        }
+    };
+    // As duas cópias, uma depois da outra (a reserva só começa quando a principal terminou).
+    Sistema->SaveGameAsync(false, *NomeDoSalvo, Usuario, Bytes,
+        [Sistema, Bytes, Reserva, Responder](const FString& Nome, FPlatformUserId Quem, bool bPrincipal)
+        {
+            Sistema->SaveGameAsync(false, *Reserva, Quem, Bytes,
+                [Responder, bPrincipal, Nome](const FString& NomeDaCopia, FPlatformUserId, bool bCopia)
+                {
+                    if (!bPrincipal || !bCopia)
+                    {
+                        UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar o progresso em segundo plano (%s: %d, %s: %d)."),
+                            *Nome, bPrincipal ? 1 : 0, *NomeDaCopia, bCopia ? 1 : 0);
+                    }
+                    Responder(bPrincipal && bCopia);
+                });
         });
-    });
+}
+
+bool UPDSInstanciaDoJogo::PassarTempoDoSalvo(float DeltaSeconds)
+{
+    // O respiro antes de tentar de novo uma gravação que falhou.
+    std::string Proximo;
+    if (!bDesligando && PassarTempoDaGravacao(Gravacao, FPlatformTime::Seconds(), Proximo))
+    {
+        GravarEmSegundoPlano(Proximo);
+    }
+    return true;
 }
 
 void UPDSInstanciaDoJogo::QuandoGravou(bool bDeuCerto) const
@@ -1530,8 +1588,8 @@ void UPDSInstanciaDoJogo::QuandoGravouConquistas(const FUniqueNetId& Id, bool bO
 
 void UPDSInstanciaDoJogo::QuandoForParaOFundo()
 {
-    // O console pode fechar o jogo dormindo sem avisar de novo: o progresso vai já, sem esperar a fila.
-    SalvarNaHora();
+    // O console pode fechar o jogo dormindo sem avisar de novo: o progresso vai já.
+    SalvarNaHora(true);
 }
 
 void UPDSInstanciaDoJogo::Medir(FName Medida, int64 Quanto)
@@ -2019,7 +2077,8 @@ void UPDSInstanciaDoJogo::Shutdown()
         }
     }
     // Fechar o jogo no meio da fase não perde as estatísticas da sessão.
-    SalvarNaHora();
+    SalvarNaHora(false);
+    FTSTicker::GetCoreTicker().RemoveTicker(RelogioDoSalvo);
     Super::Shutdown();
 }
 

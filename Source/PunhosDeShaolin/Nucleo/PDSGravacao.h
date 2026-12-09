@@ -2,13 +2,15 @@
 // (ver PDSRegras.h).
 //
 // Nos consoles, gravar na thread do jogo trava a imagem, e as plataformas pedem um aviso na tela enquanto grava (e
-// que o jogador não desligue nessa hora). A ponte grava em segundo plano; aqui ficam as regras da fila:
+// que o jogador não desligue nessa hora). A ponte grava pelo SaveGameAsync da plataforma; aqui ficam as regras da fila:
 // - uma gravação de cada vez; pedido que chega no meio fica pendente, e só o mais novo vale (o texto é o progresso
 //   inteiro, então o mais novo já contém os anteriores);
-// - gravação que falhou é tentada de novo, até MaximoDeTentativas seguidas; depois disso o aviso vira de erro;
-// - a gravação na hora (o jogo indo para o fundo ou fechando) não espera a fila; se havia uma em segundo plano, o
-//   texto novo fica pendente para ser regravado depois dela, para a velha não ficar por cima;
-// - o aviso fica pelo menos TempoMinimoDoAviso na tela, mesmo que a gravação seja instantânea (senão pisca).
+// - gravação que falhou é tentada de novo depois de um respiro (0,5 s, 1 s), até MaximoDeTentativas falhas seguidas
+//   (contadas na fila, não por texto); depois disso, o aviso de erro;
+// - a gravação na hora (o jogo indo para o fundo ou fechando) fecha a fila: o pendente sai (o texto da hora é mais
+//   novo), a em curso termina sem nova tentativa, e só então se grava na hora; a fila reabre depois, se o jogo segue;
+// - o aviso fica pelo menos TempoMinimoDoAviso na tela, mesmo que a gravação seja instantânea (senão pisca), e dá
+//   lugar ao de erro quando há erro.
 #pragma once
 
 #include <string>
@@ -20,6 +22,7 @@ namespace Regras
 
 constexpr double TempoMinimoDoAviso = 1.5;     // s
 constexpr double TempoDoAvisoDeErro = 5.0;     // s
+constexpr double RespiroDaNovaTentativa = 0.5; // s, vezes o número de falhas seguidas
 constexpr int MaximoDeTentativas = 3;
 
 struct FGravacao
@@ -28,25 +31,32 @@ struct FGravacao
     std::string EmCurso;            // o texto que está sendo gravado (para tentar de novo)
     bool TemPendente = false;
     std::string Pendente;
-    int Tentativas = 0;             // falhas seguidas do texto em curso
+    double EsperarAte = -1.0e9;     // respiro antes da nova tentativa (o pendente espera até aqui)
+    int Falhas = 0;                 // falhas seguidas na fila
+    bool Fechada = false;           // a gravação na hora fechou a fila: nada novo começa
     double InicioDoAviso = -1.0e9;  // quando começou a última gravação (s, relógio real)
     double FimDoAviso = -1.0e9;     // quando terminou (ou o futuro, enquanto grava)
-    double ErroAte = -1.0e9;        // até quando mostrar "não deu para salvar"
+    double ErroAte = -1.0e9;        // até quando mostrar "não foi possível salvar"
     int Gravacoes = 0;              // gravações que deram certo (registro)
 };
 
-// Pede para gravar o texto. Verdadeiro: a ponte começa a gravar Texto já. Falso: ficou pendente (há uma em curso).
+// Pede para gravar o texto. Verdadeiro: a ponte começa a gravar Texto já. Falso: ficou pendente (há uma em curso, a
+// fila espera o respiro de uma falha, ou está fechada).
 bool PedirGravacao(FGravacao& Estado, const std::string& Texto, double Agora);
 
-// A gravação em segundo plano terminou. Verdadeiro: há outra a começar já, com o texto em Proximo (a pendente ou a
-// mesma de novo, depois de uma falha).
+// A gravação em curso terminou. Verdadeiro: há outra a começar já, com o texto em Proximo (a pendente). Uma falha
+// guarda o texto para depois do respiro (PassarTempoDaGravacao).
 bool TerminouGravacao(FGravacao& Estado, bool bDeuCerto, double Agora, std::string& Proximo);
 
-// A gravação na hora (síncrona): a ponte grava Texto já, sem esperar. Se havia uma em segundo plano, Texto fica
-// pendente para depois dela.
-void GravarNaHora(FGravacao& Estado, const std::string& Texto, double Agora, bool bDeuCerto);
+// Chamado de tempos em tempos: verdadeiro quando o respiro acabou e há um texto esperando para começar.
+bool PassarTempoDaGravacao(FGravacao& Estado, double Agora, std::string& Proximo);
 
-bool AvisoDeSalvandoVisivel(const FGravacao& Estado, double Agora);
+// A gravação na hora, em dois passos: fechar a fila (o pendente sai; a ponte espera a em curso terminar, se houver)
+// e anotar o resultado da gravação síncrona. bReabrir: o jogo segue (foi para o fundo); falso no fechamento.
+void FecharFila(FGravacao& Estado);
+void GravouNaHora(FGravacao& Estado, double Agora, bool bDeuCerto, bool bReabrir);
+
+bool AvisoDeSalvandoVisivel(const FGravacao& Estado, double Agora);   // falso enquanto o de erro está na tela
 bool AvisoDeErroVisivel(const FGravacao& Estado, double Agora);
 
 } // namespace Regras

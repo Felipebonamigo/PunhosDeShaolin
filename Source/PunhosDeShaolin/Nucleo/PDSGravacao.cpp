@@ -11,7 +11,7 @@ namespace
 
 void Comecar(FGravacao& Estado, const std::string& Texto, double Agora)
 {
-    if (!Estado.Gravando)
+    if (!Estado.Gravando && Agora >= Estado.FimDoAviso)
     {
         Estado.InicioDoAviso = Agora;
     }
@@ -20,17 +20,26 @@ void Comecar(FGravacao& Estado, const std::string& Texto, double Agora)
     Estado.FimDoAviso = 1.0e18;
 }
 
+bool TirarPendente(FGravacao& Estado, double Agora, std::string& Proximo)
+{
+    if (Estado.Fechada || Estado.Gravando || !Estado.TemPendente || Agora < Estado.EsperarAte) return false;
+    Proximo = Estado.Pendente;
+    Estado.TemPendente = false;
+    Estado.Pendente.clear();
+    Comecar(Estado, Proximo, Agora);
+    return true;
+}
+
 } // namespace
 
 bool PedirGravacao(FGravacao& Estado, const std::string& Texto, double Agora)
 {
-    if (Estado.Gravando)
+    if (Estado.Gravando || Estado.Fechada || Agora < Estado.EsperarAte)
     {
         Estado.TemPendente = true;
         Estado.Pendente = Texto;
         return false;
     }
-    Estado.Tentativas = 0;
     Comecar(Estado, Texto, Agora);
     return true;
 }
@@ -39,70 +48,79 @@ bool TerminouGravacao(FGravacao& Estado, bool bDeuCerto, double Agora, std::stri
 {
     if (!Estado.Gravando)
     {
-        return false;   // resposta perdida (o jogo já tinha fechado a fila): nada a fazer
+        return false;   // resposta perdida: nada a fazer
     }
+    const std::string Feito = Estado.EmCurso;
+    Estado.Gravando = false;
+    Estado.EmCurso.clear();
     if (bDeuCerto)
     {
         ++Estado.Gravacoes;
-        Estado.Tentativas = 0;
+        Estado.Falhas = 0;
+        Estado.ErroAte = -1.0e9;
+        Estado.EsperarAte = -1.0e9;
     }
     else
     {
-        ++Estado.Tentativas;
-        // Sem um texto mais novo esperando, tenta o mesmo de novo, até o limite.
-        if (!Estado.TemPendente && Estado.Tentativas < MaximoDeTentativas)
+        ++Estado.Falhas;
+        if (Estado.Falhas >= MaximoDeTentativas)
         {
-            Proximo = Estado.EmCurso;
-            Comecar(Estado, Proximo, Agora);
-            return true;
-        }
-        if (Estado.Tentativas >= MaximoDeTentativas)
-        {
+            // Desiste deste texto; um pedido novo (ou o pendente, mais novo) tenta outra vez do zero.
             Estado.ErroAte = Agora + TempoDoAvisoDeErro;
+            Estado.Falhas = 0;
+        }
+        else
+        {
+            if (!Estado.TemPendente && !Estado.Fechada)
+            {
+                Estado.TemPendente = true;
+                Estado.Pendente = Feito;
+            }
+            Estado.EsperarAte = Agora + RespiroDaNovaTentativa * Estado.Falhas;
         }
     }
-    if (Estado.TemPendente)
-    {
-        Proximo = Estado.Pendente;
-        Estado.TemPendente = false;
-        Estado.Pendente.clear();
-        if (bDeuCerto || Estado.Tentativas >= MaximoDeTentativas) Estado.Tentativas = 0;
-        Comecar(Estado, Proximo, Agora);
-        return true;
-    }
-    Estado.Gravando = false;
-    Estado.EmCurso.clear();
-    Estado.Tentativas = 0;
-    Estado.FimDoAviso = Agora;
+    if (TirarPendente(Estado, Agora, Proximo)) return true;
+    if (!Estado.TemPendente || Estado.Fechada) Estado.FimDoAviso = Agora;
     return false;
 }
 
-void GravarNaHora(FGravacao& Estado, const std::string& Texto, double Agora, bool bDeuCerto)
+bool PassarTempoDaGravacao(FGravacao& Estado, double Agora, std::string& Proximo)
 {
-    if (Estado.Gravando)
-    {
-        // A de segundo plano pode terminar depois desta e ficar por cima: regrava o texto novo depois dela.
-        Estado.TemPendente = true;
-        Estado.Pendente = Texto;
-    }
-    else
+    return TirarPendente(Estado, Agora, Proximo);
+}
+
+void FecharFila(FGravacao& Estado)
+{
+    Estado.Fechada = true;
+    Estado.TemPendente = false;
+    Estado.Pendente.clear();
+}
+
+void GravouNaHora(FGravacao& Estado, double Agora, bool bDeuCerto, bool bReabrir)
+{
+    if (!Estado.Gravando && Agora >= Estado.FimDoAviso)
     {
         Estado.InicioDoAviso = Agora;
-        Estado.FimDoAviso = Agora;
     }
+    if (!Estado.Gravando) Estado.FimDoAviso = Agora;
     if (bDeuCerto)
     {
         ++Estado.Gravacoes;
+        Estado.Falhas = 0;
+        Estado.ErroAte = -1.0e9;
+        Estado.EsperarAte = -1.0e9;
     }
     else
     {
         Estado.ErroAte = Agora + TempoDoAvisoDeErro;
     }
+    Estado.Fechada = !bReabrir;
 }
 
 bool AvisoDeSalvandoVisivel(const FGravacao& Estado, double Agora)
 {
-    if (Estado.Gravando) return true;
+    if (AvisoDeErroVisivel(Estado, Agora)) return false;
+    if (Estado.Gravando || Estado.TemPendente) return true;
     const double Ate = Estado.FimDoAviso > Estado.InicioDoAviso + TempoMinimoDoAviso
         ? Estado.FimDoAviso : Estado.InicioDoAviso + TempoMinimoDoAviso;
     return Agora >= Estado.InicioDoAviso && Agora < Ate;

@@ -5045,41 +5045,65 @@ void Gravacao()
     CONFERIR(AvisoDeSalvandoVisivel(G, 25.0));
     CONFERIR(!TerminouGravacao(G, true, 26.0, Proximo));
     CONFERIR(!AvisoDeSalvandoVisivel(G, 26.0));
-    // Pedidos no meio: só o mais novo vale, e começa assim que a em curso termina.
+    // Pedidos no meio: só o mais novo vale, e começa assim que a em curso termina; o aviso não recomeça.
     CONFERIR(PedirGravacao(G, "v3", 30.0));
     CONFERIR(!PedirGravacao(G, "v4", 30.1));
     CONFERIR(!PedirGravacao(G, "v5", 30.2));
     CONFERIR(TerminouGravacao(G, true, 30.3, Proximo) && Proximo == "v5");
     CONFERIR(G.Gravando && G.EmCurso == "v5" && !G.TemPendente);
-    CONFERIR(G.InicioDoAviso == 30.0);   // o aviso não recomeça no meio
+    CONFERIR(G.InicioDoAviso == 30.0);
     CONFERIR(!TerminouGravacao(G, true, 30.4, Proximo));
     CONFERIR(G.Gravacoes == 4);
-    // Falha: tenta o mesmo de novo, até o limite; depois, o aviso de erro.
+    // Falha: o mesmo texto de novo depois do respiro (0,5 s, depois 1 s), até 3 falhas; depois, o erro.
     CONFERIR(PedirGravacao(G, "v6", 40.0));
-    CONFERIR(TerminouGravacao(G, false, 40.1, Proximo) && Proximo == "v6");
-    CONFERIR(TerminouGravacao(G, false, 40.2, Proximo) && Proximo == "v6");
-    CONFERIR(!AvisoDeErroVisivel(G, 40.2));
-    CONFERIR(!TerminouGravacao(G, false, 40.3, Proximo));
-    CONFERIR(!G.Gravando && AvisoDeErroVisivel(G, 41.0) && !AvisoDeErroVisivel(G, 40.3 + TempoDoAvisoDeErro + 0.01));
-    // Falha com um texto mais novo esperando: vai o novo, sem erro.
-    CONFERIR(PedirGravacao(G, "v7", 50.0));
-    CONFERIR(!PedirGravacao(G, "v8", 50.1));
-    CONFERIR(TerminouGravacao(G, false, 50.2, Proximo) && Proximo == "v8");
-    CONFERIR(!TerminouGravacao(G, true, 50.3, Proximo));
-    CONFERIR(!AvisoDeErroVisivel(G, 50.4) && G.Tentativas == 0);
-    // Na hora, sem nada em curso: aviso mínimo e nada pendente.
-    GravarNaHora(G, "v9", 60.0, true);
-    CONFERIR(!G.Gravando && !G.TemPendente && AvisoDeSalvandoVisivel(G, 60.5));
-    // Na hora com uma em segundo plano: o texto novo é regravado depois dela, para a velha não ficar por cima.
-    CONFERIR(PedirGravacao(G, "v10", 70.0));
-    GravarNaHora(G, "v11", 70.1, true);
-    CONFERIR(G.TemPendente && G.Pendente == "v11");
-    CONFERIR(TerminouGravacao(G, true, 70.2, Proximo) && Proximo == "v11");
-    CONFERIR(!TerminouGravacao(G, true, 70.3, Proximo));
-    GravarNaHora(G, "v12", 80.0, false);
-    CONFERIR(AvisoDeErroVisivel(G, 80.1));
+    CONFERIR(!TerminouGravacao(G, false, 40.1, Proximo));
+    CONFERIR(G.TemPendente && G.Pendente == "v6" && AvisoDeSalvandoVisivel(G, 40.2));
+    CONFERIR(!PassarTempoDaGravacao(G, 40.5, Proximo));
+    CONFERIR(PassarTempoDaGravacao(G, 40.6, Proximo) && Proximo == "v6");
+    CONFERIR(!TerminouGravacao(G, false, 40.7, Proximo));
+    CONFERIR(!PassarTempoDaGravacao(G, 41.6, Proximo));
+    // Um pedido no respiro espera o respiro e substitui o texto que falhou.
+    CONFERIR(!PedirGravacao(G, "v7", 41.0));
+    CONFERIR(PassarTempoDaGravacao(G, 41.7, Proximo) && Proximo == "v7");
+    CONFERIR(!AvisoDeErroVisivel(G, 41.7));
+    CONFERIR(!TerminouGravacao(G, false, 41.8, Proximo));
+    CONFERIR(!G.Gravando && !G.TemPendente && AvisoDeErroVisivel(G, 42.0));
+    CONFERIR(!AvisoDeSalvandoVisivel(G, 42.0));      // o de erro toma o lugar
+    CONFERIR(!AvisoDeErroVisivel(G, 41.8 + TempoDoAvisoDeErro + 0.01) && G.Falhas == 0);
+    // Uma boa depois do erro apaga o erro na hora.
+    CONFERIR(PedirGravacao(G, "v8", 43.0));
+    CONFERIR(!TerminouGravacao(G, true, 43.1, Proximo));
+    CONFERIR(!AvisoDeErroVisivel(G, 43.2));
+    // Falha com um texto mais novo esperando: o novo vai depois do respiro, no lugar do que falhou.
+    CONFERIR(PedirGravacao(G, "v9", 50.0));
+    CONFERIR(!PedirGravacao(G, "v10", 50.1));
+    CONFERIR(!TerminouGravacao(G, false, 50.2, Proximo) && G.Pendente == "v10");
+    CONFERIR(PassarTempoDaGravacao(G, 50.8, Proximo) && Proximo == "v10");
+    CONFERIR(!TerminouGravacao(G, true, 50.9, Proximo) && G.Falhas == 0);
+    // Na hora, sem nada em curso: aviso mínimo.
+    FecharFila(G);
+    CONFERIR(!G.Gravando);
+    GravouNaHora(G, 60.0, true, true);
+    CONFERIR(!G.Fechada && AvisoDeSalvandoVisivel(G, 60.5) && !AvisoDeSalvandoVisivel(G, 61.6));
+    // Na hora com uma em curso e uma pendente: a pendente sai, a em curso termina sem puxar outra.
+    CONFERIR(PedirGravacao(G, "v11", 70.0));
+    CONFERIR(!PedirGravacao(G, "v12", 70.05));
+    FecharFila(G);
+    CONFERIR(!G.TemPendente);
+    CONFERIR(!PedirGravacao(G, "v13", 70.06));       // fechada: nada começa
+    G.TemPendente = false;
+    CONFERIR(!TerminouGravacao(G, false, 70.1, Proximo));   // falhou, mas fechada: sem nova tentativa
+    CONFERIR(!G.Gravando && !G.TemPendente);
+    GravouNaHora(G, 70.2, true, false);               // o jogo fechando: a fila fica fechada
+    CONFERIR(G.Fechada && !PedirGravacao(G, "v14", 70.3));
+    CONFERIR(!PassarTempoDaGravacao(G, 80.0, Proximo));
+    // A na hora que falha mostra o erro, e não o salvando.
+    FGravacao H;
+    FecharFila(H);
+    GravouNaHora(H, 90.0, false, true);
+    CONFERIR(AvisoDeErroVisivel(H, 90.1) && !AvisoDeSalvandoVisivel(H, 90.1));
     // Resposta perdida, sem nada em curso: ignorada.
-    CONFERIR(!TerminouGravacao(G, true, 90.0, Proximo) && !G.Gravando);
+    CONFERIR(!TerminouGravacao(H, true, 91.0, Proximo) && !H.Gravando);
 }
 
 int main()

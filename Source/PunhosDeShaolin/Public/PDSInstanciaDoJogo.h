@@ -9,7 +9,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
-#include "HAL/ThreadSafeCounter.h"
+#include "Containers/Ticker.h"
 #include "InputCoreTypes.h"
 #include "PDSCarregamento.h"
 #include "PDSDesenhosDeBotao.h"
@@ -718,16 +718,17 @@ private:
     // Confere a tabela; avisa e grava se saiu alguma nova.
     void ConferirAgora();
     // Grava em segundo plano (Nucleo/PDSGravacao.h): uma de cada vez, só a mais nova esperando, com o aviso de
-    // "salvando". SalvarNaHora grava já, na thread do jogo: para o jogo indo para o fundo, "Sair" e o fechamento.
+    // "salvando". SalvarNaHora grava já, na thread do jogo: para o jogo indo para o fundo e o fechamento (o "Sair" do
+    // PC fecha o jogo, que passa pelo Shutdown). bReabrir: o jogo segue depois (foi para o fundo).
     void Salvar() const;
-    void SalvarNaHora() const;
+    void SalvarNaHora(bool bReabrir) const;
+    bool PassarTempoDoSalvo(float DeltaSeconds);
+    FTSTicker::FDelegateHandle RelogioDoSalvo;
     void GravarEmSegundoPlano(const std::string& Texto) const;
     void QuandoGravou(bool bDeuCerto) const;
     bool GravarBytesNaHora(const std::string& Texto) const;
     void TirarOArquivoAntigo() const;
     mutable PDS::Regras::FGravacao Gravacao;
-    // As gravações que ainda estão escrevendo na thread de trabalho (a resposta pode demorar a voltar).
-    TSharedRef<FThreadSafeCounter> GravacoesEmVoo = MakeShared<FThreadSafeCounter>();
     void AplicarOpcoes();
     void AplicarSom();
     void PrepararEscolha(int32 Inicio);

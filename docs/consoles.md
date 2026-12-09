@@ -48,9 +48,10 @@ local de até 4 na mesma tela é o mesmo em todos.
 As regras de certificação de cada plataforma são confidenciais; estas são as conhecidas em geral, a conferir:
 - cada controle ligado a um usuário (no Xbox, obrigatório), com o convidado jogando no perfil de quem abriu;
 - controle desconectado pausa o jogo e pede para reconectar;
-- aviso de "salvando" enquanto grava, e não desligar durante: a gravação já é em segundo plano, com o aviso de no
-  mínimo 1,5 s e o de erro (`Nucleo/PDSGravacao.*`, PC-75); o tempo mínimo de cada plataforma, a conferir no
-  cadastro;
+- aviso de "salvando" enquanto grava, e não desligar durante: a gravação já é em segundo plano, pelo
+  `ISaveGameSystem::SaveGameAsync` (que cada console implementa com a API nativa), com o aviso de no mínimo 1,5 s e
+  o de erro (`Nucleo/PDSGravacao.*`, PC-75); o tempo mínimo do aviso e o prazo da suspensão (a espera de até 1 s ao
+  ir para o fundo) de cada plataforma, a conferir no cadastro;
 - o desenho dos botões de cada controle nas dicas (e, quando tiver marcas, na lista de golpes e nas opções): o núcleo já escolhe a família (a do
   console manda; no PC, a do último aparelho) e a posição de cada botão (`Nucleo/PDSDesenhosDeBotao.*`, PC-74); os
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;

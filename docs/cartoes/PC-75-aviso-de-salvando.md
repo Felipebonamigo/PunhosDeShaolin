@@ -10,12 +10,15 @@ nenhum tranco na imagem nessa hora.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSGravacao.*`: a fila (uma gravação de cada vez, só o texto mais novo esperando), nova tentativa
-  até 3 falhas seguidas, a gravação na hora que não deixa a velha por cima, e o aviso com no mínimo 1,5 s.
-  4779 conferências.
-- Ponte: `Salvar()` grava as duas cópias (`Progresso` e `ProgressoReserva`) numa thread de trabalho, com o
-  `SaveDataToSlot` (como o `AsyncSaveGameToSlot` da própria Unreal faz), e volta à thread do jogo para a próxima.
-  `SalvarNaHora()` (jogo indo para o fundo e fechando) espera a de segundo plano por até 2 s e grava na hora.
-  `MostrandoAvisoDeSalvando()` e `MostrandoErroAoSalvar()` para o HUD.
+  depois de um respiro (0,5 s, 1 s) até 3 falhas seguidas, a gravação na hora que fecha a fila antes, e o aviso com
+  no mínimo 1,5 s, que dá lugar ao de erro. 4809 conferências.
+- Ponte: `Salvar()` grava as duas cópias (`Progresso` e `ProgressoReserva`) pelo `ISaveGameSystem::SaveGameAsync`
+  da plataforma (o mesmo caminho do `AsyncSaveGameToSlot`: no PC, uma tarefa de trabalho; nos consoles, a API
+  nativa), uma depois da outra, e a resposta volta à thread do jogo; o log mostra quanto tempo levou. Um relógio
+  (`FTSTicker`, a cada 0,1 s) puxa a nova tentativa. `SalvarNaHora` (jogo indo para o fundo e fechando) fecha a
+  fila, espera a em curso por até 1 s atendendo as tarefas da thread do jogo (`ProcessThreadUntilIdle`) e grava na
+  hora; se ela não terminou, não grava por cima. `MostrandoAvisoDeSalvando()` e `MostrandoErroAoSalvar()` para o
+  HUD (os dois nunca juntos).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -27,8 +30,12 @@ nenhum tranco na imagem nessa hora.
    - terminar uma fase: o ícone aparece e some depois de 1,5 s, sem tranco (olhar `stat unit` na hora);
    - comprar três melhorias seguidas bem rápido: o ícone não pisca, e o progresso gravado tem as três (fechar e abrir);
    - fechar o jogo pela janela logo depois de comprar uma melhoria: ao abrir, ela está lá;
-   - com a pasta `Saved/SaveGames` só de leitura: depois de alguns segundos, o aviso de erro, e o log com
-     "Não consegui gravar"; devolver a escrita e mudar uma opção: grava de novo.
+   - com os arquivos `Progresso.sav` e `ProgressoReserva.sav` marcados só de leitura (na pasta não adianta, no
+     Windows): em uns 2 s, o aviso de erro, e o log com "Não consegui gravar"; tirar a marca e mudar uma opção:
+     grava de novo e o erro some;
+   - ir para o fundo (minimizar no PC não dispara; no console, o botão de início) logo depois de comprar: sem trava
+     nem aviso de "ProcessThreadUntilIdle" recursivo no log. Se houver, anotar e trocar a espera por só não gravar
+     por cima.
 4. Captura do ícone na tela de resultado em `docs/img/pc-75/`.
 
 ## Regras
@@ -38,5 +45,11 @@ nenhum tranco na imagem nessa hora.
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - As conferências do passo 3 passam.
 - Diário: quanto tempo a gravação leva no PC (o log mostra), e se o aviso de 1,5 s parece certo.
+
+## Notas da revisão (09/12/2026)
+- Trocada a thread de trabalho com `SaveDataToSlot` pelo `SaveGameAsync` da plataforma: é o caminho que os consoles
+  implementam, e o usuário é resolvido na thread do jogo.
+- No fechamento nada novo começa (a fila fica fechada); a na hora não grava por cima de uma em curso.
+- A nova tentativa espera um respiro; uma boa depois do erro apaga o erro; o aviso de erro toma o lugar do outro.
 
 ## Diário
