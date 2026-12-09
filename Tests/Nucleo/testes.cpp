@@ -49,6 +49,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProvocacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCameraLenta.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSContinuar.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSVibracao.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4217,6 +4218,59 @@ void Continuar()
     CONFERIR(!AceitarContinuar(C));                           // tarde demais
 }
 
+void Vibracao()
+{
+    CasoAtual = "vibracao";
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 1e-3f; };
+    // Cada tipo tem duração e não passa de 1.
+    for (int T = 0; T <= static_cast<int>(EVibracao::Furia); ++T)
+    {
+        const FDadosDaVibracao D = DadosDaVibracao(static_cast<EVibracao>(T));
+        CONFERIR(D.Duracao > 0 && D.Forte <= 1 && D.Fraco <= 1 && (D.Forte > 0 || D.Fraco > 0));
+    }
+    CONFERIR(VibracaoDeAcertar(true, true) == EVibracao::Bloqueou);
+    CONFERIR(VibracaoDeAcertar(false, true) == EVibracao::AcertouForte && VibracaoDeAcertar(false, false) == EVibracao::AcertouLeve);
+    CONFERIR(VibracaoDeReceber(true, true, true) == EVibracao::Caiu && VibracaoDeReceber(true, true, false) == EVibracao::Bloqueou);
+    CONFERIR(VibracaoDeReceber(false, true, false) == EVibracao::ApanhouForte && VibracaoDeReceber(false, false, false) == EVibracao::Apanhou);
+    // O soco forte é mais forte que o leve.
+    CONFERIR(DadosDaVibracao(EVibracao::AcertouForte).Forte > DadosDaVibracao(EVibracao::AcertouLeve).Forte);
+
+    FVibracao V;
+    CONFERIR(MotoresDaVibracao(V).Forte == 0 && MotoresDaVibracao(V).Fraco == 0);
+    // A opção em 0 desliga.
+    CONFERIR(!Vibrar(V, EVibracao::Caiu, 0.f) && MotoresDaVibracao(V).Forte == 0);
+    CONFERIR(Vibrar(V, EVibracao::Caiu, 1.f));
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f) && Perto(MotoresDaVibracao(V).Fraco, 0.5f));
+    // Cheio na primeira metade (0,6 s), metade da força a 3/4.
+    AvancarVibracao(V, 0.3f);
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f));
+    AvancarVibracao(V, 0.15f);
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 0.5f));
+    AvancarVibracao(V, 1.f);
+    CONFERIR(MotoresDaVibracao(V).Forte == 0 && MotoresDaVibracao(V).Fraco == 0);
+    // A escala da opção.
+    Vibrar(V, EVibracao::Caiu, 0.5f);
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 0.5f));
+    CONFERIR(Vibrar(V, EVibracao::Caiu, 3.f) && Perto(MotoresDaVibracao(V).Forte, 1.f));       // não passa de 1
+    PararVibracao(V);
+    CONFERIR(MotoresDaVibracao(V).Forte == 0);
+    // Cada motor segue o pulso mais forte: o bloqueio (só o pequeno) junto com a queda.
+    Vibrar(V, EVibracao::Caiu, 1.f);
+    Vibrar(V, EVibracao::Bloqueou, 1.f);
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f) && Perto(MotoresDaVibracao(V).Fraco, 0.5f));
+    // Cheio: o quinto pulso troca o que está mais perto de acabar, e a queda (mais longa) fica.
+    Vibrar(V, EVibracao::AcertouLeve, 1.f);
+    Vibrar(V, EVibracao::AcertouLeve, 1.f);
+    AvancarVibracao(V, 0.05f);
+    Vibrar(V, EVibracao::EsquivaPerfeita, 1.f);
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f) && Perto(MotoresDaVibracao(V).Fraco, 0.6f));
+    int Tocando = 0;
+    for (const FPulsoDaVibracao& P : V.Pulsos) Tocando += P.Restante > 0 ? 1 : 0;
+    CONFERIR(Tocando == 4);
+    AvancarVibracao(V, -1.f);                                   // tempo negativo não volta
+    CONFERIR(Perto(MotoresDaVibracao(V).Forte, 1.f));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4290,6 +4344,7 @@ int main()
     Provocacao();
     CameraLentaDoFim();
     Continuar();
+    Vibracao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
