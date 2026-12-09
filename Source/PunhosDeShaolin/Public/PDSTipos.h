@@ -646,3 +646,26 @@ struct FPDSAvisoDeGolpe
     UPROPERTY(BlueprintReadOnly, Category = "Aviso de golpe")
     FVector Direcao = FVector::ForwardVector;
 };
+
+// Uma relíquia escondida para a aba "Relíquias" do bestiário (Nucleo/PDSReliquias.h). Sem achar, nome e texto vêm
+// vazios ("???" na tela).
+USTRUCT(BlueprintType)
+struct FPDSFichaDaReliquia
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
+    FName Id;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
+    int32 Fase = 1;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
+    bool bAchada = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Relíquias")
+    FText Texto;
+};

@@ -1,0 +1,82 @@
+// PUNHOS DE SHAOLIN — relíquia escondida. Ver PDSReliquia.h.
+#include "PDSReliquia.h"
+
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
+
+APDSReliquia::APDSReliquia()
+{
+    PrimaryActorTick.bCanEverTick = true;
+
+    Area = CreateDefaultSubobject<USphereComponent>(TEXT("Area"));
+    Area->InitSphereRadius(80.f);
+    Area->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    Area->SetCollisionObjectType(ECC_WorldDynamic);
+    Area->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Area->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Area->SetGenerateOverlapEvents(true);
+    RootComponent = Area;
+
+    Malha = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Malha"));
+    Malha->SetupAttachment(Area);
+    Malha->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void APDSReliquia::BeginPlay()
+{
+    Super::BeginPlay();
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    bJaAchada = Instancia && Instancia->TemReliquiaAchada(Id);
+    if (bJaAchada)
+    {
+        // Fica de enfeite: não gira nem conta.
+        SetActorTickEnabled(false);
+        Area->SetGenerateOverlapEvents(false);
+        return;
+    }
+    Area->OnComponentBeginOverlap.AddDynamic(this, &APDSReliquia::QuandoEncostar);
+}
+
+void APDSReliquia::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (Malha)
+    {
+        Malha->AddLocalRotation(FRotator(0.f, Giro * DeltaSeconds, 0.f));
+    }
+}
+
+void APDSReliquia::QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro, UPrimitiveComponent* OutroComponente,
+                                  int32 Indice, bool bVarredura, const FHitResult& Batida)
+{
+    TentarAchar(Outro);
+}
+
+void APDSReliquia::TentarAchar(AActor* Outro)
+{
+    if (bJaAchada || !Outro)
+    {
+        return;
+    }
+    const UPDSComponenteCombate* Combate = Outro->FindComponentByClass<UPDSComponenteCombate>();
+    if (!Combate || Combate->Lado != EPDSLado::Jogador || !Combate->EstaVivo())
+    {
+        return;
+    }
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia || !Instancia->GuardarReliquiaAchada(Id))
+    {
+        return;
+    }
+    bJaAchada = true;
+    if (SomDeAchar)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDeAchar, GetActorLocation());
+    }
+    AoSerAchada(Outro);
+    SetLifeSpan(1.5f);      // o brilho do Blueprint antes de sumir
+    SetActorTickEnabled(false);
+}

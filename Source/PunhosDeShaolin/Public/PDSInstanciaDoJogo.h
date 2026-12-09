@@ -29,6 +29,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEntrarNoPlacar, EPDSModoDoPlacar, Modo, int32, Posicao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarIniciais);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarBestiario, FName, Id, EPDSEstadoDaFicha, Estado);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoAcharReliquia, FName, Id, FText, Nome);
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 // A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
@@ -350,6 +351,28 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Bestiário")
     FPDSAoMudarBestiario AoMudarBestiario;
 
+    // ── Relíquias escondidas (Data/Reliquias.csv; regras em Nucleo/PDSReliquias.h) ───────────
+    // O APDSReliquia guarda ao ser achada. Verdadeiro se é nova (grava na hora: é rara e o jogador não pode perdê-la).
+    bool GuardarReliquiaAchada(FName Id);
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
+    bool TemReliquiaAchada(FName Id) const;
+
+    // Todas na ordem da tabela, para a aba "Relíquias" do bestiário.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
+    TArray<FPDSFichaDaReliquia> GetReliquias() const;
+
+    // Achadas e o total, numa fase (ou em todas com 0): "1 de 2" no resultado da fase, "5 de 8" no bestiário.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
+    int32 GetReliquiasAchadas(int32 Fase = 0) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Relíquias")
+    int32 GetTotalDeReliquias(int32 Fase = 0) const;
+
+    // Relíquia nova: o HUD avisa "relíquia encontrada" com o nome.
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Relíquias")
+    FPDSAoAcharReliquia AoAcharReliquia;
+
     // O efeito somado de hoje, para o diretor; nulo fora do desafio do dia.
     const PDS::Regras::FEfeitoDoDia* GetEfeitoDoDia() const { return bDesafioDoDia ? &EfeitoDoDia : nullptr; }
 
@@ -640,6 +663,7 @@ private:
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
     std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
     std::vector<PDS::Regras::FFichaDoBestiario> TabelaDoBestiario;
+    std::vector<PDS::Regras::FReliquia> TabelaDeReliquias;
     std::vector<PDS::Regras::FItemDosCreditos> ItensDosCreditos;
     PDS::Regras::FRolagem RolagemDosCreditos;
     // Nome e se é chefe, de Data/Lutadores.csv (a instância vive também no menu, sem o subsistema da luta).

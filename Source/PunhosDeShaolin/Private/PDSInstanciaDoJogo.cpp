@@ -222,6 +222,22 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Bestiario.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // As relíquias escondidas. Sem a tabela, nenhuma relíquia guarda.
+    std::vector<std::string> ErrosDasReliquias;
+    FString TextoDasReliquias;
+    if (FFileHelper::LoadFileToString(TextoDasReliquias, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Reliquias.csv"))))
+    {
+        TabelaDeReliquias = LerReliquias(std::string(TCHAR_TO_UTF8(*TextoDasReliquias)), ErrosDasReliquias);
+    }
+    else
+    {
+        ErrosDasReliquias.push_back("não consegui ler Data/Reliquias.csv: as relíquias não guardam");
+    }
+    for (const std::string& Erro : ErrosDasReliquias)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Reliquias.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
     std::vector<std::string> ErrosDasMedalhas;
@@ -1584,4 +1600,56 @@ TArray<FPDSFaseParaEscolher> UPDSInstanciaDoJogo::GetFasesParaEscolher() const
         Saida.Add(Nova);
     }
     return Saida;
+}
+
+bool UPDSInstanciaDoJogo::GuardarReliquiaAchada(FName Id)
+{
+    const std::string Chave(TCHAR_TO_UTF8(*Id.ToString()));
+    const FReliquia* Reliquia = AcharReliquia(TabelaDeReliquias, Chave);
+    if (!Reliquia)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("Relíquia %s não está em Data/Reliquias.csv"), *Id.ToString());
+        return false;
+    }
+    if (!GuardarReliquia(Progresso.Reliquias, Chave))
+    {
+        return false;
+    }
+    AoAcharReliquia.Broadcast(Id, FText::FromString(UTF8_TO_TCHAR(Reliquia->Nome.c_str())));
+    ConferirAgora();
+    Salvar();
+    return true;
+}
+
+bool UPDSInstanciaDoJogo::TemReliquiaAchada(FName Id) const
+{
+    return TemReliquia(Progresso.Reliquias, std::string(TCHAR_TO_UTF8(*Id.ToString())));
+}
+
+TArray<FPDSFichaDaReliquia> UPDSInstanciaDoJogo::GetReliquias() const
+{
+    TArray<FPDSFichaDaReliquia> Saida;
+    for (const FReliquia& Reliquia : TabelaDeReliquias)
+    {
+        FPDSFichaDaReliquia& Nova = Saida.AddDefaulted_GetRef();
+        Nova.Id = FName(UTF8_TO_TCHAR(Reliquia.Id.c_str()));
+        Nova.Fase = Reliquia.Fase;
+        Nova.bAchada = TemReliquia(Progresso.Reliquias, Reliquia.Id);
+        if (Nova.bAchada)
+        {
+            Nova.Nome = FText::FromString(UTF8_TO_TCHAR(Reliquia.Nome.c_str()));
+            Nova.Texto = FText::FromString(UTF8_TO_TCHAR(Reliquia.Texto.c_str()));
+        }
+    }
+    return Saida;
+}
+
+int32 UPDSInstanciaDoJogo::GetReliquiasAchadas(int32 Fase) const
+{
+    return ReliquiasAchadas(TabelaDeReliquias, Progresso.Reliquias, Fase);
+}
+
+int32 UPDSInstanciaDoJogo::GetTotalDeReliquias(int32 Fase) const
+{
+    return ReliquiasNaFase(TabelaDeReliquias, Fase);
 }
