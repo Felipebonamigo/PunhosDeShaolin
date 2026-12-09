@@ -2,6 +2,8 @@
 // usam. As regras estão no núcleo (Nucleo/PDSArmadilha.h e Nucleo/PDSCaminho.h).
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSSubsistemaLuta.h"
+#include "Engine/World.h"
 
 #include "Animation/AnimMontage.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -146,6 +148,7 @@ void UPDSComponenteCombate::AplicarMelhorias(const FBonusDoMonge& Bonus)
 void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
 {
     const int32 ChiAntes = Combo.Chi;
+    const int32 ComboAntes = Combo.Contagem;
     RegistrarAcerto(Combo, DanoAplicado, bEncheChi);
     const int32 ChiExtra = ChiExtraPorAcerto + AjudaDoAprendiz(bAprendiz).ChiExtraPorAcerto;
     if (bEncheChi && ChiExtra > 0 && Combo.Chi > ChiAntes)
@@ -155,6 +158,14 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
     if (Lado == EPDSLado::Jogador)
     {
         Ficha.MaiorCombo = FMath::Max(Ficha.MaiorCombo, Combo.Contagem);
+        if (PassouMarcoDoCombo(ComboAntes, Combo.Contagem))
+        {
+            if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+            {
+                const std::string Texto = TextoDoCombo(Combo.Contagem);
+                Luta->Anunciar(EPDSAnuncio::Combo, FText::FromString(UTF8_TO_TCHAR(Texto.c_str())), GetOwner());
+            }
+        }
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
         {
             Instancia->AnotarCombo(Combo.Contagem);

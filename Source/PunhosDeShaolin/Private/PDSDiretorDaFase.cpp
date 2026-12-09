@@ -784,10 +784,18 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         case EEventoDaFase::CaminhoLivre:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
             AoCaminhoLivre.Broadcast();
+            if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+            {
+                Luta->AnunciarFixo(EPDSAnuncio::CaminhoLivre, nullptr);
+            }
             break;
         case EEventoDaFase::FaseConcluida:
             ConcluirFase(Jogadores);
             AoFaseConcluida.Broadcast();
+            if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+            {
+                Luta->Clarear(EPDSClarao::FaseConcluida);
+            }
             break;
         case EEventoDaFase::Nada:
             break;

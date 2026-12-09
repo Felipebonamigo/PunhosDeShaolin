@@ -618,6 +618,10 @@ void APDSInimigo::Invocar()
         }
     }
     AoInvocar.Broadcast(Invocados);
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->AnunciarFixo(EPDSAnuncio::Invocacao, this);
+    }
 }
 
 FVector APDSInimigo::DireitaDaTela() const

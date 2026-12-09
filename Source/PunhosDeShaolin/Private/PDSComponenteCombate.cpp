@@ -18,6 +18,7 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
 #include "PDSSubsistemaLuta.h"
+#include "Kismet/GameplayStatics.h"
 #include "PDSVaso.h"
 #include "TimerManager.h"
 
@@ -208,6 +209,10 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     else if (Novo == EPDSEstado::Tonto)
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("inimigoTonto"));
+        if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+        {
+            Luta->AnunciarFixo(EPDSAnuncio::Finalize, GetOwner());
+        }
     }
 }
 
@@ -352,6 +357,14 @@ void UPDSComponenteCombate::Especial()
     }
     if (!bChiInfinito && !GastarChi(Combo, GolpeEspecial->Chi))
     {
+        if (Lado == EPDSLado::Jogador)
+        {
+            AoEspecialNegado.Broadcast();
+            if (SomDoNegado)
+            {
+                UGameplayStatics::PlaySound2D(this, SomDoNegado);
+            }
+        }
         return;
     }
     if (bCancelando)
@@ -498,6 +511,14 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
         UE_LOG(LogPunhos, Verbose, TEXT("%s: golpe '%s' sem montagem."), *GetNameSafe(GetOwner()), *Golpe.ToString());
     }
     AoIniciarGolpe.Broadcast(Golpe, GolpeAtual.Chi > 0);
+    // O especial do monge anuncia o nome (o "Sopro do Dragão" salta em cima dele).
+    if (GolpeAtual.Chi > 0 && Lado == EPDSLado::Jogador && !GolpeAtual.Nome.empty())
+    {
+        if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+        {
+            Luta->Anunciar(EPDSAnuncio::Especial, FText::FromString(UTF8_TO_TCHAR(GolpeAtual.Nome.c_str())).ToUpper(), GetOwner());
+        }
+    }
     return true;
 }
 
@@ -830,6 +851,18 @@ void UPDSComponenteCombate::ProcurarAcertos()
         if (Lado == EPDSLado::Jogador)
         {
             TremerCamera(Resultado.Forte ? FMath::Max(1.f, GolpeAtual.Tremor) : TremorLeve);
+            if (UPDSSubsistemaLuta* Luta = Mundo->GetSubsystem<UPDSSubsistemaLuta>())
+            {
+                if (Resultado.Forte)
+                {
+                    Luta->Clarear(EPDSClarao::AcertoForte);
+                }
+                // O texto do golpe ("LANÇOU!", "VARRIDA") em cima de quem apanhou e ficou de pé para ler.
+                if (!GolpeAtual.Texto.empty() && AlvoCombate->EstaVivo())
+                {
+                    Luta->Anunciar(EPDSAnuncio::Golpe, FText::FromString(UTF8_TO_TCHAR(GolpeAtual.Texto.c_str())), AlvoAtor);
+                }
+            }
         }
         // O especial (custa chi) já foi anunciado ao sair; os tiques dele não contam de novo (o giro acerta 3 vezes).
         GolpeDoUltimoAcerto = GolpeAtual.Chi > 0 ? NAME_None : FName(UTF8_TO_TCHAR(GolpeAtual.Id.c_str()));

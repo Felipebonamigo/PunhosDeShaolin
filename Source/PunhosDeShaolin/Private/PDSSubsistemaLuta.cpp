@@ -14,6 +14,7 @@
 #include "PDSDiretorDaFase.h"
 #include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSLutador.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -125,6 +126,55 @@ void UPDSSubsistemaLuta::AnunciarChefe(APDSInimigo* Novo)
 {
     Chefe = Novo;
     AoChefeAparecer.Broadcast(Novo);
+    TremerATela(TremorDaChegadaDoChefe);
+}
+
+static_assert(static_cast<int>(EPDSAnuncio::CaminhoLivre) == static_cast<int>(EAnuncio::CaminhoLivre),
+    "EPDSAnuncio tem de espelhar PDS::Regras::EAnuncio");
+static_assert(static_cast<int>(EPDSClarao::FaseConcluida) == static_cast<int>(EClarao::FaseConcluida),
+    "EPDSClarao tem de espelhar PDS::Regras::EClarao");
+
+void UPDSSubsistemaLuta::Anunciar(EPDSAnuncio Tipo, const FText& Texto, AActor* Sobre)
+{
+    if (Texto.IsEmpty())
+    {
+        return;
+    }
+    AoAnunciar.Broadcast(Texto, Tipo, Sobre, Sobre ? Sobre->GetActorLocation() : FVector::ZeroVector);
+}
+
+void UPDSSubsistemaLuta::AnunciarFixo(EPDSAnuncio Tipo, AActor* Sobre)
+{
+    const std::string Texto = TextoDoAnuncio(static_cast<EAnuncio>(Tipo));
+    Anunciar(Tipo, FText::FromString(UTF8_TO_TCHAR(Texto.c_str())), Sobre);
+}
+
+void UPDSSubsistemaLuta::Clarear(EPDSClarao Clarao)
+{
+    const FClarao Dados = DadosDoClarao(static_cast<EClarao>(Clarao));
+    AoClarear.Broadcast(FLinearColor(FColor(
+        static_cast<uint8>(FMath::RoundToInt(Dados.Cor.R * 255.f)),
+        static_cast<uint8>(FMath::RoundToInt(Dados.Cor.G * 255.f)),
+        static_cast<uint8>(FMath::RoundToInt(Dados.Cor.B * 255.f)))), Dados.Duracao);
+}
+
+float UPDSSubsistemaLuta::GetOpacidadeDoClarao(float Duracao, float Tempo) const
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    FClarao Dados;
+    Dados.Duracao = Duracao;
+    return OpacidadeDoClarao(Dados, Tempo, Instancia ? Instancia->GetIntensidadeDosClaroes() : 1.f);
+}
+
+void UPDSSubsistemaLuta::TremerATela(float Forca)
+{
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        if (It->Combate)
+        {
+            It->Combate->TremerCamera(Forca);
+        }
+    }
 }
 
 void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
@@ -134,6 +184,8 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
         Chefe.Reset();
     }
     AoChefeCair.Broadcast(Quem);
+    AnunciarFixo(EPDSAnuncio::ChefeDerrotado, Quem);
+    TremerATela(TremorDaQuedaDoChefe);
     if (Quem)
     {
         UPDSInstanciaDoJogo::MedirPor(this, FName(*(TEXT("chefe.") + Quem->IdDoLutador.ToString())));

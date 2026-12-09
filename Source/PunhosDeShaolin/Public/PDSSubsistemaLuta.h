@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "PDSAnuncios.h"
 #include "PDSArmadilha.h"
 #include "PDSArmas.h"
 #include "PDSChefe.h"
@@ -22,6 +23,10 @@ class UPDSComponenteCombate;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoVasoQuebrar, AActor*, Vaso, bool, bComItem, EPDSItem, Item);
+// Um texto que salta na tela: em cima de Sobre (nulo: no meio da tela).
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoAnunciar, FText, Texto, EPDSAnuncio, Tipo, AActor*, Sobre, FVector, Onde);
+// Um clarão na tela inteira: a cor e quanto dura (a opacidade a cada quadro vem de GetOpacidadeDoClarao).
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoClarear, FLinearColor, Cor, float, Duracao);
 // O Golpe Conjunto saiu: quem soltou (B nulo no solo: o outro monge entra pela cena) e o centro da explosão.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoGolpeConjunto, AActor*, MongeA, AActor*, MongeB, bool, bSolo, FVector, Centro);
 
@@ -65,6 +70,26 @@ public:
     FPDSAoVasoQuebrar AoVasoQuebrar;
 
     void VasoQuebrou(AActor* Vaso, bool bComItem, EPDSItem Item) { AoVasoQuebrar.Broadcast(Vaso, bComItem, Item); }
+
+    // ── Anúncios, clarões e tremores (Nucleo/PDSAnuncios.h) ──────────────────────────────
+    // O WBP_Anuncios (no HUD) escuta os dois e desenha: o texto subindo e sumindo em cima do ator, o clarão por
+    // cima de tudo.
+    UPROPERTY(BlueprintAssignable, Category = "Luta|Anúncios")
+    FPDSAoAnunciar AoAnunciar;
+
+    UPROPERTY(BlueprintAssignable, Category = "Luta|Anúncios")
+    FPDSAoClarear AoClarear;
+
+    // Opacidade do clarão de Duracao segundos, Tempo segundos depois de começar (já com a opção "clarões").
+    UFUNCTION(BlueprintPure, Category = "Luta|Anúncios")
+    float GetOpacidadeDoClarao(float Duracao, float Tempo) const;
+
+    void Anunciar(EPDSAnuncio Tipo, const FText& Texto, AActor* Sobre);
+    // Os de texto fixo (ARREMESSO!, FINALIZE!...).
+    void AnunciarFixo(EPDSAnuncio Tipo, AActor* Sobre);
+    void Clarear(EPDSClarao Clarao);
+    // Treme a câmera de todos os monges (chegada e queda do chefe).
+    void TremerATela(float Forca);
 
     // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
     const PDS::Regras::FChefe* AcharChefe(FName Id) const;

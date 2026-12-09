@@ -51,6 +51,30 @@ enum class EPDSItem : uint8
     Pergaminho,     // enche 60 de chi
 };
 
+// Os anúncios na tela e os clarões (Nucleo/PDSAnuncios.h; mesma ordem do EAnuncio e do EClarao).
+UENUM(BlueprintType)
+enum class EPDSAnuncio : uint8
+{
+    Golpe,
+    Especial,
+    Combo,
+    Arremesso,
+    Finalizacao,
+    Finalize,
+    Invocacao,
+    ChefeDerrotado,
+    CaminhoLivre,
+};
+
+UENUM(BlueprintType)
+enum class EPDSClarao : uint8
+{
+    AcertoForte,
+    Finalizacao,
+    MorteFinalizada,
+    FaseConcluida,
+};
+
 // O que o vaso quebrável guarda (Nucleo/PDSVasos.h; mesma ordem do EConteudoDoVaso).
 UENUM(BlueprintType)
 enum class EPDSConteudoDoVaso : uint8

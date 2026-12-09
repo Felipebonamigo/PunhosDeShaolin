@@ -36,6 +36,7 @@ class APDSArmaNoChao;
 class APDSProjetil;
 class UAnimMontage;
 class UCameraShakeBase;
+class USoundBase;
 class UCharacterMovementComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoAcertar, AActor*, Alvo, float, Dano, EPDSReacao, Reacao, FVector, Local);
@@ -56,6 +57,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoGolpeEmDupla, AActor*, Alvo
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoEspecialNegado);
 
 UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
 class PUNHOSDESHAOLIN_API UPDSComponenteCombate : public UActorComponent
@@ -192,6 +195,16 @@ public:
     // ── Eventos (efeito, som, número de dano) ───────────────────────────────────────────
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoAcertar AoAcertar;
+
+    // Especial apertado sem chi bastante (o protótipo tocava o som "negado").
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoEspecialNegado AoEspecialNegado;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Som")
+    TObjectPtr<USoundBase> SomDoNegado = nullptr;
+
+    // Treme a câmera de quem controla este monge (respeita a opção de tremor). Força 1 = golpe forte.
+    void TremerCamera(float Forca) const;
 
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoReceber AoReceber;
@@ -562,7 +575,6 @@ private:
     void AtualizarCorpo();
     void InterromperGolpe();
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
-    void TremerCamera(float Forca) const;
 
     // Agarrão e finalização (PDSComponenteCombateAgarrao.cpp).
     UPDSComponenteCombate* AcharQuemAgarrar() const;

@@ -15,6 +15,7 @@
 #include "PDSComponenteSangue.h"
 #include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -147,6 +148,11 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     const FName Id = Escolhida ? FName(UTF8_TO_TCHAR(Escolhida->Id.c_str())) : FName(TEXT("simples"));
     const FText Nome = Escolhida ? FText::FromString(UTF8_TO_TCHAR(Escolhida->Nome.c_str())) : FText::GetEmpty();
     AoComecarFinalizacao.Broadcast(Alvo->GetOwner(), Id, Nome);
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->AnunciarFixo(EPDSAnuncio::Finalizacao, Alvo->GetOwner());
+        Luta->Clarear(EPDSClarao::Finalizacao);
+    }
     AoFinalizar.Broadcast(Alvo->GetOwner(), Ganho);
 }
 

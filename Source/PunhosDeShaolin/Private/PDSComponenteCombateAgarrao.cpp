@@ -5,6 +5,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSArmaNoChao.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSSubsistemaLuta.h"
 
 #include "PunhosDeShaolin.h"
 #include "Animation/AnimMontage.h"
@@ -287,6 +288,10 @@ void UPDSComponenteCombate::Arremessar()
     Alvo->SerArremessado(this, Direcao);
     RegistrarEstilo(EAcaoDeEstilo::Arremesso);
     AoArremessar.Broadcast(Alvo->GetOwner());
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->AnunciarFixo(EPDSAnuncio::Arremesso, GetOwner());
+    }
 }
 
 void UPDSComponenteCombate::SerArremessado(UPDSComponenteCombate* Quem, const FVector& Direcao)
@@ -337,6 +342,7 @@ void UPDSComponenteCombate::AtualizarArremessado()
         if (QuemJogou)
         {
             QuemJogou->RegistrarAcertoSemChi(Personagem, Resultado);
+            QuemJogou->TremerCamera(TremorDoArremessoNoChao);
         }
         AoReceber.Broadcast(Origem, Resultado.DanoAplicado, bMorreu ? EPDSReacao::Morto : EPDSReacao::Derrubado, Vida);
         if (bMorreu)
@@ -407,6 +413,10 @@ void UPDSComponenteCombate::MorrerNaFinalizacao()
     if (Quem)
     {
         Quem->TremerCamera(1.2f);
+    }
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->Clarear(EPDSClarao::MorteFinalizada);
     }
     AoReceber.Broadcast(Origem, Dano, EPDSReacao::Morto, 0.f);
     AoMorrer.Broadcast(Origem);
