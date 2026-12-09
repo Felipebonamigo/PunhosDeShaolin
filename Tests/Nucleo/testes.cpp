@@ -43,6 +43,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSAnuncios.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3812,6 +3813,39 @@ static void Vasos()
     CONFERIR(ItemDoVaso(EConteudoDoVaso::Sorteado, false) == EItem::Pergaminho);
 }
 
+// Anúncios, clarões e tremores do protótipo.
+static void Anuncios()
+{
+    CasoAtual = "anúncios e clarões";
+    CONFERIR(PassouMarcoDoCombo(4, 5));
+    CONFERIR(PassouMarcoDoCombo(9, 11));     // dois acertos de uma vez (o giro) ainda anunciam o 10
+    CONFERIR(!PassouMarcoDoCombo(5, 6));
+    CONFERIR(!PassouMarcoDoCombo(5, 5));
+    CONFERIR(!PassouMarcoDoCombo(7, 0));     // o combo caiu
+    CONFERIR(!PassouMarcoDoCombo(0, 4));
+    CONFERIR(TextoDoCombo(10) == "COMBO ×10");
+    CONFERIR(TextoDoAnuncio(EAnuncio::Arremesso) == "ARREMESSO!");
+    CONFERIR(TextoDoAnuncio(EAnuncio::Finalize) == "FINALIZE!");
+    CONFERIR(TextoDoAnuncio(EAnuncio::Golpe).empty());
+    for (EAnuncio A : { EAnuncio::Finalizacao, EAnuncio::Invocacao, EAnuncio::ChefeDerrotado, EAnuncio::CaminhoLivre })
+        CONFERIR(!TextoDoAnuncio(A).empty());
+
+    const FClarao Forte = DadosDoClarao(EClarao::AcertoForte);
+    PERTO(Forte.Duracao, 0.12f);
+    PERTO(OpacidadeDoClarao(Forte, 0.f, 1.f), 0.12f);
+    PERTO(OpacidadeDoClarao(Forte, 0.12f, 1.f), 0.f);
+    PERTO(OpacidadeDoClarao(Forte, 1.f, 1.f), 0.f);
+    const FClarao Morte = DadosDoClarao(EClarao::MorteFinalizada);
+    PERTO(OpacidadeDoClarao(Morte, 0.f, 1.f), 0.5f);
+    PERTO(OpacidadeDoClarao(Morte, 0.f, 0.35f), 0.175f);    // clarões suaves
+    PERTO(OpacidadeDoClarao(Morte, -1.f, 1.f), 0.5f);
+    CONFERIR(Morte.Cor.R > Morte.Cor.G);
+    PERTO(DadosDoClarao(EClarao::Finalizacao).Cor.R, 0.f);
+    PERTO(DadosDoClarao(EClarao::FaseConcluida).Duracao, 0.4f);
+    CONFERIR(OpacidadeDoClarao(Morte, 0.f, 5.f) <= OpacidadeMaximaDoClarao);
+    CONFERIR(TremorDaChegadaDoChefe > TremorDaQuedaDoChefe && TremorDoArremessoNoChao < 1.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3878,6 +3912,7 @@ int main()
     Santuario();
     ParaTrasDoPoder();
     Vasos();
+    Anuncios();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
