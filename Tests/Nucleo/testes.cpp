@@ -41,6 +41,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3683,6 +3684,30 @@ void CercoDe360()
     }
 }
 
+void Santuario()
+{
+    CasoAtual = "santuário";
+    CONFERIR(TemSantuario(1, 2) && TemSantuario(3, 4));
+    CONFERIR(!TemSantuario(4, 0) && !TemSantuario(4, 5) && !TemSantuario(0, 1) && !TemSantuario(2, 0) && !TemSantuario(2, 4));
+    CONFERIR(!TemSantuario(FaseDaSobrevivencia, 0));
+
+    FTelaDeResultado T = ComecarSantuario(0b101);     // jogadores 0 e 2
+    // O botão que fechou o resultado não pula o santuário.
+    CONFERIR(!SeguirNoSantuario(T, 0));
+    CONFERIR(!AvancarSantuario(T, MinimoNoSantuario));
+    CONFERIR(SeguirNoSantuario(T, 0) && !SeguirNoSantuario(T, 0) && !SeguirNoSantuario(T, 1));
+    CONFERIR(!AvancarSantuario(T, 1.f));
+    // Voltar atrás para comprar mais; depois os dois seguem e fecha.
+    CONFERIR(VoltarNoSantuario(T, 0) && !VoltarNoSantuario(T, 0) && !VoltarNoSantuario(T, 2));
+    CONFERIR(SeguirNoSantuario(T, 2) && !AvancarSantuario(T, 0.1f));
+    CONFERIR(SeguirNoSantuario(T, 0) && AvancarSantuario(T, 0.f));
+    // Ninguém prende o grupo para sempre; tempo negativo não volta o relógio.
+    FTelaDeResultado Parado = ComecarSantuario(0b1);
+    CONFERIR(!AvancarSantuario(Parado, -50.f) && Parado.Tempo == 0.f);
+    CONFERIR(!AvancarSantuario(Parado, MaximoNoSantuario - 1.f) && AvancarSantuario(Parado, 1.f));
+    CONFERIR(!SeguirNoSantuario(Parado, -1) && !SeguirNoSantuario(Parado, 40) && !VoltarNoSantuario(Parado, 40));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3746,6 +3771,7 @@ int main()
     FuriaECouracado();
     PassoDaEsquiva();
     CercoDe360();
+    Santuario();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
