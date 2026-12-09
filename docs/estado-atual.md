@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-52 na nuvem (câmera da arena e trechos)
+- A câmera recua e olha mais de cima na arena trancada, com os inimigos do cerco no quadro; os trechos de câmera
+  (`APDSTrechoDaCamera`) fazem os "trilhos por trecho" da bíblia. 3903 conferências. Com isto, a varredura da
+  bíblia contra o código não tem mais buraco aberto na nuvem.
+
 ## 09/12/2026: PC-51 na nuvem (vasos quebráveis)
 - Os vasos do protótipo voltam: núcleo `Nucleo/PDSVasos.*`, testado, e `APDSVaso` (vaso e urna). Golpe e poder do
   monge quebram; o item cai pelo diretor. Dos buracos da varredura da bíblia, falta só a câmera da arena.

@@ -24,7 +24,9 @@ finalizações, num visual fotorrealista.
 
 - **Câmera:** cinematográfica e guiada pela fase (trilhos por trecho), como nos beat-em-ups 3D do gênero: o
   jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com até 4 jogadores, enquadra todos e se afasta
-  quando o grupo se espalha; ninguém sai da tela.
+  quando o grupo se espalha; ninguém sai da tela. Os trechos são caixas no mapa que mudam a distância, a inclinação e
+  o lado enquanto o grupo passa; na arena trancada, a câmera recua, olha mais de cima e enquadra os inimigos do
+  cerco (`Nucleo/PDSCamera.*`).
 - **Controle (padrão Xbox):**
 
 | Botão | Ação |
