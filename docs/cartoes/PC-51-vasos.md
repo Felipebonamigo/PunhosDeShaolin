@@ -16,6 +16,7 @@ uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de lo
   `AoTrincar`). Não bloqueia quem anda (a IA anda reto até a vaga e empacaria) e não puxa a câmera.
 - O golpe do monge (a caixa do golpe agora procura também `WorldDynamic`) e o poder de chi quebram; o inimigo não.
 - O diretor solta o item com os mesmos Blueprints do item que cai de inimigo (`ClasseDoCha`, `ClasseDoPergaminho`).
+- A conquista Oleiro Desastrado (quebre 30 vasos; medida `vasos`), a trigésima.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -26,7 +27,9 @@ uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de lo
    com pergaminho e os outros com chá, no caminho e não dentro das armadilhas. Uma urna por fase, sorteada.
 4. Conferir: golpe de inimigo não quebra; o giro (golpe dos dois lados) quebra; o item que cai é o certo mesmo com o
    monge colado no vaso (o pergaminho enche o chi, não cura); ninguém empaca no vaso.
-5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-51/vasos.mp4`.
+5. Ícones da conquista nova, Oleiro Desastrado (30 vasos), no mesmo estilo das outras (256×256, desbloqueado e
+   bloqueado), e o cadastro dela no Steamworks pela lista de `docs/steam/conquistas.md`.
+6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-51/vasos.mp4`.
 
 ## Regras
 - Nada pago. Toda malha e som com linha em `docs/licencas.csv`.
