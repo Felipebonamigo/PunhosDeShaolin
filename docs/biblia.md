@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e seis conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e sete conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -263,6 +263,13 @@ e a arma quebra no último. Agarrar de novo arremessa: derruba quem pegar, e o j
 larga a arma. O especial é sempre do monge. Quebrar 20 armas dá a conquista "Tudo Serve". Tabela em
 `Data/Armas.csv`, regras em `Nucleo/PDSArmas.*`.
 
-## 24. Fora do escopo por ora
+## 24. Bestiário
+
+Uma ficha para cada um dos 11 inimigos, numa tela do menu. Antes da primeira derrota, só a silhueta e "???"; depois,
+o nome, quem é e, após algumas derrotas (seis do Bruto, uma do Feiticeiro), a dica de como vencê-lo. Conta a história,
+a arena e o desafio do dia. Conhecer todos dá a conquista "Conheça o Inimigo". Tabela em `Data/Bestiario.csv` (textos
+em rascunho), regras em `Nucleo/PDSBestiario.*`.
+
+## 25. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

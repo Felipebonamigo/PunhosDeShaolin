@@ -5,7 +5,7 @@ Cadastro no Steamworks (Estatísticas e conquistas): um item por linha, com o no
 Os ícones (desbloqueado e bloqueado, 256×256 JPG) são do PC. Os textos estão em português; o inglês vem com a
 tradução, depois que o Felipe aprovar os textos.
 
-26 conquistas.
+27 conquistas.
 
 | Nome de API | Nome | Descrição | Oculta |
 |---|---|---|---|
@@ -35,3 +35,4 @@ tradução, depois que o Felipe aprovar os textos.
 | `CACADOR_DE_ELITES` | Caçador de Elites | Derrote 25 inimigos de elite. | não |
 | `TODO_DIA` | Todo Dia | Jogue o desafio do dia em 7 dias diferentes. | não |
 | `TUDO_SERVE` | Tudo Serve | Quebre 20 armas do cenário. | não |
+| `CONHECA_O_INIMIGO` | Conheça o Inimigo | Derrote cada tipo de inimigo ao menos uma vez. | não |

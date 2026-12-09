@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-40 na nuvem (bestiário)
+- Núcleo `Nucleo/PDSBestiario.*`, testado: 11 fichas em `Data/Bestiario.csv` (descrição e dica em **rascunho**,
+  para o Felipe aprovar), reveladas na primeira derrota e com a dica depois de algumas; derrotas no progresso.
+  Conquista "Conheça o Inimigo" (27 conquistas). 3265 conferências. A instância anota e entrega as fichas à tela.
+
 ## 09/12/2026: PC-39 na nuvem (armas do cenário) e correções da ponte
 - Núcleo `Nucleo/PDSArmas.*`, testado: 6 armas em `Data/Armas.csv` com usos, alcance, arremesso e as fases de cada
   uma; o inimigo comum larga uma arma da fase 8% das vezes. Conquista "Tudo Serve" (26 conquistas). 3232
