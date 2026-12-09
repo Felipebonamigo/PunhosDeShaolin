@@ -7,6 +7,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace PDS
 {
@@ -61,6 +62,9 @@ void VoltarAoPadrao(FTeclas& Teclas, EPerfilDeTeclas Perfil);
 // dos menus trocam entre si (as dos golpes, não: o pulo fica embaixo em todo lugar).
 bool ConfirmarFicaADireita(const std::string& TeclaDeConfirmarDaPlataforma);
 std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADireita);
+
+// As colunas da tela de trocar os botões: no PC, o controle e os três jeitos de teclado; no console, só o controle.
+std::vector<EPerfilDeTeclas> PerfisNasOpcoes(bool bTemTeclado);
 
 // No progresso: "tecla.<perfil>.<botão>=<FKey>", só dos perfis mudados.
 bool LerLinhaDasTeclas(FTeclas& Teclas, const std::string& Chave, const std::string& Valor);

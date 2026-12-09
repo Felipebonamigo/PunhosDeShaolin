@@ -5204,6 +5204,43 @@ void PerfilDeDesempenho()
     CONFERIR(!LerPerfilDeDesempenho("ultra", Lixo));
 }
 
+void DesenhosNasOpcoes()
+{
+    CasoAtual = "desenhos nas opções";
+    CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Controle, EFamiliaDeBotoes::PlayStation) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Controle, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Setas, EFamiliaDeBotoes::Nintendo) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(FamiliaDoPerfil(EPerfilDeTeclas::Teclado, EFamiliaDeBotoes::Teclado) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Nintendo, "Gamepad_FaceButton_Right") == "<img id=\"Nintendo_Direita\"/>");
+    CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Teclado, "SpaceBar") == "<tecla>Espaço</>");
+    CONFERIR(DesenhoDaTecla(EFamiliaDeBotoes::Teclado, "").empty());
+
+    FTeclas Padroes;
+    Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Tecla[static_cast<int>(EBotaoDoJogo::Soco)] = "Gamepad_FaceButton_Left";
+    Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Setas)].Tecla[static_cast<int>(EBotaoDoJogo::Soco)] = "Z";
+    FTeclas Teclas;
+    CONFERIR(DesenhoDoBotao(EFamiliaDeBotoes::PlayStation, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, Teclas, Padroes)
+        == "<img id=\"PlayStation_Esquerda\"/>");
+    CONFERIR(NomeDoBotaoNoAparelho(EFamiliaDeBotoes::PlayStation, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, Teclas, Padroes) == "Quadrado");
+    // A coluna do controle de quem está no teclado mostra o do Xbox, não uma tecla.
+    CONFERIR(NomeDoBotaoNoAparelho(EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, Teclas, Padroes) == "X");
+    CONFERIR(DesenhoDoBotao(EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Setas, EBotaoDoJogo::Soco, Teclas, Padroes) == "<tecla>Z</>");
+    // Trocada vale a do jogador.
+    CONFERIR(TrocarTecla(Teclas, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Gamepad_RightShoulder") == EResultadoDaTroca::Trocou);
+    CONFERIR(NomeDoBotaoNoAparelho(EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, Teclas, Padroes) == "R");
+    // Sem padrão anotado: vazio (a tela mostra um traço).
+    CONFERIR(DesenhoDoBotao(EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Wasd, EBotaoDoJogo::Furia, Teclas, Padroes).empty());
+
+    CONFERIR(PerfisNasOpcoes(false).size() == 1 && PerfisNasOpcoes(false)[0] == EPerfilDeTeclas::Controle);
+    CONFERIR(PerfisNasOpcoes(true).size() == static_cast<size_t>(NumeroDePerfis));
+
+    // O texto em volta das marcas sai escapado para o texto rico, antes e depois da marca.
+    FTeclasFixas Fixas;
+    CONFERIR(TrocarMarcas("a<b {soco} c&d", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, FTeclas(), Padroes, Fixas)
+        == "a&lt;b <img id=\"Xbox_Esquerda\"/> c&amp;d");
+    CONFERIR(TrocarMarcasPorNomes("a<b {soco}", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, FTeclas(), Padroes, Fixas) == "a<b X");
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5292,6 +5329,7 @@ int main()
     ComandoComMarcasDaLista();
     ConfirmarNaPlataforma();
     PerfilDeDesempenho();
+    DesenhosNasOpcoes();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

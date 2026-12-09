@@ -165,6 +165,12 @@ bool ConfirmarFicaADireita(const std::string& TeclaDeConfirmarDaPlataforma)
     return TeclaDeConfirmarDaPlataforma == "Gamepad_FaceButton_Right";
 }
 
+std::vector<EPerfilDeTeclas> PerfisNasOpcoes(bool bTemTeclado)
+{
+    if (!bTemTeclado) return {EPerfilDeTeclas::Controle};
+    return {EPerfilDeTeclas::Controle, EPerfilDeTeclas::Teclado, EPerfilDeTeclas::Setas, EPerfilDeTeclas::Wasd};
+}
+
 std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADireita)
 {
     if (!bConfirmarADireita) return Tecla;

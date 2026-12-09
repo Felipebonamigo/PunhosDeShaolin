@@ -233,7 +233,7 @@ std::string TrocarMarcasComo(const std::string& Texto, EFamiliaDeBotoes Familia,
             Saida += Escapar(Texto.substr(i), bDesenho);
             break;
         }
-        Saida += Texto.substr(i, Abre - i);
+        Saida += Escapar(Texto.substr(i, Abre - i), bDesenho);
         const std::string Nome = Texto.substr(Abre + 1, Fecha - Abre - 1);
         i = Fecha + 1;
         const FMarca* Marca = AcharMarca(Nome);
@@ -442,6 +442,33 @@ std::vector<std::string> ConferirMarcas(const std::string& Texto)
         i = Fecha + 1;
     }
     return Erros;
+}
+
+EFamiliaDeBotoes FamiliaDoPerfil(EPerfilDeTeclas Perfil, EFamiliaDeBotoes DoJogador)
+{
+    if (Perfil != EPerfilDeTeclas::Controle) return EFamiliaDeBotoes::Teclado;
+    return DoJogador == EFamiliaDeBotoes::Teclado ? EFamiliaDeBotoes::Xbox : DoJogador;
+}
+
+std::string DesenhoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla)
+{
+    if (Tecla.empty()) return "";
+    const std::string Linha = LinhaDoDesenho(Familia, Tecla);
+    if (!Linha.empty()) return "<img id=\"" + Linha + "\"/>";
+    return "<tecla>" + Escapar(NomeEscritoDaTecla(Familia, Tecla), true) + "</>";
+}
+
+std::string DesenhoDoBotao(EFamiliaDeBotoes DoJogador, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const FTeclas& Teclas,
+    const FTeclas& Padroes)
+{
+    return DesenhoDaTecla(FamiliaDoPerfil(Perfil, DoJogador), TeclaEfetiva(Teclas, Padroes, Perfil, Botao));
+}
+
+std::string NomeDoBotaoNoAparelho(EFamiliaDeBotoes DoJogador, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const FTeclas& Teclas,
+    const FTeclas& Padroes)
+{
+    const std::string& Tecla = TeclaEfetiva(Teclas, Padroes, Perfil, Botao);
+    return Tecla.empty() ? "" : NomeEscritoDaTecla(FamiliaDoPerfil(Perfil, DoJogador), Tecla);
 }
 
 std::string TrocarMarcas(const std::string& Texto, EFamiliaDeBotoes Familia, EPerfilDeTeclas Perfil, const FTeclas& Teclas,

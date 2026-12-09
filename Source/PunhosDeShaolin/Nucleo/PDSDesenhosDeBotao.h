@@ -78,6 +78,19 @@ struct FTeclasFixas
     bool ConfirmarADireita = false;
 };
 
+// ── A tela de opções (trocar os botões) ──
+// A família de uma coluna das opções: as colunas do teclado (teclado inteiro, setas, WASD) são do teclado; a do
+// controle é a do aparelho do jogador, ou Xbox se ele está no teclado (no console, sempre a do console).
+EFamiliaDeBotoes FamiliaDoPerfil(EPerfilDeTeclas Perfil, EFamiliaDeBotoes DoJogador);
+// Uma tecla em texto rico, como nas marcas: <img id="Xbox_Baixo"/> ou <tecla>Z</>; vazio se não há tecla.
+std::string DesenhoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla);
+// O desenho da tecla que vale para o botão do jogo no perfil (a trocada ou a do padrão), na família da coluna.
+std::string DesenhoDoBotao(EFamiliaDeBotoes DoJogador, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const FTeclas& Teclas,
+    const FTeclas& Padroes);
+// O mesmo em texto ("Cruz", "Shift"), para o leitor de tela; vazio se não há tecla.
+std::string NomeDoBotaoNoAparelho(EFamiliaDeBotoes DoJogador, EPerfilDeTeclas Perfil, EBotaoDoJogo Botao, const FTeclas& Teclas,
+    const FTeclas& Padroes);
+
 // As marcas que os textos podem usar.
 const std::vector<std::string>& MarcasConhecidas();
 // Marcas desconhecidas ou chaves sem par num texto (para conferir as tabelas): vazio se está tudo certo.
