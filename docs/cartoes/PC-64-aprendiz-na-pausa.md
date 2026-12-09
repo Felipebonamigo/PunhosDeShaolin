@@ -36,5 +36,10 @@ terceira vez, a dica aparece, ele pausa, liga e volta a lutar.
 - Passos 3 a 5 conferidos.
 - Captura, vídeo e diário.
 
+## Notas da revisão (09/12/2026)
+- O controle do dono é achado por `GetPlayerControllerFromID`, como no resto do modo de luta; sem instância ou com o
+  dono fora da escolha, o item não muda nada (antes desligava o monge).
+- Quedas com o Aprendiz ligado não contam para a oferta. 4339 conferências.
+
 ## Diário
 (o PC escreve aqui)

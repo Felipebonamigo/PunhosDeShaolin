@@ -37,5 +37,10 @@ sino e a chegada do chefe legendados.
 - A conferência do passo 5 passa.
 - Vídeo e diário.
 
+## Notas da revisão (09/12/2026)
+- O chefe não leva mais a legenda de "passos" ao nascer (o anúncio dele já legenda): `FazerNascer(…, bLegendar)`.
+- Desligar a opção no meio da luta limpa o que estava na tela; sem a tabela, não há aviso a cada som; o relógio vai
+  como `float` explícito (`GetRealTimeSeconds` é `double` na UE5).
+
 ## Diário
 (o PC escreve aqui)

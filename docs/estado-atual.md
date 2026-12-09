@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-63/64
+- O item "Modo Aprendiz" acha o controle pelo ID e não desliga nada quando o dono não está na escolha; queda com o
+  Aprendiz não conta para a oferta. Legendas: o chefe não ganha linha dupla, desligar limpa a tela. 4339 conferências.
+
 ## 09/12/2026: Modo Aprendiz na pausa (PC-64)
 - A pausa ganhou o item "Modo Aprendiz" (liga e desliga o do dono da pausa na hora; vale nas fases seguintes) e,
   depois de 3 quedas na fase, a dica oferece a ajuda. Texto da dica em **rascunho**. 4338 conferências; ponte não

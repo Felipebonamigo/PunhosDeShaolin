@@ -38,7 +38,7 @@ painel escondido; Voltar e a luta seguindo de onde parou. E 3 fotos tiradas assi
    cima e para baixo continua no mapa dos monges). Ligar tudo no `BP_ControleDoJogador`.
 3. Conferir que o analógico esquerdo, no modo foto, não anda pelo menu (o `IMC_Foto` tapa o mapa dos monges); se
    andar, marcar "Consume Input" nas ações da foto.
-4. `WBP_Pausa`: o item "Modo foto" entre Opções e Recomeçar; some enquanto `EstaNoModoFoto`. A interface da luta,
+4. `WBP_Pausa`: o item "Modo foto" entre Modo Aprendiz (PC-64) e Recomeçar; some enquanto `EstaNoModoFoto`. A interface da luta,
    os anúncios e as setas dos jogadores também somem (escutam `AoMudarModoFoto`).
 5. `WBP_ModoFoto`: um painel estreito à esquerda com os 7 itens (`GetNomeDoAjusteDaFoto` e
    `GetValorDoAjusteDaFoto`), o marcado em destaque, e embaixo a legenda dos botões (mover, girar, subir, esconder

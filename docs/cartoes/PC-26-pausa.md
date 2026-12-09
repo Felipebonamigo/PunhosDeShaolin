@@ -23,7 +23,7 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
    baixo, setas), `IA_ConfirmarNaPausa` (A, Enter), `IA_VoltarNaPausa` (B, Backspace), todos com **Trigger when
    Paused** ligado, no mapa dos monges; ligar no `BP_ControleDoJogador`. Junto, `IA_Mudo` (M) em `AcaoMudo`, também
    com Trigger when Paused, no mapa dos monges e no de quem está fora (para valer no menu também).
-3. `WBP_Pausa`: fundo escurecido com a luta parada atrás, os 4 itens, o marcador no item do `GetItemDaPausa`, a
+3. `WBP_Pausa`: fundo escurecido com a luta parada atrás, os itens (6 desde o PC-64, na ordem do `GetItemDaPausa`), o marcador no item do `GetItemDaPausa`, a
    pergunta quando `EstaPerguntando`, e "Pausado pelo jogador N" (cor do jogador). Escuta `AoMudarPausa`. No
    `AoAbrirOpcoesNaPausa`, abre o `WBP_Opcoes` por cima e, ao fechar, chama `FecharOpcoesDaPausa`.
 4. Conferir jogando:
