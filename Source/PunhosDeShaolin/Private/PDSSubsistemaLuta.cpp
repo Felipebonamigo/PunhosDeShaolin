@@ -168,11 +168,13 @@ float UPDSSubsistemaLuta::GetOpacidadeDoClarao(float Duracao, float Tempo) const
 
 void UPDSSubsistemaLuta::TremerATela(float Forca)
 {
+    // Uma vez só: o tremor vai sempre para a vista desenhada (a do jogador 1), e com o tremor do primeiro monge.
     for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
     {
-        if (It->Combate)
+        if (It->Combate && It->IsPlayerControlled())
         {
             It->Combate->TremerCamera(Forca);
+            return;
         }
     }
 }

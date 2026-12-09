@@ -111,6 +111,7 @@ void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
     {
         DevolverCameraDaFoto();
     }
+    AtualizarVistaPausado(false);
     if (Pausa.Pausado)
     {
         UGameplayStatics::SetGamePaused(this, false);
@@ -138,6 +139,11 @@ void APDSModoDeLuta::AplicarPausa()
     {
         DevolverCameraDaFoto();
     }
+    // A vista volta a andar só com o jogo (a câmera devolvida já apareceu durante a pausa).
+    if (!Pausa.Pausado)
+    {
+        AtualizarVistaPausado(false);
+    }
     UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
     AoMudarPausa.Broadcast();
 }
@@ -162,7 +168,7 @@ void APDSModoDeLuta::NavegouNaPausa(int32 Jogador, int32 Passo)
     }
     if (Foto.Aberto)
     {
-        if (PDS::Regras::MoverNoPainelDaFoto(Foto, Jogador, Passo))
+        if (PDS::Regras::MoverNoPainelDaFoto(Foto, QuemMexeNaFoto(Jogador), Passo))
         {
             AoMudarModoFoto.Broadcast();
         }
@@ -180,7 +186,7 @@ void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
     }
     if (Foto.Aberto)
     {
-        if (PDS::Regras::AlternarPainelDaFoto(Foto, Jogador))
+        if (PDS::Regras::AlternarPainelDaFoto(Foto, QuemMexeNaFoto(Jogador)))
         {
             AoMudarModoFoto.Broadcast();
         }
@@ -199,7 +205,7 @@ void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)
     if (Foto.Aberto)
     {
         // Voltar fecha a foto e devolve o menu da pausa (o jogo continua parado).
-        if (Jogador == Foto.Dono)
+        if (QuemMexeNaFoto(Jogador) == Foto.Dono)
         {
             DevolverCameraDaFoto();
             AoMudarPausa.Broadcast();
@@ -331,10 +337,12 @@ void APDSModoDeLuta::SoltarCameraDaFoto()
         break;
     }
     UCameraComponent* Camera = CameraDaFase();
-    if (!Camera)
+    const APlayerController* Primeiro = UGameplayStatics::GetPlayerController(this, 0);
+    if (!Camera || !Primeiro || Primeiro->GetViewTarget() != DiretorDaFoto)
     {
-        // Sem diretor (a sala de treino, um mapa de teste): não há câmera do grupo para soltar.
-        UE_LOG(LogPunhos, Warning, TEXT("Modo foto: nenhum diretor da fase com câmera no mapa."));
+        // Sem diretor (a sala de treino, um mapa de teste) ou com a câmera do grupo desligada: nada para soltar.
+        UE_LOG(LogPunhos, Warning, TEXT("Modo foto: a tela não está olhando pela câmera de um diretor da fase."));
+        DiretorDaFoto = nullptr;
         return;
     }
     LugarAntesDaFoto = Camera->GetComponentLocation();
@@ -345,6 +353,7 @@ void APDSModoDeLuta::SoltarCameraDaFoto()
     PDS::Regras::AbrirModoFoto(Foto, Pausa.Dono, NoNucleo(DiretorDaFoto->GetOlharDaCamera()), DiretorDaFoto->GetChaoDoOlhar(),
         NoNucleo(LugarAntesDaFoto), GiroAntesDaFoto.Yaw, GiroAntesDaFoto.Pitch, CampoAntesDaFoto);
     LigarMapaDaFoto(Foto.Dono, true);
+    AtualizarVistaPausado(true);
     AplicarFoto(false);
     AoMudarPausa.Broadcast();
     AoMudarModoFoto.Broadcast();
@@ -381,11 +390,24 @@ void APDSModoDeLuta::AplicarFoto(bool bVarrer)
     const FVector Origem = Camera->GetComponentLocation();
     FHitResult Batida;
     FCollisionQueryParams Parametros(SCENE_QUERY_STAT(ModoFoto), false, DiretorDaFoto.Get());
-    // Começando já dentro de algo (a câmera do grupo pode estar num galho), deixa sair em vez de prender.
+    const FCollisionShape Esfera = FCollisionShape::MakeSphere(12.f);
     if (bVarrer && !Origem.Equals(Destino, 0.1f)
-        && GetWorld()->SweepSingleByChannel(Batida, Origem, Destino, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(12.f), Parametros)
-        && !Batida.bStartPenetrating)
+        && GetWorld()->SweepSingleByChannel(Batida, Origem, Destino, FQuat::Identity, ECC_Camera, Esfera, Parametros))
     {
+        // Começando já dentro de algo (a câmera do grupo pode estar num galho, ou rente à parede), varre de novo
+        // de fora dele: sai do que a prendia, mas não atravessa a próxima parede.
+        if (Batida.bStartPenetrating)
+        {
+            const FVector Fora = Origem + Batida.Normal * (Batida.PenetrationDepth + 1.f);
+            if (!GetWorld()->SweepSingleByChannel(Batida, Fora, Destino, FQuat::Identity, ECC_Camera, Esfera, Parametros))
+            {
+                Batida.Location = Destino;
+            }
+            else if (Batida.bStartPenetrating)
+            {
+                Batida.Location = Fora;
+            }
+        }
         Destino = Batida.Location;
         Foto.Posicao = NoNucleo(Destino);
     }
@@ -414,8 +436,31 @@ void APDSModoDeLuta::AplicarFoto(bool bVarrer)
     Camera->PostProcessBlendWeight = 1.f;
 }
 
+void APDSModoDeLuta::AtualizarVistaPausado(bool bLigar)
+{
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (APlayerController* Controle = It->Get())
+        {
+            Controle->SetShouldPerformFullTickWhenPaused(bLigar);
+        }
+    }
+}
+
+int32 APDSModoDeLuta::QuemMexeNaFoto(int32 Jogador) const
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    return Foto.Aberto && Jogador == 0 && Instancia && Instancia->TecladoDividido() ? Foto.Dono : Jogador;
+}
+
 void APDSModoDeLuta::LigarMapaDaFoto(int32 Jogador, bool bLigar)
 {
+    // No teclado dividido, o teclado do dono chega pelo jogador 0: o mapa liga lá também.
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Jogador != 0 && Instancia && Instancia->TecladoDividido())
+    {
+        LigarMapaDaFoto(0, bLigar);
+    }
     APDSControleDoJogador* Controle = Cast<APDSControleDoJogador>(UGameplayStatics::GetPlayerControllerFromID(this, Jogador));
     if (!Controle || !Controle->MapaDaFoto || !Controle->GetLocalPlayer())
     {
@@ -438,7 +483,7 @@ void APDSModoDeLuta::LigarMapaDaFoto(int32 Jogador, bool bLigar)
 void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 {
     // O jogo está pausado: o tempo que conta é o do quadro de verdade, não o do mundo.
-    if (PDS::Regras::MoverFoto(Foto, Jogador, Analogico.Y, Analogico.X, 0.f, FApp::GetDeltaTime()))
+    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.Y, Analogico.X, 0.f, FApp::GetDeltaTime()))
     {
         AplicarFoto(true);
     }
@@ -446,7 +491,7 @@ void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 
 void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
 {
-    if (PDS::Regras::GirarFoto(Foto, Jogador, Analogico.X, Analogico.Y, FApp::GetDeltaTime()))
+    if (PDS::Regras::GirarFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.X, Analogico.Y, FApp::GetDeltaTime()))
     {
         AplicarFoto(true);
     }
@@ -454,7 +499,7 @@ void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
 
 void APDSModoDeLuta::SubirNaFoto(int32 Jogador, float Valor)
 {
-    if (PDS::Regras::MoverFoto(Foto, Jogador, 0.f, 0.f, Valor, FApp::GetDeltaTime()))
+    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), 0.f, 0.f, Valor, FApp::GetDeltaTime()))
     {
         AplicarFoto(true);
     }
@@ -462,7 +507,7 @@ void APDSModoDeLuta::SubirNaFoto(int32 Jogador, float Valor)
 
 void APDSModoDeLuta::AjustouNaFoto(int32 Jogador, int32 Passo)
 {
-    if (PDS::Regras::AjustarFoto(Foto, Jogador, Passo))
+    if (PDS::Regras::AjustarFoto(Foto, QuemMexeNaFoto(Jogador), Passo))
     {
         AplicarFoto(false);
         AoMudarModoFoto.Broadcast();

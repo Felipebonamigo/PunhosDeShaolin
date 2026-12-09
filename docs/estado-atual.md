@@ -6,6 +6,10 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - Entre as fases, o nome da fase e uma frase de `Data/Carregamento.csv` (história sem spoiler ou conselho), sem
   repetir a última, pelo MoviePlayer (só no jogo empacotado). As 25 frases são **rascunho** à espera do Felipe.
   4143 conferências; ponte não compilada (`Build.cs` ganhou MoviePlayer, UMG, Slate e SlateCore).
+- Revisão do PC-53/54, da pausa e do QuemFala: a vista do modo foto não andava com o jogo pausado (agora o tick
+  completo pausado), o teclado sem cima e baixo no painel (R e F), o teclado dividido, a varredura dentro de parede;
+  o mudo não reaplica mais a janela e a qualidade; o tremor vai sempre para a vista desenhada (a do jogador 1); o
+  nome de quem fala ignora a caixa do FName.
 
 ## 09/12/2026: modo foto (PC-54)
 - A pausa ganhou "Modo foto": o dono solta a câmera (até 15 m do grupo, sem atravessar parede nem o chão), com

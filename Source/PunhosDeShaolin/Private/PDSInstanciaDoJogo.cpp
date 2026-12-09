@@ -1325,7 +1325,8 @@ bool UPDSInstanciaDoJogo::CameraLentaPermitida(const UObject* Contexto)
 void UPDSInstanciaDoJogo::AlternarMudo()
 {
     bMudo = !bMudo;
-    AplicarOpcoes();
+    // Só o som: reaplicar a janela e a qualidade no meio da luta engasga a tela.
+    AplicarSom();
 }
 
 void UPDSInstanciaDoJogo::AplicarOpcoes()
@@ -1341,6 +1342,12 @@ void UPDSInstanciaDoJogo::AplicarOpcoes()
         Ajustes->ApplySettings(false);
     }
 #endif
+    AplicarSom();
+}
+
+void UPDSInstanciaDoJogo::AplicarSom()
+{
+    const FOpcoes& O = Progresso.Opcoes;
     if (MixDasOpcoes)
     {
         if (ClasseDaMusica)
@@ -1351,6 +1358,8 @@ void UPDSInstanciaDoJogo::AplicarOpcoes()
         {
             UGameplayStatics::SetSoundMixClassOverride(this, MixDasOpcoes, ClasseDosEfeitos, bMudo ? 0.f : O.Efeitos, 1.f, 0.f, true);
         }
+        // Tira antes de pôr: cada push empilha o mix de novo (e, se uma troca de mapa já o tirou, tirar não faz nada).
+        UGameplayStatics::PopSoundMixModifier(this, MixDasOpcoes);
         UGameplayStatics::PushSoundMixModifier(this, MixDasOpcoes);
     }
 }

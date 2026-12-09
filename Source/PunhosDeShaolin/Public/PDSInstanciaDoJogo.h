@@ -625,6 +625,7 @@ private:
     void ConferirAgora();
     void Salvar() const;
     void AplicarOpcoes();
+    void AplicarSom();
     void PrepararEscolha(int32 Inicio);
     FString CaminhoDoProgresso() const;
 

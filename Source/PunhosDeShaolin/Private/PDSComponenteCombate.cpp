@@ -1205,8 +1205,10 @@ void UPDSComponenteCombate::TremerCamera(float Forca) const
     {
         return;
     }
+    // Só o golpe de um monge treme. A tela é uma só e a vista desenhada é a do jogador 1, então o tremor vai para o
+    // controle dele, seja qual for o monge (o do jogador 3 não apareceria no controle do 3).
     const APawn* Peao = Cast<APawn>(GetOwner());
-    APlayerController* Controle = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
+    APlayerController* Controle = Peao && Peao->IsPlayerControlled() ? UGameplayStatics::GetPlayerController(this, 0) : nullptr;
     if (Controle)
     {
         Controle->ClientStartCameraShake(TremorDeAcerto, Forca);

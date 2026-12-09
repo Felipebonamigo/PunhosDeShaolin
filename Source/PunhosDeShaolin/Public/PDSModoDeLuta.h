@@ -124,6 +124,10 @@ private:
     void AplicarFoto(bool bVarrer);
     void LigarMapaDaFoto(int32 Jogador, bool bLigar);
     UCameraComponent* CameraDaFase() const;
+    // Com o jogo pausado, o gerente de câmera dos controles só relê a vista se o controle faz o tick completo.
+    void AtualizarVistaPausado(bool bLigar);
+    // No teclado dividido o teclado todo chega pelo jogador 0: o que vem dele vale para o dono da foto.
+    int32 QuemMexeNaFoto(int32 Jogador) const;
     PDS::Regras::FModoFoto Foto;
     UPROPERTY()
     TObjectPtr<APDSDiretorDaFase> DiretorDaFoto;

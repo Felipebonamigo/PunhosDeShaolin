@@ -169,7 +169,8 @@ bool APDSDiretorDaFase::LerHistoria()
 
 FText APDSDiretorDaFase::GetNomeDeQuemFala(FName Quem) const
 {
-    const std::string Nome = NomeDeQuemFala(TabelaDeQuemFala, std::string(TCHAR_TO_UTF8(*Quem.ToString())));
+    // O FName não guarda a caixa de cada uso ("Long" e "long" são o mesmo nome); os ids da tabela são minúsculos.
+    const std::string Nome = NomeDeQuemFala(TabelaDeQuemFala, std::string(TCHAR_TO_UTF8(*Quem.ToString().ToLower())));
     return FText::FromString(UTF8_TO_TCHAR(Nome.c_str()));
 }
 
