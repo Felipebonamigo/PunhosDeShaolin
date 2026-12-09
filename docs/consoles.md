@@ -37,20 +37,23 @@ local de até 4 na mesma tela é o mesmo em todos.
   prata, 7 de ouro, e a platina, se o produto tiver direito a ela; 1200 pontos de troféu pelos valores públicos,
   a conferir com a Sony). O núcleo confere os totais; a lista para cadastrar está em
   `docs/consoles/conquistas.md` (`Tools/exportar-conquistas-consoles.py`).
-- O jogo já é pensado para controle, com até 4 controles, vibração, legendas e botões trocáveis.
+- O jogo já é pensado para controle, com até 4 controles, vibração, legendas e botões trocáveis. Controle
+  desconectado pausa a luta (PC-26), e o jogo suspenso pelo console volta pausado e grava antes de dormir (PC-73).
+- **Conquistas na plataforma** (PC-73): pelo Online Subsystem da Unreal, a mesma chamada vira Steam no PC e o
+  subsistema de cada console depois do cadastro. Pelo nome de API (`PRIMEIRO_PASSO`); as ganhas sem internet sobem
+  quando a plataforma responde.
 
 ## O que fica para quando houver o cadastro (sob contrato de confidencialidade)
 
 As regras de certificação de cada plataforma são confidenciais; estas são as conhecidas em geral, a conferir:
 - cada controle ligado a um usuário (no Xbox, obrigatório), com o convidado jogando no perfil de quem abriu;
 - controle desconectado pausa o jogo e pede para reconectar;
-- suspender e voltar (o console dorme no meio da fase);
 - aviso de "salvando" enquanto grava, e não desligar durante; a gravação hoje é na hora, na thread do jogo, e nos
   consoles deve virar assíncrona (`ISaveGameSystem::SaveGameAsync`) se a regra pedir;
 - o desenho dos botões de cada controle nas dicas e na lista de golpes (o PC-25 já troca pelo aparelho);
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);
-- conquistas destravadas pela interface de cada plataforma (a ponte chama um ponto só, que vira Steam, Xbox ou
-  PlayStation);
+- o subsistema on-line de cada console (configuração e plugin confidenciais) e o mapa dos nomes de API para os ids
+  de conquista e troféu de cada portal;
 - o "teclado dividido" e as teclas só aparecem no PC.
 
 ## Desempenho

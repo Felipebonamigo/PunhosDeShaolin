@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: conquistas na plataforma e jogo suspenso (PC-73)
+- As conquistas ganhas vão para a plataforma pelo Online Subsystem (Null até o AppID da Steam; nos consoles, o de
+  cada um). O jogo suspenso pelo console grava e volta pausado. 4512 conferências.
+
 ## 09/12/2026: PC e consoles (PC-72)
 - O Felipe decidiu lançar em PC e consoles (padrão: PS5 e Xbox Series X|S; Switch 2 a avaliar). Plano em
   `docs/consoles.md`. Feito sem o cadastro: salvo da plataforma, `Data/` dentro do pacote, menu sem "Sair" no
