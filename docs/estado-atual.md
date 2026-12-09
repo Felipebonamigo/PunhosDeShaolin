@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: relíquias escondidas (PC-61)
+- Duas relíquias por fase da história, fora do caminho, guardadas no progresso e lidas numa aba do bestiário; a
+  conquista "Guardião da Memória" (agora 32). Núcleo em `Nucleo/PDSReliquias.*`, 4267 conferências; ator
+  `APDSReliquia`, ponte não compilada. Os 8 textos de `Data/Reliquias.csv` são **rascunho** à espera do Felipe.
+
 ## 09/12/2026: aviso de golpe pelas costas (PC-60)
 - No cerco de 360°, o inimigo que prepara um golpe pelas costas de um monge acende uma marca no chão em volta dele,
   apontando para o inimigo e enchendo até a hora do acerto (até 3). Núcleo em `Nucleo/PDSAvisoDeGolpe.*`, 4247

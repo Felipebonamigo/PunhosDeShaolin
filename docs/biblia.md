@@ -176,7 +176,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Trinta e uma conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Trinta e duas conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -388,6 +388,13 @@ No cerco de 360°, o inimigo de trás não pega ninguém de surpresa: enquanto p
 da vista dele, uma marca no chão em volta do monge, na cor do jogador, aponta para o inimigo e enche até a hora do
 acerto. Até 3 marcas por monge. Regras em `Nucleo/PDSAvisoDeGolpe.*`.
 
-## 43. Fora do escopo por ora
+## 43. Relíquias escondidas
+
+Duas em cada fase da história, fora do caminho: uma lanterna, uma faixa, um diário, uma carta, cada uma com um
+pedaço da história do templo que as cenas não contam. Quem passa por cima guarda para o grupo; ficam no progresso e
+se leem no bestiário, na aba "Relíquias". Achar as 8 dá a conquista "Guardião da Memória". Regras em
+`Nucleo/PDSReliquias.*`; a tabela é `Data/Reliquias.csv`.
+
+## 44. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
