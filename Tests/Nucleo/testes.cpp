@@ -15,6 +15,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDoDia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDesenhosDeBotao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
@@ -4881,6 +4882,129 @@ void Quique()
     CONFERIR(R.VelocidadeVertical == -VelocidadeCravada);
 }
 
+void DesenhosDeBotao()
+{
+    CasoAtual = "desenhos de botão";
+    // A família: o console manda; no PC, o aparelho.
+    EFamiliaDeBotoes F = EFamiliaDeBotoes::Teclado;
+    CONFERIR(FamiliaDaPlataforma("PS5", F) && F == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDaPlataforma("XSX", F) && F == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDaPlataforma("Switch", F) && F == EFamiliaDeBotoes::Nintendo);
+    CONFERIR(!FamiliaDaPlataforma("Windows", F) && !FamiliaDaPlataforma("Linux", F) && !FamiliaDaPlataforma("Mac", F));
+    CONFERIR(FamiliaDoAparelho("DualSense", true) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoAparelho("DualShock4", true) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaDoAparelho("SwitchProController", true) == EFamiliaDeBotoes::Nintendo);
+    CONFERIR(FamiliaDoAparelho("XInputController", true) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoAparelho("", true) == EFamiliaDeBotoes::Xbox);
+    CONFERIR(FamiliaDoAparelho("DualSense", false) == EFamiliaDeBotoes::Teclado);
+    CONFERIR(FamiliaQueVale("PS5", "XInputController", true) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaQueVale("PS5", "KBM", false) == EFamiliaDeBotoes::PlayStation);   // no console, nunca teclado
+    CONFERIR(FamiliaQueVale("Windows", "DualSense", true) == EFamiliaDeBotoes::PlayStation);
+    CONFERIR(FamiliaQueVale("Windows", "KBM", false) == EFamiliaDeBotoes::Teclado);
+    for (int f = 0; f < NumeroDeFamilias; ++f)
+    {
+        EFamiliaDeBotoes Lida = EFamiliaDeBotoes::Teclado;
+        CONFERIR(LerFamilia(NomeDaFamilia(static_cast<EFamiliaDeBotoes>(f)), Lida) && static_cast<int>(Lida) == f);
+    }
+    CONFERIR(!LerFamilia("sega", F));
+
+    // Posição e nome: o mesmo botão de baixo é A, Cruz ou B.
+    CONFERIR(LinhaDoDesenho(EFamiliaDeBotoes::Xbox, "Gamepad_FaceButton_Bottom") == "Xbox_Baixo");
+    CONFERIR(LinhaDoDesenho(EFamiliaDeBotoes::PlayStation, "Gamepad_RightTriggerAxis") == "PlayStation_GatilhoDireito");
+    CONFERIR(LinhaDoDesenho(EFamiliaDeBotoes::Nintendo, "Gamepad_LeftX") == "Nintendo_AnalogicoEsquerdo");
+    CONFERIR(LinhaDoDesenho(EFamiliaDeBotoes::Teclado, "Gamepad_FaceButton_Bottom").empty());
+    CONFERIR(LinhaDoDesenho(EFamiliaDeBotoes::Xbox, "Z").empty());
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Xbox, "Gamepad_FaceButton_Bottom") == "A");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::PlayStation, "Gamepad_FaceButton_Bottom") == "Cruz");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Nintendo, "Gamepad_FaceButton_Bottom") == "B");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Nintendo, "Gamepad_FaceButton_Right") == "A");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::PlayStation, "Gamepad_RightShoulder") == "R1");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Xbox, "Gamepad_DPad_Down") == "Direcional para baixo");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Teclado, "SpaceBar") == "Espaço");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Teclado, "Up") == "↑");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Teclado, "Z") == "Z");
+    // Toda tecla do controle que troca tem desenho, e toda posição tem nome em cada família.
+    for (const std::string& P : PosicoesComDesenho())
+    {
+        bool Achou = false;
+        for (const char* T : {"Gamepad_FaceButton_Bottom", "Gamepad_FaceButton_Right", "Gamepad_FaceButton_Left",
+                 "Gamepad_FaceButton_Top", "Gamepad_LeftShoulder", "Gamepad_RightShoulder", "Gamepad_LeftTrigger",
+                 "Gamepad_RightTrigger", "Gamepad_LeftThumbstick", "Gamepad_RightThumbstick", "Gamepad_Left2D",
+                 "Gamepad_Right2D", "Gamepad_DPad_Up", "Gamepad_DPad_Down", "Gamepad_DPad_Left", "Gamepad_DPad_Right",
+                 "Gamepad_Special_Left", "Gamepad_Special_Right"})
+        {
+            if (PosicaoDaTecla(T) == P)
+            {
+                Achou = true;
+                for (int f = 1; f < NumeroDeFamilias; ++f)
+                {
+                    CONFERIR(!NomeEscritoDaTecla(static_cast<EFamiliaDeBotoes>(f), T).empty());
+                    CONFERIR(NomeEscritoDaTecla(static_cast<EFamiliaDeBotoes>(f), T) != T);
+                }
+            }
+        }
+        CONFERIR(Achou);
+    }
+    CONFERIR(PosicoesComDesenho().size() == 18);
+
+    // As marcas: o padrão do controle e do teclado, com uma troca do jogador.
+    FTeclas Padroes;
+    FTeclasDoPerfil& PC = Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)];
+    PC.Tecla[static_cast<int>(EBotaoDoJogo::Soco)] = "Gamepad_FaceButton_Left";
+    PC.Tecla[static_cast<int>(EBotaoDoJogo::Chute)] = "Gamepad_FaceButton_Top";
+    PC.Tecla[static_cast<int>(EBotaoDoJogo::Especial)] = "Gamepad_RightTriggerAxis";
+    FTeclasDoPerfil& PT = Padroes.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)];
+    PT.Tecla[static_cast<int>(EBotaoDoJogo::Soco)] = "J";
+    PT.Tecla[static_cast<int>(EBotaoDoJogo::Especial)] = "LeftShift";
+    FTeclasFixas Fixas;
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Mover = {"Gamepad_Left2D", "Gamepad_LeftX", "Gamepad_LeftY"};
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Provocar = {"Gamepad_DPad_Down"};
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)].Mover = {"W", "A", "S", "D"};
+    FTeclas Teclas;
+    CONFERIR(TrocarMarcas("{soco} soca", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "<img id=\"Xbox_Esquerda\"/> soca");
+    CONFERIR(TrocarMarcas("{poder}!", EFamiliaDeBotoes::PlayStation, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "<img id=\"PlayStation_GatilhoDireito\"/>!");
+    // Controle com o perfil do teclado na mão: vale o do controle.
+    CONFERIR(TrocarMarcas("{soco}", EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Teclado, Teclas, Padroes, Fixas)
+        == "<img id=\"Nintendo_Esquerda\"/>");
+    // Teclado: a tecla em forma de tecla; perfil do controle vira o do teclado.
+    CONFERIR(TrocarMarcas("{poder}", EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "<tecla>Shift</>");
+    // Andar: os três eixos do analógico são um desenho só; no teclado, as quatro teclas.
+    CONFERIR(TrocarMarcas("{mover} anda", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "<img id=\"Xbox_AnalogicoEsquerdo\"/> anda");
+    CONFERIR(TrocarMarcas("{mover}", EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Teclado, Teclas, Padroes, Fixas)
+        == "<tecla>W</><tecla>A</><tecla>S</><tecla>D</>");
+    CONFERIR(TrocarMarcasPorNomes("{mover} anda, {provocar} chama", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas,
+        Padroes, Fixas) == "Analógico esquerdo anda, Direcional para baixo chama");
+    CONFERIR(TrocarMarcasPorNomes("{mover}", EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Teclado, Teclas, Padroes, Fixas) == "W/A/S/D");
+    // A troca do jogador vale na hora.
+    CONFERIR(TrocarTecla(Teclas, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Gamepad_FaceButton_Right")
+        != EResultadoDaTroca::NaoServe);
+    CONFERIR(TrocarMarcasPorNomes("{soco}", EFamiliaDeBotoes::PlayStation, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "Círculo");
+    // Sem tecla anotada ou marca desconhecida: nunca sobra chave na tela.
+    CONFERIR(TrocarMarcas("{agarrar} e {direcional}", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
+        == "[agarrar] e [direcional]");
+    CONFERIR(TrocarMarcas("{voar}", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "[voar]");
+    CONFERIR(TrocarMarcas("sem marca", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "sem marca");
+    CONFERIR(TrocarMarcas("aberta {soco", EFamiliaDeBotoes::Xbox, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas) == "aberta {soco");
+
+    // Conferir marcas, e as tabelas que as usam.
+    CONFERIR(ConferirMarcas("{soco} e {chute}").empty());
+    CONFERIR(ConferirMarcas("{voar}").size() == 1);
+    CONFERIR(ConferirMarcas("{soco").size() == 1);
+    CONFERIR(ConferirMarcas("soco}").size() == 1);
+    CONFERIR(ConferirMarcas("{so{soco}").size() == 1);
+    std::vector<std::string> Erros;
+    for (const FDica& D : LerDicas(LerArquivo("Data/Dicas.csv"), Erros)) CONFERIR(ConferirMarcas(D.Texto).empty());
+    for (const FFraseDeCarregamento& Frase : LerFrasesDeCarregamento(LerArquivo("Data/Carregamento.csv"), Erros))
+    {
+        CONFERIR(ConferirMarcas(Frase.Texto).empty());
+    }
+    CONFERIR(Erros.empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4964,6 +5088,7 @@ int main()
     Postura();
     Quique();
     ArmadilhasQueFaltavam();
+    DesenhosDeBotao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

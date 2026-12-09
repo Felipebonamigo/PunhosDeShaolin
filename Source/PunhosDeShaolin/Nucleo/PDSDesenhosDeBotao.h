@@ -1,0 +1,81 @@
+// PUNHOS DE SHAOLIN — o desenho de cada botão nas dicas, na tela de carregamento e nas opções, por aparelho:
+// teclado, controle do Xbox, do PlayStation ou da Nintendo. Regras puras, sem Unreal (ver PDSRegras.h).
+//
+// Os textos trazem marcas ({soco}, {poder}, {mover}...). Cada marca vira a tecla que vale para o jogador (a dele ou a
+// do padrão, ver PDSControles.h) e a tecla vira um desenho. Os desenhos dos controles seguem a POSIÇÃO do botão (o de
+// baixo, o da direita...), que é como a Unreal nomeia as teclas do controle: a mesma linha da tabela de desenhos,
+// com o prefixo da família, mostra o A do Xbox, a cruz do PlayStation ou o B da Nintendo. No console a família é a
+// do console, sempre (exigência das plataformas: nunca mostrar botão de outro aparelho); no PC, a do último aparelho
+// que o jogador usou.
+//
+// A saída é texto rico da Unreal: <img id="Xbox_Baixo"/> (o decorador de imagem lê a linha da tabela de desenhos) ou,
+// no teclado, <tecla>Z</> (um estilo de texto em forma de tecla). Nada aqui tem nome nem desenho de outro jogo.
+#pragma once
+
+#include "PDSControles.h"
+
+#include <string>
+#include <vector>
+
+namespace PDS
+{
+namespace Regras
+{
+
+enum class EFamiliaDeBotoes { Teclado, Xbox, PlayStation, Nintendo };
+constexpr int NumeroDeFamilias = 4;
+
+const char* NomeDaFamilia(EFamiliaDeBotoes Familia);    // "teclado", "xbox", "playstation", "nintendo"
+bool LerFamilia(const std::string& Nome, EFamiliaDeBotoes& Saida);
+
+// A família que o console impõe, pelo nome da plataforma que a Unreal dá (UGameplayStatics::GetPlatformName):
+// falso no PC (Windows, Linux, Mac), onde vale o aparelho.
+bool FamiliaDaPlataforma(const std::string& NomeDaPlataforma, EFamiliaDeBotoes& Saida);
+
+// No PC, a família do aparelho pelo nome que a Unreal dá a ele (o HardwareDeviceIdentifier do último aparelho usado):
+// sem palpite melhor, controle é Xbox (o padrão do Windows) e o resto é teclado.
+EFamiliaDeBotoes FamiliaDoAparelho(const std::string& NomeDoAparelho, bool bEhControle);
+
+// A família que vale: a do console, se houver; senão a do aparelho.
+EFamiliaDeBotoes FamiliaQueVale(const std::string& NomeDaPlataforma, const std::string& NomeDoAparelho, bool bEhControle);
+
+// A posição de uma tecla do controle ("Baixo", "OmbroDireito", "AnalogicoEsquerdo"...); vazio se não for do controle
+// ou não tiver desenho (os eixos soltos, como Gamepad_LeftX, entram pelo analógico inteiro).
+std::string PosicaoDaTecla(const std::string& Tecla);
+// Todas as posições com desenho: a tabela de desenhos tem uma linha <Família>_<Posição> para cada uma.
+const std::vector<std::string>& PosicoesComDesenho();
+// O nome da linha da tabela de desenhos ("Xbox_Baixo"); vazio no teclado ou sem posição.
+std::string LinhaDoDesenho(EFamiliaDeBotoes Familia, const std::string& Tecla);
+// O nome do botão em texto, para leitor de tela e para quando falta o desenho ("A", "Cruz", "B", "Z", "Espaço").
+std::string NomeEscritoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla);
+
+// As teclas que não trocam (andar, golpe direcional, provocar): a ponte as lê dos mapas de controle de cada perfil.
+// Andar no teclado são várias (W, A, S, D); no controle, o analógico.
+struct FTeclasFixasDoPerfil
+{
+    std::vector<std::string> Mover;
+    std::vector<std::string> Direcional;
+    std::vector<std::string> Provocar;
+};
+
+struct FTeclasFixas
+{
+    FTeclasFixasDoPerfil Perfis[NumeroDePerfis];
+};
+
+// As marcas que os textos podem usar.
+const std::vector<std::string>& MarcasConhecidas();
+// Marcas desconhecidas ou chaves sem par num texto (para conferir as tabelas): vazio se está tudo certo.
+std::vector<std::string> ConferirMarcas(const std::string& Texto);
+
+// O texto com cada marca trocada pelo desenho do perfil e da família. Marca sem tecla (padrão ainda não anotado)
+// vira o nome da ação entre colchetes ("[soco]"), para nunca sobrar chave na tela.
+std::string TrocarMarcas(const std::string& Texto, EFamiliaDeBotoes Familia, EPerfilDeTeclas Perfil, const FTeclas& Teclas,
+    const FTeclas& Padroes, const FTeclasFixas& Fixas);
+
+// O mesmo texto sem desenho, só com os nomes escritos (leitor de tela, legenda, registro).
+std::string TrocarMarcasPorNomes(const std::string& Texto, EFamiliaDeBotoes Familia, EPerfilDeTeclas Perfil, const FTeclas& Teclas,
+    const FTeclas& Padroes, const FTeclasFixas& Fixas);
+
+} // namespace Regras
+} // namespace PDS
