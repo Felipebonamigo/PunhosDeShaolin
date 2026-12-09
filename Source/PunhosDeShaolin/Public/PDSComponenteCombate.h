@@ -18,6 +18,7 @@
 #include "PDSArmas.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
+#include "PDSCorrida.h"
 #include "PDSDupla.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
@@ -50,6 +51,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarCorrida, bool, bCorrendo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoGolpeEmDupla, AActor*, Alvo, int32, Corrente, bool, bLancou);
 
 // A reação do núcleo como o Blueprint enxerga.
@@ -363,6 +365,18 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoGolpeEmDupla AoGolpeEmDupla;
 
+    // ── Correr (Nucleo/PDSCorrida.h) ─────────────────────────────────────────────────────
+    // O lutador passa o tamanho do analógico de andar (0 a 1) a cada quadro em que move, e 0 ao soltar. Só monges
+    // correm: o componente cuida da velocidade deles (andar do Blueprint, corrida pela tabela, Fúria).
+    void DefinirEmpurrao(float Forca) { ForcaDoEmpurrao = FMath::Clamp(Forca, 0.f, 1.f); }
+
+    // Para o Blueprint de animação (o ciclo de correr) e a poeira nos pés.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaCorrendo() const { return Corrida.Correndo; }
+
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoMudarCorrida AoMudarCorrida;
+
     // A corrente da dupla neste inimigo (0 a 3), para a interface mostrar os dois punhos acendendo.
     UFUNCTION(BlueprintPure, Category = "Combate")
     int32 GetCorrenteDaDupla() const { return Dupla.Corrente; }
@@ -625,6 +639,15 @@ private:
     bool bSegurandoFuria = false;
     // Em inimigo: quem dos monges bateu por último e a corrente do ataque em dupla.
     PDS::Regras::FDupla Dupla;
+    // Em monge: a corrida. A velocidade de andar é lida do movimento no primeiro quadro (o que o Blueprint afinou).
+    PDS::Regras::FCorrida Corrida;
+    float ForcaDoEmpurrao = 0.f;
+    float VelocidadeDeAndar = -1.f;
+    float RazaoDeCorrida = 1.f;
+    FName LutadorDaCorrida;
+    void AtualizarCorrida(float DeltaTime);
+    // O golpe do botão: a investida se está correndo (e tem a investida), e a corrida para.
+    FName GolpeDoBotao(bool bChute, bool bNoAr);
     bool bAtravessando = false;
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();

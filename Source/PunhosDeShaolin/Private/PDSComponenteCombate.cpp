@@ -229,7 +229,7 @@ void UPDSComponenteCombate::Soco()
     }
     const UCharacterMovementComponent* Movimento = GetMovimento();
     const bool bNoAr = Movimento && Movimento->IsFalling();
-    IniciarGolpe(bNoAr ? FName(TEXT("chuteAereo")) : FName(TEXT("soco1")));
+    IniciarGolpe(GolpeDoBotao(false, bNoAr));
 }
 
 void UPDSComponenteCombate::Chute()
@@ -241,7 +241,53 @@ void UPDSComponenteCombate::Chute()
     }
     const UCharacterMovementComponent* Movimento = GetMovimento();
     const bool bNoAr = Movimento && Movimento->IsFalling();
-    IniciarGolpe(bNoAr ? FName(TEXT("chuteAereo")) : FName(TEXT("chute")));
+    IniciarGolpe(GolpeDoBotao(true, bNoAr));
+}
+
+FName UPDSComponenteCombate::GolpeDoBotao(bool bChute, bool bNoAr)
+{
+    bool bCorrendo = Corrida.Correndo && Estado == EPDSEstado::Livre;
+    if (bCorrendo && !AcharGolpe(FName(TEXT("investida"))))
+    {
+        bCorrendo = false;
+    }
+    if (bCorrendo && PararCorrida(Corrida))
+    {
+        AoMudarCorrida.Broadcast(false);
+    }
+    const std::string Golpe = bChute ? GolpeDoChute(bNoAr, bCorrendo) : GolpeDoSoco(bNoAr, bCorrendo);
+    return FName(UTF8_TO_TCHAR(Golpe.c_str()));
+}
+
+void UPDSComponenteCombate::AtualizarCorrida(float DeltaTime)
+{
+    UCharacterMovementComponent* Movimento = GetMovimento();
+    if (Lado != EPDSLado::Jogador || !Movimento)
+    {
+        return;
+    }
+    if (VelocidadeDeAndar < 0.f)
+    {
+        VelocidadeDeAndar = Movimento->MaxWalkSpeed;
+    }
+    // O monge pode ser trocado depois do BeginPlay (a escolha): a razão segue a linha dele.
+    if (LutadorDaCorrida != Lutador)
+    {
+        LutadorDaCorrida = Lutador;
+        RazaoDeCorrida = 1.f;
+        const UWorld* Mundo = GetWorld();
+        const UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+        if (const FLutador* Linha = Luta ? Luta->AcharLutador(Lutador) : nullptr)
+        {
+            RazaoDeCorrida = RazaoDaCorrida(*Linha);
+        }
+    }
+    if (AvancarCorrida(Corrida, ForcaDoEmpurrao, PodeAndar() && !Movimento->IsFalling(), DeltaTime))
+    {
+        AoMudarCorrida.Broadcast(Corrida.Correndo);
+    }
+    Movimento->MaxWalkSpeed = VelocidadeDoMonge(VelocidadeDeAndar, RazaoDeCorrida, Corrida.Correndo,
+        PDS::Regras::EstaNaFuria(Furia));
 }
 
 void UPDSComponenteCombate::Especial()
@@ -252,10 +298,7 @@ void UPDSComponenteCombate::Especial()
         if (Estado == EPDSEstado::Livre && ComecarFuria(Furia, Combo, bChiInfinito))
         {
             Furia.Resta += FuriaExtra;
-            if (UCharacterMovementComponent* Movimento = GetMovimento())
-            {
-                Movimento->MaxWalkSpeed *= RapidezNaFuria;
-            }
+            // A rapidez da Fúria entra na velocidade pelo AtualizarCorrida, a cada quadro.
             AoMudarFuria.Broadcast(true);
         }
         return;
@@ -375,10 +418,6 @@ void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
 {
     if (AvancarFuria(Furia, DeltaTime))
     {
-        if (UCharacterMovementComponent* Movimento = GetMovimento())
-        {
-            Movimento->MaxWalkSpeed /= RapidezNaFuria;
-        }
         AoMudarFuria.Broadcast(false);
     }
 }
@@ -592,6 +631,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
     AvancarDupla(Dupla, DeltaTime);
     AtualizarFuria(DeltaTime);
+    AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
     if (Lado == EPDSLado::Jogador && AvancarEstilo(Estilo, DeltaTime))
     {

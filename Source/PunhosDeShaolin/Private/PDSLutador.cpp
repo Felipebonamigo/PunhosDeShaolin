@@ -393,6 +393,8 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     const FVector NoChao = DirecaoNoChao(Eixo);
     // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
     Combate->DefinirMira(NoChao);
+    // Até o fim, corre (o componente decide quando pode).
+    Combate->DefinirEmpurrao(Eixo.Size());
     if (!Combate->PodeAndar())
     {
         return;
@@ -446,7 +448,7 @@ void APDSLutador::SoltouDirecional()
 
 void APDSLutador::SoltouMover()
 {
-    if (Combate) { Combate->DefinirMira(FVector::ZeroVector); }
+    if (Combate) { Combate->DefinirMira(FVector::ZeroVector); Combate->DefinirEmpurrao(0.f); }
 }
 
 void APDSLutador::ApertouAgarrar()
