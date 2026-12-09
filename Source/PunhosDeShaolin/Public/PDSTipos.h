@@ -378,6 +378,29 @@ struct FPDSLinhaDoPlacar
     TArray<FName> Monges;
 };
 
+// Uma fase da história na tela de escolher fase (Nucleo/PDSEscolherFase.h).
+USTRUCT(BlueprintType)
+struct FPDSFaseParaEscolher
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Escolher fase")
+    int32 Numero = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Escolher fase")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Escolher fase")
+    bool bLiberada = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Escolher fase")
+    EPDSMedalha Medalha = EPDSMedalha::Nenhuma;
+
+    // Segundos; 0 = nunca concluída.
+    UPROPERTY(BlueprintReadOnly, Category = "Escolher fase")
+    float MelhorTempo = 0.f;
+};
+
 // Um modificador do desafio do dia (Nucleo/PDSDesafioDoDia.h), para a tela que anuncia o dia.
 USTRUCT(BlueprintType)
 struct FPDSModificador

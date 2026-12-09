@@ -941,6 +941,11 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             }
             else
             {
+                // A fase avulsa não entra no recorde de pontos nem no placar.
+                if (!RegrasDaPartida(Instancia->EhFaseAvulsa()).EntraNoPlacar)
+                {
+                    Melhor = 0;
+                }
                 Instancia->RegistrarFimDeJogo(Melhor);
                 // O placar é do grupo, com tudo o que juntou desde a fase 1; a fase em que caiu não conta como vencida.
                 int64 Total = 0;
@@ -948,7 +953,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 {
                     Total += Jogador->Combate ? Jogador->Combate->GetPontos() : 0;
                 }
-                if (Fase > 0)
+                if (Fase > 0 && !Instancia->EhFaseAvulsa())
                 {
                     Instancia->AnotarNoPlacar(EPDSModoDoPlacar::Historia, Total, Fase - 1);
                 }

@@ -274,6 +274,7 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
 {
     Escolha = FEscolha();
     FaseDeInicio = Inicio;
+    bFaseAvulsa = false;
     for (bool& Tem : bTemSalvo) { Tem = false; }
     bVenceu = false;
     AplicarControles();
@@ -524,6 +525,7 @@ void UPDSInstanciaDoJogo::IrParaMenu()
     FaseAtual = 0;
     bDesafioDoDia = false;
     bDesafioDosQuatro = false;
+    bFaseAvulsa = false;
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
@@ -559,7 +561,8 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
             PontosNaFase += FMath::Max<int64>(0, Jogadores[i]->Combate->GetPontos() - Trouxe);
         }
     }
-    ExperienciaDaUltimaFase = GanharExperiencia(Progresso.Caminho, PontosNaFase);
+    const FRegrasDaPartida DaPartida = RegrasDaPartida(bFaseAvulsa);
+    ExperienciaDaUltimaFase = DaPartida.ContaNoCaminho ? GanharExperiencia(Progresso.Caminho, PontosNaFase) : 0;
 
     // Ninguém terminou a fase com menos vidas do que trouxe: fase sem perder vida.
     bool bSemPerderVida = true;
@@ -594,7 +597,13 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
 
     ++Progresso.Estatisticas.FasesConcluidas;
     const bool bUltima = Fase >= UltimaFase;
-    if (bUltima)
+    if (!DaPartida.AvancaNaHistoria)
+    {
+        // Avulsa: volta ao menu, sem levar nada para outra fase.
+        for (bool& Tem : bTemSalvo) { Tem = false; }
+        ProximaFase = 0;
+    }
+    else if (bUltima)
     {
         ++Progresso.Estatisticas.Vitorias;
         int64 Melhor = 0;
@@ -625,7 +634,7 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
     }
     ConferirAgora();
     Salvar();
-    return bUltima;
+    return bUltima && DaPartida.ContaVitoria;     // avulsa: a última fase não toca o final
 }
 
 void UPDSInstanciaDoJogo::IrParaProximaFase()
@@ -923,6 +932,7 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
 {
     bDesafioDoDia = false;
     bDesafioDosQuatro = false;
+    bFaseAvulsa = false;
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
     return AbrirFase(FaseDaSobrevivencia);
@@ -958,7 +968,11 @@ bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida)
 void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
 {
     const EDestino Destino = DestinoDoInimigo(bFicouTonto, bFinalizado);
-    RegistrarDestino(Progresso.Caminho, Destino);
+    // A fase avulsa não decide o final.
+    if (RegrasDaPartida(bFaseAvulsa).ContaNoCaminho)
+    {
+        RegistrarDestino(Progresso.Caminho, Destino);
+    }
     if (Destino == EDestino::Poupado)
     {
         AvisarDica(TEXT("inimigoPoupado"));
@@ -1416,6 +1430,40 @@ TArray<FPDSLinhaDeEstatistica> UPDSInstanciaDoJogo::GetEstatisticas() const
         Nova.Grupo = FText::FromString(UTF8_TO_TCHAR(Linha.Grupo.c_str()));
         Nova.Rotulo = FText::FromString(UTF8_TO_TCHAR(Linha.Rotulo.c_str()));
         Nova.Valor = FText::FromString(UTF8_TO_TCHAR(Linha.Valor.c_str()));
+        Saida.Add(Nova);
+    }
+    return Saida;
+}
+
+bool UPDSInstanciaDoJogo::EscolherFase(int32 Fase)
+{
+    if (!PodeEscolherFase(Progresso.FaseAlcancada, Fase))
+    {
+        return false;
+    }
+    PrepararEscolha(Fase);
+    bFaseAvulsa = true;     // depois do PrepararEscolha, que zera
+    return true;
+}
+
+TArray<FPDSFaseParaEscolher> UPDSInstanciaDoJogo::GetFasesParaEscolher() const
+{
+    TArray<FPDSFaseParaEscolher> Saida;
+    FString Texto;
+    if (!FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Fases.csv"))))
+    {
+        return Saida;
+    }
+    std::vector<std::string> Erros;
+    const std::vector<FFase> Fases = LerFases(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
+    for (const FFaseParaEscolher& F : FasesParaEscolher(Fases, Progresso.FaseAlcancada, Progresso.RecordesDasFases))
+    {
+        FPDSFaseParaEscolher Nova;
+        Nova.Numero = F.Numero;
+        Nova.Nome = FText::FromString(UTF8_TO_TCHAR(F.Nome.c_str()));
+        Nova.bLiberada = F.Liberada;
+        Nova.Medalha = static_cast<EPDSMedalha>(F.Medalha);
+        Nova.MelhorTempo = F.MelhorTempo;
         Saida.Add(Nova);
     }
     return Saida;

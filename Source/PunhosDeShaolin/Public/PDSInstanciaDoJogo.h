@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
 #include "PDSCreditos.h"
+#include "PDSEscolherFase.h"
 #include "PDSEstatisticas.h"
 #include "PDSProgresso.h"
 #include "PDSTrajes.h"
@@ -77,6 +78,18 @@ public:
     // Começa da fase mais adiantada já alcançada, com a dificuldade guardada.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void Continuar();
+
+    // ── Escolher fase (Nucleo/PDSEscolherFase.h) ─────────────────────────────────────────
+    // Rejogar uma fase da história já liberada, sem mexer na história (vale o tempo e a medalha). Depois vem a
+    // escolha dos monges, como no Continuar. Falso se a fase não está liberada.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolher fase")
+    bool EscolherFase(int32 Fase);
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")
+    TArray<FPDSFaseParaEscolher> GetFasesParaEscolher() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")
+    bool EhFaseAvulsa() const { return bFaseAvulsa; }
 
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void Sair();
@@ -570,6 +583,7 @@ private:
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
     bool bDesafioDosQuatro = false;
+    bool bFaseAvulsa = false;
     float TempoJogadoQueSobra = 0.f;     // fração de segundo ainda não somada
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
