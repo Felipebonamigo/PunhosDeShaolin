@@ -679,7 +679,13 @@ private:
     void AplicarOpcoes();
     void AplicarSom();
     void PrepararEscolha(int32 Inicio);
+    // O arquivo de texto antigo (Saved/Progresso.txt), lido só para trazer o progresso de antes no PC.
     FString CaminhoDoProgresso() const;
+    // O progresso vai no salvo da plataforma (SaveDataToSlot): no PC, em Saved/SaveGames; nos consoles, no espaço do
+    // usuário. Um salvo só, do usuário 0 (quem abriu o jogo).
+    std::string LerTextoSalvo() const;
+    static const FString NomeDoSalvo;
+    static constexpr int32 IndiceDoUsuarioDoSalvo = 0;
 
     PDS::Regras::FProgresso Progresso;
     bool bMudo = false;

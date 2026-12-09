@@ -64,10 +64,8 @@ int NoNucleo(int32 Jogador)
 void UPDSInstanciaDoJogo::Init()
 {
     Super::Init();
-    FString Texto;
-    // Sem arquivo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
-    FFileHelper::LoadFileToString(Texto, *CaminhoDoProgresso());
-    Progresso = LerProgresso(std::string(TCHAR_TO_UTF8(*Texto)));
+    // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
+    Progresso = LerProgresso(LerTextoSalvo());
     if (LutadorDasTeclasPadrao)
     {
         GetDefault<APDSLutador>(LutadorDasTeclasPadrao)->AnotarPadroesEm(this);
@@ -290,17 +288,41 @@ EPDSDificuldade UPDSInstanciaDoJogo::DificuldadeAtual(const UObject* Contexto)
     return Instancia ? Instancia->GetDificuldade() : EPDSDificuldade::Normal;
 }
 
+const FString UPDSInstanciaDoJogo::NomeDoSalvo = TEXT("Progresso");
+
 FString UPDSInstanciaDoJogo::CaminhoDoProgresso() const
 {
     return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Progresso.txt"));
 }
 
+std::string UPDSInstanciaDoJogo::LerTextoSalvo() const
+{
+    // O salvo da plataforma (o espaço de salvamento do PC, do PlayStation e do Xbox), do usuário que joga.
+    TArray<uint8> Bytes;
+    if (UGameplayStatics::DoesSaveGameExist(NomeDoSalvo, IndiceDoUsuarioDoSalvo)
+        && UGameplayStatics::LoadDataFromSlot(Bytes, NomeDoSalvo, IndiceDoUsuarioDoSalvo))
+    {
+        return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
+    }
+#if PLATFORM_DESKTOP
+    // O arquivo de texto de antes (só no PC): lido uma vez; o próximo Salvar já grava no lugar novo.
+    FString Antigo;
+    if (FFileHelper::LoadFileToString(Antigo, *CaminhoDoProgresso()))
+    {
+        return std::string(TCHAR_TO_UTF8(*Antigo));
+    }
+#endif
+    return std::string();
+}
+
 void UPDSInstanciaDoJogo::Salvar() const
 {
-    const FString Texto = UTF8_TO_TCHAR(EscreverProgresso(Progresso).c_str());
-    if (!FFileHelper::SaveStringToFile(Texto, *CaminhoDoProgresso(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+    const std::string Texto = EscreverProgresso(Progresso);
+    TArray<uint8> Bytes;
+    Bytes.Append(reinterpret_cast<const uint8*>(Texto.data()), static_cast<int32>(Texto.size()));
+    if (!UGameplayStatics::SaveDataToSlot(Bytes, NomeDoSalvo, IndiceDoUsuarioDoSalvo))
     {
-        UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar %s."), *CaminhoDoProgresso());
+        UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar o progresso (%s)."), *NomeDoSalvo);
     }
 }
 
@@ -309,7 +331,12 @@ void UPDSInstanciaDoJogo::Salvar() const
 TArray<EPDSItemDoMenu> UPDSInstanciaDoJogo::GetItensDoMenu() const
 {
     TArray<EPDSItemDoMenu> Itens;
-    for (const EItemDoMenu Item : ItensDoMenu(Progresso))
+#if PLATFORM_DESKTOP
+    const EPlataforma Plataforma = EPlataforma::PC;
+#else
+    const EPlataforma Plataforma = EPlataforma::Console;
+#endif
+    for (const EItemDoMenu Item : ItensDoMenu(Progresso, Plataforma))
     {
         Itens.Add(ParaItem(Item));
     }
@@ -362,7 +389,10 @@ void UPDSInstanciaDoJogo::Continuar()
 
 void UPDSInstanciaDoJogo::Sair()
 {
+    // Nos consoles quem fecha o jogo é o sistema (o menu nem mostra "Sair").
+#if PLATFORM_DESKTOP
     UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+#endif
 }
 
 void UPDSInstanciaDoJogo::ApagarProgresso()

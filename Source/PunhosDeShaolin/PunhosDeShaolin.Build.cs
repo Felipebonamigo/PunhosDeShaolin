@@ -22,5 +22,16 @@ public class PunhosDeShaolin : ModuleRules
 		// MoviePlayer, UMG, Slate e SlateCore: a tela de carregamento entre as fases (UPDSInstanciaDoJogo).
 		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule", "EngineSettings", "ApplicationCore",
 			"MoviePlayer", "UMG", "Slate", "SlateCore" });
+
+		// Data/*.csv vai dentro do pacote (UFS), em todas as plataformas: o jogo lê as tabelas na hora do Play pelo
+		// FPaths::ProjectDir()/Data, e nos consoles não há arquivo solto ao lado do executável.
+		string PastaDeDados = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "Data"));
+		if (Directory.Exists(PastaDeDados))
+		{
+			foreach (string Tabela in Directory.GetFiles(PastaDeDados, "*.csv"))
+			{
+				RuntimeDependencies.Add(Tabela, StagedFileType.UFS);
+			}
+		}
 	}
 }
