@@ -23,6 +23,7 @@
 #include "PDSAparar.h"
 #include "PDSPisao.h"
 #include "PDSPostura.h"
+#include "PDSQuique.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -55,6 +56,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarGuarda, AActor*, QuemQuebrou);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuicar, bool, bParede);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
@@ -410,6 +412,10 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoQuebrarGuarda AoQuebrarGuarda;
 
+    // Quicou (Nucleo/PDSQuique.h): na parede (poeira, rachadura) ou no chão depois de cravado (poeira em anel).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoQuicar AoQuicar;
+
     // A postura de 0 a 1, para a barra perto do lutador (só aparece acima de zero).
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetFracaoDaPostura() const { return PDS::Regras::FracaoDaPostura(Postura); }
@@ -724,6 +730,9 @@ private:
     // O monge segura o botão de defesa: ao voltar a ficar livre (depois da guarda quebrada, de apanhar), defende de
     // novo sem abrir a janela de aparar.
     bool bDefesaSegura = false;
+    // Quiques deste voo (parede e chão), e o cravado que quica ao tocar o chão.
+    PDS::Regras::FQuique Quique;
+    void QuicarNaParedeSePrecisar();
     // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.
     int32 PisoesNestaQueda = 0;
     // Os caídos à frente que ainda aguentam pisão, relativos a este lutador (para o chute virar pisão).

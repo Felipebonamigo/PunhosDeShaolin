@@ -9,6 +9,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -196,6 +197,11 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     if (Novo == EPDSEstado::Caido)
     {
         PisoesNestaQueda = 0;
+    }
+    // Acabou o voo: os quiques voltam a valer no próximo.
+    if (Novo == EPDSEstado::Caido || Novo == EPDSEstado::Livre || Novo == EPDSEstado::Morto)
+    {
+        NovoVoo(Quique);
     }
     // Quem cai, é agarrado ou morre larga a arma.
     if (TemArma() && (Novo == EPDSEstado::Caido || Novo == EPDSEstado::Agarrado || Novo == EPDSEstado::Morto
@@ -909,6 +915,14 @@ void UPDSComponenteCombate::ProcurarAcertos()
         }
 
         Entrada.NoChao = bPisao;
+        // O monge no ar que derruba um inimigo no ar o crava no chão (Nucleo/PDSQuique.h).
+        if (Lado == EPDSLado::Jogador)
+        {
+            const UCharacterMovementComponent* MeuMovimento = GetMovimento();
+            const UCharacterMovementComponent* MovimentoDoAlvo = AlvoCombate->GetMovimento();
+            const bool bAlvoNoAr = AlvoCombate->Estado == EPDSEstado::Lancado || (MovimentoDoAlvo && MovimentoDoAlvo->IsFalling());
+            Entrada.Crava = CravaNoChao(AlvoCombate->Quique, MeuMovimento && MeuMovimento->IsFalling(), Entrada.Derruba, bAlvoNoAr);
+        }
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
         if (bPisao)
         {
@@ -1276,6 +1290,11 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         break;
     }
 
+    // Cravado: desce rápido e quica ao tocar o chão (AtualizarCorpo).
+    if (Resultado.Cravado && Resultado.Reacao == EReacao::Malabarismo)
+    {
+        Quique.VaiQuicarNoChao = true;
+    }
     const EPDSReacao Reacao = PDSParaReacao(Resultado.Reacao);
     AoReceber.Broadcast(Origem, Resultado.DanoAplicado, Reacao, Vida);
     if (Resultado.Reacao == EReacao::Morto)
@@ -1283,6 +1302,54 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         AoMorrer.Broadcast(Origem);
     }
     return Resultado;
+}
+
+void UPDSComponenteCombate::QuicarNaParedeSePrecisar()
+{
+    ACharacter* Personagem = GetPersonagem();
+    UCharacterMovementComponent* Movimento = GetMovimento();
+    UWorld* Mundo = GetWorld();
+    // Só o inimigo quica (o monge lançado só cai: o quique é recompensa de quem bate).
+    if (!Personagem || !Movimento || !Mundo || Quique.ParedeNesteVoo || Lado != EPDSLado::Inimigo)
+    {
+        return;
+    }
+    const FVector Velocidade = Movimento->Velocity;
+    const FVector Horizontal(Velocidade.X, Velocidade.Y, 0.f);
+    const float Rapidez = Horizontal.Size();
+    if (Rapidez < VelocidadeParaQuicar)
+    {
+        return;
+    }
+    // Um traço curto na direção do voo: a cápsula mais o que anda neste quadro.
+    const float Raio = Personagem->GetCapsuleComponent() ? Personagem->GetCapsuleComponent()->GetScaledCapsuleRadius() : 35.f;
+    const FVector Inicio = Personagem->GetActorLocation();
+    const FVector Fim = Inicio + Horizontal / Rapidez * (Raio + Rapidez * Mundo->GetDeltaSeconds() + 10.f);
+    FHitResult Batida;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSQuique), false, Personagem);
+    if (!Mundo->LineTraceSingleByObjectType(Batida, Inicio, Fim, FCollisionObjectQueryParams(ECC_WorldStatic), Parametros)
+        || FMath::Abs(Batida.ImpactNormal.Z) > 0.5f)
+    {
+        return;
+    }
+    const FPlano NoPlano{ static_cast<float>(Velocidade.X), static_cast<float>(Velocidade.Y) };
+    const FPlano Normal{ static_cast<float>(Batida.ImpactNormal.X), static_cast<float>(Batida.ImpactNormal.Y) };
+    if (!QuicaNaParede(Quique, NoPlano, Normal))
+    {
+        return;
+    }
+    const FPlano Volta = VelocidadeDepoisDaParede(NoPlano, Normal);
+    // O baque é de quem lançou: estilo, pontos e a morte contam para ele.
+    UPDSComponenteCombate* Lancador = QuemMeLancou.Get();
+    ReceberGolpe(AcertoDaParede(Quique), Lancador ? Lancador->GetOwner() : nullptr);
+    if (Lancador && Lancador->Lado == EPDSLado::Jogador)
+    {
+        Lancador->RegistrarEstilo(EAcaoDeEstilo::Malabarismo);
+        UPDSInstanciaDoJogo::MedirPor(Lancador, TEXT("quiquesNaParede"));
+    }
+    // Volta para o meio da luta, um pouco para cima (vivo ou morto).
+    Personagem->LaunchCharacter(FVector(Volta.X, Volta.Y, SubidaDaParede), true, true);
+    AoQuicar.Broadcast(true);
 }
 
 void UPDSComponenteCombate::AtualizarCorpo()
@@ -1294,6 +1361,18 @@ void UPDSComponenteCombate::AtualizarCorpo()
         if (TempoNoEstado >= FMath::Max(DuracaoAtingido, DuracaoForcada)) { MudarEstado(EPDSEstado::Livre); }
         break;
     case EPDSEstado::Lancado:
+        if (TempoNoEstado >= TempoMinimoNoAr && Movimento && Movimento->IsMovingOnGround() && QuicarAoTocarOChao(Quique))
+        {
+            // Cravado bateu no chão: leva o baque e volta para o alto (o golpe é de quem o lançou).
+            UPDSComponenteCombate* Lancador = QuemMeLancou.Get();
+            ReceberGolpe(AcertoDoQuiqueNoChao(), Lancador ? Lancador->GetOwner() : nullptr);
+            AoQuicar.Broadcast(false);
+            break;
+        }
+        if (TempoNoEstado < TempoMinimoNoAr || !Movimento || !Movimento->IsMovingOnGround())
+        {
+            QuicarNaParedeSePrecisar();
+        }
         if (TempoNoEstado >= TempoMinimoNoAr && Movimento && Movimento->IsMovingOnGround())
         {
             Movimento->GravityScale = GravidadeNormal;
