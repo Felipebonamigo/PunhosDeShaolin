@@ -80,12 +80,16 @@ public:
     // de entrar é ligado aqui (quando o jogador local chega).
     virtual void ReceivedPlayer() override;
 
+    // A pausa cala o controle na hora e o resto do pulso não volta depois (o modo de luta chama).
+    void CalarVibracao();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupInputComponent() override;
     virtual void OnPossess(APawn* Peao) override;
     virtual void OnUnPossess() override;
     virtual void PlayerTick(float DeltaTime) override;
+    virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
 
 private:
     void ApertouEntrar();

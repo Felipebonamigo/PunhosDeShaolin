@@ -150,6 +150,11 @@ bool ReacaoForte(EPDSReacao Reacao)
 
 void APDSControleDoJogador::QuandoMeuAcerto(AActor* Alvo, float Dano, EPDSReacao Reacao, FVector Local)
 {
+    // O golpe que o alvo aguentou sem perder nada (chefe protegido) não vibra.
+    if (Reacao == EPDSReacao::Aguentou && Dano <= 0.f)
+    {
+        return;
+    }
     TocarVibracao(PDS::Regras::VibracaoDeAcertar(Reacao == EPDSReacao::Bloqueou, ReacaoForte(Reacao)));
 }
 
@@ -203,6 +208,21 @@ uint64 APDSControleDoJogador::MandarMotor(uint64 Puxador, float Forca, bool bGra
     // Duração negativa: toca até o Stop; o pulso é medido pelo núcleo.
     return PlayDynamicForceFeedback(Forca, -1.f, bGrande, !bGrande, bGrande, !bGrande,
         Puxador != 0 ? EDynamicForceFeedbackAction::Update : EDynamicForceFeedbackAction::Start, Puxador);
+}
+
+void APDSControleDoJogador::CalarVibracao()
+{
+    PDS::Regras::PararVibracao(Vibracao);
+    PuxadorForte = MandarMotor(PuxadorForte, 0.f, true);
+    PuxadorFraco = MandarMotor(PuxadorFraco, 0.f, false);
+}
+
+void APDSControleDoJogador::EndPlay(const EEndPlayReason::Type Motivo)
+{
+    // Os efeitos tocam até o Stop: sem isto, o último pulso ficaria no controle durante a troca de mapa.
+    CalarVibracao();
+    OuvirCombate(nullptr);
+    Super::EndPlay(Motivo);
 }
 
 void APDSControleDoJogador::PlayerTick(float DeltaTime)

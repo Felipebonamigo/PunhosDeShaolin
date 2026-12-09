@@ -145,6 +145,17 @@ void APDSModoDeLuta::AplicarPausa()
         AtualizarVistaPausado(false);
     }
     UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
+    // A pausa cala a vibração de todos (o PlayerTick não roda pausado).
+    if (Pausa.Pausado)
+    {
+        for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            if (APDSControleDoJogador* Controle = Cast<APDSControleDoJogador>(It->Get()))
+            {
+                Controle->CalarVibracao();
+            }
+        }
+    }
     AoMudarPausa.Broadcast();
 }
 

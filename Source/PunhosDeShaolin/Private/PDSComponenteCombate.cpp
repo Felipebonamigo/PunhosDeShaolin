@@ -1242,6 +1242,9 @@ bool UPDSComponenteCombate::LerPreparo(float& Restante, float& Total, float& Alc
     }
     Restante = GolpeAtual.Inicio - TempoNoGolpe;
     Total = GolpeAtual.Inicio;
-    Alcance = GolpeAtual.Alcance;
+    // O projétil vai até onde voa; a investida soma o quanto o golpe avança enquanto o acerto está ligado.
+    Alcance = GolpeAtual.Tipo == ETipoGolpe::Projetil
+        ? GolpeAtual.Velocidade * VidaDoProjetil
+        : GolpeAtual.Alcance + FMath::Max(0.f, GolpeAtual.Avanco) * GolpeAtual.Ativo;
     return true;
 }
