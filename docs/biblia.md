@@ -288,6 +288,12 @@ Uma tela do menu com a jornada (tempo jogado, partidas, fases, vezes que venceu,
 finalizações, maior combo, itens, quedas), a coleção (conquistas, bestiário, medalhas de ouro, desafios de combo) e as
 arenas (Sobrevivência, desafio do dia, Desafio dos Quatro). Regras em `Nucleo/PDSEstatisticas.*`.
 
-## 28. Fora do escopo por ora
+## 28. Escolher fase
+
+Do menu, qualquer fase da história já liberada pode ser jogada de novo, avulsa: vale o tempo, a medalha, as
+estatísticas e as conquistas, mas a história fica como está (não libera fase, não muda o final, não dá experiência,
+não entra no placar). No fim, volta ao menu. Regras em `Nucleo/PDSEscolherFase.*`.
+
+## 29. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

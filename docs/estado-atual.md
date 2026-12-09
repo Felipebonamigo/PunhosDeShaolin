@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-44 na nuvem (escolher fase)
+- Núcleo `Nucleo/PDSEscolherFase.*`, testado: rejogar uma fase liberada em partida avulsa, que não mexe na
+  história, no final, na experiência nem no placar; tempo e medalha valem. 3459 conferências.
+
 ## 09/12/2026: revisão da ponte dos PC-39 a PC-41
 - 6 bugs corrigidos: arma arremessada sumia em inimigo colado; com arma, o agarrar não finalizava o tonto; arma não
   era pega com alguém na frente; vencer o Desafio dos Quatro não encerrava a partida; "tentar de novo" levava as
