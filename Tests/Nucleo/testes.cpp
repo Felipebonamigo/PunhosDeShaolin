@@ -5,6 +5,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSBestiario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
@@ -1937,7 +1938,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 26);
+    CONFERIR(Todas.size() == 27);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -3090,6 +3091,69 @@ void ArmasDoCenario()
     CONFERIR(ArmaQueCai(Armas, 7, Aleatorio).empty());
 }
 
+void Bestiario()
+{
+    CasoAtual = "bestiário";
+    std::vector<std::string> Erros;
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    std::vector<std::string> Ids;
+    for (const FLutador& L : Lutadores) Ids.push_back(L.Id);
+    const std::vector<FFichaDoBestiario> Fichas = LerBestiario(LerArquivo("Data/Bestiario.csv"), Ids, Erros);
+    CONFERIR(Erros.empty());
+    // Todo inimigo da tabela tem ficha; os monges não.
+    int Inimigos = 0;
+    for (const FLutador& L : Lutadores)
+    {
+        if (L.Lado != ELado::Inimigo) { CONFERIR(!AcharFicha(Fichas, L.Id)); continue; }
+        ++Inimigos;
+        CONFERIR(AcharFicha(Fichas, L.Id) != nullptr);
+    }
+    CONFERIR(static_cast<int>(Fichas.size()) == Inimigos && Inimigos == 11);
+
+    std::vector<std::string> ErrosRuins;
+    const std::vector<FFichaDoBestiario> Ruins = LerBestiario(
+        "Id,Descricao,Dica,DerrotasParaDica\n"
+        "sombra,a,b,3\n"
+        "sombra,a,b,3\n"
+        "ninguem,a,b,3\n"
+        "garra,,b,3\n"
+        "bruto,a,b,0\n"
+        "arqueiro,a,b,x\n", Ids, ErrosRuins);
+    CONFERIR(Ruins.size() == 1 && ErrosRuins.size() == 5);
+    // Sem lista de lutadores não confere o id.
+    CONFERIR(LerBestiario("Id,Descricao,Dica,DerrotasParaDica\nqualquer,a,b,2\n", {}, ErrosRuins).size() == 1);
+
+    // Derrotas: a ficha aparece na primeira, a dica na de número DerrotasParaDica.
+    const FFichaDoBestiario* Bruto = AcharFicha(Fichas, "bruto");
+    FBestiario B;
+    CONFERIR(EstadoDaFicha(*Bruto, B) == EEstadoDaFicha::Escondida);
+    CONFERIR(AnotarDerrota(B, "bruto"));
+    CONFERIR(EstadoDaFicha(*Bruto, B) == EEstadoDaFicha::Revelada && !DicaAcabouDeAparecer(*Bruto, B));
+    for (int i = 1; i < Bruto->DerrotasParaDica - 1; ++i) CONFERIR(!AnotarDerrota(B, "bruto"));
+    CONFERIR(EstadoDaFicha(*Bruto, B) == EEstadoDaFicha::Revelada);
+    AnotarDerrota(B, "bruto");
+    CONFERIR(EstadoDaFicha(*Bruto, B) == EEstadoDaFicha::ComDica && DicaAcabouDeAparecer(*Bruto, B));
+    AnotarDerrota(B, "bruto");
+    CONFERIR(!DicaAcabouDeAparecer(*Bruto, B) && DerrotasDe(B, "bruto") == Bruto->DerrotasParaDica + 1);
+    CONFERIR(!AnotarDerrota(B, ""));
+    AnotarDerrota(B, "sombra");
+    CONFERIR(FichasReveladas(Fichas, B) == 2 && DerrotasDe(B, "garra") == 0);
+
+    // Progresso: ida e volta, e o tipo vira a medida da conquista.
+    FProgresso P;
+    P.Bestiario = B;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P) + "bestiario.garra=-3\nbestiario.=4\nbestiario.arqueiro=x\n");
+    CONFERIR(Lido.Bestiario.Tipos.size() == 2);
+    CONFERIR(DerrotasDe(Lido.Bestiario, "bruto") == DerrotasDe(B, "bruto") && DerrotasDe(Lido.Bestiario, "sombra") == 1);
+    long long Tipos = -1;
+    for (const auto& M : MedidasDoProgresso(Lido)) if (M.first == "tiposDerrotados") Tipos = M.second;
+    CONFERIR(Tipos == 2);
+    const std::vector<FConquista> Conquistas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
+    bool TemConquista = false;
+    for (const FConquista& C : Conquistas) TemConquista = TemConquista || (C.Medida == "tiposDerrotados" && C.Meta == Inimigos);
+    CONFERIR(TemConquista);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3142,6 +3206,7 @@ int main()
     PlacarLocal();
     DesafioDoDia();
     ArmasDoCenario();
+    Bestiario();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
