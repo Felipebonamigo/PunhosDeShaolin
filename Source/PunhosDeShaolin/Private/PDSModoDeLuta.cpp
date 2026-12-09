@@ -335,11 +335,23 @@ void APDSModoDeLuta::ConferirFoco()
 
 void APDSModoDeLuta::QuandoForParaOFundo()
 {
-    if (!Pausa.Pausado)
+    if (Pausa.Pausado)
     {
-        PDS::Regras::PausarPorFoco(Pausa);
-        AplicarPausa();
+        return;
     }
+    // O dono é o primeiro que ainda tem monge na luta (o jogador 1 pode ter saído; só o dono despausa).
+    int32 Dono = 0;
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* Controle = It->Get();
+        if (Controle && Controle->GetPawn())
+        {
+            Dono = UGameplayStatics::GetPlayerControllerID(Controle);
+            break;
+        }
+    }
+    PDS::Regras::PausarPorFoco(Pausa, Dono);
+    AplicarPausa();
 }
 
 void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho)

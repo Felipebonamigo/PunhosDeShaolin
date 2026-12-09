@@ -705,7 +705,12 @@ private:
     void QuandoConsultouConquistas(const FUniqueNetId& Id, const bool bOk);
     void DestravarNaPlataforma(const std::string& IdDaConquista);
     void EnviarConquistasDaPlataforma();
+    void QuandoGravouConquistas(const FUniqueNetId& Id, bool bOk, TArray<FString> Enviadas);
+    class IOnlineSubsystem* ObterPlataforma() const;
     bool bPlataformaPronta = false;
+    bool bConsultandoAPlataforma = false;
+    bool bDesligando = false;
+    int32 UsuarioDaPlataforma = 0;
     TArray<FString> ConquistasParaAPlataforma;     // nomes de API
     FDelegateHandle AvisoDeEntrada;
 

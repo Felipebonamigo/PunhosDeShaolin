@@ -14,6 +14,7 @@
 #include "Misc/CoreDelegates.h"
 #include "Misc/FileHelper.h"
 #include "OnlineSubsystem.h"
+#include "OnlineSubsystemUtils.h"
 #include "Interfaces/OnlineAchievementsInterface.h"
 #include "Interfaces/OnlineIdentityInterface.h"
 #include "Misc/Parse.h"
@@ -1194,54 +1195,82 @@ void UPDSInstanciaDoJogo::ConferirAgora()
     Salvar();
 }
 
+IOnlineSubsystem* UPDSInstanciaDoJogo::ObterPlataforma() const
+{
+    // A do mundo: no editor, cada janela de PIE tem a sua.
+    UWorld* Mundo = GetWorld();
+    return Mundo ? Online::GetSubsystem(Mundo) : IOnlineSubsystem::Get();
+}
+
 void UPDSInstanciaDoJogo::PrepararConquistasDaPlataforma()
 {
-    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    if (bDesligando || bPlataformaPronta || bConsultandoAPlataforma || AvisoDeEntrada.IsValid())
+    {
+        return;
+    }
+    IOnlineSubsystem* Plataforma = ObterPlataforma();
     IOnlineIdentityPtr Identidade = Plataforma ? Plataforma->GetIdentityInterface() : nullptr;
     if (!Plataforma || !Identidade || !Plataforma->GetAchievementsInterface())
     {
         UE_LOG(LogPunhos, Log, TEXT("Sem conquistas da plataforma (sem Online Subsystem): ficam só no jogo."));
         return;
     }
-    const int32 Usuario = UsuarioDoSalvo();
-    const FUniqueNetIdPtr Id = Identidade->GetUniquePlayerId(Usuario);
+    UsuarioDaPlataforma = UsuarioDoSalvo();
+    const FUniqueNetIdPtr Id = Identidade->GetUniquePlayerId(UsuarioDaPlataforma);
     if (Id.IsValid())
     {
-        QuandoEntrouNaPlataforma(Usuario, true, *Id, FString());
+        QuandoEntrouNaPlataforma(UsuarioDaPlataforma, true, *Id, FString());
         return;
     }
     // Ainda sem usuário (o subsistema Null, ou o console antes de escolher o perfil): entra e continua depois.
-    AvisoDeEntrada = Identidade->AddOnLoginCompleteDelegate_Handle(Usuario,
+    AvisoDeEntrada = Identidade->AddOnLoginCompleteDelegate_Handle(UsuarioDaPlataforma,
         FOnLoginCompleteDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma));
-    Identidade->AutoLogin(Usuario);
+    Identidade->AutoLogin(UsuarioDaPlataforma);
 }
 
 void UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma(int32 Usuario, bool bOk, const FUniqueNetId& Id, const FString& Erro)
 {
-    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    IOnlineSubsystem* Plataforma = ObterPlataforma();
     if (Plataforma && AvisoDeEntrada.IsValid())
     {
         if (IOnlineIdentityPtr Identidade = Plataforma->GetIdentityInterface())
         {
             Identidade->ClearOnLoginCompleteDelegate_Handle(Usuario, AvisoDeEntrada);
         }
-        AvisoDeEntrada.Reset();
     }
+    AvisoDeEntrada.Reset();
     IOnlineAchievementsPtr Conquistas = Plataforma ? Plataforma->GetAchievementsInterface() : nullptr;
-    if (!bOk || !Conquistas)
+    if (bDesligando || !bOk || !Conquistas)
     {
-        UE_LOG(LogPunhos, Warning, TEXT("Não entrei na plataforma (%s): as conquistas ficam só no jogo."), *Erro);
+        // Tenta de novo na próxima conquista ganha (DestravarNaPlataforma).
+        UE_LOG(LogPunhos, Warning, TEXT("Não entrei na plataforma (%s): as conquistas ficam só no jogo por ora."), *Erro);
         return;
     }
+    bConsultandoAPlataforma = true;
     Conquistas->QueryAchievements(Id, FOnQueryAchievementsCompleteDelegate::CreateUObject(this,
         &UPDSInstanciaDoJogo::QuandoConsultouConquistas));
 }
 
 void UPDSInstanciaDoJogo::QuandoConsultouConquistas(const FUniqueNetId& Id, const bool bOk)
 {
+    bConsultandoAPlataforma = false;
+    if (bDesligando)
+    {
+        return;
+    }
     if (!bOk)
     {
-        UE_LOG(LogPunhos, Warning, TEXT("A plataforma não devolveu as conquistas: ficam só no jogo nesta sessão."));
+        // O Null só devolve conquistas cadastradas no ini dele: sem elas, a consulta falha, e está tudo bem.
+        const IOnlineSubsystem* Plataforma = ObterPlataforma();
+        const bool bNull = Plataforma && Plataforma->GetSubsystemName() == NULL_SUBSYSTEM;
+        if (bNull)
+        {
+            UE_LOG(LogPunhos, Log, TEXT("Plataforma Null: sem conquistas cadastradas; ficam só no jogo."));
+        }
+        else
+        {
+            UE_LOG(LogPunhos, Warning, TEXT("A plataforma não devolveu as conquistas: tento de novo na próxima ganha."));
+        }
         return;
     }
     bPlataformaPronta = true;
@@ -1260,15 +1289,20 @@ void UPDSInstanciaDoJogo::DestravarNaPlataforma(const std::string& IdDaConquista
     {
         EnviarConquistasDaPlataforma();
     }
+    else
+    {
+        // A entrada ou a consulta tinham falhado: tenta de novo (as da fila sobem quando ficar pronta).
+        PrepararConquistasDaPlataforma();
+    }
 }
 
 void UPDSInstanciaDoJogo::EnviarConquistasDaPlataforma()
 {
-    IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get();
+    IOnlineSubsystem* Plataforma = ObterPlataforma();
     IOnlineIdentityPtr Identidade = Plataforma ? Plataforma->GetIdentityInterface() : nullptr;
     IOnlineAchievementsPtr Conquistas = Plataforma ? Plataforma->GetAchievementsInterface() : nullptr;
-    const FUniqueNetIdPtr Id = Identidade ? Identidade->GetUniquePlayerId(UsuarioDoSalvo()) : nullptr;
-    if (!Conquistas || !Id.IsValid() || ConquistasParaAPlataforma.IsEmpty())
+    const FUniqueNetIdPtr Id = Identidade ? Identidade->GetUniquePlayerId(UsuarioDaPlataforma) : nullptr;
+    if (bDesligando || !Conquistas || !Id.IsValid() || ConquistasParaAPlataforma.IsEmpty())
     {
         return;
     }
@@ -1277,8 +1311,25 @@ void UPDSInstanciaDoJogo::EnviarConquistasDaPlataforma()
     {
         Escrita->SetFloatStat(FName(*Nome), 100.f);     // 100% = destravada
     }
+    const TArray<FString> Enviadas = MoveTemp(ConquistasParaAPlataforma);
     ConquistasParaAPlataforma.Reset();
-    Conquistas->WriteAchievements(*Id, Escrita);
+    Conquistas->WriteAchievements(*Id, Escrita, FOnAchievementsWrittenDelegate::CreateUObject(this,
+        &UPDSInstanciaDoJogo::QuandoGravouConquistas, Enviadas));
+}
+
+void UPDSInstanciaDoJogo::QuandoGravouConquistas(const FUniqueNetId& Id, bool bOk, TArray<FString> Enviadas)
+{
+    if (bOk)
+    {
+        UE_LOG(LogPunhos, Log, TEXT("Conquistas na plataforma: %s."), *FString::Join(Enviadas, TEXT(", ")));
+        return;
+    }
+    // Sem rede, plataforma ocupada: voltam para a fila e sobem com a próxima (ou na próxima sessão).
+    UE_LOG(LogPunhos, Warning, TEXT("A plataforma não gravou %s: fica para a próxima."), *FString::Join(Enviadas, TEXT(", ")));
+    for (const FString& Nome : Enviadas)
+    {
+        ConquistasParaAPlataforma.AddUnique(Nome);
+    }
 }
 
 void UPDSInstanciaDoJogo::QuandoForParaOFundo()
@@ -1754,11 +1805,17 @@ void UPDSInstanciaDoJogo::Shutdown()
     FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
     FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
-    if (IOnlineSubsystem* Plataforma = IOnlineSubsystem::Get())
+    // As respostas da plataforma que chegarem depois daqui não fazem mais nada.
+    bDesligando = true;
+    bPlataformaPronta = false;
+    if (AvisoDeEntrada.IsValid())
     {
-        if (IOnlineIdentityPtr Identidade = Plataforma->GetIdentityInterface())
+        if (IOnlineSubsystem* Plataforma = ObterPlataforma())
         {
-            Identidade->ClearOnLoginCompleteDelegate_Handle(UsuarioDoSalvo(), AvisoDeEntrada);
+            if (IOnlineIdentityPtr Identidade = Plataforma->GetIdentityInterface())
+            {
+                Identidade->ClearOnLoginCompleteDelegate_Handle(UsuarioDaPlataforma, AvisoDeEntrada);
+            }
         }
     }
     // Fechar o jogo no meio da fase não perde as estatísticas da sessão.
