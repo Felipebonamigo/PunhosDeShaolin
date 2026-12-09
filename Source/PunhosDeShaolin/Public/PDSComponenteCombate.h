@@ -732,7 +732,9 @@ private:
     bool bDefesaSegura = false;
     // Quiques deste voo (parede e chão), e o cravado que quica ao tocar o chão.
     PDS::Regras::FQuique Quique;
+    FVector VelocidadeDoVoo = FVector::ZeroVector;     // a do quadro anterior, no voo
     void QuicarNaParedeSePrecisar();
+    void CreditarQuique(UPDSComponenteCombate* Lancador, float Dano);
     // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.
     int32 PisoesNestaQueda = 0;
     // Os caídos à frente que ainda aguentam pisão, relativos a este lutador (para o chute virar pisão).
