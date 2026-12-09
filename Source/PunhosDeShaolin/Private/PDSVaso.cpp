@@ -25,7 +25,10 @@ APDSVaso::APDSVaso()
     Corpo->SetCollisionObjectType(ECC_WorldDynamic);
     Corpo->SetCollisionResponseToAllChannels(ECR_Block);
     Corpo->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);   // não puxa a câmera
-    Corpo->SetCanEverAffectNavigation(true);
+    // Ninguém empaca no vaso: a IA anda reto até a vaga do cerco, sem desvio, e inimigo não quebra vaso. A caixa
+    // do golpe acha o vaso pelo tipo (WorldDynamic), não pela resposta.
+    Corpo->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Corpo->SetCanEverAffectNavigation(false);
     RootComponent = Corpo;
 
     Malha = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Malha"));

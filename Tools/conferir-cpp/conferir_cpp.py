@@ -302,7 +302,9 @@ def conferir_cpp(caminho, limpo, raiz_repo, achados):
 # no ADNVehicle (o membro é a opção da câmera de batida). Só entram as classes do próprio repositório com prefixo A ou U (as que o PC compila
 # com o aviso), os membros delas e os das mães que também são do repositório, e só métodos que não são static. Os membros do motor (World,
 # Owner, Name...) não entram: a varredura do repositório de 06/11/2026 achou dezenas de locais com esses nomes que compilam.
-TIPO_LOCAL = r'(?:const\s+)?(?:auto|bool|int8|int16|int32|int64|uint8|uint16|uint32|uint64|float|double|FVector2D|FVector|FVector4|FRotator|FQuat|FString|FName|FText|FTransform|FLinearColor|FColor|[UAFTE][A-Z]\w*(?:\s*<[^;(){}]*>)?)\s*[*&]?\s*'
+# 09/12/2026 (revisão do PC-52): o tipo da local também pode ser do C++ padrão ou do núcleo ("std::vector<FNoChao> Inimigos" escondia
+# o membro Inimigos do diretor e escapou).
+TIPO_LOCAL = r'(?:const\s+)?(?:auto|bool|int8|int16|int32|int64|uint8|uint16|uint32|uint64|float|double|FVector2D|FVector|FVector4|FRotator|FQuat|FString|FName|FText|FTransform|FLinearColor|FColor|[UAFTE][A-Z]\w*(?:\s*<[^;(){}]*>)?|(?:std|PDS::Regras)::\w+(?:\s*<[^;(){}]*>)?)\s*[*&]?\s*'
 DECL_LOCAL = re.compile(r'(?:^|[;{}(]|\n)\s*' + TIPO_LOCAL + r'(\w+)\s*(?:=|;|\{|\(|:(?!:))')
 # o valor padrão não tem ")": a última linha de uma declaração de várias linhas ("float Alpha = 1.0f) const;") não é membro (10/11/2026:
 # com a regra do parâmetro, o Alpha e o bCenter dos parâmetros do HUD viravam membros falsos)

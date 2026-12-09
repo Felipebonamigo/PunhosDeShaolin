@@ -25,7 +25,7 @@ class PUNHOSDESHAOLIN_API APDSVaso : public AActor
 public:
     APDSVaso();
 
-    // Bloqueia quem anda (o monge contorna ou quebra) e recebe a caixa do golpe.
+    // Recebe a caixa do golpe; não bloqueia quem anda (a IA iria empacar nele).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Vaso")
     TObjectPtr<UBoxComponent> Corpo;
 

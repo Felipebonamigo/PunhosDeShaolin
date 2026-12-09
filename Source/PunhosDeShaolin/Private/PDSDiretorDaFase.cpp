@@ -596,11 +596,12 @@ void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
 void APDSDiretorDaFase::PorChaNoMeio()
 {
     TSubclassOf<APDSItem> Classe = ClasseDoCha ? ClasseDoCha : TSubclassOf<APDSItem>(APDSItem::StaticClass());
-    FActorSpawnParameters Parametros;
-    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, NoMundo(Estado.CentroDaArena, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), FRotator::ZeroRotator, Parametros))
+    // Adiado: o Tipo vale antes do BeginPlay (que pega o item na hora se nasce em cima de alguém).
+    const FTransform Lugar(NoMundo(Estado.CentroDaArena, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento));
+    if (APDSItem* Novo = GetWorld()->SpawnActorDeferred<APDSItem>(Classe, Lugar, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
     {
         Novo->Tipo = EPDSItem::Cha;
+        Novo->FinishSpawning(Lugar);
     }
 }
 
@@ -1170,11 +1171,13 @@ void APDSDiretorDaFase::SoltarItemNoChao(EItem Item, const FVector& Onde)
     {
         Classe = APDSItem::StaticClass();
     }
-    FActorSpawnParameters Parametros;
-    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, Onde, FRotator::ZeroRotator, Parametros))
+    // Adiado: o Tipo vale antes do BeginPlay (que pega o item na hora se nasce em cima de alguém; sem isto, o
+    // pergaminho do vaso quebrado curava quem estava colado nele).
+    const FTransform Lugar(Onde);
+    if (APDSItem* Novo = GetWorld()->SpawnActorDeferred<APDSItem>(Classe, Lugar, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
     {
         Novo->Tipo = Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho;
+        Novo->FinishSpawning(Lugar);
     }
 }
 
@@ -1231,7 +1234,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         }
     }
     // Na arena trancada, o cerco entra no quadro.
-    std::vector<FNoChao> Inimigos;
+    std::vector<FNoChao> InimigosNaArena;
     if (Estado.Travado)
     {
         for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
@@ -1241,12 +1244,13 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
                 FNoChao Ponto;
                 Ponto.Eixo = NoEixo(It->GetActorLocation());
                 Ponto.Lado = NoLado(It->GetActorLocation());
-                Inimigos.push_back(Ponto);
+                InimigosNaArena.push_back(Ponto);
             }
         }
     }
-    const FEnquadramento Alvo = AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, Inimigos),
-        TrechosDaCamera);
+    // Ninguém vivo: a câmera fica onde está (sem somar os trechos de novo a cada quadro, o que a faria fugir).
+    const FEnquadramento Alvo = Vivos.empty() ? Enquadramento
+        : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena), TrechosDaCamera);
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();
