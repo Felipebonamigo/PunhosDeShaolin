@@ -7,11 +7,14 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "PDSTipos.h"
+#include "PDSVibracao.h"
 #include "PDSControleDoJogador.generated.h"
 
 class UInputAction;
 struct FInputActionValue;
 class UInputMappingContext;
+class UPDSComponenteCombate;
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSControleDoJogador : public APlayerController
@@ -77,6 +80,7 @@ protected:
     virtual void SetupInputComponent() override;
     virtual void OnPossess(APawn* Peao) override;
     virtual void OnUnPossess() override;
+    virtual void PlayerTick(float DeltaTime) override;
 
 private:
     void ApertouEntrar();
@@ -91,4 +95,27 @@ private:
     void AjustouNaFoto(const FInputActionValue& Valor);
     class APDSModoDeLuta* GetModo() const;
     void LigarMapaDeQuemEstaFora(bool bLigar);
+
+    // A vibração do controle: o controle sente o próprio monge (Nucleo/PDSVibracao.h).
+    PDS::Regras::FVibracao Vibracao;
+    TWeakObjectPtr<UPDSComponenteCombate> CombateOuvido;
+    uint64 PuxadorForte = 0;        // FDynamicForceFeedbackHandle do motor grande
+    uint64 PuxadorFraco = 0;        // e do pequeno
+    void OuvirCombate(APawn* Peao);
+    void TocarVibracao(PDS::Regras::EVibracao Tipo);
+    uint64 MandarMotor(uint64 Puxador, float Forca, bool bGrande);
+    UFUNCTION()
+    void QuandoMeuAcerto(AActor* Alvo, float Dano, EPDSReacao Reacao, FVector Local);
+    UFUNCTION()
+    void QuandoMeuGolpeRecebido(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
+    UFUNCTION()
+    void QuandoMinhaFinalizacao(AActor* Alvo, int32 Pontos);
+    UFUNCTION()
+    void QuandoMeuAgarrao(AActor* Preso);
+    UFUNCTION()
+    void QuandoMeuArremesso(AActor* Preso);
+    UFUNCTION()
+    void QuandoMinhaEsquiva(bool bPerfeita);
+    UFUNCTION()
+    void QuandoMinhaFuria(bool bNaFuria);
 };
