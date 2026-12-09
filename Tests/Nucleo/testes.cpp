@@ -31,6 +31,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSControles.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSEscolherFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSMedalhas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPlacar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
@@ -3320,6 +3321,36 @@ void EstatisticasDoMenu()
     CONFERIR(Valor("Desafio dos Quatro") == "7:11.87");
 }
 
+void EscolherFase()
+{
+    CasoAtual = "escolher fase";
+    CONFERIR(!PodeEscolherFase(1, 0) && PodeEscolherFase(1, 1) && !PodeEscolherFase(1, 2));
+    CONFERIR(PodeEscolherFase(3, 3) && !PodeEscolherFase(3, 4) && PodeEscolherFase(4, 4));
+    CONFERIR(!PodeEscolherFase(4, FaseDaSobrevivencia) && !PodeEscolherFase(4, 5) && !PodeEscolherFase(4, -1));
+
+    std::vector<std::string> Erros;
+    const std::vector<FFase> Fases = LerFases(LerArquivo("Data/Fases.csv"), Erros);
+    CONFERIR(Erros.empty());
+    FRecordesDasFases Recordes;
+    std::vector<FFaseParaEscolher> Lista = FasesParaEscolher(Fases, 1, Recordes);
+    // Só a história, de 1 a 4: nem a sala de treino nem a arena.
+    CONFERIR(Lista.size() == static_cast<size_t>(UltimaFase));
+    CONFERIR(Lista[0].Numero == 1 && Lista[0].Liberada && !Lista[1].Liberada && Lista[3].Numero == 4);
+    CONFERIR(Lista[0].Nome == AcharFase(Fases, 1)->Nome && Lista[0].Medalha == EMedalha::Nenhuma && Lista[0].MelhorTempo == 0.f);
+
+    const std::vector<FMetaDaFase> Metas = LerMedalhas(LerArquivo("Data/Medalhas.csv"), Erros);
+    AnotarFase(Recordes, Metas, 2, 1.f, 500);
+    Lista = FasesParaEscolher(Fases, 3, Recordes);
+    CONFERIR(Lista[1].Liberada && Lista[2].Liberada && !Lista[3].Liberada);
+    CONFERIR(Lista[1].Medalha == EMedalha::Ouro && Lista[1].MelhorTempo == 1.f);
+    CONFERIR(FasesParaEscolher({}, 4, Recordes).empty());
+
+    const FRegrasDaPartida Historia = RegrasDaPartida(false);
+    CONFERIR(Historia.AvancaNaHistoria && Historia.ContaNoCaminho && Historia.EntraNoPlacar && Historia.ContaVitoria);
+    const FRegrasDaPartida Avulsa = RegrasDaPartida(true);
+    CONFERIR(!Avulsa.AvancaNaHistoria && !Avulsa.ContaNoCaminho && !Avulsa.EntraNoPlacar && !Avulsa.ContaVitoria);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3376,6 +3407,7 @@ int main()
     DesafioDosQuatro();
     Creditos();
     EstatisticasDoMenu();
+    EscolherFase();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
