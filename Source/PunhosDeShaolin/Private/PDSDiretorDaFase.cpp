@@ -911,6 +911,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     {
         Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto());
     }
+    // O chefe vai ao bestiário pelo subsistema da luta (que também vê o que foge).
+    if (Instancia && !Inimigo->Combate->bChefe)
+    {
+        Instancia->AnotarNoBestiario(Inimigo->IdDoLutador);
+    }
 
     // Item: chá se alguém está com menos de 60% de vida, senão pergaminho.
     UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();

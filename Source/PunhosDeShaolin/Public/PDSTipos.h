@@ -393,3 +393,44 @@ struct FPDSModificador
     UPROPERTY(BlueprintReadOnly, Category = "Desafio do dia")
     FText Descricao;
 };
+
+// O bestiário (Nucleo/PDSBestiario.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSEstadoDaFicha : uint8
+{
+    Escondida,      // silhueta e "???"
+    Revelada,
+    ComDica,
+};
+
+// Uma ficha do bestiário para a tela. Escondida, o nome, a descrição e a dica vêm vazios.
+USTRUCT(BlueprintType)
+struct FPDSFichaDoBestiario
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    FName Id;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    EPDSEstadoDaFicha Estado = EPDSEstadoDaFicha::Escondida;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    FText Nome;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    FText Descricao;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    FText Dica;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    int64 Derrotas = 0;
+
+    // Quantas derrotas faltam para a dica (0 quando já apareceu).
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    int32 FaltamParaDica = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
+    bool bChefe = false;
+};

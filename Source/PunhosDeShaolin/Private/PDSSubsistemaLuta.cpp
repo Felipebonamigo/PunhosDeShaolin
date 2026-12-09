@@ -137,6 +137,10 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
     if (Quem)
     {
         UPDSInstanciaDoJogo::MedirPor(this, FName(*(TEXT("chefe.") + Quem->IdDoLutador.ToString())));
+        if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+        {
+            Instancia->AnotarNoBestiario(Quem->IdDoLutador);
+        }
     }
 }
 

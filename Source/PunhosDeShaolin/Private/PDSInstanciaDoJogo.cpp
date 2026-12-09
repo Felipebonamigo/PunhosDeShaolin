@@ -157,6 +157,33 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Modificadores.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // O bestiário: as fichas e, de Data/Lutadores.csv, o nome e se é chefe.
+    FString TextoDosLutadores;
+    std::vector<std::string> ErrosDoBestiario;
+    if (FFileHelper::LoadFileToString(TextoDosLutadores, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Lutadores.csv"))))
+    {
+        std::vector<std::string> ErrosDosLutadores;     // já aparecem no log pelo subsistema da luta
+        LutadoresDoBestiario = LerLutadores(std::string(TCHAR_TO_UTF8(*TextoDosLutadores)), ErrosDosLutadores);
+    }
+    std::vector<std::string> IdsDosLutadores;
+    for (const FLutador& L : LutadoresDoBestiario)
+    {
+        IdsDosLutadores.push_back(L.Id);
+    }
+    FString TextoDoBestiario;
+    if (FFileHelper::LoadFileToString(TextoDoBestiario, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Bestiario.csv"))))
+    {
+        TabelaDoBestiario = LerBestiario(std::string(TCHAR_TO_UTF8(*TextoDoBestiario)), IdsDosLutadores, ErrosDoBestiario);
+    }
+    else
+    {
+        ErrosDoBestiario.push_back("não consegui ler Data/Bestiario.csv: o bestiário fica vazio");
+    }
+    for (const std::string& Erro : ErrosDoBestiario)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Bestiario.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
     std::vector<std::string> ErrosDasMedalhas;
@@ -1237,4 +1264,61 @@ void UPDSInstanciaDoJogo::AplicarOpcoes()
         }
         UGameplayStatics::PushSoundMixModifier(this, MixDasOpcoes);
     }
+}
+
+void UPDSInstanciaDoJogo::AnotarNoBestiario(FName IdDoLutador)
+{
+    const std::string Id(TCHAR_TO_UTF8(*IdDoLutador.ToString()));
+    const bool bNova = AnotarDerrota(Progresso.Bestiario, Id);
+    // Só na memória, como as outras contagens: grava na próxima passagem de fase.
+    if (const FFichaDoBestiario* Ficha = AcharFicha(TabelaDoBestiario, Id))
+    {
+        if (DicaAcabouDeAparecer(*Ficha, Progresso.Bestiario))
+        {
+            AoMudarBestiario.Broadcast(IdDoLutador, EPDSEstadoDaFicha::ComDica);
+        }
+        else if (bNova)
+        {
+            AoMudarBestiario.Broadcast(IdDoLutador, EPDSEstadoDaFicha::Revelada);
+        }
+    }
+    if (bNova)
+    {
+        ConferirAgora();
+    }
+}
+
+TArray<FPDSFichaDoBestiario> UPDSInstanciaDoJogo::GetBestiario() const
+{
+    TArray<FPDSFichaDoBestiario> Saida;
+    for (const FFichaDoBestiario& Ficha : TabelaDoBestiario)
+    {
+        FPDSFichaDoBestiario Nova;
+        Nova.Id = FName(UTF8_TO_TCHAR(Ficha.Id.c_str()));
+        Nova.Estado = static_cast<EPDSEstadoDaFicha>(EstadoDaFicha(Ficha, Progresso.Bestiario));
+        Nova.Derrotas = DerrotasDe(Progresso.Bestiario, Ficha.Id);
+        Nova.FaltamParaDica = static_cast<int32>(FMath::Max<int64>(0, Ficha.DerrotasParaDica - Nova.Derrotas));
+        const FLutador* Lutador = nullptr;
+        for (const FLutador& L : LutadoresDoBestiario)
+        {
+            if (L.Id == Ficha.Id) { Lutador = &L; break; }
+        }
+        Nova.bChefe = Lutador && Lutador->Chefe;
+        if (Nova.Estado != EPDSEstadoDaFicha::Escondida)
+        {
+            Nova.Nome = FText::FromString(UTF8_TO_TCHAR((Lutador ? Lutador->Nome : Ficha.Id).c_str()));
+            Nova.Descricao = FText::FromString(UTF8_TO_TCHAR(Ficha.Descricao.c_str()));
+        }
+        if (Nova.Estado == EPDSEstadoDaFicha::ComDica)
+        {
+            Nova.Dica = FText::FromString(UTF8_TO_TCHAR(Ficha.Dica.c_str()));
+        }
+        Saida.Add(Nova);
+    }
+    return Saida;
+}
+
+int32 UPDSInstanciaDoJogo::GetFichasReveladas() const
+{
+    return FichasReveladas(TabelaDoBestiario, Progresso.Bestiario);
 }

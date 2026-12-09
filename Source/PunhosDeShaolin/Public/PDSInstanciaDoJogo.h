@@ -23,6 +23,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEntrarNoPlacar, EPDSModoDoPlacar, Modo, int32, Posicao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarIniciais);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarBestiario, FName, Id, EPDSEstadoDaFicha, Estado);
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 // A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
@@ -246,6 +247,24 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     int64 GetDiasDeDesafio() const { return Progresso.DesafioDoDia.DiasJogados; }
+
+    // ── Bestiário (Data/Bestiario.csv; regras em Nucleo/PDSBestiario.h) ──────────────────
+    // O diretor (inimigo comum) e o subsistema da luta (chefe que cai ou foge) anotam cada derrota.
+    void AnotarNoBestiario(FName IdDoLutador);
+
+    // As fichas na ordem da tabela, para a tela do bestiário (menu, Extras).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Bestiário")
+    TArray<FPDSFichaDoBestiario> GetBestiario() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Bestiário")
+    int32 GetFichasReveladas() const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Bestiário")
+    int32 GetTotalDeFichas() const { return static_cast<int32>(TabelaDoBestiario.size()); }
+
+    // Ficha nova (Revelada) ou dica nova (ComDica): o HUD avisa "novo no bestiário" com o nome.
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Bestiário")
+    FPDSAoMudarBestiario AoMudarBestiario;
 
     // O efeito somado de hoje, para o diretor; nulo fora do desafio do dia.
     const PDS::Regras::FEfeitoDoDia* GetEfeitoDoDia() const { return bDesafioDoDia ? &EfeitoDoDia : nullptr; }
@@ -485,6 +504,9 @@ private:
     PDS::Regras::FTeclas PadroesDasTeclas;
     std::vector<PDS::Regras::FTraje> TabelaDeTrajes;
     std::vector<PDS::Regras::FModificador> TabelaDeModificadores;
+    std::vector<PDS::Regras::FFichaDoBestiario> TabelaDoBestiario;
+    // Nome e se é chefe, de Data/Lutadores.csv (a instância vive também no menu, sem o subsistema da luta).
+    std::vector<PDS::Regras::FLutador> LutadoresDoBestiario;
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
     static PDS::Regras::FData Hoje();
