@@ -191,7 +191,9 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     {
         if (UNiagaraComponent* Jato = UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Efeito, Ponto, Direcao.Rotation()))
         {
-            Jato->SetVariableInt(TEXT("Jatos"), Sangue.Jatos);
+            // No perfil portátil, menos jatos e menos partículas (a força do golpe é a mesma).
+            Jato->SetVariableInt(TEXT("Jatos"), FMath::Min(Sangue.Jatos, UPDSInstanciaDoJogo::LimitesDeEfeitos().Jatos));
+            Jato->SetVariableFloat(TEXT("EscalaDeEfeitos"), UPDSInstanciaDoJogo::GetEscalaDeEfeitos());
             Jato->SetVariableFloat(TEXT("Intensidade"), Sangue.Intensidade);
             Jato->SetVariableVec3(TEXT("Direcao"), Direcao);
         }
@@ -236,10 +238,10 @@ void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, 
         }
         const FRotator Giro(-90.f, 0.f, FMath::FRandRange(0.f, 360.f));
         UDecalComponent* Mancha = UGameplayStatics::SpawnDecalAtLocation(Ator, Mat.Get(), FVector(40.f, Tamanho, Tamanho),
-                                                                          Chao.ImpactPoint, Giro, TempoDasManchas);
+                                                                          Chao.ImpactPoint, Giro, UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas);
         if (Mancha)
         {
-            Mancha->SetFadeOut(TempoDasManchas - 5.f, 5.f, true);
+            Mancha->SetFadeOut(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas - 5.f, 5.f, true);
             if (UPDSSubsistemaLuta* Luta = Ator->GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->RegistrarMancha(Mancha);
@@ -375,7 +377,7 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
     }
     if (NoChao)
     {
-        NoChao->SetLifeSpan(TempoDasPartes);
+        NoChao->SetLifeSpan(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasPartes);
         if (UPrimitiveComponent* Raiz = Cast<UPrimitiveComponent>(NoChao->GetRootComponent()))
         {
             if (Raiz->IsSimulatingPhysics())

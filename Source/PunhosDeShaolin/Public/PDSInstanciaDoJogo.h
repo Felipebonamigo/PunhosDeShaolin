@@ -12,6 +12,7 @@
 #include "Containers/Ticker.h"
 #include "InputCoreTypes.h"
 #include "PDSCarregamento.h"
+#include "PDSDesempenho.h"
 #include "PDSDesenhosDeBotao.h"
 #include "PDSGravacao.h"
 #include "PDSCreditos.h"
@@ -138,6 +139,14 @@ public:
     static bool EhPC();
     // Há teclado para jogar (só no PC): a distribuição dos controles e a conta deles dependem disto.
     static bool TemTecladoParaJogar();
+
+    // O perfil de desempenho da plataforma (Nucleo/PDSDesempenho.h): portátil no Switch 2, completo no resto. No PC,
+    // -Perfil=portatil na linha de comando simula o do Switch 2. Escolhido uma vez, na primeira pergunta.
+    static const PDS::Regras::FLimitesDeEfeitos& LimitesDeEfeitos();
+
+    // Para os efeitos (Niagara: o parâmetro de usuário "EscalaDeEfeitos" multiplica a quantidade de partículas).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desempenho")
+    static float GetEscalaDeEfeitos();
     std::vector<bool> JogadoresComControle() const;
     PDS::Regras::FDistribuicao Distribuir(int32 Jogadores) const;
 

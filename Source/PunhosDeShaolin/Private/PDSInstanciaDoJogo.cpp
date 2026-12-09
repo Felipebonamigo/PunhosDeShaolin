@@ -745,6 +745,31 @@ bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador)
 
 // ── Controles ────────────────────────────────────────────────────────────────────────────
 
+const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
+{
+    static const FLimitesDeEfeitos Limites = []()
+    {
+        EPerfilDeDesempenho Perfil = PerfilDaPlataforma(TCHAR_TO_UTF8(*UGameplayStatics::GetPlatformName()));
+        FString Pedido;
+        if (FParse::Value(FCommandLine::Get(), TEXT("-Perfil="), Pedido))
+        {
+            EPerfilDeDesempenho Lido;
+            if (LerPerfilDeDesempenho(TCHAR_TO_UTF8(*Pedido.ToLower()), Lido))
+            {
+                Perfil = Lido;
+            }
+        }
+        UE_LOG(LogPunhos, Log, TEXT("Perfil de desempenho: %s."), UTF8_TO_TCHAR(NomeDoPerfilDeDesempenho(Perfil)));
+        return LimitesDoPerfil(Perfil);
+    }();
+    return Limites;
+}
+
+float UPDSInstanciaDoJogo::GetEscalaDeEfeitos()
+{
+    return LimitesDeEfeitos().EscalaDeEfeitos;
+}
+
 bool UPDSInstanciaDoJogo::TemTecladoParaJogar()
 {
     // Só no PC. O -SimularConsole não simula os controles: no PC o teclado continua valendo (só o menu e as opções

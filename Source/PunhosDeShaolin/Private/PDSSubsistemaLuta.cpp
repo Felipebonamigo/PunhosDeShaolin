@@ -12,6 +12,7 @@
 #include "GameFramework/Actor.h"
 #include "HAL/PlatformTime.h"
 #include "PDSSangue.h"
+#include "PDSInstanciaDoJogo.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSDiretorDaFase.h"
@@ -402,7 +403,7 @@ void UPDSSubsistemaLuta::RegistrarParte(AActor* Parte)
     {
         return;
     }
-    const int32 Tirar = QuantosTirar(Limpar(Partes), PartesNoChaoNoMaximo);
+    const int32 Tirar = QuantosTirar(Limpar(Partes), UPDSInstanciaDoJogo::LimitesDeEfeitos().PartesNoChao);
     for (int32 i = 0; i < Tirar && Partes.Num() > 0; ++i)
     {
         if (AActor* Velha = Partes[0].Get())
@@ -420,7 +421,7 @@ void UPDSSubsistemaLuta::RegistrarMancha(UDecalComponent* Mancha)
     {
         return;
     }
-    const int32 Tirar = QuantosTirar(Limpar(Manchas), ManchasNoMaximo);
+    const int32 Tirar = QuantosTirar(Limpar(Manchas), UPDSInstanciaDoJogo::LimitesDeEfeitos().Manchas);
     for (int32 i = 0; i < Tirar && Manchas.Num() > 0; ++i)
     {
         if (UDecalComponent* Velha = Manchas[0].Get())
