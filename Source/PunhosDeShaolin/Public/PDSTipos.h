@@ -76,6 +76,8 @@ enum class EPDSItemDoMenu : uint8
     Estatisticas,
     Creditos,
     SalaDeTreino,
+    Placar,         // o placar local (PC-37)
+    Trajes,         // a galeria de trajes (PC-36)
 };
 
 // As cores dos jogadores (PDS::Regras::EPaletaDosJogadores): a padrão ou a que separa as quatro para daltonismo.

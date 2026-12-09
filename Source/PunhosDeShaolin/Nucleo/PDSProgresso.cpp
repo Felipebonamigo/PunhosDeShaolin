@@ -231,6 +231,8 @@ std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso)
     if (DesafioDosQuatroLiberado(Progresso.Estatisticas.Vitorias)) Itens.push_back(EItemDoMenu::DesafioDosQuatro);
     Itens.push_back(EItemDoMenu::Conquistas);
     Itens.push_back(EItemDoMenu::Bestiario);
+    Itens.push_back(EItemDoMenu::Trajes);
+    Itens.push_back(EItemDoMenu::Placar);
     Itens.push_back(EItemDoMenu::Estatisticas);
     Itens.push_back(EItemDoMenu::Opcoes);
     Itens.push_back(EItemDoMenu::Creditos);
@@ -255,6 +257,8 @@ std::string NomeDoItemDoMenu(EItemDoMenu Item)
     case EItemDoMenu::Estatisticas: return "Estatísticas";
     case EItemDoMenu::Creditos: return "Créditos";
     case EItemDoMenu::SalaDeTreino: return "Sala de Treino";
+    case EItemDoMenu::Placar: return "Placar";
+    case EItemDoMenu::Trajes: return "Trajes";
     }
     return "";
 }

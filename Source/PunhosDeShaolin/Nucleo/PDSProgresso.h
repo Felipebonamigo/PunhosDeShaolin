@@ -112,9 +112,9 @@ enum class EItemDoMenu
 {
     NovoJogo, Continuar, Opcoes, Sair,
     EscolherFase, Sobrevivencia, DesafioDoDia, DesafioDosQuatro, Conquistas, Bestiario, Estatisticas, Creditos,
-    SalaDeTreino,
+    SalaDeTreino, Placar, Trajes,
 };
-constexpr int NumeroDeItensDoMenu = 13;
+constexpr int NumeroDeItensDoMenu = 15;
 
 // O menu principal na ordem da tela: Continuar e Novo jogo, os modos, as coleções, Opções, Créditos e Sair.
 // "Continuar" e "Escolher fase" só depois de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.

@@ -43,7 +43,7 @@ EPDSDificuldade ParaDificuldade(ENivelDeDificuldade Nivel)
 }
 
 // Os dois enums têm a mesma ordem (o teste do núcleo conta NumeroDeItensDoMenu; o static_assert confere a ponte).
-static_assert(static_cast<int>(EPDSItemDoMenu::SalaDeTreino) + 1 == PDS::Regras::NumeroDeItensDoMenu,
+static_assert(static_cast<int>(EPDSItemDoMenu::Trajes) + 1 == PDS::Regras::NumeroDeItensDoMenu,
     "EPDSItemDoMenu tem de espelhar PDS::Regras::EItemDoMenu");
 
 EPDSItemDoMenu ParaItem(EItemDoMenu Item)
