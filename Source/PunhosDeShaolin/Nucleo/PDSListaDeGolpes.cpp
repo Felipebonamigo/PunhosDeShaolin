@@ -103,6 +103,37 @@ std::vector<FLinhaDaLista> LerListaDeGolpes(const std::string& Csv, std::vector<
     return Todas;
 }
 
+std::string ComandoComMarcas(const std::string& Comando)
+{
+    std::vector<std::vector<std::string>> Passos;
+    if (!PassosDoComando(Comando, Passos)) return "";
+    std::string Saida;
+    for (const std::vector<std::string>& Passo : Passos)
+    {
+        bool bSegurar = false;
+        std::string Juntas;
+        for (const std::string& Peca : Passo)
+        {
+            std::string Texto;
+            if (Peca == "segurar") { bSegurar = true; continue; }
+            if (Peca == "soco" || Peca == "chute" || Peca == "pular" || Peca == "agarrar" || Peca == "furia") Texto = "{" + Peca + "}";
+            else if (Peca == "especial") Texto = "{poder}";
+            else if (Peca == "defender") Texto = "{defesa}";
+            else if (Peca == "frente") Texto = "{mover} para a frente";
+            else if (Peca == "tras") Texto = "{mover} para trás";
+            else if (Peca == "direcao") Texto = "{mover}";
+            else if (Peca == "mira") Texto = "{direcional}";
+            else if (Peca == "correr") Texto = "correndo";
+            if (!Juntas.empty()) Juntas += " + ";
+            Juntas += Texto;
+        }
+        if (bSegurar) Juntas = Juntas.empty() ? "segure" : "segure " + Juntas;
+        if (!Saida.empty()) Saida += ", ";
+        Saida += Juntas;
+    }
+    return Saida;
+}
+
 std::string TextoDoComandoDoPoder(EComandoDoPoder Comando)
 {
     switch (Comando)

@@ -41,6 +41,12 @@ std::vector<FLinhaDaLista> LerListaDeGolpes(const std::string& Csv, std::vector<
 // Falso (e Passos vazio) se houver peça desconhecida ou passo vazio. Comando vazio é válido e não tem passos.
 bool PassosDoComando(const std::string& Comando, std::vector<std::vector<std::string>>& Passos);
 
+// O comando com as marcas de botão das dicas ({soco}, {mover}...; ver PDSDesenhosDeBotao.h), para a tela trocar pelo
+// desenho do aparelho do jogador: "soco soco soco" → "{soco}, {soco}, {soco}"; "frente+especial" → "{mover} para a
+// frente + {poder}"; "segurar+agarrar" → "segure {agarrar}"; "correr soco" → "correndo, {soco}". Vazio se o comando
+// for vazio ou inválido.
+std::string ComandoComMarcas(const std::string& Comando);
+
 std::string TextoDoComandoDoPoder(EComandoDoPoder Comando);
 std::string TextoDoComandoDaFinalizacao(EComandoDeFinalizacao Comando);
 

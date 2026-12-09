@@ -5106,6 +5106,32 @@ void Gravacao()
     CONFERIR(!TerminouGravacao(H, true, 91.0, Proximo) && !H.Gravando);
 }
 
+void ComandoComMarcasDaLista()
+{
+    CasoAtual = "lista de golpes com marcas";
+    CONFERIR(ComandoComMarcas("soco soco soco") == "{soco}, {soco}, {soco}");
+    CONFERIR(ComandoComMarcas("frente+especial") == "{mover} para a frente + {poder}");
+    CONFERIR(ComandoComMarcas("tras+agarrar") == "{mover} para trás + {agarrar}");
+    CONFERIR(ComandoComMarcas("segurar+agarrar") == "segure {agarrar}");
+    CONFERIR(ComandoComMarcas("correr soco") == "correndo, {soco}");
+    CONFERIR(ComandoComMarcas("furia+especial") == "{furia} + {poder}");
+    CONFERIR(ComandoComMarcas("direcao+defender") == "{mover} + {defesa}");
+    CONFERIR(ComandoComMarcas("mira") == "{direcional}");
+    CONFERIR(ComandoComMarcas("").empty() && ComandoComMarcas("voar").empty());
+    // Toda linha da tabela, todo poder e toda finalização viram marcas conhecidas.
+    std::vector<std::string> Erros;
+    for (const FLinhaDaLista& L : LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros))
+    {
+        CONFERIR(L.Comando.empty() || !ComandoComMarcas(L.Comando).empty());
+        CONFERIR(ConferirMarcas(ComandoComMarcas(L.Comando)).empty());
+    }
+    CONFERIR(Erros.empty());
+    for (EComandoDoPoder C : {EComandoDoPoder::Parado, EComandoDoPoder::Frente, EComandoDoPoder::Tras})
+        CONFERIR(ConferirMarcas(ComandoComMarcas(TextoDoComandoDoPoder(C))).empty() && !ComandoComMarcas(TextoDoComandoDoPoder(C)).empty());
+    for (EComandoDeFinalizacao C : {EComandoDeFinalizacao::Agarrar, EComandoDeFinalizacao::Frente, EComandoDeFinalizacao::Tras, EComandoDeFinalizacao::Especial})
+        CONFERIR(ConferirMarcas(ComandoComMarcas(TextoDoComandoDaFinalizacao(C))).empty() && !ComandoComMarcas(TextoDoComandoDaFinalizacao(C)).empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5191,6 +5217,7 @@ int main()
     ArmadilhasQueFaltavam();
     DesenhosDeBotao();
     Gravacao();
+    ComandoComMarcasDaLista();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
