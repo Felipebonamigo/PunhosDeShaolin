@@ -3708,6 +3708,42 @@ void Santuario()
     CONFERIR(!SeguirNoSantuario(Parado, -1) && !SeguirNoSantuario(Parado, 40) && !VoltarNoSantuario(Parado, 40));
 }
 
+// O "trás + RT" vale pelo olhar de antes de o monge virar, por um instante.
+static void ParaTrasDoPoder()
+{
+    CasoAtual = "para trás do poder";
+    FOlharAntesDaMira M;
+    float X = 0.f, Y = 0.f;
+    // Solto, olhando para +X: o olhar acompanha.
+    AnotarOlharDaMira(M, 0.f, 0.f, 1.f, 0.f, 0.016f);
+    CONFERIR(!M.ComMira);
+    // Puxa para trás (-X): guarda o olhar +X; o monge vira em seguida.
+    AnotarOlharDaMira(M, -1.f, 0.f, 1.f, 0.f, 0.016f);
+    CONFERIR(M.ComMira);
+    AnotarOlharDaMira(M, -1.f, 0.f, -1.f, 0.f, 0.2f);      // já virou
+    OlharParaOComando(M, -1.f, 0.f, X, Y);
+    PERTO(X, 1.f);
+    CONFERIR(ComandoDoPoder(-1.f * X, 1.f) == EComandoDoPoder::Tras);
+    // Segurando além da janela: vale o olhar de agora (virou), e a mira é frente.
+    AnotarOlharDaMira(M, -1.f, 0.f, -1.f, 0.f, 0.3f);
+    OlharParaOComando(M, -1.f, 0.f, X, Y);
+    PERTO(X, -1.f);
+    // Mudar a mira de lado recomeça a janela com o olhar de então.
+    AnotarOlharDaMira(M, 0.f, 1.f, -1.f, 0.f, 0.016f);
+    CONFERIR(M.Idade == 0.f);
+    OlharParaOComando(M, 0.f, 1.f, X, Y);
+    PERTO(X, -1.f);
+    // Uma mira que gira devagar não recomeça (só passa do tempo).
+    AnotarOlharDaMira(M, 0.2f, 1.f, 0.f, 1.f, 0.5f);
+    OlharParaOComando(M, 0.f, 1.f, X, Y);
+    PERTO(Y, 1.f);
+    // Mira fraca solta a memória; olhar nulo não estraga.
+    AnotarOlharDaMira(M, 0.1f, 0.f, 0.f, 0.f, 0.016f);
+    CONFERIR(!M.ComMira);
+    OlharParaOComando(M, 0.f, 0.f, X, Y);
+    PERTO(X * X + Y * Y, 1.f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3772,6 +3808,7 @@ int main()
     PassoDaEsquiva();
     CercoDe360();
     Santuario();
+    ParaTrasDoPoder();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

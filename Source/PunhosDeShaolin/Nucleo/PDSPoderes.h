@@ -36,6 +36,25 @@ std::vector<FPoder> LerPoderes(const std::string& Csv, std::vector<std::string>&
 // finalização: mira fraca é parado; até 60° da frente é frente; até 60° de trás é trás.
 EComandoDoPoder ComandoDoPoder(float MiraParaAFrente, float ForcaDaMira);
 
+// O "para trás" (e o "para a frente") é em relação a para onde o monge olhava quando o analógico foi para lá: o monge
+// vira para a mira em menos de um quinto de segundo, e sem esta memória o "trás + RT" quase sempre sairia "frente".
+// Vale por JanelaDoOlharAntigo depois que a mira mudou de direção; segurando mais que isso, vale o olhar de agora.
+constexpr float JanelaDoOlharAntigo = 0.4f;
+
+struct FOlharAntesDaMira
+{
+    float X = 1.f, Y = 0.f;     // para onde o monge olhava quando a mira começou (normalizado)
+    float MiraX = 0.f, MiraY = 0.f;
+    float Idade = 0.f;          // segundos desde que a mira tomou esta direção
+    bool ComMira = false;
+};
+
+// A cada quadro, com a mira do analógico e o olhar do monge (no chão, não precisam vir normalizados).
+void AnotarOlharDaMira(FOlharAntesDaMira& Memoria, float MiraX, float MiraY, float OlharX, float OlharY, float Dt);
+
+// O olhar que vale para escolher o comando: o de antes de virar, dentro da janela; senão o de agora.
+void OlharParaOComando(const FOlharAntesDaMira& Memoria, float OlharX, float OlharY, float& SaidaX, float& SaidaY);
+
 bool PoderLiberado(const FPoder& Poder, int Fase);
 
 // O golpe (coluna Golpe) que sai. Trancado ou sem poder nesse comando: o parado. Vazio se o lutador não tem poder.

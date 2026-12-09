@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — poderes e Fúria. Ver PDSPoderes.h.
 #include "PDSPoderes.h"
 
+#include <cmath>
+
 namespace PDS
 {
 namespace Regras
@@ -69,6 +71,59 @@ EComandoDoPoder ComandoDoPoder(float MiraParaAFrente, float ForcaDaMira)
     if (MiraParaAFrente >= CossenoDoPoder) return EComandoDoPoder::Frente;
     if (MiraParaAFrente <= -CossenoDoPoder) return EComandoDoPoder::Tras;
     return EComandoDoPoder::Parado;
+}
+
+namespace
+{
+bool Normalizar(float& X, float& Y)
+{
+    const float Tamanho = std::sqrt(X * X + Y * Y);
+    if (Tamanho < 1e-4f) return false;
+    X /= Tamanho;
+    Y /= Tamanho;
+    return true;
+}
+}
+
+void AnotarOlharDaMira(FOlharAntesDaMira& Memoria, float MiraX, float MiraY, float OlharX, float OlharY, float Dt)
+{
+    const bool TemOlhar = Normalizar(OlharX, OlharY);
+    const float Forca = std::sqrt(MiraX * MiraX + MiraY * MiraY);
+    if (Forca < MiraMinimaDoPoder || !Normalizar(MiraX, MiraY))
+    {
+        // Analógico solto: o olhar acompanha o monge, pronto para a próxima mira.
+        Memoria.ComMira = false;
+        Memoria.Idade = 0.f;
+        if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
+        return;
+    }
+    const bool MudouDeDirecao = !Memoria.ComMira || MiraX * Memoria.MiraX + MiraY * Memoria.MiraY < CossenoDoPoder;
+    if (MudouDeDirecao)
+    {
+        // A mira foi para um lado novo: guarda o olhar de agora, antes de o monge virar.
+        Memoria.Idade = 0.f;
+        Memoria.ComMira = true;
+        if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
+    }
+    else
+    {
+        Memoria.Idade += Dt > 0.f ? Dt : 0.f;
+    }
+    Memoria.MiraX = MiraX;
+    Memoria.MiraY = MiraY;
+}
+
+void OlharParaOComando(const FOlharAntesDaMira& Memoria, float OlharX, float OlharY, float& SaidaX, float& SaidaY)
+{
+    if (Memoria.ComMira && Memoria.Idade <= JanelaDoOlharAntigo)
+    {
+        SaidaX = Memoria.X;
+        SaidaY = Memoria.Y;
+        return;
+    }
+    SaidaX = OlharX;
+    SaidaY = OlharY;
+    if (!Normalizar(SaidaX, SaidaY)) { SaidaX = Memoria.X; SaidaY = Memoria.Y; }
 }
 
 bool PoderLiberado(const FPoder& Poder, int Fase)
