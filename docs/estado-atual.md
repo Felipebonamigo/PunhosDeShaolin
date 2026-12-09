@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: página da Steam (PC-69)
+- Rascunho dos textos da loja em `docs/steam/pagina.md` (descrições, etiquetas, conteúdo adulto, capturas, roteiro
+  do trailer). Preço e taxa do Steam Direct esperam o Felipe. O cartão PC-69 faz capturas, trailer e requisitos.
+
 ## 09/12/2026: revisão do PC-67 e núcleo do quique (PC-68)
 - A IA que segura um golpe agora insiste na defesa (antes a guarda dela nunca quebrava); o monge que segura a defesa
   volta a defender depois da quebra; o boneco de treino não conta para a conquista. 4422 conferências.
