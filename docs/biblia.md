@@ -41,6 +41,7 @@ finalizações, num visual fotorrealista.
 | RT | Poder de chi: parado, para a frente ou para trás escolhe qual dos 3 (trancado sai o primeiro; "trás" é em relação a onde o monge olhava antes de virar, por 0,4 s) |
 | LT + RT | Fúria (chi cheio): 8 s com dano 1,5×, mais rapidez e sem ser interrompido; o chi não enche nela |
 | Os dois jogadores, RT juntos | Golpe Conjunto |
+| Direcional para baixo | Provocar (teclado: T) |
 
 Teclado e mouse também funcionam, mas o jogo é pensado para controle.
 
@@ -95,7 +96,8 @@ Discípulo calmo, luta com bastão, alcance maior e mais lento. Vida 120. Elemen
 | Bastão Eco | Arremessa o bastão, que volta acertando na ida e na volta | 40 | Capítulo 3 |
 
 ### Golpe Conjunto: Dragão e Montanha
-Shen ergue uma coluna de pedra e Long a incendeia; a explosão acerta a tela toda. Só no cooperativo.
+Shen ergue uma coluna de pedra e Long a incendeia; a explosão acerta a tela toda. Só no cooperativo (a exceção é a
+proteção do Feiticeiro, seção 7, que no jogo solo o solta sozinho).
 
 ## 6. Inimigos
 
@@ -130,7 +132,7 @@ como a história manda:
 | O Feiticeiro | Raio | Etapa 1 com corpo de sombra; transforma-se no liberto (vida cheia, corpo de carne), que aos 15% ergue a proteção que só o Golpe Conjunto quebra |
 
 **Golpe final:** cada luta de chefe fecha com uma cena curta de botões no tempo (Atrás da Fumaça, Quebra-Couraça,
-Acalmar o Guardião, O Último Sopro): o botão acende sobre o monge 0,5 s antes e vale numa janela de 0,3 s. Errar não
+Acalmar o Guardião, O Último Sopro): o botão acende sobre o monge 0,5 s antes e vale numa janela de 0,3 s (0,35 s no Acalmar o Guardião). Errar não
 trava a história; acertar dá pontos, estilo e a cena inteira. No cooperativo, quem erra perde a vez naquele passo e o
 colega ainda pode acertar; no Feiticeiro os passos alternam entre os monges. Regras em `Nucleo/PDSGolpeFinal.*`,
 números em `Data/GolpesFinais.csv`.
@@ -148,7 +150,8 @@ entra para o golpe final.
 | 3 | Poço das Almas | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos, correntes |
 | 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, raio da tempestade, vitrais, o círculo do ritual |
 
-As ondas de cada fase estão em `Data/Ondas.csv`. Na versão 3D elas viram volumes de gatilho no mapa.
+As ondas de cada fase estão em `Data/Ondas.csv`. Cada uma dispara quando o grupo passa a distância dela no eixo da
+fase (coluna `Distancia`, contada pelo diretor da fase): não há volume de gatilho no mapa.
 
 As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`). Inimigo comum arremessado ou
 lançado nas estacas, no abismo, nos espetos ou da beirada morre na hora; chefe e monge só levam o dano. Andando, o
@@ -213,7 +216,7 @@ história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivenci
 
 Modo Aprendiz por jogador, ligado na escolha ou na pausa (seção 46): quem está começando apanha menos, ganha mais chi e tem mais folga na
 esquiva e no aparar, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
-do teclado dividido); andar, o direcional e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
+do teclado dividido); andar, o direcional, a provocação e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
 vibração ajustáveis, e legendas de som (seção 45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
 `Nucleo/PDSAcessibilidade.*`.
 
@@ -263,7 +266,7 @@ Dia". Tabela em `Data/Modificadores.csv`, regras em `Nucleo/PDSDesafioDoDia.*`.
 Bastão de treino, lança quebrada, jarro de barro, galho nodoso, corrente do poço e tocha da torre: cada fase tem as
 suas, postas no chão ou largadas por inimigo comum. O monge pega com o botão de agarrar (quando não há ninguém para
 segurar) e bate com o soco e o chute de sempre, com o alcance e o peso da arma; cada golpe que acerta gasta um uso,
-e a arma quebra no último. Agarrar de novo arremessa: derruba quem pegar, e o jarro e a tocha se espatifam. Quem cai
+e a arma quebra no último. Agarrar de novo arremessa: derruba quem pegar, e o jarro, o galho nodoso e a tocha se espatifam. Quem cai
 larga a arma. O especial é sempre do monge. Quebrar 20 armas dá a conquista "Tudo Serve". Tabela em
 `Data/Armas.csv`, regras em `Nucleo/PDSArmas.*`.
 

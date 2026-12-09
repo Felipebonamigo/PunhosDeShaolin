@@ -50,9 +50,9 @@ Fotorrealismo de verdade não cabe em Canvas 2D e fica limitado no navegador. A 
 
 **Premissa.** O Templo da Montanha guarda o Selo das Almas, que mantém fechado o Poço onde o Feiticeiro foi aprisionado séculos atrás. Numa noite de festival, o Mestre Sombra, um ex-discípulo expulso do templo, invade o pátio com seu clã e rouba três das quatro pedras do Selo. Long (impulsivo, punhos e fogo) e Shen (calmo, bastão e terra) são os únicos discípulos de pé.
 
-1. **Pátio do Templo:** o ataque. Tutorial integrado à invasão. O mestre dos dois cai protegendo a última pedra. Chefe: **Mestre Sombra**, que foge por teleporte.
+1. **Pátio do Templo:** o ataque. Tutorial integrado à invasão. O mestre dos dois cai protegendo a última pedra. Chefe: **Mestre Sombra**, que foge numa bomba de fumaça.
 2. **Floresta Viva:** a trilha do clã até o vale. A floresta foi corrompida pela energia do Poço. Chefe: **Grão-Presa**, uma fera de armadura. Revelação: o Mestre Sombra só obedece ao Feiticeiro.
-3. **Poço das Almas:** a descida. Almas presas ensinam o segundo poder de cada herói. Chefe: **o Gigante do Poço**, o guardião. Os heróis descobrem que o mestre deles fez parte do aprisionamento, e o porquê.
+3. **Poço das Almas:** a descida. Almas presas ensinam o terceiro poder de cada herói (um por capítulo, bíblia seção 4). Chefe: **o Gigante do Poço**, o guardião. Os heróis descobrem que o mestre deles fez parte do aprisionamento, e o porquê.
 4. **Torre do Feiticeiro:** o ritual de libertação. Luta final em duas etapas. O Mestre Sombra muda de lado ou cai, conforme o desempenho no jogo (dois finais).
 
 Assunto da história: disciplina contra raiva. Long precisa aprender o controle que Shen tem, e Shen precisa da coragem de Long. Isso também aparece na mecânica: o **Golpe Conjunto** só sai quando os dois jogadores enchem o chi juntos.
@@ -67,7 +67,8 @@ Assunto da história: disciplina contra raiva. Long precisa aprender o controle 
 - **Golpe Conjunto** no cooperativo e **Fúria** com o chi cheio.
 - **Finalizações** curtas e brutais, com câmera lenta, e **armadilhas do cenário**: estacas, braseiros, abismo, sinos.
 - Golpes guardados em tabelas de dados, ajustados sem recompilar, e testados automaticamente como no conferidor atual.
-- Progressão: pontos de experiência compram golpes novos entre as fases.
+- Progressão: pontos de experiência compram melhorias entre as fases (vida, chi, Fúria, força); os golpes novos
+  chegam com os capítulos (bíblia, seção 3).
 
 ## 6. Etapas
 

@@ -22,7 +22,8 @@ O Golpe Conjunto só existe quando os dois se completam. Kuro é o que Long pode
 ## Prólogo: Festival das Lanternas
 
 **0.1** Noite de festival. Lanternas sobem do pátio. Long e Shen treinam no pátio enquanto Wu observa. Long
-exagera e Wu o repreende com um sorriso. (Fase de treino: controles básicos.)
+exagera e Wu o repreende com um sorriso. (Abre o Novo jogo, antes da 1.1; os controles básicos se aprendem na
+primeira onda do Pátio, com as dicas.)
 
 **0.2** Os sinos param. Sombras descem pelos telhados. Uma lanterna cai e o fogo pega.
 
@@ -39,7 +40,7 @@ sino.)
 **1.3** Wu, ferido, entrega a última pedra a Shen: "Não deixem a raiva escolher por vocês". Conta do Poço e do
 Feiticeiro. Os dois partem. Long, furioso; Shen, calado.
 
-*Libera:* Sopro do Dragão (Long) e Tempestade do Bastão (Shen).
+*Poderes do capítulo 1:* Sopro do Dragão (Long) e Tempestade do Bastão (Shen), desde o começo do Pátio.
 
 ## Capítulo 2: Floresta Viva
 
@@ -55,12 +56,12 @@ frente e cai numa emboscada. Shen chega a tempo.
 
 **2.4** Fazendo um curativo em Long, Shen admite que tem medo. Long ri e diz que também tem.
 
-*Libera:* Garra Flamejante e Racha-Montanha.
+*Poderes do capítulo 2:* Garra Flamejante e Racha-Montanha, desde o começo da Floresta.
 
 ## Capítulo 3: Poço das Almas
 
-**3.1** A descida pela garganta da montanha. A única luz são almas azuis presas nas paredes. (Jogo: abismos e
-espetos; correntes penduradas só no cenário.)
+**3.1** A descida pela garganta da montanha. A única luz são almas azuis presas nas paredes. (Jogo: abismos,
+espetos e correntes penduradas que enroscam.)
 
 **3.2** As almas falam. São os mestres que prenderam o Feiticeiro há trezentos anos, presos com ele. Elas
 ensinam aos dois os poderes antigos do templo.
@@ -72,12 +73,13 @@ entende: Wu carregou isso sozinho.
 **Chefe: O Gigante do Poço**, o guardião de pedra e osso que os mestres deixaram para que ninguém descesse.
 Ele não é mau: só cumpre o dever. Os dois o vencem sem destruí-lo; ele abre o caminho.
 
-*Libera:* Dragão Ascendente e Bastão Eco.
+*Poderes do capítulo 3:* Dragão Ascendente e Bastão Eco, desde o começo do Poço (as almas que falam, 3.2).
 
 ## Capítulo 4: Torre do Feiticeiro
 
 **4.1** A saída do poço dá no topo da montanha, onde a torre do Feiticeiro reaparece no meio da tempestade.
-(Jogo: beiradas e raios; vitrais só no cenário.)
+(Jogo: beiradas, raios, vitrais que quebram e, no alto, o
+círculo do ritual.)
 
 **4.2** No alto, Kuro faz o ritual com as três pedras. Falta a quarta, que Shen carrega. Kuro propõe a Long:
 "Você é como eu. Ele também mentiu para você".

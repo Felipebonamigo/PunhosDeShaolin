@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: o prólogo, o arqueiro no Pátio e os documentos em dia (PC-71)
+- Comparação da bíblia, do roteiro e do plano com o código. Faltava tocar o prólogo: agora abre o Novo jogo (0.1,
+  0.2, 1.1). O Pátio ganhou o arqueiro (três tipos na fatia vertical). Textos corrigidos: poderes por capítulo no
+  roteiro, correntes e vitrais como armadilhas, fuga em fumaça, experiência compra melhorias, ondas pela distância,
+  provocação fixa nos controles, dicas do Bruto e do Mestre Sombra. 4462 conferências.
+- Revisão do PC-70: raízes não enroscam, a escadaria rola até o pé (até 8 degraus), o tronco joga para onde rola.
+
 ## 09/12/2026: as armadilhas que faltavam (PC-70)
 - Escadaria (quem rola desce), troncos rolando no relógio do raio, correntes que enroscam, vitral que quebra e o
   círculo do ritual saíram das "ideias para depois" da bíblia: núcleo, tabela e ponte. 4451 conferências.
