@@ -43,6 +43,9 @@ constexpr int PontosDoJogoBase = 1000;
 constexpr int MenorPontoDeConquista = 5;
 std::vector<std::string> ConferirConquistasParaConsoles(const std::vector<FConquista>& Todas);
 const char* NomeDoTrofeu(ETrofeu Trofeu);
+// Os pontos de troféu do PlayStation pelos valores conhecidos em público (bronze 15, prata 30, ouro 90), sem a
+// platina. A faixa aceita é da documentação da Sony (confidencial): conferir lá antes de cadastrar.
+int PontosDeTrofeuDoPlayStation(const std::vector<FConquista>& Todas);
 
 std::vector<FConquista> LerConquistas(const std::string& Csv, std::vector<std::string>& Erros);
 const FConquista* AcharConquista(const std::vector<FConquista>& Todas, const std::string& Id);

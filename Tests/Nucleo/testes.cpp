@@ -2126,6 +2126,7 @@ void Conquistas()
     // Prontas para os consoles: 1000 de gamerscore, múltiplos de 5, todas com troféu; e as que fecham a história valem ouro.
     for (const std::string& P : ConferirConquistasParaConsoles(Todas)) std::printf("  console: %s\n", P.c_str());
     CONFERIR(ConferirConquistasParaConsoles(Todas).empty());
+    CONFERIR(PontosDeTrofeuDoPlayStation(Todas) == 18 * 15 + 10 * 30 + 7 * 90);  // 1200, a conferir com a Sony
     for (const char* Id : {"trezentosAnos", "maoAberta", "punhoFechado", "caminhoIngreme", "mestreDoTemplo"})
     {
         const FConquista* Q = AcharConquista(Todas, Id);

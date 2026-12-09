@@ -109,6 +109,16 @@ std::vector<std::string> ConferirConquistasParaConsoles(const std::vector<FConqu
     return Problemas;
 }
 
+int PontosDeTrofeuDoPlayStation(const std::vector<FConquista>& Todas)
+{
+    int Soma = 0;
+    for (const FConquista& C : Todas)
+    {
+        Soma += C.Trofeu == ETrofeu::Bronze ? 15 : C.Trofeu == ETrofeu::Prata ? 30 : C.Trofeu == ETrofeu::Ouro ? 90 : 0;
+    }
+    return Soma;
+}
+
 const char* NomeDoTrofeu(ETrofeu Trofeu)
 {
     switch (Trofeu)
