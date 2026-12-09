@@ -79,6 +79,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-73](PC-73-conquistas-na-plataforma.md) | Conquistas indo para a plataforma (Null agora; Steam quando houver AppID) e o jogo suspenso voltando pausado | nuvem pronta (C++ escrito, não compilado) |
 | [PC-74](PC-74-desenho-dos-botoes.md) | Dicas com o desenho do botão do aparelho na mão (teclado, Xbox, PlayStation, Nintendo) e a tabela de desenhos | nuvem pronta (C++ escrito, não compilado) |
 | [PC-75](PC-75-aviso-de-salvando.md) | Gravar em segundo plano sem tranco e o ícone de "salvando" no canto | nuvem pronta (C++ escrito, não compilado) |
+| [PC-76](PC-76-lista-de-golpes-e-controles-no-console.md) | Lista de golpes da pausa com o desenho dos botões do aparelho; controles sem teclado fora do PC | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

@@ -37,6 +37,8 @@ local de até 4 na mesma tela é o mesmo em todos.
   prata, 7 de ouro, e a platina, se o produto tiver direito a ela; 1200 pontos de troféu pelos valores públicos,
   a conferir com a Sony). O núcleo confere os totais; a lista para cadastrar está em
   `docs/consoles/conquistas.md` (`Tools/exportar-conquistas-consoles.py`).
+- **Sem teclado no console** (PC-76): fora do PC todo aparelho conectado conta como controle e cada jogador tem o
+  seu, em ordem; o teclado dividido não existe lá. A conferir no kit: se o mapa de aparelhos lista só controles.
 - O jogo já é pensado para controle, com até 4 controles, vibração, legendas e botões trocáveis. Controle
   desconectado pausa a luta (PC-26), e o jogo suspenso pelo console volta pausado e grava antes de dormir (PC-73).
 - **Conquistas na plataforma** (PC-73): pelo Online Subsystem da Unreal, a mesma chamada vira Steam no PC e o
@@ -52,7 +54,7 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
   `ISaveGameSystem::SaveGameAsync` (que cada console implementa com a API nativa), com o aviso de no mínimo 1,5 s e
   o de erro (`Nucleo/PDSGravacao.*`, PC-75); o tempo mínimo do aviso e o prazo da suspensão (a espera de até 1 s ao
   ir para o fundo) de cada plataforma, a conferir no cadastro;
-- o desenho dos botões de cada controle nas dicas (e, quando tiver marcas, na lista de golpes e nas opções): o núcleo já escolhe a família (a do
+- o desenho dos botões de cada controle nas dicas e na lista de golpes (PC-76; nas opções, ainda a ligar): o núcleo já escolhe a família (a do
   console manda; no PC, a do último aparelho) e a posição de cada botão (`Nucleo/PDSDesenhosDeBotao.*`, PC-74); os
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);
