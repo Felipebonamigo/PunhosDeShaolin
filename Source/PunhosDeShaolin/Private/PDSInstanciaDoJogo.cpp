@@ -15,6 +15,7 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/InputDeviceSubsystem.h"
+#include "Engine/LocalPlayer.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CoreDelegates.h"
@@ -743,7 +744,8 @@ bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador)
 
 bool UPDSInstanciaDoJogo::TemTecladoParaJogar()
 {
-    // Só no PC; o -SimularConsole não muda (o PC continua tendo só o teclado como aparelho padrão).
+    // Só no PC. O -SimularConsole não simula os controles: no PC o teclado continua valendo (só o menu e as opções
+    // ficam como no console).
 #if PLATFORM_DESKTOP
     return true;
 #else
@@ -753,23 +755,46 @@ bool UPDSInstanciaDoJogo::TemTecladoParaJogar()
 
 int32 UPDSInstanciaDoJogo::GetControlesConectados() const
 {
-    // No PC, todo aparelho conectado menos o padrão (teclado e mouse). No console não há teclado: todos contam.
+    // No PC, todo aparelho conectado menos o padrão (teclado e mouse). No console a distribuição não usa esta conta
+    // (ver JogadoresComControle).
     IPlatformInputDeviceMapper& Mapa = IPlatformInputDeviceMapper::Get();
     TArray<FInputDeviceId> Aparelhos;
     Mapa.GetAllConnectedInputDevices(Aparelhos);
     const FInputDeviceId Padrao = Mapa.GetDefaultInputDevice();
-    const bool bTirarOPadrao = TemTecladoParaJogar();
     int32 Controles = 0;
     for (const FInputDeviceId& Aparelho : Aparelhos)
     {
-        Controles += !bTirarOPadrao || Aparelho != Padrao ? 1 : 0;
+        Controles += Aparelho != Padrao ? 1 : 0;
     }
     return Controles;
 }
 
+std::vector<bool> UPDSInstanciaDoJogo::JogadoresComControle() const
+{
+    // No console: quem tem algum aparelho conectado no usuário da plataforma dele (o do LocalPlayer, se já existe;
+    // senão o usuário de mesmo índice).
+    IPlatformInputDeviceMapper& Mapa = IPlatformInputDeviceMapper::Get();
+    std::vector<bool> ComControle;
+    for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
+    {
+        const ULocalPlayer* Local = GetLocalPlayerByIndex(Jogador);
+        const FPlatformUserId Usuario = Local ? Local->GetPlatformUserId() : FPlatformMisc::GetPlatformUserForUserIndex(Jogador);
+        TArray<FInputDeviceId> Aparelhos;
+        Mapa.GetAllConnectedInputDevicesForUser(Usuario, Aparelhos);
+        ComControle.push_back(Aparelhos.Num() > 0);
+    }
+    return ComControle;
+}
+
+FDistribuicao UPDSInstanciaDoJogo::Distribuir(int32 Jogadores) const
+{
+    return TemTecladoParaJogar() ? DistribuirControles(GetControlesConectados(), Jogadores)
+                                 : DistribuirControlesNoConsole(JogadoresComControle(), Jogadores);
+}
+
 void UPDSInstanciaDoJogo::AplicarControles()
 {
-    const FDistribuicao Distribuicao = DistribuirControles(GetControlesConectados(), JogadoresNaEscolha(Escolha), TemTecladoParaJogar());
+    const FDistribuicao Distribuicao = Distribuir(JogadoresNaEscolha(Escolha));
     bTecladoDividido = !Distribuicao.Jogadores.empty() && Distribuicao.Jogadores[0].Teclado == ETeclado::Setas;
     // "Skip Assigning Gamepad to Player 1": o controle 0 vai para o jogador 1 (o teclado fica sozinho com o 0).
     GetMutableDefault<UGameMapsSettings>()->bOffsetPlayerGamepadIds = Distribuicao.ControlesDepoisDoTeclado;
@@ -781,7 +806,7 @@ void UPDSInstanciaDoJogo::AplicarControles()
 bool UPDSInstanciaDoJogo::PodeJogar(int32 Jogador) const
 {
     const int32 Contando = JogadorEntrou(Jogador) ? JogadoresNaEscolha(Escolha) : JogadoresNaEscolha(Escolha) + 1;
-    const FDistribuicao Distribuicao = DistribuirControles(GetControlesConectados(), FMath::Max(Contando, Jogador + 1), TemTecladoParaJogar());
+    const FDistribuicao Distribuicao = Distribuir(FMath::Max(Contando, Jogador + 1));
     return Jogador >= 0 && static_cast<size_t>(Jogador) < Distribuicao.Jogadores.size()
         && Distribuicao.Jogadores[static_cast<size_t>(Jogador)].Pode;
 }

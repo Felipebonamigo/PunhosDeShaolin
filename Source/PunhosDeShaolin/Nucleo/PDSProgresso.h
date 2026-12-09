@@ -177,7 +177,7 @@ int JogadoresNaEscolha(const FEscolha& Escolha);
 std::string MongeDoJogador(const FEscolha& Escolha, int Jogador);
 
 // ── Controles ────────────────────────────────────────────────────────────────────────────
-// Quem joga com o quê. Com algum controle conectado, o teclado é todo do jogador 1. Sem nenhum, o teclado se divide
+// Quem joga com o quê. No PC, com algum controle conectado, o teclado é todo do jogador 1. Sem nenhum, o teclado se divide
 // como no protótipo: jogador 1 nas setas, jogador 2 no WASD (e o J do WASD o faz entrar). Os controles vão em ordem.
 enum class ETeclado { Nenhum, Inteiro, Setas, Wasd };
 
@@ -195,11 +195,12 @@ struct FDistribuicao
     bool ControlesDepoisDoTeclado = false;
 };
 
-// bComTeclado: falso nos consoles, onde não há teclado para jogar: cada jogador tem o seu controle, em ordem, e
-// quem passar do número de controles fica sem (não Pode).
-FDistribuicao DistribuirControles(int Controles, int Jogadores, bool bComTeclado = true);
-// Quantos jogadores cabem com estes controles (de 1 a 4; no console, ao menos 1, à espera do controle).
-int JogadoresPossiveis(int Controles, bool bComTeclado = true);
+FDistribuicao DistribuirControles(int Controles, int Jogadores);
+// Nos consoles não há teclado, e cada controle está ligado a um usuário da plataforma, que entra e sai: o jogador i
+// joga com o controle do usuário dele, se houver (ComControle[i]); os ids não precisam ser seguidos.
+FDistribuicao DistribuirControlesNoConsole(const std::vector<bool>& ComControle, int Jogadores);
+// Quantos jogadores cabem com estes controles (de 1 a 4).
+int JogadoresPossiveis(int Controles);
 
 // ── De uma fase para a outra ─────────────────────────────────────────────────────────────
 // Quem passou de fase leva vidas, chi, pontos e pelo menos metade da vida.

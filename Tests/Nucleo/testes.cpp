@@ -921,16 +921,19 @@ void Controles()
     D = DistribuirControles(1, 3);
     CONFERIR(D.Jogadores[1].Pode && !D.Jogadores[2].Pode);
     CONFERIR(DistribuirControles(9, 9).Jogadores.size() == 4);
-    // Console: sem teclado, um controle por jogador, em ordem.
-    D = DistribuirControles(2, 3, false);
+    // Console: sem teclado; cada jogador com o controle do usuário dele, mesmo com buraco (o 2 caiu).
+    D = DistribuirControlesNoConsole({true, false, true}, 3);
     CONFERIR(!D.ControlesDepoisDoTeclado && D.Jogadores.size() == 3);
     CONFERIR(D.Jogadores[0].Controle == 0 && D.Jogadores[0].Teclado == ETeclado::Nenhum && D.Jogadores[0].Pode);
-    CONFERIR(D.Jogadores[1].Controle == 1 && D.Jogadores[1].Pode);
-    CONFERIR(D.Jogadores[2].Controle == -1 && !D.Jogadores[2].Pode);
-    D = DistribuirControles(0, 1, false);
-    CONFERIR(!D.Jogadores[0].Pode && D.Jogadores[0].Teclado == ETeclado::Nenhum);
-    CONFERIR(JogadoresPossiveis(0, false) == 1 && JogadoresPossiveis(3, false) == 3 && JogadoresPossiveis(6, false) == 4);
-    CONFERIR(JogadoresPossiveis(0) == 2 && JogadoresPossiveis(3) == 4);
+    CONFERIR(D.Jogadores[1].Controle == -1 && !D.Jogadores[1].Pode);
+    CONFERIR(D.Jogadores[2].Controle == 2 && D.Jogadores[2].Pode);
+    D = DistribuirControlesNoConsole({}, 1);
+    CONFERIR(D.Jogadores.size() == 1 && !D.Jogadores[0].Pode && D.Jogadores[0].Teclado == ETeclado::Nenhum);
+    D = DistribuirControlesNoConsole({true, true, true, true}, 2);     // mais controles que jogadores
+    CONFERIR(D.Jogadores.size() == 2 && D.Jogadores[1].Pode);
+    D = DistribuirControlesNoConsole({true}, 0);                        // ao menos 1
+    CONFERIR(D.Jogadores.size() == 1 && D.Jogadores[0].Pode);
+    CONFERIR(DistribuirControlesNoConsole({true, true, true, true, true}, 9).Jogadores.size() == 4);
     CONFERIR(JogadoresPossiveis(0) == 2 && JogadoresPossiveis(1) == 2 && JogadoresPossiveis(2) == 3);
     CONFERIR(JogadoresPossiveis(3) == 4 && JogadoresPossiveis(8) == 4);
 }

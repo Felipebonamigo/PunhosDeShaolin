@@ -138,6 +138,8 @@ public:
     static bool EhPC();
     // Há teclado para jogar (só no PC): a distribuição dos controles e a conta deles dependem disto.
     static bool TemTecladoParaJogar();
+    std::vector<bool> JogadoresComControle() const;
+    PDS::Regras::FDistribuicao Distribuir(int32 Jogadores) const;
 
     // O aviso de "salvando" no canto da tela (WBP_AvisoDeSalvar): fica enquanto grava e no mínimo 1,5 s.
     UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")

@@ -635,7 +635,7 @@ struct FPDSGolpeDaLista
     UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
     TArray<FPDSPassoDoComando> Passos;
 
-    // O comando já em texto rico, com o desenho dos botões do aparelho do jogador que abriu a lista (PC-76; o mesmo
+    // O comando já em texto rico, com o desenho dos botões do aparelho do jogador dono deste monge (PC-76; o mesmo
     // das dicas: <img id="..."/> e <tecla>..</>). Para um URichTextBlock com DT_DesenhosDeBotao.
     UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
     FText ComandoNoAparelho;

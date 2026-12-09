@@ -37,8 +37,9 @@ local de até 4 na mesma tela é o mesmo em todos.
   prata, 7 de ouro, e a platina, se o produto tiver direito a ela; 1200 pontos de troféu pelos valores públicos,
   a conferir com a Sony). O núcleo confere os totais; a lista para cadastrar está em
   `docs/consoles/conquistas.md` (`Tools/exportar-conquistas-consoles.py`).
-- **Sem teclado no console** (PC-76): fora do PC todo aparelho conectado conta como controle e cada jogador tem o
-  seu, em ordem; o teclado dividido não existe lá. A conferir no kit: se o mapa de aparelhos lista só controles.
+- **Sem teclado no console** (PC-76): fora do PC cada jogador joga com o controle do usuário da plataforma dele
+  (pode jogar se esse usuário tem aparelho conectado); o teclado dividido não existe lá. O `-SimularConsole` não
+  simula isso. A conferir no kit: se cada controle cai no usuário certo e se um teclado USB conta como aparelho.
 - O jogo já é pensado para controle, com até 4 controles, vibração, legendas e botões trocáveis. Controle
   desconectado pausa a luta (PC-26), e o jogo suspenso pelo console volta pausado e grava antes de dormir (PC-73).
 - **Conquistas na plataforma** (PC-73): pelo Online Subsystem da Unreal, a mesma chamada vira Steam no PC e o

@@ -473,14 +473,11 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
     // Golpes já vem só deste lutador, com os da tabela dos poderes; as finalizações vêm todas e o núcleo filtra.
     const std::vector<FEntradaDaLista> Lista = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes,
         std::string(TCHAR_TO_UTF8(*Lutador.ToString())), FaseDaPartida());
-    // O desenho dos botões é o do jogador deste monge: a posição do LocalPlayer dele (não o ControllerId, que o
-    // "controles depois do teclado" desloca); 0 sem jogador.
+    // O desenho dos botões é o do jogador dono deste monge (o índice do jogador, como no resto do jogo); 0 sem jogador.
     const UPDSInstanciaDoJogo* InstanciaDaLista = UPDSInstanciaDoJogo::Obter(this);
     const APawn* Peao = Cast<APawn>(GetOwner());
-    const APlayerController* ControleDoDono = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
-    const ULocalPlayer* LocalDoDono = ControleDoDono ? ControleDoDono->GetLocalPlayer() : nullptr;
-    const int32 JogadorDaLista = InstanciaDaLista && LocalDoDono
-        ? FMath::Max(InstanciaDaLista->GetLocalPlayers().IndexOfByKey(LocalDoDono), 0) : 0;
+    APlayerController* ControleDoDono = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
+    const int32 JogadorDaLista = ControleDoDono ? FMath::Max(UGameplayStatics::GetPlayerControllerID(ControleDoDono), 0) : 0;
     for (const FEntradaDaLista& Entrada : Lista)
     {
         FPDSGolpeDaLista Novo;

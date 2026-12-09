@@ -4,7 +4,8 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
 ## 09/12/2026: lista de golpes com os botões do aparelho e controles no console (PC-76)
 - A lista de golpes da pausa traz o comando com o desenho dos botões do jogador que abriu. Fora do PC, a
-  distribuição dos controles não conta com teclado: um controle por jogador. 4867 conferências; ponte não compilada.
+  distribuição dos controles não conta com teclado: cada jogador com o controle do usuário dele. 4868 conferências;
+  ponte não compilada.
 
 ## 09/12/2026: gravar sem travar e o aviso de "salvando" (PC-75)
 - O progresso grava numa thread de trabalho, uma gravação de cada vez, com nova tentativa e aviso de erro; o jogo

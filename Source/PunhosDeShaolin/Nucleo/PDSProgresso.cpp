@@ -376,17 +376,27 @@ std::string MongeDoJogador(const FEscolha& Escolha, int Jogador)
     return Escolha.Monges[static_cast<size_t>(Indice)];
 }
 
-FDistribuicao DistribuirControles(int Controles, int Jogadores, bool bComTeclado)
+FDistribuicao DistribuirControlesNoConsole(const std::vector<bool>& ComControle, int Jogadores)
+{
+    Jogadores = std::max(1, std::min(MaximoDeJogadores, Jogadores));
+    FDistribuicao D;
+    D.Jogadores.resize(static_cast<size_t>(Jogadores));
+    for (int i = 0; i < Jogadores; ++i)
+    {
+        FControleDoJogador& J = D.Jogadores[static_cast<size_t>(i)];
+        if (static_cast<size_t>(i) < ComControle.size() && ComControle[static_cast<size_t>(i)]) J.Controle = i;
+        J.Pode = J.Controle >= 0;
+    }
+    return D;
+}
+
+FDistribuicao DistribuirControles(int Controles, int Jogadores)
 {
     Controles = std::max(0, Controles);
     Jogadores = std::max(1, std::min(MaximoDeJogadores, Jogadores));
     FDistribuicao D;
     D.Jogadores.resize(static_cast<size_t>(Jogadores));
-    if (!bComTeclado)
-    {
-        for (int i = 0; i < Jogadores && i < Controles; ++i) D.Jogadores[static_cast<size_t>(i)].Controle = i;
-    }
-    else if (Controles == 0)
+    if (Controles == 0)
     {
         // Sem controle o teclado já começa dividido, mesmo sozinho: o WASD fica livre para o 2 entrar (J).
         D.Jogadores[0].Teclado = ETeclado::Setas;
@@ -409,9 +419,8 @@ FDistribuicao DistribuirControles(int Controles, int Jogadores, bool bComTeclado
     return D;
 }
 
-int JogadoresPossiveis(int Controles, bool bComTeclado)
+int JogadoresPossiveis(int Controles)
 {
-    if (!bComTeclado) return std::max(1, std::min(MaximoDeJogadores, Controles));
     return Controles <= 0 ? 2 : std::min(MaximoDeJogadores, Controles + 1);
 }
 
