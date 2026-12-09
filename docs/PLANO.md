@@ -1,6 +1,6 @@
 # Punhos de Shaolin — plano da versão fotorrealista
 
-Estado: **pré-produção começou em 08/12/2026**. Decidido pelo Felipe: Unreal Engine 5.8, só PC, repositório público
+Estado: **pré-produção começou em 08/12/2026**. Decidido pelo Felipe: Unreal Engine 5.8, PC e consoles (09/12/2026), repositório público
 (por isso a arte fica fora dele: `docs/arte-fora-do-git.md`). O dia a dia está em `docs/estado-atual.md`.
 
 ## 1. O que queremos
@@ -44,7 +44,8 @@ Fotorrealismo de verdade não cabe em Canvas 2D e fica limitado no navegador. A 
 - **Efeitos:** Niagara para fogo, chi, poeira, sangue e destroços.
 - **Som:** MetaSounds, bibliotecas livres e vozes, com IA ou atores.
 - **Código:** C++ para combate e IA, Blueprint para montagem de fases e telas, Sequencer para cinemáticas.
-- **Plataforma alvo:** PC/Steam, com controle e teclado.
+- **Plataformas:** PC/Steam, com controle e teclado, e consoles (PlayStation 5 e Xbox Series X|S; Switch 2 a
+  avaliar). Ver `docs/consoles.md`.
 
 ## 4. História (rascunho para discutir)
 
@@ -81,7 +82,7 @@ Cada etapa termina com uma versão jogável no PC e um critério claro de pronto
 | **2. Dupla** | Shen, cooperativo local (tela única), Golpe Conjunto | Dois jogadores terminam o Pátio juntos |
 | **3. Capítulos** | Floresta, Poço e Torre: primeiro em blocos cinzas (ritmo), depois com arte | As 4 fases jogáveis do começo ao fim |
 | **4. História** | Cinemáticas com rosto animado, vozes, dois finais | A campanha inteira com história |
-| **5. Acabamento** | Menus, opções, conquistas, salvamento, desempenho, página na Steam | Versão de teste fechada |
+| **5. Acabamento** | Menus, opções, conquistas e troféus, salvamento, desempenho, página na Steam, certificação dos consoles | Versão de teste fechada |
 
 A etapa 1 é a mais importante: ela prova se o fotorrealismo e a animação ficam bons **antes** de construirmos o jogo inteiro.
 
@@ -104,7 +105,7 @@ A etapa 1 é a mais importante: ela prova se o fotorrealismo e a animação fica
 
 ## 9. Decisões
 
-Tomadas em 08/12/2026: Unreal Engine 5.8; só PC; repositório de código público; arte num repositório privado
+Tomadas em 08/12/2026: Unreal Engine 5.8; só PC (mudou em 09/12/2026: PC e consoles); repositório de código público; arte num repositório privado
 (`PunhosDeShaolin-Arte`).
 
 Pendentes, com o padrão adotado até o Felipe decidir:

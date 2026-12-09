@@ -452,6 +452,13 @@ no ar, à altura do malabarismo: o combo continua. O monge no ar que acerta um i
 para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos são de quem lançou. Regras em
 `Nucleo/PDSQuique.*`.
 
-## 51. Fora do escopo por ora
+## 51. Plataformas
 
-Online, outros heróis, modo versus, celular e console.
+PC e consoles (decisão do Felipe, 09/12/2026): PlayStation 5 e Xbox Series X|S; Switch 2 a avaliar. O jogo é o
+mesmo; nos consoles o menu não tem "Sair", o progresso vai no salvo da plataforma e as 35 conquistas viram conquistas
+do Xbox (1000 de gamerscore) e troféus do PlayStation (bronze, prata, ouro e a platina). Detalhes e o que depende do
+cadastro em cada plataforma em `docs/consoles.md`.
+
+## 52. Fora do escopo por ora
+
+Online, outros heróis, modo versus e celular.

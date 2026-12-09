@@ -1,6 +1,6 @@
 # Punhos de Shaolin
 
-Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, só para PC (Steam).
+Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam) e consoles.
 Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
 
 O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
@@ -14,7 +14,9 @@ como no protótipo.
 
 ## Decisões do Felipe (08/12/2026)
 
-- Unreal Engine 5.8, só PC.
+- Unreal Engine 5.8. Plataformas: **PC e consoles** (decisão do Felipe, 09/12/2026; antes era só PC). Padrão até
+  ele decidir: PlayStation 5 e Xbox Series X|S; Switch 2 a avaliar. Ver `docs/consoles.md`. Código de console da
+  Unreal e das plataformas é confidencial: **nunca entra neste repositório público**.
 - **Repositório público**, para as Actions do GitHub não custarem. Consequência: **nenhum asset licenciado entra
   aqui** (ver "Arte fora do Git").
 - **Até 4 jogadores na mesma tela**, cooperativo local, jogando as fases (decisão do Felipe, 08/12/2026). Uma câmera
@@ -45,11 +47,13 @@ como no protótipo.
 2. **A ponte com a Unreal** (personagem, componente de combate, IA, câmera) fica em `Public/` e `Private/` e só
    chama o núcleo. Blueprint só como cola fina.
 3. **Dados em texto:** golpes, lutadores, fases e ondas em `Data/*.csv`, lidos pelo jogo na hora do Play com os leitores
-   testados do núcleo (ajustar sem reimportar). O jogo empacotado precisa levar `Data/` junto. Desde 08/12/2026 os
+   testados do núcleo (ajustar sem reimportar). O jogo empacotado leva `Data/` dentro do pacote
+   (o `PunhosDeShaolin.Build.cs` põe cada CSV nas `RuntimeDependencies`). Desde 08/12/2026 os
    CSVs são a fonte: o jogo 3D divergiu do protótipo e `Tools/exportar-dados-do-prototipo.js` se aposentou (não
    rodar para gerar). Golpes novos do 3D podem ficar em tabelas à parte (`GolpesDosChefes.csv`,
    `GolpesDosPoderes.csv`), lidas junto com a `Golpes.csv`.
-4. **Desempenho:** 60 fps no PC do Felipe com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela.
+4. **Desempenho:** 60 fps no PC do Felipe e nos consoles com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela;
+   o Xbox Series S é o piso.
 5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos` (cópia
    adaptada do conferidor do Detonauto). Ele não substitui a compilação: a palavra final é do PC. Erro que escapar
    vira regra nova nele.

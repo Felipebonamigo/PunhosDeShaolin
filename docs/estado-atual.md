@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC e consoles (PC-72)
+- O Felipe decidiu lançar em PC e consoles (padrão: PS5 e Xbox Series X|S; Switch 2 a avaliar). Plano em
+  `docs/consoles.md`. Feito sem o cadastro: salvo da plataforma, `Data/` dentro do pacote, menu sem "Sair" no
+  console, gamerscore (1000) e troféus nas 35 conquistas. Cadastro, kits e custos esperam o Felipe. 4472 conferências.
+
 ## 09/12/2026: o prólogo, o Bruto no Pátio e os documentos em dia (PC-71)
 - Comparação da bíblia, do roteiro e do plano com o código. Faltava tocar o prólogo: agora abre o Novo jogo (0.1,
   0.2, 1.1). O Pátio ganhou o Bruto (os três tipos da fatia vertical, como em `docs/animacoes.md`). Textos corrigidos: poderes por capítulo no
