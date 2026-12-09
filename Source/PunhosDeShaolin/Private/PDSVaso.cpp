@@ -7,6 +7,7 @@
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
 
@@ -73,6 +74,8 @@ bool APDSVaso::Acertar(AActor* Quem, bool bDoJogador)
     {
         Luta->VasoQuebrou(this, Item != EItem::Nenhum, Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho);
     }
+    // A conquista Oleiro Desastrado (30 vasos): só chega aqui o golpe do monge.
+    UPDSInstanciaDoJogo::MedirPor(this, TEXT("vasos"));
     AoQuebrar.Broadcast(Quem);
     SetLifeSpan(FMath::Max(0.1f, TempoDosCacos));
     return true;
