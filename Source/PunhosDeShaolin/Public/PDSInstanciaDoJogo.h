@@ -9,9 +9,11 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
+#include "HAL/ThreadSafeCounter.h"
 #include "InputCoreTypes.h"
 #include "PDSCarregamento.h"
 #include "PDSDesenhosDeBotao.h"
+#include "PDSGravacao.h"
 #include "PDSCreditos.h"
 #include "PDSEscolherFase.h"
 #include "PDSEstatisticas.h"
@@ -134,6 +136,14 @@ public:
     // teclado e o teclado dividido só aparecem no PC.
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     static bool EhPC();
+
+    // O aviso de "salvando" no canto da tela (WBP_AvisoDeSalvar): fica enquanto grava e no mínimo 1,5 s.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
+    bool MostrandoAvisoDeSalvando() const;
+
+    // A gravação falhou 3 vezes seguidas: o aviso troca para "não foi possível salvar" por 5 s.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
+    bool MostrandoErroAoSalvar() const;
 
     // Apaga fase alcançada, recorde e estatísticas; as opções ficam.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
@@ -707,7 +717,17 @@ private:
 
     // Confere a tabela; avisa e grava se saiu alguma nova.
     void ConferirAgora();
+    // Grava em segundo plano (Nucleo/PDSGravacao.h): uma de cada vez, só a mais nova esperando, com o aviso de
+    // "salvando". SalvarNaHora grava já, na thread do jogo: para o jogo indo para o fundo, "Sair" e o fechamento.
     void Salvar() const;
+    void SalvarNaHora() const;
+    void GravarEmSegundoPlano(const std::string& Texto) const;
+    void QuandoGravou(bool bDeuCerto) const;
+    bool GravarBytesNaHora(const std::string& Texto) const;
+    void TirarOArquivoAntigo() const;
+    mutable PDS::Regras::FGravacao Gravacao;
+    // As gravações que ainda estão escrevendo na thread de trabalho (a resposta pode demorar a voltar).
+    TSharedRef<FThreadSafeCounter> GravacoesEmVoo = MakeShared<FThreadSafeCounter>();
     void AplicarOpcoes();
     void AplicarSom();
     void PrepararEscolha(int32 Inicio);
