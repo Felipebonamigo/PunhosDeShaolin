@@ -380,6 +380,9 @@ private:
     bool bTabelasOk = false;
     FTimerHandle TimerDaProximaFase;
     PDS::Regras::FEnquadramento Enquadramento;
+    // Os APDSTrechoDaCamera do mapa, no eixo da fase (lidos no BeginPlay).
+    std::vector<PDS::Regras::FTrechoDaCamera> TrechosDaCamera;
+    void LerTrechosDaCamera();
     bool bCameraPronta = false;
     float TempoNaFase = 0.f;
     float TempoDeLuta = 0.f;        // o relógio das medalhas

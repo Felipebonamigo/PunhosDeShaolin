@@ -18,6 +18,8 @@
 #include "PDSItem.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTrechoDaCamera.h"
+#include "Components/BoxComponent.h"
 #include "PunhosDeShaolin.h"
 #include "TimerManager.h"
 
@@ -61,6 +63,7 @@ void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
     bTabelasOk = LerTabelas();
+    LerTrechosDaCamera();
     if (bTabelasOk && bSobrevivencia)
     {
         if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
@@ -1219,12 +1222,28 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
             Vivos.push_back(Ponto);
         }
     }
-    const FEnquadramento Alvo = EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento);
+    // Na arena trancada, o cerco entra no quadro.
+    std::vector<FNoChao> Inimigos;
+    if (Estado.Travado)
+    {
+        for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+        {
+            if (It->Combate && It->Combate->EstaVivo())
+            {
+                FNoChao Ponto;
+                Ponto.Eixo = NoEixo(It->GetActorLocation());
+                Ponto.Lado = NoLado(It->GetActorLocation());
+                Inimigos.push_back(Ponto);
+            }
+        }
+    }
+    const FEnquadramento Alvo = AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, Inimigos),
+        TrechosDaCamera);
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();
 
-    const FRotator Giro(InclinacaoDaCamera, GetActorRotation().Yaw - 90.f, 0.f);
+    const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), GetActorRotation().Yaw - 90.f, 0.f);
     const FVector Olhar = NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
     Camera->SetWorldLocationAndRotation(Olhar - Giro.Vector() * Enquadramento.Distancia, Giro);
 
@@ -1236,6 +1255,37 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         {
             Controle->SetViewTarget(this);
         }
+    }
+}
+
+void APDSDiretorDaFase::LerTrechosDaCamera()
+{
+    TrechosDaCamera.clear();
+    for (TActorIterator<APDSTrechoDaCamera> It(GetWorld()); It; ++It)
+    {
+        const APDSTrechoDaCamera* Trecho = *It;
+        if (!Trecho->Caixa)
+        {
+            continue;
+        }
+        // A extensão no eixo da fase: os quatro cantos de baixo da caixa, girada como estiver.
+        const FVector Meia = Trecho->Caixa->GetScaledBoxExtent();
+        const FTransform Lugar = Trecho->Caixa->GetComponentTransform();
+        float Minimo = TNumericLimits<float>::Max();
+        float Maximo = TNumericLimits<float>::Lowest();
+        for (const FVector2D Canto : { FVector2D(1.0, 1.0), FVector2D(1.0, -1.0), FVector2D(-1.0, 1.0), FVector2D(-1.0, -1.0) })
+        {
+            const FVector NoMapa = Lugar.TransformPositionNoScale(FVector(Meia.X * Canto.X, Meia.Y * Canto.Y, 0.f));
+            Minimo = FMath::Min(Minimo, NoEixo(NoMapa));
+            Maximo = FMath::Max(Maximo, NoEixo(NoMapa));
+        }
+        FTrechoDaCamera Novo;
+        Novo.Inicio = Minimo;
+        Novo.Fim = Maximo;
+        Novo.DistanciaExtra = Trecho->DistanciaExtra;
+        Novo.InclinacaoExtra = Trecho->InclinacaoExtra;
+        Novo.LadoExtra = Trecho->LadoExtra;
+        TrechosDaCamera.push_back(Novo);
     }
 }
 
