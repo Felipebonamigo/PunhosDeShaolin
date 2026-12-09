@@ -106,6 +106,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     EPDSDificuldade Dificuldade = EPDSDificuldade::Normal;
 
+    // O Caminho do Mestre (Nucleo/PDSCaminhoDoMestre.h): o monge apanha mais, por cima da dificuldade.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
+    bool bCaminhoDoMestre = false;
+
     // Montagem de cada golpe, pela coluna "Golpe": soco1, soco2, soco3, chute, chuteAereo, investida, especial.
     // Golpe sem montagem funciona do mesmo jeito (o acerto sai na hora da tabela), só não se vê.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")

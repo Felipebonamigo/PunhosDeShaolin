@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — componente de combate. Ver PDSComponenteCombate.h.
 #include "PDSComponenteCombate.h"
+#include "PDSCaminhoDoMestre.h"
 
 #include "PunhosDeShaolin.h"
 #include "Animation/AnimMontage.h"
@@ -83,6 +84,7 @@ void UPDSComponenteCombate::BeginPlay()
     if (UPDSInstanciaDoJogo::Obter(this))
     {
         Dificuldade = UPDSInstanciaDoJogo::DificuldadeAtual(this);
+        bCaminhoDoMestre = UPDSInstanciaDoJogo::MestreNestaFase(this);
     }
     Vida = VidaMaxima;
     if (const UCharacterMovementComponent* Movimento = GetMovimento())
@@ -184,8 +186,8 @@ FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
     case EPDSDificuldade::Dificil: DoJogo = FDificuldade::Dificil(); break;
     default: break;
     }
-    // O aprendiz apanha menos, por cima da dificuldade do jogo.
-    return DificuldadeDoMonge(DoJogo, bAprendiz);
+    // O aprendiz apanha menos, por cima da dificuldade do jogo (e do Caminho do Mestre).
+    return DificuldadeDoMonge(DificuldadeNoMestre(DoJogo, bCaminhoDoMestre), bAprendiz);
 }
 
 void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)

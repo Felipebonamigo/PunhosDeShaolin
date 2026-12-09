@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — a instância do jogo. Ver PDSInstanciaDoJogo.h.
 #include "PDSInstanciaDoJogo.h"
+#include "PDSCaminhoDoMestre.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Engine/Engine.h"
@@ -266,6 +267,18 @@ UPDSInstanciaDoJogo* UPDSInstanciaDoJogo::Obter(const UObject* Contexto)
     return Cast<UPDSInstanciaDoJogo>(UGameplayStatics::GetGameInstance(Contexto));
 }
 
+bool UPDSInstanciaDoJogo::CaminhoDoMestreLiberado() const
+{
+    return PDS::Regras::CaminhoDoMestreLiberado(Progresso);
+}
+
+bool UPDSInstanciaDoJogo::MestreNestaFase(const UObject* Contexto)
+{
+    const UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    return Instancia && Instancia->Progresso.CaminhoDoMestre && !Instancia->bFaseAvulsa && !Instancia->bDesafioDoDia
+        && !Instancia->bDesafioDosQuatro && Instancia->FaseAtual >= 1 && Instancia->FaseAtual <= UltimaFase;
+}
+
 EPDSDificuldade UPDSInstanciaDoJogo::DificuldadeAtual(const UObject* Contexto)
 {
     const UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
@@ -319,10 +332,10 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
     AoMudarEscolha.Broadcast();
 }
 
-void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel)
+void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre)
 {
     Progresso.Dificuldade = ParaNivel(Nivel);
-    ComecarHistoria(Progresso);
+    ComecarVolta(Progresso, bCaminhoDoMestre);
     ExperienciaDaUltimaFase = 0;
     Salvar();
     PrepararEscolha(1);
@@ -671,6 +684,10 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
         if (Progresso.Dificuldade == ENivelDeDificuldade::Dificil)
         {
             SomarMedida(Progresso.Conquistas, "vitoria.dificil", 1);
+        }
+        if (Progresso.CaminhoDoMestre)
+        {
+            SomarMedida(Progresso.Conquistas, "vitoria.mestre", 1);
         }
     }
     else

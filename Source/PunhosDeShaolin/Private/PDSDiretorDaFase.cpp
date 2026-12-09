@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o diretor da fase. Ver PDSDiretorDaFase.h.
 #include "PDSDiretorDaFase.h"
+#include "PDSCaminhoDoMestre.h"
 #include "PDSComponenteTrilha.h"
 
 #include "Camera/CameraComponent.h"
@@ -889,7 +890,7 @@ void APDSDiretorDaFase::ComecarOnda()
     std::vector<std::string> DeElite(Quem.size());
     if (Luta)
     {
-        DeElite = SortearElites(Elites, Quem.size(), Fase, ChanceDeElite(Fase, Estado.Onda, DificuldadeEmNumero()), Luta->GetAleatorio());
+        DeElite = SortearElites(Elites, Quem.size(), Fase, ChanceDeEliteNoMestre(ChanceDeElite(Fase, Estado.Onda, DificuldadeEmNumero()), UPDSInstanciaDoJogo::MestreNestaFase(this)), Luta->GetAleatorio());
     }
     for (size_t i = 0; i < Quem.size(); ++i)
     {

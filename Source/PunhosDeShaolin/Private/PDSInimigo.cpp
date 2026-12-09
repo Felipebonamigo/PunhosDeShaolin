@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o inimigo que luta de volta. Ver PDSInimigo.h.
 #include "PDSInimigo.h"
+#include "PDSCaminhoDoMestre.h"
 
 #include "AIController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -27,12 +28,14 @@ namespace
 {
 FDificuldade DificuldadeDaPartida(const UObject* Contexto)
 {
+    FDificuldade Base = FDificuldade::Normal();
     switch (UPDSInstanciaDoJogo::DificuldadeAtual(Contexto))
     {
-    case EPDSDificuldade::Facil: return FDificuldade::Facil();
-    case EPDSDificuldade::Dificil: return FDificuldade::Dificil();
-    default: return FDificuldade::Normal();
+    case EPDSDificuldade::Facil: Base = FDificuldade::Facil(); break;
+    case EPDSDificuldade::Dificil: Base = FDificuldade::Dificil(); break;
+    default: break;
     }
+    return DificuldadeNoMestre(Base, UPDSInstanciaDoJogo::MestreNestaFase(Contexto));
 }
 EPDSEtapaDoChefe NaUnreal(EEtapaDoChefe Etapa)
 {

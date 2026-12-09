@@ -82,8 +82,22 @@ public:
 
     // Começa do zero na fase 1. A história recomeça: zera os finalizados, os poupados, a experiência e as melhorias.
     // O resto do progresso continua ("Continuar" ainda leva aonde chegou).
+    // Com bCaminhoDoMestre (só depois de vencer a história; ver CaminhoDoMestreLiberado), guarda as melhorias e a
+    // experiência e deixa os inimigos mais duros (Nucleo/PDSCaminhoDoMestre.h).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
-    void NovoJogo(EPDSDificuldade Nivel);
+    void NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre = false);
+
+    // O menu mostra a opção "Caminho do Mestre" no Novo jogo.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
+    bool CaminhoDoMestreLiberado() const;
+
+    // A volta salva é o Caminho do Mestre (o "Continuar" e a tela mostram a marca).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
+    bool EstaNoCaminhoDoMestre() const { return Progresso.CaminhoDoMestre; }
+
+    // Para o diretor, o inimigo e o combate: o Caminho do Mestre vale nesta fase? Só nas fases da história, fora da
+    // fase avulsa e dos desafios.
+    static bool MestreNestaFase(const UObject* Contexto);
 
     // Começa da fase mais adiantada já alcançada, com a dificuldade guardada.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
