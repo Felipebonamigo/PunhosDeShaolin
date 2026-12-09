@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: vibração do controle (PC-59)
+- A opção "vibração" existia, mas nada vibrava. Agora cada controle sente o próprio monge (acerto, golpe levado,
+  queda, finalização, agarrão, arremesso, esquiva perfeita, Fúria), com dois motores e até 4 pulsos misturados,
+  escala da opção e silêncio na pausa. Núcleo em `Nucleo/PDSVibracao.*`, 4234 conferências; ponte não compilada.
+
 ## 09/12/2026: "Continuar?" (PC-58)
 - Na história e na fase avulsa, o grupo todo sem vidas vê "CONTINUAR?" com 10 s de contagem; o Start de qualquer um
   traz todos de volta ali mesmo, de vida cheia e vidas do começo, com os pontos zerados. Sobrevivência e Desafio

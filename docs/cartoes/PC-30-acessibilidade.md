@@ -26,7 +26,7 @@ deuteranopia), e vídeo de 30 s trocando o tamanho do texto e desligando clarõe
 4. Legendas, dicas e menus: a fonte multiplica por `GetTamanhoDoTexto`, sem cortar texto em 1,6 a 1080p.
 5. Clarões: o pós-processo e os Niagara de clarão (finalização, poder, raio da fase 4) multiplicam a força por
    `GetIntensidadeDosClaroes`.
-6. Vibração: todo Force Feedback do jogo passa a escala `GetVibracao` (0 desliga).
+6. Vibração: todo Force Feedback do jogo passa a escala `GetVibracao` (0 desliga). A do combate já a usa (PC-59).
 7. Conferir jogando:
    - na paleta de daltonismo, com o filtro de deuteranopia do editor (Show > Visualize > Color Deficiency, se houver;
      senão pós-processo de simulação), os 4 marcadores se distinguem de longe;

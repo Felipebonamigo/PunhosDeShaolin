@@ -376,6 +376,12 @@ Como nos fliperamas do gênero: quando o grupo todo cai sem vidas na história, 
 contagem de 10. O Start de qualquer monge traz todos de volta ali mesmo, de vida cheia e com as vidas do começo,
 mas os pontos voltam a zero. A contagem no zero é o fim de jogo. Sobrevivência e Desafio dos Quatro não continuam.
 
-## 41. Fora do escopo por ora
+## 41. Vibração do controle
+
+Cada controle sente o próprio monge: um toque curto no soco que entra, um baque no golpe que derruba e no que se
+leva, os dois motores na queda, na finalização e na Fúria, um zumbido seco na esquiva perfeita. A opção de
+vibração escala tudo; pausado, o controle fica quieto.
+
+## 42. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
