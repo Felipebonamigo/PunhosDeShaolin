@@ -320,6 +320,47 @@ int32 UPDSComponenteCombate::FaseDaPartida() const
     return Instancia ? Instancia->GetFaseAtual() : 0;
 }
 
+TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
+{
+    TArray<FPDSGolpeDaLista> Saida;
+    FString Texto;
+    if (!FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("ListaDeGolpes.csv"))))
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Não consegui ler Data/ListaDeGolpes.csv: a lista sai só com poderes e finalizações."));
+    }
+    std::vector<std::string> Erros;
+    const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("ListaDeGolpes.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    // Golpes já vem só deste lutador, com os da tabela dos poderes; as finalizações vêm todas e o núcleo filtra.
+    const std::vector<FEntradaDaLista> Lista = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes,
+        std::string(TCHAR_TO_UTF8(*Lutador.ToString())), FaseDaPartida());
+    for (const FEntradaDaLista& Entrada : Lista)
+    {
+        FPDSGolpeDaLista Novo;
+        Novo.Grupo = static_cast<EPDSGrupoDaLista>(Entrada.Grupo);
+        Novo.Nome = FText::FromString(UTF8_TO_TCHAR(Entrada.Nome.c_str()));
+        Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(Entrada.Descricao.c_str()));
+        Novo.bLiberado = Entrada.Liberado;
+        Novo.Capitulo = Entrada.Capitulo;
+        std::vector<std::vector<std::string>> PassosLidos;
+        PassosDoComando(Entrada.Comando, PassosLidos);
+        for (const std::vector<std::string>& PassoLido : PassosLidos)
+        {
+            FPDSPassoDoComando Passo;
+            for (const std::string& Peca : PassoLido)
+            {
+                Passo.Pecas.Add(FName(UTF8_TO_TCHAR(Peca.c_str())));
+            }
+            Novo.Passos.Add(Passo);
+        }
+        Saida.Add(Novo);
+    }
+    return Saida;
+}
+
 TArray<FName> UPDSComponenteCombate::GetPoderesLiberados() const
 {
     TArray<FName> Saida;

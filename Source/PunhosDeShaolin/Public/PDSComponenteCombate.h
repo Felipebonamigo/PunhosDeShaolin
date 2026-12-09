@@ -23,6 +23,7 @@
 #include "PDSEstilo.h"
 #include "PDSFase.h"
 #include "PDSFinalizacao.h"
+#include "PDSListaDeGolpes.h"
 #include "PDSPoderes.h"
 #include "PDSRegras.h"
 #include "PDSResultado.h"
@@ -386,6 +387,12 @@ public:
     // Os poderes que valem nesta fase (coluna Golpe), na ordem parado, frente, trás, para a interface.
     UFUNCTION(BlueprintPure, Category = "Combate")
     TArray<FName> GetPoderesLiberados() const;
+
+    // A lista de golpes da pausa para este monge: básicos, agarrão, poderes (com o cadeado dos trancados nesta
+    // fase), finalizações e o que se faz junto (Nucleo/PDSListaDeGolpes.h). Lê Data/ListaDeGolpes.csv do disco:
+    // chamar ao abrir a tela e guardar (por isso não é Pure).
+    UFUNCTION(BlueprintCallable, Category = "Combate")
+    TArray<FPDSGolpeDaLista> GetListaDeGolpes() const;
 
     // ── Chefes e Golpe Conjunto ──────────────────────────────────────────────────────────
     // Nenhum golpe leva a vida abaixo disto: o chefe que foge, se rende ou renasce, e a proteção do Feiticeiro. O

@@ -496,3 +496,51 @@ struct FPDSFichaDoBestiario
     UPROPERTY(BlueprintReadOnly, Category = "Bestiário")
     bool bChefe = false;
 };
+
+// A lista de golpes da pausa (Nucleo/PDSListaDeGolpes.h), na ordem do núcleo.
+UENUM(BlueprintType)
+enum class EPDSGrupoDaLista : uint8
+{
+    Basicos,
+    Agarrao,
+    Poderes,
+    Finalizacoes,
+    Juntos,
+};
+
+// Um passo do comando: as peças que se apertam juntas (soco, frente, especial, segurar...). A interface troca cada
+// peça pelo ícone do botão do perfil do jogador.
+USTRUCT(BlueprintType)
+struct FPDSPassoDoComando
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    TArray<FName> Pecas;
+};
+
+USTRUCT(BlueprintType)
+struct FPDSGolpeDaLista
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    EPDSGrupoDaLista Grupo = EPDSGrupoDaLista::Basicos;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    FText Nome;
+
+    // Vazio no ataque em dupla (não tem botão).
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    TArray<FPDSPassoDoComando> Passos;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    FText Descricao;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    bool bLiberado = true;
+
+    // Poderes: o capítulo (fase) que libera; a tela mostra "capítulo N" no cadeado.
+    UPROPERTY(BlueprintReadOnly, Category = "Lista de golpes")
+    int32 Capitulo = 1;
+};
