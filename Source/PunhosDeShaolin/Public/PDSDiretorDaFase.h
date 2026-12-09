@@ -14,6 +14,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
+#include "PDSCameraLenta.h"
 #include "PDSDesafioDoDia.h"
 #include "PDSElites.h"
 #include "PDSFase.h"
@@ -82,6 +83,11 @@ public:
     // Desligada, cada lutador usa a própria câmera (só para ensaio com um jogador).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
     bool bCameraDoGrupo = true;
+
+    // A câmera lenta do fim (Nucleo/PDSCameraLenta.h): o chefe que cai ganha a volta da câmera em câmera lenta, e
+    // a fase espera ela acabar; o último inimigo de cada arena, uma câmera lenta curta. Desligue para ensaiar.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    bool bCameraLentaNoFim = true;
 
     // Graus para baixo (a mesma do lutador: alta, de lado).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
@@ -324,11 +330,23 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
     virtual void Tick(float DeltaSeconds) override;
 
 private:
     UFUNCTION()
     void QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem);
+
+    UFUNCTION()
+    void QuandoChefeCair(APDSInimigo* Chefe);
+
+    // A câmera lenta do fim: começar em volta de um ponto, e andar o relógio dela (tempo real) a cada quadro.
+    void ComecarCameraLentaDoFim(PDS::Regras::ECameraLenta Tipo, const FVector& Centro);
+    void RodarCameraLenta();
+    PDS::Regras::FCameraLenta CameraLenta;
+    FVector CentroDaCameraLenta = FVector::ZeroVector;
+    // Esta câmera lenta é quem deixou o mundo devagar (outra, da esquiva ou da finalização, pode já estar no comando).
+    bool bDilatandoOMundo = false;
 
     UFUNCTION()
     void QuandoVasoQuebrar(AActor* Vaso, bool bComItem, EPDSItem Item);

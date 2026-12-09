@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "GameFramework/PlayerController.h"
@@ -98,6 +99,7 @@ void APDSDiretorDaFase::BeginPlay()
     if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
     {
         Luta->AoInimigoMorrer.AddDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
+        Luta->AoChefeCair.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeCair);
         Luta->AoVasoQuebrar.AddDynamic(this, &APDSDiretorDaFase::QuandoVasoQuebrar);
     }
 }
@@ -749,6 +751,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         MoverCamera(DeltaSeconds, Jogadores);
         return;
     }
+    // O relógio da câmera lenta do fim anda sempre, mesmo com uma cena por cima (senão o mundo ficaria lento nela).
+    if (CameraLenta.Ativa)
+    {
+        RodarCameraLenta();
+    }
+
     // Cena da história: a que para a luta só deixa a câmera andar.
     if (bNaHistoria)
     {
@@ -758,6 +766,13 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             MoverCamera(DeltaSeconds, Jogadores);
             return;
         }
+    }
+
+    // A câmera lenta do chefe segura a fase: o resultado e a cena esperam a volta da câmera acabar.
+    if (CameraLenta.Ativa && CameraLenta.Tipo == ECameraLenta::Chefe)
+    {
+        MoverCamera(DeltaSeconds, Jogadores);
+        return;
     }
 
     // O relógio das medalhas: só com alguém de pé e a luta correndo (a pausa nem chama o Tick).
@@ -820,6 +835,8 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         case EEventoDaFase::CaminhoLivre:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
             AoCaminhoLivre.Broadcast();
+            // O último da arena caiu: a câmera lenta curta (sem mexer a câmera, então o centro não importa).
+            ComecarCameraLentaDoFim(ECameraLenta::UltimoDaArena, FVector::ZeroVector);
             if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->AnunciarFixo(EPDSAnuncio::CaminhoLivre, nullptr);
@@ -1292,7 +1309,20 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
 
     const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), GetActorRotation().Yaw - 90.f, 0.f);
     const FVector Olhar = NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
-    Camera->SetWorldLocationAndRotation(Olhar - Giro.Vector() * Enquadramento.Distancia, Giro);
+    FVector Lugar = Olhar - Giro.Vector() * Enquadramento.Distancia;
+    FRotator Rumo = Giro;
+    // Câmera lenta do chefe: sai do grupo para perto dele, dando a volta, e volta, misturando pelo peso.
+    const FDadosDaCameraLenta Lenta = DadosDaCameraLenta(CameraLenta.Tipo);
+    const float PesoDaLenta = PesoDaCameraLenta(CameraLenta);
+    if (Lenta.MoveCamera && PesoDaLenta > 0.f)
+    {
+        const FRotator GiroDaVolta(Lenta.Inclinacao, Giro.Yaw + GiroDaCameraLenta(CameraLenta), 0.f);
+        const FVector Centro = CentroDaCameraLenta + FVector(0.f, 0.f, AlturaDoOlhar);
+        const FVector LugarDaVolta = Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar;
+        Lugar = FMath::Lerp(Lugar, LugarDaVolta, PesoDaLenta);
+        Rumo = FQuat::Slerp(Giro.Quaternion(), GiroDaVolta.Quaternion(), PesoDaLenta).Rotator();
+    }
+    Camera->SetWorldLocationAndRotation(Lugar, Rumo);
 
     // Todos olham por ela (também os jogadores que ainda não entraram).
     for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
@@ -1303,6 +1333,60 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
             Controle->SetViewTarget(this);
         }
     }
+}
+
+void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
+{
+    if (Chefe)
+    {
+        // O centro é o pé do chefe (a altura do olhar entra na câmera).
+        FVector Pe = Chefe->GetActorLocation();
+        Pe.Z = GetChaoDoOlhar();
+        ComecarCameraLentaDoFim(ECameraLenta::Chefe, Pe);
+    }
+}
+
+void APDSDiretorDaFase::ComecarCameraLentaDoFim(ECameraLenta Tipo, const FVector& Centro)
+{
+    if (!bCameraLentaNoFim || !ComecarCameraLenta(CameraLenta, Tipo))
+    {
+        return;
+    }
+    if (Tipo == ECameraLenta::Chefe)
+    {
+        CentroDaCameraLenta = Centro;
+    }
+    // Só deixa o mundo lento se a opção deixa e se outra câmera lenta não está no comando; senão, só a câmera anda.
+    if (!bDilatandoOMundo)
+    {
+        bDilatandoOMundo = UPDSInstanciaDoJogo::CameraLentaPermitida(this) && UGameplayStatics::GetGlobalTimeDilation(this) >= 0.99f;
+    }
+    if (bDilatandoOMundo)
+    {
+        UGameplayStatics::SetGlobalTimeDilation(this, DilatacaoDaCameraLenta(CameraLenta));
+    }
+}
+
+void APDSDiretorDaFase::RodarCameraLenta()
+{
+    // O relógio dela é o de verdade: o tempo do mundo está lento justamente por causa dela.
+    const bool bAcabou = AvancarCameraLenta(CameraLenta, FApp::GetDeltaTime());
+    if (bDilatandoOMundo)
+    {
+        UGameplayStatics::SetGlobalTimeDilation(this, bAcabou ? 1.f : DilatacaoDaCameraLenta(CameraLenta));
+        bDilatandoOMundo = !bAcabou;
+    }
+}
+
+void APDSDiretorDaFase::EndPlay(const EEndPlayReason::Type Motivo)
+{
+    // Nunca deixar o mundo lento para trás (a fase pode acabar no meio dela, pela pausa).
+    if (bDilatandoOMundo)
+    {
+        bDilatandoOMundo = false;
+        UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
+    }
+    Super::EndPlay(Motivo);
 }
 
 void APDSDiretorDaFase::LerTrechosDaCamera()
