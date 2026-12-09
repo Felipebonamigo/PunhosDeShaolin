@@ -17,9 +17,12 @@ golpe com a mesma força.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. Nos Niagara de sangue, lascas e fumaça: um parâmetro de usuário `EscalaDeEfeitos` (float, padrão 1) que
-   multiplica a quantidade de partículas. Nos outros efeitos grandes (poderes, Fúria, raio), ler
-   `GetEscalaDeEfeitos()` ao criar e passar o mesmo parâmetro.
+2. Nos Niagara: um parâmetro de usuário `EscalaDeEfeitos` (float, padrão 1) que multiplica a quantidade de
+   partículas. Todo efeito que o C++ cria já recebe o parâmetro (`UPDSInstanciaDoJogo::EscalarEfeito`): sangue,
+   lascas, fumaça, o jorro do toco (`EfeitoDoToco`), a queima, os impactos dos projéteis e os efeitos das
+   armadilhas (raio, toque, badalada, quebra, marca, parado). Basta criar o parâmetro nesses Niagara. Os efeitos
+   criados em Blueprint (se houver, por exemplo a Fúria) leem `GetEscalaDeEfeitos()` ao criar e passam o mesmo
+   parâmetro.
 3. Medir no PC, no Pátio com 8 inimigos e 4 jogadores, o tempo de quadro com e sem `-Perfil=portatil` (`stat unit`
    e `stat gpu`). Anotar no diário. Isso não substitui medir no Switch 2, que só vem com o kit.
 4. Captura lado a lado (completo e portátil) de uma finalização em `docs/img/pc-78/`: o Felipe aprova se o portátil
@@ -33,5 +36,11 @@ golpe com a mesma força.
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - O log mostra "Perfil de desempenho: portatil" com o parâmetro, e a captura do passo 4 está aprovada.
+
+## Notas da revisão (09/12/2026)
+- O jorro do desmembramento, a queima, os projéteis e as armadilhas também passam a escala (antes era só o jato).
+- O log do perfil sai na abertura do jogo (`Init`); `-Perfil=` com nome errado avisa no log.
+- O nome da plataforma do Switch 2 é um palpite ("switch" no nome): conferir com o kit.
+- Os limites padrão do núcleo vêm das constantes do sangue (não repetem os números). 4920 conferências.
 
 ## Diário

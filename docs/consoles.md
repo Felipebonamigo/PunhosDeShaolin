@@ -7,7 +7,7 @@ Switch 2**. Antes era só PC. O cooperativo local de até 4 na mesma tela é o m
 
 - **PlayStation 5** e **Xbox Series X|S**: alvo a medir. A Epic põe o Lumen a 60 fps nos consoles com qualidade
   reduzida (a escala "épica" mira 30 fps); o Series S aperta também na memória, não só na resolução.
-- **Nintendo Switch 2**: entra, com um perfil de qualidade próprio (o perfil de efeitos já está no código, PC-78:
+- **Nintendo Switch 2**: entra, com um perfil de qualidade próprio (o perfil de efeitos já está escrito, ainda não compilado, PC-78:
   `Nucleo/PDSDesempenho.*`, simulável no PC com `-Perfil=portatil`). O mais provável é sem Lumen (luz pré-calculada
   ou mais simples), menos partículas e sangue mais leve na tela, a mesma jogabilidade e os mesmos números de combate.
   Medir cedo, com o kit, quantos inimigos cabem a 60 fps (o alvo é o mesmo: até 8); se não couber, 30 fps estáveis
@@ -74,4 +74,7 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
 ## Desempenho
 
 O alvo de 60 fps com até 8 inimigos vale também para o PS5 e o Series X. O Series S é o piso: medir lá cedo,
-na etapa 1, e não só no PC do Felipe.
+na etapa 1, e não só no PC do Felipe. O Switch 2 usa o perfil portátil (PC-78): menos partes e manchas no chão,
+menos jatos e metade das partículas em todo efeito criado pelo jogo, com a mesma jogabilidade. O jogo reconhece o
+Switch 2 pelo nome da plataforma que a Unreal dá (contém "switch"); o nome real vem com o kit: conferir lá. Se não
+bater, o perfil completo vale sem aviso nenhum, então conferir no log ("Perfil de desempenho: portatil").

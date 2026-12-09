@@ -7,6 +7,8 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   o escape do texto antes de uma marca nas dicas. 4917 conferências; ponte não compilada.
 
 ## 09/12/2026: perfil portátil para o Switch 2 (PC-78)
+- Revisão: todo efeito criado em C++ (jorro, queima, projéteis, armadilhas) recebe a escala; log do perfil na
+  abertura. 4920 conferências.
 - O jogo escolhe o perfil pela plataforma: completo no PC, PS5 e Xbox; portátil no Switch 2 (metade do sangue no
   chão, menos jatos e partículas, a mesma jogabilidade). No PC, -Perfil=portatil simula. 4899 conferências.
 
