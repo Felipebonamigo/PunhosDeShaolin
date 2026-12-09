@@ -3776,10 +3776,30 @@ static void ParaTrasDoPoder()
     CONFERIR(M.Idade == 0.f);
     OlharParaOComando(M, 0.f, 1.f, X, Y);
     PERTO(X, -1.f);
-    // Uma mira que gira devagar não recomeça (só passa do tempo).
-    AnotarOlharDaMira(M, 0.2f, 1.f, 0.f, 1.f, 0.5f);
+    // Parada além da janela: o olhar guardado vira o de agora.
+    AnotarOlharDaMira(M, 0.f, 1.f, 0.f, 1.f, 0.5f);
     OlharParaOComando(M, 0.f, 1.f, X, Y);
     PERTO(Y, 1.f);
+    PERTO(M.Y, 1.f);
+    // Girar o analógico devagar, por baixo, de +X até -X: o monge vira junto, mas vale o olhar de antes do giro.
+    FOlharAntesDaMira G;
+    AnotarOlharDaMira(G, 1.f, 0.f, 1.f, 0.f, 0.016f);
+    for (int i = 0; i < 60; ++i) AnotarOlharDaMira(G, 1.f, 0.f, 1.f, 0.f, 0.016f);     // anda para a direita 1 s
+    for (int i = 1; i <= 8; ++i)
+    {
+        const float A = -3.14159265f * static_cast<float>(i) / 8.f;                    // 22,5° por quadro
+        AnotarOlharDaMira(G, std::cos(A), std::sin(A), std::cos(A), std::sin(A), 0.016f);
+    }
+    OlharParaOComando(G, -1.f, 0.f, X, Y);
+    PERTO(X, 1.f);
+    CONFERIR(ComandoDoPoder(-1.f * X, 1.f) == EComandoDoPoder::Tras);
+    // O ruído do analógico parado não segura a janela aberta para sempre.
+    FOlharAntesDaMira R;
+    AnotarOlharDaMira(R, 1.f, 0.f, -1.f, 0.f, 0.016f);                               // de costas, puxa para +X
+    for (int i = 0; i < 60; ++i)
+        AnotarOlharDaMira(R, 1.f, (i % 2) ? 0.02f : -0.02f, 1.f, 0.f, 0.016f);           // já virou; ±1° de ruído
+    OlharParaOComando(R, 1.f, 0.f, X, Y);
+    PERTO(X, 1.f);
     // Mira fraca solta a memória; olhar nulo não estraga.
     AnotarOlharDaMira(M, 0.1f, 0.f, 0.f, 0.f, 0.016f);
     CONFERIR(!M.ComMira);

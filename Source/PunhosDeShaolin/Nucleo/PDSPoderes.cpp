@@ -97,17 +97,24 @@ void AnotarOlharDaMira(FOlharAntesDaMira& Memoria, float MiraX, float MiraY, flo
         if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
         return;
     }
-    const bool MudouDeDirecao = !Memoria.ComMira || MiraX * Memoria.MiraX + MiraY * Memoria.MiraY < CossenoDoPoder;
-    if (MudouDeDirecao)
+    const float Cosseno = MiraX * Memoria.MiraX + MiraY * Memoria.MiraY;
+    if (!Memoria.ComMira || Cosseno < CossenoDoPoder)
     {
-        // A mira foi para um lado novo: guarda o olhar de agora, antes de o monge virar.
+        // A mira saltou para um lado novo: guarda o olhar de agora, antes de o monge virar.
         Memoria.Idade = 0.f;
         Memoria.ComMira = true;
         if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
     }
+    else if (Cosseno < CossenoDaMiraParada)
+    {
+        // Girando: o olhar guardado fica (o de antes do giro) e a janela recomeça.
+        Memoria.Idade = 0.f;
+    }
     else
     {
         Memoria.Idade += Dt > 0.f ? Dt : 0.f;
+        // Parada há bastante tempo: o monge já virou; o olhar guardado passa a ser o de agora.
+        if (Memoria.Idade > JanelaDoOlharAntigo && TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
     }
     Memoria.MiraX = MiraX;
     Memoria.MiraY = MiraY;

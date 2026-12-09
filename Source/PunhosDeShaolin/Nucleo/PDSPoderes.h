@@ -38,14 +38,17 @@ EComandoDoPoder ComandoDoPoder(float MiraParaAFrente, float ForcaDaMira);
 
 // O "para trás" (e o "para a frente") é em relação a para onde o monge olhava quando o analógico foi para lá: o monge
 // vira para a mira em menos de um quinto de segundo, e sem esta memória o "trás + RT" quase sempre sairia "frente".
-// Vale por JanelaDoOlharAntigo depois que a mira mudou de direção; segurando mais que isso, vale o olhar de agora.
+// Vale por JanelaDoOlharAntigo depois que a mira parou de girar; segurando parado mais que isso, vale o olhar de
+// agora. Girar o analógico devagar (por baixo, da direita até a esquerda) não troca o olhar guardado: conta o de
+// antes do giro. Um salto grande da mira (mais de 60° de um quadro para o outro) guarda o olhar daquele instante.
 constexpr float JanelaDoOlharAntigo = 0.4f;
+constexpr float CossenoDaMiraParada = 0.9976f;     // até 4° por quadro é a mira parada (o ruído do analógico)
 
 struct FOlharAntesDaMira
 {
     float X = 1.f, Y = 0.f;     // para onde o monge olhava quando a mira começou (normalizado)
     float MiraX = 0.f, MiraY = 0.f;
-    float Idade = 0.f;          // segundos desde que a mira tomou esta direção
+    float Idade = 0.f;          // segundos com a mira parada
     bool ComMira = false;
 };
 
