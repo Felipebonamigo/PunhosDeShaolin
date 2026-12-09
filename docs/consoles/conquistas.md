@@ -5,7 +5,8 @@ Os nomes e as descrições são os mesmos da Steam (`docs/steam/conquistas.md`) 
 Os limites de cada plataforma estão em `docs/consoles.md`: conferir na documentação dela (sob contrato de
 confidencialidade) antes de cadastrar.
 
-35 conquistas, 1000 de gamerscore. Troféus: 18 de bronze, 10 de prata, 7 de ouro e a platina.
+35 conquistas, 1000 de gamerscore. Troféus: 18 de bronze, 10 de prata, 7 de ouro e a platina (se o produto tiver direito a ela).
+Pontos de troféu pelos valores públicos (bronze 15, prata 30, ouro 90), sem a platina: 1200. A faixa aceita é da documentação da Sony: conferir.
 
 | Id | Nome | Descrição | Gamerscore | Troféu | Oculta |
 |---|---|---|---|---|---|

@@ -25,6 +25,7 @@ def main():
             problemas.append(f'{linha["Id"]}: pontos têm de ser múltiplo de 5, pelo menos 5')
         if linha['Trofeu'] not in TROFEUS:
             problemas.append(f'{linha["Id"]}: troféu desconhecido ({linha["Trofeu"]})')
+    # As mesmas regras de ConferirConquistasParaConsoles (Nucleo/PDSConquistas.*): mudar lá e aqui juntos.
     if soma != 1000:
         problemas.append(f'o jogo base soma {soma} de gamerscore, e tem de somar 1000')
     if problemas:
@@ -37,7 +38,10 @@ def main():
              'Os limites de cada plataforma estão em `docs/consoles.md`: conferir na documentação dela (sob contrato de',
              'confidencialidade) antes de cadastrar.', '',
              f'{len(linhas)} conquistas, {soma} de gamerscore. Troféus: {contagem["bronze"]} de bronze, '
-             f'{contagem["prata"]} de prata, {contagem["ouro"]} de ouro e a platina.', '',
+             f'{contagem["prata"]} de prata, {contagem["ouro"]} de ouro e a platina (se o produto tiver direito a ela).',
+             f'Pontos de troféu pelos valores públicos (bronze 15, prata 30, ouro 90), sem a platina: '
+             f'{15 * contagem["bronze"] + 30 * contagem["prata"] + 90 * contagem["ouro"]}. A faixa aceita é da '
+             'documentação da Sony: conferir.', '',
              '| Id | Nome | Descrição | Gamerscore | Troféu | Oculta |', '|---|---|---|---|---|---|']
     for linha in linhas:
         oculta = 'sim' if linha['Oculta'].strip().lower() == 'true' else 'não'

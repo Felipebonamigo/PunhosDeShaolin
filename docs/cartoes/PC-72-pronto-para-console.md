@@ -13,19 +13,22 @@ antes aparecendo.
 **Depende de:** nada além do projeto compilando.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
-- Núcleo: `EPlataforma` e `ItensDoMenu(Progresso, Plataforma)` em `PDSProgresso.*`; `Pontos`, `ETrofeu` e
-  `ConferirConquistasParaConsoles` em `PDSConquistas.*`. 4472 conferências.
+- Núcleo: `EPlataforma` e `ItensDoMenu(Progresso, Plataforma)` em `PDSProgresso.*`; `Pontos`, `ETrofeu`,
+  `ConferirConquistasParaConsoles` e `PontosDeTrofeuDoPlayStation` em `PDSConquistas.*`. 4473 conferências.
 - Ponte: `UPDSInstanciaDoJogo::Salvar`/`LerTextoSalvo` (salvo `Progresso`, usuário 0), `Sair` só no PC, o menu pela
   plataforma (`PLATFORM_DESKTOP`). `Build.cs`: os CSVs nas `RuntimeDependencies` (UFS).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado; o `Build.cs` mudou).
-2. Com um `Saved/Progresso.txt` de antes: abrir o jogo, conferir que o progresso veio, jogar um pouco, fechar e
-   conferir `Saved/SaveGames/Progresso.sav` (o `.txt` pode ficar; não é mais gravado).
+2. Com um `Progresso.txt` de antes: abrir o jogo, conferir que o progresso veio, jogar um pouco, fechar e conferir
+   `Progresso.sav` e `ProgressoReserva.sav` em `Saved/SaveGames`, e o `.txt` renomeado para `Progresso.txt.migrado`.
+   No jogo empacotado a pasta `Saved` fica em `%LOCALAPPDATA%\PunhosDeShaolin\Saved`, não ao lado do executável.
 3. Empacotar para Windows (Development). Conferir que o pacote **não** tem pasta `Data/` solta e que o jogo lê as
-   tabelas (golpes, ondas, falas) de dentro do `.pak`. Se não ler, anotar o caminho que ele tentou (log
-   `Não consegui ler`).
-4. Abrir o menu e conferir que "Sair" continua no PC.
+   tabelas (golpes, ondas, falas) de dentro do `.pak`, e que cada CSV de `Data/` está nele (`UnrealPak -List`). Se
+   não ler, anotar o caminho que ele tentou (log `Não consegui ler`).
+4. Abrir o menu e conferir que "Sair" continua no PC e que o `WBP_Menu` não tem botão "Sair" fixo (monta pelo
+   `GetItensDoMenu`). Abrir com `-SimularConsole`: sem "Sair", e o `WBP_Opcoes` sem tela cheia e qualidade (pelo
+   `EhPC`; ligar no WBP se ainda não estiver).
 5. Anotar aqui o tempo de carga do pacote e o tamanho.
 
 ## Regras
@@ -35,6 +38,14 @@ antes aparecendo.
 - Compila; `Tools/testar-nucleo.sh` com 0 falhas.
 - Os passos 2 a 4 conferidos.
 - Diário.
+
+## Notas da revisão (09/12/2026)
+- Salvo vazio ou cortado não apaga mais o progresso: há uma reserva, e o `.txt` antigo é renomeado depois da
+  primeira gravação. O dono do salvo é o usuário que abriu o jogo (`GetPrimaryPlatformUser`), não o índice 0.
+- Tela cheia e qualidade só no PC; `EhPC` para o WBP; `-SimularConsole` para ver o console no PC.
+- CSV novo em `Data/` pede tocar o `Build.cs` antes de empacotar (a lista fica guardada pelo UBT).
+- Textos de `docs/consoles.md` que eram hipótese viraram "a medir" ou "a conferir" (Lumen a 60 fps, cadastro com
+  CNPJ, IARC fora da PlayStation Store, platina).
 
 ## Diário
 (o PC escreve aqui)

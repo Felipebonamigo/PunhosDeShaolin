@@ -48,7 +48,8 @@ como no protótipo.
    chama o núcleo. Blueprint só como cola fina.
 3. **Dados em texto:** golpes, lutadores, fases e ondas em `Data/*.csv`, lidos pelo jogo na hora do Play com os leitores
    testados do núcleo (ajustar sem reimportar). O jogo empacotado leva `Data/` dentro do pacote
-   (o `PunhosDeShaolin.Build.cs` põe cada CSV nas `RuntimeDependencies`). Desde 08/12/2026 os
+   (o `PunhosDeShaolin.Build.cs` põe cada CSV nas `RuntimeDependencies`; CSV novo pede tocar o `Build.cs` antes de
+   empacotar). Ajustar sem reimportar vale no editor; no jogo empacotado, mudar um CSV pede empacotar de novo. Desde 08/12/2026 os
    CSVs são a fonte: o jogo 3D divergiu do protótipo e `Tools/exportar-dados-do-prototipo.js` se aposentou (não
    rodar para gerar). Golpes novos do 3D podem ficar em tabelas à parte (`GolpesDosChefes.csv`,
    `GolpesDosPoderes.csv`), lidas junto com a `Golpes.csv`.
