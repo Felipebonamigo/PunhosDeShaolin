@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: o desenho dos botões por aparelho (PC-74)
+- As marcas das dicas ({soco}, {mover}...) viram o desenho do botão do aparelho de cada jogador: teclado, Xbox,
+  PlayStation ou Nintendo; no console, sempre o do console. 4742 conferências; ponte não compilada; os desenhos são
+  do PC (nossos até o cadastro nas plataformas).
+
 ## 09/12/2026: conquistas na plataforma e jogo suspenso (PC-73)
 - As conquistas ganhas vão para a plataforma pelo Online Subsystem (Null até o AppID da Steam; nos consoles, o de
   cada um). O jogo suspenso pelo console grava e volta pausado. 4512 conferências.
