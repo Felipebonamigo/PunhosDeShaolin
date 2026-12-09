@@ -70,6 +70,10 @@ bool APDSItem::TentarPegar(AActor* Outro)
         return false;
     }
     bPego = true;
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->ContarItem();
+    }
     Combate->PegarItem(Tipo == EPDSItem::Cha ? PDS::Regras::EItem::Cha : PDS::Regras::EItem::Pergaminho);
     if (SomDePegar)
     {

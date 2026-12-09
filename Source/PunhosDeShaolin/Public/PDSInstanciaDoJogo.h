@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
 #include "PDSCreditos.h"
+#include "PDSEstatisticas.h"
 #include "PDSProgresso.h"
 #include "PDSTrajes.h"
 #include "PDSTipos.h"
@@ -274,6 +275,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     int64 GetDiasDeDesafio() const { return Progresso.DesafioDoDia.DiasJogados; }
 
+    // ── Estatísticas (Nucleo/PDSEstatisticas.h) ──────────────────────────────────────────
+    // As linhas da tela do menu, na ordem, agrupadas (Jornada, Combate, Coleção, Arenas).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Estatísticas")
+    TArray<FPDSLinhaDeEstatistica> GetEstatisticas() const;
+
     // ── Créditos (Data/Creditos.csv e Data/CreditosDeTerceiros.csv; Nucleo/PDSCreditos.h) ─
     // A lista na ordem de subir. A tela (depois do final e no menu) põe os itens um embaixo do outro, cada um com a
     // sua Altura, e desloca a lista para cima pela GetSubidaDosCreditos.
@@ -488,6 +494,12 @@ public:
     // O maior combo de um monge (vai para as estatísticas).
     void AnotarCombo(int32 Contagem);
 
+    // Estatísticas que só a luta vê: o tempo jogado (o diretor soma a cada quadro), os itens pegos e as vidas
+    // perdidas. Só na memória; gravam com o resto na próxima passagem de fase.
+    void SomarTempoJogado(float Segundos);
+    void ContarItem() { ++Progresso.Estatisticas.Itens; }
+    void ContarQueda() { ++Progresso.Estatisticas.Mortes; }
+
     // Atalhos para quem só tem um ator ou componente na mão (sem instância, não faz nada).
     static void MedirPor(const UObject* Contexto, FName Medida, int64 Quanto = 1);
     static void AnotarMaximoPor(const UObject* Contexto, FName Medida, int64 Valor);
@@ -554,6 +566,7 @@ private:
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
     bool bDesafioDosQuatro = false;
+    float TempoJogadoQueSobra = 0.f;     // fração de segundo ainda não somada
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
     PDS::Regras::FData DiaDoDesafio;

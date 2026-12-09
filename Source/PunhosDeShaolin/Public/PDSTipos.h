@@ -394,6 +394,22 @@ struct FPDSModificador
     FText Descricao;
 };
 
+// Uma linha da tela de estatísticas (Nucleo/PDSEstatisticas.h), com o valor já em texto.
+USTRUCT(BlueprintType)
+struct FPDSLinhaDeEstatistica
+{
+    GENERATED_BODY()
+
+    UPROPERTY(BlueprintReadOnly, Category = "Estatísticas")
+    FText Grupo;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Estatísticas")
+    FText Rotulo;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Estatísticas")
+    FText Valor;
+};
+
 // Uma linha dos créditos (Nucleo/PDSCreditos.h): título de seção ou nome com o papel.
 USTRUCT(BlueprintType)
 struct FPDSItemDosCreditos

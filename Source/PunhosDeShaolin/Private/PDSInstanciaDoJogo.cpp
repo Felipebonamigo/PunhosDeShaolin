@@ -1015,6 +1015,14 @@ void UPDSInstanciaDoJogo::AnotarMedidaMaxima(FName Medida, int64 Valor)
     ConferirAgora();
 }
 
+void UPDSInstanciaDoJogo::SomarTempoJogado(float Segundos)
+{
+    TempoJogadoQueSobra += FMath::Max(0.f, Segundos);
+    const int64 Inteiros = static_cast<int64>(TempoJogadoQueSobra);
+    Progresso.Estatisticas.TempoJogado += Inteiros;
+    TempoJogadoQueSobra -= static_cast<float>(Inteiros);
+}
+
 void UPDSInstanciaDoJogo::AnotarCombo(int32 Contagem)
 {
     if (Contagem > Progresso.Estatisticas.MaiorCombo)
@@ -1393,4 +1401,22 @@ void UPDSInstanciaDoJogo::ComecarCreditos()
 bool UPDSInstanciaDoJogo::AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela)
 {
     return PDS::Regras::AvancarCreditos(RolagemDosCreditos, Dt, bSegurando, AlturaDosCreditos(ItensDosCreditos), AlturaDaTela);
+}
+
+TArray<FPDSLinhaDeEstatistica> UPDSInstanciaDoJogo::GetEstatisticas() const
+{
+    FTotaisDasTabelas Totais;
+    Totais.Conquistas = static_cast<int>(TabelaDeConquistas.size());
+    Totais.Fichas = static_cast<int>(TabelaDoBestiario.size());
+    Totais.FichasReveladas = FichasReveladas(TabelaDoBestiario, Progresso.Bestiario);
+    TArray<FPDSLinhaDeEstatistica> Saida;
+    for (const FLinhaDeEstatistica& Linha : LinhasDasEstatisticas(Progresso, Totais))
+    {
+        FPDSLinhaDeEstatistica Nova;
+        Nova.Grupo = FText::FromString(UTF8_TO_TCHAR(Linha.Grupo.c_str()));
+        Nova.Rotulo = FText::FromString(UTF8_TO_TCHAR(Linha.Rotulo.c_str()));
+        Nova.Valor = FText::FromString(UTF8_TO_TCHAR(Linha.Valor.c_str()));
+        Saida.Add(Nova);
+    }
+    return Saida;
 }

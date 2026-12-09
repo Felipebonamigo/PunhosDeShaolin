@@ -548,6 +548,7 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     if (Instancia)
     {
         Instancia->PassarTempoDasDicas(DeltaSeconds);
+        Instancia->SomarTempoJogado(DeltaSeconds);
     }
     if (!bTabelasOk)
     {
@@ -842,6 +843,10 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 Registro.TempoMorto = 0.f;
                 Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
                 ++Combate->Ficha.Quedas;
+                if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+                {
+                    Instancia->ContarQueda();
+                }
             }
             Registro.TempoMorto += DeltaSeconds;
             if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Renascer)
