@@ -178,7 +178,7 @@ FText APDSDiretorDaFase::GetNomeDeQuemFala(FName Quem) const
 
 bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria Depois)
 {
-    if (!bTocarCenas || bNaHistoria)
+    if (!bTocarCenas || bNaHistoria || Continuar.Aberto)
     {
         return false;
     }
@@ -731,6 +731,13 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
+    // O relógio da câmera lenta do fim anda sempre, mesmo com uma cena, o resultado ou o santuário por cima (senão o
+    // mundo ficaria lento neles).
+    if (CameraLenta.Ativa)
+    {
+        RodarCameraLenta();
+    }
+
     // Santuário: as compras são da interface; aqui só o relógio e a câmera.
     if (bNoSantuario)
     {
@@ -751,12 +758,6 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         MoverCamera(DeltaSeconds, Jogadores);
         return;
     }
-    // O relógio da câmera lenta do fim anda sempre, mesmo com uma cena por cima (senão o mundo ficaria lento nela).
-    if (CameraLenta.Ativa)
-    {
-        RodarCameraLenta();
-    }
-
     // Cena da história: a que para a luta só deixa a câmera andar.
     if (bNaHistoria)
     {
@@ -835,8 +836,13 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         case EEventoDaFase::CaminhoLivre:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
             AoCaminhoLivre.Broadcast();
-            // O último da arena caiu: a câmera lenta curta (sem mexer a câmera, então o centro não importa).
-            ComecarCameraLentaDoFim(ECameraLenta::UltimoDaArena, FVector::ZeroVector);
+            // O último da arena caiu: a câmera lenta curta (sem mexer a câmera, então o centro não importa). Se foi o
+            // chefe, a dele já passou: não vem outra em seguida.
+            if (!bChefeCaiuNaArena)
+            {
+                ComecarCameraLentaDoFim(ECameraLenta::UltimoDaArena, FVector::ZeroVector);
+            }
+            bChefeCaiuNaArena = false;
             if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->AnunciarFixo(EPDSAnuncio::CaminhoLivre, nullptr);
@@ -1097,6 +1103,14 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             EncerrarJogo(Jogadores);
         }
     }
+    // Alguém entrou na luta de pé durante a contagem (o Start de quem estava fora): a luta segue, sem continuar.
+    if (Continuar.Aberto && !FimDeJogo(Situacoes))
+    {
+        Continuar.Aberto = false;
+        Continuar.Restante = 0.f;
+        bFimDeJogo = false;
+        AoContinuar.Broadcast();
+    }
     // A contagem anda no tempo real: a câmera lenta não a estica.
     if (Continuar.Aberto && AvancarContinuar(Continuar, GetWorld()->DeltaRealTimeSeconds))
     {
@@ -1127,13 +1141,30 @@ bool APDSDiretorDaFase::AceitarContinuar()
         const float Onde = FMath::Clamp(NoEixo(Jogador->GetActorLocation()), Minimo + 200.f, Maximo - 200.f);
         Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), Jogador->GetActorRotation());
         Combate->Renascer();
-        // Os pontos voltam a zero: o placar não premia quem comprou mais tempo.
+        // Os pontos voltam a zero, com o bônus de estilo guardado: o placar não premia quem comprou mais tempo.
+        Combate->ColherBonusDeEstilo();
         Combate->CarregarEstado(Combate->VidaMaxima, Combate->GetChi(), 0);
         AoJogadorRenascer.Broadcast(Jogador);
     }
     UPDSInstanciaDoJogo::MedirPor(this, TEXT("continuou"));
     AoContinuar.Broadcast();
     return true;
+}
+
+void APDSDiretorDaFase::DesistirDoContinuar()
+{
+    if (!Continuar.Aberto)
+    {
+        return;
+    }
+    Continuar.Aberto = false;
+    Continuar.Restante = 0.f;
+    TArray<APDSLutador*> Jogadores;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        Jogadores.Add(*It);
+    }
+    EncerrarJogo(Jogadores);
 }
 
 void APDSDiretorDaFase::EncerrarJogo(const TArray<APDSLutador*>& Jogadores)
@@ -1394,6 +1425,7 @@ void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
         FVector Pe = Chefe->GetActorLocation();
         Pe.Z = GetChaoDoOlhar();
         ComecarCameraLentaDoFim(ECameraLenta::Chefe, Pe);
+        bChefeCaiuNaArena = true;
     }
 }
 
@@ -1556,7 +1588,7 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
     MedalhaDaFase = Instancia->RegistrarTempoDaFase(Fase, TempoDeLuta,
         Instancia->EhFaseAvulsa() ? 0 : PontosDoGrupo(Jogadores), bRecordeDeTempo);
     bTemTempoDaFase = true;
-    Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas);
+    Instancia->RegistrarFaseConcluida(Fase, PorIndice, Vidas, Continuar.Usados > 0);
     if (Trilha)
     {
         Trilha->TocarVitoria();

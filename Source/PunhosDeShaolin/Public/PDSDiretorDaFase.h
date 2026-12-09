@@ -178,6 +178,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
     bool AceitarContinuar();
 
+    // Saindo da fase (pela pausa) com a contagem aberta: o fim de jogo vale na hora (recordes e placar).
+    UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
+    void DesistirDoContinuar();
+
     UPROPERTY(BlueprintAssignable, Category = "Fase")
     FPDSAoJogador AoJogadorRenascer;
 
@@ -388,6 +392,7 @@ private:
     // O fim de jogo de verdade: recordes, placar e o AoFimDeJogo (direto, ou quando a contagem do Continuar zera).
     void EncerrarJogo(const TArray<APDSLutador*>& Jogadores);
     PDS::Regras::FContinuar Continuar;
+    bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;

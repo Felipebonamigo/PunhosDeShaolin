@@ -267,6 +267,11 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::VoltarAoMenu:
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();
+        // Saindo no meio do "CONTINUAR?": o fim de jogo vale agora, com recorde e placar.
+        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        {
+            It->DesistirDoContinuar();
+        }
         if (Instancia)
         {
             Instancia->IrParaMenu();

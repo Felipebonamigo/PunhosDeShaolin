@@ -210,7 +210,7 @@ public:
     void IrParaMenu();
 
     // O diretor avisa: fase vencida. Guarda o progresso e o que cada jogador leva. Verdadeiro se era a última.
-    bool RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas);
+    bool RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas, bool bContinuou = false);
 
     // Depois da tela de "fase concluída": a próxima fase ou, depois da última, o menu com a vitória.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Fases")

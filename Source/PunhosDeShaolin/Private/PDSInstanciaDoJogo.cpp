@@ -577,23 +577,25 @@ void UPDSInstanciaDoJogo::FecharIniciais()
     Salvar();
 }
 
-bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas)
+bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLutador*>& Jogadores, const TArray<int32>& Vidas,
+    bool bContinuou)
 {
-    // Os pontos feitos nesta fase (o que cada um tem agora menos o que trouxe) viram experiência do grupo.
+    // Os pontos feitos nesta fase (o que cada um tem agora menos o que trouxe) viram experiência do grupo. Quem
+    // continuou (PC-58) voltou com 0 pontos: tudo o que tem agora foi feito nesta fase.
     int64 PontosNaFase = 0;
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
         if (Jogadores[i] && Jogadores[i]->Combate)
         {
-            const int64 Trouxe = bTemSalvo[i] ? Salvos[i].Pontos : 0;
+            const int64 Trouxe = (bTemSalvo[i] && !bContinuou) ? Salvos[i].Pontos : 0;
             PontosNaFase += FMath::Max<int64>(0, Jogadores[i]->Combate->GetPontos() - Trouxe);
         }
     }
     const FRegrasDaPartida DaPartida = RegrasDaPartida(bFaseAvulsa);
     ExperienciaDaUltimaFase = DaPartida.ContaNoCaminho ? GanharExperiencia(Progresso.Caminho, PontosNaFase) : 0;
 
-    // Ninguém terminou a fase com menos vidas do que trouxe: fase sem perder vida.
-    bool bSemPerderVida = true;
+    // Ninguém terminou a fase com menos vidas do que trouxe: fase sem perder vida (continuar é ter perdido todas).
+    bool bSemPerderVida = !bContinuou;
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
         const int32 Trouxe = bTemSalvo[i] ? Salvos[i].Vidas : VidasIniciais;
