@@ -18,6 +18,7 @@
 #include "PDSArmas.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
+#include "PDSDupla.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -48,6 +49,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoGolpeEmDupla, AActor*, Alvo, int32, Corrente, bool, bLancou);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -354,6 +356,16 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoEsquivar AoEsquivar;
 
+    // Em quem bateu: o golpe pegou o inimigo logo depois do golpe de outro monge (Nucleo/PDSDupla.h). Corrente é a
+    // corrente depois do golpe (2, 3...); bLancou: a corrente completou e o inimigo foi para o alto (o brilho dos
+    // dois punhos, o som do sino).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoGolpeEmDupla AoGolpeEmDupla;
+
+    // A corrente da dupla neste inimigo (0 a 3), para a interface mostrar os dois punhos acendendo.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    int32 GetCorrenteDaDupla() const { return Dupla.Corrente; }
+
     // A nota de estilo mudou (o nome ao lado da barra de vida acende ou apaga).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoMudarNota AoMudarNota;
@@ -604,6 +616,8 @@ private:
     std::vector<PDS::Regras::FPoder> Poderes;
     PDS::Regras::FFuria Furia;
     bool bSegurandoFuria = false;
+    // Em inimigo: quem dos monges bateu por último e a corrente do ataque em dupla.
+    PDS::Regras::FDupla Dupla;
     bool bAtravessando = false;
     void AtualizarFuria(float DeltaTime);
     void AtualizarAtravessar();

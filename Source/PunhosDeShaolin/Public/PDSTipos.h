@@ -257,6 +257,9 @@ struct FPDSFichaDaFase
 
     UPROPERTY(BlueprintReadOnly, Category = "Resultado")
     int32 Armadilhas = 0;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int32 Duplas = 0;
 };
 
 // Um destaque dado na tela de resultado (Data/Destaques.csv).

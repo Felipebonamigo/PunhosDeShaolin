@@ -466,6 +466,7 @@ FPDSFichaDaFase UPDSComponenteCombate::GetFichaDaFase() const
     Saida.Levantou = Dela.Levantou;
     Saida.EsquivasPerfeitas = Dela.EsquivasPerfeitas;
     Saida.Armadilhas = Dela.Armadilhas;
+    Saida.Duplas = Dela.Duplas;
     return Saida;
 }
 
@@ -548,6 +549,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     TempoNoEstado += DeltaTime;
     AvancarCombo(Combo, DeltaTime);
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
+    AvancarDupla(Dupla, DeltaTime);
     AtualizarFuria(DeltaTime);
     AtualizarEsquiva(DeltaTime);
     if (Lado == EPDSLado::Jogador && AvancarEstilo(Estilo, DeltaTime))
@@ -685,6 +687,15 @@ void UPDSComponenteCombate::ProcurarAcertos()
             Entrada = GolpeNoContra(Entrada, Esquiva);
         }
 
+        // Ataque em dupla: a conta vai numa cópia e só fica se o golpe passou (defendido não conta).
+        FDupla DuplaDepois = AlvoCombate->Dupla;
+        FAcertoEmDupla EmDupla;
+        if (Lado == EPDSLado::Jogador)
+        {
+            EmDupla = AnotarGolpeNaDupla(DuplaDepois, Ficha.Jogador);
+            Entrada = GolpeEmDupla(Entrada, EmDupla);
+        }
+
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
         bAcertouNoGolpe = true;
         bAcertouAlguem = true;
@@ -693,6 +704,14 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
             RegistrarEstilo(bNoContra ? EAcaoDeEstilo::Contra : AcaoDoAcerto(GolpeAtual, Resultado.Reacao));
+            AlvoCombate->Dupla = DuplaDepois;
+            if (EmDupla.EmDupla)
+            {
+                RegistrarEstilo(EAcaoDeEstilo::Dupla);
+                UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
+                ++Ficha.Duplas;
+                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca);
+            }
         }
 
         // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
