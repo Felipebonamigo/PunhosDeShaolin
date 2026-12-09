@@ -7,6 +7,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSBestiario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDosQuatro.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSEstatisticas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCreditos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
@@ -3268,6 +3269,57 @@ void Creditos()
     CONFERIR(!AvancarCreditos(Parada, -5.f, false, Altura, Tela) && Parada.Subiu == 0.f);
 }
 
+void EstatisticasDoMenu()
+{
+    CasoAtual = "estatísticas do menu";
+    CONFERIR(TextoDoTempo(0) == "0 s" && TextoDoTempo(59) == "59 s" && TextoDoTempo(60) == "1 min");
+    CONFERIR(TextoDoTempo(3599) == "59 min" && TextoDoTempo(3600) == "1 h 00 min" && TextoDoTempo(11100) == "3 h 05 min");
+    CONFERIR(TextoDoTempo(-5) == "0 s");
+    CONFERIR(TextoDoRelogio(247250) == "4:07.25" && TextoDoRelogio(0) == "0:00.00" && TextoDoRelogio(3723000) == "1:02:03.00");
+    CONFERIR(TextoDoRelogio(999) == "0:00.99");
+    CONFERIR(TextoDoNumero(0) == "0" && TextoDoNumero(999) == "999" && TextoDoNumero(1000) == "1.000");
+    CONFERIR(TextoDoNumero(12345) == "12.345" && TextoDoNumero(1234567) == "1.234.567" && TextoDoNumero(-1000) == "-1.000");
+    CONFERIR(TextoDoNumero(-9223372036854775807LL - 1) == "-9.223.372.036.854.775.808");
+
+    // Progresso vazio: tudo zerado, arenas com traço.
+    FTotaisDasTabelas Totais;
+    Totais.Conquistas = 28;
+    Totais.Fichas = 11;
+    std::vector<FLinhaDeEstatistica> L = LinhasDasEstatisticas(FProgresso(), Totais);
+    auto Valor = [&L](const std::string& Rotulo) {
+        for (const FLinhaDeEstatistica& Linha : L) if (Linha.Rotulo == Rotulo) return Linha.Valor;
+        return std::string("?");
+    };
+    CONFERIR(L.size() == 17);
+    CONFERIR(Valor("Conquistas") == "0 de 28" && Valor("Bestiário") == "0 de 11" && Valor("Sobrevivência") == "—");
+    CONFERIR(Valor("Desafio dos Quatro") == "—" && Valor("Desafio do dia") == "0 dias" && Valor("Tempo jogado") == "0 s");
+    CONFERIR(Valor("História vencida") == "0 vezes");
+    for (const FLinhaDeEstatistica& Linha : L)
+        CONFERIR(Linha.Grupo == "Jornada" || Linha.Grupo == "Combate" || Linha.Grupo == "Coleção" || Linha.Grupo == "Arenas");
+
+    // Com números.
+    FProgresso P;
+    P.Estatisticas.TempoJogado = 7500;
+    P.Estatisticas.Inimigos = 1532;
+    P.Estatisticas.Vitorias = 1;
+    P.Recorde = 254300;
+    P.Conquistas.Ganhas = {"primeiroPasso", "oTemploResiste"};
+    P.Sobrevivencia.Onda = 1;
+    P.Sobrevivencia.Pontos = 4200;
+    P.DesafioDoDia.DiasJogados = 1;
+    P.Quatro.MaisLonge = 2;
+    Totais.FichasReveladas = 4;
+    L = LinhasDasEstatisticas(P, Totais);
+    CONFERIR(Valor("Tempo jogado") == "2 h 05 min" && Valor("Inimigos derrotados") == "1.532");
+    CONFERIR(Valor("História vencida") == "1 vez" && Valor("Recorde de pontos") == "254.300");
+    CONFERIR(Valor("Conquistas") == "2 de 28" && Valor("Bestiário") == "4 de 11");
+    CONFERIR(Valor("Sobrevivência") == "1 onda, 4.200 pontos" && Valor("Desafio do dia") == "1 dia");
+    CONFERIR(Valor("Desafio dos Quatro") == "2 de 4 chefes");
+    P.Quatro.MelhorTempo = 431870;
+    L = LinhasDasEstatisticas(P, Totais);
+    CONFERIR(Valor("Desafio dos Quatro") == "7:11.87");
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3323,6 +3375,7 @@ int main()
     Bestiario();
     DesafioDosQuatro();
     Creditos();
+    EstatisticasDoMenu();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
