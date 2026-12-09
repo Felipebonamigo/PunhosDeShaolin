@@ -15,6 +15,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDoDia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDicas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSGravacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDesenhosDeBotao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
@@ -5005,6 +5006,61 @@ void DesenhosDeBotao()
     CONFERIR(Erros.empty());
 }
 
+void Gravacao()
+{
+    CasoAtual = "gravação";
+    FGravacao G;
+    std::string Proximo;
+    CONFERIR(!AvisoDeSalvandoVisivel(G, 0.0) && !AvisoDeErroVisivel(G, 0.0));
+    // Uma gravação rápida: o aviso fica o tempo mínimo.
+    CONFERIR(PedirGravacao(G, "v1", 10.0));
+    CONFERIR(G.Gravando && AvisoDeSalvandoVisivel(G, 10.0));
+    CONFERIR(!TerminouGravacao(G, true, 10.1, Proximo));
+    CONFERIR(!G.Gravando && G.Gravacoes == 1);
+    CONFERIR(AvisoDeSalvandoVisivel(G, 11.0));
+    CONFERIR(!AvisoDeSalvandoVisivel(G, 10.0 + TempoMinimoDoAviso + 0.01));
+    // Uma lenta: o aviso vai até o fim dela.
+    CONFERIR(PedirGravacao(G, "v2", 20.0));
+    CONFERIR(AvisoDeSalvandoVisivel(G, 25.0));
+    CONFERIR(!TerminouGravacao(G, true, 26.0, Proximo));
+    CONFERIR(!AvisoDeSalvandoVisivel(G, 26.0));
+    // Pedidos no meio: só o mais novo vale, e começa assim que a em curso termina.
+    CONFERIR(PedirGravacao(G, "v3", 30.0));
+    CONFERIR(!PedirGravacao(G, "v4", 30.1));
+    CONFERIR(!PedirGravacao(G, "v5", 30.2));
+    CONFERIR(TerminouGravacao(G, true, 30.3, Proximo) && Proximo == "v5");
+    CONFERIR(G.Gravando && G.EmCurso == "v5" && !G.TemPendente);
+    CONFERIR(G.InicioDoAviso == 30.0);   // o aviso não recomeça no meio
+    CONFERIR(!TerminouGravacao(G, true, 30.4, Proximo));
+    CONFERIR(G.Gravacoes == 4);
+    // Falha: tenta o mesmo de novo, até o limite; depois, o aviso de erro.
+    CONFERIR(PedirGravacao(G, "v6", 40.0));
+    CONFERIR(TerminouGravacao(G, false, 40.1, Proximo) && Proximo == "v6");
+    CONFERIR(TerminouGravacao(G, false, 40.2, Proximo) && Proximo == "v6");
+    CONFERIR(!AvisoDeErroVisivel(G, 40.2));
+    CONFERIR(!TerminouGravacao(G, false, 40.3, Proximo));
+    CONFERIR(!G.Gravando && AvisoDeErroVisivel(G, 41.0) && !AvisoDeErroVisivel(G, 40.3 + TempoDoAvisoDeErro + 0.01));
+    // Falha com um texto mais novo esperando: vai o novo, sem erro.
+    CONFERIR(PedirGravacao(G, "v7", 50.0));
+    CONFERIR(!PedirGravacao(G, "v8", 50.1));
+    CONFERIR(TerminouGravacao(G, false, 50.2, Proximo) && Proximo == "v8");
+    CONFERIR(!TerminouGravacao(G, true, 50.3, Proximo));
+    CONFERIR(!AvisoDeErroVisivel(G, 50.4) && G.Tentativas == 0);
+    // Na hora, sem nada em curso: aviso mínimo e nada pendente.
+    GravarNaHora(G, "v9", 60.0, true);
+    CONFERIR(!G.Gravando && !G.TemPendente && AvisoDeSalvandoVisivel(G, 60.5));
+    // Na hora com uma em segundo plano: o texto novo é regravado depois dela, para a velha não ficar por cima.
+    CONFERIR(PedirGravacao(G, "v10", 70.0));
+    GravarNaHora(G, "v11", 70.1, true);
+    CONFERIR(G.TemPendente && G.Pendente == "v11");
+    CONFERIR(TerminouGravacao(G, true, 70.2, Proximo) && Proximo == "v11");
+    CONFERIR(!TerminouGravacao(G, true, 70.3, Proximo));
+    GravarNaHora(G, "v12", 80.0, false);
+    CONFERIR(AvisoDeErroVisivel(G, 80.1));
+    // Resposta perdida, sem nada em curso: ignorada.
+    CONFERIR(!TerminouGravacao(G, true, 90.0, Proximo) && !G.Gravando);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5089,6 +5145,7 @@ int main()
     Quique();
     ArmadilhasQueFaltavam();
     DesenhosDeBotao();
+    Gravacao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
