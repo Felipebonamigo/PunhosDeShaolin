@@ -40,6 +40,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSDupla.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3624,6 +3625,64 @@ void PassoDaEsquiva()
     CONFERIR(!EsquivaAndando(E));
 }
 
+void CercoDe360()
+{
+    CasoAtual = "cerco de 360";
+    // Um ou dois: os dois lados da tela.
+    CONFERIR((VagasDoCerco(0) == std::vector<float>{0.f, 180.f}) && (VagasDoCerco(1) == std::vector<float>{0.f, 180.f}));
+    CONFERIR(VagasDoCerco(2).size() == 2);
+    // Mais: espaçadas por igual, sempre com uma vaga em cada lado da tela.
+    for (int N = 2; N <= 8; ++N)
+    {
+        const std::vector<float> V = VagasDoCerco(N);
+        CONFERIR(static_cast<int>(V.size()) == N);
+        bool Direita = false, Esquerda = false;
+        float MenorEspaco = 360.f;
+        for (size_t I = 0; I < V.size(); ++I)
+        {
+            CONFERIR(V[I] >= 0.f && V[I] < 360.f);
+            for (size_t J = I + 1; J < V.size(); ++J) MenorEspaco = std::min(MenorEspaco, DistanciaAngular(V[I], V[J]));
+        }
+        for (const float A : V)
+        {
+            Direita = Direita || DistanciaAngular(A, 0.f) <= 180.f / N + 0.01f;
+            Esquerda = Esquerda || DistanciaAngular(A, 180.f) <= 180.f / N + 0.01f;
+        }
+        PERTO(MenorEspaco, 360.f / N);
+        CONFERIR(Direita && Esquerda);
+    }
+    PERTO(DistanciaAngular(350.f, 10.f), 20.f);
+    PERTO(DistanciaAngular(-90.f, 270.f), 0.f);
+
+    // Cada um na vaga mais perto de onde está; ninguém atravessa o monge.
+    const std::vector<float> Quatro = VagasDoCerco(4);     // 0, 90, 180, 270
+    std::vector<int> Vagas = DistribuirVagas({10.f, 170.f, 100.f, 260.f}, Quatro);
+    CONFERIR((Vagas == std::vector<int>{0, 2, 1, 3}));
+    // Dois do mesmo lado: o mais perto fica, o outro pega a vaga vizinha, não a do outro lado.
+    Vagas = DistribuirVagas({5.f, 20.f}, VagasDoCerco(2));
+    CONFERIR((Vagas == std::vector<int>{0, 1}));
+    Vagas = DistribuirVagas({5.f, 20.f, 40.f}, VagasDoCerco(3));     // 90, 210, 330
+    CONFERIR(Vagas.size() == 3 && Vagas[0] != Vagas[1] && Vagas[1] != Vagas[2] && Vagas[0] != Vagas[2]);
+    CONFERIR(DistribuirVagas({}, VagasDoCerco(0)).empty());
+
+    // Ângulos no mundo: a direita da tela é o eixo; para dentro é 90.
+    const FPlano X{1.f, 0.f};
+    PERTO(AnguloEmVolta(FPlano{3.f, 0.f}, X), 0.f);
+    PERTO(AnguloEmVolta(FPlano{0.f, 2.f}, X), 90.f);
+    PERTO(AnguloEmVolta(FPlano{-1.f, 0.f}, X), 180.f);
+    PERTO(AnguloEmVolta(FPlano{0.f, -1.f}, X), 270.f);
+    // Câmera girada: a direita da tela é o Y do mundo.
+    const FPlano Y{0.f, 5.f};
+    PERTO(AnguloEmVolta(FPlano{0.f, 1.f}, Y), 0.f);
+    PERTO(AnguloEmVolta(FPlano{-1.f, 0.f}, Y), 90.f);
+    for (const float G : {0.f, 45.f, 90.f, 200.f, 315.f})
+    {
+        const FPlano D = DirecaoDaVaga(G, Y);
+        PERTO(D.X * D.X + D.Y * D.Y, 1.f);
+        PERTO(DistanciaAngular(AnguloEmVolta(D, Y), G), 0.f);
+    }
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3686,6 +3745,7 @@ int main()
     CorrerEInvestida();
     FuriaECouracado();
     PassoDaEsquiva();
+    CercoDe360();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
