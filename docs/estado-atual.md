@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: perfil portátil para o Switch 2 (PC-78)
+- O jogo escolhe o perfil pela plataforma: completo no PC, PS5 e Xbox; portátil no Switch 2 (metade do sangue no
+  chão, menos jatos e partículas, a mesma jogabilidade). No PC, -Perfil=portatil simula. 4899 conferências.
+
 ## 09/12/2026: confirmar onde a plataforma manda (PC-77)
 - Para o Switch 2: confirmar e voltar da pausa seguem a plataforma (lá o A, à direita, confirma), sem mudar os
   golpes. Marcas {confirmar} e {voltar} para os textos de ajuda. 4883 conferências; ponte não compilada.

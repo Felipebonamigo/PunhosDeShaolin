@@ -7,7 +7,8 @@ Switch 2**. Antes era só PC. O cooperativo local de até 4 na mesma tela é o m
 
 - **PlayStation 5** e **Xbox Series X|S**: alvo a medir. A Epic põe o Lumen a 60 fps nos consoles com qualidade
   reduzida (a escala "épica" mira 30 fps); o Series S aperta também na memória, não só na resolução.
-- **Nintendo Switch 2**: entra, com um perfil de qualidade próprio. O mais provável é sem Lumen (luz pré-calculada
+- **Nintendo Switch 2**: entra, com um perfil de qualidade próprio (o perfil de efeitos já está no código, PC-78:
+  `Nucleo/PDSDesempenho.*`, simulável no PC com `-Perfil=portatil`). O mais provável é sem Lumen (luz pré-calculada
   ou mais simples), menos partículas e sangue mais leve na tela, a mesma jogabilidade e os mesmos números de combate.
   Medir cedo, com o kit, quantos inimigos cabem a 60 fps (o alvo é o mesmo: até 8); se não couber, 30 fps estáveis
   no Switch 2 é decisão do Felipe. O jogo portátil (tela pequena) pede o texto grande ligado por padrão.

@@ -105,7 +105,7 @@ A etapa 1 é a mais importante: ela prova se o fotorrealismo e a animação fica
 
 ## 9. Decisões
 
-Tomadas em 08/12/2026: Unreal Engine 5.8; só PC (mudou em 09/12/2026: PC e consoles); repositório de código público; arte num repositório privado
+Tomadas em 08/12/2026: Unreal Engine 5.8; só PC (mudou em 09/12/2026: PC, PlayStation 5, Xbox Series X|S e Nintendo Switch 2); repositório de código público; arte num repositório privado
 (`PunhosDeShaolin-Arte`).
 
 Pendentes, com o padrão adotado até o Felipe decidir:
