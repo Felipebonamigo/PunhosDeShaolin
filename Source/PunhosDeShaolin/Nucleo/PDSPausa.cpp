@@ -59,6 +59,11 @@ void PausarPorControle(FPausa& Pausa, int Jogador)
     Pausa.Dono = Jogador;
 }
 
+void PausarPorFoco(FPausa& Pausa)
+{
+    if (!Pausa.Pausado) AbrirPausa(Pausa, 0);
+}
+
 void MoverNaPausa(FPausa& Pausa, int Jogador, int Passo)
 {
     if (!EDoDono(Pausa, Jogador) || Passo == 0) return;

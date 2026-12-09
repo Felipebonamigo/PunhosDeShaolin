@@ -34,6 +34,8 @@ EItemDaPausa ItemSelecionado(const FPausa& Pausa);
 EAcaoDaPausa ApertarPausa(FPausa& Pausa, int Jogador);
 // O controle do jogador caiu: pausa com ele de dono (se já estava pausado, a pausa passa a ser dele).
 void PausarPorControle(FPausa& Pausa, int Jogador);
+// A janela do jogo perdeu o foco (alt-tab): pausa com o jogador 1 de dono, como no protótipo. Já pausado, nada muda.
+void PausarPorFoco(FPausa& Pausa);
 // Cima e baixo (Passo -1 ou +1) no menu; na pergunta, qualquer passo troca entre Sim e Não.
 void MoverNaPausa(FPausa& Pausa, int Jogador, int Passo);
 // Confirmar: Continuar e Opções saem na hora; Recomeçar e Menu abrem a pergunta, e só saem com o Sim.

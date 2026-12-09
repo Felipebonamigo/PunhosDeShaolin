@@ -2189,6 +2189,14 @@ void Pausa()
     CONFERIR(P.Dono == 3);
     CONFERIR(ApertarPausa(P, -1) == EAcaoDaPausa::Nada);
     CONFERIR(ItensDaPausa().size() == 4);
+    // A janela perdeu o foco: pausa com o jogador 1; já pausado (por outro), o dono fica.
+    FPausa Foco;
+    PausarPorFoco(Foco);
+    CONFERIR(Foco.Pausado && Foco.Dono == 0);
+    Despausar(Foco);
+    ApertarPausa(Foco, 2);
+    PausarPorFoco(Foco);
+    CONFERIR(Foco.Dono == 2);
 }
 
 void CenasDaHistoria()
