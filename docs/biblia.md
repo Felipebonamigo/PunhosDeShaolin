@@ -454,12 +454,12 @@ para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos
 
 ## 51. Plataformas
 
-PC (Steam), PlayStation 5 e Xbox Series X|S (decisão do Felipe, 09/12/2026); Switch e a geração anterior ficam
-de fora. O jogo é o
+PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2 (decisão do Felipe, 09/12/2026); a geração
+anterior fica de fora. O jogo é o
 mesmo; nos consoles o menu não tem "Sair", o progresso vai no salvo da plataforma e as 35 conquistas viram conquistas
 do Xbox (1000 de gamerscore) e troféus do PlayStation (bronze, prata, ouro e a platina). Detalhes e o que depende do
 cadastro em cada plataforma em `docs/consoles.md`.
 
 ## 52. Fora do escopo por ora
 
-Online, outros heróis, modo versus, celular, Switch e a geração anterior de consoles (PS4, Xbox One).
+Online, outros heróis, modo versus, celular e a geração anterior de consoles (PS4, Xbox One, Switch 1).

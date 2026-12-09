@@ -1,25 +1,32 @@
 # Consoles
 
-**Decisões do Felipe (09/12/2026):** o jogo sai para **PC (Steam), PlayStation 5 e Xbox Series X|S**. Antes era
-só PC. O cooperativo local de até 4 na mesma tela é o mesmo em todos.
+**Decisões do Felipe (09/12/2026):** o jogo sai para **PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo
+Switch 2**. Antes era só PC. O cooperativo local de até 4 na mesma tela é o mesmo em todos.
 
 ## Quais consoles
 
 - **PlayStation 5** e **Xbox Series X|S**: alvo a medir. A Epic põe o Lumen a 60 fps nos consoles com qualidade
   reduzida (a escala "épica" mira 30 fps); o Series S aperta também na memória, não só na resolução.
-- **Fora:** Switch (o 2 provavelmente sem Lumen e com menos efeitos, contra o "muito realismo visual") e a geração
-  anterior (PS4, Xbox One). O núcleo sabe desenhar os botões da Nintendo, mas isso não pede nada a mais.
+- **Nintendo Switch 2**: entra, com um perfil de qualidade próprio. O mais provável é sem Lumen (luz pré-calculada
+  ou mais simples), menos partículas e sangue mais leve na tela, a mesma jogabilidade e os mesmos números de combate.
+  Medir cedo, com o kit, quantos inimigos cabem a 60 fps (o alvo é o mesmo: até 8); se não couber, 30 fps estáveis
+  no Switch 2 é decisão do Felipe. O jogo portátil (tela pequena) pede o texto grande ligado por padrão.
+  Diferenças de controle a resolver: o botão de confirmar da Nintendo é o da direita (A), não o de baixo; um Joy-Con
+  sozinho na horizontal não tem os sete botões nem o analógico direito do jogo. O Switch 2 não tem conquistas da
+  plataforma: lá elas ficam só dentro do jogo.
+- **Fora:** a geração anterior (PS4, Xbox One, Switch 1).
 
 ## O caminho (o que depende do Felipe)
 
-1. **Cadastro de desenvolvedor** nas duas plataformas (PlayStation Partners e ID@Xbox). Em geral pedir é de graça; o PlayStation Partners e o ID@Xbox costumam pedir empresa constituída
+1. **Cadastro de desenvolvedor** nas três plataformas (PlayStation Partners, ID@Xbox e o portal de
+   desenvolvedores da Nintendo). Em geral pedir é de graça; o PlayStation Partners e o ID@Xbox costumam pedir empresa constituída
    (CNPJ), não pessoa física: a conferir no cadastro. Sem isso não há kit, nem
    documentação, nem o código da Unreal para console.
 2. **Kits de desenvolvimento e custos de certificação**: têm preço e regras de cada plataforma. **Nada pago sem o
    Felipe aprovar o item e o preço em reais.** O ID@Xbox às vezes empresta kits; vale perguntar primeiro.
 3. **Código de console da Unreal**: a Epic só libera depois do cadastro aprovado, e ele é confidencial. **Nunca
    entra neste repositório, que é público.** Vai num repositório privado, como a arte (`docs/arte-fora-do-git.md`).
-4. **Classificação indicativa**: a loja do Xbox usa o questionário IARC (que já inclui a ClassInd
+4. **Classificação indicativa**: a loja do Xbox e a da Nintendo usam o questionário IARC (que já inclui a ClassInd
    no Brasil); a PlayStation Store não participa do IARC e pede a classificação de cada região (ESRB, PEGI, ClassInd).
    Com sangue e desmembramento, o provável é 18 anos, e a opção de desligar o sangue provavelmente não muda isso.
 

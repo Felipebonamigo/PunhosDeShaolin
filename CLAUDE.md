@@ -1,6 +1,6 @@
 # Punhos de Shaolin
 
-Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam), PlayStation 5 e Xbox Series X|S.
+Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2.
 Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
 
 O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
@@ -14,8 +14,9 @@ como no protótipo.
 
 ## Decisões do Felipe (08/12/2026)
 
-- Unreal Engine 5.8. Plataformas: **PC (Steam), PlayStation 5 e Xbox Series X|S** (decisão do Felipe, 09/12/2026;
-  antes era só PC). Switch e a geração anterior (PS4, Xbox One) ficam de fora. Ver `docs/consoles.md`. Código de console da
+- Unreal Engine 5.8. Plataformas: **PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2** (decisão do
+  Felipe, 09/12/2026; antes era só PC). A geração anterior (PS4, Xbox One, Switch 1) fica de fora. O Switch 2 pede
+  um perfil de qualidade próprio (ver `docs/consoles.md`). Código de console da
   Unreal e das plataformas é confidencial: **nunca entra neste repositório público**.
 - **Repositório público**, para as Actions do GitHub não custarem. Consequência: **nenhum asset licenciado entra
   aqui** (ver "Arte fora do Git").
@@ -54,7 +55,8 @@ como no protótipo.
    rodar para gerar). Golpes novos do 3D podem ficar em tabelas à parte (`GolpesDosChefes.csv`,
    `GolpesDosPoderes.csv`), lidas junto com a `Golpes.csv`.
 4. **Desempenho:** 60 fps no PC do Felipe e nos consoles com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela;
-   o Xbox Series S é o piso.
+   o Xbox Series S é o piso nos consoles da Sony e da Microsoft; o Switch 2 tem o seu perfil (sem Lumen, menos
+   efeitos, a medir), com a mesma jogabilidade.
 5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos` (cópia
    adaptada do conferidor do Detonauto). Ele não substitui a compilação: a palavra final é do PC. Erro que escapar
    vira regra nova nele.
