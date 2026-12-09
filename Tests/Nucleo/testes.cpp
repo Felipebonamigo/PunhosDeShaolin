@@ -2007,7 +2007,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 29);
+    CONFERIR(Todas.size() == 30);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -3839,6 +3839,12 @@ static void Vasos()
     CONFERIR(ItemDoVaso(EConteudoDoVaso::Pergaminho, true) == EItem::Pergaminho);
     CONFERIR(ItemDoVaso(EConteudoDoVaso::Sorteado, true) == EItem::Cha);
     CONFERIR(ItemDoVaso(EConteudoDoVaso::Sorteado, false) == EItem::Pergaminho);
+    // A conquista dos vasos conta pela medida "vasos" (a ponte soma uma por vaso quebrado).
+    std::vector<std::string> Erros;
+    bool TemConquista = false;
+    for (const FConquista& C : LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros))
+        TemConquista = TemConquista || (C.Medida == "vasos" && C.Meta == 30);
+    CONFERIR(TemConquista && Erros.empty());
 }
 
 // Anúncios, clarões e tremores do protótipo.
