@@ -56,6 +56,23 @@ void APDSControleDoJogador::SetupInputComponent()
         {
             Entrada->BindAction(AcaoMudo, ETriggerEvent::Started, this, &APDSControleDoJogador::ApertouMudo);
         }
+        // O modo foto: os analógicos a cada quadro (Triggered), o ajuste a cada toque.
+        if (AcaoMoverNaFoto)
+        {
+            Entrada->BindAction(AcaoMoverNaFoto, ETriggerEvent::Triggered, this, &APDSControleDoJogador::MoveuNaFoto);
+        }
+        if (AcaoGirarNaFoto)
+        {
+            Entrada->BindAction(AcaoGirarNaFoto, ETriggerEvent::Triggered, this, &APDSControleDoJogador::GirouNaFoto);
+        }
+        if (AcaoSubirNaFoto)
+        {
+            Entrada->BindAction(AcaoSubirNaFoto, ETriggerEvent::Triggered, this, &APDSControleDoJogador::SubiuNaFoto);
+        }
+        if (AcaoAjustarNaFoto)
+        {
+            Entrada->BindAction(AcaoAjustarNaFoto, ETriggerEvent::Started, this, &APDSControleDoJogador::AjustouNaFoto);
+        }
     }
 }
 
@@ -131,6 +148,40 @@ void APDSControleDoJogador::VoltouNaPausa()
     if (APDSModoDeLuta* Modo = GetModo())
     {
         Modo->VoltouNaPausa(GetIndiceDoJogador());
+    }
+}
+
+void APDSControleDoJogador::MoveuNaFoto(const FInputActionValue& Valor)
+{
+    if (APDSModoDeLuta* Modo = GetModo())
+    {
+        Modo->MoverNaFoto(GetIndiceDoJogador(), Valor.Get<FVector2D>());
+    }
+}
+
+void APDSControleDoJogador::GirouNaFoto(const FInputActionValue& Valor)
+{
+    if (APDSModoDeLuta* Modo = GetModo())
+    {
+        Modo->GirarNaFoto(GetIndiceDoJogador(), Valor.Get<FVector2D>());
+    }
+}
+
+void APDSControleDoJogador::SubiuNaFoto(const FInputActionValue& Valor)
+{
+    if (APDSModoDeLuta* Modo = GetModo())
+    {
+        Modo->SubirNaFoto(GetIndiceDoJogador(), Valor.Get<float>());
+    }
+}
+
+void APDSControleDoJogador::AjustouNaFoto(const FInputActionValue& Valor)
+{
+    const float Eixo = Valor.Get<float>();
+    APDSModoDeLuta* Modo = GetModo();
+    if (Modo && FMath::Abs(Eixo) > 0.5f)
+    {
+        Modo->AjustouNaFoto(GetIndiceDoJogador(), Eixo > 0.f ? 1 : -1);
     }
 }
 

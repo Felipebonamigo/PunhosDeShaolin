@@ -44,6 +44,26 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles")
     TObjectPtr<UInputAction> AcaoMudo;
 
+    // O modo foto (APDSModoDeLuta): mapa ligado só no controle do dono da pausa enquanto a foto está aberta, com
+    // prioridade acima do mapa dos monges (os analógicos dele tapam os da pausa). Todas com "Trigger when Paused".
+    // Mover: analógico esquerdo (WASD), eixo 2D; Girar: analógico direito (setas), 2D; Subir: gatilho direito
+    // menos o esquerdo (E e Q), 1D; Ajustar: direcional esquerda e direita (Z e C), 1D. Cima e baixo do
+    // painel, Confirmar (esconder o painel) e Voltar (sair da foto) são as ações da pausa.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Foto")
+    TObjectPtr<UInputMappingContext> MapaDaFoto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Foto")
+    TObjectPtr<UInputAction> AcaoMoverNaFoto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Foto")
+    TObjectPtr<UInputAction> AcaoGirarNaFoto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Foto")
+    TObjectPtr<UInputAction> AcaoSubirNaFoto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Controles|Foto")
+    TObjectPtr<UInputAction> AcaoAjustarNaFoto;
+
     // 0 a 3.
     UFUNCTION(BlueprintPure, Category = "Controles")
     int32 GetIndiceDoJogador() const;
@@ -65,6 +85,10 @@ private:
     void ConfirmouNaPausa();
     void VoltouNaPausa();
     void ApertouMudo();
+    void MoveuNaFoto(const FInputActionValue& Valor);
+    void GirouNaFoto(const FInputActionValue& Valor);
+    void SubiuNaFoto(const FInputActionValue& Valor);
+    void AjustouNaFoto(const FInputActionValue& Valor);
     class APDSModoDeLuta* GetModo() const;
     void LigarMapaDeQuemEstaFora(bool bLigar);
 };

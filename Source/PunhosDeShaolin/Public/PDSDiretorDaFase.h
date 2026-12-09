@@ -347,6 +347,11 @@ private:
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     FVector NoMundo(float Eixo, float Lado) const;
+public:
+    // O ponto que a câmera do grupo olha agora e o chão embaixo dele (para o modo foto).
+    FVector GetOlharDaCamera() const;
+    float GetChaoDoOlhar() const;
+private:
     void Desenhar() const;
     static int32 IndiceDoJogador(const APDSLutador* Jogador);
     void ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const;

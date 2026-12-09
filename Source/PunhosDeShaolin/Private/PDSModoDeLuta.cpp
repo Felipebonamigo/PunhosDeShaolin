@@ -1,12 +1,19 @@
 // PUNHOS DE SHAOLIN — o modo de jogo das fases. Ver PDSModoDeLuta.h.
 #include "PDSModoDeLuta.h"
 
+#include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
+#include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "EnhancedInputSubsystems.h"
+#include "Misc/App.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSControleDoJogador.h"
+#include "PDSDiretorDaFase.h"
 #include "PDSFase.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
@@ -100,6 +107,10 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
 void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
 {
     IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().Remove(AvisoDeAparelho);
+    if (Foto.Aberto)
+    {
+        DevolverCameraDaFoto();
+    }
     if (Pausa.Pausado)
     {
         UGameplayStatics::SetGamePaused(this, false);
@@ -112,6 +123,7 @@ EPDSItemDaPausa APDSModoDeLuta::GetItemDaPausa() const
     switch (PDS::Regras::ItemSelecionado(Pausa))
     {
     case PDS::Regras::EItemDaPausa::Opcoes: return EPDSItemDaPausa::Opcoes;
+    case PDS::Regras::EItemDaPausa::ModoFoto: return EPDSItemDaPausa::ModoFoto;
     case PDS::Regras::EItemDaPausa::RecomecarFase: return EPDSItemDaPausa::RecomecarFase;
     case PDS::Regras::EItemDaPausa::VoltarAoMenu: return EPDSItemDaPausa::VoltarAoMenu;
     case PDS::Regras::EItemDaPausa::Continuar: break;
@@ -121,6 +133,11 @@ EPDSItemDaPausa APDSModoDeLuta::GetItemDaPausa() const
 
 void APDSModoDeLuta::AplicarPausa()
 {
+    // Toda saída da pausa (Continuar, Start do dono, Recomeçar, Menu) devolve antes a câmera ao grupo.
+    if (!Pausa.Pausado && Foto.Aberto)
+    {
+        DevolverCameraDaFoto();
+    }
     UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
     AoMudarPausa.Broadcast();
 }
@@ -143,6 +160,14 @@ void APDSModoDeLuta::NavegouNaPausa(int32 Jogador, int32 Passo)
     {
         return;
     }
+    if (Foto.Aberto)
+    {
+        if (PDS::Regras::MoverNoPainelDaFoto(Foto, Jogador, Passo))
+        {
+            AoMudarModoFoto.Broadcast();
+        }
+        return;
+    }
     PDS::Regras::MoverNaPausa(Pausa, Jogador, Passo);
     AoMudarPausa.Broadcast();
 }
@@ -153,6 +178,14 @@ void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
     {
         return;
     }
+    if (Foto.Aberto)
+    {
+        if (PDS::Regras::AlternarPainelDaFoto(Foto, Jogador))
+        {
+            AoMudarModoFoto.Broadcast();
+        }
+        return;
+    }
     Executar(PDS::Regras::ConfirmarNaPausa(Pausa, Jogador));
     AoMudarPausa.Broadcast();
 }
@@ -161,6 +194,16 @@ void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)
 {
     if (!Pausa.Pausado)
     {
+        return;
+    }
+    if (Foto.Aberto)
+    {
+        // Voltar fecha a foto e devolve o menu da pausa (o jogo continua parado).
+        if (Jogador == Foto.Dono)
+        {
+            DevolverCameraDaFoto();
+            AoMudarPausa.Broadcast();
+        }
         return;
     }
     Executar(PDS::Regras::VoltarNaPausa(Pausa, Jogador));
@@ -181,6 +224,9 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
         return;
     case PDS::Regras::EAcaoDaPausa::AbrirOpcoes:
         AoAbrirOpcoesNaPausa.Broadcast();
+        return;
+    case PDS::Regras::EAcaoDaPausa::AbrirModoFoto:
+        SoltarCameraDaFoto();
         return;
     case PDS::Regras::EAcaoDaPausa::Continuar:
         PDS::Regras::Despausar(Pausa);
@@ -236,8 +282,211 @@ void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPl
         if (Controle && Controle->GetPlatformUserId() == Usuario && Controle->GetPawn())
         {
             PDS::Regras::PausarPorControle(Pausa, UGameplayStatics::GetPlayerControllerID(Controle));
+            // A pausa mudou de dono: a foto do dono antigo fecha, e o menu fica com quem caiu.
+            if (Foto.Aberto && Foto.Dono != Pausa.Dono)
+            {
+                DevolverCameraDaFoto();
+            }
             AplicarPausa();
             return;
         }
     }
+}
+
+// ── Modo foto ────────────────────────────────────────────────────────────────────────────
+
+namespace
+{
+FVector NaUnreal(const PDS::Regras::FPonto3& Ponto)
+{
+    return FVector(Ponto.X, Ponto.Y, Ponto.Z);
+}
+
+PDS::Regras::FPonto3 NoNucleo(const FVector& Ponto)
+{
+    return PDS::Regras::FPonto3{static_cast<float>(Ponto.X), static_cast<float>(Ponto.Y), static_cast<float>(Ponto.Z)};
+}
+} // namespace
+
+static_assert(static_cast<int>(EPDSAjusteDaFoto::Recentrar) + 1 == PDS::Regras::QuantosAjustesDaFoto,
+    "EPDSAjusteDaFoto e EAjusteDaFoto precisam ter os mesmos itens");
+static_assert(static_cast<int>(EPDSFiltroDaFoto::Inverno) + 1 == PDS::Regras::QuantosFiltrosDaFoto,
+    "EPDSFiltroDaFoto e EFiltroDaFoto precisam ter os mesmos itens");
+
+UCameraComponent* APDSModoDeLuta::CameraDaFase() const
+{
+    return DiretorDaFoto ? DiretorDaFoto->Camera.Get() : nullptr;
+}
+
+void APDSModoDeLuta::SoltarCameraDaFoto()
+{
+    if (Foto.Aberto || !Pausa.Pausado)
+    {
+        return;
+    }
+    DiretorDaFoto = nullptr;
+    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    {
+        DiretorDaFoto = *It;
+        break;
+    }
+    UCameraComponent* Camera = CameraDaFase();
+    if (!Camera)
+    {
+        // Sem diretor (a sala de treino, um mapa de teste): não há câmera do grupo para soltar.
+        UE_LOG(LogPunhos, Warning, TEXT("Modo foto: nenhum diretor da fase com câmera no mapa."));
+        return;
+    }
+    LugarAntesDaFoto = Camera->GetComponentLocation();
+    GiroAntesDaFoto = Camera->GetComponentRotation();
+    CampoAntesDaFoto = Camera->FieldOfView;
+    PosAntesDaFoto = Camera->PostProcessSettings;
+    PesoDoPosAntesDaFoto = Camera->PostProcessBlendWeight;
+    PDS::Regras::AbrirModoFoto(Foto, Pausa.Dono, NoNucleo(DiretorDaFoto->GetOlharDaCamera()), DiretorDaFoto->GetChaoDoOlhar(),
+        NoNucleo(LugarAntesDaFoto), GiroAntesDaFoto.Yaw, GiroAntesDaFoto.Pitch, CampoAntesDaFoto);
+    LigarMapaDaFoto(Foto.Dono, true);
+    AplicarFoto(false);
+    AoMudarPausa.Broadcast();
+    AoMudarModoFoto.Broadcast();
+}
+
+void APDSModoDeLuta::DevolverCameraDaFoto()
+{
+    if (!Foto.Aberto)
+    {
+        return;
+    }
+    LigarMapaDaFoto(Foto.Dono, false);
+    if (UCameraComponent* Camera = CameraDaFase())
+    {
+        Camera->SetWorldLocationAndRotation(LugarAntesDaFoto, GiroAntesDaFoto);
+        Camera->SetFieldOfView(CampoAntesDaFoto);
+        Camera->PostProcessSettings = PosAntesDaFoto;
+        Camera->PostProcessBlendWeight = PesoDoPosAntesDaFoto;
+    }
+    PDS::Regras::FecharModoFoto(Foto);
+    DiretorDaFoto = nullptr;
+    AoMudarModoFoto.Broadcast();
+}
+
+void APDSModoDeLuta::AplicarFoto(bool bVarrer)
+{
+    UCameraComponent* Camera = CameraDaFase();
+    if (!Foto.Aberto || !Camera)
+    {
+        return;
+    }
+    // A câmera não atravessa parede: anda até onde bate (o núcleo já a prendeu no raio e acima do chão).
+    FVector Destino = NaUnreal(Foto.Posicao);
+    const FVector Origem = Camera->GetComponentLocation();
+    FHitResult Batida;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(ModoFoto), false, DiretorDaFoto.Get());
+    // Começando já dentro de algo (a câmera do grupo pode estar num galho), deixa sair em vez de prender.
+    if (bVarrer && !Origem.Equals(Destino, 0.1f)
+        && GetWorld()->SweepSingleByChannel(Batida, Origem, Destino, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(12.f), Parametros)
+        && !Batida.bStartPenetrating)
+    {
+        Destino = Batida.Location;
+        Foto.Posicao = NoNucleo(Destino);
+    }
+    Camera->SetWorldLocationAndRotation(Destino, FRotator(Foto.Inclinacao, Foto.Guinada, Foto.Rolagem));
+    Camera->SetFieldOfView(Foto.CampoDeVisao);
+
+    // A pós-produção: parte da que a câmera tinha e soma a da foto por cima.
+    FPostProcessSettings Pos = PosAntesDaFoto;
+    const PDS::Regras::FCorDoFiltro Cor = PDS::Regras::DadosDoFiltro(Foto.Filtro);
+    Pos.bOverride_ColorSaturation = true;
+    Pos.ColorSaturation = FVector4(1.f, 1.f, 1.f, Cor.Saturacao);
+    Pos.bOverride_ColorGain = true;
+    Pos.ColorGain = FVector4(Cor.R, Cor.G, Cor.B, 1.f);
+    Pos.bOverride_ColorContrast = true;
+    Pos.ColorContrast = FVector4(1.f, 1.f, 1.f, Cor.Contraste);
+    Pos.bOverride_VignetteIntensity = true;
+    Pos.VignetteIntensity = Foto.Vinheta;
+    if (Foto.Desfoque > 0.f)
+    {
+        Pos.bOverride_DepthOfFieldFstop = true;
+        Pos.DepthOfFieldFstop = PDS::Regras::AberturaDaFoto(Foto.Desfoque);
+        Pos.bOverride_DepthOfFieldFocalDistance = true;
+        Pos.DepthOfFieldFocalDistance = PDS::Regras::DistanciaDoFoco(Foto);
+    }
+    Camera->PostProcessSettings = Pos;
+    Camera->PostProcessBlendWeight = 1.f;
+}
+
+void APDSModoDeLuta::LigarMapaDaFoto(int32 Jogador, bool bLigar)
+{
+    APDSControleDoJogador* Controle = Cast<APDSControleDoJogador>(UGameplayStatics::GetPlayerControllerFromID(this, Jogador));
+    if (!Controle || !Controle->MapaDaFoto || !Controle->GetLocalPlayer())
+    {
+        return;
+    }
+    if (UEnhancedInputLocalPlayerSubsystem* Subsistema = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controle->GetLocalPlayer()))
+    {
+        // Prioridade alta: os analógicos e gatilhos do mapa da foto tapam os do mapa dos monges.
+        if (bLigar)
+        {
+            Subsistema->AddMappingContext(Controle->MapaDaFoto, 10);
+        }
+        else
+        {
+            Subsistema->RemoveMappingContext(Controle->MapaDaFoto);
+        }
+    }
+}
+
+void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
+{
+    // O jogo está pausado: o tempo que conta é o do quadro de verdade, não o do mundo.
+    if (PDS::Regras::MoverFoto(Foto, Jogador, Analogico.Y, Analogico.X, 0.f, FApp::GetDeltaTime()))
+    {
+        AplicarFoto(true);
+    }
+}
+
+void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
+{
+    if (PDS::Regras::GirarFoto(Foto, Jogador, Analogico.X, Analogico.Y, FApp::GetDeltaTime()))
+    {
+        AplicarFoto(true);
+    }
+}
+
+void APDSModoDeLuta::SubirNaFoto(int32 Jogador, float Valor)
+{
+    if (PDS::Regras::MoverFoto(Foto, Jogador, 0.f, 0.f, Valor, FApp::GetDeltaTime()))
+    {
+        AplicarFoto(true);
+    }
+}
+
+void APDSModoDeLuta::AjustouNaFoto(int32 Jogador, int32 Passo)
+{
+    if (PDS::Regras::AjustarFoto(Foto, Jogador, Passo))
+    {
+        AplicarFoto(false);
+        AoMudarModoFoto.Broadcast();
+    }
+}
+
+EPDSAjusteDaFoto APDSModoDeLuta::GetAjusteDaFoto() const
+{
+    return static_cast<EPDSAjusteDaFoto>(static_cast<uint8>(PDS::Regras::AjusteMarcado(Foto)));
+}
+
+EPDSFiltroDaFoto APDSModoDeLuta::GetFiltroDaFoto() const
+{
+    return static_cast<EPDSFiltroDaFoto>(static_cast<uint8>(Foto.Filtro));
+}
+
+FText APDSModoDeLuta::GetNomeDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const
+{
+    const std::string Nome = PDS::Regras::NomeDoAjusteDaFoto(static_cast<PDS::Regras::EAjusteDaFoto>(static_cast<uint8>(Ajuste)));
+    return FText::FromString(UTF8_TO_TCHAR(Nome.c_str()));
+}
+
+FText APDSModoDeLuta::GetValorDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const
+{
+    const std::string Valor = PDS::Regras::ValorDoAjusteDaFoto(Foto, static_cast<PDS::Regras::EAjusteDaFoto>(static_cast<uint8>(Ajuste)));
+    return FText::FromString(UTF8_TO_TCHAR(Valor.c_str()));
 }

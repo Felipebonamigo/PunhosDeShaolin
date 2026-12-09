@@ -9,16 +9,23 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "Engine/Scene.h"
+#include "PDSModoFoto.h"
 #include "PDSPausa.h"
 #include "PDSTipos.h"
 #include "PDSModoDeLuta.generated.h"
 
+class APDSDiretorDaFase;
 class APDSLutador;
+class UCameraComponent;
 
 // A pausa mudou (abriu, fechou, andou no menu, abriu ou fechou a pergunta): WBP_Pausa relê os getters.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarPausa);
 // O dono escolheu Opções: o Blueprint abre WBP_Opcoes por cima e, ao fechar, chama FecharOpcoesDaPausa.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoAbrirOpcoesNaPausa);
+// O modo foto abriu, fechou, mudou um ajuste ou escondeu o painel: WBP_ModoFoto relê os getters; WBP_Pausa, a
+// interface da luta e as setas dos jogadores somem enquanto EstaNoModoFoto.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarModoFoto);
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSModoDeLuta : public AGameModeBase
@@ -67,6 +74,37 @@ public:
     UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
     bool SimMarcado() const { return Pausa.SimMarcado; }
 
+    // ── Modo foto (Nucleo/PDSModoFoto.h), aberto pela pausa e só do dono dela ───────────────────
+    UPROPERTY(BlueprintAssignable, Category = "Luta|Foto")
+    FPDSAoMudarModoFoto AoMudarModoFoto;
+
+    // Do APDSControleDoJogador: os analógicos (de -1 a 1, a cada quadro em que estão fora do meio), o subir e descer
+    // (gatilhos), e esquerda e direita no painel. Cima e baixo, Confirmar e Voltar chegam pelas funções da pausa.
+    void MoverNaFoto(int32 Jogador, FVector2D Analogico);
+    void GirarNaFoto(int32 Jogador, FVector2D Analogico);
+    void SubirNaFoto(int32 Jogador, float Valor);
+    void AjustouNaFoto(int32 Jogador, int32 Passo);
+
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    bool EstaNoModoFoto() const { return Foto.Aberto; }
+
+    // Confirmar esconde o painel (a foto limpa); de novo, mostra.
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    bool PainelDaFotoEscondido() const { return Foto.Aberto && Foto.PainelEscondido; }
+
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    EPDSAjusteDaFoto GetAjusteDaFoto() const;
+
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    EPDSFiltroDaFoto GetFiltroDaFoto() const;
+
+    // As linhas do painel: "Campo de visão" e "55°", "Filtro" e "Sépia".
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    FText GetNomeDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const;
+
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    FText GetValorDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const;
+
     virtual void StartPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
     virtual UClass* GetDefaultPawnClassForController_Implementation(AController* Controle) override;
@@ -78,6 +116,22 @@ public:
 
 private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);
+
+    // Modo foto: a câmera do diretor da fase, solta. O que ela tinha antes volta ao fechar.
+    void SoltarCameraDaFoto();
+    void DevolverCameraDaFoto();
+    // bVarrer: a câmera anda até a parede que estiver no caminho (Recentrar pula direto).
+    void AplicarFoto(bool bVarrer);
+    void LigarMapaDaFoto(int32 Jogador, bool bLigar);
+    UCameraComponent* CameraDaFase() const;
+    PDS::Regras::FModoFoto Foto;
+    UPROPERTY()
+    TObjectPtr<APDSDiretorDaFase> DiretorDaFoto;
+    FVector LugarAntesDaFoto = FVector::ZeroVector;
+    FRotator GiroAntesDaFoto = FRotator::ZeroRotator;
+    float CampoAntesDaFoto = 55.f;
+    FPostProcessSettings PosAntesDaFoto;
+    float PesoDoPosAntesDaFoto = 1.f;
     void AplicarPausa();
     void QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho);
 

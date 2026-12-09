@@ -272,8 +272,33 @@ enum class EPDSItemDaPausa : uint8
 {
     Continuar,
     Opcoes,
+    ModoFoto,
     RecomecarFase,
     VoltarAoMenu,
+};
+
+// O painel do modo foto (Nucleo/PDSModoFoto.h; mesma ordem do EAjusteDaFoto e do EFiltroDaFoto).
+UENUM(BlueprintType)
+enum class EPDSAjusteDaFoto : uint8
+{
+    CampoDeVisao,
+    Desfoque,
+    Foco,
+    Filtro,
+    Vinheta,
+    Rolagem,
+    Recentrar,
+};
+
+UENUM(BlueprintType)
+enum class EPDSFiltroDaFoto : uint8
+{
+    Natural,
+    PretoEBranco,
+    Sepia,
+    Nanquim,
+    Entardecer,
+    Inverno,
 };
 
 // A ficha de um monge na tela de resultado (PDS::Regras::FFichaDaFase).

@@ -653,6 +653,24 @@ FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
     return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
 }
 
+FVector APDSDiretorDaFase::GetOlharDaCamera() const
+{
+    return NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
+}
+
+float APDSDiretorDaFase::GetChaoDoOlhar() const
+{
+    // O chão de verdade embaixo do ponto olhado (o cenário pode subir e descer); sem nada, a altura do diretor.
+    const FVector Olhar = GetOlharDaCamera();
+    FHitResult Chao;
+    FCollisionObjectQueryParams Objetos(ECC_WorldStatic);
+    if (GetWorld()->LineTraceSingleByObjectType(Chao, Olhar, Olhar - FVector(0.f, 0.f, 2000.f), Objetos))
+    {
+        return Chao.ImpactPoint.Z;
+    }
+    return GetActorLocation().Z;
+}
+
 namespace
 {
 constexpr float RaioDoCercado = 350.f;     // cm
