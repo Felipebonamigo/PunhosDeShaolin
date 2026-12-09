@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: postura e guarda quebrada (PC-67)
+- Cada golpe defendido enche a postura; cheia, a guarda quebra e quem defendia fica aberto. Vale para monges e
+  inimigos; aparar zera. Conquista "Quebra-Muralha" (agora 35) e dica (textos em **rascunho**). Núcleo em
+  `Nucleo/PDSPostura.*`, 4400 conferências; ponte não compilada.
+
 ## 09/12/2026: revisão do PC-66
 - O pisão não é cancelado por quem martela o chute, o segundo sai emendando; cone de 35° e 90 cm para o lado (a
   caixa do acerto alcança); não lança em dupla, não usa a arma, arranca perna (é do pé). 4388 conferências.

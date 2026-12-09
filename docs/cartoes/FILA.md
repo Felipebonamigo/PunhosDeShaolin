@@ -70,6 +70,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-64](PC-64-aprendiz-na-pausa.md) | Captura da pausa com o "Modo Aprendiz" e vídeo de 15 s: três quedas, a dica, ligar pela pausa | nuvem pronta (C++ escrito, não compilado) |
 | [PC-65](PC-65-aparar.md) | Vídeo de 20 s em câmera lenta: aparar o Bruto e o chefe da fase 1, a faísca e o contra-ataque | nuvem pronta (C++ escrito, não compilado) |
 | [PC-66](PC-66-pisao.md) | Vídeo de 15 s: lançar, pisar duas vezes, o terceiro chute sair normal; e o pisão que mata | nuvem pronta (C++ escrito, não compilado) |
+| [PC-67](PC-67-guarda-quebrada.md) | Vídeo de 20 s: quebrar a guarda de um inimigo que defende e ter a do monge quebrada pelo Bruto, com a barra de postura | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

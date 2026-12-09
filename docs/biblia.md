@@ -51,7 +51,7 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 - **Fases do golpe:** preparo, ativo, recuperação (tabela `Data/Golpes.csv`).
 - **Sequência:** o próximo soco só entra na recuperação de um golpe que **acertou**.
 - **Cancelar em especial:** golpe que acertou pode virar poder de chi, se houver chi.
-- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero. No instante do golpe, apara (seção 47).
+- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero, e enche a postura (seção 49). No instante do golpe, apara (seção 47).
 - **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
 - **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
 - **Nota de estilo:** Noviço, Discípulo, Monge, Mestre, Dragão. Sobe variando (repetir rende cada vez menos), cai
@@ -176,8 +176,8 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Trinta e quatro conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
-(inimigos, combo, finalizações, esquivas perfeitas, golpes aparados, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
+Trinta e cinco conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+(inimigos, combo, finalizações, esquivas perfeitas, golpes aparados, guardas quebradas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
@@ -431,6 +431,15 @@ chão. Duas vezes por queda, somando os monges: o caído não vira saco de panca
 fecho brutal do combo, o que o gênero pede. Regras em `Nucleo/PDSPisao.*`; o golpe é `<monge>.pisao` em
 `Data/Golpes.csv`.
 
-## 49. Fora do escopo por ora
+## 49. Postura e guarda quebrada
+
+Cada golpe defendido enche a postura de quem defende (um pouco por golpe, mais pelo peso dele). Cheia, a guarda
+quebra: quem defendia fica aberto, cambaleando, por pouco mais de um segundo (o chefe, metade). Sem defender nada
+por um segundo, a postura esvazia; aparar zera. Vale para os dois lados: o monge que só se esconde atrás da defesa
+quebra, e o inimigo que defende também cai depois de cinco ou seis socos seguidos. O Aprendiz enche mais devagar.
+Uma barra pequena perto do lutador mostra a postura quando ela não está vazia. Conquista "Quebra-Muralha" (30
+guardas abertas). Regras em `Nucleo/PDSPostura.*`.
+
+## 50. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
