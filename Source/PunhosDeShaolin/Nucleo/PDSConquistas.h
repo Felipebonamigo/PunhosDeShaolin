@@ -7,6 +7,9 @@
 //     marca pelo maior valor (AnotarMaximo: "notaMaxima").
 // Uma conquista ganha não se perde (nem no novo jogo); só Apagar o progresso zera. Ficam no mesmo arquivo do
 // progresso, linhas "medida.<nome>=N" e "conquista.<id>=sim". A Steam, quando existir a página, espelha estas.
+// Nos consoles (decisão do Felipe, 09/12/2026), as mesmas viram conquistas do Xbox (coluna Pontos: o gamerscore, que
+// soma 1000 no jogo base) e troféus do PlayStation (coluna Trofeu: bronze, prata ou ouro; a platina a plataforma dá
+// sozinha a quem ganha todos). Ver docs/consoles.md.
 #pragma once
 
 #include "PDSRegras.h"
@@ -20,6 +23,8 @@ namespace PDS
 namespace Regras
 {
 
+enum class ETrofeu { Nenhum, Bronze, Prata, Ouro };
+
 struct FConquista
 {
     std::string Id;
@@ -28,7 +33,16 @@ struct FConquista
     std::string Medida;
     long long Meta = 1;
     bool Oculta = false;        // o nome e a descrição só aparecem depois de ganha
+    int Pontos = 0;             // gamerscore no Xbox
+    ETrofeu Trofeu = ETrofeu::Nenhum;
 };
+
+// Nos consoles: o jogo base soma exatamente isto de gamerscore, cada conquista vale um múltiplo de 5 (5 no mínimo) e
+// toda conquista tem troféu. Devolve o que estiver fora disso (vazio: pronto para cadastrar).
+constexpr int PontosDoJogoBase = 1000;
+constexpr int MenorPontoDeConquista = 5;
+std::vector<std::string> ConferirConquistasParaConsoles(const std::vector<FConquista>& Todas);
+const char* NomeDoTrofeu(ETrofeu Trofeu);
 
 std::vector<FConquista> LerConquistas(const std::string& Csv, std::vector<std::string>& Erros);
 const FConquista* AcharConquista(const std::vector<FConquista>& Todas, const std::string& Id);

@@ -126,7 +126,9 @@ constexpr int NumeroDeItensDoMenu = 15;
 // O menu principal na ordem da tela: Continuar e Novo jogo, os modos, as coleções, Opções, Créditos e Sair.
 // "Continuar" e "Escolher fase" só depois de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.
 // A Sala de Treino, a Sobrevivência e o Desafio do dia ficam sempre (são arenas avulsas, boas para entrar e jogar).
-std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso);
+// Nos consoles não há "Sair": quem fecha o jogo é o sistema (regra das plataformas).
+enum class EPlataforma { PC, Console };
+std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso, EPlataforma Plataforma = EPlataforma::PC);
 
 // O texto do item ("Novo jogo", "Desafio dos Quatro"...).
 std::string NomeDoItemDoMenu(EItemDoMenu Item);

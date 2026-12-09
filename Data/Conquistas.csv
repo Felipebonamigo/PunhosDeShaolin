@@ -1,36 +1,36 @@
-Id,Nome,Descricao,Medida,Meta,Oculta
-primeiroPasso,Primeiro Passo,Conclua a primeira fase.,fasesConcluidas,1,False
-oTemploResiste,O Templo Resiste,Faça o Mestre Sombra fugir.,chefe.mestreSombra,1,False
-couracaPartida,Couraça Partida,Derrote a Grão-Presa.,chefe.graoPresa,1,False
-oGuardiaoDescansa,O Guardião Descansa,Faça o Gigante do Poço se render.,chefe.gigante,1,False
-trezentosAnos,Trezentos Anos,Derrote o Feiticeiro.,chefe.feiticeiro,1,False
-maoAberta,Mão Aberta,Chegue ao Final da Disciplina.,final.disciplina,1,True
-punhoFechado,Punho Fechado,Chegue ao Final da Raiva.,final.raiva,1,True
-cemSombras,Cem Sombras,Derrote 100 inimigos.,inimigos,100,False
-milSombras,Mil Sombras,Derrote 1000 inimigos.,inimigos,1000,False
-chuvaDeGolpes,Chuva de Golpes,Faça um combo de 30 golpes.,maiorCombo,30,False
-semMisericordia,Sem Misericórdia,Faça 50 finalizações.,finalizacoes,50,False
-notaDeDragao,Nota de Dragão,Chegue à nota de estilo Dragão.,notaMaxima,4,False
-folhaAoVento,Folha ao Vento,Faça 25 esquivas perfeitas.,esquivasPerfeitas,25,False
-oCenarioAjuda,O Cenário Ajuda,Jogue 20 inimigos nas armadilhas.,armadilhas,20,False
-ninguemFica,Ninguém Fica,Levante um companheiro caído 10 vezes.,levantou,10,False
-doisComoUm,Dois Como Um,Solte o Golpe Conjunto.,conjuntos,1,False
-golpePerfeito,Golpe Perfeito,Acerte todos os botões de uma cena final de chefe.,cenasPerfeitas,1,False
-mestreDasCenas,Mestre das Cenas,Faça 4 cenas finais perfeitas.,cenasPerfeitas,4,False
-semUmArranhao,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida.,fasesSemMorrer,1,False
-caminhoIngreme,Caminho Íngreme,Vença o jogo no difícil.,vitoria.dificil,1,False
-inabalavel,Inabalável,Vença 10 ondas na Sobrevivência.,sobrevivencia.onda,10,False
-mestreDoTreino,Mestre do Treino,Faça todos os desafios de combo dos dois monges.,desafios,16,False
-ouroEmTudo,Ouro em Tudo,Ganhe ouro no tempo das quatro fases.,medalhasDeOuro,4,False
-cacadorDeElites,Caçador de Elites,Derrote 25 inimigos de elite.,elites,25,False
-todoDia,Todo Dia,Jogue o desafio do dia em 7 dias diferentes.,diasDeDesafio,7,False
-tudoServe,Tudo Serve,Quebre 20 armas do cenário.,armasQuebradas,20,False
-conhecaOInimigo,Conheça o Inimigo,Derrote cada tipo de inimigo ao menos uma vez.,tiposDerrotados,11,False
-osQuatroMestres,Os Quatro Mestres,Vença o Desafio dos Quatro.,quatroVencido,1,False
-irmaosDeTemplo,Irmãos de Templo,Acerte 100 golpes em dupla com outro monge.,duplas,100,False
-oleiroDesastrado,Oleiro Desastrado,Quebre 30 vasos.,vasos,30,False
-iscaDeSombras,Isca de Sombras,Provoque 25 vezes com inimigos por perto.,provocacoes,25,False
-guardiaoDaMemoria,Guardião da Memória,Encontre as 8 relíquias escondidas nas fases.,reliquias,8,False
-mestreDoTemplo,Mestre do Templo,Vença o Caminho do Mestre.,vitoria.mestre,1,False
-maoDeSeda,Mão de Seda,Apare 25 golpes (defenda no instante em que o golpe chega).,aparos,25,False
-quebraMuralha,Quebra-Muralha,Quebre 30 guardas (bata em quem defende até a guarda abrir).,guardasQuebradas,30,False
+Id,Nome,Descricao,Medida,Meta,Oculta,Pontos,Trofeu
+primeiroPasso,Primeiro Passo,Conclua a primeira fase.,fasesConcluidas,1,False,10,bronze
+oTemploResiste,O Templo Resiste,Faça o Mestre Sombra fugir.,chefe.mestreSombra,1,False,15,bronze
+couracaPartida,Couraça Partida,Derrote a Grão-Presa.,chefe.graoPresa,1,False,20,bronze
+oGuardiaoDescansa,O Guardião Descansa,Faça o Gigante do Poço se render.,chefe.gigante,1,False,20,bronze
+trezentosAnos,Trezentos Anos,Derrote o Feiticeiro.,chefe.feiticeiro,1,False,40,ouro
+maoAberta,Mão Aberta,Chegue ao Final da Disciplina.,final.disciplina,1,True,40,ouro
+punhoFechado,Punho Fechado,Chegue ao Final da Raiva.,final.raiva,1,True,40,ouro
+cemSombras,Cem Sombras,Derrote 100 inimigos.,inimigos,100,False,15,bronze
+milSombras,Mil Sombras,Derrote 1000 inimigos.,inimigos,1000,False,30,prata
+chuvaDeGolpes,Chuva de Golpes,Faça um combo de 30 golpes.,maiorCombo,30,False,30,prata
+semMisericordia,Sem Misericórdia,Faça 50 finalizações.,finalizacoes,50,False,30,prata
+notaDeDragao,Nota de Dragão,Chegue à nota de estilo Dragão.,notaMaxima,4,False,30,prata
+folhaAoVento,Folha ao Vento,Faça 25 esquivas perfeitas.,esquivasPerfeitas,25,False,20,bronze
+oCenarioAjuda,O Cenário Ajuda,Jogue 20 inimigos nas armadilhas.,armadilhas,20,False,15,bronze
+ninguemFica,Ninguém Fica,Levante um companheiro caído 10 vezes.,levantou,10,False,15,bronze
+doisComoUm,Dois Como Um,Solte o Golpe Conjunto.,conjuntos,1,False,15,bronze
+golpePerfeito,Golpe Perfeito,Acerte todos os botões de uma cena final de chefe.,cenasPerfeitas,1,False,15,bronze
+mestreDasCenas,Mestre das Cenas,Faça 4 cenas finais perfeitas.,cenasPerfeitas,4,False,40,prata
+semUmArranhao,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida.,fasesSemMorrer,1,False,30,prata
+caminhoIngreme,Caminho Íngreme,Vença o jogo no difícil.,vitoria.dificil,1,False,60,ouro
+inabalavel,Inabalável,Vença 10 ondas na Sobrevivência.,sobrevivencia.onda,10,False,40,prata
+mestreDoTreino,Mestre do Treino,Faça todos os desafios de combo dos dois monges.,desafios,16,False,40,prata
+ouroEmTudo,Ouro em Tudo,Ganhe ouro no tempo das quatro fases.,medalhasDeOuro,4,False,50,ouro
+cacadorDeElites,Caçador de Elites,Derrote 25 inimigos de elite.,elites,25,False,25,bronze
+todoDia,Todo Dia,Jogue o desafio do dia em 7 dias diferentes.,diasDeDesafio,7,False,25,bronze
+tudoServe,Tudo Serve,Quebre 20 armas do cenário.,armasQuebradas,20,False,15,bronze
+conhecaOInimigo,Conheça o Inimigo,Derrote cada tipo de inimigo ao menos uma vez.,tiposDerrotados,11,False,30,prata
+osQuatroMestres,Os Quatro Mestres,Vença o Desafio dos Quatro.,quatroVencido,1,False,50,ouro
+irmaosDeTemplo,Irmãos de Templo,Acerte 100 golpes em dupla com outro monge.,duplas,100,False,20,bronze
+oleiroDesastrado,Oleiro Desastrado,Quebre 30 vasos.,vasos,30,False,10,bronze
+iscaDeSombras,Isca de Sombras,Provoque 25 vezes com inimigos por perto.,provocacoes,25,False,15,bronze
+guardiaoDaMemoria,Guardião da Memória,Encontre as 8 relíquias escondidas nas fases.,reliquias,8,False,40,prata
+mestreDoTemplo,Mestre do Templo,Vença o Caminho do Mestre.,vitoria.mestre,1,False,60,ouro
+maoDeSeda,Mão de Seda,Apare 25 golpes (defenda no instante em que o golpe chega).,aparos,25,False,25,bronze
+quebraMuralha,Quebra-Muralha,Quebre 30 guardas (bata em quem defende até a guarda abrir).,guardasQuebradas,30,False,25,bronze

@@ -60,10 +60,20 @@ std::vector<FConquista> LerConquistas(const std::string& Csv, std::vector<std::s
             else if (Coluna == "Medida") C.Medida = V;
             else if (Coluna == "Meta") { Ok = LerNumeroDoCsv(V, Numero) && Ok; C.Meta = static_cast<long long>(Numero); }
             else if (Coluna == "Oculta") Ok = LerBooleanoDoCsv(V, C.Oculta) && Ok;
+            else if (Coluna == "Pontos") { Ok = LerNumeroDoCsv(V, Numero) && Ok; C.Pontos = static_cast<int>(Numero); }
+            else if (Coluna == "Trofeu")
+            {
+                if (V.empty()) C.Trofeu = ETrofeu::Nenhum;
+                else if (V == "bronze") C.Trofeu = ETrofeu::Bronze;
+                else if (V == "prata") C.Trofeu = ETrofeu::Prata;
+                else if (V == "ouro") C.Trofeu = ETrofeu::Ouro;
+                else { Ok = false; Problema = "troféu desconhecido: " + V; }
+            }
         }
         if (Ok && (!NomeValido(C.Id) || !NomeValido(C.Medida))) { Ok = false; Problema = "id ou medida vazios ou com espaço"; }
         if (Ok && C.Nome.empty()) { Ok = false; Problema = "sem nome"; }
         if (Ok && C.Meta < 1) { Ok = false; Problema = "meta tem de ser pelo menos 1"; }
+        if (Ok && C.Pontos < 0) { Ok = false; Problema = "pontos negativos"; }
         if (Ok && AcharConquista(Todas, C.Id)) { Ok = false; Problema = "id repetido: " + C.Id; }
         if (!Ok)
         {
@@ -73,6 +83,42 @@ std::vector<FConquista> LerConquistas(const std::string& Csv, std::vector<std::s
         Todas.push_back(C);
     }
     return Todas;
+}
+
+std::vector<std::string> ConferirConquistasParaConsoles(const std::vector<FConquista>& Todas)
+{
+    std::vector<std::string> Problemas;
+    int Soma = 0;
+    for (const FConquista& C : Todas)
+    {
+        Soma += C.Pontos;
+        if (C.Pontos < MenorPontoDeConquista || C.Pontos % 5 != 0)
+        {
+            Problemas.push_back(C.Id + ": pontos têm de ser múltiplo de 5, pelo menos 5");
+        }
+        if (C.Trofeu == ETrofeu::Nenhum)
+        {
+            Problemas.push_back(C.Id + ": sem troféu");
+        }
+    }
+    if (Soma != PontosDoJogoBase)
+    {
+        Problemas.push_back("o jogo base soma " + std::to_string(Soma) + " pontos, e tem de somar "
+                            + std::to_string(PontosDoJogoBase));
+    }
+    return Problemas;
+}
+
+const char* NomeDoTrofeu(ETrofeu Trofeu)
+{
+    switch (Trofeu)
+    {
+    case ETrofeu::Bronze: return "bronze";
+    case ETrofeu::Prata: return "prata";
+    case ETrofeu::Ouro: return "ouro";
+    case ETrofeu::Nenhum: break;
+    }
+    return "";
 }
 
 const FConquista* AcharConquista(const std::vector<FConquista>& Todas, const std::string& Id)

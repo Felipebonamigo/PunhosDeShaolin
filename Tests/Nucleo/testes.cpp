@@ -818,6 +818,9 @@ void Progresso()
     CONFERIR(!Tem(Menu, EItemDoMenu::Continuar) && !Tem(Menu, EItemDoMenu::EscolherFase) && !Tem(Menu, EItemDoMenu::DesafioDosQuatro));
     CONFERIR(Tem(Menu, EItemDoMenu::SalaDeTreino) && Tem(Menu, EItemDoMenu::Sobrevivencia) && Tem(Menu, EItemDoMenu::Bestiario) && Tem(Menu, EItemDoMenu::Creditos)
              && Tem(Menu, EItemDoMenu::Placar) && Tem(Menu, EItemDoMenu::Trajes));
+    // No console, o mesmo menu sem "Sair".
+    const std::vector<EItemDoMenu> NoConsole = ItensDoMenu(Novo, EPlataforma::Console);
+    CONFERIR(NoConsole.size() == 11 && !Tem(NoConsole, EItemDoMenu::Sair) && NoConsole.back() == EItemDoMenu::Creditos);
     Novo.FaseAlcancada = 2;
     Menu = ItensDoMenu(Novo);
     CONFERIR(Menu.size() == 14 && Menu[0] == EItemDoMenu::Continuar && Menu[1] == EItemDoMenu::NovoJogo
@@ -2120,6 +2123,24 @@ void Conquistas()
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
     CONFERIR(Todas.size() == 35);
+    // Prontas para os consoles: 1000 de gamerscore, múltiplos de 5, todas com troféu; e as que fecham a história valem ouro.
+    for (const std::string& P : ConferirConquistasParaConsoles(Todas)) std::printf("  console: %s\n", P.c_str());
+    CONFERIR(ConferirConquistasParaConsoles(Todas).empty());
+    for (const char* Id : {"trezentosAnos", "maoAberta", "punhoFechado", "caminhoIngreme", "mestreDoTemplo"})
+    {
+        const FConquista* Q = AcharConquista(Todas, Id);
+        CONFERIR(Q && Q->Trofeu == ETrofeu::Ouro);
+    }
+    {
+        std::vector<FConquista> Ruins = Todas;
+        Ruins[0].Pontos += 3;                   // 1003 e não é múltiplo de 5
+        Ruins[1].Trofeu = ETrofeu::Nenhum;
+        CONFERIR(ConferirConquistasParaConsoles(Ruins).size() == 3);
+        std::vector<std::string> ErrosDoTrofeu;
+        CONFERIR(LerConquistas("Id,Nome,Medida,Meta,Trofeu\na,A,m,1,platina\nb,B,m,1,ouro\n", ErrosDoTrofeu).size() == 1
+                 && ErrosDoTrofeu.size() == 1);
+        CONFERIR(std::string(NomeDoTrofeu(ETrofeu::Prata)) == "prata" && std::string(NomeDoTrofeu(ETrofeu::Nenhum)).empty());
+    }
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)

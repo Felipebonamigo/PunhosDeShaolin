@@ -233,7 +233,7 @@ FDificuldade DificuldadeDoNivel(ENivelDeDificuldade Nivel)
     return FDificuldade::Normal();
 }
 
-std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso)
+std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso, EPlataforma Plataforma)
 {
     std::vector<EItemDoMenu> Itens;
     const bool Andou = Progresso.FaseAlcancada > 1;
@@ -251,7 +251,7 @@ std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso)
     Itens.push_back(EItemDoMenu::Estatisticas);
     Itens.push_back(EItemDoMenu::Opcoes);
     Itens.push_back(EItemDoMenu::Creditos);
-    Itens.push_back(EItemDoMenu::Sair);
+    if (Plataforma == EPlataforma::PC) Itens.push_back(EItemDoMenu::Sair);
     return Itens;
 }
 
