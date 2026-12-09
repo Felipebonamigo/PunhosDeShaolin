@@ -117,6 +117,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")
     bool EhFaseAvulsa() const { return bFaseAvulsa; }
 
+    // O prólogo (roteiro 0.1 e 0.2) toca uma vez, no começo da fase 1 de um Novo jogo. Devolve se ainda devia tocar
+    // e o dá por tocado.
+    bool ConsumirPrologo();
+
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void Sair();
 
@@ -699,6 +703,8 @@ private:
     bool bDesafioDoDia = false;
     bool bDesafioDosQuatro = false;
     bool bFaseAvulsa = false;
+    // Novo jogo começado: a fase 1 abre com o prólogo (não vai para o salvo: continuar não repete).
+    bool bPrologoPendente = false;
     float TempoJogadoQueSobra = 0.f;     // fração de segundo ainda não somada
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.

@@ -330,6 +330,7 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
 {
     Escolha = FEscolha();
     FaseDeInicio = Inicio;
+    bPrologoPendente = false;     // só o Novo jogo liga (depois desta chamada)
     bFaseAvulsa = false;
     for (bool& Tem : bTemSalvo) { Tem = false; }
     bVenceu = false;
@@ -344,6 +345,14 @@ void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre)
     ExperienciaDaUltimaFase = 0;
     Salvar();
     PrepararEscolha(1);
+    bPrologoPendente = true;
+}
+
+bool UPDSInstanciaDoJogo::ConsumirPrologo()
+{
+    const bool bTinha = bPrologoPendente && !bFaseAvulsa;
+    bPrologoPendente = false;
+    return bTinha;
 }
 
 void UPDSInstanciaDoJogo::Continuar()

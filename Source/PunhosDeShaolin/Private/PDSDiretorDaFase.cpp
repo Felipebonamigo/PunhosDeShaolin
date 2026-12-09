@@ -184,8 +184,11 @@ bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria D
         return false;
     }
     EFinalDaCena Final = EFinalDaCena::Disciplina;
-    if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    bool bComPrologo = false;
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
     {
+        // O Novo jogo abre com o prólogo, antes das cenas do começo da fase 1.
+        bComPrologo = Fase == FaseDoPrologo + 1 && Momento == EMomentoDaCena::Comeco && Instancia->ConsumirPrologo();
         Final = Instancia->GetFinalDaHistoria() == EPDSFinal::Raiva ? EFinalDaCena::Raiva : EFinalDaCena::Disciplina;
         // Fase avulsa não decide a história: fora as cenas de um dos finais (a 4.5), que levam aos créditos.
         if (Instancia->EhFaseAvulsa())
@@ -193,7 +196,7 @@ bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria D
             Final = EFinalDaCena::Qualquer;
         }
     }
-    FilaDeCenas = CenasDoMomento(CenasDaHistoria, Fase, Momento, Final);
+    FilaDeCenas = CenasParaTocar(CenasDaHistoria, Fase, Momento, Final, bComPrologo);
     if (FilaDeCenas.empty())
     {
         return false;
