@@ -63,7 +63,7 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
   `ISaveGameSystem::SaveGameAsync` (que cada console implementa com a API nativa), com o aviso de no mínimo 1,5 s e
   o de erro (`Nucleo/PDSGravacao.*`, PC-75); o tempo mínimo do aviso e o prazo da suspensão (a espera de até 1 s ao
   ir para o fundo) de cada plataforma, a conferir no cadastro;
-- o desenho dos botões de cada controle nas dicas e na lista de golpes (PC-76; nas opções, ainda a ligar): o núcleo já escolhe a família (a do
+- o desenho dos botões de cada controle nas dicas e na lista de golpes (PC-76; nas opções, PC-79): o núcleo já escolhe a família (a do
   console manda; no PC, a do último aparelho) e a posição de cada botão (`Nucleo/PDSDesenhosDeBotao.*`, PC-74); os
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);

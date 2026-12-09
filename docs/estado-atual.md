@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: desenho dos botões nas opções (PC-79)
+- A tela de trocar os botões mostra o desenho do aparelho do jogador (no console, só a coluna do controle). Corrigido
+  o escape do texto antes de uma marca nas dicas. 4917 conferências; ponte não compilada.
+
 ## 09/12/2026: perfil portátil para o Switch 2 (PC-78)
 - O jogo escolhe o perfil pela plataforma: completo no PC, PS5 e Xbox; portátil no Switch 2 (metade do sangue no
   chão, menos jatos e partículas, a mesma jogabilidade). No PC, -Perfil=portatil simula. 4899 conferências.
