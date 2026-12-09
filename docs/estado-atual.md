@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-48 ao PC-50
+- Corrigido: a vaga de 90° do cerco caía entre a câmera e o monge (a Unreal é canhota); no santuário só o jogador
+  com o foco da interface conseguia seguir (agora agarrar segue, soco compra e o direcional escolhe, por monge); o
+  menu não tinha Placar nem Trajes, que o PC-36 e o PC-37 pediam.
+
 ## 09/12/2026: o "trás + RT" do poder
 - O monge vira para a mira a 900°/s, então o poder "para trás" quase nunca saía. O núcleo agora lembra para onde
   ele olhava quando o analógico foi para o lado novo e usa esse olhar por 0,4 s (`FOlharAntesDaMira`). A finalização

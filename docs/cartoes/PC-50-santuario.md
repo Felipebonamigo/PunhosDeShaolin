@@ -15,14 +15,18 @@ melhoria e aperta "Seguir"; um volta atrás para comprar mais; quando os dois se
 - `APDSDiretorDaFase`: `AoAbrirSantuario`, `AoSeguirNoSantuario(Jogador, bSeguiu)`, `AoFecharSantuario`,
   `SeguirDoSantuario`, `VoltarAoSantuario`, `JaSeguiuDoSantuario`, `GetTempoQueFaltaNoSantuario`. Fechar o
   resultado abre o santuário quando há; a luta fica parada (como numa cena) até ele fechar.
+- Os botões de cada monge chegam ao santuário (a história rodando engole os botões do lutador): agarrar segue ou
+  volta atrás (no C++); soco ou pulo dispara `AoConfirmarNoSantuario(Jogador)` e o direcional
+  `AoEscolherNoSantuario(Jogador, Direcao)`, para a coluna de cada um andar sem disputar o foco da interface.
 - `UPDSInstanciaDoJogo::GetProximaFase`. As compras já existem: `GetMelhorias`, `GetCustoDaMelhoria`,
   `ComprarMelhoria`.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Santuario`: aberto no `AoAbrirSantuario`, fechado no `AoFecharSantuario`. Uma coluna por jogador presente
-   (a cor dele), com as melhorias, o custo, o nível e um botão "Seguir" que vira "Voltar" depois de apertado. Mostra
-   o tempo que falta.
+   (a cor dele), com as melhorias, o custo, o nível e o aviso "Seguir" (agarrar) que vira "Voltar" depois de
+   apertado. O direcional de cada um anda na sua coluna e o soco compra (`ComprarMelhoria`). Mostra o tempo que
+   falta.
 3. Ensaiar com 2 controles: comprar, seguir, voltar, seguir; a fase 2 abre só quando os dois seguem. Esperar os
    120 s uma vez: segue sozinho.
 4. Conferir que na fase avulsa (Escolher fase), na sobrevivência e depois da última fase não há santuário.

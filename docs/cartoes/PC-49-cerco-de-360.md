@@ -10,7 +10,8 @@ volta do Long (frente, trás e lados), e o golpe direcional (PC-18) fazendo sent
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSCerco.*`: as vagas em volta de cada monge (com um ou dois inimigos, os dois lados da tela,
   como antes; com mais, o círculo inteiro, sempre com uma vaga em cada lado) e quem fica com cada uma (a livre mais
-  perto de onde o inimigo está, o par mais perto primeiro: ninguém atravessa o monge). 3813 conferências.
+  perto de onde o inimigo está, o par mais perto primeiro: ninguém atravessa o monge). 3813 conferências. Com
+  número ímpar, a vaga de 90° fica longe da câmera (corrigido depois da revisão: caía entre a câmera e o monge).
 - `APDSInimigo::PontoNoCerco` (o Aproximar anda até a vaga) e `DireitaDaTela` (a direita da câmera do primeiro
   jogador; o `EixoDoCerco` só vale sem câmera). Os invocados do Feiticeiro nascem nesse eixo também.
 
