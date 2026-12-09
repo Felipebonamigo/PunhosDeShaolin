@@ -33,10 +33,11 @@ struct FFichaDaFase
     int Levantou = 0;               // companheiros que ajudou a levantar
     int EsquivasPerfeitas = 0;
     int Armadilhas = 0;
+    int Duplas = 0;                 // golpes em dupla (PDSDupla.h)
 };
 
 // Uma medida da ficha pelo nome da tabela (pontos, inimigos, finalizacoes, maiorCombo, notaMaxima, danoLevado,
-// quedas, levantou, esquivasPerfeitas, armadilhas). Falso se o nome não existe.
+// quedas, levantou, esquivasPerfeitas, armadilhas, duplas). Falso se o nome não existe.
 bool ValorDaFicha(const FFichaDaFase& Ficha, const std::string& Medida, double& Saida);
 
 struct FDestaque

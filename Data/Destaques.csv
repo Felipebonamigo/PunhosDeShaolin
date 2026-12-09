@@ -7,5 +7,6 @@ intocavel,Intocável,Apanhou menos,danoLevado,menor,150
 folhaAoVento,Folha ao Vento,Mais esquivas perfeitas,esquivasPerfeitas,maior,2
 mestreDoCenario,Mestre do Cenário,Mais inimigos nas armadilhas,armadilhas,maior,2
 estiloDeDragao,Estilo de Dragão,A maior nota de estilo,notaMaxima,maior,3
+doisPunhos,Dois Punhos,Mais golpes em dupla,duplas,maior,5
 cabecaDura,Cabeça-Dura,Caiu mais vezes (e levantou),quedas,maior,2
 oMelhorDaFase,O Melhor da Fase,Mais pontos,pontos,maior,1

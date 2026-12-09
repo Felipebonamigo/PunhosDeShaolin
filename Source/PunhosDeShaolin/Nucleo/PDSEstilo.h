@@ -16,7 +16,7 @@ namespace PDS
 namespace Regras
 {
 
-enum class EAcaoDeEstilo { Soco, Chute, Malabarismo, Arremesso, Armadilha, Especial, Finalizacao, EsquivaPerfeita, Contra };
+enum class EAcaoDeEstilo { Soco, Chute, Malabarismo, Arremesso, Armadilha, Especial, Finalizacao, EsquivaPerfeita, Contra, Dupla };
 
 enum class ENotaDeEstilo { Novico, Discipulo, Monge, Mestre, Dragao };
 constexpr int NumeroDeNotas = 5;

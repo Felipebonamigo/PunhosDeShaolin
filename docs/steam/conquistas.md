@@ -5,7 +5,7 @@ Cadastro no Steamworks (Estatísticas e conquistas): um item por linha, com o no
 Os ícones (desbloqueado e bloqueado, 256×256 JPG) são do PC. Os textos estão em português; o inglês vem com a
 tradução, depois que o Felipe aprovar os textos.
 
-28 conquistas.
+29 conquistas.
 
 | Nome de API | Nome | Descrição | Oculta |
 |---|---|---|---|
@@ -37,3 +37,4 @@ tradução, depois que o Felipe aprovar os textos.
 | `TUDO_SERVE` | Tudo Serve | Quebre 20 armas do cenário. | não |
 | `CONHECA_O_INIMIGO` | Conheça o Inimigo | Derrote cada tipo de inimigo ao menos uma vez. | não |
 | `OS_QUATRO_MESTRES` | Os Quatro Mestres | Vença o Desafio dos Quatro. | não |
+| `IRMAOS_DE_TEMPLO` | Irmãos de Templo | Acerte 100 golpes em dupla com outro monge. | não |

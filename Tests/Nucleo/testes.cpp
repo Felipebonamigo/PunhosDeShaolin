@@ -37,6 +37,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSobrevivencia.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSTrajes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSom.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDupla.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1942,7 +1943,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 28);
+    CONFERIR(Todas.size() == 29);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -2219,7 +2220,7 @@ void ResultadoDaFase()
     std::vector<std::string> Erros;
     const std::vector<FDestaque> Destaques = LerDestaques(LerArquivo("Data/Destaques.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Destaques.size() == 10);
+    CONFERIR(Destaques.size() == 11);
 
     std::vector<std::string> ErrosRuins;
     const std::vector<FDestaque> Ruins = LerDestaques(
@@ -3351,6 +3352,76 @@ void EscolherFase()
     CONFERIR(!Avulsa.AvancaNaHistoria && !Avulsa.ContaNoCaminho && !Avulsa.EntraNoPlacar && !Avulsa.ContaVitoria);
 }
 
+void AtaqueEmDupla()
+{
+    CasoAtual = "ataque em dupla";
+    // Sozinho: a corrente nunca passa de 1 e nunca é dupla.
+    FDupla Sozinho;
+    for (int I = 0; I < 6; ++I)
+    {
+        const FAcertoEmDupla A = AnotarGolpeNaDupla(Sozinho, 0);
+        CONFERIR(!A.EmDupla && !A.Lanca && A.Corrente == 1);
+        AvancarDupla(Sozinho, 0.3f);
+    }
+
+    // Alternando dentro da janela: 1, 2 (dupla), 3, 4 lança e recomeça em 1.
+    FDupla D;
+    CONFERIR(!AnotarGolpeNaDupla(D, 0).EmDupla);
+    AvancarDupla(D, 0.5f);
+    FAcertoEmDupla A = AnotarGolpeNaDupla(D, 1);
+    CONFERIR(A.EmDupla && A.Corrente == 2 && !A.Lanca);
+    AvancarDupla(D, 0.2f);
+    // O mesmo monge de novo mantém a corrente viva, sem dupla e sem subir.
+    A = AnotarGolpeNaDupla(D, 1);
+    CONFERIR(!A.EmDupla && A.Corrente == 2);
+    AvancarDupla(D, 0.7f);
+    A = AnotarGolpeNaDupla(D, 2);
+    CONFERIR(A.EmDupla && A.Corrente == 3 && !A.Lanca);
+    A = AnotarGolpeNaDupla(D, 0);
+    CONFERIR(A.EmDupla && A.Corrente == CorrenteQueLanca && A.Lanca);
+    CONFERIR(D.Corrente == 1 && D.UltimoJogador == 0);
+    A = AnotarGolpeNaDupla(D, 3);
+    CONFERIR(A.EmDupla && A.Corrente == 2 && !A.Lanca);
+
+    // Fora da janela a corrente se desfaz.
+    AvancarDupla(D, JanelaDaDupla + 0.01f);
+    CONFERIR(D.UltimoJogador == -1 && D.Corrente == 0);
+    A = AnotarGolpeNaDupla(D, 1);
+    CONFERIR(!A.EmDupla && A.Corrente == 1);
+    // Exatamente na borda ainda vale; tempo negativo não volta o relógio.
+    AvancarDupla(D, -5.f);
+    AvancarDupla(D, JanelaDaDupla);
+    CONFERIR(AnotarGolpeNaDupla(D, 2).EmDupla);
+
+    // Golpe que não é de monge não mexe em nada.
+    const FDupla Antes = D;
+    A = AnotarGolpeNaDupla(D, -1);
+    CONFERIR(!A.EmDupla && A.Corrente == Antes.Corrente && D.UltimoJogador == Antes.UltimoJogador && D.Desde == Antes.Desde);
+
+    // O bônus: mais dano; no lançamento, sobe em vez de derrubar e nunca menos do que o golpe já lançava.
+    FAcertoEntrada E;
+    E.Dano = 10.f;
+    E.Derruba = true;
+    CONFERIR(GolpeEmDupla(E, FAcertoEmDupla()).Dano == 10.f && GolpeEmDupla(E, FAcertoEmDupla()).Derruba);
+    FAcertoEmDupla Em;
+    Em.EmDupla = true;
+    const FAcertoEntrada Mais = GolpeEmDupla(E, Em);
+    CONFERIR(std::fabs(Mais.Dano - 10.f * BonusDaDupla) < 0.001f && Mais.Derruba && Mais.Lanca == 0.f);
+    Em.Lanca = true;
+    const FAcertoEntrada Sobe = GolpeEmDupla(E, Em);
+    CONFERIR(Sobe.Lanca == LancamentoDaDupla && !Sobe.Derruba);
+    E.Lanca = 1600.f;
+    CONFERIR(GolpeEmDupla(E, Em).Lanca == 1600.f);
+    CONFERIR(ResolverAcerto(Sobe, FAlvo(), FDificuldade::Normal()).Reacao == EReacao::Lancado);
+
+    // Estilo, ficha da fase e destaque.
+    CONFERIR(ValorDaAcao(EAcaoDeEstilo::Dupla) > 0.f);
+    FFichaDaFase Ficha;
+    Ficha.Duplas = 7;
+    double Valor = 0;
+    CONFERIR(ValorDaFicha(Ficha, "duplas", Valor) && Valor == 7);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3408,6 +3479,7 @@ int main()
     Creditos();
     EstatisticasDoMenu();
     EscolherFase();
+    AtaqueEmDupla();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
