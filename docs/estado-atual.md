@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: Caminho do Mestre (PC-62)
+- Novo jogo + depois de vencer a história: melhorias e experiência guardadas, inimigos com 35% mais vida e 25% mais
+  dano, mais elites, final recomeçando; só nas fases da história. Conquista "Mestre do Templo" (agora 33). Núcleo em
+  `Nucleo/PDSCaminhoDoMestre.*`, 4283 conferências; ponte não compilada.
+
 ## 09/12/2026: relíquias escondidas (PC-61)
 - Duas relíquias por fase da história, fora do caminho, guardadas no progresso e lidas numa aba do bestiário; a
   conquista "Guardião da Memória" (agora 32). Núcleo em `Nucleo/PDSReliquias.*`, 4267 conferências; ator

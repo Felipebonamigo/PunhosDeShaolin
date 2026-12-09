@@ -176,7 +176,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Trinta e duas conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Trinta e três conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -395,6 +395,12 @@ pedaço da história do templo que as cenas não contam. Quem passa por cima gua
 se leem no bestiário, na aba "Relíquias". Achar as 8 dá a conquista "Guardião da Memória". Regras em
 `Nucleo/PDSReliquias.*`; a tabela é `Data/Reliquias.csv`.
 
-## 44. Fora do escopo por ora
+## 44. Caminho do Mestre
+
+Depois de vencer a história, o "Novo jogo" oferece o Caminho do Mestre: a história de novo, com as melhorias e a
+experiência guardadas, mas com os inimigos mais duros (35% mais vida, 25% mais dano, por cima da dificuldade) e mais
+elites. O final recomeça do zero. Vencer dá a conquista "Mestre do Templo". Regras em `Nucleo/PDSCaminhoDoMestre.*`.
+
+## 45. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
