@@ -68,6 +68,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-62](PC-62-caminho-do-mestre.md) | Captura do Novo jogo com o "Caminho do Mestre" e vídeo de 30 s da fase 2 nele | nuvem pronta (C++ escrito, não compilado) |
 | [PC-63](PC-63-legendas-de-som.md) | Vídeo de 20 s da fase 1 sem som, com as legendas de som mostrando de onde vem cada ameaça | nuvem pronta (C++ escrito, não compilado) |
 | [PC-64](PC-64-aprendiz-na-pausa.md) | Captura da pausa com o "Modo Aprendiz" e vídeo de 15 s: três quedas, a dica, ligar pela pausa | nuvem pronta (C++ escrito, não compilado) |
+| [PC-65](PC-65-aparar.md) | Vídeo de 20 s em câmera lenta: aparar o Bruto e o chefe da fase 1, a faísca e o contra-ataque | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

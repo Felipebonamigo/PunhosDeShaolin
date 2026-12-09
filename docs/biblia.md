@@ -176,8 +176,8 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Trinta e três conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
-(inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
+Trinta e quatro conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+(inimigos, combo, finalizações, esquivas perfeitas, golpes aparados, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
@@ -415,6 +415,14 @@ dela, e a escolha vale para as fases seguintes. Quem cai 3 vezes na mesma fase s
 disso (uma vez por fase). Ninguém é empurrado: o jogo só oferece. Regras em `Nucleo/PDSPausa.*` e
 `Nucleo/PDSProgresso.*`.
 
-## 47. Fora do escopo por ora
+## 47. Aparar
+
+Defender segura 80% do golpe; defender no instante em que ele chega (0,15 s depois de apertar) é aparar: não tira
+nada, enche chi, deixa quem bateu cambaleando (menos no chefe) e abre a mesma janela de contra-ataque da esquiva
+perfeita. É a resposta de quem prefere ficar parado a sair do lugar: o par da esquiva perfeita. Apertar sem parar
+não apara (a janela só reabre 0,6 s depois); agarrão, armadilha e o golpe imbloqueável do chefe não se aparam. O
+Aprendiz ganha 0,1 s de folga. Conquista "Mão de Seda" (25 aparos). Regras em `Nucleo/PDSAparar.*`.
+
+## 48. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

@@ -5,7 +5,7 @@ Cadastro no Steamworks (Estatísticas e conquistas): um item por linha, com o no
 Os ícones (desbloqueado e bloqueado, 256×256 JPG) são do PC. Os textos estão em português; o inglês vem com a
 tradução, depois que o Felipe aprovar os textos.
 
-33 conquistas.
+34 conquistas.
 
 | Nome de API | Nome | Descrição | Oculta |
 |---|---|---|---|
@@ -42,3 +42,4 @@ tradução, depois que o Felipe aprovar os textos.
 | `ISCA_DE_SOMBRAS` | Isca de Sombras | Provoque 25 vezes com inimigos por perto. | não |
 | `GUARDIAO_DA_MEMORIA` | Guardião da Memória | Encontre as 8 relíquias escondidas nas fases. | não |
 | `MESTRE_DO_TEMPLO` | Mestre do Templo | Vença o Caminho do Mestre. | não |
+| `MAO_DE_SEDA` | Mão de Seda | Apare 25 golpes (defenda no instante em que o golpe chega). | não |

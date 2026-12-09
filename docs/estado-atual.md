@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: aparar (PC-65)
+- Defender no instante em que o golpe chega apara: sem dano, chi, quem bateu cambaleia e abre o contra-ataque.
+  Conquista "Mão de Seda" (agora 34), dica e linha na lista de golpes (textos em **rascunho**). Núcleo em
+  `Nucleo/PDSAparar.*`, 4363 conferências; ponte não compilada.
+
 ## 09/12/2026: revisão do PC-63/64
 - O item "Modo Aprendiz" acha o controle pelo ID e não desliga nada quando o dono não está na escolha; queda com o
   Aprendiz não conta para a oferta. Legendas: o chefe não ganha linha dupla, desligar limpa a tela. 4339 conferências.
