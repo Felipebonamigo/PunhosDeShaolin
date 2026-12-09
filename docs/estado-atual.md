@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: confirmar onde a plataforma manda (PC-77)
+- Para o Switch 2: confirmar e voltar da pausa seguem a plataforma (lá o A, à direita, confirma), sem mudar os
+  golpes. Marcas {confirmar} e {voltar} para os textos de ajuda. 4883 conferências; ponte não compilada.
+- Pergunta para o Felipe: no Switch 2, aceitar um Joy-Con sozinho por jogador (precisaria de um esquema de botões
+  mais simples) ou pedir o par de Joy-Con ou o controle Pro? Padrão até ele decidir: pedir o par ou o Pro.
+
 ## 09/12/2026: plataformas decididas
 - O Felipe decidiu: PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2 (este com perfil de qualidade
   próprio). A geração anterior fica de fora. Próximo passo dele: o cadastro nas três plataformas (`docs/consoles.md`).
