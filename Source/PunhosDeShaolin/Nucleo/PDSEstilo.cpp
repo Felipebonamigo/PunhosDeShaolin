@@ -119,7 +119,7 @@ EAcaoDeEstilo AcaoDoAcerto(const FGolpe& Golpe, EReacao Reacao)
 {
     if (Reacao == EReacao::Malabarismo) return EAcaoDeEstilo::Malabarismo;
     if (Golpe.Chi > 0) return EAcaoDeEstilo::Especial;
-    if (Golpe.Id.compare(0, 5, "chute") == 0) return EAcaoDeEstilo::Chute;
+    if (Golpe.Id.compare(0, 5, "chute") == 0 || Golpe.Id == "pisao") return EAcaoDeEstilo::Chute;
     return EAcaoDeEstilo::Soco;
 }
 

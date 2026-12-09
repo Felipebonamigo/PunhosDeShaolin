@@ -113,6 +113,7 @@ struct FAcertoEntrada
     ENatureza Natureza = ENatureza::Pancada;
     bool ComOPe = false;        // chute, investida, joelhada: o golpe arranca perna, não braço
     bool Especial = false;      // poder de chi: mais chance de arrancar
+    bool NoChao = false;        // o pisão no caído (Nucleo/PDSPisao.h): resolve com ResolverPisao
 };
 
 enum class EReacao

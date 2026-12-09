@@ -7,6 +7,7 @@ long.chuteAereo,long,chuteAereo,,normal,,10,0,0.05,0.28,0.45,180,325,800,0,0,0,0
 long.investida,long,investida,,normal,,14,0,0.08,0.24,0.55,205,250,1100,0,1000,0,0,0.07,0,True,False,False,,VOO DO DRAGÃO,chute,0
 long.especial,long,especial,Sopro do Dragão,projetil,fogo,22,30,0.22,0,0.62,0,238,800,0,0,1600,0,0,0,True,False,False,,,fogo,0
 long.joelhada,long,joelhada,,normal,,7,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco,0
+long.pisao,long,pisao,,normal,,9,0,0.16,0.08,0.5,200,238,0,0,0,0,0,0.08,0.6,False,False,False,,,chute,0
 shen.soco1,shen,soco1,,normal,,7,0,0.07,0.09,0.3,205,225,225,0,0,0,0,0.03,0,False,False,False,shen.soco2,,bastao,0
 shen.soco2,shen,soco2,,normal,,7,0,0.07,0.09,0.3,215,225,275,0,0,0,0,0.03,0,False,False,False,shen.soco3,,bastao,0
 shen.soco3,shen,soco3,,normal,,12,0,0.12,0.1,0.5,225,250,400,1500,0,0,0,0.06,0,False,False,False,,LANÇOU!,bastao,0
@@ -15,6 +16,7 @@ shen.chuteAereo,shen,chuteAereo,,normal,,12,0,0.06,0.26,0.45,200,325,800,0,0,0,0
 shen.investida,shen,investida,,normal,,16,0,0.08,0.22,0.55,260,250,1150,0,900,0,0,0.07,0,True,False,False,,ESTOCADA,bastao,0
 shen.especial,shen,especial,Tempestade do Bastão,giro,,9,35,0.1,0.5,0.75,250,275,650,0,0,0,0.16,0.03,0,False,True,True,,,bastao,0
 shen.joelhada,shen,joelhada,,normal,,8,0,0.08,0.06,0.32,125,213,0,0,0,0,0,0.03,0,False,False,False,,,soco,0
+shen.pisao,shen,pisao,,normal,,10,0,0.18,0.08,0.55,210,238,0,0,0,0,0,0.08,0.6,False,False,False,,,chute,0
 sombra.soco1,sombra,soco1,,normal,,6,0,0.18,0.1,0.5,145,213,300,0,0,0,0,0.02,0,False,False,False,,,soco,3
 sombra.chute,sombra,chute,,normal,,9,0,0.26,0.1,0.68,180,225,700,0,0,0,0,0.04,0,True,False,False,,,chute,1
 garra.soco1,garra,soco1,,normal,,9,0,0.16,0.1,0.48,160,225,350,0,0,0,0,0.03,0,False,False,False,,,lamina,3

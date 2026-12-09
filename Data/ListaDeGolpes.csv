@@ -6,6 +6,7 @@ todos,basicos,Golpe aéreo,pular soco,"No ar, soco ou chute: pega quem está no 
 todos,basicos,Golpe direcional,mira,"Um toque no analógico direito gira o monge e golpeia para aquele lado."
 todos,basicos,Defesa,defender,Segura só o que vem pela frente; o golpe tira bem menos.
 todos,basicos,Esquiva,direcao+defender,"Invulnerável no meio do passo; escapar de um golpe ali é a esquiva perfeita."
+todos,basicos,Pisão,chute,"Parado, com um inimigo caído à frente, o chute vira pisão: só pega quem está no chão, duas vezes por queda."
 todos,basicos,Aparar,defender,"Defender no instante em que o golpe chega: não perde nada, ganha chi e quem bateu fica aberto para o contra."
 todos,basicos,Fúria,furia+especial,"Com o chi cheio: mais dano, mais rapidez e ninguém interrompe."
 todos,agarrao,Agarrar,agarrar,Segura o inimigo à frente.

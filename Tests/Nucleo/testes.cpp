@@ -55,6 +55,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDoMestre.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSLegendasDeSom.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAparar.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSPisao.h"
 
 #include <algorithm>
 #include <cmath>
@@ -342,7 +343,7 @@ void TabelaDoJogo()
     for (const char* Heroi : { "long", "shen" })
     {
         const std::string H = Heroi;
-        for (const char* Golpe : { "soco1", "soco2", "soco3", "chute", "chuteAereo", "investida", "especial", "joelhada" })
+        for (const char* Golpe : { "soco1", "soco2", "soco3", "chute", "chuteAereo", "investida", "especial", "joelhada", "pisao" })
             Conferir(AcharGolpe(Golpes, H + "." + Golpe) != nullptr, (H + "." + Golpe + " existe").c_str(), __LINE__);
     }
     const FGolpe* Sopro = AcharGolpe(Golpes, "long.especial");
@@ -3548,7 +3549,7 @@ void ListaDeGolpes()
 
     std::vector<std::string> Erros;
     const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros);
-    CONFERIR(Erros.empty() && Linhas.size() == 16);
+    CONFERIR(Erros.empty() && Linhas.size() == 17);
     std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
     const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
     Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());
@@ -3560,7 +3561,7 @@ void ListaDeGolpes()
     for (const char* Monge : {"long", "shen"})
     {
         const std::vector<FEntradaDaLista> Capitulo1 = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 1);
-        CONFERIR(Capitulo1.size() == 16 + 3 + 4);
+        CONFERIR(Capitulo1.size() == 17 + 3 + 4);
         // Na ordem dos grupos; todo comando é legível e todo poder tem nome e custo.
         int GrupoAntes = 0, Trancados = 0;
         for (const FEntradaDaLista& E : Capitulo1)
@@ -4556,6 +4557,47 @@ void Aparar()
     CONFERIR(Achou);
 }
 
+void Pisao()
+{
+    CasoAtual = "pisão";
+    const FPlano Frente{ 1.f, 0.f };
+    const std::vector<FPlano> Nenhum;
+    const std::vector<FPlano> AFrente{ { 120.f, 10.f } };
+    const std::vector<FPlano> Atras{ { -120.f, 0.f } };
+    const std::vector<FPlano> Longe{ { AlcanceDoPisao + 50.f, 0.f } };
+    // De pé, parado, caído à frente: pisão. Sem caído, longe, atrás, no ar ou correndo: o chute de sempre.
+    CONFERIR(GolpeDoChuteOuPisao(false, false, AFrente, Frente) == "pisao");
+    CONFERIR(GolpeDoChuteOuPisao(false, false, Nenhum, Frente) == "chute");
+    CONFERIR(GolpeDoChuteOuPisao(false, false, Longe, Frente) == "chute");
+    CONFERIR(GolpeDoChuteOuPisao(false, false, Atras, Frente) == "chute");
+    CONFERIR(GolpeDoChuteOuPisao(true, false, AFrente, Frente) == "chuteAereo");
+    CONFERIR(GolpeDoChuteOuPisao(false, true, AFrente, Frente) == "investida");
+    // Duas vezes por queda.
+    CONFERIR(AguentaPisao(0) && AguentaPisao(1) && !AguentaPisao(2));
+    // O acerto: tira o dano, não levanta nem empurra; se mata, morto.
+    FAcertoEntrada Golpe;
+    Golpe.Dano = 9.f;
+    Golpe.NoChao = true;
+    FAlvo Caido;
+    Caido.Vida = 30.f;
+    FAcertoResultado R = ResolverPisao(Golpe, Caido);
+    CONFERIR(R.Reacao == EReacao::Aguentou && R.DanoAplicado == 9.f && R.VidaRestante == 21.f);
+    CONFERIR(R.VelocidadeHorizontal == 0.f && R.VelocidadeVertical == 0.f && R.Forte);
+    Caido.Vida = 5.f;
+    R = ResolverPisao(Golpe, Caido);
+    CONFERIR(R.Reacao == EReacao::Morto && R.VidaRestante == 0.f);
+    // A tabela tem o pisão dos dois monges, sem lançar nem empurrar.
+    std::vector<std::string> Erros;
+    const std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    for (const char* Chave : { "long.pisao", "shen.pisao" })
+    {
+        const FGolpe* G = AcharGolpe(Golpes, Chave);
+        CONFERIR(G && G->Dano > 0.f && G->Lanca == 0.f && G->Recuo == 0.f && !G->Derruba && G->PesoIa == 0.f);
+        CONFERIR(G && G->Alcance >= AlcanceDoPisao);
+        CONFERIR(G && AcaoDoAcerto(*G, EReacao::Aguentou) == EAcaoDeEstilo::Chute);
+    }
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4635,6 +4677,7 @@ int main()
     CaminhoDoMestre();
     LegendasDeSom();
     Aparar();
+    Pisao();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
