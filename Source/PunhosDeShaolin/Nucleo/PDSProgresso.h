@@ -107,10 +107,21 @@ void ApagarProgresso(FProgresso& Progresso);
 FDificuldade DificuldadeDoNivel(ENivelDeDificuldade Nivel);
 
 // ── Menu ─────────────────────────────────────────────────────────────────────────────────
-enum class EItemDoMenu { NovoJogo, Continuar, Opcoes, Sair };
+// Os novos vão depois de Sair, para os valores antigos não mudarem (a ponte espelha a ordem).
+enum class EItemDoMenu
+{
+    NovoJogo, Continuar, Opcoes, Sair,
+    EscolherFase, Sobrevivencia, DesafioDoDia, DesafioDosQuatro, Conquistas, Bestiario, Estatisticas, Creditos,
+};
+constexpr int NumeroDeItensDoMenu = 12;
 
-// "Continuar" só aparece depois de passar da fase 1.
+// O menu principal na ordem da tela: Continuar e Novo jogo, os modos, as coleções, Opções, Créditos e Sair.
+// "Continuar" e "Escolher fase" só depois de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.
+// A Sobrevivência e o Desafio do dia ficam sempre (são arenas avulsas, boas para entrar e jogar).
 std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso);
+
+// O texto do item ("Novo jogo", "Desafio dos Quatro"...).
+std::string NomeDoItemDoMenu(EItemDoMenu Item);
 
 // ── Escolha dos monges ───────────────────────────────────────────────────────────────────
 // Até 4 jogadores na mesma tela. O jogador 1 está sempre dentro; os outros entram com o próprio botão (já num

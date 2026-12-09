@@ -791,11 +791,28 @@ void Progresso()
     PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Facil).Vida, 0.7f);
     PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Dificil).Dano, 1.4f);
 
-    // Menu: "Continuar" só depois da fase 1.
+    // Menu: "Continuar" e "Escolher fase" só depois da fase 1; o Desafio dos Quatro só depois de vencer.
     FProgresso Novo;
-    CONFERIR(ItensDoMenu(Novo).size() == 3 && ItensDoMenu(Novo)[0] == EItemDoMenu::NovoJogo);
+    auto Tem = [](const std::vector<EItemDoMenu>& Itens, EItemDoMenu Item)
+    { return std::find(Itens.begin(), Itens.end(), Item) != Itens.end(); };
+    std::vector<EItemDoMenu> Menu = ItensDoMenu(Novo);
+    CONFERIR(Menu.size() == 9 && Menu.front() == EItemDoMenu::NovoJogo && Menu.back() == EItemDoMenu::Sair);
+    CONFERIR(!Tem(Menu, EItemDoMenu::Continuar) && !Tem(Menu, EItemDoMenu::EscolherFase) && !Tem(Menu, EItemDoMenu::DesafioDosQuatro));
+    CONFERIR(Tem(Menu, EItemDoMenu::Sobrevivencia) && Tem(Menu, EItemDoMenu::Bestiario) && Tem(Menu, EItemDoMenu::Creditos));
     Novo.FaseAlcancada = 2;
-    CONFERIR(ItensDoMenu(Novo).size() == 4 && ItensDoMenu(Novo)[1] == EItemDoMenu::Continuar);
+    Menu = ItensDoMenu(Novo);
+    CONFERIR(Menu.size() == 11 && Menu[0] == EItemDoMenu::Continuar && Menu[1] == EItemDoMenu::NovoJogo
+             && Menu[2] == EItemDoMenu::EscolherFase);
+    Novo.Estatisticas.Vitorias = 1;
+    Menu = ItensDoMenu(Novo);
+    CONFERIR(Menu.size() == static_cast<size_t>(NumeroDeItensDoMenu) && Tem(Menu, EItemDoMenu::DesafioDosQuatro));
+    // Nenhum repetido e todos com nome.
+    for (size_t I = 0; I < Menu.size(); ++I)
+    {
+        CONFERIR(!NomeDoItemDoMenu(Menu[I]).empty());
+        for (size_t J = I + 1; J < Menu.size(); ++J) CONFERIR(Menu[I] != Menu[J]);
+    }
+    CONFERIR(NomeDoItemDoMenu(EItemDoMenu::Bestiario) == "Bestiário");
 
     // De uma fase para a outra: pelo menos metade da vida.
     FJogadorSalvo Salvo; Salvo.Vida = 20;

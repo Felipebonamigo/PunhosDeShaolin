@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — progresso e escolha. Ver PDSProgresso.h.
 #include "PDSProgresso.h"
 
+#include "PDSDesafioDosQuatro.h"
+
 #include <algorithm>
 #include <cstdlib>
 
@@ -218,11 +220,41 @@ FDificuldade DificuldadeDoNivel(ENivelDeDificuldade Nivel)
 
 std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso)
 {
-    std::vector<EItemDoMenu> Itens = { EItemDoMenu::NovoJogo };
-    if (Progresso.FaseAlcancada > 1) Itens.push_back(EItemDoMenu::Continuar);
+    std::vector<EItemDoMenu> Itens;
+    const bool Andou = Progresso.FaseAlcancada > 1;
+    if (Andou) Itens.push_back(EItemDoMenu::Continuar);
+    Itens.push_back(EItemDoMenu::NovoJogo);
+    if (Andou) Itens.push_back(EItemDoMenu::EscolherFase);
+    Itens.push_back(EItemDoMenu::Sobrevivencia);
+    Itens.push_back(EItemDoMenu::DesafioDoDia);
+    if (DesafioDosQuatroLiberado(Progresso.Estatisticas.Vitorias)) Itens.push_back(EItemDoMenu::DesafioDosQuatro);
+    Itens.push_back(EItemDoMenu::Conquistas);
+    Itens.push_back(EItemDoMenu::Bestiario);
+    Itens.push_back(EItemDoMenu::Estatisticas);
     Itens.push_back(EItemDoMenu::Opcoes);
+    Itens.push_back(EItemDoMenu::Creditos);
     Itens.push_back(EItemDoMenu::Sair);
     return Itens;
+}
+
+std::string NomeDoItemDoMenu(EItemDoMenu Item)
+{
+    switch (Item)
+    {
+    case EItemDoMenu::NovoJogo: return "Novo jogo";
+    case EItemDoMenu::Continuar: return "Continuar";
+    case EItemDoMenu::Opcoes: return "Opções";
+    case EItemDoMenu::Sair: return "Sair";
+    case EItemDoMenu::EscolherFase: return "Escolher fase";
+    case EItemDoMenu::Sobrevivencia: return "Sobrevivência";
+    case EItemDoMenu::DesafioDoDia: return "Desafio do dia";
+    case EItemDoMenu::DesafioDosQuatro: return "Desafio dos Quatro";
+    case EItemDoMenu::Conquistas: return "Conquistas";
+    case EItemDoMenu::Bestiario: return "Bestiário";
+    case EItemDoMenu::Estatisticas: return "Estatísticas";
+    case EItemDoMenu::Creditos: return "Créditos";
+    }
+    return "";
 }
 
 namespace
