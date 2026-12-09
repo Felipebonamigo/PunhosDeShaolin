@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e oito conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e nove conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -294,6 +294,13 @@ Do menu, qualquer fase da história já liberada pode ser jogada de novo, avulsa
 estatísticas e as conquistas, mas a história fica como está (não libera fase, não muda o final, não dá experiência,
 não entra no placar). No fim, volta ao menu. Regras em `Nucleo/PDSEscolherFase.*`.
 
-## 29. Fora do escopo por ora
+## 29. Ataque em dupla
+
+Dois monges que batem no mesmo inimigo, um logo depois do outro (até 0,8 s), fazem golpe em dupla: 15% a mais de
+dano, e a corrente sobe a cada troca de monge. Na quarta troca, o inimigo vai para o alto e os dois emendam no ar.
+Sozinho não há dupla; golpe defendido não conta. Vale estilo, o destaque "Dois Punhos" e a conquista "Irmãos de
+Templo". Regras em `Nucleo/PDSDupla.*`.
+
+## 30. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

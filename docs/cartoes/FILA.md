@@ -48,6 +48,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-42](PC-42-creditos.md) | Vídeo de 30 s: os créditos subindo depois do final e pelo menu, segurar acelera | nuvem pronta (C++ escrito, não compilado) |
 | [PC-43](PC-43-estatisticas.md) | Captura da tela de estatísticas com os números da jornada | nuvem pronta (C++ escrito, não compilado) |
 | [PC-44](PC-44-escolher-fase.md) | Vídeo de 30 s: escolher a fase 2 no menu, ganhar a medalha e vê-la na lista | nuvem pronta (C++ escrito, não compilado) |
+| [PC-45](PC-45-ataque-em-dupla.md) | Vídeo de 40 s com 2 monges: socos alternados numa Sombra, os punhos acendendo, o lançamento no quarto golpe e o destaque "Dois Punhos" | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

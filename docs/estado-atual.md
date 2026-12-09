@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-45 na nuvem (ataque em dupla)
+- Núcleo `Nucleo/PDSDupla.*`, testado: dois monges alternando no mesmo inimigo ganham dano e, na quarta troca,
+  lançam. Destaque "Dois Punhos" e conquista "Irmãos de Templo" (29 conquistas). 3483 conferências.
+
 ## 09/12/2026: PC-44 na nuvem (escolher fase)
 - Núcleo `Nucleo/PDSEscolherFase.*`, testado: rejogar uma fase liberada em partida avulsa, que não mexe na
   história, no final, na experiência nem no placar; tempo e medalha valem. 3459 conferências.
