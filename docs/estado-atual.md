@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-48 na nuvem (menu completo) e a bíblia comparada com o código
+- Uma varredura da bíblia contra o código achou 9 diferenças. Corrigidas na nuvem: a Fúria e o Couraçado eram
+  interrompidos; a esquiva andava cerca de 1 m em vez de 380 cm; pulo, Fúria e direcional não adiantavam a fala; o
+  menu só tinha 4 itens (PC-48, com a Sala de Treino, que não tinha entrada). Ficam para os próximos cartões: o
+  cerco só por dois lados; a câmera que não se afasta na arena; o "para trás" do poder e da finalização difícil de
+  sair; o santuário entre as fases; os vasos quebráveis do protótipo.
+
 ## 09/12/2026: PC-47 na nuvem (correr e investida)
 - Achado: no 3D o monge não corria (andar fixo, coluna Corrida sem uso) e a investida dos monges não tinha botão.
   Núcleo `Nucleo/PDSCorrida.*`, testado; a ponte acerta a velocidade a cada quadro (Fúria incluída). 3622
