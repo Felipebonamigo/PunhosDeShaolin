@@ -1,7 +1,7 @@
 Name,Fase,NomeDaFase,Ordem,Distancia,Inimigos,Chefe
 fase1.onda1,1,Pátio do Templo,1,1250,sombrax2,
 fase1.onda2,1,Pátio do Templo,2,2875,sombrax3,
-fase1.onda3,1,Pátio do Templo,3,4625,sombrax2 garrax1,
+fase1.onda3,1,Pátio do Templo,3,4625,sombrax2 garrax1 arqueirox1,
 fase1.onda4,1,Pátio do Templo,4,6625,sombrax2,mestreSombra
 fase2.onda1,2,Floresta Viva,1,1125,loboRaizx3,
 fase2.onda2,2,Floresta Viva,2,2750,sombrax2 arqueirox1,

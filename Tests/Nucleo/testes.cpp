@@ -682,15 +682,15 @@ void Fase()
     CONFERIR(DoPatio.size() == 4);
     if (DoPatio.size() != 4) return;
     CONFERIR(DoPatio[0].Distancia < DoPatio[1].Distancia && DoPatio[3].Chefe == "mestreSombra");
-    CONFERIR(QuemNasce(DoPatio[2], 1).size() == 3);       // sombrax2 garrax1
-    CONFERIR(QuemNasce(DoPatio[2], 2).size() == 4);       // dois jogadores: um a mais...
+    CONFERIR(QuemNasce(DoPatio[2], 1).size() == 4);       // sombrax2 garrax1 arqueirox1
+    CONFERIR(QuemNasce(DoPatio[2], 2).size() == 5);       // dois jogadores: um a mais...
     CONFERIR(QuemNasce(DoPatio[2], 2).back() == "sombra"); // ...do primeiro tipo
     FOnda SoChefe; SoChefe.Chefe = "feiticeiro";
     CONFERIR(QuemNasce(SoChefe, 1).empty() && QuemNasce(SoChefe, 2).size() == 1);
     // Até 4 jogadores: um a mais por jogador, revezando os tipos da onda; acima de 4 não cresce.
     const std::vector<std::string> Quatro = QuemNasce(DoPatio[2], 4);
-    CONFERIR(Quatro.size() == 6 && Quatro[3] == "sombra" && Quatro[4] == "garra" && Quatro[5] == "sombra");
-    CONFERIR(QuemNasce(DoPatio[2], 9).size() == 6);
+    CONFERIR(Quatro.size() == 7 && Quatro[4] == "sombra" && Quatro[5] == "garra" && Quatro[6] == "arqueiro");
+    CONFERIR(QuemNasce(DoPatio[2], 9).size() == 7);
     CONFERIR(QuemNasce(SoChefe, 4).size() == 3);
 
     // Andar a fase inteira.
@@ -2354,6 +2354,17 @@ void CenasDaHistoria()
     CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Raiva) == std::vector<std::string>{"4.5r"});
     CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Qualquer).empty());
     CONFERIR(CenasDoMomento(Cenas, 9, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer).empty());
+    // O prólogo abre o Novo jogo, antes da 1.1; a Sala de Treino (fase 0) não toca cena.
+    CONFERIR((CenasParaTocar(Cenas, 1, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true)
+              == std::vector<std::string>{"0.1", "0.2", "1.1"}));
+    CONFERIR((CenasParaTocar(Cenas, 1, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, false)
+              == std::vector<std::string>{"1.1"}));
+    CONFERIR((CenasParaTocar(Cenas, 1, EMomentoDaCena::Chefe, EFinalDaCena::Disciplina, true)
+              == std::vector<std::string>{"1.2"}));
+    CONFERIR((CenasParaTocar(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true)
+              == std::vector<std::string>{"2.1", "2.2"}));
+    CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true).empty());
+    CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Fim, EFinalDaCena::Disciplina, false).empty());
 
     // Linhas ruins.
     std::vector<std::string> ErrosRuins;

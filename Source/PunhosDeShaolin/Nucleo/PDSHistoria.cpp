@@ -149,6 +149,27 @@ std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cena
     return Ids;
 }
 
+std::vector<std::string> CenasParaTocar(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
+                                        EFinalDaCena Final, bool ComPrologo)
+{
+    if (Fase == FaseDoPrologo)
+    {
+        return {};
+    }
+    std::vector<std::string> Ids;
+    if (ComPrologo && Fase == FaseDoPrologo + 1 && Momento == EMomentoDaCena::Comeco)
+    {
+        for (const EMomentoDaCena M : {EMomentoDaCena::Comeco, EMomentoDaCena::Fim})
+        {
+            const std::vector<std::string> DoPrologo = CenasDoMomento(Cenas, FaseDoPrologo, M, Final);
+            Ids.insert(Ids.end(), DoPrologo.begin(), DoPrologo.end());
+        }
+    }
+    const std::vector<std::string> DaFase = CenasDoMomento(Cenas, Fase, Momento, Final);
+    Ids.insert(Ids.end(), DaFase.begin(), DaFase.end());
+    return Ids;
+}
+
 float TempoDeLeitura(const std::string& Texto)
 {
     int Letras = 0;

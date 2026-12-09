@@ -59,6 +59,13 @@ std::string NomeDeQuemFala(const std::vector<FQuemFala>& Tabela, const std::stri
 std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
                                         EFinalDaCena Final);
 
+// O prólogo (Festival das Lanternas, roteiro 0.1 e 0.2) está na tabela como fase 0, mas a fase 0 do jogo é a Sala de
+// Treino. Ele abre o Novo jogo: as cenas da fase 0 (começo e fim) tocam antes das do começo da fase 1, e o treino
+// dos controles básicos é a primeira onda do Pátio, com as dicas. Na Sala de Treino não toca cena nenhuma.
+constexpr int FaseDoPrologo = 0;
+std::vector<std::string> CenasParaTocar(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
+                                        EFinalDaCena Final, bool ComPrologo);
+
 constexpr float LeituraMinima = 2.0f;       // s
 constexpr float LeituraPorLetra = 0.055f;   // s por letra, além de LeituraBase
 constexpr float LeituraBase = 0.9f;
