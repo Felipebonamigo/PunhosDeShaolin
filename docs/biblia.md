@@ -297,7 +297,7 @@ não entra no placar). No fim, volta ao menu. Regras em `Nucleo/PDSEscolherFase.
 ## 29. Ataque em dupla
 
 Dois monges que batem no mesmo inimigo, um logo depois do outro (até 0,8 s), fazem golpe em dupla: 15% a mais de
-dano, e a corrente sobe a cada troca de monge. Na quarta troca, o inimigo vai para o alto e os dois emendam no ar.
+dano, e a corrente sobe a cada troca de monge. No quarto golpe alternado, o inimigo vai para o alto (chefe e armadura não voam) e os dois emendam no ar.
 Sozinho não há dupla; golpe defendido não conta. Vale estilo, o destaque "Dois Punhos" e a conquista "Irmãos de
 Templo". Regras em `Nucleo/PDSDupla.*`.
 

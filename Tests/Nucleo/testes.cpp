@@ -3404,16 +3404,20 @@ void AtaqueEmDupla()
     FAcertoEntrada E;
     E.Dano = 10.f;
     E.Derruba = true;
-    CONFERIR(GolpeEmDupla(E, FAcertoEmDupla()).Dano == 10.f && GolpeEmDupla(E, FAcertoEmDupla()).Derruba);
+    CONFERIR(GolpeEmDupla(E, FAcertoEmDupla(), false).Dano == 10.f && GolpeEmDupla(E, FAcertoEmDupla(), false).Derruba);
     FAcertoEmDupla Em;
     Em.EmDupla = true;
-    const FAcertoEntrada Mais = GolpeEmDupla(E, Em);
+    const FAcertoEntrada Mais = GolpeEmDupla(E, Em, false);
     CONFERIR(std::fabs(Mais.Dano - 10.f * BonusDaDupla) < 0.001f && Mais.Derruba && Mais.Lanca == 0.f);
     Em.Lanca = true;
-    const FAcertoEntrada Sobe = GolpeEmDupla(E, Em);
+    const FAcertoEntrada Sobe = GolpeEmDupla(E, Em, false);
     CONFERIR(Sobe.Lanca == LancamentoDaDupla && !Sobe.Derruba);
     E.Lanca = 1600.f;
-    CONFERIR(GolpeEmDupla(E, Em).Lanca == 1600.f);
+    CONFERIR(GolpeEmDupla(E, Em, false).Lanca == 1600.f);
+    // Chefe ou armadura: o bônus vale, o voo não.
+    E.Lanca = 0.f;
+    const FAcertoEntrada Pesado = GolpeEmDupla(E, Em, true);
+    CONFERIR(Pesado.Lanca == 0.f && Pesado.Derruba && std::fabs(Pesado.Dano - 10.f * BonusDaDupla) < 0.001f);
     CONFERIR(ResolverAcerto(Sobe, FAlvo(), FDificuldade::Normal()).Reacao == EReacao::Lancado);
 
     // Estilo, ficha da fase e destaque.

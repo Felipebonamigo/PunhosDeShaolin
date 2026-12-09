@@ -1,7 +1,7 @@
 # PC-45: ataque em dupla
 
 **Objetivo:** premiar quem luta junto. Dois monges batendo no mesmo inimigo, um logo depois do outro, fazem golpes
-em dupla: tiram um pouco mais, e a quarta troca joga o inimigo para o alto para os dois emendarem no ar.
+em dupla: tiram um pouco mais, e o quarto golpe alternado joga o inimigo para o alto para os dois emendarem no ar.
 **O que o Felipe vê:** vídeo de 40 s com 2 monges: Long e Shen alternando socos numa Sombra, os punhos acendendo
 na barra dela (2, 3), o lançamento no quarto golpe com o brilho e o som, e o destaque "Dois Punhos" no resultado.
 **Teto de tempo:** 1 h 30. Passou disso, para e entrega o que tiver com a lista do que faltou.
@@ -13,7 +13,7 @@ na barra dela (2, 3), o lançamento no quarto golpe com o brilho e o som, e o de
   `Dupla`, `Duplas` na ficha da fase, destaque "Dois Punhos" (`Data/Destaques.csv`) e conquista "Irmãos de Templo"
   (100 golpes em dupla; 29 conquistas). 3483 conferências.
 - `UPDSComponenteCombate`: cada inimigo guarda a corrente; o golpe do monge passa pela regra antes de bater e o
-  estado só fica se o golpe não foi defendido. Evento `AoGolpeEmDupla(Alvo, Corrente, bLancou)` em quem bateu;
+  estado só fica se o golpe tirou vida (defendido, esquivado ou protegido não contam). Evento `AoGolpeEmDupla(Alvo, Corrente, bLancou)` em quem bateu;
   `GetCorrenteDaDupla()` no inimigo; `Duplas` em `FPDSFichaDaFase`; medida `duplas` para a conquista.
 
 ## Passos
@@ -27,7 +27,8 @@ na barra dela (2, 3), o lançamento no quarto golpe com o brilho e o som, e o de
    - sozinho nunca acende os punhos;
    - golpe defendido não acende nem conta;
    - alternando rápido, o quarto golpe lança; os dois conseguem emendar no ar;
-   - chefe: o lançamento respeita a armadura dele (não deve voar como a Sombra).
+   - chefe e Bruto (armadura): levam o bônus, mas não voam no quarto golpe (`bLancou` vem falso);
+   - batendo no chefe protegido ou num inimigo que esquivou, os punhos não acendem.
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-45/ataque-em-dupla.mp4`.
 
 ## Regras

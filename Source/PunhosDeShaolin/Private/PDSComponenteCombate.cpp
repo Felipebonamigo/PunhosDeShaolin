@@ -520,7 +520,10 @@ void UPDSComponenteCombate::CarregarEstado(float NovaVida, int32 NovoChi, int64 
 
 void UPDSComponenteCombate::ZerarFichaDaFase()
 {
+    // O índice do jogador fica: a dupla usa durante a luta.
+    const int IndiceDoJogador = Ficha.Jogador;
     Ficha = PDS::Regras::FFichaDaFase();
+    Ficha.Jogador = IndiceDoJogador;
     PontosNoComecoDaFase = Combo.Pontos;
 }
 
@@ -771,10 +774,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
         // Ataque em dupla: a conta vai numa cópia e só fica se o golpe passou (defendido não conta).
         FDupla DuplaDepois = AlvoCombate->Dupla;
         FAcertoEmDupla EmDupla;
+        const bool bAlvoPesado = AlvoCombate->bChefe || AlvoCombate->bArmadura;
         if (Lado == EPDSLado::Jogador)
         {
             EmDupla = AnotarGolpeNaDupla(DuplaDepois, Ficha.Jogador);
-            Entrada = GolpeEmDupla(Entrada, EmDupla);
+            Entrada = GolpeEmDupla(Entrada, EmDupla, bAlvoPesado);
         }
 
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
@@ -785,13 +789,17 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             SomarAcerto(Resultado.DanoAplicado, !PDS::Regras::EstaNaFuria(Furia));
             RegistrarEstilo(bNoContra ? EAcaoDeEstilo::Contra : AcaoDoAcerto(GolpeAtual, Resultado.Reacao));
+        }
+        // Só o golpe que tirou vida sobe a corrente (esquivado, intocável ou chefe protegido devolvem dano 0).
+        if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou && Resultado.DanoAplicado > 0.f)
+        {
             AlvoCombate->Dupla = DuplaDepois;
             if (EmDupla.EmDupla)
             {
                 RegistrarEstilo(EAcaoDeEstilo::Dupla);
                 UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
                 ++Ficha.Duplas;
-                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca);
+                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca && !bAlvoPesado);
             }
         }
 

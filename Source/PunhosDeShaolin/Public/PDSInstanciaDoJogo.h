@@ -87,7 +87,7 @@ public:
     bool EscolherFase(int32 Fase);
 
     // Lê Data/Fases.csv do disco: chamar uma vez ao abrir a tela e guardar (por isso não é Pure).
-    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolher fase")
+    UFUNCTION(BlueprintCallable, BlueprintPure = false, Category = "Jogo|Escolher fase")
     TArray<FPDSFaseParaEscolher> GetFasesParaEscolher() const;
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolher fase")

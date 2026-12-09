@@ -385,8 +385,13 @@ void APDSLutador::VizinhoSoco()
 
 void APDSLutador::Mover(const FInputActionValue& Valor)
 {
-    if (!Combate || CenaRodando())
+    if (!Combate)
     {
+        return;
+    }
+    if (CenaRodando())
+    {
+        Combate->DefinirEmpurrao(0.f);     // segurando o analógico na cena, não sai dela correndo
         return;
     }
     const FVector2D Eixo = Valor.Get<FVector2D>();

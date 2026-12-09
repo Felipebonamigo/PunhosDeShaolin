@@ -4,8 +4,9 @@
 // Cada inimigo guarda quem o acertou por último e há quanto tempo. Se outro monge o acerta dentro da janela, o golpe
 // é "em dupla": tira um pouco mais e soma na corrente. A corrente cresce a cada troca de monge; o mesmo monge batendo
 // de novo mantém a corrente viva, mas não a aumenta (é preciso alternar). Quando ela chega a CorrenteQueLanca, o golpe
-// joga o inimigo para o alto, para os dois emendarem no ar, e a corrente recomeça. Golpe defendido não conta (a ponte
-// só guarda o estado novo se o golpe passou). Sozinho, nunca há dupla.
+// joga o inimigo para o alto (o quarto golpe, a terceira troca), para os dois emendarem no ar, e a corrente recomeça.
+// Golpe que não tirou vida (defendido, esquivado, chefe protegido) não sobe a corrente nem conta: a ponte só guarda
+// o estado novo se o golpe pegou. Sozinho, nunca há dupla.
 #pragma once
 
 #include "PDSRegras.h"
@@ -40,8 +41,9 @@ void AvancarDupla(FDupla& Dupla, float Dt);
 // Um monge (Jogador de 0 a 3) acertou este inimigo. Jogador negativo (inimigo, armadilha) não mexe em nada.
 FAcertoEmDupla AnotarGolpeNaDupla(FDupla& Dupla, int Jogador);
 
-// O golpe com o bônus da dupla: mais dano e, no lançamento, sobe em vez de derrubar.
-FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla);
+// O golpe com o bônus da dupla: mais dano e, no lançamento, sobe em vez de derrubar. Alvo pesado (chefe ou com
+// armadura) leva o bônus, mas não voa.
+FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla, bool AlvoPesado);
 
 } // namespace Regras
 } // namespace PDS

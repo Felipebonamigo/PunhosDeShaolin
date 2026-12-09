@@ -1135,6 +1135,8 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
     if (Jogador->Combate)
     {
         Jogador->Combate->ZerarFichaDaFase();
+        // O índice vale desde o começo: o ataque em dupla distingue os monges por ele.
+        Jogador->Combate->Ficha.Jogador = FMath::Max(0, IndiceDoJogador(Jogador));
         const UPDSInstanciaDoJogo* QuemEscolheu = UPDSInstanciaDoJogo::Obter(this);
         Jogador->Combate->DefinirAprendiz(QuemEscolheu && QuemEscolheu->EhAprendiz(IndiceDoJogador(Jogador)));
         if (QuemEscolheu)

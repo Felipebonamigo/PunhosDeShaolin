@@ -405,7 +405,7 @@ public:
     // A lista de golpes da pausa para este monge: básicos, agarrão, poderes (com o cadeado dos trancados nesta
     // fase), finalizações e o que se faz junto (Nucleo/PDSListaDeGolpes.h). Lê Data/ListaDeGolpes.csv do disco:
     // chamar ao abrir a tela e guardar (por isso não é Pure).
-    UFUNCTION(BlueprintCallable, Category = "Combate")
+    UFUNCTION(BlueprintCallable, BlueprintPure = false, Category = "Combate")
     TArray<FPDSGolpeDaLista> GetListaDeGolpes() const;
 
     // ── Chefes e Golpe Conjunto ──────────────────────────────────────────────────────────

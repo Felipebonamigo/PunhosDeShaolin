@@ -12,5 +12,5 @@ todos,agarrao,Joelhada,agarrar chute,"Segurando, joelhadas seguidas; depois da t
 todos,agarrao,Arremesso,agarrar agarrar,"Joga o inimigo para a frente: nas estacas, no braseiro, no abismo."
 todos,agarrao,Pegar arma,agarrar,"Perto de uma arma no chão (sem inimigo para segurar), pega; agarrar de novo arremessa."
 todos,juntos,Levantar o companheiro,segurar+agarrar,Perto de um monge caído sem vidas: segurar até ele levantar.
-todos,juntos,Ataque em dupla,,"Dois monges batendo no mesmo inimigo, alternando: mais dano, e a quarta troca o joga para o alto."
+todos,juntos,Ataque em dupla,,"Dois monges batendo no mesmo inimigo, alternando: mais dano, e o quarto golpe o joga para o alto."
 todos,juntos,Golpe Conjunto,especial,Dois monges com o chi cheio apertando juntos.
