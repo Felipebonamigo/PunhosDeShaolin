@@ -101,6 +101,14 @@ int ReliquiasNaFase(const std::vector<FReliquia>& Todas, int Fase)
     return Quantas;
 }
 
+void PodarReliquias(FReliquiasAchadas& Achadas, const std::vector<FReliquia>& Todas)
+{
+    std::vector<std::string> Ficam;
+    for (const std::string& Id : Achadas.Ids)
+        if (AcharReliquia(Todas, Id)) Ficam.push_back(Id);
+    Achadas.Ids = Ficam;
+}
+
 bool LerLinhaDasReliquias(FReliquiasAchadas& Achadas, const std::string& Chave, const std::string& Valor)
 {
     const std::string Prefixo = "reliquia.";

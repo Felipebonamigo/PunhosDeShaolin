@@ -40,6 +40,9 @@ bool TemReliquia(const FReliquiasAchadas& Achadas, const std::string& Id);
 int ReliquiasAchadas(const std::vector<FReliquia>& Todas, const FReliquiasAchadas& Achadas, int Fase = 0);
 int ReliquiasNaFase(const std::vector<FReliquia>& Todas, int Fase = 0);
 
+// Tira do progresso os ids que a tabela não tem mais (um id renomeado): a conquista e o "N de 8" contam igual.
+void PodarReliquias(FReliquiasAchadas& Achadas, const std::vector<FReliquia>& Todas);
+
 // Progresso: "reliquia.<id>=1". Devolve falso se a chave não é de relíquia.
 bool LerLinhaDasReliquias(FReliquiasAchadas& Achadas, const std::string& Chave, const std::string& Valor);
 std::string EscreverReliquias(const FReliquiasAchadas& Achadas);

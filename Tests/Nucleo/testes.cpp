@@ -4372,6 +4372,9 @@ void Reliquias()
     CONFERIR(LerLinhaDasReliquias(B, "reliquia.cartaDeKuro", "1") && TemReliquia(B, "cartaDeKuro"));
     CONFERIR(LerLinhaDasReliquias(B, "reliquia.outra", "0") && !TemReliquia(B, "outra"));     // valor estranho: ignora
     CONFERIR(!LerLinhaDasReliquias(B, "bestiario.sombra", "1"));
+    // O id que saiu da tabela sai do progresso.
+    PodarReliquias(A, Todas);
+    CONFERIR(A.Ids.size() == 2 && !TemReliquia(A, "deUmaVersaoVelha") && TemReliquia(A, "placaDosMestres"));
 }
 
 void CaminhoDoMestre()
@@ -4397,9 +4400,18 @@ void CaminhoDoMestre()
     // Vai e volta pelo progresso (o "Continuar" segue na mesma volta).
     CONFERIR(LerProgresso(EscreverProgresso(P)).CaminhoDoMestre);
     CONFERIR(!LerProgresso(EscreverProgresso(FProgresso())).CaminhoDoMestre);
+    // O "Continuar" da volta do Mestre começa onde ela chegou, não na fase mais longe de sempre.
+    P.FaseAlcancada = 4;
+    CONFERIR(FaseParaContinuar(P) == 1);
+    RegistrarFaseAlcancada(P, 3);
+    CONFERIR(FaseParaContinuar(P) == 3 && P.FaseAlcancada == 4);
+    CONFERIR(LerProgresso(EscreverProgresso(P)).FaseDoMestre == 3);
+    ComecarVolta(P, true);
+    CONFERIR(FaseParaContinuar(P) == 1);
     // O novo jogo comum tira a marca e zera tudo.
     ComecarVolta(P, false);
     CONFERIR(!P.CaminhoDoMestre && P.Caminho.Experiencia == 0 && P.Caminho.Niveis.empty());
+    CONFERIR(FaseParaContinuar(P) == 4);
 
     // Por cima da dificuldade escolhida.
     const FDificuldade Dificil = DificuldadeNoMestre(FDificuldade::Dificil(), true);

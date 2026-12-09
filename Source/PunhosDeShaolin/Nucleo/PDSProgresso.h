@@ -73,6 +73,7 @@ struct FProgresso
     long long Recorde = 0;
     ENivelDeDificuldade Dificuldade = ENivelDeDificuldade::Normal;
     bool CaminhoDoMestre = false;   // a volta atual é o Caminho do Mestre (Nucleo/PDSCaminhoDoMestre.h)
+    int FaseDoMestre = 1;           // aonde a volta do Mestre chegou: o "Continuar" dela começa aqui, não na FaseAlcancada
     FOpcoes Opcoes;
     FEstatisticas Estatisticas;
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
@@ -100,6 +101,8 @@ std::string EscreverProgresso(const FProgresso& Progresso);
 
 // Passou de fase: a próxima fica liberada para "Continuar" (nunca volta para trás).
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase);
+// Onde o "Continuar" do menu abre: a fase da volta do Mestre, se é ela; senão, a mais longe já alcançada.
+int FaseParaContinuar(const FProgresso& Progresso);
 // Devolve verdadeiro se é recorde novo.
 bool RegistrarRecorde(FProgresso& Progresso, long long Pontos);
 // Novo jogo: a história recomeça, e com ela o caminho (os finais, a experiência e as melhorias). O resto fica.
