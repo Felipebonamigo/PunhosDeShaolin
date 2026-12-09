@@ -5,7 +5,7 @@ Cadastro no Steamworks (Estatísticas e conquistas): um item por linha, com o no
 Os ícones (desbloqueado e bloqueado, 256×256 JPG) são do PC. Os textos estão em português; o inglês vem com a
 tradução, depois que o Felipe aprovar os textos.
 
-31 conquistas.
+32 conquistas.
 
 | Nome de API | Nome | Descrição | Oculta |
 |---|---|---|---|
@@ -40,3 +40,4 @@ tradução, depois que o Felipe aprovar os textos.
 | `IRMAOS_DE_TEMPLO` | Irmãos de Templo | Acerte 100 golpes em dupla com outro monge. | não |
 | `OLEIRO_DESASTRADO` | Oleiro Desastrado | Quebre 30 vasos. | não |
 | `ISCA_DE_SOMBRAS` | Isca de Sombras | Provoque 25 vezes com inimigos por perto. | não |
+| `GUARDIAO_DA_MEMORIA` | Guardião da Memória | Encontre as 8 relíquias escondidas nas fases. | não |

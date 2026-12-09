@@ -51,6 +51,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSContinuar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVibracao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAvisoDeGolpe.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSReliquias.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2014,7 +2015,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 31);
+    CONFERIR(Todas.size() == 32);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -4317,6 +4318,61 @@ void AvisoDeGolpe()
     CONFERIR(V[0].Urgencia > V[1].Urgencia && V[1].Urgencia > V[2].Urgencia);
 }
 
+void Reliquias()
+{
+    CasoAtual = "reliquias";
+    std::vector<std::string> Erros;
+    const std::vector<FReliquia> Todas = LerReliquias(LerArquivo("Data/Reliquias.csv"), Erros);
+    CONFERIR(Erros.empty() && Todas.size() == 8);
+    // Duas em cada fase da história.
+    for (int Fase = 1; Fase <= 4; ++Fase)
+    {
+        CONFERIR(ReliquiasNaFase(Todas, Fase) == 2 && ReliquiasDaFase(Todas, Fase).size() == 2);
+    }
+    CONFERIR(ReliquiasNaFase(Todas) == 8 && ReliquiasNaFase(Todas, 5) == 0);
+    CONFERIR(AcharReliquia(Todas, "lanternaDoFestival") && AcharReliquia(Todas, "lanternaDoFestival")->Fase == 1);
+    CONFERIR(!AcharReliquia(Todas, "nenhuma"));
+    // A conquista pede todas.
+    bool Conquista = false;
+    for (const FConquista& C : LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros))
+    {
+        Conquista = Conquista || (C.Medida == "reliquias" && C.Meta == static_cast<long long>(Todas.size()));
+    }
+    CONFERIR(Conquista);
+
+    // A tabela recusa o que está errado.
+    Erros.clear();
+    const std::vector<FReliquia> Ruins = LerReliquias(
+        "Id,Fase,Nome,Texto\n"
+        "boa,1,Boa,Texto\n"
+        "boa,2,Repetida,Texto\n"
+        "com ponto.x,1,Ponto,Texto\n"
+        "semNome,1,,Texto\n"
+        "faseZero,0,Zero,Texto\n"
+        "faseMeia,1.5,Meia,Texto\n", Erros);
+    CONFERIR(Ruins.size() == 1 && Erros.size() == 5);
+
+    // Guardar: só a primeira vez é nova, e conta por fase.
+    FReliquiasAchadas A;
+    CONFERIR(GuardarReliquia(A, "lanternaDoFestival") && !GuardarReliquia(A, "lanternaDoFestival"));
+    CONFERIR(!GuardarReliquia(A, "") && !GuardarReliquia(A, "a=b"));
+    CONFERIR(GuardarReliquia(A, "placaDosMestres"));
+    CONFERIR(ReliquiasAchadas(Todas, A) == 2 && ReliquiasAchadas(Todas, A, 1) == 1 && ReliquiasAchadas(Todas, A, 2) == 0);
+    GuardarReliquia(A, "deUmaVersaoVelha");             // fora da tabela: guarda, mas não conta
+    CONFERIR(ReliquiasAchadas(Todas, A) == 2 && TemReliquia(A, "deUmaVersaoVelha"));
+
+    // Vai e volta pelo progresso, e o novo jogo não zera.
+    FProgresso P;
+    P.Reliquias = A;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Lido.Reliquias.Ids == A.Ids);
+    CONFERIR(ValorDaMedida(Lido.Conquistas, MedidasDoProgresso(Lido), "reliquias") == 3);
+    FReliquiasAchadas B;
+    CONFERIR(LerLinhaDasReliquias(B, "reliquia.cartaDeKuro", "1") && TemReliquia(B, "cartaDeKuro"));
+    CONFERIR(LerLinhaDasReliquias(B, "reliquia.outra", "0") && !TemReliquia(B, "outra"));     // valor estranho: ignora
+    CONFERIR(!LerLinhaDasReliquias(B, "bestiario.sombra", "1"));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4392,6 +4448,7 @@ int main()
     Continuar();
     Vibracao();
     AvisoDeGolpe();
+    Reliquias();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

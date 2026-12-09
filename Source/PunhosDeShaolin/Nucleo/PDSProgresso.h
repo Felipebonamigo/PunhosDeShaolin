@@ -7,6 +7,7 @@
 
 #include "PDSAcessibilidade.h"
 #include "PDSBestiario.h"
+#include "PDSReliquias.h"
 #include "PDSCaminho.h"
 #include "PDSConquistas.h"
 #include "PDSControles.h"
@@ -84,6 +85,7 @@ struct FProgresso
     FRecordeDosQuatro Quatro;   // o Desafio dos Quatro (Nucleo/PDSDesafioDosQuatro.h); o novo jogo não zera
     FBestiario Bestiario;       // quantos de cada tipo de inimigo o grupo derrotou (Nucleo/PDSBestiario.h); o novo jogo não zera
     FRecordeDaSobrevivencia Sobrevivencia;  // melhor onda e pontos (Nucleo/PDSSobrevivencia.h); o novo jogo não zera
+    FReliquiasAchadas Reliquias;    // as relíquias escondidas já achadas (Nucleo/PDSReliquias.h); o novo jogo não zera
 };
 
 // As medidas que o progresso já guarda, com os nomes que a tabela de conquistas usa.
