@@ -48,6 +48,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCarregamento.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProvocacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCameraLenta.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSContinuar.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4187,6 +4188,35 @@ void CameraLentaDoFim()
     CONFERIR(AvancarCameraLenta(Curta, DadosDaCameraLenta(ECameraLenta::UltimoDaArena).Duracao));
 }
 
+void Continuar()
+{
+    CasoAtual = "continuar";
+    CONFERIR(PodeContinuar(false, false));
+    CONFERIR(!PodeContinuar(true, false) && !PodeContinuar(false, true));
+    FContinuar C;
+    CONFERIR(NumeroDoContinuar(C) == 0 && !AceitarContinuar(C) && !AvancarContinuar(C, 1.f));
+    AbrirContinuar(C);
+    CONFERIR(C.Aberto && NumeroDoContinuar(C) == 10);
+    AvancarContinuar(C, 0.01f);
+    CONFERIR(NumeroDoContinuar(C) == 10);                     // 9,99 ainda mostra 10
+    AvancarContinuar(C, 0.99f);
+    CONFERIR(NumeroDoContinuar(C) == 9);
+    CONFERIR(!AvancarContinuar(C, 0.f));
+    // Start: continua, fecha e conta.
+    CONFERIR(AceitarContinuar(C) && !C.Aberto && C.Usados == 1);
+    CONFERIR(!AceitarContinuar(C) && C.Usados == 1);          // o segundo Start do mesmo quadro não conta de novo
+    // Sem ninguém apertar, a contagem chega a zero uma vez só.
+    AbrirContinuar(C);
+    bool Acabou = false;
+    int Vezes = 0;
+    for (int I = 0; I < 120; ++I)
+    {
+        if (AvancarContinuar(C, 0.1f)) { Acabou = true; ++Vezes; }
+    }
+    CONFERIR(Acabou && Vezes == 1 && !C.Aberto && NumeroDoContinuar(C) == 0 && C.Usados == 1);
+    CONFERIR(!AceitarContinuar(C));                           // tarde demais
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4259,6 +4289,7 @@ int main()
     Carregamento();
     Provocacao();
     CameraLentaDoFim();
+    Continuar();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
