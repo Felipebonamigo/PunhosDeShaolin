@@ -6,6 +6,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSBestiario.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSDesafioDosQuatro.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminho.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSChefe.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSConquistas.h"
@@ -1938,7 +1939,7 @@ void Conquistas()
     std::vector<std::string> Erros;
     const std::vector<FConquista> Todas = LerConquistas(LerArquivo("Data/Conquistas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 27);
+    CONFERIR(Todas.size() == 28);
     // Todo chefe tem a sua (a medida é chefe.<lutador>).
     const std::vector<FChefe> Chefes = LerChefes(LerArquivo("Data/Chefes.csv"), Erros);
     for (const FChefe& C : Chefes)
@@ -3154,6 +3155,71 @@ void Bestiario()
     CONFERIR(TemConquista);
 }
 
+void DesafioDosQuatro()
+{
+    CasoAtual = "desafio dos quatro";
+    // A ordem é a da história, e cada um é chefe em Data/Lutadores.csv.
+    std::vector<std::string> Erros;
+    const std::vector<FLutador> Lutadores = LerLutadores(LerArquivo("Data/Lutadores.csv"), Erros);
+    for (int i = 0; i < ChefesDoDesafio; ++i)
+    {
+        bool EhChefe = false;
+        for (const FLutador& L : Lutadores) EhChefe = EhChefe || (L.Id == ChefeDoDesafio(i) && L.Chefe);
+        CONFERIR(EhChefe);
+    }
+    CONFERIR(ChefeDoDesafio(0) == "mestreSombra" && ChefeDoDesafio(3) == "feiticeiro");
+    CONFERIR(ChefeDoDesafio(-1).empty() && ChefeDoDesafio(4).empty());
+    CONFERIR(!DesafioDosQuatroLiberado(0) && DesafioDosQuatroLiberado(1));
+
+    CONFERIR(CurarEntreChefes(50.f, 100.f) == 85.f && CurarEntreChefes(90.f, 100.f) == 100.f);
+    CONFERIR(CurarEntreChefes(0.f, 100.f) == 0.f);
+
+    // A partida: entrada, quatro lutas com descanso entre elas, vitória.
+    FDesafioDosQuatro D;
+    CONFERIR(AvancarDesafioDosQuatro(D, 1.f, 0) == EEventoDoDesafio::Nada);
+    CONFERIR(AvancarDesafioDosQuatro(D, 1.f, 0) == EEventoDoDesafio::ChefeEntra && D.Etapa == EEtapaDoDesafio::Lutando);
+    CONFERIR(AvancarDesafioDosQuatro(D, 0.1f, 0) == EEventoDoDesafio::Nada);     // quadro de folga
+    for (int i = 0; i < 100; ++i) CONFERIR(AvancarDesafioDosQuatro(D, 0.1f, 2) == EEventoDoDesafio::Nada);
+    CONFERIR(AvancarDesafioDosQuatro(D, 0.1f, 1) == EEventoDoDesafio::Nada);
+    CONFERIR(AvancarDesafioDosQuatro(D, 0.1f, 0) == EEventoDoDesafio::ChefeVencido && ChefesVencidos(D) == 1);
+    CONFERIR(D.Etapa == EEtapaDoDesafio::Descanso);
+    const float LutaAteAqui = D.TempoDeLuta;
+    CONFERIR(LutaAteAqui > 10.1f && LutaAteAqui < 10.5f);
+    CONFERIR(AvancarDesafioDosQuatro(D, 5.f, 0) == EEventoDoDesafio::Nada);
+    CONFERIR(D.TempoDeLuta == LutaAteAqui);                                       // o descanso não conta
+    CONFERIR(AvancarDesafioDosQuatro(D, 1.f, 0) == EEventoDoDesafio::ChefeEntra);
+    int Vitorias = 0;
+    int Vencidos = 0;
+    for (int Quadro = 0; Quadro < 2000 && D.Etapa != EEtapaDoDesafio::Vencido; ++Quadro)
+    {
+        const EEventoDoDesafio E = AvancarDesafioDosQuatro(D, 0.1f, D.Etapa == EEtapaDoDesafio::Lutando && D.Tempo < 3.f ? 1 : 0);
+        Vencidos += E == EEventoDoDesafio::ChefeVencido ? 1 : 0;
+        Vitorias += E == EEventoDoDesafio::Venceu ? 1 : 0;
+    }
+    CONFERIR(Vencidos == 2 && Vitorias == 1 && ChefesVencidos(D) == 4);
+    CONFERIR(AvancarDesafioDosQuatro(D, 1.f, 0) == EEventoDoDesafio::Nada);
+
+    // O recorde: só vencendo, e só tempo menor.
+    FRecordeDosQuatro R;
+    CONFERIR(!RegistrarDesafioDosQuatro(R, false, 2, 100.f) && R.MaisLonge == 2 && R.MelhorTempo == 0);
+    CONFERIR(RegistrarDesafioDosQuatro(R, true, 4, 300.5f) && R.MelhorTempo == 300500 && R.Vitorias == 1);
+    CONFERIR(!RegistrarDesafioDosQuatro(R, true, 4, 310.f) && R.MelhorTempo == 300500 && R.Vitorias == 2);
+    CONFERIR(RegistrarDesafioDosQuatro(R, true, 4, 290.f) && R.MelhorTempo == 290000 && R.MaisLonge == 4);
+    CONFERIR(!RegistrarDesafioDosQuatro(R, false, 9, 1.f) && R.MaisLonge == 4);
+
+    // Progresso: ida e volta, valores ruins ignorados, e a medida da conquista.
+    FProgresso P;
+    P.Quatro = R;
+    const FProgresso Lido = LerProgresso(EscreverProgresso(P) + "quatro.maisLonge=99\n");
+    CONFERIR(Lido.Quatro.MelhorTempo == 290000 && Lido.Quatro.Vitorias == 3 && Lido.Quatro.MaisLonge == 4);
+    const FProgresso Ruim = LerProgresso("quatro.melhorTempo=-5\nquatro.vitorias=x\n");
+    CONFERIR(Ruim.Quatro.MelhorTempo == 0 && Ruim.Quatro.Vitorias == 0);
+    CONFERIR(EscreverDesafioDosQuatro(FRecordeDosQuatro()).empty());
+    long long Medida = -1;
+    for (const auto& M : MedidasDoProgresso(Lido)) if (M.first == "quatroVencido") Medida = M.second;
+    CONFERIR(Medida == 3);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3207,6 +3273,7 @@ int main()
     DesafioDoDia();
     ArmasDoCenario();
     Bestiario();
+    DesafioDosQuatro();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

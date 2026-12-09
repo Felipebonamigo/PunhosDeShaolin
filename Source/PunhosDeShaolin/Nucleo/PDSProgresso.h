@@ -11,6 +11,7 @@
 #include "PDSConquistas.h"
 #include "PDSControles.h"
 #include "PDSDesafioDoDia.h"
+#include "PDSDesafioDosQuatro.h"
 #include "PDSDesafios.h"
 #include "PDSDicas.h"
 #include "PDSFase.h"
@@ -80,6 +81,7 @@ struct FProgresso
     FTeclas Teclas;             // os botões trocados de cada perfil (Nucleo/PDSControles.h); o novo jogo não zera
     FDesafiosFeitos Desafios;   // desafios de combo feitos na sala de treino (Nucleo/PDSDesafios.h); o novo jogo não zera
     FRecordesDasFases RecordesDasFases;  // melhor tempo, pontos e medalha de cada fase (Nucleo/PDSMedalhas.h)
+    FRecordeDosQuatro Quatro;   // o Desafio dos Quatro (Nucleo/PDSDesafioDosQuatro.h); o novo jogo não zera
     FBestiario Bestiario;       // quantos de cada tipo de inimigo o grupo derrotou (Nucleo/PDSBestiario.h); o novo jogo não zera
     FRecordeDaSobrevivencia Sobrevivencia;  // melhor onda e pontos (Nucleo/PDSSobrevivencia.h); o novo jogo não zera
 };

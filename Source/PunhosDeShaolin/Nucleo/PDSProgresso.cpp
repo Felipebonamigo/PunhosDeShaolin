@@ -108,6 +108,7 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (LerLinhaDoDesafioDoDia(P.DesafioDoDia, Chave, V)) {}
         else if (LerLinhaDasMedalhas(P.RecordesDasFases, Chave, V)) {}
         else if (LerLinhaDoBestiario(P.Bestiario, Chave, V)) {}
+        else if (LerLinhaDoDesafioDosQuatro(P.Quatro, Chave, V)) {}
         else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
     P.Versao = VersaoDoProgresso;
@@ -155,6 +156,7 @@ std::string EscreverProgresso(const FProgresso& P)
     T += EscreverDesafioDoDia(P.DesafioDoDia);
     T += EscreverMedalhas(P.RecordesDasFases);
     T += EscreverBestiario(P.Bestiario);
+    T += EscreverDesafioDosQuatro(P.Quatro);
     return T;
 }
 
@@ -170,6 +172,7 @@ FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso)
         {"diasDeDesafio", Progresso.DesafioDoDia.DiasJogados},
         {"medalhasDeOuro", static_cast<long long>(MedalhasDe(Progresso.RecordesDasFases, EMedalha::Ouro))},
         {"tiposDerrotados", static_cast<long long>(Progresso.Bestiario.Tipos.size())},
+        {"quatroVencido", Progresso.Quatro.Vitorias},
     };
 }
 
