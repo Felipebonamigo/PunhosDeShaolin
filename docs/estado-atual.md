@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: relatório de balanço
+- `Tools/gerar-balanco.sh` escreve `docs/balanco.md` com as regras do núcleo e as tabelas: vida, sequências de socos
+  para derrubar e dano no monge de cada inimigo, por dificuldade, Aprendiz, elites e chefes por tamanho do grupo.
+  Gerar de novo depois de mexer nas tabelas.
+- Para o PC olhar jogando: o Bruto Veterano pede 11 sequências do Long (talvez demais); o Aprendiz no Normal apanha
+  quase como o Fácil; o Gigante sozinho pede 27 sequências.
+
 ## 09/12/2026: PC-38 na nuvem (desafio do dia)
 - Núcleo `Nucleo/PDSDesafioDoDia.*`, testado: 8 modificadores em `Data/Modificadores.csv`, dois por dia sorteados
   pela data (nunca do mesmo grupo), efeito somado, recorde do dia, conquista "Todo Dia" (25 conquistas).
