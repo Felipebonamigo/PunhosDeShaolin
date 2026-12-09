@@ -129,5 +129,7 @@ private:
     UFUNCTION()
     void QuandoMinhaEsquiva(bool bPerfeita);
     UFUNCTION()
+    void QuandoMeuAparo(AActor* QuemBateu);
+    UFUNCTION()
     void QuandoMinhaFuria(bool bNaFuria);
 };

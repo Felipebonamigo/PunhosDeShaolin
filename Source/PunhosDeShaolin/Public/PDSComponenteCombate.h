@@ -20,6 +20,7 @@
 #include "PDSChefe.h"
 #include "PDSCorrida.h"
 #include "PDSDupla.h"
+#include "PDSAparar.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -50,6 +51,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
@@ -396,6 +398,11 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoEsquivar AoEsquivar;
 
+    // Aparou (Nucleo/PDSAparar.h): a faísca e o "tlim" do metal entre os dois, o brilho do contra. QuemBateu é quem
+    // ficou desequilibrado, ou o projétil que sumiu.
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoAparar AoAparar;
+
     // Em quem bateu: o golpe pegou o inimigo logo depois do golpe de outro monge (Nucleo/PDSDupla.h). Corrente é a
     // corrente depois do golpe (2, 3...); bLancou: a corrente completou e o inimigo foi para o alto (o brilho dos
     // dois punhos, o som do sino).
@@ -699,6 +706,8 @@ private:
 
     // Esquiva.
     PDS::Regras::FEsquiva Esquiva;
+    // Aparar: a janela aberta ao começar a defender.
+    PDS::Regras::FAparar EstadoDoAparar;
     FVector DirecaoDaEsquiva = FVector::ZeroVector;
     bool bLentaDaEsquiva = false;
     FTimerHandle TimerDaEsquiva;

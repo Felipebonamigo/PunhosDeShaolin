@@ -482,6 +482,11 @@ void UPDSComponenteCombate::DefinirDefesa(bool bDefender)
     if (bDefender && Estado == EPDSEstado::Livre)
     {
         MudarEstado(EPDSEstado::Defendendo);
+        // Só o monge apara: o instante em que a defesa começa abre a janela (se não está apertando sem parar).
+        if (Lado == EPDSLado::Jogador)
+        {
+            ApertouDefesa(EstadoDoAparar);
+        }
     }
     else if (!bDefender && Estado == EPDSEstado::Defendendo)
     {
@@ -590,6 +595,7 @@ FPDSFichaDaFase UPDSComponenteCombate::GetFichaDaFase() const
     Saida.EsquivasPerfeitas = Dela.EsquivasPerfeitas;
     Saida.Armadilhas = Dela.Armadilhas;
     Saida.Duplas = Dela.Duplas;
+    Saida.Aparos = Dela.Aparos;
     return Saida;
 }
 
@@ -676,6 +682,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarFuria(DeltaTime);
     AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
+    AvancarAparar(EstadoDoAparar, DeltaTime);
     AtualizarProvocacao(DeltaTime);
     if (Lado == EPDSLado::Jogador && GetOwner())
     {
@@ -1027,7 +1034,35 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         return Nada;
     }
 
+    // Aparar: defendeu no instante em que o golpe chegou. Não tira nada e desequilibra quem bateu de perto.
+    if (Lado == EPDSLado::Jogador)
+    {
+        const FAlvo Retrato = RetratoComoAlvo(Origem);
+        if (ApararGolpe(EstadoDoAparar, Esquiva, Combo, Entrada, Retrato.Defendendo, Retrato.GolpeVemDeFrente,
+                        AjudaDoAprendiz(bAprendiz).FolgaDoAparar))
+        {
+            RegistrarEstilo(EAcaoDeEstilo::Aparar);
+            UPDSInstanciaDoJogo::MedirPor(this, TEXT("aparos"));
+            ++Ficha.Aparos;
+            UPDSComponenteCombate* QuemBateu = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+            if (QuemBateu && QuemBateu->Lado != Lado)
+            {
+                QuemBateu->Prender(DesequilibrioDeQuemBateu(QuemBateu->bChefe));
+            }
+            CameraLentaDaEsquiva();
+            AoAparar.Broadcast(Origem);
+            FAcertoResultado Nada;
+            Nada.Reacao = EReacao::Aguentou;
+            Nada.VidaRestante = Vida;
+            return Nada;
+        }
+    }
+
     FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
+    if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Bloqueou)
+    {
+        UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("defendeuUmGolpe"));
+    }
     // Piso de vida (chefe que não morre por golpe): o golpe que mataria derruba.
     if (PisoDeVida > 0.f && Resultado.VidaRestante < PisoDeVida)
     {

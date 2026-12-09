@@ -113,6 +113,7 @@ void APDSControleDoJogador::OuvirCombate(APawn* Peao)
         Antigo->AoAgarrar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuAgarrao);
         Antigo->AoArremessar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuArremesso);
         Antigo->AoEsquivar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMinhaEsquiva);
+        Antigo->AoAparar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuAparo);
         Antigo->AoMudarFuria.RemoveDynamic(this, &APDSControleDoJogador::QuandoMinhaFuria);
     }
     CombateOuvido.Reset();
@@ -129,6 +130,7 @@ void APDSControleDoJogador::OuvirCombate(APawn* Peao)
     Novo->AoAgarrar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuAgarrao);
     Novo->AoArremessar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuArremesso);
     Novo->AoEsquivar.AddDynamic(this, &APDSControleDoJogador::QuandoMinhaEsquiva);
+    Novo->AoAparar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuAparo);
     Novo->AoMudarFuria.AddDynamic(this, &APDSControleDoJogador::QuandoMinhaFuria);
 }
 
@@ -185,6 +187,12 @@ void APDSControleDoJogador::QuandoMinhaEsquiva(bool bPerfeita)
     {
         TocarVibracao(PDS::Regras::EVibracao::EsquivaPerfeita);
     }
+}
+
+void APDSControleDoJogador::QuandoMeuAparo(AActor* QuemBateu)
+{
+    // O mesmo toque seco da esquiva perfeita: é a mesma recompensa.
+    TocarVibracao(PDS::Regras::EVibracao::EsquivaPerfeita);
 }
 
 void APDSControleDoJogador::QuandoMinhaFuria(bool bNaFuria)
