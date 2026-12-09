@@ -44,6 +44,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-38](PC-38-desafio-do-dia.md) | Vídeo de 40 s: a tela do desafio de hoje com os dois modificadores e uma partida com eles valendo | nuvem pronta (C++ escrito, não compilado) |
 | [PC-39](PC-39-armas-do-cenario.md) | Vídeo de 40 s: pegar um bastão e um jarro do chão, bater até quebrar, arremessar, a arma que o inimigo larga | nuvem pronta (C++ escrito, não compilado) |
 | [PC-40](PC-40-bestiario.md) | Vídeo de 30 s: o aviso de ficha nova no meio da fase e a tela do bestiário com uma ficha aberta | nuvem pronta (C++ escrito, não compilado) |
+| [PC-41](PC-41-desafio-dos-quatro.md) | Vídeo de 60 s: os quatro chefes em sequência, o descanso que cura e a tela de fim com o tempo | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

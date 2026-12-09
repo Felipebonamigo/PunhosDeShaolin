@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-41 na nuvem (Desafio dos Quatro)
+- Núcleo `Nucleo/PDSDesafioDosQuatro.*`, testado: os quatro chefes em sequência na arena, liberado depois de vencer
+  a história; descanso que cura 35%; vale só o tempo de luta. Conquista "Os Quatro Mestres" (28 conquistas). 3395
+  conferências. A instância abre e guarda o recorde; o diretor da arena roda o modo.
+
 ## 09/12/2026: PC-40 na nuvem (bestiário)
 - Núcleo `Nucleo/PDSBestiario.*`, testado: 11 fichas em `Data/Bestiario.csv` (descrição e dica em **rascunho**,
   para o Felipe aprovar), reveladas na primeira derrota e com a dica depois de algumas; derrotas no progresso.

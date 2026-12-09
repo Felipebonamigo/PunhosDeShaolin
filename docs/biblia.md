@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e sete conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e oito conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -270,6 +270,13 @@ o nome, quem é e, após algumas derrotas (seis do Bruto, uma do Feiticeiro), a 
 a arena e o desafio do dia. Conhecer todos dá a conquista "Conheça o Inimigo". Tabela em `Data/Bestiario.csv` (textos
 em rascunho), regras em `Nucleo/PDSBestiario.*`.
 
-## 25. Fora do escopo por ora
+## 25. Desafio dos Quatro
+
+Depois de vencer a história, o menu ganha o Desafio dos Quatro: na arena da Sobrevivência, o Mestre Sombra, a
+Grão-Presa, o Gigante do Poço e o Feiticeiro, um de cada vez. Entre um e outro, seis segundos de descanso devolvem
+35% da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu, e vencer dá a conquista "Os
+Quatro Mestres". Regras em `Nucleo/PDSDesafioDosQuatro.*`.
+
+## 26. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
