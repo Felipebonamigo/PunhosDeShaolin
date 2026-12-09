@@ -66,6 +66,8 @@ bool UPDSComponenteCombate::Provocar()
     {
         UPDSInstanciaDoJogo::MedirPor(this, TEXT("provocacoes"));
     }
+    // Larga o levantar o companheiro (quem levanta é quem segura o agarrar: um provoca, o outro levanta).
+    bSegurandoAgarrar = false;
     // Para no lugar e faz o gesto.
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {

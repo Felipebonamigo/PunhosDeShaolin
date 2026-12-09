@@ -3,6 +3,9 @@
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
 ## 09/12/2026: câmera lenta do fim (PC-57)
+- Revisão do PC-55/56: frases de carregamento que adiantavam o capítulo trocadas (a fase 1 só conta o prólogo); a
+  tela não volta com frase velha num carregamento fora de `AbrirFase`; provocar larga o levantar, para o gesto
+  quando é cortado e é cortado também por golpe aguentado na Fúria; armadilha de prender pega quem provoca.
 - O chefe que cai: mundo 4× mais lento e a câmera dando uma volta de 70° perto dele por 2,4 s, com a fase esperando;
   o último inimigo de cada arena: câmera lenta curta. Respeita a opção "câmera lenta" e não briga com a da esquiva
   e a da finalização. Núcleo em `Nucleo/PDSCameraLenta.*`, 4189 conferências; ponte não compilada.
@@ -15,7 +18,7 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
 ## 09/12/2026: tela de carregamento (PC-55)
 - Entre as fases, o nome da fase e uma frase de `Data/Carregamento.csv` (história sem spoiler ou conselho), sem
-  repetir a última, pelo MoviePlayer (só no jogo empacotado). As 25 frases são **rascunho** à espera do Felipe.
+  repetir a última, pelo MoviePlayer (só no jogo empacotado). As 28 frases são **rascunho** à espera do Felipe.
   4143 conferências; ponte não compilada (`Build.cs` ganhou MoviePlayer, UMG, Slate e SlateCore).
 - Revisão do PC-53/54, da pausa e do QuemFala: a vista do modo foto não andava com o jogo pausado (agora o tick
   completo pausado), o teclado sem cima e baixo no painel (R e F), o teclado dividido, a varredura dentro de parede;

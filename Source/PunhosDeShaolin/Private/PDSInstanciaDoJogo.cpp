@@ -1501,8 +1501,11 @@ void UPDSInstanciaDoJogo::QuandoComecarACarregar(const FString& Mapa)
 
 void UPDSInstanciaDoJogo::QuandoTerminarDeCarregar(UWorld* Mundo)
 {
-    // O MoviePlayer já soltou o widget; a instância solta o dela (a próxima fase cria outro).
+    // O MoviePlayer já soltou o widget; a instância solta o dela (a próxima fase cria outro). E a frase vale só
+    // para este carregamento: o próximo que não passar por AbrirFase (recomeçar o treino, um Open Level de
+    // Blueprint) vem sem tela, em vez de com a frase velha.
     WidgetDeCarregamento = nullptr;
+    bMostrarCarregamento = false;
 }
 
 void UPDSInstanciaDoJogo::Shutdown()

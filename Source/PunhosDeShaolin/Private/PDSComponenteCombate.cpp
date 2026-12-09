@@ -200,6 +200,12 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     if (Estado == EPDSEstado::Provocando && Novo != EPDSEstado::Provocando)
     {
         TerminarProvocacao(Provocacao, false);
+        // O gesto não é golpe (InterromperGolpe não o para): cortado, ele sai já, senão continua no voo e na queda.
+        ACharacter* Quem = GetPersonagem();
+        if (Quem && MontagemDaProvocacao)
+        {
+            Quem->StopAnimMontage(MontagemDaProvocacao);
+        }
     }
     Estado = Novo;
     TempoNoEstado = 0.f;
@@ -1082,6 +1088,11 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     case EReacao::Aguentou:
         // Armadura: machuca, empurra pouco e o golpe dele continua.
         if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        // Mas apanhar no meio da provocação a corta, mesmo sem cambalear (na Fúria): sem chi.
+        if (Estado == EPDSEstado::Provocando && Resultado.DanoAplicado > 0.f)
+        {
+            MudarEstado(EPDSEstado::Livre);
+        }
         break;
     case EReacao::Atingido:
         InterromperGolpe();

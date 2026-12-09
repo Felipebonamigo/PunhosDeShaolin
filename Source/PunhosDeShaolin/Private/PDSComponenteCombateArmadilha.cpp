@@ -18,7 +18,7 @@ constexpr float DuracaoAtingidoDoSino = 0.6f;
 bool EstaDePe(EPDSEstado E)
 {
     return E == EPDSEstado::Livre || E == EPDSEstado::Atacando || E == EPDSEstado::Defendendo
-        || E == EPDSEstado::Atingido || E == EPDSEstado::Tonto;
+        || E == EPDSEstado::Atingido || E == EPDSEstado::Tonto || E == EPDSEstado::Provocando;
 }
 } // namespace
 

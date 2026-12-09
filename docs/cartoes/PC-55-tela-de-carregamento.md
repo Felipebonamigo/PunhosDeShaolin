@@ -14,7 +14,7 @@ fase 1 com uma frase da história; depois Escolher fase → fase 3 duas vezes se
   sorteia entre as frases da fase e as de todas sem repetir a última, e dá o tempo mínimo (o tempo de ler das
   legendas, de 2,5 s a 7 s). O teste confere que toda fase de `Fases.csv` tem frase sua e que as marcas de botão são
   as das dicas. 4143 conferências.
-- `Data/Carregamento.csv`: 25 frases, **rascunho** à espera do Felipe (as da história seguem o roteiro e só contam o
+- `Data/Carregamento.csv`: 28 frases, **rascunho** à espera do Felipe (as da história seguem o roteiro e só contam o
   que veio antes da fase).
 - `UPDSInstanciaDoJogo`: `TelaDeCarregamento` (a classe do widget), `GetFraseDoCarregamento`,
   `FraseDoCarregamentoEDaHistoria` e `GetNomeDaFaseDoCarregamento`. Sorteia em `AbrirFase` e põe o widget no
