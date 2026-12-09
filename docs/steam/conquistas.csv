@@ -1,0 +1,26 @@
+NomeDeApi,Nome,Descricao,Oculta,Id
+PRIMEIRO_PASSO,Primeiro Passo,Conclua a primeira fase.,False,primeiroPasso
+O_TEMPLO_RESISTE,O Templo Resiste,Faça o Mestre Sombra fugir.,False,oTemploResiste
+COURACA_PARTIDA,Couraça Partida,Derrote a Grão-Presa.,False,couracaPartida
+O_GUARDIAO_DESCANSA,O Guardião Descansa,Faça o Gigante do Poço se render.,False,oGuardiaoDescansa
+TREZENTOS_ANOS,Trezentos Anos,Derrote o Feiticeiro.,False,trezentosAnos
+MAO_ABERTA,Mão Aberta,Chegue ao Final da Disciplina.,True,maoAberta
+PUNHO_FECHADO,Punho Fechado,Chegue ao Final da Raiva.,True,punhoFechado
+CEM_SOMBRAS,Cem Sombras,Derrote 100 inimigos.,False,cemSombras
+MIL_SOMBRAS,Mil Sombras,Derrote 1000 inimigos.,False,milSombras
+CHUVA_DE_GOLPES,Chuva de Golpes,Faça um combo de 30 golpes.,False,chuvaDeGolpes
+SEM_MISERICORDIA,Sem Misericórdia,Faça 50 finalizações.,False,semMisericordia
+NOTA_DE_DRAGAO,Nota de Dragão,Chegue à nota de estilo Dragão.,False,notaDeDragao
+FOLHA_AO_VENTO,Folha ao Vento,Faça 25 esquivas perfeitas.,False,folhaAoVento
+O_CENARIO_AJUDA,O Cenário Ajuda,Jogue 20 inimigos nas armadilhas.,False,oCenarioAjuda
+NINGUEM_FICA,Ninguém Fica,Levante um companheiro caído 10 vezes.,False,ninguemFica
+DOIS_COMO_UM,Dois Como Um,Solte o Golpe Conjunto.,False,doisComoUm
+GOLPE_PERFEITO,Golpe Perfeito,Acerte todos os botões de uma cena final de chefe.,False,golpePerfeito
+MESTRE_DAS_CENAS,Mestre das Cenas,Faça 4 cenas finais perfeitas.,False,mestreDasCenas
+SEM_UM_ARRANHAO,Sem um Arranhão,Conclua uma fase sem nenhum monge perder uma vida.,False,semUmArranhao
+CAMINHO_INGREME,Caminho Íngreme,Vença o jogo no difícil.,False,caminhoIngreme
+INABALAVEL,Inabalável,Vença 10 ondas na Sobrevivência.,False,inabalavel
+MESTRE_DO_TREINO,Mestre do Treino,Faça todos os desafios de combo dos dois monges.,False,mestreDoTreino
+OURO_EM_TUDO,Ouro em Tudo,Ganhe ouro no tempo das quatro fases.,False,ouroEmTudo
+CACADOR_DE_ELITES,Caçador de Elites,Derrote 25 inimigos de elite.,False,cacadorDeElites
+TODO_DIA,Todo Dia,Jogue o desafio do dia em 7 dias diferentes.,False,todoDia
