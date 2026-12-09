@@ -351,6 +351,12 @@ inclina e escolhe campo de visão, desfoque, foco, filtro (Natural, Preto e bran
 Inverno) e vinheta. Um botão esconde o painel para a foto. O jogo fica parado; ao sair, a câmera volta ao grupo.
 Regras em `Nucleo/PDSModoFoto.*`.
 
-## 37. Fora do escopo por ora
+## 37. Tela de carregamento
+
+Enquanto a fase carrega, o nome dela e uma frase: um pedaço da história que o jogador já viu (nunca o que vem) ou
+um conselho de jogo. Sorteada sem repetir a última, fica no mínimo o tempo de ler. O menu carrega sem ela. Frases em
+`Data/Carregamento.csv`, regras em `Nucleo/PDSCarregamento.*`.
+
+## 38. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

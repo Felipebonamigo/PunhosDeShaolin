@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: tela de carregamento (PC-55)
+- Entre as fases, o nome da fase e uma frase de `Data/Carregamento.csv` (história sem spoiler ou conselho), sem
+  repetir a última, pelo MoviePlayer (só no jogo empacotado). As 25 frases são **rascunho** à espera do Felipe.
+  4143 conferências; ponte não compilada (`Build.cs` ganhou MoviePlayer, UMG, Slate e SlateCore).
+
 ## 09/12/2026: modo foto (PC-54)
 - A pausa ganhou "Modo foto": o dono solta a câmera (até 15 m do grupo, sem atravessar parede nem o chão), com
   campo de visão, desfoque, foco, 6 filtros e vinheta; um botão esconde o painel. A câmera e a pós-produção voltam
