@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-57/58
+- A câmera lenta curta vinha logo depois da do chefe e podia deixar o mundo lento na tela de resultado e no
+  santuário: agora o relógio anda neles e a curta não vem depois da do chefe. No Continuar: quem entra de pé
+  durante a contagem fecha a tela; sair para o menu no meio registra o fim de jogo; cena não abre por cima; quem
+  continuou não ganha "fase sem morrer" e a experiência da fase conta do zero. Pendência para o Felipe no PC-58: o
+  "Recomeçar fase" devolve os pontos de antes do Continuar.
+
 ## 09/12/2026: vibração do controle (PC-59)
 - A opção "vibração" existia, mas nada vibrava. Agora cada controle sente o próprio monge (acerto, golpe levado,
   queda, finalização, agarrão, arremesso, esquiva perfeita, Fúria), com dois motores e até 4 pulsos misturados,

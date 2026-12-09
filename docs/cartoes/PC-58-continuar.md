@@ -19,6 +19,13 @@ volta lutando com os pontos em zero; depois, a contagem indo até o fim e a tela
   todos onde caíram (dentro da arena), zera vidas, levantar e pontos, e avisa `AoJogadorRenascer` de cada um.
   A contagem anda no tempo real (a câmera lenta não a estica).
 - `APDSModoDeLuta::ApertouPausa`: com a tela aberta, o Start continua em vez de pausar.
+- Revisão: quem entra de pé durante a contagem (o Start de um controle que estava fora) fecha a tela e a luta
+  segue; "Voltar ao menu" no meio da contagem registra o fim de jogo (`DesistirDoContinuar`); nenhuma cena abre por
+  cima da contagem; quem continuou não ganha "fase sem morrer" e a experiência da fase conta desde o zero; o bônus
+  de estilo de antes do Continuar se perde.
+- **Para o Felipe decidir:** o "Recomeçar fase" da pausa volta os pontos e as vidas guardados na entrada da fase,
+  então quem continuou recupera os pontos de antes recomeçando. Padrão até ele decidir: fica assim (recomeçar
+  também refaz a fase inteira).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).

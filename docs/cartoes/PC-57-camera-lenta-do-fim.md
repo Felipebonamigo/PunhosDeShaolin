@@ -18,6 +18,8 @@ derrotado com a volta da câmera, até a tela de resultado.
   (`FApp::GetDeltaTime`), a fase segurada durante a do chefe, e o mundo devolvido ao ritmo normal no fim e no
   `EndPlay`. Não briga com a câmera lenta da esquiva nem da finalização: se outra já deixou o mundo lento, esta só
   mexe a câmera.
+- Revisão: o relógio dela anda também com o resultado e o santuário abertos (o mundo não fica lento neles), e a
+  curta do "caminho livre" não vem logo depois da do chefe.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
