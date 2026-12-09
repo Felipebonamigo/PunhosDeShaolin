@@ -15,6 +15,8 @@ esquiva na hora certa.
 - `UPDSComponenteCombate::LerPreparo`: o que falta do preparo, o preparo inteiro e o alcance do golpe atual.
 - `APDSControleDoJogador::GetAvisosDeGolpe` (`FPDSAvisoDeGolpe`: ângulo na tela, urgência e a direção no mundo),
   calculado no `PlayerTick` com os inimigos cujo alvo é o meu monge; vazio pausado ou com o monge caído.
+- Revisão: o alcance do projétil é o quanto ele voa (o arqueiro de longe também avisa) e o da investida soma o
+  avanço durante o acerto.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).

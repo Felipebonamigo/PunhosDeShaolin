@@ -16,6 +16,9 @@ quieto.
   agarrão, arremesso, esquiva perfeita, Fúria) e larga ao perder o peão; no `PlayerTick`, em tempo real, manda os
   dois motores por `PlayDynamicForceFeedback` (a versão C++ com o puxador: `Start`, `Update`, `Stop`, duração
   negativa até o `Stop`).
+- Revisão: o `EndPlay` e a pausa calam os motores na hora (`CalarVibracao`); o golpe aguentado sem dano não vibra.
+  Na primeira compilação, um log no `MandarMotor` para conferir que o `Update` devolve o mesmo puxador (se devolver
+  0, os efeitos se acumulam: trocar para guardar o puxador do `Start`).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado). Se a versão do

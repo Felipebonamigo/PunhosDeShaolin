@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-59/60
+- O aviso pelas costas agora vale para o projétil (o alcance é o voo) e para a investida (soma o avanço); o controle
+  para de vibrar ao trocar de mapa e na pausa, e o golpe aguentado sem dano não vibra.
+
 ## 09/12/2026: Caminho do Mestre (PC-62)
 - Novo jogo + depois de vencer a história: melhorias e experiência guardadas, inimigos com 35% mais vida e 25% mais
   dano, mais elites, final recomeçando; só nas fases da história. Conquista "Mestre do Templo" (agora 33). Núcleo em
