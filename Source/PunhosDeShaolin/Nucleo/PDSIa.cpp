@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — como o inimigo pensa. Ver PDSIa.h.
 #include "PDSIa.h"
 
+#include <algorithm>
+
 namespace PDS
 {
 namespace Regras
@@ -184,6 +186,11 @@ void Teleportou(FMemoriaDoChefe& Memoria, FCerebroIa& Cerebro)
     Memoria.GolpesLevados = 0;
     Cerebro.Pausa = PausaDepoisDoTeleporte;
     Cerebro.DefendendoPor = 0;
+}
+
+void ManterDefesaAoBloquear(FCerebroIa& Cerebro)
+{
+    Cerebro.DefendendoPor = std::max(Cerebro.DefendendoPor, DuracaoDaDefesaIa);
 }
 
 } // namespace Regras

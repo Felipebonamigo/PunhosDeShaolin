@@ -53,6 +53,10 @@ struct FVisaoIa
 };
 
 // A memória do inimigo entre um quadro e outro.
+// Quem defende e segura um golpe continua defendendo (a guarda só abre quebrando ou na pausa da IA).
+struct FCerebroIa;
+void ManterDefesaAoBloquear(FCerebroIa& Cerebro);
+
 struct FCerebroIa
 {
     float Pausa = 0;            // s parado antes de agir de novo

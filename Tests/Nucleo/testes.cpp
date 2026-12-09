@@ -4653,6 +4653,13 @@ void Postura()
     AvancarPostura(D, -3.f);
     CONFERIR(D.Valor == 0.f);
     CONFERIR(TempoDaGuardaQuebrada(true) < TempoDaGuardaQuebrada(false));
+    // A IA que segura um golpe segue defendendo (senão a guarda dela nunca quebraria).
+    FCerebroIa Cerebro;
+    ManterDefesaAoBloquear(Cerebro);
+    CONFERIR(Cerebro.DefendendoPor == DuracaoDaDefesaIa);
+    Cerebro.DefendendoPor = 2.f;
+    ManterDefesaAoBloquear(Cerebro);
+    CONFERIR(Cerebro.DefendendoPor == 2.f);
     // A conquista conta as guardas abertas.
     std::vector<std::string> Erros;
     bool Achou = false;
