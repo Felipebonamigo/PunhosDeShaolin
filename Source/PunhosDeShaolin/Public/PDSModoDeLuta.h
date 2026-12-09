@@ -72,6 +72,10 @@ public:
     virtual UClass* GetDefaultPawnClassForController_Implementation(AController* Controle) override;
     virtual bool PlayerCanRestart_Implementation(APlayerController* Jogador) override;
 
+    // Desligue para ensaiar com outra janela na frente.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Luta|Pausa")
+    bool bPausarSemFoco = true;
+
 private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);
     void AplicarPausa();
@@ -79,4 +83,10 @@ private:
 
     PDS::Regras::FPausa Pausa;
     FDelegateHandle AvisoDeAparelho;
+
+    // A janela perdeu o foco (alt-tab): pausa, como no protótipo. Olhado 4 vezes por segundo; não vale no editor
+    // (clicar em outro painel do editor pausaria o ensaio).
+    void ConferirFoco();
+    FTimerHandle RelogioDoFoco;
+    bool bTinhaFoco = true;
 };

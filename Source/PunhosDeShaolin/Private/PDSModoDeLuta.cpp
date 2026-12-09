@@ -2,6 +2,8 @@
 #include "PDSModoDeLuta.h"
 
 #include "Engine/World.h"
+#include "HAL/PlatformApplicationMisc.h"
+#include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSControleDoJogador.h"
@@ -20,6 +22,12 @@ void APDSModoDeLuta::StartPlay()
     Super::StartPlay();
     // Um controle que cai no meio da luta pausa o jogo.
     AvisoDeAparelho = IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddUObject(this, &APDSModoDeLuta::QuandoAparelhoMudar);
+    // A janela que perde o foco pausa (fora do editor). Com o jogo pausado o relógio para, e tanto faz: já pausou.
+    if (bPausarSemFoco && !GetWorld()->IsPlayInEditor())
+    {
+        FTimerManager& Relogios = GetWorldTimerManager();
+        Relogios.SetTimer(RelogioDoFoco, this, &APDSModoDeLuta::ConferirFoco, 0.25f, true);
+    }
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (!Instancia)
     {
@@ -201,6 +209,18 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
         }
         return;
     }
+}
+
+void APDSModoDeLuta::ConferirFoco()
+{
+    const bool bTemFoco = FPlatformApplicationMisc::IsThisApplicationForeground();
+    // Só na hora que perde (voltar à janela não despausa: o jogador volta quando quiser).
+    if (bTinhaFoco && !bTemFoco && !Pausa.Pausado)
+    {
+        PDS::Regras::PausarPorFoco(Pausa);
+        AplicarPausa();
+    }
+    bTinhaFoco = bTemFoco;
 }
 
 void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho)
