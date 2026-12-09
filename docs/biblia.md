@@ -370,6 +370,12 @@ O chefe que cai deixa o mundo lento, e a câmera chega perto e dá uma volta em 
 último inimigo de cada arena cai numa câmera lenta curta. A opção "câmera lenta" desligada deixa só a volta da
 câmera. Regras em `Nucleo/PDSCameraLenta.*`.
 
-## 40. Fora do escopo por ora
+## 40. Continuar
+
+Como nos fliperamas do gênero: quando o grupo todo cai sem vidas na história, a tela pergunta "CONTINUAR?" com uma
+contagem de 10. O Start de qualquer monge traz todos de volta ali mesmo, de vida cheia e com as vidas do começo,
+mas os pontos voltam a zero. A contagem no zero é o fim de jogo. Sobrevivência e Desafio dos Quatro não continuam.
+
+## 41. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

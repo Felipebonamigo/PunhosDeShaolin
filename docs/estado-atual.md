@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: "Continuar?" (PC-58)
+- Na história e na fase avulsa, o grupo todo sem vidas vê "CONTINUAR?" com 10 s de contagem; o Start de qualquer um
+  traz todos de volta ali mesmo, de vida cheia e vidas do começo, com os pontos zerados. Sobrevivência e Desafio
+  dos Quatro acabam direto. Núcleo em `Nucleo/PDSContinuar.*`, 4204 conferências; ponte não compilada.
+
 ## 09/12/2026: câmera lenta do fim (PC-57)
 - Revisão do PC-55/56: frases de carregamento que adiantavam o capítulo trocadas (a fase 1 só conta o prólogo); a
   tela não volta com frase velha num carregamento fora de `AbrirFase`; provocar larga o levantar, para o gesto
