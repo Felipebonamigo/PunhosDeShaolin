@@ -171,8 +171,9 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     {
         if (EfeitoDaQueima)
         {
-            UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaQueima, GetCorpo() ? static_cast<USceneComponent*>(GetCorpo()) : Dono->GetRootComponent(),
-                NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaQueima,
+                GetCorpo() ? static_cast<USceneComponent*>(GetCorpo()) : Dono->GetRootComponent(),
+                NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true));
         }
         Queimado = FMath::Min(1.f, Queimado + 0.35f);
         SujarCorpo(ParametroDeQueimado, Queimado);
@@ -193,7 +194,7 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
         {
             // No perfil portátil, menos jatos e menos partículas (a força do golpe é a mesma).
             Jato->SetVariableInt(TEXT("Jatos"), FMath::Min(Sangue.Jatos, UPDSInstanciaDoJogo::LimitesDeEfeitos().Jatos));
-            Jato->SetVariableFloat(TEXT("EscalaDeEfeitos"), UPDSInstanciaDoJogo::GetEscalaDeEfeitos());
+            UPDSInstanciaDoJogo::EscalarEfeito(Jato);
             Jato->SetVariableFloat(TEXT("Intensidade"), Sangue.Intensidade);
             Jato->SetVariableVec3(TEXT("Direcao"), Direcao);
         }
@@ -355,6 +356,7 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
         if (UNiagaraComponent* Jorro = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDoToco, Malha, Pai, FVector::ZeroVector,
                                                                                     FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true))
         {
+            UPDSInstanciaDoJogo::EscalarEfeito(Jorro);
             TWeakObjectPtr<UNiagaraComponent> Fraco(Jorro);
             FTimerHandle Timer;
             GetOwner()->GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [Fraco]()

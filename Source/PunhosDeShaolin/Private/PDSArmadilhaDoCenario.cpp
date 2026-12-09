@@ -13,6 +13,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSComponenteCombate.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
@@ -77,8 +78,8 @@ void APDSArmadilhaDoCenario::BeginPlay()
     }
     if (EfeitoParado)
     {
-        Parado = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
-            EAttachLocation::KeepRelativeOffset, false);
+        Parado = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
+            EAttachLocation::KeepRelativeOffset, false));
     }
 }
 
@@ -212,7 +213,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
 
     if (EfeitoDoToque)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Onde);
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Onde));
     }
     if (SomDoToque)
     {
@@ -235,7 +236,7 @@ void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
     }
     if (EfeitoDaBadalada)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaBadalada, GetActorLocation());
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaBadalada, GetActorLocation()));
     }
     if (SomDaBadalada)
     {
@@ -265,7 +266,7 @@ void APDSArmadilhaDoCenario::CairORaio()
     }
     if (EfeitoDoRaio)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoRaio, GetActorLocation());
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoRaio, GetActorLocation()));
     }
     if (SomDoRaio)
     {
@@ -298,8 +299,8 @@ void APDSArmadilhaDoCenario::AcenderAviso()
 {
     if (EfeitoDaMarca && !Marca)
     {
-        Marca = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
-            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
+        Marca = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
+            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false));
     }
     // O aviso dos troncos vem de onde o tronco sai.
     const FVector Onde = Dados.Rola > 0.f ? GetActorTransform().TransformPosition(InicioDoTronco) : GetActorLocation();
@@ -333,7 +334,7 @@ void APDSArmadilhaDoCenario::Quebrar()
     UWorld* Mundo = GetWorld();
     if (EfeitoDaQuebra && Mundo)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaQuebra, GetActorLocation());
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaQuebra, GetActorLocation()));
     }
     if (SomDaQuebra)
     {
@@ -428,7 +429,7 @@ void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
         }
         if (EfeitoDoToque)
         {
-            UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Ator->GetActorLocation());
+            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Ator->GetActorLocation()));
         }
         AoCairNaArmadilha.Broadcast(Ator, false);
     }

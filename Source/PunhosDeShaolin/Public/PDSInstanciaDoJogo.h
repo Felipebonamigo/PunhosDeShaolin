@@ -26,6 +26,7 @@
 class FUniqueNetId;
 
 class APDSLutador;
+class UNiagaraComponent;
 class USoundClass;
 class USoundMix;
 class UUserWidget;
@@ -151,6 +152,10 @@ public:
     // Para os efeitos (Niagara: o parâmetro de usuário "EscalaDeEfeitos" multiplica a quantidade de partículas).
     UFUNCTION(BlueprintPure, Category = "Jogo|Desempenho")
     static float GetEscalaDeEfeitos();
+
+    // Passa a escala do perfil ao efeito recém-criado (o parâmetro de usuário "EscalaDeEfeitos" do Niagara) e o
+    // devolve. Todo efeito criado em C++ passa por aqui; nos Blueprints, ler GetEscalaDeEfeitos ao criar.
+    static UNiagaraComponent* EscalarEfeito(UNiagaraComponent* Efeito);
     std::vector<bool> JogadoresComControle() const;
     PDS::Regras::FDistribuicao Distribuir(int32 Jogadores) const;
 

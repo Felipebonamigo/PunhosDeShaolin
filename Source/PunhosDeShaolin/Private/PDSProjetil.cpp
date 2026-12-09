@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "PDSInstanciaDoJogo.h"
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "PDSVaso.h"
@@ -190,7 +191,7 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
         Acertados.Add(Outro);
         if (EfeitoDeImpacto)
         {
-            UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Outro->GetActorLocation(), GetActorRotation());
+            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Outro->GetActorLocation(), GetActorRotation()));
         }
         return false;
     }
@@ -227,7 +228,7 @@ void APDSProjetil::Explodir(const FVector& Local)
     bAcabou = true;
     if (EfeitoDeImpacto)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Local, GetActorRotation());
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Local, GetActorRotation()));
     }
     if (SomDeImpacto)
     {

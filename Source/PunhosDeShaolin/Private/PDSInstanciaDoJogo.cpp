@@ -17,6 +17,7 @@
 #include "GameFramework/InputDeviceSubsystem.h"
 #include "Engine/LocalPlayer.h"
 #include "HAL/PlatformInput.h"
+#include "NiagaraComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CoreDelegates.h"
@@ -82,6 +83,7 @@ void UPDSInstanciaDoJogo::Init()
     Super::Init();
     // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
     Progresso = LerProgresso(LerTextoSalvo());
+    LimitesDeEfeitos();   // o perfil de desempenho sai no log logo na abertura
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
@@ -753,16 +755,29 @@ const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
         FString Pedido;
         if (FParse::Value(FCommandLine::Get(), TEXT("-Perfil="), Pedido))
         {
-            EPerfilDeDesempenho Lido;
+            EPerfilDeDesempenho Lido = Perfil;
             if (LerPerfilDeDesempenho(TCHAR_TO_UTF8(*Pedido.ToLower()), Lido))
             {
                 Perfil = Lido;
+            }
+            else
+            {
+                UE_LOG(LogPunhos, Warning, TEXT("-Perfil=%s não existe (completo ou portatil); fica o da plataforma."), *Pedido);
             }
         }
         UE_LOG(LogPunhos, Log, TEXT("Perfil de desempenho: %s."), UTF8_TO_TCHAR(NomeDoPerfilDeDesempenho(Perfil)));
         return LimitesDoPerfil(Perfil);
     }();
     return Limites;
+}
+
+UNiagaraComponent* UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraComponent* Efeito)
+{
+    if (Efeito)
+    {
+        Efeito->SetVariableFloat(TEXT("EscalaDeEfeitos"), GetEscalaDeEfeitos());
+    }
+    return Efeito;
 }
 
 float UPDSInstanciaDoJogo::GetEscalaDeEfeitos()
