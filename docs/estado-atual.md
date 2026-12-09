@@ -2,6 +2,18 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-53 na nuvem (anúncios, clarões e tremores) e a revisão do PC-51 e do PC-52
+- Uma varredura do protótipo contra o 3D achou o que faltava na tela: os textos do golpe e do combo, os clarões, os
+  tremores do chefe, o aviso do especial sem chi. Núcleo `Nucleo/PDSAnuncios.*`, testado; a ponte anuncia pelo
+  subsistema da luta. 3933 conferências.
+- Corrigido da revisão: uma local escondendo membro (não compilaria; o conferidor ganhou a regra); a câmera fugia
+  sem ninguém vivo dentro de um trecho; o pergaminho do vaso curava quem estava colado; inimigo empacava no vaso; o
+  olhar guardado falhava girando o analógico; o vizinho do teclado não escolhia no santuário.
+- Para o Felipe decidir: no protótipo a vida dos inimigos cresce 15% por fase; no 3D só as elites e a dificuldade
+  mudam a vida. Fica como está até ele dizer. Também ficaram de fora a pausa ao perder o foco da janela, a tecla de
+  mudo e o congelamento do mundo inteiro no acerto (no 3D só quem bate e quem apanha congelam, pensando em 4
+  jogadores).
+
 ## 09/12/2026: PC-52 na nuvem (câmera da arena e trechos)
 - A câmera recua e olha mais de cima na arena trancada, com os inimigos do cerco no quadro; os trechos de câmera
   (`APDSTrechoDaCamera`) fazem os "trilhos por trecho" da bíblia. 3903 conferências. Com isto, a varredura da

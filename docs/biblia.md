@@ -336,6 +336,14 @@ Como no protótipo, cada fase tem 3 ou 4 vasos no caminho: um golpe do monge que
 A urna grande aguenta 3 golpes e trinca antes. O poder de chi quebra o vaso no caminho e segue voando. Golpe de
 inimigo não quebra vaso: o prêmio é dos monges. Regras em `Nucleo/PDSVasos.*`.
 
-## 35. Fora do escopo por ora
+## 35. Anúncios e clarões
+
+Como no protótipo: o golpe com nome mostra o nome quando acerta, o especial mostra o dele, o combo anuncia a cada 5
+acertos, o inimigo tonto pede "FINALIZE!", e há "ARREMESSO!", "FINALIZAÇÃO", "INVOCAÇÃO", "CHEFE DERROTADO" e
+"CAMINHO LIVRE". A tela clareia num instante: branco no golpe forte e na fase concluída, preto na finalização,
+vermelho na morte por finalização (a opção "clarões" suaviza). A chegada e a queda do chefe tremem a tela. Regras em
+`Nucleo/PDSAnuncios.*`.
+
+## 36. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

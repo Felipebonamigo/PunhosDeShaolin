@@ -13,7 +13,7 @@ uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de lo
 - Núcleo `Nucleo/PDSVasos.*`: quantos golpes o vaso aguenta (1 a 5), golpe de inimigo não conta, e o que sai
   (chá, pergaminho, nada, ou sorteado: chá se alguém tem menos de 60% de vida, senão pergaminho). 3883 conferências.
 - `APDSVaso` (`Corpo`, `Malha`, `Conteudo`, `Resistencia`, `SomDeQuebrar`, `TempoDosCacos`, `AoQuebrar`,
-  `AoTrincar`). Bloqueia quem anda e não puxa a câmera.
+  `AoTrincar`). Não bloqueia quem anda (a IA anda reto até a vaga e empacaria) e não puxa a câmera.
 - O golpe do monge (a caixa do golpe agora procura também `WorldDynamic`) e o poder de chi quebram; o inimigo não.
 - O diretor solta o item com os mesmos Blueprints do item que cai de inimigo (`ClasseDoCha`, `ClasseDoPergaminho`).
 
@@ -24,8 +24,8 @@ uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de lo
    `AoTrincar`.
 3. Pôr os vasos nas fases como no protótipo (`web/js/motor.js`, os `objetos` de cada fase): 3 ou 4 por fase, um
    com pergaminho e os outros com chá, no caminho e não dentro das armadilhas. Uma urna por fase, sorteada.
-4. Conferir: golpe de inimigo não quebra; o giro (golpe dos dois lados) quebra; o item cai e se pega; o navmesh
-   contorna o vaso e os inimigos não emperram nele.
+4. Conferir: golpe de inimigo não quebra; o giro (golpe dos dois lados) quebra; o item que cai é o certo mesmo com o
+   monge colado no vaso (o pergaminho enche o chi, não cura); ninguém empaca no vaso.
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-51/vasos.mp4`.
 
 ## Regras

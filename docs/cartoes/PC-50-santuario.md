@@ -16,8 +16,9 @@ melhoria e aperta "Seguir"; um volta atrás para comprar mais; quando os dois se
   `SeguirDoSantuario`, `VoltarAoSantuario`, `JaSeguiuDoSantuario`, `GetTempoQueFaltaNoSantuario`. Fechar o
   resultado abre o santuário quando há; a luta fica parada (como numa cena) até ele fechar.
 - Os botões de cada monge chegam ao santuário (a história rodando engole os botões do lutador): agarrar segue ou
-  volta atrás (no C++); soco ou pulo dispara `AoConfirmarNoSantuario(Jogador)` e o direcional
-  `AoEscolherNoSantuario(Jogador, Direcao)`, para a coluna de cada um andar sem disputar o foco da interface.
+  volta atrás (no C++); soco ou pulo dispara `AoConfirmarNoSantuario(Jogador)` e o direcional (ou um peteleco no
+  analógico de andar, para o vizinho do teclado) `AoEscolherNoSantuario(Jogador, Direcao)`, para a coluna de cada um
+  andar sem disputar o foco da interface.
 - `UPDSInstanciaDoJogo::GetProximaFase`. As compras já existem: `GetMelhorias`, `GetCustoDaMelhoria`,
   `ComprarMelhoria`.
 

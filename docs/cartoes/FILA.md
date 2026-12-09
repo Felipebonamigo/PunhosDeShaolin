@@ -56,6 +56,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-50](PC-50-santuario.md) | Vídeo de 40 s: o santuário entre a fase 1 e a 2, com 2 jogadores comprando e seguindo | nuvem pronta (C++ escrito, não compilado) |
 | [PC-51](PC-51-vasos.md) | Vídeo de 30 s: vaso, urna e bola de chi quebrando, com o chá caindo | nuvem pronta (C++ escrito, não compilado) |
 | [PC-52](PC-52-camera-da-arena.md) | Vídeo de 60 s: trechos de câmera no caminho e a arena com o cerco todo na tela | nuvem pronta (C++ escrito, não compilado) |
+| [PC-53](PC-53-anuncios-e-claroes.md) | Vídeo de 40 s: textos do golpe e do combo, clarões da finalização, tremor do chefe | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

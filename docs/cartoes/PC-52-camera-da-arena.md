@@ -14,7 +14,8 @@ uma arena trancando (a câmera recua e sobe, os 6 inimigos do cerco visíveis, i
   `FTrechoDaCamera`, `PesoDoTrecho` e `AplicarTrechos`: os trechos somam distância, inclinação e lado, misturando
   400 cm na borda; dois encostados fazem a média. 3903 conferências.
 - `APDSTrechoDaCamera`: uma caixa azul no editor (some no jogo) com `DistanciaExtra`, `InclinacaoExtra` e
-  `LadoExtra`. O diretor lê todas no BeginPlay pela extensão da caixa no eixo da fase.
+  `LadoExtra`. O diretor lê todas no BeginPlay pela extensão da caixa no eixo da fase (por isso os trechos ficam no
+  mapa da fase, não num subnível carregado depois). Sem ninguém vivo, a câmera fica parada.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
