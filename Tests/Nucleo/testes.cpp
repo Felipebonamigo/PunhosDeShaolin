@@ -45,6 +45,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAnuncios.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSModoFoto.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCarregamento.h"
 
 #include <algorithm>
 #include <cmath>
@@ -4024,6 +4025,66 @@ void ModoFoto()
     CONFERIR(!F.Aberto && F.Dono == -1 && F.Filtro == EFiltroDaFoto::Natural);
 }
 
+void Carregamento()
+{
+    CasoAtual = "carregamento";
+    std::vector<std::string> Erros;
+    const std::vector<FFraseDeCarregamento> Todas = LerFrasesDeCarregamento(LerArquivo("Data/Carregamento.csv"), Erros);
+    CONFERIR(Erros.empty());
+    CONFERIR(Todas.size() >= 20);
+    // Toda fase de Data/Fases.csv tem frase sua, e toda frase de fase aponta uma fase que existe.
+    const std::vector<FFase> Fases = LerFases(LerArquivo("Data/Fases.csv"), Erros);
+    CONFERIR(Erros.empty() && !Fases.empty());
+    for (const FFase& Fase : Fases)
+    {
+        bool TemSua = false;
+        for (const FFraseDeCarregamento& F : Todas) TemSua = TemSua || F.Fase == Fase.Numero;
+        CONFERIR(TemSua);
+    }
+    const char* Marcas[] = {"{soco}", "{chute}", "{defesa}", "{direcional}", "{agarrar}", "{poder}", "{furia}", "{mover}"};
+    int Conselhos = 0;
+    for (const FFraseDeCarregamento& F : Todas)
+    {
+        CONFERIR(F.Fase == FraseDeTodasAsFases || AcharFase(Fases, F.Fase) != nullptr);
+        Conselhos += F.Tipo == ETipoDaFrase::Conselho ? 1 : 0;
+        // Só as marcas de botão que a interface das dicas conhece.
+        for (size_t Abre = F.Texto.find('{'); Abre != std::string::npos; Abre = F.Texto.find('{', Abre + 1))
+        {
+            const std::string Marca = F.Texto.substr(Abre, F.Texto.find('}', Abre) - Abre + 1);
+            bool Conhecida = false;
+            for (const char* M : Marcas) Conhecida = Conhecida || Marca == M;
+            CONFERIR(Conhecida);
+        }
+        // Cabe no tempo máximo de leitura (texto longo demais some antes de ser lido).
+        CONFERIR(TempoDeLeitura(F.Texto) < LeituraMaximaDoCarregamento);
+    }
+    CONFERIR(Conselhos >= 5);
+    // Sorteio entre as da fase e as de todas; a última não se repete.
+    const std::string Csv = "Id,Fase,Tipo,Texto\na,1,historia,Um\nb,todas,conselho,Dois\nc,2,historia,Três\n";
+    const std::vector<FFraseDeCarregamento> Poucas = LerFrasesDeCarregamento(Csv, Erros);
+    CONFERIR(Erros.empty() && Poucas.size() == 3);
+    CONFERIR(FrasesDaFase(Poucas, 1).size() == 2 && FrasesDaFase(Poucas, 7).size() == 1);
+    CONFERIR(EscolherFraseDeCarregamento(Poucas, 1, "", 0)->Id == "a");
+    CONFERIR(EscolherFraseDeCarregamento(Poucas, 1, "", 3)->Id == "b");
+    for (unsigned S = 0; S < 6; ++S)
+    {
+        CONFERIR(EscolherFraseDeCarregamento(Poucas, 1, "a", S)->Id == "b");
+    }
+    CONFERIR(EscolherFraseDeCarregamento(Poucas, 7, "b", 5)->Id == "b");      // só uma: repete
+    CONFERIR(EscolherFraseDeCarregamento(std::vector<FFraseDeCarregamento>(), 1, "", 0) == nullptr);
+    // Erros: tipo, fase, id repetido, texto vazio.
+    Erros.clear();
+    LerFrasesDeCarregamento("Id,Fase,Tipo,Texto\nx,1,lenda,A\ny,meio,conselho,B\nz,1.5,conselho,C\nw,1,conselho,D\nw,2,conselho,E\nv,1,conselho,\n", Erros);
+    CONFERIR(Erros.size() == 5);
+    // O tempo de ler da legenda, entre os limites da tela.
+    PERTO(TempoDoCarregamento("ã"), LeituraMinimaDoCarregamento);
+    PERTO(TempoDoCarregamento(std::string(90, 'a')), TempoDeLeitura(std::string(90, 'a')));
+    std::string Acentos;
+    for (int I = 0; I < 90; ++I) Acentos += "ç";
+    PERTO(TempoDoCarregamento(Acentos), TempoDoCarregamento(std::string(90, 'a')));
+    PERTO(TempoDoCarregamento(std::string(1000, 'a')), LeituraMaximaDoCarregamento);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -4093,6 +4154,7 @@ int main()
     Anuncios();
     QuemFala();
     ModoFoto();
+    Carregamento();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
