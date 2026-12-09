@@ -22,6 +22,7 @@
 #include "PDSDupla.h"
 #include "PDSAparar.h"
 #include "PDSPisao.h"
+#include "PDSPostura.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -53,6 +54,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarGuarda, AActor*, QuemQuebrou);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
@@ -404,6 +406,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoAparar AoAparar;
 
+    // A guarda quebrou (Nucleo/PDSPostura.h): o estalo, a faísca larga, a pose aberta. QuemQuebrou é quem bateu.
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoQuebrarGuarda AoQuebrarGuarda;
+
+    // A postura de 0 a 1, para a barra perto do lutador (só aparece acima de zero).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetFracaoDaPostura() const { return PDS::Regras::FracaoDaPostura(Postura); }
+
     // Em quem bateu: o golpe pegou o inimigo logo depois do golpe de outro monge (Nucleo/PDSDupla.h). Corrente é a
     // corrente depois do golpe (2, 3...); bLancou: a corrente completou e o inimigo foi para o alto (o brilho dos
     // dois punhos, o som do sino).
@@ -709,6 +719,8 @@ private:
     PDS::Regras::FEsquiva Esquiva;
     // Aparar: a janela aberta ao começar a defender.
     PDS::Regras::FAparar EstadoDoAparar;
+    // Postura: enche a cada golpe defendido; cheia, a guarda quebra.
+    PDS::Regras::FPostura Postura;
     // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.
     int32 PisoesNestaQueda = 0;
     // Os caídos à frente que ainda aguentam pisão, relativos a este lutador (para o chute virar pisão).

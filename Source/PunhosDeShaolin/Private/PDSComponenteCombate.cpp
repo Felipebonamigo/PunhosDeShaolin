@@ -661,6 +661,7 @@ void UPDSComponenteCombate::Renascer()
     Combo.Contagem = 0;
     Combo.Tempo = 0.f;
     Intocavel = InvulneravelAoRenascer;
+    ZerarPostura(Postura);
     bFoiFinalizado = false;
     bMorteNoRoteiro = false;
     MudarEstado(EPDSEstado::Livre);
@@ -735,6 +736,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
     AvancarAparar(EstadoDoAparar, DeltaTime);
+    AvancarPostura(Postura, DeltaTime);
     AtualizarProvocacao(DeltaTime);
     if (Lado == EPDSLado::Jogador && GetOwner())
     {
@@ -1108,6 +1110,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
                         AjudaDoAprendiz(bAprendiz).FolgaDoAparar))
         {
             RegistrarEstilo(EAcaoDeEstilo::Aparar);
+            ZerarPostura(Postura);
             UPDSInstanciaDoJogo::MedirPor(this, TEXT("aparos"));
             ++Ficha.Aparos;
             UPDSComponenteCombate* QuemBateu = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
@@ -1139,6 +1142,9 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("defendeuUmGolpe"));
     }
+    // Cada golpe defendido enche a postura; cheia, a guarda quebra (o efeito vem no switch, no lugar do bloqueio).
+    const bool bQuebrouGuarda = Resultado.Reacao == EReacao::Bloqueou
+        && DefenderNaPostura(Postura, Entrada.Dano, Lado == EPDSLado::Jogador && bAprendiz ? PosturaNoAprendiz : 1.f);
     // Piso de vida (chefe que não morre por golpe): o golpe que mataria derruba.
     if (PisoDeVida > 0.f && Resultado.VidaRestante < PisoDeVida)
     {
@@ -1198,6 +1204,26 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     {
     case EReacao::Bloqueou:
         if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        if (bQuebrouGuarda)
+        {
+            // Guarda quebrada: aberto, cambaleando, sem defender (Nucleo/PDSPostura.h).
+            Prender(TempoDaGuardaQuebrada(bChefe));
+            if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+            AoQuebrarGuarda.Broadcast(Origem);
+            if (Lado == EPDSLado::Jogador)
+            {
+                UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("guardaQuebrada"));
+            }
+            else if (UPDSComponenteCombate* QuemQuebrou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr)
+            {
+                // O monge que abriu a guarda do inimigo: conta para a conquista.
+                if (QuemQuebrou->Lado == EPDSLado::Jogador)
+                {
+                    UPDSInstanciaDoJogo::MedirPor(QuemQuebrou, TEXT("guardasQuebradas"));
+                }
+            }
+            break;
+        }
         if (MontagemBloqueio) { TocarMontagem(MontagemBloqueio, MontagemBloqueio->GetPlayLength()); }
         break;
     case EReacao::Aguentou:
