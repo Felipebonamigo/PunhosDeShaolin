@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-51 na nuvem (vasos quebráveis)
+- Os vasos do protótipo voltam: núcleo `Nucleo/PDSVasos.*`, testado, e `APDSVaso` (vaso e urna). Golpe e poder do
+  monge quebram; o item cai pelo diretor. Dos buracos da varredura da bíblia, falta só a câmera da arena.
+
 ## 09/12/2026: revisão do PC-48 ao PC-50
 - Corrigido: a vaga de 90° do cerco caía entre a câmera e o monge (a Unreal é canhota); no santuário só o jogador
   com o foco da interface conseguia seguir (agora agarrar segue, soco compra e o direcional escolhe, por monge); o

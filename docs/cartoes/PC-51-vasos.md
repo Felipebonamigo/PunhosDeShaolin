@@ -1,0 +1,40 @@
+# PC-51: vasos quebráveis
+
+**Objetivo:** os vasos do protótipo voltam: postos no caminho de cada fase, um golpe do monge quebra e o vaso solta
+chá ou pergaminho. No 3D também a urna grande, que aguenta alguns golpes e trinca antes de quebrar, e o poder de chi
+que quebra o vaso no caminho e segue voando.
+**O que o Felipe vê:** vídeo de 30 s na fase 1: o Long quebra um vaso com um soco (cacos, som, o chá caindo), trinca
+uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de longe.
+**Teto de tempo:** 1 h 30. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-03 (o golpe acerta) fechado. A arte: malha de vaso gratuita (Fab ou Megascans), com linha em
+`docs/licencas.csv`. Nada pago.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Núcleo `Nucleo/PDSVasos.*`: quantos golpes o vaso aguenta (1 a 5), golpe de inimigo não conta, e o que sai
+  (chá, pergaminho, nada, ou sorteado: chá se alguém tem menos de 60% de vida, senão pergaminho). 3883 conferências.
+- `APDSVaso` (`Corpo`, `Malha`, `Conteudo`, `Resistencia`, `SomDeQuebrar`, `TempoDosCacos`, `AoQuebrar`,
+  `AoTrincar`). Bloqueia quem anda e não puxa a câmera.
+- O golpe do monge (a caixa do golpe agora procura também `WorldDynamic`) e o poder de chi quebram; o inimigo não.
+- O diretor solta o item com os mesmos Blueprints do item que cai de inimigo (`ClasseDoCha`, `ClasseDoPergaminho`).
+
+## Passos
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+2. `BP_Vaso` (filho de `APDSVaso`, resistência 1) e `BP_Urna` (resistência 3, malha maior). Os cacos: Geometry
+   Collection (Chaos) ou Niagara de cacos, disparados no `AoQuebrar`; a trinca (decal ou troca de malha) no
+   `AoTrincar`.
+3. Pôr os vasos nas fases como no protótipo (`web/js/motor.js`, os `objetos` de cada fase): 3 ou 4 por fase, um
+   com pergaminho e os outros com chá, no caminho e não dentro das armadilhas. Uma urna por fase, sorteada.
+4. Conferir: golpe de inimigo não quebra; o giro (golpe dos dois lados) quebra; o item cai e se pega; o navmesh
+   contorna o vaso e os inimigos não emperram nele.
+5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-51/vasos.mp4`.
+
+## Regras
+- Nada pago. Toda malha e som com linha em `docs/licencas.csv`.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências do passo 4 passam.
+- Vídeo e diário.
+
+## Diário
+(o PC escreve aqui)

@@ -328,6 +328,12 @@ do Caminho do Monge e aperta "Seguir"; pode voltar atrás enquanto os outros nã
 todos seguem, ou depois de 2 minutos. Não há santuário na fase avulsa, na sobrevivência nem depois da última fase.
 Regras em `Nucleo/PDSSantuario.*`.
 
-## 34. Fora do escopo por ora
+## 34. Vasos quebráveis
+
+Como no protótipo, cada fase tem 3 ou 4 vasos no caminho: um golpe do monge quebra e o vaso solta chá ou pergaminho.
+A urna grande aguenta 3 golpes e trinca antes. O poder de chi quebra o vaso no caminho e segue voando. Golpe de
+inimigo não quebra vaso: o prêmio é dos monges. Regras em `Nucleo/PDSVasos.*`.
+
+## 35. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
