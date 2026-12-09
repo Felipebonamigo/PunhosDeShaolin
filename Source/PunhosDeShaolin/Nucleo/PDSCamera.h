@@ -3,6 +3,11 @@
 // Até 4 jogadores dividem UMA câmera, alta e de lado, como no gênero. Ela olha para o meio de quem está vivo, um
 // pouco adiante para onde a fase anda, e se afasta quando o grupo se espalha. Para ninguém sumir da tela, um jogador
 // não se afasta do resto além de SeparacaoMaxima. Unidades: cm e s, no eixo da fase (Eixo) e de lado (Lado).
+//
+// Bíblia, seção 3: "nas arenas ela se afasta para mostrar o cerco" e "guiada pela fase (trilhos por trecho)". Com a
+// arena trancada, a câmera recua e sobe um pouco, e enquadra também os inimigos da arena (o cerco de 360° põe
+// inimigo atrás do monge). Os trechos são caixas que a fase põe no mapa: cada um soma distância, inclinação e um
+// desvio de lado ao enquadramento enquanto o grupo passa por ele, misturando nas bordas, sem degrau.
 #pragma once
 
 #include "PDSFase.h"
@@ -25,6 +30,16 @@ struct FEnquadramento
     float Eixo = 0;             // ponto que a câmera olha, no eixo da fase
     float Lado = 0;             // e de lado
     float Distancia = 0;        // da câmera até esse ponto (o "zoom")
+    float Inclinacao = 0;       // graus a mais para baixo (negativo), somados à inclinação de sempre
+};
+
+struct FTrechoDaCamera
+{
+    float Inicio = 0;           // no eixo da fase
+    float Fim = 0;
+    float DistanciaExtra = 0;   // cm (negativo aproxima)
+    float InclinacaoExtra = 0;  // graus (negativo olha mais de cima)
+    float LadoExtra = 0;        // cm de lado (o trecho mostra mais o fundo ou a frente)
 };
 
 constexpr float DistanciaMinimaDaCamera = 900.f;     // um jogador, ou todos juntos
@@ -35,13 +50,26 @@ constexpr float PesoDoLado = 1.6f;                   // a profundidade aparece m
 constexpr float OlharAdiante = 200.f;                // a câmera olha um pouco para onde a fase anda
 constexpr float FolgaNaArena = 400.f;                // arena trancada: o meio pode andar isso para cada lado
 constexpr float SeparacaoMaxima = 1800.f;            // no eixo, entre o jogador e o mais distante do grupo
+constexpr float DistanciaMinimaNaArena = 1250.f;     // arena trancada: recua para mostrar o cerco
+constexpr float DistanciaMaximaNaArena = 1900.f;
+constexpr float InclinacaoNaArena = -10.f;           // e olha mais de cima
+constexpr float InimigoAlemDaArena = 600.f;          // inimigo até aqui além da folga da arena entra no quadro
+constexpr float PesoDosInimigos = 0.6f;              // o espalhamento dos inimigos afasta menos que o do grupo
+constexpr float TransicaoDoTrecho = 400.f;           // cm de mistura na borda de um trecho
+constexpr float DistanciaMinimaAbsoluta = 400.f;     // nenhum trecho chega mais perto que isto
 constexpr float RapidezDaCamera = 7.f;               // a mesma suavização do protótipo
 constexpr float IntocavelAoEntrar = 2.f;             // quem entra no meio da fase (o protótipo dava 2 s)
 constexpr float EntradaAtrasDoGrupo = 150.f;         // e nasce um pouco atrás do meio do grupo
 
-// Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual.
+// Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada.
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
-                              const FEnquadramento& Atual);
+                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {});
+
+// Quanto um trecho vale no Eixo (0 fora, 1 dentro, entre os dois na borda).
+float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo);
+
+// Soma ao enquadramento os trechos em que o ponto olhado está (vários ao mesmo tempo: a média pelos pesos).
+FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos);
 // Anda do Atual para o Alvo sem tranco.
 FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento& Alvo, float Dt);
 

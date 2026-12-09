@@ -10,7 +10,7 @@ namespace Regras
 {
 
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
-                              const FEnquadramento& Atual)
+                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos)
 {
     if (Vivos.empty()) return Atual;
     float SomaLado = 0;
@@ -32,10 +32,61 @@ FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDa
     else
         Alvo.Eixo = std::max(0.f, std::min(Comprimento, Meio + OlharAdiante));
     Alvo.Lado = (SomaLado / N) * 0.5f;
-    const float Espalhamento = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
-    Alvo.Distancia = std::max(DistanciaMinimaDaCamera, std::min(DistanciaMaximaDaCamera,
-        DistanciaMinimaDaCamera + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+    float Espalhamento = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
+    if (!Estado.Travado)
+    {
+        Alvo.Distancia = std::max(DistanciaMinimaDaCamera, std::min(DistanciaMaximaDaCamera,
+            DistanciaMinimaDaCamera + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+        return Alvo;
+    }
+    // Arena: o cerco entra no quadro (os inimigos da arena, não os que ainda vêm de longe), com peso menor.
+    for (const FNoChao& I : Inimigos)
+    {
+        if (std::fabs(I.Eixo - Estado.CentroDaArena) > FolgaNaArena + InimigoAlemDaArena) continue;
+        MinEixo = std::min(MinEixo, I.Eixo);
+        MaxEixo = std::max(MaxEixo, I.Eixo);
+        MinLado = std::min(MinLado, I.Lado);
+        MaxLado = std::max(MaxLado, I.Lado);
+    }
+    const float ComInimigos = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
+    Espalhamento = std::max(Espalhamento, Espalhamento + (ComInimigos - Espalhamento) * PesoDosInimigos);
+    Alvo.Distancia = std::max(DistanciaMinimaNaArena, std::min(DistanciaMaximaNaArena,
+        DistanciaMinimaNaArena + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+    Alvo.Inclinacao = InclinacaoNaArena;
     return Alvo;
+}
+
+float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo)
+{
+    const float Inicio = std::min(Trecho.Inicio, Trecho.Fim);
+    const float Fim = std::max(Trecho.Inicio, Trecho.Fim);
+    // A mistura fica metade para fora e metade para dentro da borda.
+    const float Meia = TransicaoDoTrecho * 0.5f;
+    const float Entrando = (Eixo - (Inicio - Meia)) / TransicaoDoTrecho;
+    const float Saindo = ((Fim + Meia) - Eixo) / TransicaoDoTrecho;
+    return std::max(0.f, std::min(1.f, std::min(Entrando, Saindo)));
+}
+
+FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos)
+{
+    float Peso = 0, Distancia = 0, Inclinacao = 0, Lado = 0;
+    for (const FTrechoDaCamera& T : Trechos)
+    {
+        const float P = PesoDoTrecho(T, Alvo.Eixo);
+        if (P <= 0.f) continue;
+        Peso += P;
+        Distancia += T.DistanciaExtra * P;
+        Inclinacao += T.InclinacaoExtra * P;
+        Lado += T.LadoExtra * P;
+    }
+    FEnquadramento Novo = Alvo;
+    if (Peso <= 0.f) return Novo;
+    // Dois trechos encostados: a média (sem somar os dois na emenda).
+    const float Divisor = std::max(1.f, Peso);
+    Novo.Distancia = std::max(DistanciaMinimaAbsoluta, Alvo.Distancia + Distancia / Divisor);
+    Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
+    Novo.Lado = Alvo.Lado + Lado / Divisor;
+    return Novo;
 }
 
 FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento& Alvo, float Dt)
@@ -45,6 +96,7 @@ FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento&
     Novo.Eixo = Atual.Eixo + (Alvo.Eixo - Atual.Eixo) * K;
     Novo.Lado = Atual.Lado + (Alvo.Lado - Atual.Lado) * K;
     Novo.Distancia = Atual.Distancia + (Alvo.Distancia - Atual.Distancia) * K;
+    Novo.Inclinacao = Atual.Inclinacao + (Alvo.Inclinacao - Atual.Inclinacao) * K;
     return Novo;
 }
 

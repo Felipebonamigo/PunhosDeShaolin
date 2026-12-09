@@ -928,6 +928,46 @@ void Camera()
     PERTO(EnquadrarGrupo({ { 8990, 0 } }, Livre, 9000, Atual).Eixo, 9000.f);
     FEstadoDaFase Travado; Travado.Travado = true; Travado.CentroDaArena = 3000;
     PERTO(EnquadrarGrupo({ { 4000, 0 } }, Travado, 9000, Atual).Eixo, 3000 + FolgaNaArena);
+    // Arena: recua e olha mais de cima mesmo com um monge só; o cerco afasta mais; inimigo de longe não conta.
+    const FEnquadramento ArenaSo = EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual);
+    PERTO(ArenaSo.Distancia, DistanciaMinimaNaArena);
+    PERTO(ArenaSo.Inclinacao, InclinacaoNaArena);
+    PERTO(EnquadrarGrupo({ { 3000, 0 } }, Livre, 9000, Atual).Inclinacao, 0.f);
+    const FEnquadramento Cercado = EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual,
+        { { 2300, -500 }, { 3700, 500 } });
+    CONFERIR(Cercado.Distancia > ArenaSo.Distancia && Cercado.Distancia <= DistanciaMaximaNaArena);
+    PERTO(EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual, { { 6000, 0 } }).Distancia, DistanciaMinimaNaArena);
+    PERTO(EnquadrarGrupo({ { 3000, 0 } }, Livre, 9000, Atual, { { 2300, -500 }, { 3700, 500 } }).Distancia,
+          DistanciaMinimaDaCamera);
+    // Muitos e espalhados: não passa do máximo da arena.
+    PERTO(EnquadrarGrupo({ { 2600, 0 }, { 3400, 0 } }, Travado, 9000, Atual, { { 2100, -2000 }, { 3900, 2000 } }).Distancia,
+          DistanciaMaximaNaArena);
+
+    // Trechos: valem dentro, misturam na borda, a média onde dois se encostam.
+    FTrechoDaCamera Ponte; Ponte.Inicio = 1000; Ponte.Fim = 2000; Ponte.DistanciaExtra = 400; Ponte.InclinacaoExtra = -10;
+    PERTO(PesoDoTrecho(Ponte, 1500), 1.f);
+    PERTO(PesoDoTrecho(Ponte, 1000), 0.5f);
+    PERTO(PesoDoTrecho(Ponte, 2000 + TransicaoDoTrecho), 0.f);
+    PERTO(PesoDoTrecho(Ponte, 0), 0.f);
+    FTrechoDaCamera Invertido = Ponte; Invertido.Inicio = 2000; Invertido.Fim = 1000;
+    PERTO(PesoDoTrecho(Invertido, 1500), 1.f);
+    FEnquadramento Base; Base.Eixo = 1500; Base.Distancia = 900;
+    PERTO(AplicarTrechos(Base, { Ponte }).Distancia, 1300.f);
+    PERTO(AplicarTrechos(Base, { Ponte }).Inclinacao, -10.f);
+    Base.Eixo = 1000;
+    PERTO(AplicarTrechos(Base, { Ponte }).Distancia, 1100.f);
+    FTrechoDaCamera Patio; Patio.Inicio = 2000; Patio.Fim = 3000; Patio.DistanciaExtra = -200; Patio.LadoExtra = 100;
+    Base.Eixo = 2000;
+    const FEnquadramento Emenda = AplicarTrechos(Base, { Ponte, Patio });
+    PERTO(Emenda.Distancia, 1000.f);       // (400 × 0,5 − 200 × 0,5) / 1
+    PERTO(Emenda.Lado, 50.f);
+    FTrechoDaCamera Perto; Perto.Inicio = 0; Perto.Fim = 5000; Perto.DistanciaExtra = -5000;
+    PERTO(AplicarTrechos(Base, { Perto }).Distancia, DistanciaMinimaAbsoluta);
+    Base.Eixo = 9000;
+    PERTO(AplicarTrechos(Base, { Ponte, Patio }).Distancia, 900.f);
+    FEnquadramento Inclinado; Inclinado.Inclinacao = -10;
+    PERTO(SuavizarCamera(FEnquadramento(), Inclinado, 100.f).Inclinacao, -10.f);
+
     // Ninguém vivo: fica onde está.
     Atual.Eixo = 123;
     PERTO(EnquadrarGrupo({}, Livre, 9000, Atual).Eixo, 123.f);
