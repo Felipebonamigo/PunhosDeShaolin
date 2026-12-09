@@ -408,6 +408,13 @@ rugido do chefe, o companheiro caído, a flecha vindo, o sino) vira uma linha no
 de onde veio. Até 3 linhas; o perigo tem prioridade. Regras em `Nucleo/PDSLegendasDeSom.*`; a tabela é
 `Data/LegendasDeSom.csv`.
 
-## 46. Fora do escopo por ora
+## 46. Ajuda quando está difícil
+
+A pausa tem o item "Modo Aprendiz": quem abriu a pausa liga ou desliga o próprio Aprendiz no meio da fase, sem sair
+dela, e a escolha vale para as fases seguintes. Quem cai 3 vezes na mesma fase sem ele recebe uma dica lembrando
+disso (uma vez por fase). Ninguém é empurrado: o jogo só oferece. Regras em `Nucleo/PDSPausa.*` e
+`Nucleo/PDSProgresso.*`.
+
+## 47. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

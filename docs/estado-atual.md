@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: Modo Aprendiz na pausa (PC-64)
+- A pausa ganhou o item "Modo Aprendiz" (liga e desliga o do dono da pausa na hora; vale nas fases seguintes) e,
+  depois de 3 quedas na fase, a dica oferece a ajuda. Texto da dica em **rascunho**. 4338 conferências; ponte não
+  compilada.
+
 ## 09/12/2026: legendas de som (PC-63)
 - Opção de acessibilidade (desligada por padrão): o som que avisa de algo fora da tela vira texto no canto, com o
   lado ("◀ [passos se aproximando]"). Até 3 linhas por prioridade. Núcleo em `Nucleo/PDSLegendasDeSom.*`, tabela
