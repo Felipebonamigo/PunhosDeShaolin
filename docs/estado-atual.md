@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-42 na nuvem (créditos)
+- Núcleo `Nucleo/PDSCreditos.*`, testado: a equipe em `Data/Creditos.csv` (o Felipe confere o próprio nome) e os
+  créditos de terceiros gerados de `docs/licencas.csv` por `Tools/gerar-creditos.py`; o teste falha se o gerado
+  ficar atrasado. 3412 conferências. A instância entrega a lista e rola.
+
 ## 09/12/2026: PC-41 na nuvem (Desafio dos Quatro)
 - Núcleo `Nucleo/PDSDesafioDosQuatro.*`, testado: os quatro chefes em sequência na arena, liberado depois de vencer
   a história; descanso que cura 35%; vale só o tempo de luta. Conquista "Os Quatro Mestres" (28 conquistas). 3395

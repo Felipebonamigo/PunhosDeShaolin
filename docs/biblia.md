@@ -277,6 +277,11 @@ Grão-Presa, o Gigante do Poço e o Feiticeiro, um de cada vez. Entre um e outro
 35% da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu, e vencer dá a conquista "Os
 Quatro Mestres". Regras em `Nucleo/PDSDesafioDosQuatro.*`.
 
-## 26. Fora do escopo por ora
+## 26. Créditos
+
+Sobem depois do final e pelo item "Créditos" do menu: a equipe e, em "Recursos de terceiros", cada asset que pede
+atribuição, gerado de `docs/licencas.csv`. Segurar um botão acelera. Regras em `Nucleo/PDSCreditos.*`.
+
+## 27. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
