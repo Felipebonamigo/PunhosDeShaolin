@@ -63,11 +63,19 @@ std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::s
             else if (Coluna == "PontosDeEstilo") { Ok = LerNumeroDoCsv(V, Numero) && Ok; A.PontosDeEstilo = static_cast<int>(Numero); }
             else if (Coluna == "ChiDeEstilo") { Ok = LerNumeroDoCsv(V, Numero) && Ok; A.ChiDeEstilo = static_cast<int>(Numero); }
             else if (Coluna == "AfetaMonges") Ok = LerBooleanoDoCsv(V, A.AfetaMonges) && Ok;
+            else if (Coluna == "PrendeNoVoo") Ok = LerNumeroDoCsv(V, A.PrendeNoVoo) && Ok;
+            else if (Coluna == "Desce") Ok = LerNumeroDoCsv(V, A.Desce) && Ok;
+            else if (Coluna == "Quebra") Ok = LerBooleanoDoCsv(V, A.Quebra) && Ok;
+            else if (Coluna == "Rola") Ok = LerNumeroDoCsv(V, A.Rola) && Ok;
         }
         if (Ok && A.Id.empty()) { Ok = false; Problema = "sem id"; }
         if (Ok && A.Recarga <= 0.f) { Ok = false; Problema = "recarga tem de ser positiva"; }
         if (Ok && A.Ciclo > 0.f && (A.Aviso <= 0.f || A.Aviso >= A.Ciclo || A.DanoDoRaio <= 0.f)) { Ok = false; Problema = "raio precisa de aviso menor que o ciclo e dano"; }
         if (Ok && (A.RaioDoTonto > 0.f) != (A.TontoPor > 0.f)) { Ok = false; Problema = "sino precisa de raio e tempo de tonto"; }
+        if (Ok && A.Rola < 0.f) { Ok = false; Problema = "rola não pode ser negativo"; }
+        if (Ok && A.Rola > 0.f && (A.Ciclo <= 0.f || A.Rola > A.Ciclo - A.Aviso)) { Ok = false; Problema = "tronco precisa de ciclo e chegar antes do próximo aviso"; }
+        if (Ok && A.Quebra && A.DanoNoVoo <= 0.f) { Ok = false; Problema = "o que quebra precisa de dano no voo"; }
+        if (Ok && (A.PrendeNoVoo < 0.f || A.Desce < 0.f)) { Ok = false; Problema = "prende e desce não podem ser negativos"; }
         if (Ok && A.MataNoVoo && A.DanoNoVoo <= 0.f) { Ok = false; Problema = "quem mata no voo precisa de dano (para chefe e monge)"; }
         if (!Ok)
         {
@@ -101,12 +109,23 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
         return Efeito;
     }
     const bool NoVoo = Contato.Como != EComoChegou::Andando;
-    if (NoVoo && Armadilha.DanoNoVoo > 0.f)
+    if (NoVoo && (Armadilha.DanoNoVoo > 0.f || Armadilha.PrendeNoVoo > 0.f || Armadilha.Desce > 0.f))
     {
         Efeito.Nada = false;
         Efeito.Acerto = GolpeDoCenario(Armadilha.DanoNoVoo, Armadilha.Natureza);
         Efeito.Mata = Armadilha.MataNoVoo && Contato.Lado == ELado::Inimigo && !Contato.Chefe;
         Efeito.Badalou = Armadilha.RaioDoTonto > 0.f;
+        // O chefe se solta na metade do tempo.
+        Efeito.Preso = Contato.Chefe ? Armadilha.PrendeNoVoo * 0.5f : Armadilha.PrendeNoVoo;
+        Efeito.Desce = Armadilha.Desce;
+        Efeito.Quebrou = Armadilha.Quebra;
+        // Enroscado nas correntes, fica pendurado: sem cair nem recuar.
+        if (Efeito.Preso > 0.f)
+        {
+            Efeito.Acerto.Derruba = false;
+            Efeito.Acerto.Recuo = 0.f;
+        }
+        // Na escadaria, só o primeiro degrau tem quem jogou (a ponte esquece o lançador depois do golpe do cenário).
         Efeito.DaEstilo = Contato.Lado == ELado::Inimigo;
         return Efeito;
     }
@@ -166,9 +185,23 @@ EEventoDoRaio AvancarRaio(const FArmadilha& Armadilha, FRelogioDoRaio& Relogio, 
 
 FAcertoEntrada AcertoDoRaio(const FArmadilha& Armadilha)
 {
-    FAcertoEntrada E = GolpeDoCenario(Armadilha.DanoDoRaio, ENatureza::Fogo);
+    FAcertoEntrada E = GolpeDoCenario(Armadilha.DanoDoRaio, Armadilha.Natureza);
     E.Lanca = 600.f;
     return E;
+}
+
+float FracaoDoTronco(const FArmadilha& Armadilha, float DesdeQueSoltou)
+{
+    if (Armadilha.Rola <= 0.f)
+    {
+        return 1.f;
+    }
+    return std::max(0.f, DesdeQueSoltou) / Armadilha.Rola;
+}
+
+bool TroncoRolando(const FArmadilha& Armadilha, float DesdeQueSoltou)
+{
+    return Armadilha.Rola > 0.f && DesdeQueSoltou >= 0.f && DesdeQueSoltou < Armadilha.Rola;
 }
 
 } // namespace Regras

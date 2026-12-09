@@ -6,7 +6,12 @@
 //     hora, chefe só leva o dano);
 //   - o que acontece com quem só ENCOSTA andando (queima um pouco, espeta, prende);
 //   - o sino badala e deixa tonto quem está em volta;
-//   - o raio da torre cai de tempos em tempos onde a marca acende, e acerta quem estiver em cima.
+//   - o raio da torre cai de tempos em tempos onde a marca acende, e acerta quem estiver em cima;
+//   - a escadaria: quem rola nela desce os degraus (empurrado escada abaixo, a cada degrau um pouco de dano);
+//   - as correntes penduradas: quem é jogado nelas fica enroscado (preso), pronto para a finalização;
+//   - o vitral: quebra com quem é jogado nele (corta) e não volta;
+//   - os troncos da encosta: no relógio do raio, o aviso é o ronco e depois o tronco rola de ponta a ponta;
+//   - o próprio ritual, no topo da torre: o círculo pulsa no relógio do raio e queima quem estiver dentro.
 // Quem jogou o inimigo na armadilha ganha pontos e chi a mais.
 #pragma once
 
@@ -41,7 +46,11 @@ struct FArmadilha
     float TontoPor = 0;             // s
     float Ciclo = 0;                // s entre um raio e outro (0 = não é de tempo)
     float Aviso = 0;                // s com a marca acesa antes do raio
-    float DanoDoRaio = 0;
+    float DanoDoRaio = 0;           // o golpe do relógio (raio, tronco, pulso do ritual), da natureza da linha
+    float PrendeNoVoo = 0;          // s preso quando chega voando (correntes)
+    float Desce = 0;                // cm/s escada abaixo quando chega voando (escadaria)
+    bool Quebra = false;            // quebra na primeira vez que alguém chega voando (vitral)
+    float Rola = 0;                 // s que o tronco leva de ponta a ponta depois do aviso (0 = cai no lugar, como o raio)
     int PontosDeEstilo = 0;         // para quem jogou
     int ChiDeEstilo = 0;
     bool AfetaMonges = true;        // falso: só inimigos (o monge sabe onde pisa)
@@ -65,6 +74,8 @@ struct FEfeitoDaArmadilha
     bool Mata = false;              // inimigo comum no voo: morre na hora
     float Preso = 0;                // s preso
     bool Badalou = false;           // o sino: tonto em volta (RaioDoTonto, TontoPor)
+    float Desce = 0;                // cm/s escada abaixo (a ponte empurra para a frente da armadilha)
+    bool Quebrou = false;           // o vitral se foi: a armadilha desliga
     bool DaEstilo = false;          // conta pontos e chi para quem jogou
 };
 
@@ -86,6 +97,12 @@ struct FRelogioDoRaio
 FRelogioDoRaio ComecarRaio(const FArmadilha& Armadilha, float Desfase);
 EEventoDoRaio AvancarRaio(const FArmadilha& Armadilha, FRelogioDoRaio& Relogio, float Dt);
 FAcertoEntrada AcertoDoRaio(const FArmadilha& Armadilha);
+
+// ── Troncos rolando ──────────────────────────────────────────────────────────────────────
+// No relógio do raio: o "Cair" solta o tronco, que leva Rola s de uma ponta à outra.
+// Onde ele está (de 0 a 1) depois de DesdeQueSoltou s; passa de 1 quando já chegou.
+float FracaoDoTronco(const FArmadilha& Armadilha, float DesdeQueSoltou);
+bool TroncoRolando(const FArmadilha& Armadilha, float DesdeQueSoltou);
 
 } // namespace Regras
 } // namespace PDS

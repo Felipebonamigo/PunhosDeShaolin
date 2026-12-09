@@ -1485,7 +1485,7 @@ void Armadilhas()
     const std::vector<FArmadilha> Todas = LerArmadilhas(LerArquivo("Data/Armadilhas.csv"), Erros);
     for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 8);
+    CONFERIR(Todas.size() == 13);
     const FArmadilha* Braseiro = AcharArmadilha(Todas, "braseiro");
     const FArmadilha* Sino = AcharArmadilha(Todas, "sino");
     const FArmadilha* Estacas = AcharArmadilha(Todas, "estacas");
@@ -1575,6 +1575,90 @@ void Armadilhas()
                                                          "d,fogo,0,False,1,0,0,5,6,10\n"       // aviso maior que o ciclo
                                                          "e,pancada,5,False,1,300,0,0,0,0\n"   // sino sem tempo de tonto
                                                          ",corte,10,False,1,0,0,0,0,0\n", Erros); // sem id
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 6);
+}
+
+void ArmadilhasQueFaltavam()
+{
+    CasoAtual = "armadilhas que faltavam (escadaria, troncos, correntes, vitral, ritual)";
+    std::vector<std::string> Erros;
+    const std::vector<FArmadilha> Todas = LerArmadilhas(LerArquivo("Data/Armadilhas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    const FArmadilha* Escadaria = AcharArmadilha(Todas, "escadaria");
+    const FArmadilha* Troncos = AcharArmadilha(Todas, "troncos");
+    const FArmadilha* Correntes = AcharArmadilha(Todas, "correntes");
+    const FArmadilha* Vitral = AcharArmadilha(Todas, "vitral");
+    const FArmadilha* Ritual = AcharArmadilha(Todas, "ritual");
+    const FArmadilha* Estacas = AcharArmadilha(Todas, "estacas");
+    CONFERIR(Escadaria && Troncos && Correntes && Vitral && Ritual && Estacas);
+    if (!Escadaria || !Troncos || !Correntes || !Vitral || !Ritual || !Estacas) return;
+
+    FContato Voo;
+    Voo.Como = EComoChegou::Lancado;
+    FContato Andando;
+
+    // Escadaria: quem rola desce, com um pouco de dano; quem anda sobe e desce à vontade.
+    FEfeitoDaArmadilha E = TocarArmadilha(*Escadaria, Voo);
+    CONFERIR(!E.Nada && E.Desce > 0.f && E.Acerto.Dano > 0.f && E.Acerto.Dano < 10.f && !E.Mata && E.DaEstilo);
+    CONFERIR(TocarArmadilha(*Escadaria, Andando).Nada);
+    // Degrau a degrau: a recarga é curta, para rolar a escada inteira.
+    CONFERIR(Escadaria->Recarga < 1.f);
+    FContato Degrau = Voo;
+    Degrau.DesdeOUltimo = Escadaria->Recarga + 0.01f;
+    CONFERIR(!TocarArmadilha(*Escadaria, Degrau).Nada);
+    // O monge também rola (sem estilo).
+    FContato Monge = Voo;
+    Monge.Lado = ELado::Jogador;
+    E = TocarArmadilha(*Escadaria, Monge);
+    CONFERIR(!E.Nada && E.Desce > 0.f && !E.DaEstilo);
+
+    // Correntes: quem é jogado fica enroscado, sem cair nem recuar; andando, nada.
+    E = TocarArmadilha(*Correntes, Voo);
+    CONFERIR(!E.Nada && E.Preso >= 1.f && !E.Acerto.Derruba && E.Acerto.Recuo == 0.f && E.DaEstilo && !E.Mata);
+    CONFERIR(TocarArmadilha(*Correntes, Andando).Nada);
+    FContato ChefeNaCorrente = Voo;
+    ChefeNaCorrente.Chefe = true;
+    CONFERIR(std::fabs(TocarArmadilha(*Correntes, ChefeNaCorrente).Preso - E.Preso * 0.5f) < 0.001f);
+
+    // Vitral: corta e quebra (a ponte desliga a armadilha); as estacas não quebram.
+    E = TocarArmadilha(*Vitral, Voo);
+    CONFERIR(!E.Nada && E.Quebrou && E.Acerto.Natureza == ENatureza::Corte && !E.Mata && E.DaEstilo);
+    CONFERIR(!TocarArmadilha(*Estacas, Voo).Quebrou);
+    CONFERIR(TocarArmadilha(*Vitral, Andando).Nada);
+
+    // Ritual: pulsa no relógio do raio e queima (fogo); ninguém se machuca só de pisar.
+    CONFERIR(TocarArmadilha(*Ritual, Andando).Nada && TocarArmadilha(*Ritual, Voo).Nada);
+    CONFERIR(Ritual->Ciclo > 0.f && Ritual->Rola == 0.f);
+    CONFERIR(AcertoDoRaio(*Ritual).Natureza == ENatureza::Fogo);
+
+    // Troncos: o aviso (ronco) vem antes; no "Cair" o tronco solta e rola de ponta a ponta, antes do próximo aviso.
+    CONFERIR(Troncos->Rola > 0.f && Troncos->Rola <= Troncos->Ciclo - Troncos->Aviso);
+    const FAcertoEntrada Pancada = AcertoDoRaio(*Troncos);
+    CONFERIR(Pancada.Natureza == ENatureza::Pancada && Pancada.Dano == Troncos->DanoDoRaio && Pancada.Lanca > 0.f);
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 0.001f; };
+    CONFERIR(Perto(FracaoDoTronco(*Troncos, 0.f), 0.f));
+    CONFERIR(Perto(FracaoDoTronco(*Troncos, Troncos->Rola * 0.5f), 0.5f));
+    CONFERIR(FracaoDoTronco(*Troncos, Troncos->Rola + 1.f) > 1.f);
+    CONFERIR(Perto(FracaoDoTronco(*Troncos, -1.f), 0.f));
+    CONFERIR(TroncoRolando(*Troncos, 0.f) && TroncoRolando(*Troncos, Troncos->Rola - 0.01f));
+    CONFERIR(!TroncoRolando(*Troncos, Troncos->Rola) && !TroncoRolando(*Troncos, -0.1f));
+    // O raio não rola: cai no lugar.
+    const FArmadilha* Raio = AcharArmadilha(Todas, "raio");
+    CONFERIR(Raio && !TroncoRolando(*Raio, 0.f) && Perto(FracaoDoTronco(*Raio, 0.f), 1.f));
+    // Ninguém andando é atropelado pela regra de toque: o tronco acerta pela ponte, no caminho dele.
+    CONFERIR(TocarArmadilha(*Troncos, Andando).Nada);
+
+    // Linhas ruins.
+    Erros.clear();
+    const std::vector<FArmadilha> Ruins = LerArmadilhas("Name,DanoNoVoo,Recarga,Ciclo,Aviso,DanoDoRaio,Quebra,Rola,Desce,PrendeNoVoo\n"
+                                                         "ok,10,1,8,1,10,True,3,0,0\n"
+                                                         "a,0,1,0,0,0,True,0,0,0\n"        // quebra sem dano
+                                                         "b,0,1,0,0,0,False,2,0,0\n"       // rola sem ciclo
+                                                         "c,0,1,5,2,10,False,4,0,0\n"      // chega depois do próximo aviso
+                                                         "d,0,1,0,0,0,False,-1,0,0\n"      // rola negativo
+                                                         "e,0,1,0,0,0,False,0,-5,0\n"      // desce negativo
+                                                         "f,0,1,0,0,0,False,0,0,-1\n", Erros); // prende negativo
     CONFERIR(Ruins.size() == 1);
     CONFERIR(Erros.size() == 6);
 }
@@ -4813,6 +4897,7 @@ int main()
     Pisao();
     Postura();
     Quique();
+    ArmadilhasQueFaltavam();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
