@@ -44,6 +44,18 @@ std::vector<FCenaDaHistoria> LerCenas(const std::string& Csv, std::vector<std::s
 std::vector<FFala> LerFalas(const std::string& Csv, const std::vector<FCenaDaHistoria>& Cenas, std::vector<std::string>& Erros);
 
 // As cenas de um momento da fase, na ordem da tabela. `Final` escolhe a 4.5 (as de Qualquer sempre entram).
+// O nome de quem fala, para a legenda (bíblia: "legenda com o nome de quem fala"). Data/QuemFala.csv: Id (o Quem de
+// Falas.csv), Nome. Os ids das cenas são da história (o Kuro fala como Kuro, não como "mestreSombra").
+struct FQuemFala
+{
+    std::string Id;
+    std::string Nome;
+};
+
+std::vector<FQuemFala> LerQuemFala(const std::string& Csv, std::vector<std::string>& Erros);
+// O nome do Id; sem linha na tabela, o próprio Id (melhor que legenda vazia).
+std::string NomeDeQuemFala(const std::vector<FQuemFala>& Tabela, const std::string& Id);
+
 std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
                                         EFinalDaCena Final);
 

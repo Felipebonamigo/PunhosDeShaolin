@@ -103,6 +103,39 @@ std::vector<FFala> LerFalas(const std::string& Csv, const std::vector<FCenaDaHis
     return Todas;
 }
 
+std::vector<FQuemFala> LerQuemFala(const std::string& Csv, std::vector<std::string>& Erros)
+{
+    std::vector<std::string> Cabecalho;
+    std::vector<FQuemFala> Todos;
+    for (const FLinhaCsv& Linha : LerCsv(Csv, Cabecalho, Erros))
+    {
+        FQuemFala Q;
+        for (size_t c = 0; c < Cabecalho.size(); ++c)
+        {
+            if (Cabecalho[c] == "Id") Q.Id = Linha.Campos[c];
+            else if (Cabecalho[c] == "Nome") Q.Nome = Linha.Campos[c];
+        }
+        std::string Problema;
+        if (Q.Id.empty() || Q.Nome.empty()) Problema = "sem id ou sem nome";
+        for (const FQuemFala& Outro : Todos)
+            if (Problema.empty() && Outro.Id == Q.Id) Problema = "id repetido: " + Q.Id;
+        if (!Problema.empty())
+        {
+            Erros.push_back("linha " + std::to_string(Linha.Numero) + ": " + Problema);
+            continue;
+        }
+        Todos.push_back(Q);
+    }
+    return Todos;
+}
+
+std::string NomeDeQuemFala(const std::vector<FQuemFala>& Tabela, const std::string& Id)
+{
+    for (const FQuemFala& Q : Tabela)
+        if (Q.Id == Id) return Q.Nome;
+    return Id;
+}
+
 std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
                                         EFinalDaCena Final)
 {

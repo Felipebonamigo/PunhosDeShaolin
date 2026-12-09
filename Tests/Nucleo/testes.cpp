@@ -3880,6 +3880,27 @@ static void Anuncios()
     CONFERIR(TremorDaChegadaDoChefe > TremorDaQuedaDoChefe && TremorDoArremessoNoChao < 1.f);
 }
 
+// Toda fala tem o nome de quem fala na legenda.
+static void QuemFala()
+{
+    CasoAtual = "quem fala";
+    std::vector<std::string> Erros;
+    const std::vector<FQuemFala> Tabela = LerQuemFala(LerArquivo("Data/QuemFala.csv"), Erros);
+    CONFERIR(Erros.empty());
+    const std::vector<FCenaDaHistoria> Cenas = LerCenas(LerArquivo("Data/Cenas.csv"), Erros);
+    for (const FFala& F : LerFalas(LerArquivo("Data/Falas.csv"), Cenas, Erros))
+    {
+        bool Tem = false;
+        for (const FQuemFala& Q : Tabela) Tem = Tem || Q.Id == F.Quem;
+        if (!Tem) std::printf("  sem nome em QuemFala.csv: %s\n", F.Quem.c_str());
+        CONFERIR(Tem);
+    }
+    CONFERIR(NomeDeQuemFala(Tabela, "wu") == "Mestre Wu");
+    CONFERIR(NomeDeQuemFala(Tabela, "ninguem") == "ninguem");
+    std::vector<std::string> ErrosRuins;
+    CONFERIR(LerQuemFala("Id,Nome\na,A\na,B\nb,\n", ErrosRuins).size() == 1 && ErrosRuins.size() == 2);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -3947,6 +3968,7 @@ int main()
     ParaTrasDoPoder();
     Vasos();
     Anuncios();
+    QuemFala();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

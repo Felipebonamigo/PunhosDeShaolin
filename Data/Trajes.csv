@@ -2,14 +2,14 @@ Id,Monge,Ordem,Nome,Descricao,Conquista
 longTemplo,long,1,Manto do Templo,O açafrão de todo dia no pátio.,
 longPatrulha,long,2,Vestes de Patrulha,Escuras para a ronda da noite.,cemSombras
 longDragao,long,3,Seda do Dragão,Bordada com escamas de fio de cobre.,oTemploResiste
-longCinzas,long,4,Cinzas do Poço,Cinza como o vapor das almas.,couracaPartida
+longCinzas,long,4,Cinzas do Poço,Cinza como o vapor das almas.,oGuardiaoDescansa
 longBranco,long,5,Manto Branco,De quem escolheu poupar.,maoAberta
 longRubro,long,6,Manto Rubro,De quem escolheu a raiva.,punhoFechado
 longOuro,long,7,Ouro do Templo,Para quem venceu todas no tempo do ouro.,ouroEmTudo
 shenMontanha,shen,1,Túnica da Montanha,Gasta de tanto subir a trilha.,
 shenViagem,shen,2,Couro de Viagem,Para longas caminhadas fora do templo.,cemSombras
-shenInverno,shen,3,Pele de Inverno,Forrada para o alto da montanha.,oGuardiaoDescansa
-shenRaiz,shen,4,Casca e Raiz,Tingida com o verde da floresta viva.,trezentosAnos
+shenInverno,shen,3,Pele de Inverno,Forrada para o alto da montanha.,trezentosAnos
+shenRaiz,shen,4,Casca e Raiz,Tingida com o verde da floresta viva.,couracaPartida
 shenBranco,shen,5,Manto Branco,De quem escolheu poupar.,maoAberta
 shenRubro,shen,6,Manto Rubro,De quem escolheu a raiva.,punhoFechado
 shenOuro,shen,7,Ouro do Templo,Para quem venceu todas no tempo do ouro.,ouroEmTudo

@@ -59,8 +59,8 @@ frente e cai numa emboscada. Shen chega a tempo.
 
 ## Capítulo 3: Poço das Almas
 
-**3.1** A descida pela garganta da montanha. A única luz são almas azuis presas nas paredes. (Jogo: abismos,
-correntes, espetos.)
+**3.1** A descida pela garganta da montanha. A única luz são almas azuis presas nas paredes. (Jogo: abismos e
+espetos; correntes penduradas só no cenário.)
 
 **3.2** As almas falam. São os mestres que prenderam o Feiticeiro há trezentos anos, presos com ele. Elas
 ensinam aos dois os poderes antigos do templo.
@@ -77,7 +77,7 @@ Ele não é mau: só cumpre o dever. Os dois o vencem sem destruí-lo; ele abre 
 ## Capítulo 4: Torre do Feiticeiro
 
 **4.1** A saída do poço dá no topo da montanha, onde a torre do Feiticeiro reaparece no meio da tempestade.
-(Jogo: beiradas, vitrais, raios.)
+(Jogo: beiradas e raios; vitrais só no cenário.)
 
 **4.2** No alto, Kuro faz o ritual com as três pedras. Falta a quarta, que Shen carrega. Kuro propõe a Long:
 "Você é como eu. Ele também mentiu para você".

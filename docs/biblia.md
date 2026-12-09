@@ -237,7 +237,7 @@ duas por onda. Tabela em `Data/Elites.csv`, regras em `Nucleo/PDSElites.*`.
 
 ## 20. Trajes
 
-Cada monge tem sete trajes: o padrão e seis que as conquistas liberam (cem inimigos, cada chefe, cada final, o ouro
+Cada monge tem sete trajes: o padrão e seis que as conquistas liberam (cem inimigos, dois chefes, combinando com o lugar da luta, cada final, o ouro
 em todas as fases). Só mudam a aparência. Cada jogador escolhe o seu na tela de escolha, e a galeria mostra os que
 faltam e como ganhar; os que dependem de um final escondido ficam "???" até ele sair. Tabela em `Data/Trajes.csv`,
 regras em `Nucleo/PDSTrajes.*`. A arte de cada traje é do PC, no estilo do jogo, sem lembrar roupa de personagem de

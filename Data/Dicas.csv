@@ -8,7 +8,7 @@ arremessarNaArmadilha,segurandoInimigo,"Arremesse um inimigo no fogo, nas estaca
 finalizar,inimigoTonto,"Ele está tonto! {agarrar} perto dele finaliza. Segurando para a frente ou para trás, sai outra finalização.",3,9,5
 poupar,inimigoPoupado,"Derrubar o tonto com um golpe comum o poupa. Como você trata os tontos muda o final da história.",1,2,5
 especial,chiCheio,"Chi cheio: {poder} solta o especial do monge.",2,7,4
-furia,chiCheio,"Com o chi cheio, segurar {furia} solta a Fúria: mais rápido e mais forte por uns segundos.",2,6,5
+furia,chiCheio,"Com o chi cheio, segurar {furia} e apertar {poder} solta a Fúria: mais rápido e mais forte por uns segundos.",2,6,5
 estilo,notaSubiu,"Variar os golpes sobe a nota de estilo. Repetir o mesmo rende cada vez menos.",1,1,4
 levantar,companheiroCaido,"Seu companheiro caiu! Segure {agarrar} ao lado dele para levantá-lo.",3,10,5
 conjunto,doisChiCheio,"Os dois de chi cheio: apertem {poder} juntos para o Golpe Conjunto.",2,9,5
