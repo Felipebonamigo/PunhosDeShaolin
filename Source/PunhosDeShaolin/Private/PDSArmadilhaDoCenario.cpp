@@ -3,7 +3,10 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "CollisionQueryParams.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -19,6 +22,10 @@ namespace
 {
 // Dano que mata qualquer inimigo comum (o piso de vida do chefe segura, e o núcleo só manda matar inimigo comum).
 constexpr float DanoQueMata = 100000.f;
+// Escadaria: o pulinho de cada degrau (cm/s para cima), para o corpo seguir rolando até o pé da escada.
+constexpr float SubidaNaEscada = 250.f;
+// Troncos: quantas voltas o tronco dá por segundo (só a imagem).
+constexpr float GirosDoTroncoPorSegundo = 1.5f;
 }
 
 APDSArmadilhaDoCenario::APDSArmadilhaDoCenario()
@@ -37,6 +44,11 @@ APDSArmadilhaDoCenario::APDSArmadilhaDoCenario()
     Malha = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Malha"));
     Malha->SetupAttachment(Area);
     Malha->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    Tronco = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Tronco"));
+    Tronco->SetupAttachment(Area);
+    Tronco->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Tronco->SetVisibility(false);
 }
 
 void APDSArmadilhaDoCenario::BeginPlay()
@@ -73,17 +85,24 @@ void APDSArmadilhaDoCenario::Tick(float DeltaSeconds)
     switch (AvancarRaio(Dados, Relogio, DeltaSeconds))
     {
     case EEventoDoRaio::AcenderMarca:
-        if (EfeitoDaMarca && !Marca)
-        {
-            Marca = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
-                FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
-        }
+        AcenderAviso();
         break;
     case EEventoDoRaio::Cair:
-        CairORaio();
+        if (Dados.Rola > 0.f)
+        {
+            SoltarTronco();
+        }
+        else
+        {
+            CairORaio();
+        }
         break;
     case EEventoDoRaio::Nada:
         break;
+    }
+    if (bTroncoRolando)
+    {
+        AvancarTronco(DeltaSeconds);
     }
 
     // Quem está na caixa: voando (arremessado, lançado) ou andando.
@@ -99,7 +118,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
 {
     UPDSComponenteCombate* Combate = Ator ? Ator->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
     UWorld* Mundo = GetWorld();
-    if (!Combate || !Combate->EstaVivo() || !Mundo)
+    if (bQuebrada || !Combate || !Combate->EstaVivo() || !Mundo)
     {
         return;
     }
@@ -132,9 +151,21 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         }
         Combate->ReceberGolpe(Entrada, this);
     }
-    if (Efeito.Preso > 0.f)
+    if (Efeito.Preso > 0.f && Combate->EstaVivo())
     {
-        Combate->Prender(Efeito.Preso);
+        // No voo (correntes): enroscado; andando (raízes): preso.
+        if (Contato.Como == EComoChegou::Andando)
+        {
+            Combate->Prender(Efeito.Preso);
+        }
+        else
+        {
+            Combate->Enroscar(Efeito.Preso);
+        }
+    }
+    if (Efeito.Desce > 0.f && Combate->EstaVivo())
+    {
+        Rolar(Ator, Efeito.Desce);
     }
     if (Efeito.Badalou)
     {
@@ -165,6 +196,10 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
     }
     AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata);
+    if (Efeito.Quebrou)
+    {
+        Quebrar();
+    }
 }
 
 void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
@@ -211,7 +246,10 @@ void APDSArmadilhaDoCenario::CairORaio()
     if (SomDoRaio)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorLocation());
-        UPDSSubsistemaLuta::LegendarPor(this, TEXT("trovao"), GetActorLocation());
+    }
+    if (!LegendaDoGolpe.IsNone())
+    {
+        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorLocation());
     }
     const FAcertoEntrada Raio = AcertoDoRaio(Dados);
     TArray<AActor*> Dentro;
@@ -229,6 +267,134 @@ void APDSArmadilhaDoCenario::CairORaio()
         }
         Combate->ReceberGolpe(Raio, this);
         AoCairNaArmadilha.Broadcast(Ator, false);
+    }
+}
+
+void APDSArmadilhaDoCenario::AcenderAviso()
+{
+    if (EfeitoDaMarca && !Marca)
+    {
+        Marca = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
+            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false);
+    }
+    // O aviso dos troncos vem de onde o tronco sai.
+    const FVector Onde = Dados.Rola > 0.f ? GetActorTransform().TransformPosition(InicioDoTronco) : GetActorLocation();
+    if (SomDoAviso)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDoAviso, Onde);
+    }
+    if (!LegendaDoAviso.IsNone())
+    {
+        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoAviso, Onde);
+    }
+}
+
+void APDSArmadilhaDoCenario::Quebrar()
+{
+    if (bQuebrada)
+    {
+        return;
+    }
+    bQuebrada = true;
+    PararTronco();
+    ApagarMarca();
+    Malha->SetVisibility(false);
+    Area->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SetActorTickEnabled(false);
+    UWorld* Mundo = GetWorld();
+    if (EfeitoDaQuebra && Mundo)
+    {
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaQuebra, GetActorLocation());
+    }
+    if (SomDaQuebra)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDaQuebra, GetActorLocation());
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("vidro"), GetActorLocation());
+    }
+}
+
+void APDSArmadilhaDoCenario::Rolar(AActor* Ator, float Desce)
+{
+    ACharacter* Personagem = Cast<ACharacter>(Ator);
+    if (!Personagem)
+    {
+        return;
+    }
+    // Escada abaixo é a frente da armadilha, no plano; o pulinho mantém o corpo no ar de degrau em degrau.
+    const FVector Abaixo = GetActorForwardVector().GetSafeNormal2D();
+    Personagem->LaunchCharacter(Abaixo * Desce + FVector(0.f, 0.f, SubidaNaEscada), true, true);
+}
+
+void APDSArmadilhaDoCenario::SoltarTronco()
+{
+    ApagarMarca();
+    bTroncoRolando = true;
+    DesdeQueSoltou = 0.f;
+    AtropeladosNestaPassada.Reset();
+    Tronco->SetRelativeLocation(InicioDoTronco);
+    Tronco->SetVisibility(true);
+    if (SomDoRaio)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorTransform().TransformPosition(InicioDoTronco));
+    }
+    if (!LegendaDoGolpe.IsNone())
+    {
+        UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorTransform().TransformPosition(InicioDoTronco));
+    }
+}
+
+void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
+{
+    DesdeQueSoltou += DeltaSeconds;
+    UWorld* Mundo = GetWorld();
+    if (!Mundo || !TroncoRolando(Dados, DesdeQueSoltou))
+    {
+        PararTronco();
+        return;
+    }
+    const float Fracao = FMath::Clamp(FracaoDoTronco(Dados, DesdeQueSoltou), 0.f, 1.f);
+    const FVector Relativo = FMath::Lerp(InicioDoTronco, FimDoTronco, Fracao);
+    Tronco->SetRelativeLocation(Relativo);
+    Tronco->AddLocalRotation(FRotator(-360.f * GirosDoTroncoPorSegundo * DeltaSeconds, 0.f, 0.f));
+    const FVector Onde = GetActorTransform().TransformPosition(Relativo);
+
+    TArray<FOverlapResult> Sobrepostos;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSTronco), false, this);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Onde, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(RaioDoTronco), Parametros);
+    const FAcertoEntrada Pancada = AcertoDoRaio(Dados);
+    for (const FOverlapResult& Sobreposto : Sobrepostos)
+    {
+        AActor* Ator = Sobreposto.GetActor();
+        if (!Ator || AtropeladosNestaPassada.Contains(Ator))
+        {
+            continue;
+        }
+        UPDSComponenteCombate* Combate = Ator->FindComponentByClass<UPDSComponenteCombate>();
+        if (!Combate || !Combate->EstaVivo())
+        {
+            continue;
+        }
+        if (Combate->Lado == EPDSLado::Jogador && !Dados.AfetaMonges)
+        {
+            continue;
+        }
+        AtropeladosNestaPassada.Add(Ator);
+        Combate->ReceberGolpe(Pancada, this);
+        if (EfeitoDoToque)
+        {
+            UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Ator->GetActorLocation());
+        }
+        AoCairNaArmadilha.Broadcast(Ator, false);
+    }
+}
+
+void APDSArmadilhaDoCenario::PararTronco()
+{
+    bTroncoRolando = false;
+    if (Tronco)
+    {
+        Tronco->SetVisibility(false);
     }
 }
 

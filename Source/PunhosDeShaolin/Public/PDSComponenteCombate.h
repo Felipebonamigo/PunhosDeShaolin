@@ -502,6 +502,9 @@ public:
     // As raízes: preso no lugar por `Segundos`, de pé (cambaleando, sem agir).
     void Prender(float Segundos);
 
+    // As correntes: quem chega voando fica enroscado por `Segundos` (para no ar e cai ali mesmo, sem agir).
+    void Enroscar(float Segundos);
+
     // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
     int32 GanharEstilo(const PDS::Regras::FArmadilha& Armadilha);
 

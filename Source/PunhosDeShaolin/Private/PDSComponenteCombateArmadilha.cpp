@@ -75,6 +75,28 @@ void UPDSComponenteCombate::Prender(float Segundos)
     }
 }
 
+void UPDSComponenteCombate::Enroscar(float Segundos)
+{
+    // Chega voando (Lancado, Arremessado) ou o golpe do cenário já o pôs em Atingido.
+    const bool bVoando = Estado == EPDSEstado::Lancado || Estado == EPDSEstado::Arremessado;
+    if (!EstaVivo() || Segundos <= 0.f || !(bVoando || EstaDePe(Estado)))
+    {
+        return;
+    }
+    InterromperGolpe();
+    SoltarPreso();
+    MudarEstado(EPDSEstado::Atingido);
+    DuracaoForcada = Segundos;
+    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    if (MontagemAtingido)
+    {
+        TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength());
+    }
+}
+
 int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
 {
     RegistrarEstilo(EAcaoDeEstilo::Armadilha);

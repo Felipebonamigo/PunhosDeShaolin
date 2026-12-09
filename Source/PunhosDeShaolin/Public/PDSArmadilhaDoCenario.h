@@ -1,7 +1,10 @@
-// PUNHOS DE SHAOLIN — armadilha do cenário: braseiro, estacas, sino, raízes, abismo, espetos, beirada, raio da torre.
+// PUNHOS DE SHAOLIN — armadilha do cenário: braseiro, estacas, sino, raízes, abismo, espetos, beirada, raio da torre,
+// escadaria, troncos rolando, correntes, vitral e o círculo do ritual.
 // A caixa (Area) cobre a armadilha; o que ela faz com quem chega voando ou andando é do núcleo
 // (Nucleo/PDSArmadilha.h), com os números de Data/Armadilhas.csv (coluna Name = IdDaArmadilha).
 // Montagem no mapa: arrastar um BP_Armadilha_<id>, escolher o IdDaArmadilha, ajustar a caixa e pôr a malha e os efeitos.
+// Escadaria: a seta da armadilha (frente do ator) aponta escada abaixo. Troncos: a caixa é a encosta inteira, e o
+// tronco rola do InicioDoTronco ao FimDoTronco (arrastar os dois no mapa).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -34,6 +37,10 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Armadilha")
     TObjectPtr<UStaticMeshComponent> Malha;
 
+    // Troncos: a malha do tronco, escondida até ele soltar.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    TObjectPtr<UStaticMeshComponent> Tronco;
+
     // Linha de Data/Armadilhas.csv.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha")
     FName IdDaArmadilha = TEXT("braseiro");
@@ -45,6 +52,24 @@ public:
     // Abismo e beirada: o monge que cai volta por aqui (relativo à armadilha), com o dano. Zero: não volta.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (MakeEditWidget = "true"))
     FVector PontoDeVolta = FVector::ZeroVector;
+
+    // Troncos: de onde o tronco sai e aonde chega (relativo à armadilha), e o raio de quem ele atropela.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (MakeEditWidget = "true"))
+    FVector InicioDoTronco = FVector(-400.f, 0.f, 60.f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (MakeEditWidget = "true"))
+    FVector FimDoTronco = FVector(400.f, 0.f, 60.f);
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (ClampMin = "10"))
+    float RaioDoTronco = 90.f;
+
+    // Legendas (Data/LegendasDeSom.csv) do relógio: quando o aviso acende e quando o golpe vem. None: sem legenda.
+    // Raio: nada no aviso, "trovao" no golpe. Troncos: "tronco" no aviso. Ritual: "ritual" no aviso.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    FName LegendaDoAviso = NAME_None;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    FName LegendaDoGolpe = TEXT("trovao");
 
     // ── Efeitos ─────────────────────────────────────────────────────────────────────────
     // Sempre ligado (o fogo do braseiro, a névoa do abismo).
@@ -75,6 +100,17 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<USoundBase> SomDoRaio = nullptr;
 
+    // Raio, troncos e ritual: o som do aviso (o ronco da encosta, o cântico do ritual).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<USoundBase> SomDoAviso = nullptr;
+
+    // Vitral: os cacos e o vidro quebrando.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDaQuebra = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<USoundBase> SomDaQuebra = nullptr;
+
     UPROPERTY(BlueprintAssignable, Category = "Armadilha")
     FPDSAoCairNaArmadilha AoCairNaArmadilha;
 
@@ -90,6 +126,12 @@ private:
     void Badalar(const FVector& Centro);
     void CairORaio();
     void ApagarMarca();
+    void AcenderAviso();
+    void Quebrar();
+    void Rolar(AActor* Ator, float Desce);
+    void SoltarTronco();
+    void AvancarTronco(float DeltaSeconds);
+    void PararTronco();
 
     // Cópia da linha da tabela (membro simples, fora de TArray: tem std::string).
     PDS::Regras::FArmadilha Dados;
@@ -98,6 +140,14 @@ private:
 
     // Quando esta armadilha pegou cada lutador pela última vez (s do mundo).
     TMap<TWeakObjectPtr<AActor>, double> UltimoToque;
+
+    // Vitral: depois de quebrado, a armadilha não faz mais nada.
+    bool bQuebrada = false;
+
+    // Troncos: rolando, há quanto tempo, e quem já foi atropelado nesta passada (um golpe por passada).
+    bool bTroncoRolando = false;
+    float DesdeQueSoltou = 0.f;
+    TSet<TWeakObjectPtr<AActor>> AtropeladosNestaPassada;
 
     UPROPERTY()
     TObjectPtr<UNiagaraComponent> Marca = nullptr;
