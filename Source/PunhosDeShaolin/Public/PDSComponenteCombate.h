@@ -705,6 +705,8 @@ private:
     TArray<TWeakObjectPtr<AActor>> Atropelados;
     PDS::Regras::FAgarrao Agarrao;
     FVector Mira = FVector::ZeroVector;
+    // Para onde o monge olhava quando a mira foi para o lado de agora (o "trás + RT", Nucleo/PDSPoderes.h).
+    PDS::Regras::FOlharAntesDaMira OlharDaMira;
     float GravidadeNormal = 1.f;
     FTimerHandle TimerCongelamento;
 };

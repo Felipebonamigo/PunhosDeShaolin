@@ -308,7 +308,12 @@ void UPDSComponenteCombate::Especial()
     FName IdDoPoder(TEXT("especial"));
     if (!Poderes.empty() && GetOwner())
     {
-        const FVector Olhar = GetOwner()->GetActorForwardVector().GetSafeNormal2D();
+        // O olhar de antes de o monge virar para a mira (ele vira rápido demais para o "trás" sair de outro jeito).
+        const FVector Agora = GetOwner()->GetActorForwardVector();
+        float OlharX = 0.f;
+        float OlharY = 0.f;
+        OlharParaOComando(OlharDaMira, Agora.X, Agora.Y, OlharX, OlharY);
+        const FVector Olhar = FVector(OlharX, OlharY, 0.f).GetSafeNormal2D();
         const float Forca = FMath::Min(1.f, Mira.Size2D());
         const float Cosseno = Forca > 0.f ? FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar) : 0.f;
         const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), ComandoDoPoder(Cosseno, Forca), FaseDaPartida());
@@ -636,6 +641,11 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarFuria(DeltaTime);
     AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
+    if (Lado == EPDSLado::Jogador && GetOwner())
+    {
+        const FVector Olhar = GetOwner()->GetActorForwardVector();
+        AnotarOlharDaMira(OlharDaMira, Mira.X, Mira.Y, Olhar.X, Olhar.Y, DeltaTime);
+    }
     if (Lado == EPDSLado::Jogador && AvancarEstilo(Estilo, DeltaTime))
     {
         AoMudarNota.Broadcast(GetNotaDeEstilo());
