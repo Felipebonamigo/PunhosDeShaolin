@@ -71,8 +71,8 @@ public:
 
     // ── Menu principal ──────────────────────────────────────────────────────────────────
     // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sala de Treino, Sobrevivência, Desafio do dia, Desafio dos Quatro,
-    // Conquistas, Bestiário, Estatísticas, Opções, Créditos, Sair. "Continuar" e "Escolher fase" só depois de passar
-    // da fase 1; o Desafio dos Quatro só depois de vencer a história.
+    // Conquistas, Bestiário, Estatísticas, Opções, Créditos, Sair (só no PC). "Continuar" e "Escolher fase" só depois
+    // de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     TArray<EPDSItemDoMenu> GetItensDoMenu() const;
 
@@ -121,8 +121,14 @@ public:
     // e o dá por tocado.
     bool ConsumirPrologo();
 
+    // Só no PC; nos consoles não faz nada (o menu nem mostra).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void Sair();
+
+    // PC (falso nos consoles, ou com -SimularConsole): o WBP_Opcoes esconde tela cheia e qualidade, e as dicas de
+    // teclado e o teclado dividido só aparecem no PC.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
+    static bool EhPC();
 
     // Apaga fase alcançada, recorde e estatísticas; as opções ficam.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
@@ -682,10 +688,11 @@ private:
     // O arquivo de texto antigo (Saved/Progresso.txt), lido só para trazer o progresso de antes no PC.
     FString CaminhoDoProgresso() const;
     // O progresso vai no salvo da plataforma (SaveDataToSlot): no PC, em Saved/SaveGames; nos consoles, no espaço do
-    // usuário. Um salvo só, do usuário 0 (quem abriu o jogo).
+    // usuário. Do usuário que abriu o jogo, com uma cópia de reserva.
     std::string LerTextoSalvo() const;
     static const FString NomeDoSalvo;
-    static constexpr int32 IndiceDoUsuarioDoSalvo = 0;
+    static const FString NomeDaReserva;
+    static int32 UsuarioDoSalvo();
 
     PDS::Regras::FProgresso Progresso;
     bool bMudo = false;

@@ -24,7 +24,9 @@ public class PunhosDeShaolin : ModuleRules
 			"MoviePlayer", "UMG", "Slate", "SlateCore" });
 
 		// Data/*.csv vai dentro do pacote (UFS), em todas as plataformas: o jogo lê as tabelas na hora do Play pelo
-		// FPaths::ProjectDir()/Data, e nos consoles não há arquivo solto ao lado do executável.
+		// FPaths::ProjectDir()/Data, e nos consoles não há arquivo solto ao lado do executável. A lista é feita quando o
+		// UBT lê este arquivo e fica guardada: CSV NOVO em Data/ pede tocar este arquivo (ou compilar com
+		// -NoUBTMakefiles) antes de empacotar. No jogo empacotado, mudar um CSV pede empacotar de novo.
 		string PastaDeDados = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "Data"));
 		if (Directory.Exists(PastaDeDados))
 		{

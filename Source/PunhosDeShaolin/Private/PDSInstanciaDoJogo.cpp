@@ -12,6 +12,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/CommandLine.h"
+#include "HAL/FileManager.h"
 #include "Misc/Paths.h"
 #include "MoviePlayer.h"
 #include "PDSComponenteCombate.h"
@@ -289,23 +292,56 @@ EPDSDificuldade UPDSInstanciaDoJogo::DificuldadeAtual(const UObject* Contexto)
 }
 
 const FString UPDSInstanciaDoJogo::NomeDoSalvo = TEXT("Progresso");
+const FString UPDSInstanciaDoJogo::NomeDaReserva = TEXT("ProgressoReserva");
+
+bool UPDSInstanciaDoJogo::EhPC()
+{
+#if PLATFORM_DESKTOP
+    // -SimularConsole na linha de comando mostra no PC o menu e as opções do console (para conferir sem kit).
+    return !FParse::Param(FCommandLine::Get(), TEXT("SimularConsole"));
+#else
+    return false;
+#endif
+}
 
 FString UPDSInstanciaDoJogo::CaminhoDoProgresso() const
 {
     return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Progresso.txt"));
 }
 
+namespace
+{
+// O texto do progresso tem linhas "chave=valor": vazio ou sem nenhuma (gravação cortada) não serve.
+bool PareceProgresso(const TArray<uint8>& Bytes)
+{
+    return Bytes.Num() > 0 && Bytes.Contains(static_cast<uint8>('='));
+}
+} // namespace
+
+int32 UPDSInstanciaDoJogo::UsuarioDoSalvo()
+{
+    // O dono do salvo é o usuário que abriu o jogo (nos consoles, o usuário inicial; não necessariamente o índice 0).
+    const FPlatformUserId Primeiro = IPlatformInputDeviceMapper::Get().GetPrimaryPlatformUser();
+    const int32 Indice = FPlatformMisc::GetUserIndexForPlatformUser(Primeiro);
+    return Indice >= 0 ? Indice : 0;
+}
+
 std::string UPDSInstanciaDoJogo::LerTextoSalvo() const
 {
-    // O salvo da plataforma (o espaço de salvamento do PC, do PlayStation e do Xbox), do usuário que joga.
-    TArray<uint8> Bytes;
-    if (UGameplayStatics::DoesSaveGameExist(NomeDoSalvo, IndiceDoUsuarioDoSalvo)
-        && UGameplayStatics::LoadDataFromSlot(Bytes, NomeDoSalvo, IndiceDoUsuarioDoSalvo))
+    // O salvo da plataforma (o espaço de salvamento do PC, do PlayStation e do Xbox), do usuário que joga. Se o
+    // principal estiver vazio ou cortado (o jogo caiu no meio da gravação), a reserva, gravada logo depois dele.
+    const int32 Usuario = UsuarioDoSalvo();
+    for (const FString& Nome : {NomeDoSalvo, NomeDaReserva})
     {
-        return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
+        TArray<uint8> Bytes;
+        if (UGameplayStatics::DoesSaveGameExist(Nome, Usuario) && UGameplayStatics::LoadDataFromSlot(Bytes, Nome, Usuario)
+            && PareceProgresso(Bytes))
+        {
+            return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
+        }
     }
 #if PLATFORM_DESKTOP
-    // O arquivo de texto de antes (só no PC): lido uma vez; o próximo Salvar já grava no lugar novo.
+    // O arquivo de texto de antes (só no PC): lido uma vez; o primeiro Salvar o renomeia para .migrado.
     FString Antigo;
     if (FFileHelper::LoadFileToString(Antigo, *CaminhoDoProgresso()))
     {
@@ -320,10 +356,24 @@ void UPDSInstanciaDoJogo::Salvar() const
     const std::string Texto = EscreverProgresso(Progresso);
     TArray<uint8> Bytes;
     Bytes.Append(reinterpret_cast<const uint8*>(Texto.data()), static_cast<int32>(Texto.size()));
-    if (!UGameplayStatics::SaveDataToSlot(Bytes, NomeDoSalvo, IndiceDoUsuarioDoSalvo))
+    const int32 Usuario = UsuarioDoSalvo();
+    // Duas cópias, uma depois da outra: se o jogo cair no meio de uma, a outra está inteira.
+    const bool bPrincipal = UGameplayStatics::SaveDataToSlot(Bytes, NomeDoSalvo, Usuario);
+    const bool bReserva = UGameplayStatics::SaveDataToSlot(Bytes, NomeDaReserva, Usuario);
+    if (!bPrincipal || !bReserva)
     {
-        UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar o progresso (%s)."), *NomeDoSalvo);
+        UE_LOG(LogPunhos, Error, TEXT("Não consegui gravar o progresso (%s: %d, %s: %d)."), *NomeDoSalvo, bPrincipal ? 1 : 0,
+            *NomeDaReserva, bReserva ? 1 : 0);
+        return;
     }
+#if PLATFORM_DESKTOP
+    // Gravou no lugar novo: o arquivo de antes sai do caminho (senão ele voltaria se o salvo fosse apagado).
+    const FString Antigo = CaminhoDoProgresso();
+    if (IFileManager::Get().FileExists(*Antigo))
+    {
+        IFileManager::Get().Move(*(Antigo + TEXT(".migrado")), *Antigo, true);
+    }
+#endif
 }
 
 // ── Menu ─────────────────────────────────────────────────────────────────────────────────
@@ -331,11 +381,7 @@ void UPDSInstanciaDoJogo::Salvar() const
 TArray<EPDSItemDoMenu> UPDSInstanciaDoJogo::GetItensDoMenu() const
 {
     TArray<EPDSItemDoMenu> Itens;
-#if PLATFORM_DESKTOP
-    const EPlataforma Plataforma = EPlataforma::PC;
-#else
-    const EPlataforma Plataforma = EPlataforma::Console;
-#endif
+    const EPlataforma Plataforma = EhPC() ? EPlataforma::PC : EPlataforma::Console;
     for (const EItemDoMenu Item : ItensDoMenu(Progresso, Plataforma))
     {
         Itens.Add(ParaItem(Item));
@@ -1426,8 +1472,9 @@ void UPDSInstanciaDoJogo::AlternarMudo()
 void UPDSInstanciaDoJogo::AplicarOpcoes()
 {
     const FOpcoes& O = Progresso.Opcoes;
-#if !WITH_EDITOR
-    // No editor a janela e a qualidade são do editor: mexer nelas atrapalha quem está trabalhando.
+#if !WITH_EDITOR && PLATFORM_DESKTOP
+    // No editor a janela e a qualidade são do editor: mexer nelas atrapalha quem está trabalhando. Nos consoles,
+    // são da plataforma (perfis de cada aparelho): o menu de opções nem mostra (EhPC).
     if (UGameUserSettings* Ajustes = GEngine ? GEngine->GetGameUserSettings() : nullptr)
     {
         Ajustes->SetFullscreenMode(O.TelaCheia ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed);
