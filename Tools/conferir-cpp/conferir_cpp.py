@@ -1149,6 +1149,68 @@ def conferir_local_repetida(caminho, limpo, achados):
             abertos.append((nome, nivel[pos] + (1 if no_for else 0), pos))
 
 
+# 09/12/2026 (PC-43: o "Instancia->ContarQueda()" foi escrito no CuidarDosJogadores, que não tem a variável; o conferidor
+# deixou passar e a revisão achou): os nomes que a ponte usa sempre como variável local (a instância do jogo, o subsistema
+# da luta, o mundo) e nunca como membro. Usado numa função que não o declara nem o recebe como parâmetro, não compila.
+LOCAIS_DE_COSTUME = ('Instancia', 'Luta', 'Mundo', 'Subsistema')
+
+
+def conferir_local_sem_declaracao(caminho, limpo, raiz, achados):
+    indice = indice_de_classes(raiz)
+    texto = sem_strings(limpo)
+    for m in re.finditer(r'^[\w:<>,\s\*&]*?\b(\w+)::(~?\w+)\s*\(([^;{]*)\)\s*(?:const\s*)?(?:override\s*)?(?::[^{;]*)?\{', texto, re.M):
+        classe, metodo = m.group(1), m.group(2)
+        bloco = corpo_de(texto, m.end() - 1)
+        if not bloco:
+            continue
+        corpo = texto[bloco[0]:bloco[1]]
+        membros = membros_com_maes(indice, classe) if classe in indice else set()
+        parametros = set(nomes_dos_parametros(m.group(3)))
+        nomes = [n for n in LOCAIS_DE_COSTUME if n not in membros and n not in parametros]
+        if not nomes:
+            continue
+        nivel = [0] * (len(corpo) + 1)
+        n = 0
+        for i, c in enumerate(corpo):
+            if c == '{':
+                n += 1
+            elif c == '}':
+                n -= 1
+            nivel[i] = n
+        for nome in nomes:
+            # declarações: um tipo (ou *, &, >) e o nome seguido de =, ;, (, { ou : (o do for de intervalo). A de dentro
+            # do parêntese de um if/for/while vale só no bloco que ele abre.
+            escopos = []  # (posição, nível, se é da condição de um if/for/while)
+            for d in re.finditer(r'[\w>\*&]\s*[\*&]?\s*\b(' + nome + r')\s*(?:=|;|\(|\{|:(?!:))', corpo):
+                antes = corpo[:d.start(1)]
+                abre = antes.rfind('(')
+                no_controle = abre >= 0 and antes.count('(') > antes.count(')') \
+                    and re.search(r'\b(?:if|for|while|switch)\s*$', antes[:abre])
+                escopos.append((d.start(1), nivel[d.start(1)], bool(no_controle)))
+            for uso in re.finditer(r'(?<![\w.>:])' + nome + r'\b(?!\s*::)', corpo):
+                pos = uso.start()
+                if any(p0 == pos for p0, _, _ in escopos):
+                    continue
+                valida = False
+                for p0, nv, no_controle in escopos:
+                    if p0 >= pos:
+                        continue
+                    base = nivel[p0]
+                    # a comum vale até o bloco dela fechar; a do if/for/while, na condição e no bloco que ele abre
+                    subiu, ok = False, True
+                    for v in nivel[p0:pos + 1]:
+                        if v < base or (no_controle and subiu and v == base):
+                            ok = False
+                            break
+                        subiu = subiu or v > base
+                    if ok:
+                        valida = True
+                        break
+                if not valida:
+                    achados.append(('ERRO', caminho, linha_de(limpo, bloco[0] + pos),
+                                    f'"{nome}" é usada em {classe}::{metodo} fora do bloco onde foi declarada (ou sem declaração nem parâmetro)'))
+                    break
+
 def conferir_simbolos_de_modulo(caminho, limpo, modulo, achados):
     """LNK2019: símbolo do motor de um módulo que não está no Build.cs (IPlatformInputDeviceMapper sem o ApplicationCore, 10/11/2026)."""
     if not modulo:
@@ -1229,6 +1291,7 @@ def main():
             conferir_malha_incluida(caminho, texto, limpo, raiz, achados)
             conferir_acesso(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
+            conferir_local_sem_declaracao(caminho, limpo, raiz, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)
             conferir_nucleo_incluido(caminho, limpo, raiz, achados)
         conferir_campos_do_motor(caminho, limpo, achados)
