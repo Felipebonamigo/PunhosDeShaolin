@@ -675,7 +675,8 @@ void UPDSComponenteCombate::ProcurarAcertos()
         // O giro derruba só no último tique.
         const bool bUltimoTique = GolpeAtual.Repete <= 0.f || ProximoTique >= GolpeAtual.Inicio + GolpeAtual.Ativo - 0.01f;
         FAcertoEntrada Entrada = GolpeNaFuria(bComArma ? AcertoDaArma(ArmaSegurada) : AcertoDoGolpe(GolpeAtual), Furia);
-        Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
+        // A arma que derruba (o jarro) derruba com qualquer golpe; sem ela, vale o do golpe.
+        Entrada.Derruba = (bComArma && Entrada.Derruba) || GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
         Entrada.Dano *= MultiplicadorDeDano;
         const bool bNoContra = Lado == EPDSLado::Jogador && EmContra(Esquiva);
