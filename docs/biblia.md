@@ -357,6 +357,13 @@ Enquanto a fase carrega, o nome dela e uma frase: um pedaço da história que o 
 um conselho de jogo. Sorteada sem repetir a última, fica no mínimo o tempo de ler. O menu carrega sem ela. Frases em
 `Data/Carregamento.csv`, regras em `Nucleo/PDSCarregamento.*`.
 
-## 38. Fora do escopo por ora
+## 38. Provocação
+
+Um botão (direcional para baixo) faz o monge parar e chamar a luta: os até 4 inimigos mais perto largam quem
+caçavam e vêm nele, o que tira o cerco de cima do companheiro caído enquanto outro o levanta. Os chefes não caem
+nisso. Aguentar o gesto até o fim sem apanhar, tendo puxado alguém, rende chi; há uma recarga de 8 s. Regras em
+`Nucleo/PDSProvocacao.*`.
+
+## 39. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

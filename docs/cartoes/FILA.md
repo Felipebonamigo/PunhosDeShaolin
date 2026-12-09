@@ -59,6 +59,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-53](PC-53-anuncios-e-claroes.md) | Vídeo de 40 s: textos do golpe e do combo, clarões da finalização, tremor do chefe | nuvem pronta (C++ escrito, não compilado) |
 | [PC-54](PC-54-modo-foto.md) | Vídeo de 40 s: pausar no meio de um chute, levar a câmera ao rosto do Long, desfoque e Nanquim, e 3 fotos | nuvem pronta (C++ escrito, não compilado) |
 | [PC-55](PC-55-tela-de-carregamento.md) | Vídeo de 30 s no jogo empacotado: a tela da fase 1 e duas da fase 3 com frases diferentes | nuvem pronta (C++ escrito, não compilado) |
+| [PC-56](PC-56-provocacao.md) | Vídeo de 40 s com 3 monges: provocar para tirar as Sombras de cima do caído, o chi do gesto inteiro e o gesto cortado | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

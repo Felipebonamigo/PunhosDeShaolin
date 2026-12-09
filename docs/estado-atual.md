@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: provocação (PC-56)
+- Botão novo (direcional para baixo; T): o monge chama os até 4 inimigos mais perto (chefe não), para proteger o
+  caído enquanto outro o levanta; aguentar o gesto até o fim rende 12 de chi, recarga de 8 s. Estado novo
+  `Provocando`, a dica `provocar`, uma frase de carregamento e a conquista "Isca de Sombras" (agora 31). 4164
+  conferências; ponte não compilada. Textos da dica e da conquista: rascunho à espera do Felipe.
+
 ## 09/12/2026: tela de carregamento (PC-55)
 - Entre as fases, o nome da fase e uma frase de `Data/Carregamento.csv` (história sem spoiler ou conselho), sem
   repetir a última, pelo MoviePlayer (só no jogo empacotado). As 25 frases são **rascunho** à espera do Felipe.
