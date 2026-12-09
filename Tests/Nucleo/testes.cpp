@@ -2127,6 +2127,18 @@ void Conquistas()
     for (const std::string& P : ConferirConquistasParaConsoles(Todas)) std::printf("  console: %s\n", P.c_str());
     CONFERIR(ConferirConquistasParaConsoles(Todas).empty());
     CONFERIR(PontosDeTrofeuDoPlayStation(Todas) == 18 * 15 + 10 * 30 + 7 * 90);  // 1200, a conferir com a Sony
+    // O nome de API é o mesmo que o exportador da Steam escreve.
+    CONFERIR(NomeDeApiDaConquista("primeiroPasso") == "PRIMEIRO_PASSO");
+    CONFERIR(NomeDeApiDaConquista("oTemploResiste") == "O_TEMPLO_RESISTE");
+    CONFERIR(NomeDeApiDaConquista("inabalavel") == "INABALAVEL");
+    {
+        std::vector<std::string> NomesDeApi;
+        for (const FConquista& Q : Todas) NomesDeApi.push_back(NomeDeApiDaConquista(Q.Id));
+        std::sort(NomesDeApi.begin(), NomesDeApi.end());
+        CONFERIR(std::adjacent_find(NomesDeApi.begin(), NomesDeApi.end()) == NomesDeApi.end());
+        const std::string Csv = LerArquivo("docs/steam/conquistas.csv");
+        for (const FConquista& Q : Todas) CONFERIR(Csv.find(NomeDeApiDaConquista(Q.Id) + ",") != std::string::npos);
+    }
     for (const char* Id : {"trezentosAnos", "maoAberta", "punhoFechado", "caminhoIngreme", "mestreDoTemplo"})
     {
         const FConquista* Q = AcharConquista(Todas, Id);

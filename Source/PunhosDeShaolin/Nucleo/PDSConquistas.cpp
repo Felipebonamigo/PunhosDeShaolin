@@ -119,6 +119,19 @@ int PontosDeTrofeuDoPlayStation(const std::vector<FConquista>& Todas)
     return Soma;
 }
 
+std::string NomeDeApiDaConquista(const std::string& Id)
+{
+    std::string Nome;
+    for (size_t i = 0; i < Id.size(); ++i)
+    {
+        const char C = Id[i];
+        const bool Maiuscula = C >= 'A' && C <= 'Z';
+        if (Maiuscula && i > 0) Nome += '_';
+        Nome += (C >= 'a' && C <= 'z') ? static_cast<char>(C - 'a' + 'A') : C;
+    }
+    return Nome;
+}
+
 const char* NomeDoTrofeu(ETrofeu Trofeu)
 {
     switch (Trofeu)

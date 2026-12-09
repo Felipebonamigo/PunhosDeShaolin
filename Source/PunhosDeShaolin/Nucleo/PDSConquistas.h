@@ -47,6 +47,10 @@ const char* NomeDoTrofeu(ETrofeu Trofeu);
 // platina. A faixa aceita é da documentação da Sony (confidencial): conferir lá antes de cadastrar.
 int PontosDeTrofeuDoPlayStation(const std::vector<FConquista>& Todas);
 
+// O nome com que a plataforma conhece a conquista (Steam, e o mesmo nos consoles): o Id em maiúsculas com sublinhado
+// antes de cada maiúscula (primeiroPasso -> PRIMEIRO_PASSO). Mesma regra de Tools/exportar-conquistas-steam.py.
+std::string NomeDeApiDaConquista(const std::string& Id);
+
 std::vector<FConquista> LerConquistas(const std::string& Csv, std::vector<std::string>& Erros);
 const FConquista* AcharConquista(const std::vector<FConquista>& Todas, const std::string& Id);
 
