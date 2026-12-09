@@ -67,7 +67,7 @@ public:
     TObjectPtr<USoundClass> ClasseDosEfeitos;
 
     // ── Menu principal ──────────────────────────────────────────────────────────────────
-    // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sobrevivência, Desafio do dia, Desafio dos Quatro,
+    // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sala de Treino, Sobrevivência, Desafio do dia, Desafio dos Quatro,
     // Conquistas, Bestiário, Estatísticas, Opções, Créditos, Sair. "Continuar" e "Escolher fase" só depois de passar
     // da fase 1; o Desafio dos Quatro só depois de vencer a história.
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
@@ -249,6 +249,10 @@ public:
     // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")
     bool AbrirSobrevivencia();
+
+    // Abre a Sala de Treino (linha 0 de Data/Fases.csv), com a escolha dos monges já feita. Não mexe na história.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Treino")
+    bool AbrirSalaDeTreino();
 
     // ── Desafio do dia (Data/Modificadores.csv; regras em Nucleo/PDSDesafioDoDia.h) ─────
     // A arena da Sobrevivência com os dois modificadores de hoje (a data do PC). O recorde é só do dia.

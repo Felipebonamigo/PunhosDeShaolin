@@ -75,6 +75,7 @@ enum class EPDSItemDoMenu : uint8
     Bestiario,
     Estatisticas,
     Creditos,
+    SalaDeTreino,
 };
 
 // As cores dos jogadores (PDS::Regras::EPaletaDosJogadores): a padrão ou a que separa as quatro para daltonismo.

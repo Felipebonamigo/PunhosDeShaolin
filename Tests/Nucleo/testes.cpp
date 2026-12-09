@@ -796,12 +796,12 @@ void Progresso()
     auto Tem = [](const std::vector<EItemDoMenu>& Itens, EItemDoMenu Item)
     { return std::find(Itens.begin(), Itens.end(), Item) != Itens.end(); };
     std::vector<EItemDoMenu> Menu = ItensDoMenu(Novo);
-    CONFERIR(Menu.size() == 9 && Menu.front() == EItemDoMenu::NovoJogo && Menu.back() == EItemDoMenu::Sair);
+    CONFERIR(Menu.size() == 10 && Menu.front() == EItemDoMenu::NovoJogo && Menu.back() == EItemDoMenu::Sair);
     CONFERIR(!Tem(Menu, EItemDoMenu::Continuar) && !Tem(Menu, EItemDoMenu::EscolherFase) && !Tem(Menu, EItemDoMenu::DesafioDosQuatro));
-    CONFERIR(Tem(Menu, EItemDoMenu::Sobrevivencia) && Tem(Menu, EItemDoMenu::Bestiario) && Tem(Menu, EItemDoMenu::Creditos));
+    CONFERIR(Tem(Menu, EItemDoMenu::SalaDeTreino) && Tem(Menu, EItemDoMenu::Sobrevivencia) && Tem(Menu, EItemDoMenu::Bestiario) && Tem(Menu, EItemDoMenu::Creditos));
     Novo.FaseAlcancada = 2;
     Menu = ItensDoMenu(Novo);
-    CONFERIR(Menu.size() == 11 && Menu[0] == EItemDoMenu::Continuar && Menu[1] == EItemDoMenu::NovoJogo
+    CONFERIR(Menu.size() == 12 && Menu[0] == EItemDoMenu::Continuar && Menu[1] == EItemDoMenu::NovoJogo
              && Menu[2] == EItemDoMenu::EscolherFase);
     Novo.Estatisticas.Vitorias = 1;
     Menu = ItensDoMenu(Novo);

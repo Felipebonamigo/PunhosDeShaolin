@@ -112,12 +112,13 @@ enum class EItemDoMenu
 {
     NovoJogo, Continuar, Opcoes, Sair,
     EscolherFase, Sobrevivencia, DesafioDoDia, DesafioDosQuatro, Conquistas, Bestiario, Estatisticas, Creditos,
+    SalaDeTreino,
 };
-constexpr int NumeroDeItensDoMenu = 12;
+constexpr int NumeroDeItensDoMenu = 13;
 
 // O menu principal na ordem da tela: Continuar e Novo jogo, os modos, as coleções, Opções, Créditos e Sair.
 // "Continuar" e "Escolher fase" só depois de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.
-// A Sobrevivência e o Desafio do dia ficam sempre (são arenas avulsas, boas para entrar e jogar).
+// A Sala de Treino, a Sobrevivência e o Desafio do dia ficam sempre (são arenas avulsas, boas para entrar e jogar).
 std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso);
 
 // O texto do item ("Novo jogo", "Desafio dos Quatro"...).

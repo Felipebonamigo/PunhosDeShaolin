@@ -43,7 +43,7 @@ EPDSDificuldade ParaDificuldade(ENivelDeDificuldade Nivel)
 }
 
 // Os dois enums têm a mesma ordem (o teste do núcleo conta NumeroDeItensDoMenu; o static_assert confere a ponte).
-static_assert(static_cast<int>(EPDSItemDoMenu::Creditos) + 1 == PDS::Regras::NumeroDeItensDoMenu,
+static_assert(static_cast<int>(EPDSItemDoMenu::SalaDeTreino) + 1 == PDS::Regras::NumeroDeItensDoMenu,
     "EPDSItemDoMenu tem de espelhar PDS::Regras::EItemDoMenu");
 
 EPDSItemDoMenu ParaItem(EItemDoMenu Item)
@@ -941,6 +941,16 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
     return AbrirFase(FaseDaSobrevivencia);
+}
+
+bool UPDSInstanciaDoJogo::AbrirSalaDeTreino()
+{
+    bDesafioDoDia = false;
+    bDesafioDosQuatro = false;
+    bFaseAvulsa = false;
+    for (bool& Tem : bTemSalvo) { Tem = false; }
+    // A linha 0 de Data/Fases.csv: sem medalha, todos os poderes, os desafios de combo do PC-31.
+    return AbrirFase(0);
 }
 
 bool UPDSInstanciaDoJogo::RegistrarSobrevivencia(int32 Vencidas, int64 Pontos)
