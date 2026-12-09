@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: plataformas decididas
+- O Felipe decidiu: PC (Steam), PlayStation 5 e Xbox Series X|S. Switch e a geração anterior ficam de fora.
+  Próximo passo dele: o cadastro no PlayStation Partners e no ID@Xbox (ver `docs/consoles.md`).
+
 ## 09/12/2026: lista de golpes com os botões do aparelho e controles no console (PC-76)
 - A lista de golpes da pausa traz o comando com o desenho dos botões do jogador que abriu. Fora do PC, a
   distribuição dos controles não conta com teclado: cada jogador com o controle do usuário dele. 4868 conferências;

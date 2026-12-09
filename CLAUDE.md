@@ -1,6 +1,6 @@
 # Punhos de Shaolin
 
-Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam) e consoles.
+Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam), PlayStation 5 e Xbox Series X|S.
 Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
 
 O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
@@ -14,8 +14,8 @@ como no protótipo.
 
 ## Decisões do Felipe (08/12/2026)
 
-- Unreal Engine 5.8. Plataformas: **PC e consoles** (decisão do Felipe, 09/12/2026; antes era só PC). Padrão até
-  ele decidir: PlayStation 5 e Xbox Series X|S; Switch 2 a avaliar. Ver `docs/consoles.md`. Código de console da
+- Unreal Engine 5.8. Plataformas: **PC (Steam), PlayStation 5 e Xbox Series X|S** (decisão do Felipe, 09/12/2026;
+  antes era só PC). Switch e a geração anterior (PS4, Xbox One) ficam de fora. Ver `docs/consoles.md`. Código de console da
   Unreal e das plataformas é confidencial: **nunca entra neste repositório público**.
 - **Repositório público**, para as Actions do GitHub não custarem. Consequência: **nenhum asset licenciado entra
   aqui** (ver "Arte fora do Git").

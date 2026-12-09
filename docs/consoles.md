@@ -1,26 +1,25 @@
 # Consoles
 
-**Decisão do Felipe (09/12/2026):** o jogo sai para **PC e consoles**. Antes era só PC (Steam). O cooperativo
-local de até 4 na mesma tela é o mesmo em todos.
+**Decisões do Felipe (09/12/2026):** o jogo sai para **PC (Steam), PlayStation 5 e Xbox Series X|S**. Antes era
+só PC. O cooperativo local de até 4 na mesma tela é o mesmo em todos.
 
-## Quais consoles (padrão até o Felipe decidir)
+## Quais consoles
 
 - **PlayStation 5** e **Xbox Series X|S**: alvo a medir. A Epic põe o Lumen a 60 fps nos consoles com qualidade
   reduzida (a escala "épica" mira 30 fps); o Series S aperta também na memória, não só na resolução.
-- **Nintendo Switch 2**: a avaliar. Provavelmente sem Lumen e com menos efeitos, o que pesa contra o "muito realismo
-  visual" decidido. Decidir depois da fatia vertical, medindo.
+- **Fora:** Switch (o 2 provavelmente sem Lumen e com menos efeitos, contra o "muito realismo visual") e a geração
+  anterior (PS4, Xbox One). O núcleo sabe desenhar os botões da Nintendo, mas isso não pede nada a mais.
 
 ## O caminho (o que depende do Felipe)
 
-1. **Cadastro de desenvolvedor** em cada plataforma (PlayStation Partners, ID@Xbox e, se for o caso, o portal da
-   Nintendo). Em geral pedir é de graça; o PlayStation Partners e o ID@Xbox costumam pedir empresa constituída
+1. **Cadastro de desenvolvedor** nas duas plataformas (PlayStation Partners e ID@Xbox). Em geral pedir é de graça; o PlayStation Partners e o ID@Xbox costumam pedir empresa constituída
    (CNPJ), não pessoa física: a conferir no cadastro. Sem isso não há kit, nem
    documentação, nem o código da Unreal para console.
 2. **Kits de desenvolvimento e custos de certificação**: têm preço e regras de cada plataforma. **Nada pago sem o
    Felipe aprovar o item e o preço em reais.** O ID@Xbox às vezes empresta kits; vale perguntar primeiro.
 3. **Código de console da Unreal**: a Epic só libera depois do cadastro aprovado, e ele é confidencial. **Nunca
    entra neste repositório, que é público.** Vai num repositório privado, como a arte (`docs/arte-fora-do-git.md`).
-4. **Classificação indicativa**: a loja do Xbox e a da Nintendo usam o questionário IARC (que já inclui a ClassInd
+4. **Classificação indicativa**: a loja do Xbox usa o questionário IARC (que já inclui a ClassInd
    no Brasil); a PlayStation Store não participa do IARC e pede a classificação de cada região (ESRB, PEGI, ClassInd).
    Com sangue e desmembramento, o provável é 18 anos, e a opção de desligar o sangue provavelmente não muda isso.
 

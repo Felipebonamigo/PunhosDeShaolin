@@ -44,8 +44,8 @@ Fotorrealismo de verdade não cabe em Canvas 2D e fica limitado no navegador. A 
 - **Efeitos:** Niagara para fogo, chi, poeira, sangue e destroços.
 - **Som:** MetaSounds, bibliotecas livres e vozes, com IA ou atores.
 - **Código:** C++ para combate e IA, Blueprint para montagem de fases e telas, Sequencer para cinemáticas.
-- **Plataformas:** PC/Steam, com controle e teclado, e consoles (PlayStation 5 e Xbox Series X|S; Switch 2 a
-  avaliar). Ver `docs/consoles.md`.
+- **Plataformas:** PC/Steam, com controle e teclado, PlayStation 5 e Xbox Series X|S (decisão do Felipe,
+  09/12/2026; Switch fora). Ver `docs/consoles.md`.
 
 ## 4. História (rascunho para discutir)
 
