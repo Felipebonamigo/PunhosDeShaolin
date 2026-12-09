@@ -11,6 +11,7 @@
 #include "PDSRegras.h"
 #include "PDSProjetil.generated.h"
 
+class APDSArmaNoChao;
 class UNiagaraComponent;
 class UNiagaraSystem;
 class UPDSComponenteCombate;
@@ -61,6 +62,9 @@ public:
     // Chamado por quem dispara, logo depois de criar o ator.
     void Iniciar(const PDS::Regras::FProjetil& InDados, UPDSComponenteCombate* InDono, const FVector& Direcao);
 
+    // Arma arremessada que não quebra: onde o projétil parar, ela volta ao chão com os usos que tinha.
+    void DeixarArma(TSubclassOf<APDSArmaNoChao> Classe, FName Id, int32 Usos);
+
 protected:
     virtual void Tick(float DeltaSeconds) override;
 
@@ -82,5 +86,9 @@ private:
     TWeakObjectPtr<UPDSComponenteCombate> Dono;
     bool bIniciado = false;
     bool bAcabou = false;
+    UPROPERTY(Transient)
+    TSubclassOf<APDSArmaNoChao> ArmaQueSobra;
+    FName IdDaArmaQueSobra = NAME_None;
+    int32 UsosDaArmaQueSobra = 0;
     float Relogio = 0.f;
 };

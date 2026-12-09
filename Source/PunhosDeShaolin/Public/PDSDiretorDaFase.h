@@ -25,6 +25,7 @@
 #include "PDSDiretorDaFase.generated.h"
 
 class APDSInimigo;
+class APDSArmaNoChao;
 class APDSItem;
 class APDSLutador;
 class UPDSComponenteTrilha;
@@ -96,6 +97,11 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Itens")
     TSubclassOf<APDSItem> ClasseDoPergaminho;
+
+    // Blueprint de cada arma de Data/Armas.csv (bastaoDeTreino → BP_Arma_Bastao). O inimigo comum às vezes larga
+    // uma arma da fase; arma sem Blueprint não cai (o ator puro não tem malha).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Itens")
+    TMap<FName, TSubclassOf<APDSArmaNoChao>> Armas;
 
     // Largura do chão (cm, de lado a lado do eixo): os inimigos nascem espalhados nela.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase", meta = (ClampMin = "100"))

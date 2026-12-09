@@ -3,6 +3,7 @@
 // As regras (quem dá para agarrar, quanto dura, joelhadas, danos do arremesso, pontos da finalização) são do núcleo
 // (Nucleo/PDSRegras.h, seção Agarrão). Aqui só se prende o corpo na frente, se lança o preso e se toca a montagem.
 #include "PDSComponenteCombate.h"
+#include "PDSArmaNoChao.h"
 #include "PDSInstanciaDoJogo.h"
 
 #include "PunhosDeShaolin.h"
@@ -41,7 +42,24 @@ void UPDSComponenteCombate::Agarrar()
     {
         return;
     }
+    // Com arma na mão, o agarrar arremessa a arma.
+    if (TemArma())
+    {
+        ArremessarArmaDaMao();
+        return;
+    }
     UPDSComponenteCombate* Alvo = AcharQuemAgarrar();
+    // Ninguém para segurar e uma arma no chão perto: o monge pega.
+    if (!Alvo && Lado == EPDSLado::Jogador)
+    {
+        if (APDSArmaNoChao* Arma = APDSArmaNoChao::MaisPerto(GetOwner(), RaioDePegarArma))
+        {
+            if (Arma->SerPega(this))
+            {
+                return;
+            }
+        }
+    }
     FAlvoDoAgarrao Retrato;
     if (Alvo)
     {

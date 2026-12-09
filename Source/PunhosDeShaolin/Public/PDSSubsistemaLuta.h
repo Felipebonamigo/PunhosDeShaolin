@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "PDSArmadilha.h"
+#include "PDSArmas.h"
 #include "PDSChefe.h"
 #include "PDSGolpeFinal.h"
 #include "PDSIa.h"
@@ -60,6 +61,10 @@ public:
 
     // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
     const PDS::Regras::FChefe* AcharChefe(FName Id) const;
+
+    // ── Armas do cenário (Data/Armas.csv) ───────────────────────────────────────────────
+    const PDS::Regras::FArma* AcharArma(FName Id) const;
+    const std::vector<PDS::Regras::FArma>& GetArmas() const { return Armas; }
 
     // Linha de Data/Armadilhas.csv, ou nulo (APDSArmadilha).
     const PDS::Regras::FArmadilha* AcharArmadilha(FName Id) const;
@@ -130,6 +135,7 @@ private:
     std::vector<PDS::Regras::FLutador> Lutadores;
     std::vector<PDS::Regras::FChefe> Chefes;
     std::vector<PDS::Regras::FArmadilha> Armadilhas;
+    std::vector<PDS::Regras::FArma> Armas;
     std::vector<PDS::Regras::FGolpeFinal> GolpesFinais;
     double UltimoGolpeEm = -1.0e9;
     void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);

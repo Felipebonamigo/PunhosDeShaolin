@@ -15,6 +15,7 @@
 #include "Templates/SubclassOf.h"
 #include "PDSAcessibilidade.h"
 #include "PDSArmadilha.h"
+#include "PDSArmas.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
 #include "PDSEsquiva.h"
@@ -28,6 +29,7 @@
 #include "PDSComponenteCombate.generated.h"
 
 class ACharacter;
+class APDSArmaNoChao;
 class APDSProjetil;
 class UAnimMontage;
 class UCameraShakeBase;
@@ -44,6 +46,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -300,6 +304,33 @@ public:
     // Chá ou pergaminho (regras do núcleo).
     void PegarItem(PDS::Regras::EItem Item);
 
+    // ── Armas do cenário (Nucleo/PDSArmas.h, Data/Armas.csv) ─────────────────────────────
+    // Com arma na mão, o soco e o chute batem com ela (dano, alcance e natureza da arma) e cada golpe que acerta
+    // gasta um uso; o agarrar arremessa. Quem cai larga a arma no chão, com os usos que sobraram.
+    // Usos 0 = arma nova. Classe: de onde ela veio, para voltar ao chão igual.
+    void PegarArma(const PDS::Regras::FArma& Arma, int32 Usos, TSubclassOf<APDSArmaNoChao> Classe);
+
+    UFUNCTION(BlueprintPure, Category = "Combate|Arma")
+    bool TemArma() const { return PDS::Regras::TemArma(ArmaNaMao); }
+
+    UFUNCTION(BlueprintPure, Category = "Combate|Arma")
+    FName GetArma() const;
+
+    UFUNCTION(BlueprintPure, Category = "Combate|Arma")
+    int32 GetUsosDaArma() const { return ArmaNaMao.Usos; }
+
+    // O Blueprint põe a malha na mão (Arma = NAME_None: mão vazia) e mostra os usos.
+    UPROPERTY(BlueprintAssignable, Category = "Combate|Arma")
+    FPDSAoMudarArma AoMudarArma;
+
+    // A arma acabou (no último uso ou ao se espatifar no arremesso): lascas, cacos, som.
+    UPROPERTY(BlueprintAssignable, Category = "Combate|Arma")
+    FPDSAoQuebrarArma AoQuebrarArma;
+
+    // Até onde (cm) o agarrar alcança uma arma no chão.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Arma", meta = (ClampMin = "0"))
+    float RaioDePegarArma = 130.f;
+
     // Volta à vida cheia e ao estado livre (boneco de treino, recomeço de fase).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Restaurar();
@@ -547,6 +578,17 @@ private:
 
     PDS::Regras::FCombo Combo;
     PDS::Regras::FAcertoEntrada UltimoAcerto;
+
+    // A arma na mão (membro simples: o FArma tem std::string).
+    PDS::Regras::FArma ArmaSegurada;
+    PDS::Regras::FArmaNaMao ArmaNaMao;
+    UPROPERTY(Transient)
+    TSubclassOf<APDSArmaNoChao> ClasseDaArma;
+    bool bArmaGastaNoGolpe = false;
+    bool BateComArma() const;
+    void ArremessarArmaDaMao();
+    void SoltarArma();
+    void QuebrarArma();
     // Finalizações (vetor do C++ padrão: o FFinalizacao tem std::string) e o roteiro rodando em quem finaliza.
     std::vector<PDS::Regras::FFinalizacao> Finalizacoes;
     PDS::Regras::FRoteiro Roteiro;

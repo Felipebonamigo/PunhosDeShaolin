@@ -188,6 +188,12 @@ FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
 
 void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
 {
+    // Quem cai, é agarrado ou morre larga a arma.
+    if (TemArma() && (Novo == EPDSEstado::Caido || Novo == EPDSEstado::Agarrado || Novo == EPDSEstado::Morto
+        || Novo == EPDSEstado::Lancado || Novo == EPDSEstado::Finalizado))
+    {
+        SoltarArma();
+    }
     Estado = Novo;
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
@@ -390,6 +396,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     bTemGolpe = true;
     TempoNoGolpe = 0.f;
     bAcertouNoGolpe = false;
+    bArmaGastaNoGolpe = false;
     bDisparouNoGolpe = false;
     ProximoTique = GolpeAtual.Inicio;
     AtingidosNoTique.Reset();
@@ -627,7 +634,9 @@ void UPDSComponenteCombate::ProcurarAcertos()
     const float Pe = Atacante->GetActorLocation().Z - MeiaAlturaDaCapsula;
     const float Fundo = Pe - 30.f;
     const float Topo = Pe + GolpeAtual.Altura;
-    const float MeioComprimento = GolpeAtual.DosDoisLados ? GolpeAtual.Alcance : GolpeAtual.Alcance * 0.5f;
+    const bool bComArma = BateComArma();
+    const float Alcance = GolpeAtual.Alcance + (bComArma ? ArmaSegurada.Alcance : 0.f);
+    const float MeioComprimento = GolpeAtual.DosDoisLados ? Alcance : Alcance * 0.5f;
     FVector Centro = Atacante->GetActorLocation() + (GolpeAtual.DosDoisLados ? FVector::ZeroVector : Frente * MeioComprimento);
     Centro.Z = (Fundo + Topo) * 0.5f;
     const FVector MeiaCaixa(MeioComprimento, LarguraDoAcerto * 0.5f, (Topo - Fundo) * 0.5f);
@@ -665,7 +674,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
         // O giro derruba só no último tique.
         const bool bUltimoTique = GolpeAtual.Repete <= 0.f || ProximoTique >= GolpeAtual.Inicio + GolpeAtual.Ativo - 0.01f;
-        FAcertoEntrada Entrada = GolpeNaFuria(AcertoDoGolpe(GolpeAtual), Furia);
+        FAcertoEntrada Entrada = GolpeNaFuria(bComArma ? AcertoDaArma(ArmaSegurada) : AcertoDoGolpe(GolpeAtual), Furia);
         Entrada.Derruba = GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
         Entrada.Dano *= MultiplicadorDeDano;
@@ -696,6 +705,21 @@ void UPDSComponenteCombate::ProcurarAcertos()
         // O especial (custa chi) já foi anunciado ao sair; os tiques dele não contam de novo (o giro acerta 3 vezes).
         GolpeDoUltimoAcerto = GolpeAtual.Chi > 0 ? NAME_None : FName(UTF8_TO_TCHAR(GolpeAtual.Id.c_str()));
         AoAcertar.Broadcast(AlvoAtor, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), AlvoAtor->GetActorLocation());
+    }
+
+    // Um uso por golpe que acerta (o giro que acerta três vezes gasta um só).
+    if (bComArma && bAcertouAlguem && !bArmaGastaNoGolpe)
+    {
+        bArmaGastaNoGolpe = true;
+        const FName Id(UTF8_TO_TCHAR(ArmaNaMao.Id.c_str()));
+        if (GastarArma(ArmaNaMao))
+        {
+            QuebrarArma();
+        }
+        else
+        {
+            AoMudarArma.Broadcast(Id, ArmaNaMao.Usos);
+        }
     }
 
     if (bMostrarAcerto)

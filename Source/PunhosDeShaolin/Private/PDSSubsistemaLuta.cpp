@@ -91,7 +91,29 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     {
         UE_LOG(LogPunhos, Error, TEXT("GolpesFinais.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
-    return Erros.empty() && ErrosDosChefes.empty() && ErrosDasArmadilhas.empty() && ErrosDosFinais.empty();
+
+    // As armas do cenário (bastão, lança, jarro...).
+    FString TextoDasArmas;
+    std::vector<std::string> ErrosDasArmas;
+    if (FFileHelper::LoadFileToString(TextoDasArmas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armas.csv"))))
+    {
+        Armas = LerArmas(std::string(TCHAR_TO_UTF8(*TextoDasArmas)), ErrosDasArmas);
+    }
+    else
+    {
+        Armas.clear();
+        ErrosDasArmas.push_back("não consegui ler Data/Armas.csv: ninguém pega arma do chão");
+    }
+    for (const std::string& Erro : ErrosDasArmas)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Armas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    return Erros.empty() && ErrosDosChefes.empty() && ErrosDasArmadilhas.empty() && ErrosDosFinais.empty() && ErrosDasArmas.empty();
+}
+
+const FArma* UPDSSubsistemaLuta::AcharArma(FName Id) const
+{
+    return PDS::Regras::AcharArma(Armas, std::string(TCHAR_TO_UTF8(*Id.ToString())));
 }
 
 void UPDSSubsistemaLuta::DefinirMaximoDeAtacantes(int32 Maximo)

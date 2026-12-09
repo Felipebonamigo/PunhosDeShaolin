@@ -11,6 +11,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "GameFramework/PlayerController.h"
+#include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSInimigo.h"
@@ -922,6 +923,30 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     {
         const UPDSComponenteCombate* Combate = It->Combate;
         bAlguemPrecisa = bAlguemPrecisa || (Combate && Combate->EstaVivo() && Combate->GetVida() < Combate->VidaMaxima * PrecisaDeVida);
+    }
+    // Arma: só de inimigo comum, e só as armas desta fase.
+    if (!Inimigo->Combate->bChefe)
+    {
+        const std::string IdDaArma = ArmaQueCai(Luta->GetArmas(), Fase, Luta->GetAleatorio());
+        if (!IdDaArma.empty())
+        {
+            const FName Id(UTF8_TO_TCHAR(IdDaArma.c_str()));
+            const TSubclassOf<APDSArmaNoChao>* ClasseDaArma = Armas.Find(Id);
+            if (ClasseDaArma && *ClasseDaArma)
+            {
+                const FTransform Lugar(Inimigo->GetActorLocation());
+                if (APDSArmaNoChao* NoChao = GetWorld()->SpawnActorDeferred<APDSArmaNoChao>(*ClasseDaArma, Lugar, nullptr, nullptr,
+                    ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+                {
+                    NoChao->IdDaArma = Id;
+                    NoChao->FinishSpawning(Lugar);
+                }
+            }
+            else
+            {
+                UE_LOG(LogPunhos, Warning, TEXT("Diretor: a arma '%s' não tem Blueprint em Armas; não cai."), *Id.ToString());
+            }
+        }
     }
     const EItem Item = SortearItem(Inimigo->Combate->bChefe, bAlguemPrecisa, Luta->GetAleatorio());
     if (Item == EItem::Nenhum)

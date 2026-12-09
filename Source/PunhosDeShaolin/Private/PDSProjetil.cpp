@@ -9,6 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "Sound/SoundBase.h"
 
@@ -214,5 +215,24 @@ void APDSProjetil::Explodir(const FVector& Local)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDeImpacto, Local);
     }
+    UWorld* Mundo = GetWorld();
+    if (ArmaQueSobra && Mundo)
+    {
+        const FTransform Lugar(Local);
+        if (APDSArmaNoChao* NoChao = Mundo->SpawnActorDeferred<APDSArmaNoChao>(ArmaQueSobra, Lugar, nullptr, nullptr,
+            ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+        {
+            NoChao->IdDaArma = IdDaArmaQueSobra;
+            NoChao->Usos = UsosDaArmaQueSobra;
+            NoChao->FinishSpawning(Lugar);
+        }
+    }
     Destroy();
+}
+
+void APDSProjetil::DeixarArma(TSubclassOf<APDSArmaNoChao> Classe, FName Id, int32 Usos)
+{
+    ArmaQueSobra = Classe;
+    IdDaArmaQueSobra = Id;
+    UsosDaArmaQueSobra = Usos;
 }
