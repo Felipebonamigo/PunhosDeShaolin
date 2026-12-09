@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: revisão do PC-66
+- O pisão não é cancelado por quem martela o chute, o segundo sai emendando; cone de 35° e 90 cm para o lado (a
+  caixa do acerto alcança); não lança em dupla, não usa a arma, arranca perna (é do pé). 4388 conferências.
+
 ## 09/12/2026: pisão (PC-66)
 - Parado, com um inimigo caído à frente, o chute vira pisão: só pega quem está no chão, duas vezes por queda, sem
   levantar nem empurrar; quem morre fica no chão. `long.pisao` e `shen.pisao` em `Data/Golpes.csv`, núcleo em
