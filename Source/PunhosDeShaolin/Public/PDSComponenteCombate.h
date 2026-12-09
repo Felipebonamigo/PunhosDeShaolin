@@ -21,6 +21,7 @@
 #include "PDSCorrida.h"
 #include "PDSDupla.h"
 #include "PDSAparar.h"
+#include "PDSPisao.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -708,6 +709,10 @@ private:
     PDS::Regras::FEsquiva Esquiva;
     // Aparar: a janela aberta ao começar a defender.
     PDS::Regras::FAparar EstadoDoAparar;
+    // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.
+    int32 PisoesNestaQueda = 0;
+    // Os caídos à frente que ainda aguentam pisão, relativos a este lutador (para o chute virar pisão).
+    std::vector<PDS::Regras::FPlano> CaidosPerto() const;
     FVector DirecaoDaEsquiva = FVector::ZeroVector;
     bool bLentaDaEsquiva = false;
     FTimerHandle TimerDaEsquiva;

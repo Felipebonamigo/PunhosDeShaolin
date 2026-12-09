@@ -192,6 +192,10 @@ FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
 
 void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
 {
+    if (Novo == EPDSEstado::Caido)
+    {
+        PisoesNestaQueda = 0;
+    }
     // Quem cai, é agarrado ou morre larga a arma.
     if (TemArma() && (Novo == EPDSEstado::Caido || Novo == EPDSEstado::Agarrado || Novo == EPDSEstado::Morto
         || Novo == EPDSEstado::Lancado || Novo == EPDSEstado::Finalizado))
@@ -274,8 +278,45 @@ FName UPDSComponenteCombate::GolpeDoBotao(bool bChute, bool bNoAr)
     {
         AoMudarCorrida.Broadcast(false);
     }
-    const std::string Golpe = bChute ? GolpeDoChute(bNoAr, bCorrendo) : GolpeDoSoco(bNoAr, bCorrendo);
+    // O chute do monge parado com um caído à frente vira pisão (se este lutador tem o golpe na tabela).
+    const bool bPodePisar = bChute && Lado == EPDSLado::Jogador && Estado == EPDSEstado::Livre
+        && AcharGolpe(FName(UTF8_TO_TCHAR(IdDoPisao)));
+    const std::string Golpe = bPodePisar
+        ? GolpeDoChuteOuPisao(bNoAr, bCorrendo, CaidosPerto(), FPlano{ 1.f, 0.f })
+        : (bChute ? GolpeDoChute(bNoAr, bCorrendo) : GolpeDoSoco(bNoAr, bCorrendo));
     return FName(UTF8_TO_TCHAR(Golpe.c_str()));
+}
+
+std::vector<FPlano> UPDSComponenteCombate::CaidosPerto() const
+{
+    std::vector<FPlano> Saida;
+    const AActor* Dono = GetOwner();
+    UWorld* Mundo = GetWorld();
+    if (!Dono || !Mundo)
+    {
+        return Saida;
+    }
+    TArray<FOverlapResult> Sobrepostos;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSPisao), false, Dono);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Dono->GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
+        FCollisionShape::MakeSphere(AlcanceDoPisao), Parametros);
+    // Relativo ao monge, no referencial dele: X para a frente, Y para a direita.
+    const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+    const FVector Direita = Dono->GetActorRightVector().GetSafeNormal2D();
+    for (const FOverlapResult& Sobreposto : Sobrepostos)
+    {
+        const AActor* Outro = Sobreposto.GetActor();
+        const UPDSComponenteCombate* Combate = Outro ? Outro->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (!Combate || Combate->Lado == Lado || !Combate->EstaVivo() || Combate->Estado != EPDSEstado::Caido
+            || !AguentaPisao(Combate->PisoesNestaQueda))
+        {
+            continue;
+        }
+        const FVector Rumo = Outro->GetActorLocation() - Dono->GetActorLocation();
+        Saida.push_back(FPlano{ static_cast<float>(FVector::DotProduct(Rumo, Frente)),
+                                static_cast<float>(FVector::DotProduct(Rumo, Direita)) });
+    }
+    return Saida;
 }
 
 void UPDSComponenteCombate::AtualizarCorrida(float DeltaTime)
@@ -808,8 +849,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             continue;
         }
-        // Caído no chão não apanha (como no protótipo); quem está no ar apanha: é o malabarismo.
-        if (AlvoCombate->GetEstado() == EPDSEstado::Caido || AlvoCombate->GetEstado() == EPDSEstado::Levantando)
+        // Caído no chão não apanha (como no protótipo), menos do pisão; quem está no ar apanha: é o malabarismo.
+        // O pisão só pega o caído (não quem já levanta) e só até o limite de pisões da queda.
+        const bool bPisao = GolpeAtual.Id == IdDoPisao;
+        const bool bAlvoNoChao = AlvoCombate->GetEstado() == EPDSEstado::Caido || AlvoCombate->GetEstado() == EPDSEstado::Levantando;
+        if (bPisao ? (AlvoCombate->GetEstado() != EPDSEstado::Caido || !AguentaPisao(AlvoCombate->PisoesNestaQueda)) : bAlvoNoChao)
         {
             continue;
         }
@@ -843,7 +887,12 @@ void UPDSComponenteCombate::ProcurarAcertos()
             Entrada = GolpeEmDupla(Entrada, EmDupla, bAlvoPesado);
         }
 
+        Entrada.NoChao = bPisao;
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
+        if (bPisao)
+        {
+            ++AlvoCombate->PisoesNestaQueda;
+        }
         // Aparado: este golpe acabou (quem bateu cambaleia) e não pega mais ninguém.
         if (Resultado.Aparado)
         {
@@ -1070,7 +1119,10 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         }
     }
 
-    FAcertoResultado Resultado = ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
+    // O pisão no caído resolve à parte: não levanta, não empurra (Nucleo/PDSPisao.h).
+    FAcertoResultado Resultado = Entrada.NoChao && Estado == EPDSEstado::Caido
+        ? ResolverPisao(Entrada, RetratoComoAlvo(Origem))
+        : ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
     if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Bloqueou)
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("defendeuUmGolpe"));
@@ -1082,9 +1134,11 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         Resultado.DanoAplicado = FMath::Max(0.f, Vida - Resultado.VidaRestante);
         if (Resultado.Reacao == EReacao::Morto)
         {
-            Resultado.Reacao = EReacao::Derrubado;
-            Resultado.VelocidadeVertical = VelocidadeDerrubada;
-            Resultado.VelocidadeHorizontal = RecuoDerrubadaPadrao;
+            // Pisado no chão, fica no chão; de pé, é derrubado.
+            const bool bNoChao = Entrada.NoChao && Estado == EPDSEstado::Caido;
+            Resultado.Reacao = bNoChao ? EReacao::Aguentou : EReacao::Derrubado;
+            Resultado.VelocidadeVertical = bNoChao ? 0.f : VelocidadeDerrubada;
+            Resultado.VelocidadeHorizontal = bNoChao ? 0.f : RecuoDerrubadaPadrao;
         }
     }
     Vida = Resultado.VidaRestante;
@@ -1154,6 +1208,12 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     case EReacao::Derrubado:
     case EReacao::Morto:
         InterromperGolpe();
+        // Morto pelo pisão: o corpo fica no chão, sem voo.
+        if (Resultado.Reacao == EReacao::Morto && Entrada.NoChao && Estado == EPDSEstado::Caido)
+        {
+            MudarEstado(EPDSEstado::Morto);
+            break;
+        }
         MudarEstado(Resultado.Reacao == EReacao::Morto ? EPDSEstado::Morto : EPDSEstado::Lancado);
         // Lembra quem me lançou: se eu cair numa armadilha, o estilo é dele.
         QuemMeLancou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
