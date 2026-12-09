@@ -29,7 +29,8 @@ FName UPDSComponenteCombate::GetArma() const
 bool UPDSComponenteCombate::BateComArma() const
 {
     // O especial (custa chi) e os golpes de projétil são do monge, não da arma.
-    return TemArma() && GolpeAtual.Chi <= 0 && GolpeAtual.Tipo != ETipoGolpe::Projetil;
+    // O pisão é do pé, mesmo com arma na mão.
+    return TemArma() && GolpeAtual.Chi <= 0 && GolpeAtual.Tipo != ETipoGolpe::Projetil && GolpeAtual.Id != IdDoPisao;
 }
 
 void UPDSComponenteCombate::PegarArma(const FArma& Arma, int32 Usos, TSubclassOf<APDSArmaNoChao> Classe)

@@ -262,6 +262,15 @@ void UPDSComponenteCombate::Chute()
         Joelhada();
         return;
     }
+    // O pisão que ainda não desceu não é trocado por outro chute (quem martela o botão perderia o pisão).
+    if (Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Id == IdDoPisao)
+    {
+        const EFaseDoGolpe Fase = FaseNoTempo(GolpeAtual, TempoNoGolpe);
+        if (Fase == EFaseDoGolpe::Preparo || Fase == EFaseDoGolpe::Ativo)
+        {
+            return;
+        }
+    }
     const UCharacterMovementComponent* Movimento = GetMovimento();
     const bool bNoAr = Movimento && Movimento->IsFalling();
     IniciarGolpe(GolpeDoBotao(true, bNoAr));
@@ -279,7 +288,9 @@ FName UPDSComponenteCombate::GolpeDoBotao(bool bChute, bool bNoAr)
         AoMudarCorrida.Broadcast(false);
     }
     // O chute do monge parado com um caído à frente vira pisão (se este lutador tem o golpe na tabela).
-    const bool bPodePisar = bChute && Lado == EPDSLado::Jogador && Estado == EPDSEstado::Livre
+    // Também saindo de um golpe (o chute que cancela, o segundo pisão): o IniciarGolpe decide se pode.
+    const bool bPodePisar = bChute && Lado == EPDSLado::Jogador
+        && (Estado == EPDSEstado::Livre || Estado == EPDSEstado::Atacando)
         && AcharGolpe(FName(UTF8_TO_TCHAR(IdDoPisao)));
     const std::string Golpe = bPodePisar
         ? GolpeDoChuteOuPisao(bNoAr, bCorrendo, CaidosPerto(), FPlano{ 1.f, 0.f })
@@ -884,7 +895,8 @@ void UPDSComponenteCombate::ProcurarAcertos()
         if (Lado == EPDSLado::Jogador)
         {
             EmDupla = AnotarGolpeNaDupla(DuplaDepois, Ficha.Jogador);
-            Entrada = GolpeEmDupla(Entrada, EmDupla, bAlvoPesado);
+            // O pisão não lança: conta como alvo pesado na dupla.
+            Entrada = GolpeEmDupla(Entrada, EmDupla, bAlvoPesado || bPisao);
         }
 
         Entrada.NoChao = bPisao;
@@ -915,7 +927,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
                 RegistrarEstilo(EAcaoDeEstilo::Dupla);
                 UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
                 ++Ficha.Duplas;
-                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca && !bAlvoPesado);
+                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca && !bAlvoPesado && !bPisao);
             }
         }
 
@@ -1189,8 +1201,8 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         if (MontagemBloqueio) { TocarMontagem(MontagemBloqueio, MontagemBloqueio->GetPlayLength()); }
         break;
     case EReacao::Aguentou:
-        // Armadura: machuca, empurra pouco e o golpe dele continua.
-        if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
+        // Armadura: machuca, empurra pouco e o golpe dele continua. Pisado no chão: nada de empurrão.
+        if (Personagem && !Entrada.NoChao) { Personagem->LaunchCharacter(Empurrao, true, false); }
         // Mas apanhar no meio da provocação a corta, mesmo sem cambalear (na Fúria): sem chi.
         if (Estado == EPDSEstado::Provocando && Resultado.DanoAplicado > 0.f)
         {
