@@ -67,9 +67,15 @@ public:
     TObjectPtr<USoundClass> ClasseDosEfeitos;
 
     // ── Menu principal ──────────────────────────────────────────────────────────────────
-    // "Continuar" só aparece depois de passar da fase 1.
+    // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sobrevivência, Desafio do dia, Desafio dos Quatro,
+    // Conquistas, Bestiário, Estatísticas, Opções, Créditos, Sair. "Continuar" e "Escolher fase" só depois de passar
+    // da fase 1; o Desafio dos Quatro só depois de vencer a história.
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     TArray<EPDSItemDoMenu> GetItensDoMenu() const;
+
+    // O texto do botão ("Desafio dos Quatro").
+    UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
+    static FText GetNomeDoItemDoMenu(EPDSItemDoMenu Item);
 
     // Começa do zero na fase 1. A história recomeça: zera os finalizados, os poupados, a experiência e as melhorias.
     // O resto do progresso continua ("Continuar" ainda leva aonde chegou).

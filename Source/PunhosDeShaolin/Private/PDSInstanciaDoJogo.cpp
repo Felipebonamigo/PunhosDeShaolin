@@ -42,16 +42,13 @@ EPDSDificuldade ParaDificuldade(ENivelDeDificuldade Nivel)
     return EPDSDificuldade::Normal;
 }
 
+// Os dois enums têm a mesma ordem (o teste do núcleo conta NumeroDeItensDoMenu; o static_assert confere a ponte).
+static_assert(static_cast<int>(EPDSItemDoMenu::Creditos) + 1 == PDS::Regras::NumeroDeItensDoMenu,
+    "EPDSItemDoMenu tem de espelhar PDS::Regras::EItemDoMenu");
+
 EPDSItemDoMenu ParaItem(EItemDoMenu Item)
 {
-    switch (Item)
-    {
-    case EItemDoMenu::Continuar: return EPDSItemDoMenu::Continuar;
-    case EItemDoMenu::Opcoes: return EPDSItemDoMenu::Opcoes;
-    case EItemDoMenu::Sair: return EPDSItemDoMenu::Sair;
-    case EItemDoMenu::NovoJogo: break;
-    }
-    return EPDSItemDoMenu::NovoJogo;
+    return static_cast<EPDSItemDoMenu>(static_cast<uint8>(Item));
 }
 
 // Jogador da Unreal (0 a 3) para o do núcleo (1 a 4).
@@ -263,6 +260,11 @@ TArray<EPDSItemDoMenu> UPDSInstanciaDoJogo::GetItensDoMenu() const
         Itens.Add(ParaItem(Item));
     }
     return Itens;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDoItemDoMenu(EPDSItemDoMenu Item)
+{
+    return FText::FromString(UTF8_TO_TCHAR(NomeDoItemDoMenu(static_cast<EItemDoMenu>(static_cast<uint8>(Item))).c_str()));
 }
 
 EPDSDificuldade UPDSInstanciaDoJogo::GetDificuldade() const

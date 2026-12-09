@@ -67,6 +67,14 @@ enum class EPDSItemDoMenu : uint8
     Continuar,
     Opcoes,
     Sair,
+    EscolherFase,
+    Sobrevivencia,
+    DesafioDoDia,
+    DesafioDosQuatro,
+    Conquistas,
+    Bestiario,
+    Estatisticas,
+    Creditos,
 };
 
 // As cores dos jogadores (PDS::Regras::EPaletaDosJogadores): a padrão ou a que separa as quatro para daltonismo.
