@@ -1,0 +1,51 @@
+# PC-70: as armadilhas que faltavam
+
+**Objetivo:** a bíblia (seção 8) deixava para depois cinco ideias de cenário. Agora estão nas regras e na ponte; falta
+pô-las nos mapas, com malha, efeito e som, e sentir:
+- **Escadaria do Templo** (fase 1): quem é jogado ou lançado nela rola escada abaixo, levando 5 a cada degrau. Andando,
+  nada. O estilo é só do primeiro degrau (de quem jogou).
+- **Troncos Rolando** (fase 2): de 9 em 9 s a encosta ronca (1,5 s de aviso) e um tronco rola de ponta a ponta em 2,5 s,
+  derrubando quem estiver no caminho (22, monge ou inimigo).
+- **Correntes Penduradas** (fase 3): quem é jogado nelas fica enroscado 2 s (o chefe, 1 s), pronto para a finalização.
+- **Vitral da Torre** (fase 4): quem é jogado nele leva um corte de 25 e o vitral se quebra (não volta).
+- **Círculo do Ritual** (fase 4, arena do chefe final): de 10 em 10 s o círculo pulsa (2 s de aviso) e queima 25 quem
+  estiver dentro, monge ou inimigo.
+**O que o Felipe vê:** vídeo de 30 s com as cinco: um inimigo rolando a escadaria, o tronco atropelando três, um
+inimigo enroscado nas correntes e finalizado, o vitral estourando, e o ritual pulsando na luta do chefe.
+**Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** as fases com arte (os mapas de cada capítulo) e o PC-68 (quique) compilado.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Núcleo `Nucleo/PDSArmadilha.*`: colunas novas em `Data/Armadilhas.csv` (`PrendeNoVoo`, `Desce`, `Quebra`, `Rola`),
+  `FracaoDoTronco`/`TroncoRolando`, e o golpe do relógio (`AcertoDoRaio`) com a natureza da linha. 4451 conferências.
+- Ponte `APDSArmadilhaDoCenario`: a escadaria empurra para a **frente do ator** (`Rolar`), as correntes chamam
+  `UPDSComponenteCombate::Enroscar`, o vitral chama `Quebrar` (esconde a malha, desliga a caixa e o tique), o tronco
+  é o componente `Tronco` que anda de `InicioDoTronco` a `FimDoTronco` (esfera `RaioDoTronco`, um golpe por passada).
+  O aviso do relógio toca `SomDoAviso` e a legenda `LegendaDoAviso`; o golpe, `SomDoRaio` e `LegendaDoGolpe`.
+- Legendas novas em `Data/LegendasDeSom.csv`: `tronco`, `vidro`, `ritual`.
+
+## Passos
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
+2. Um `BP_Armadilha_<id>` para cada (escadaria, troncos, correntes, vitral, ritual), filho de
+   `APDSArmadilhaDoCenario`, com malha, efeitos e sons. Legendas: troncos `LegendaDoAviso = tronco` e
+   `LegendaDoGolpe = None`; ritual `LegendaDoAviso = ritual` e `LegendaDoGolpe = fogo`; anotar os `NS_`/`SW_` aqui.
+3. Escadaria: a seta do ator aponta escada abaixo e a caixa cobre os degraus. Sentir se 900 cm/s e o pulinho de
+   250 cm/s (`SubidaNaEscada` no `.cpp`) fazem rolar até o pé, sem voar longe. Ajustar `Desce` e `Recarga` na tabela.
+4. Troncos: arrastar `InicioDoTronco` e `FimDoTronco` no mapa; a malha do tronco deita no eixo Y do componente (o giro
+   é em torno dele). Conferir que quem está no caminho leva um golpe só por passada.
+5. Correntes: quem é jogado para no ar e cai ali, enroscado 2 s (animação de enroscado, se houver; senão a de
+   atingido). Conferir que o monge pode finalizar o enroscado se ele também ficou tonto, e que o chefe solta em 1 s.
+6. Vitral: quebra uma vez só; depois some a malha e não acerta mais ninguém. Cacos e som de vidro.
+7. Ritual: só na arena do chefe final; conferir que a marca do aviso cobre o círculo todo.
+8. Vídeo em `docs/img/pc-70/armadilhas.mp4`.
+
+## Regras
+- Nada pago. Malhas e efeitos de kits já licenciados (linha em `docs/licencas.csv` para cada asset novo).
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As cinco funcionam como acima, em mapa.
+- Vídeo e diário.
+
+## Diário
+(o PC escreve aqui)

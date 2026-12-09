@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: as armadilhas que faltavam (PC-70)
+- Escadaria (quem rola desce), troncos rolando no relógio do raio, correntes que enroscam, vitral que quebra e o
+  círculo do ritual saíram das "ideias para depois" da bíblia: núcleo, tabela e ponte. 4451 conferências.
+
 ## 09/12/2026: revisão do PC-68
 - O quique na parede agora acontece de verdade: limite de 3 m/s (o terceiro soco chega), volta à altura do
   malabarismo, esfera em vez de linha; dá pontos e estilo a quem lançou; só o chute aéreo crava. 4423 conferências.
