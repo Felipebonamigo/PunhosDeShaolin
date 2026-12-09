@@ -19,6 +19,8 @@ public class PunhosDeShaolin : ModuleRules
 		// Niagara: o efeito em voo e o impacto dos projéteis (APDSProjetil).
 		// EngineSettings: UGameMapsSettings, para mandar o controle 0 ao jogador 2 quando o 1 está no teclado.
 		// ApplicationCore: IPlatformInputDeviceMapper, para contar os controles conectados.
-		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule", "EngineSettings", "ApplicationCore" });
+		// MoviePlayer, UMG, Slate e SlateCore: a tela de carregamento entre as fases (UPDSInstanciaDoJogo).
+		PrivateDependencyModuleNames.AddRange(new string[] { "Niagara", "AIModule", "EngineSettings", "ApplicationCore",
+			"MoviePlayer", "UMG", "Slate", "SlateCore" });
 	}
 }

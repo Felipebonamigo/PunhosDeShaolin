@@ -10,6 +10,7 @@
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
+#include "PDSCarregamento.h"
 #include "PDSCreditos.h"
 #include "PDSEscolherFase.h"
 #include "PDSEstatisticas.h"
@@ -21,6 +22,7 @@
 class APDSLutador;
 class USoundClass;
 class USoundMix;
+class UUserWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
@@ -587,7 +589,38 @@ public:
     // O diretor da fase passa o tempo das dicas a cada quadro.
     void PassarTempoDasDicas(float DeltaSeconds);
 
+    // ── Tela de carregamento (Nucleo/PDSCarregamento.h, Data/Carregamento.csv) ──────────────
+    // O WBP_Carregamento: criado a cada fase que abre e mostrado pelo MoviePlayer enquanto o mapa carrega (fora do
+    // editor). Vazio: sem tela (o carregamento fica na última imagem, como antes). Ir ao menu não mostra a tela.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jogo|Carregamento")
+    TSubclassOf<UUserWidget> TelaDeCarregamento;
+
+    // A frase sorteada para esta fase (com as marcas de botão das dicas) e se é da história ou um conselho.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Carregamento")
+    FText GetFraseDoCarregamento() const { return FraseDoCarregamento; }
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Carregamento")
+    bool FraseDoCarregamentoEDaHistoria() const { return bFraseDaHistoria; }
+
+    // "Floresta Viva".
+    UFUNCTION(BlueprintPure, Category = "Jogo|Carregamento")
+    FText GetNomeDaFaseDoCarregamento() const { return NomeDaFaseCarregando; }
+
 private:
+    // A tela de carregamento: sorteada quando a fase abre, posta no MoviePlayer quando o mapa começa a carregar.
+    void SortearFraseDoCarregamento(int32 Fase, const FString& NomeDaFase);
+    void QuandoComecarACarregar(const FString& Mapa);
+    void QuandoTerminarDeCarregar(UWorld* Mundo);
+    std::vector<PDS::Regras::FFraseDeCarregamento> FrasesDeCarregamento;
+    bool bMostrarCarregamento = false;
+    FText FraseDoCarregamento;
+    bool bFraseDaHistoria = false;
+    float TempoDaFraseDoCarregamento = 0.f;
+    FText NomeDaFaseCarregando;
+    std::string UltimaFraseDoCarregamento;
+    UPROPERTY()
+    TObjectPtr<UUserWidget> WidgetDeCarregamento;
+
     // Confere a tabela; avisa e grava se saiu alguma nova.
     void ConferirAgora();
     void Salvar() const;

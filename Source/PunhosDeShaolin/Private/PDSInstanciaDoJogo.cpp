@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — a instância do jogo. Ver PDSInstanciaDoJogo.h.
 #include "PDSInstanciaDoJogo.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -11,6 +12,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "MoviePlayer.h"
 #include "PDSComponenteCombate.h"
 #include "PDSLutador.h"
 #include "PunhosDeShaolin.h"
@@ -121,6 +123,24 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Dicas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+
+    // As frases da tela de carregamento, e os avisos de quando um mapa começa e acaba de carregar.
+    FString TextoDoCarregamento;
+    std::vector<std::string> ErrosDoCarregamento;
+    if (FFileHelper::LoadFileToString(TextoDoCarregamento, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Carregamento.csv"))))
+    {
+        FrasesDeCarregamento = LerFrasesDeCarregamento(std::string(TCHAR_TO_UTF8(*TextoDoCarregamento)), ErrosDoCarregamento);
+    }
+    else
+    {
+        ErrosDoCarregamento.push_back("não consegui ler Data/Carregamento.csv: a tela de carregamento fica sem frase");
+    }
+    for (const std::string& Erro : ErrosDoCarregamento)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Carregamento.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    FCoreUObjectDelegates::PreLoadMap.AddUObject(this, &UPDSInstanciaDoJogo::QuandoComecarACarregar);
+    FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UPDSInstanciaDoJogo::QuandoTerminarDeCarregar);
 
     // Os trajes dos monges. Sem a tabela, todo mundo joga com o traje do Blueprint.
     FString TextoDosTrajes;
@@ -518,6 +538,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     AplicarControles();
+    SortearFraseDoCarregamento(Fase, UTF8_TO_TCHAR(Linha->Nome.c_str()));
     UGameplayStatics::OpenLevel(this, FName(UTF8_TO_TCHAR(Linha->Mapa.c_str())));
     return true;
 }
@@ -531,6 +552,8 @@ void UPDSInstanciaDoJogo::IrParaMenu()
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     ComecarCreditos();
+    // O menu carrega sem a tela (é leve, e não há fase para contar).
+    bMostrarCarregamento = false;
     // Quem sai pela pausa leva o que a fase somou (tempo, itens, quedas, inimigos) até o arquivo.
     Salvar();
     UGameplayStatics::OpenLevel(this, MapaDoMenu);
@@ -1428,8 +1451,55 @@ TArray<FPDSItemDosCreditos> UPDSInstanciaDoJogo::GetCreditos() const
     return Saida;
 }
 
+void UPDSInstanciaDoJogo::SortearFraseDoCarregamento(int32 Fase, const FString& NomeDaFase)
+{
+    NomeDaFaseCarregando = FText::FromString(NomeDaFase);
+    bMostrarCarregamento = true;
+    const FFraseDeCarregamento* Frase = EscolherFraseDeCarregamento(FrasesDeCarregamento, Fase, UltimaFraseDoCarregamento,
+        static_cast<unsigned>(FMath::Rand()));
+    if (!Frase)
+    {
+        FraseDoCarregamento = FText::GetEmpty();
+        bFraseDaHistoria = false;
+        TempoDaFraseDoCarregamento = LeituraMinimaDoCarregamento;
+        return;
+    }
+    UltimaFraseDoCarregamento = Frase->Id;
+    FraseDoCarregamento = FText::FromString(UTF8_TO_TCHAR(Frase->Texto.c_str()));
+    bFraseDaHistoria = Frase->Tipo == ETipoDaFrase::Historia;
+    TempoDaFraseDoCarregamento = TempoDoCarregamento(Frase->Texto);
+}
+
+void UPDSInstanciaDoJogo::QuandoComecarACarregar(const FString& Mapa)
+{
+    // No editor o MoviePlayer não roda; sem fase abrindo (o menu, o mapa recarregado à mão), sem tela.
+    if (GIsEditor || !bMostrarCarregamento || !TelaDeCarregamento || !IsMoviePlayerEnabled())
+    {
+        return;
+    }
+    WidgetDeCarregamento = CreateWidget<UUserWidget>(this, TelaDeCarregamento);
+    if (!WidgetDeCarregamento)
+    {
+        return;
+    }
+    FLoadingScreenAttributes Atributos;
+    Atributos.WidgetLoadingScreen = WidgetDeCarregamento->TakeWidget();
+    // Some sozinha quando o mapa termina, mas não antes do tempo de ler a frase.
+    Atributos.bAutoCompleteWhenLoadingCompletes = true;
+    Atributos.MinimumLoadingScreenDisplayTime = TempoDaFraseDoCarregamento;
+    GetMoviePlayer()->SetupLoadingScreen(Atributos);
+}
+
+void UPDSInstanciaDoJogo::QuandoTerminarDeCarregar(UWorld* Mundo)
+{
+    // O MoviePlayer já soltou o widget; a instância solta o dela (a próxima fase cria outro).
+    WidgetDeCarregamento = nullptr;
+}
+
 void UPDSInstanciaDoJogo::Shutdown()
 {
+    FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
+    FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
     // Fechar o jogo no meio da fase não perde as estatísticas da sessão.
     Salvar();
     Super::Shutdown();
