@@ -191,6 +191,7 @@ private:
     bool AdiantarFala(EPDSToqueNaHistoria Toque = EPDSToqueNaHistoria::Qualquer, FVector2D Direcao = FVector2D::ZeroVector);
     bool CenaRodando() const;
     FVector2D UltimoDirecional = FVector2D::ZeroVector;
+    FVector2D UltimoAndarNaCena = FVector2D::ZeroVector;
     void SoltouMover();
     void ApertouAgarrar();
     void ApertouSoco();

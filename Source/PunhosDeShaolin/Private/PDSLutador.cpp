@@ -393,8 +393,18 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     if (CenaRodando())
     {
         Combate->DefinirEmpurrao(0.f);     // segurando o analógico na cena, não sai dela correndo
+        // No santuário, o peteleco no analógico de andar escolhe a melhoria (o vizinho do teclado não tem direcional).
+        const FVector2D Agora = Valor.Get<FVector2D>();
+        const PDS::Regras::FPlano Antes{ static_cast<float>(UltimoAndarNaCena.X), static_cast<float>(UltimoAndarNaCena.Y) };
+        const PDS::Regras::FPlano Depois{ static_cast<float>(Agora.X), static_cast<float>(Agora.Y) };
+        UltimoAndarNaCena = Agora;
+        if (PDS::Regras::PetelecoNoAnalogico(Antes, Depois))
+        {
+            AdiantarFala(EPDSToqueNaHistoria::Andar, Agora);
+        }
         return;
     }
+    UltimoAndarNaCena = FVector2D::ZeroVector;
     const FVector2D Eixo = Valor.Get<FVector2D>();
     const FVector NoChao = DirecaoNoChao(Eixo);
     // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
@@ -469,6 +479,7 @@ void APDSLutador::SoltouDirecional()
 
 void APDSLutador::SoltouMover()
 {
+    UltimoAndarNaCena = FVector2D::ZeroVector;
     if (Combate) { Combate->DefinirMira(FVector::ZeroVector); Combate->DefinirEmpurrao(0.f); }
 }
 

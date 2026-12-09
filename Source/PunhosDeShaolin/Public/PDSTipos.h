@@ -252,6 +252,7 @@ enum class EPDSToqueNaHistoria : uint8
     Confirmar,
     SeguirOuVoltar,
     Direcional,
+    Andar,          // peteleco no analógico de andar: só o santuário usa (escolhe, como o direcional)
 };
 
 // Os botões da cena final do chefe (Nucleo/PDSGolpeFinal.h): o que acende sobre o monge.

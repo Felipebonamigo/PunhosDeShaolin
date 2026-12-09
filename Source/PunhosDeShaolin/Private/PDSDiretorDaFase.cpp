@@ -274,6 +274,11 @@ void APDSDiretorDaFase::AcabarHistoria()
 
 void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge, EPDSToqueNaHistoria Toque, FVector2D Direcao)
 {
+    // Andar só escolhe no santuário: na cena e no resultado, segurar o analógico não pula nada.
+    if (Toque == EPDSToqueNaHistoria::Andar && !bNoSantuario)
+    {
+        return;
+    }
     if (bNaHistoria)
     {
         AdiantarFala(Tocador);
@@ -297,7 +302,7 @@ void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge, EPDSToqueNaHistori
         {
             AoConfirmarNoSantuario.Broadcast(Jogador);
         }
-        else if (Toque == EPDSToqueNaHistoria::Direcional && !JaSeguiuDoSantuario(Jogador))
+        else if ((Toque == EPDSToqueNaHistoria::Direcional || Toque == EPDSToqueNaHistoria::Andar) && !JaSeguiuDoSantuario(Jogador))
         {
             AoEscolherNoSantuario.Broadcast(Jogador, Direcao);
         }
