@@ -11,6 +11,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
+#include "PDSVaso.h"
 #include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
@@ -27,6 +28,7 @@ APDSProjetil::APDSProjetil()
     Esfera->SetCollisionObjectType(ECC_WorldDynamic);
     Esfera->SetCollisionResponseToAllChannels(ECR_Ignore);
     Esfera->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Esfera->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);   // os vasos: o poder quebra e segue
     Esfera->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
     Esfera->SetGenerateOverlapEvents(true);
     RootComponent = Esfera;
@@ -135,6 +137,12 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
 {
     if (!bIniciado || bAcabou || !Outro)
     {
+        return false;
+    }
+    // O poder do monge quebra o vaso no caminho e segue voando.
+    if (APDSVaso* Vaso = Cast<APDSVaso>(Outro))
+    {
+        Vaso->Acertar(Dono.IsValid() && Dono->GetOwner() ? Dono->GetOwner() : static_cast<AActor*>(this), Dados.Lado == ELado::Jogador);
         return false;
     }
     UPDSComponenteCombate* Alvo = Outro->FindComponentByClass<UPDSComponenteCombate>();

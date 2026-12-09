@@ -95,6 +95,7 @@ void APDSDiretorDaFase::BeginPlay()
     if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
     {
         Luta->AoInimigoMorrer.AddDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
+        Luta->AoVasoQuebrar.AddDynamic(this, &APDSDiretorDaFase::QuandoVasoQuebrar);
     }
 }
 
@@ -1136,7 +1137,19 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
             }
         }
     }
-    const EItem Item = SortearItem(Inimigo->Combate->bChefe, bAlguemPrecisa, Luta->GetAleatorio());
+    SoltarItemNoChao(SortearItem(Inimigo->Combate->bChefe, bAlguemPrecisa, Luta->GetAleatorio()), Inimigo->GetActorLocation());
+}
+
+void APDSDiretorDaFase::QuandoVasoQuebrar(AActor* Vaso, bool bComItem, EPDSItem Item)
+{
+    if (Vaso && bComItem)
+    {
+        SoltarItemNoChao(Item == EPDSItem::Cha ? EItem::Cha : EItem::Pergaminho, Vaso->GetActorLocation());
+    }
+}
+
+void APDSDiretorDaFase::SoltarItemNoChao(EItem Item, const FVector& Onde)
+{
     if (Item == EItem::Nenhum)
     {
         return;
@@ -1148,7 +1161,7 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     }
     FActorSpawnParameters Parametros;
     Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, Inimigo->GetActorLocation(), FRotator::ZeroRotator, Parametros))
+    if (APDSItem* Novo = GetWorld()->SpawnActor<APDSItem>(Classe, Onde, FRotator::ZeroRotator, Parametros))
     {
         Novo->Tipo = Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho;
     }

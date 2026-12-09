@@ -51,6 +51,16 @@ enum class EPDSItem : uint8
     Pergaminho,     // enche 60 de chi
 };
 
+// O que o vaso quebrável guarda (Nucleo/PDSVasos.h; mesma ordem do EConteudoDoVaso).
+UENUM(BlueprintType)
+enum class EPDSConteudoDoVaso : uint8
+{
+    Nada,
+    Cha,
+    Pergaminho,
+    Sorteado,       // chá se alguém precisa de vida, senão pergaminho
+};
+
 UENUM(BlueprintType)
 enum class EPDSDificuldade : uint8
 {

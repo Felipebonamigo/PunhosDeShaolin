@@ -1,0 +1,76 @@
+// PUNHOS DE SHAOLIN — vaso quebrável. Ver PDSVaso.h.
+#include "PDSVaso.h"
+
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
+#include "PDSComponenteCombate.h"
+#include "PDSLutador.h"
+#include "PDSSubsistemaLuta.h"
+
+using namespace PDS::Regras;
+
+static_assert(static_cast<int>(EPDSConteudoDoVaso::Sorteado) == static_cast<int>(EConteudoDoVaso::Sorteado),
+    "EPDSConteudoDoVaso tem de espelhar PDS::Regras::EConteudoDoVaso");
+
+APDSVaso::APDSVaso()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    Corpo = CreateDefaultSubobject<UBoxComponent>(TEXT("Corpo"));
+    Corpo->InitBoxExtent(FVector(35.f, 35.f, 50.f));
+    Corpo->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    Corpo->SetCollisionObjectType(ECC_WorldDynamic);
+    Corpo->SetCollisionResponseToAllChannels(ECR_Block);
+    Corpo->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);   // não puxa a câmera
+    Corpo->SetCanEverAffectNavigation(true);
+    RootComponent = Corpo;
+
+    Malha = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Malha"));
+    Malha->SetupAttachment(Corpo);
+    Malha->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void APDSVaso::BeginPlay()
+{
+    Super::BeginPlay();
+    Estado = NovoVaso(Resistencia);
+}
+
+bool APDSVaso::Acertar(AActor* Quem, bool bDoJogador)
+{
+    if (!AcertarVaso(Estado, bDoJogador))
+    {
+        // Não quebrou: se o golpe contou (urna), avisa a trinca.
+        const bool bContou = bDoJogador && !Estado.Quebrado && Estado.Golpes > 0;
+        if (bContou)
+        {
+            AoTrincar.Broadcast(Quem, GolpesQueFaltam(Estado));
+        }
+        return bContou;
+    }
+
+    // Quebrou: some o corpo (ninguém mais tropeça nele), o Blueprint solta os cacos, o diretor solta o item.
+    Corpo->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Malha->SetVisibility(false);
+    if (SomDeQuebrar)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDeQuebrar, GetActorLocation());
+    }
+    bool bAlguemPrecisa = false;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        const UPDSComponenteCombate* Combate = It->Combate;
+        bAlguemPrecisa = bAlguemPrecisa || (Combate && Combate->EstaVivo() && Combate->GetVida() < Combate->VidaMaxima * PrecisaDeVida);
+    }
+    const EItem Item = ItemDoVaso(static_cast<EConteudoDoVaso>(Conteudo), bAlguemPrecisa);
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->VasoQuebrou(this, Item != EItem::Nenhum, Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho);
+    }
+    AoQuebrar.Broadcast(Quem);
+    SetLifeSpan(FMath::Max(0.1f, TempoDosCacos));
+    return true;
+}

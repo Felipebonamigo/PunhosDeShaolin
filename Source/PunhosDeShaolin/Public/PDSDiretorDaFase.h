@@ -326,6 +326,12 @@ private:
     UFUNCTION()
     void QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem);
 
+    UFUNCTION()
+    void QuandoVasoQuebrar(AActor* Vaso, bool bComItem, EPDSItem Item);
+
+    // Põe o chá ou o pergaminho no chão (os Blueprints ClasseDoCha e ClasseDoPergaminho).
+    void SoltarItemNoChao(PDS::Regras::EItem Item, const FVector& Onde);
+
     bool LerTabelas();
     void ComecarOnda();
     APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado, float MultiplicadorDeVida = 1.f,

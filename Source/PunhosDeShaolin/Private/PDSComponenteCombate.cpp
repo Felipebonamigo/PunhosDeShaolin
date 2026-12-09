@@ -18,6 +18,7 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSVaso.h"
 #include "TimerManager.h"
 
 #include <string>
@@ -740,8 +741,10 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
     TArray<FOverlapResult> Sobrepostos;
     FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSAcerto), false, Atacante);
-    Mundo->OverlapMultiByObjectType(Sobrepostos, Centro, Giro, FCollisionObjectQueryParams(ECC_Pawn),
-        FCollisionShape::MakeBox(MeiaCaixa), Parametros);
+    // Pawn (lutadores) e WorldDynamic (os vasos quebráveis).
+    FCollisionObjectQueryParams Tipos(ECC_Pawn);
+    Tipos.AddObjectTypesToQuery(ECC_WorldDynamic);
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Centro, Giro, Tipos, FCollisionShape::MakeBox(MeiaCaixa), Parametros);
 
     bool bAcertouAlguem = false;
     for (const FOverlapResult& Sobreposto : Sobrepostos)
@@ -749,6 +752,13 @@ void UPDSComponenteCombate::ProcurarAcertos()
         AActor* AlvoAtor = Sobreposto.GetActor();
         if (!AlvoAtor || AtingidosNoTique.Contains(AlvoAtor))
         {
+            continue;
+        }
+        // Vaso: só o golpe do monge quebra; não conta como acerto (nem congela, nem enche chi).
+        if (APDSVaso* Vaso = Cast<APDSVaso>(AlvoAtor))
+        {
+            AtingidosNoTique.Add(AlvoAtor);
+            Vaso->Acertar(Atacante, Lado == EPDSLado::Jogador);
             continue;
         }
         UPDSComponenteCombate* AlvoCombate = AlvoAtor->FindComponentByClass<UPDSComponenteCombate>();

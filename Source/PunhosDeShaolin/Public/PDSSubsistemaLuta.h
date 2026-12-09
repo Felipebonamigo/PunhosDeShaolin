@@ -21,6 +21,7 @@ class UPDSComponenteCombate;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoInimigoMorrer, APDSInimigo*, Inimigo, AActor*, Origem);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoVasoQuebrar, AActor*, Vaso, bool, bComItem, EPDSItem, Item);
 // O Golpe Conjunto saiu: quem soltou (B nulo no solo: o outro monge entra pela cena) e o centro da explosão.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoGolpeConjunto, AActor*, MongeA, AActor*, MongeB, bool, bSolo, FVector, Centro);
 
@@ -58,6 +59,12 @@ public:
     FPDSAoInimigoMorrer AoInimigoMorrer;
 
     void InimigoMorreu(APDSInimigo* Quem, AActor* Origem) { AoInimigoMorrer.Broadcast(Quem, Origem); }
+
+    // Todo vaso que quebra (o diretor solta o item no lugar).
+    UPROPERTY(BlueprintAssignable, Category = "Luta")
+    FPDSAoVasoQuebrar AoVasoQuebrar;
+
+    void VasoQuebrou(AActor* Vaso, bool bComItem, EPDSItem Item) { AoVasoQuebrar.Broadcast(Vaso, bComItem, Item); }
 
     // ── Chefes (Data/Chefes.csv) e Golpe Conjunto ───────────────────────────────────────
     const PDS::Regras::FChefe* AcharChefe(FName Id) const;
