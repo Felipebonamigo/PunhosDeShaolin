@@ -423,6 +423,14 @@ perfeita. É a resposta de quem prefere ficar parado a sair do lugar: o par da e
 não apara (a janela só reabre 0,6 s depois); o que fura a defesa (armadilha, o Conjunto) não se apara. O
 Aprendiz ganha 0,1 s de folga. Conquista "Mão de Seda" (25 aparos). Regras em `Nucleo/PDSAparar.*`.
 
-## 48. Fora do escopo por ora
+## 48. Pisão
+
+Caído no chão ninguém apanha, menos do pisão: de pé, parado e com um inimigo caído à frente, o chute vira um pisão
+seco. Só pega quem ainda está no chão (não quem já levanta), não levanta nem empurra, e quem morre assim fica no
+chão. Duas vezes por queda, somando os monges: o caído não vira saco de pancada, e quem quer mais lança de novo. É o
+fecho brutal do combo, o que o gênero pede. Regras em `Nucleo/PDSPisao.*`; o golpe é `<monge>.pisao` em
+`Data/Golpes.csv`.
+
+## 49. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.

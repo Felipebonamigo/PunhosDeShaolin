@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: pisão (PC-66)
+- Parado, com um inimigo caído à frente, o chute vira pisão: só pega quem está no chão, duas vezes por queda, sem
+  levantar nem empurrar; quem morre fica no chão. `long.pisao` e `shen.pisao` em `Data/Golpes.csv`, núcleo em
+  `Nucleo/PDSPisao.*`, 4385 conferências; ponte não compilada.
+
 ## 09/12/2026: revisão do PC-65
 - Quem é aparado toca a animação de atingido; o chefe protegido não cambaleia; o projétil aparado não conta como
   acerto. Não há golpe de chefe imbloqueável: os textos que falavam dele foram corrigidos.
