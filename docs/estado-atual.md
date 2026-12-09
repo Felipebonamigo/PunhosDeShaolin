@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 09/12/2026: PC-38 na nuvem (desafio do dia)
+- Núcleo `Nucleo/PDSDesafioDoDia.*`, testado: 8 modificadores em `Data/Modificadores.csv`, dois por dia sorteados
+  pela data (nunca do mesmo grupo), efeito somado, recorde do dia, conquista "Todo Dia" (25 conquistas).
+  2797 conferências. A instância abre o modo; o diretor aplica nos inimigos.
+- Conferidor: regra nova (a ponte precisa incluir o cabeçalho do núcleo de cada `PDS::Regras::Tipo` que usa).
+  0 erros em 101.
+
 ## 08/12/2026: PC-37 na nuvem (placar local)
 - Núcleo `Nucleo/PDSPlacar.*`, testado: os dez melhores da história e da Sobrevivência, empate a favor de quem chegou
   antes, iniciais letra por letra (A a Z, 0 a 9), placar no progresso. 2736 conferências. A instância anota a

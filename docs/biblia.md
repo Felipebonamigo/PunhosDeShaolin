@@ -174,7 +174,7 @@ de estilo. Ideias para depois: escadaria (quem rola desce), troncos rolando, cor
 
 ## 11. Conquistas
 
-Vinte e quatro conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
+Vinte e cinco conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
 (inimigos, combo, finalizações, esquivas perfeitas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
 (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
 espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
@@ -247,6 +247,13 @@ Como no fliperama: os dez melhores da história e da Sobrevivência, com os pont
 jogaram e com quais monges. Quem entra escolhe três letras com o direcional; as últimas usadas já vêm escritas.
 Fica no progresso. Regras em `Nucleo/PDSPlacar.*`. Placar online fica fora por ora.
 
-## 22. Fora do escopo por ora
+## 22. Desafio do dia
+
+A arena da Sobrevivência com dois modificadores sorteados pela data: Pele de Pedra, Mãos Pesadas, Vento nas Costas,
+Noite das Elites, Jejum (sem chá)... Todo PC sorteia os mesmos no mesmo dia, sem internet; os que deixam mais difícil
+valem mais pontos. O recorde é só do dia e não entra no placar. Jogar em sete dias diferentes dá a conquista "Todo
+Dia". Tabela em `Data/Modificadores.csv`, regras em `Nucleo/PDSDesafioDoDia.*`.
+
+## 23. Fora do escopo por ora
 
 Online, outros heróis, modo versus, celular e console.
