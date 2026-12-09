@@ -2,6 +2,8 @@
 #include "PDSInimigo.h"
 
 #include "AIController.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Components/CapsuleComponent.h"
@@ -14,6 +16,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
+#include "PDSCerco.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
@@ -601,7 +604,7 @@ void APDSInimigo::Invocar()
         return;
     }
     TSubclassOf<APDSInimigo> Classe = ClasseDosInvocados ? ClasseDosInvocados : TSubclassOf<APDSInimigo>(APDSInimigo::StaticClass());
-    const FVector Eixo = EixoDoCerco.GetSafeNormal2D();
+    const FVector Eixo = DireitaDaTela();
     TArray<APDSInimigo*> Invocados;
     for (int32 i = 0; i < InvocadosPorVez; ++i)
     {
@@ -615,6 +618,58 @@ void APDSInimigo::Invocar()
         }
     }
     AoInvocar.Broadcast(Invocados);
+}
+
+FVector APDSInimigo::DireitaDaTela() const
+{
+    const UWorld* Mundo = GetWorld();
+    const APlayerController* Controle = Mundo ? Mundo->GetFirstPlayerController() : nullptr;
+    if (Controle && Controle->PlayerCameraManager)
+    {
+        const FVector Direita = FRotationMatrix(FRotator(0.f, Controle->PlayerCameraManager->GetCameraRotation().Yaw, 0.f))
+            .GetUnitAxis(EAxis::Y);
+        if (!Direita.IsNearlyZero())
+        {
+            return Direita.GetSafeNormal2D();
+        }
+    }
+    const FVector Eixo = EixoDoCerco.GetSafeNormal2D();
+    return Eixo.IsNearlyZero() ? FVector(1.f, 0.f, 0.f) : Eixo;
+}
+
+FVector APDSInimigo::PontoNoCerco(const AActor* OAlvo, float Distancia) const
+{
+    using PDS::Regras::FPlano;
+    const FVector Centro = OAlvo->GetActorLocation();
+    const FVector Direita = DireitaDaTela();
+    const FPlano DireitaNoPlano{ static_cast<float>(Direita.X), static_cast<float>(Direita.Y) };
+    auto AnguloDe = [&](const AActor* Quem)
+    {
+        const FVector Relativo = Quem->GetActorLocation() - Centro;
+        return PDS::Regras::AnguloEmVolta(FPlano{ static_cast<float>(Relativo.X), static_cast<float>(Relativo.Y) }, DireitaNoPlano);
+    };
+
+    // Os vivos que miram o mesmo alvo (este incluso), sempre na mesma ordem do iterador para a conta bater entre eles.
+    std::vector<float> Angulos;
+    int32 Eu = -1;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        const APDSInimigo* Outro = *It;
+        if (Outro != this && (Outro->GetAlvo() != OAlvo || !Outro->Combate || !Outro->Combate->EstaVivo()))
+        {
+            continue;
+        }
+        if (Outro == this)
+        {
+            Eu = static_cast<int32>(Angulos.size());
+        }
+        Angulos.push_back(AnguloDe(Outro));
+    }
+    const std::vector<float> Vagas = PDS::Regras::VagasDoCerco(static_cast<int>(Angulos.size()));
+    const std::vector<int> DeCada = PDS::Regras::DistribuirVagas(Angulos, Vagas);
+    const float Graus = (Eu >= 0 && DeCada[Eu] >= 0) ? Vagas[DeCada[Eu]] : AnguloDe(this);
+    const FPlano Direcao = PDS::Regras::DirecaoDaVaga(Graus, DireitaNoPlano);
+    return Centro + FVector(Direcao.X, Direcao.Y, 0.f) * Distancia;
 }
 
 void APDSInimigo::Tick(float DeltaSeconds)
@@ -738,9 +793,8 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
     case EAcaoIa::Aproximar:
         if (OAlvo)
         {
-            // Chega pelo lado do cerco, no eixo da tela (como no protótipo, que cercava pela esquerda e pela direita).
-            const FVector Eixo = EixoDoCerco.GetSafeNormal2D();
-            AndarAte(OAlvo->GetActorLocation() + Eixo * (Decisao.LadoDoCerco * Decisao.DistanciaAlvo));
+            // Chega pela vaga do cerco de 360° (com um ou dois inimigos, os lados da tela, como no protótipo).
+            AndarAte(PontoNoCerco(OAlvo, Decisao.DistanciaAlvo));
         }
         break;
     case EAcaoIa::Afastar:

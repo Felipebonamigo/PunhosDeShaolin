@@ -82,8 +82,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
     bool bIaLigada = true;
 
-    // O eixo "esquerda e direita da tela" no mundo. O cerco chega por um dos lados do alvo nesse eixo, como no
-    // protótipo. Com a câmera de lado do APDSLutador (yaw -90), é o X do mundo.
+    // O eixo "esquerda e direita da tela" no mundo, só quando não há câmera de jogador (mapa de ensaio). Com câmera,
+    // o cerco e os invocados usam a direita da câmera que se vê (Nucleo/PDSCerco.h).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
     FVector EixoDoCerco = FVector(1.f, 0.f, 0.f);
 
@@ -212,6 +212,10 @@ private:
     void AplicarTabela();
     AActor* ProcurarAlvo() const;
     PDS::Regras::FVisaoIa Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo) const;
+    // A direita da tela no chão (a câmera do primeiro jogador; sem ela, o EixoDoCerco).
+    FVector DireitaDaTela() const;
+    // Onde parar em volta do alvo: a vaga do cerco de 360° dada a este inimigo entre os que miram o mesmo alvo.
+    FVector PontoNoCerco(const AActor* OAlvo, float Distancia) const;
     void Obedecer(const PDS::Regras::FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds);
     void AndarAte(const FVector& Destino);
     void Encarar(const AActor* OAlvo, float DeltaSeconds, bool bNaHora);
