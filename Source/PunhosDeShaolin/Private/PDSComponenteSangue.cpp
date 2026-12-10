@@ -242,7 +242,8 @@ void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, 
                                                                           Chao.ImpactPoint, Giro, UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas);
         if (Mancha)
         {
-            Mancha->SetFadeOut(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas - 5.f, 5.f, true);
+            Mancha->SetFadeOut(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas - 5.f, 5.f, false);
+            // false: o dono do decal criado assim não é a mancha (é o mundo ou o ator); o tempo de vida já a apaga.
             if (UPDSSubsistemaLuta* Luta = Ator->GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->RegistrarMancha(Mancha);

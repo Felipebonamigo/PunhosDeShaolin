@@ -62,7 +62,7 @@ APDSArmaNoChao* APDSArmaNoChao::MaisPerto(const AActor* Quem, float Raio)
         {
             continue;
         }
-        const float Distancia = FVector::DistSquared2D(It->GetActorLocation(), Quem->GetActorLocation());
+        const float Distancia = static_cast<float>(FVector::DistSquared2D(It->GetActorLocation(), Quem->GetActorLocation()));
         if (Distancia <= MelhorDistancia)
         {
             MelhorDistancia = Distancia;

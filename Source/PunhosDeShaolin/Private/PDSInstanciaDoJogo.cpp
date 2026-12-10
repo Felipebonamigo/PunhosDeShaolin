@@ -2088,8 +2088,8 @@ void UPDSInstanciaDoJogo::AlternarMudo()
 
 void UPDSInstanciaDoJogo::AplicarOpcoes()
 {
-    const FOpcoes& O = Progresso.Opcoes;
 #if !WITH_EDITOR && PLATFORM_DESKTOP
+    const FOpcoes& O = Progresso.Opcoes;
     // No editor a janela e a qualidade são do editor: mexer nelas atrapalha quem está trabalhando. Nos consoles,
     // são da plataforma (perfis de cada aparelho): o menu de opções nem mostra (EhPC).
     if (UGameUserSettings* Ajustes = GEngine ? GEngine->GetGameUserSettings() : nullptr)

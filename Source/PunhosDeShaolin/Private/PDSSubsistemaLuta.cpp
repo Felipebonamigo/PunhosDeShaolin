@@ -17,7 +17,6 @@
 #include "Misc/Paths.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSInimigo.h"
-#include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
 #include "PunhosDeShaolin.h"
 
@@ -307,8 +306,8 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
         Pedido.ChiCheioAoPedir = Monge->TinhaChiCheioAoPedir();
         Pedido.PediuHa = Monge->GetPediuOPoderHa();
         const FVector Onde = Monge->GetOwner()->GetActorLocation();
-        Pedido.X = Onde.X;
-        Pedido.Y = Onde.Y;
+        Pedido.X = static_cast<float>(Onde.X);
+        Pedido.Y = static_cast<float>(Onde.Y);
         Pedidos.push_back(Pedido);
     }
     const APDSInimigo* OChefe = Chefe.Get();
@@ -540,4 +539,37 @@ TArray<FPDSLinhaDeLegenda> UPDSSubsistemaLuta::GetLegendas()
         Nova.Prioridade = Linha.Prioridade;
     }
     return Saida;
+}
+
+// ── Ponteiros fracos para tipos que o cabeçalho só declara ───────────────────────────────
+
+APDSInimigo* UPDSSubsistemaLuta::GetChefe() const
+{
+    return Chefe.Get();
+}
+
+void UPDSSubsistemaLuta::ComecouCenaFinal(APDSInimigo* Quem)
+{
+    ChefeNaCena = Quem;
+}
+
+void UPDSSubsistemaLuta::TerminouCenaFinal(APDSInimigo* Quem)
+{
+    if (ChefeNaCena.Get() == Quem)
+    {
+        ChefeNaCena.Reset();
+    }
+}
+
+void UPDSSubsistemaLuta::ComecouHistoria(APDSDiretorDaFase* Quem)
+{
+    DiretorNaHistoria = Quem;
+}
+
+void UPDSSubsistemaLuta::TerminouHistoria(APDSDiretorDaFase* Quem)
+{
+    if (DiretorNaHistoria.Get() == Quem)
+    {
+        DiretorNaHistoria.Reset();
+    }
 }

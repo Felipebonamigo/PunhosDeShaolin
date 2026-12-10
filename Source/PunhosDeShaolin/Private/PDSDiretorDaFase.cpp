@@ -1473,7 +1473,7 @@ void APDSDiretorDaFase::ComecarCameraLentaDoFim(ECameraLenta Tipo, const FVector
 void APDSDiretorDaFase::RodarCameraLenta()
 {
     // O relógio dela é o de verdade: o tempo do mundo está lento justamente por causa dela.
-    const bool bAcabou = AvancarCameraLenta(CameraLenta, FApp::GetDeltaTime());
+    const bool bAcabou = AvancarCameraLenta(CameraLenta, static_cast<float>(FApp::GetDeltaTime()));
     if (bDilatandoOMundo)
     {
         UGameplayStatics::SetGlobalTimeDilation(this, bAcabou ? 1.f : DilatacaoDaCameraLenta(CameraLenta));

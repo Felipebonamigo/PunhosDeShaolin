@@ -430,7 +430,7 @@ void APDSModoDeLuta::SoltarCameraDaFoto()
     PosAntesDaFoto = Camera->PostProcessSettings;
     PesoDoPosAntesDaFoto = Camera->PostProcessBlendWeight;
     PDS::Regras::AbrirModoFoto(Foto, Pausa.Dono, NoNucleo(DiretorDaFoto->GetOlharDaCamera()), DiretorDaFoto->GetChaoDoOlhar(),
-        NoNucleo(LugarAntesDaFoto), GiroAntesDaFoto.Yaw, GiroAntesDaFoto.Pitch, CampoAntesDaFoto);
+        NoNucleo(LugarAntesDaFoto), static_cast<float>(GiroAntesDaFoto.Yaw), static_cast<float>(GiroAntesDaFoto.Pitch), CampoAntesDaFoto);
     LigarMapaDaFoto(Foto.Dono, true);
     AtualizarVistaPausado(true);
     AplicarFoto(false);
@@ -562,7 +562,7 @@ void APDSModoDeLuta::LigarMapaDaFoto(int32 Jogador, bool bLigar)
 void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 {
     // O jogo está pausado: o tempo que conta é o do quadro de verdade, não o do mundo.
-    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.Y, Analogico.X, 0.f, FApp::GetDeltaTime()))
+    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.Y, Analogico.X, 0.f, static_cast<float>(FApp::GetDeltaTime())))
     {
         AplicarFoto(true);
     }
@@ -570,7 +570,7 @@ void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 
 void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
 {
-    if (PDS::Regras::GirarFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.X, Analogico.Y, FApp::GetDeltaTime()))
+    if (PDS::Regras::GirarFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.X, Analogico.Y, static_cast<float>(FApp::GetDeltaTime())))
     {
         AplicarFoto(true);
     }
@@ -578,7 +578,7 @@ void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
 
 void APDSModoDeLuta::SubirNaFoto(int32 Jogador, float Valor)
 {
-    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), 0.f, 0.f, Valor, FApp::GetDeltaTime()))
+    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), 0.f, 0.f, Valor, static_cast<float>(FApp::GetDeltaTime())))
     {
         AplicarFoto(true);
     }

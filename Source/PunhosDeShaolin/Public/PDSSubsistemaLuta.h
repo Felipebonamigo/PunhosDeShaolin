@@ -58,7 +58,7 @@ public:
     FPDSAoChefe AoChefeCair;
 
     UFUNCTION(BlueprintPure, Category = "Luta")
-    APDSInimigo* GetChefe() const { return Chefe.Get(); }
+    APDSInimigo* GetChefe() const;
 
     // Todo inimigo que cai (pontos, item, contagem da onda).
     UPROPERTY(BlueprintAssignable, Category = "Luta")
@@ -131,8 +131,10 @@ public:
     // Os monges vivos da luta, na ordem do mundo (o índice é o do monge na cena).
     TArray<UPDSComponenteCombate*> GetMongesVivos() const;
 
-    void ComecouCenaFinal(APDSInimigo* Quem) { ChefeNaCena = Quem; }
-    void TerminouCenaFinal(APDSInimigo* Quem) { if (ChefeNaCena.Get() == Quem) { ChefeNaCena.Reset(); } }
+    // Os corpos ficam no .cpp: aqui APDSInimigo e APDSDiretorDaFase são só declarados, e o TWeakObjectPtr precisa do
+    // tipo completo para receber o ponteiro.
+    void ComecouCenaFinal(APDSInimigo* Quem);
+    void TerminouCenaFinal(APDSInimigo* Quem);
 
     UFUNCTION(BlueprintPure, Category = "Luta")
     bool CenaFinalRodando() const { return ChefeNaCena.IsValid(); }
@@ -142,8 +144,8 @@ public:
 
     // ── Cena da história (o diretor da fase toca; Data/Cenas.csv e Data/Falas.csv) ─────────
     // Só as cenas que param a luta passam por aqui: os botões vão para elas, e os monges não andam.
-    void ComecouHistoria(APDSDiretorDaFase* Quem) { DiretorNaHistoria = Quem; }
-    void TerminouHistoria(APDSDiretorDaFase* Quem) { if (DiretorNaHistoria.Get() == Quem) { DiretorNaHistoria.Reset(); } }
+    void ComecouHistoria(APDSDiretorDaFase* Quem);
+    void TerminouHistoria(APDSDiretorDaFase* Quem);
 
     UFUNCTION(BlueprintPure, Category = "Luta")
     bool HistoriaRodando() const { return DiretorNaHistoria.IsValid(); }
