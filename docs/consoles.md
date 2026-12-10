@@ -68,6 +68,8 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;
 - salvo que a plataforma não entrega ao abrir: o jogo não grava por cima e avisa (PC-81); conferir no kit como
   provocar o erro de leitura e o texto que cada plataforma pede;
+- o aviso de ir para o fundo pode chegar fora da thread do jogo em alguma plataforma: conferir no kit (o
+  `SalvarNaHora` espera a gravação atendendo a thread do jogo);
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);
 - o subsistema on-line de cada console (configuração e plugin confidenciais) e o mapa dos nomes de API para os ids
   de conquista e troféu de cada portal;

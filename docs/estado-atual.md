@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 10/12/2026: pente-fino de compilação (PC-72 a PC-80)
+- Uma revisão só de compilação no C++ da ponte achou dois prováveis erros, corrigidos: uma função de controles com
+  nome que não existe na Unreal e o aviso de "ir para o fundo" na forma antiga (obsoleta desde a 5.5). O resto
+  bate, pela leitura; a palavra final é da compilação no PC.
+
 ## 10/12/2026: o salvo que não se deixa ler (PC-81)
 - Antes, um salvo que a plataforma não entregava valia como primeira vez, e o primeiro "salvar" gravava o padrão
   por cima do progresso. Agora o jogo tenta 3 vezes, não grava por cima e avisa; o estragado ganha uma cópia.
