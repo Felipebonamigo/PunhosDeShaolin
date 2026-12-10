@@ -147,6 +147,7 @@ public:
 
     // O perfil de desempenho da plataforma (Nucleo/PDSDesempenho.h): portátil no Switch 2, completo no resto. No PC,
     // -Perfil=portatil na linha de comando simula o do Switch 2. Escolhido uma vez, na primeira pergunta.
+    static PDS::Regras::EPerfilDeDesempenho PerfilDeDesempenho();
     static const PDS::Regras::FLimitesDeEfeitos& LimitesDeEfeitos();
 
     // Para os efeitos (Niagara: o parâmetro de usuário "EscalaDeEfeitos" multiplica a quantidade de partículas).

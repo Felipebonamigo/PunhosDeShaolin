@@ -81,9 +81,9 @@ int NoNucleo(int32 Jogador)
 void UPDSInstanciaDoJogo::Init()
 {
     Super::Init();
-    // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão.
-    Progresso = LerProgresso(LerTextoSalvo());
-    LimitesDeEfeitos();   // o perfil de desempenho sai no log logo na abertura
+    // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão, com as opções do perfil da
+    // plataforma (no portátil, texto maior). Isto também escolhe o perfil e o põe no log logo na abertura.
+    Progresso = ProgressoAoAbrir(LerTextoSalvo(), PerfilDeDesempenho());
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
@@ -748,9 +748,9 @@ bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador)
 
 // ── Controles ────────────────────────────────────────────────────────────────────────────
 
-const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
+EPerfilDeDesempenho UPDSInstanciaDoJogo::PerfilDeDesempenho()
 {
-    static const FLimitesDeEfeitos Limites = []()
+    static const EPerfilDeDesempenho Escolhido = []()
     {
         EPerfilDeDesempenho Perfil = PerfilDaPlataforma(TCHAR_TO_UTF8(*UGameplayStatics::GetPlatformName()));
         FString Pedido;
@@ -767,8 +767,14 @@ const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
             }
         }
         UE_LOG(LogPunhos, Log, TEXT("Perfil de desempenho: %s."), UTF8_TO_TCHAR(NomeDoPerfilDeDesempenho(Perfil)));
-        return LimitesDoPerfil(Perfil);
+        return Perfil;
     }();
+    return Escolhido;
+}
+
+const FLimitesDeEfeitos& UPDSInstanciaDoJogo::LimitesDeEfeitos()
+{
+    static const FLimitesDeEfeitos Limites = LimitesDoPerfil(PerfilDeDesempenho());
     return Limites;
 }
 
