@@ -325,6 +325,26 @@ def _anotar_metodo(caminho, limpo, inicio, trecho, nome_classe, vistos, achados)
         vistos[chave] = linha_de(limpo, inicio + 1)
 
 
+def conferir_fraco_incompleto(caminho, limpo, achados):
+    """No cabeçalho, um corpo inline que põe ponteiro num TWeakObjectPtr<X> com X só declarado (class X;): o
+    TWeakObjectPtr precisa do tipo completo para converter X* em UObject*. Escapou no UPDSSubsistemaLuta (a revisão
+    de compilação achou, 10/12/2026). Leve o corpo para o .cpp."""
+    adiantados = set(re.findall(r'^\s*class\s+(\w+)\s*;', limpo, re.M))
+    definidos = set(re.findall(r'\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\s*(?:final\s*)?[:{]', limpo))
+    fracos = {}
+    for m in re.finditer(r'\bTWeakObjectPtr\s*<\s*(\w+)\s*>\s+(\w+)\s*[;=]', limpo):
+        if m.group(1) in adiantados and m.group(1) not in definidos:
+            fracos[m.group(2)] = m.group(1)
+    if not fracos:
+        return
+    for corpo in re.finditer(r'\)\s*(?:const\s*)?\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}', limpo):
+        for nome, tipo in fracos.items():
+            atrib = re.search(r'\b' + nome + r'\s*=(?!=)', corpo.group(1))
+            if atrib:
+                achados.append(('ERRO', caminho, linha_de(limpo, corpo.start(1) + atrib.start()),
+                    f'{nome} = ... no corpo inline, com {tipo} só declarado: o TWeakObjectPtr<{tipo}> não converte; leve o corpo para o .cpp'))
+
+
 def declaracoes_do_cabecalho(texto_limpo):
     return set(re.findall(r'~?(\w+)\s*\(', texto_limpo))
 
@@ -1347,6 +1367,7 @@ def main():
             conferir_tipos_declarados(caminho, limpo, raiz, achados)
             conferir_nucleo_incluido(caminho, limpo, raiz, achados)
             conferir_cabecalho(caminho, texto, limpo, modulo, achados)
+            conferir_fraco_incompleto(caminho, limpo, achados)
             mudou_cabecalho.append(caminho)
             if REFLEXAO.search(limpo) or re.search(r'\bU(PROPERTY|FUNCTION)\s*\(', limpo):
                 mudou_reflexao = True
