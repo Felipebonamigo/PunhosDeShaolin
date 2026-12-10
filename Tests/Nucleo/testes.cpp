@@ -5262,7 +5262,13 @@ void OpcoesDoPortatil()
     CONFERIR(OpcoesPadraoDoPerfil(EPerfilDeDesempenho::Completo).TamanhoDoTexto == 1.f);
     const FOpcoes Portatil = OpcoesPadraoDoPerfil(EPerfilDeDesempenho::Portatil);
     CONFERIR(Portatil.TamanhoDoTexto > 1.f && Portatil.TamanhoDoTexto <= MaiorTexto);
-    CONFERIR(Portatil.Sangue && Portatil.Dicas && Portatil.Musica == FOpcoes().Musica);   // só o texto muda
+    {
+        // Só o texto muda: com o texto de volta a 1, o salvo escrito é igual ao padrão.
+        FProgresso ComPortatil;
+        ComPortatil.Opcoes = Portatil;
+        ComPortatil.Opcoes.TamanhoDoTexto = 1.f;
+        CONFERIR(EscreverProgresso(ComPortatil) == EscreverProgresso(FProgresso()));
+    }
     // Primeira vez: o padrão do perfil.
     CONFERIR(ProgressoAoAbrir("", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == Portatil.TamanhoDoTexto);
     CONFERIR(ProgressoAoAbrir(" \n", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == Portatil.TamanhoDoTexto);
@@ -5273,6 +5279,8 @@ void OpcoesDoPortatil()
     Meu.Opcoes.TamanhoDoTexto = 0.9f;
     const FProgresso Lido = ProgressoAoAbrir(EscreverProgresso(Meu), EPerfilDeDesempenho::Portatil);
     CONFERIR(Lido.Opcoes.TamanhoDoTexto > 0.89f && Lido.Opcoes.TamanhoDoTexto < 0.91f);
+    // Salvo de antes da opção de texto (sem a linha): 1, mesmo no portátil (o salvo é de quem já jogava).
+    CONFERIR(ProgressoAoAbrir("faseAlcancada=2\n", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == 1.f);
 }
 
 int main()
