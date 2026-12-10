@@ -66,6 +66,8 @@ As regras de certificação de cada plataforma são confidenciais; estas são as
 - o desenho dos botões de cada controle nas dicas e na lista de golpes (PC-76; nas opções, PC-79): o núcleo já escolhe a família (a do
   console manda; no PC, a do último aparelho) e a posição de cada botão (`Nucleo/PDSDesenhosDeBotao.*`, PC-74); os
   desenhos oficiais vêm do kit de cada plataforma, depois do cadastro;
+- salvo que a plataforma não entrega ao abrir: o jogo não grava por cima e avisa (PC-81); conferir no kit como
+  provocar o erro de leitura e o texto que cada plataforma pede;
 - tamanho mínimo de texto na TV (a opção de texto grande já existe);
 - o subsistema on-line de cada console (configuração e plugin confidenciais) e o mapa dos nomes de API para os ids
   de conquista e troféu de cada portal;

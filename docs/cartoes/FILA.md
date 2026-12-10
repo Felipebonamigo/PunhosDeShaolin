@@ -84,6 +84,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-78](PC-78-perfil-portatil.md) | Perfil portátil (Switch 2) para os efeitos, simulado no PC com -Perfil=portatil, e a medição | nuvem pronta (C++ escrito, não compilado) |
 | [PC-79](PC-79-desenhos-nas-opcoes.md) | Tela de trocar os botões com o desenho do aparelho de cada jogador (no console, só o controle) | nuvem pronta (C++ escrito, não compilado) |
 | [PC-80](PC-80-texto-do-portatil.md) | Texto maior para quem joga a primeira vez no portátil (Switch 2), simulado com -Perfil=portatil | nuvem pronta (C++ escrito, não compilado) |
+| [PC-81](PC-81-salvo-que-nao-se-le.md) | Salvo que não se deixa ler não é apagado: aviso no menu, sem gravar por cima; o estragado ganha cópia | nuvem pronta (C++ escrito, não compilado) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
