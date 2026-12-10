@@ -210,6 +210,7 @@ def conferir_cabecalho(caminho, texto, limpo, modulo, achados):
         if not re.search(r'GENERATED_(BODY|UCLASS_BODY|USTRUCT_BODY|IINTERFACE_BODY|UINTERFACE_BODY)\s*\(', corpo):
             achados.append(('ERRO', caminho, linha_de(limpo, abre), f'{nome} ({tipo}) sem GENERATED_BODY()'))
         conferir_membros(caminho, limpo, abre, fecha, nome, achados)
+        conferir_metodo_repetido(caminho, limpo, abre, fecha, nome, achados)
         if re.search(r'bCanEverTick\s*=\s*true', corpo):
             achados.append(('AVISO', caminho, linha_de(limpo, abre), f'{nome} liga o Tick no cabeçalho: confira se precisa (desempenho é requisito)'))
         for f in re.finditer(r'UFUNCTION\s*\(([^)]*)\)', corpo):
@@ -266,6 +267,62 @@ def conferir_membros(caminho, limpo, abre, fecha, nome_classe, achados):
                         achados.append(('ERRO', caminho, linha_de(limpo, inicio_linha), f'{nome_classe}::{m.group(2)} guarda {tipo} sem UPROPERTY(): o coletor de lixo pode apagá-lo (use UPROPERTY() ou TWeakObjectPtr)'))
                 anterior = linha
             inicio_linha = j + 1
+
+
+ASSINATURA_NO_FIM = re.compile(r'(~?\w+)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(const)?\s*(?:override|final|\s)*$')
+
+
+def _tipos_dos_parametros(lista):
+    tipos = []
+    for p in lista.split(','):
+        p = re.sub(r'=.*', '', p).strip()
+        if not p or p == 'void':
+            continue
+        pedacos = re.findall(r'[\w:]+(?:\s*<[^<>]*>)?|[&*]', p)
+        if len(pedacos) > 1 and re.match(r'^\w+$', pedacos[-1]) and pedacos[-1] not in ('const',):
+            pedacos = pedacos[:-1]      # tira o nome do parâmetro
+        tipos.append(' '.join(pedacos))
+    return ','.join(tipos)
+
+
+def conferir_metodo_repetido(caminho, limpo, abre, fecha, nome_classe, achados):
+    """O mesmo método (nome, tipos dos parâmetros e const) declarado duas vezes na classe: C2535 no MSVC. O UHT não
+    acusa (só lê o que tem UFUNCTION). Escapou no UPDSComponenteCombate::EstaIntocavel; a revisão achou (10/12/2026)."""
+    vistos = {}
+    nivel, inicio = 0, abre + 1
+    j = abre + 1
+    while j < fecha:
+        c = limpo[j]
+        if c == '{':
+            if nivel == 0:
+                trecho = limpo[inicio:j]
+                _anotar_metodo(caminho, limpo, inicio, trecho, nome_classe, vistos, achados)
+            nivel += 1
+        elif c == '}':
+            nivel -= 1
+            if nivel == 0:
+                inicio = j + 1
+        elif c == ';' and nivel == 0:
+            _anotar_metodo(caminho, limpo, inicio, limpo[inicio:j], nome_classe, vistos, achados)
+            inicio = j + 1
+        j += 1
+
+
+def _anotar_metodo(caminho, limpo, inicio, trecho, nome_classe, vistos, achados):
+    trecho = re.sub(r'\b(UFUNCTION|UPROPERTY|GENERATED_BODY|GENERATED_UCLASS_BODY|UE_DEPRECATED)\s*\([^()]*(?:\([^()]*\)[^()]*)*\)', ' ', trecho)
+    trecho = re.sub(r'^\s*(public|protected|private)\s*:', ' ', trecho.strip())
+    trecho = re.sub(r'\b(public|protected|private)\s*:', ' ', trecho)
+    m = ASSINATURA_NO_FIM.search(trecho)
+    if not m or '=' in trecho[:m.start()] or 'operator' in trecho or 'friend' in trecho or '#' in trecho:
+        return
+    if m.group(1) in ('if', 'for', 'while', 'switch', 'return', 'sizeof', 'decltype', 'static_assert'):
+        return
+    chave = (m.group(1), _tipos_dos_parametros(m.group(2)), bool(m.group(3)))
+    if chave in vistos:
+        achados.append(('ERRO', caminho, linha_de(limpo, inicio + 1),
+            f'{nome_classe}::{chave[0]} declarado duas vezes com a mesma assinatura (a outra na linha {vistos[chave]}): renomeie uma'))
+    else:
+        vistos[chave] = linha_de(limpo, inicio + 1)
 
 
 def declaracoes_do_cabecalho(texto_limpo):
