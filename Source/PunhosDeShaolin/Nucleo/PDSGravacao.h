@@ -14,6 +14,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace PDS
 {
@@ -58,6 +59,29 @@ void GravouNaHora(FGravacao& Estado, double Agora, bool bDeuCerto, bool bReabrir
 
 bool AvisoDeSalvandoVisivel(const FGravacao& Estado, double Agora);   // falso enquanto o de erro está na tela
 bool AvisoDeErroVisivel(const FGravacao& Estado, double Agora);
+
+// ── Ler o salvo ao abrir ──
+// O que deu cada arquivo (o principal e a reserva): se existe, se a plataforma o entregou, se parece progresso.
+struct FLeituraDoArquivo
+{
+    bool Existe = false;
+    bool Leu = false;
+    bool Parece = false;
+};
+
+enum class EResultadoDaLeitura
+{
+    Novo,           // nenhum arquivo: primeira vez
+    Lido,           // um deles serve
+    Estragado,      // existe e veio, mas não é progresso (cortado): guardar uma cópia e começar do padrão
+    Falhou,         // existe e a plataforma não entregou (erro de leitura): não gravar por cima nesta vez
+};
+
+EResultadoDaLeitura AvaliarLeitura(const std::vector<FLeituraDoArquivo>& Arquivos);
+// Falhou merece outra tentativa (o erro pode ser passageiro); os outros, não.
+bool LerDeNovo(EResultadoDaLeitura Resultado);
+// Só não grava por cima quando a plataforma não entregou um salvo que existe: o progresso pode estar lá, inteiro.
+bool PodeGravarPorCima(EResultadoDaLeitura Resultado);
 
 } // namespace Regras
 } // namespace PDS

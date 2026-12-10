@@ -131,5 +131,29 @@ bool AvisoDeErroVisivel(const FGravacao& Estado, double Agora)
     return Agora < Estado.ErroAte;
 }
 
+EResultadoDaLeitura AvaliarLeitura(const std::vector<FLeituraDoArquivo>& Arquivos)
+{
+    bool bAlgumExiste = false;
+    bool bAlgumFalhou = false;
+    for (const FLeituraDoArquivo& A : Arquivos)
+    {
+        if (A.Existe && A.Leu && A.Parece) return EResultadoDaLeitura::Lido;
+        bAlgumExiste = bAlgumExiste || A.Existe;
+        bAlgumFalhou = bAlgumFalhou || (A.Existe && !A.Leu);
+    }
+    if (!bAlgumExiste) return EResultadoDaLeitura::Novo;
+    return bAlgumFalhou ? EResultadoDaLeitura::Falhou : EResultadoDaLeitura::Estragado;
+}
+
+bool LerDeNovo(EResultadoDaLeitura Resultado)
+{
+    return Resultado == EResultadoDaLeitura::Falhou;
+}
+
+bool PodeGravarPorCima(EResultadoDaLeitura Resultado)
+{
+    return Resultado != EResultadoDaLeitura::Falhou;
+}
+
 } // namespace Regras
 } // namespace PDS

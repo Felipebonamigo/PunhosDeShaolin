@@ -5283,6 +5283,28 @@ void OpcoesDoPortatil()
     CONFERIR(ProgressoAoAbrir("faseAlcancada=2\n", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == 1.f);
 }
 
+void LeituraDoSalvo()
+{
+    CasoAtual = "leitura do salvo";
+    const FLeituraDoArquivo Nada;
+    const FLeituraDoArquivo Bom{true, true, true};
+    const FLeituraDoArquivo Cortado{true, true, false};
+    const FLeituraDoArquivo NaoVeio{true, false, false};
+    CONFERIR(AvaliarLeitura({Nada, Nada}) == EResultadoDaLeitura::Novo);
+    CONFERIR(AvaliarLeitura({}) == EResultadoDaLeitura::Novo);
+    CONFERIR(AvaliarLeitura({Bom, Nada}) == EResultadoDaLeitura::Lido);
+    CONFERIR(AvaliarLeitura({Cortado, Bom}) == EResultadoDaLeitura::Lido);      // a reserva salva
+    CONFERIR(AvaliarLeitura({NaoVeio, Bom}) == EResultadoDaLeitura::Lido);
+    CONFERIR(AvaliarLeitura({Cortado, Nada}) == EResultadoDaLeitura::Estragado);
+    CONFERIR(AvaliarLeitura({Cortado, Cortado}) == EResultadoDaLeitura::Estragado);
+    CONFERIR(AvaliarLeitura({NaoVeio, Nada}) == EResultadoDaLeitura::Falhou);
+    CONFERIR(AvaliarLeitura({Cortado, NaoVeio}) == EResultadoDaLeitura::Falhou);   // a reserva pode estar inteira
+    CONFERIR(LerDeNovo(EResultadoDaLeitura::Falhou) && !LerDeNovo(EResultadoDaLeitura::Estragado));
+    CONFERIR(!PodeGravarPorCima(EResultadoDaLeitura::Falhou));
+    CONFERIR(PodeGravarPorCima(EResultadoDaLeitura::Novo) && PodeGravarPorCima(EResultadoDaLeitura::Lido)
+        && PodeGravarPorCima(EResultadoDaLeitura::Estragado));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5374,6 +5396,7 @@ int main()
     DesenhosNasOpcoes();
     LimitesPadraoSaoOsDoSangue();
     OpcoesDoPortatil();
+    LeituraDoSalvo();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
