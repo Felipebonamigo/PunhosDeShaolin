@@ -83,7 +83,7 @@ void UPDSInstanciaDoJogo::Init()
     Super::Init();
     // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão, com as opções do perfil da
     // plataforma (no portátil, texto maior). Isto também escolhe o perfil e o põe no log logo na abertura.
-    Progresso = ProgressoAoAbrir(LerTextoSalvo(), PerfilDeDesempenho());
+    Progresso = ProgressoAoAbrir(LerTextoSalvo(LeituraDoSalvo), PerfilDeDesempenho());
     FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
@@ -356,19 +356,59 @@ int32 UPDSInstanciaDoJogo::UsuarioDoSalvo()
     return Indice >= 0 ? Indice : 0;
 }
 
-std::string UPDSInstanciaDoJogo::LerTextoSalvo() const
+std::string UPDSInstanciaDoJogo::LerTextoSalvo(EResultadoDaLeitura& Resultado) const
 {
     // O salvo da plataforma (o espaço de salvamento do PC, do PlayStation e do Xbox), do usuário que joga. Se o
     // principal estiver vazio ou cortado (o jogo caiu no meio da gravação), a reserva, gravada logo depois dele.
     const int32 Usuario = UsuarioDoSalvo();
-    for (const FString& Nome : {NomeDoSalvo, NomeDaReserva})
+    const FString Nomes[] = {NomeDoSalvo, NomeDaReserva};
+    TArray<uint8> PrimeiroVeio;     // o que veio do principal, se veio, para a cópia do estragado
+    Resultado = EResultadoDaLeitura::Novo;
+    for (int32 Tentativa = 0; Tentativa < 3; ++Tentativa)
     {
-        TArray<uint8> Bytes;
-        if (UGameplayStatics::DoesSaveGameExist(Nome, Usuario) && UGameplayStatics::LoadDataFromSlot(Bytes, Nome, Usuario)
-            && PareceProgresso(Bytes))
+        if (Tentativa > 0)
         {
-            return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
+            FPlatformProcess::Sleep(0.2f);   // o erro de leitura da plataforma pode ser passageiro
         }
+        std::vector<FLeituraDoArquivo> Arquivos;
+        for (const FString& Nome : Nomes)
+        {
+            FLeituraDoArquivo Arquivo;
+            TArray<uint8> Bytes;
+            Arquivo.Existe = UGameplayStatics::DoesSaveGameExist(Nome, Usuario);
+            Arquivo.Leu = Arquivo.Existe && UGameplayStatics::LoadDataFromSlot(Bytes, Nome, Usuario);
+            Arquivo.Parece = Arquivo.Leu && PareceProgresso(Bytes);
+            if (Arquivo.Parece)
+            {
+                Resultado = EResultadoDaLeitura::Lido;
+                return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
+            }
+            if (Arquivo.Leu && Nome == NomeDoSalvo)
+            {
+                PrimeiroVeio = Bytes;
+            }
+            Arquivos.push_back(Arquivo);
+        }
+        Resultado = AvaliarLeitura(Arquivos);
+        if (!LerDeNovo(Resultado))
+        {
+            break;
+        }
+    }
+    if (Resultado == EResultadoDaLeitura::Falhou)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("O salvo existe, mas não foi lido: o jogo segue com o padrão e não grava por cima."));
+        return std::string();
+    }
+    if (Resultado == EResultadoDaLeitura::Estragado)
+    {
+        // Uma cópia do que veio, para não perder de vez (e para entender o que houve); depois, do padrão.
+        if (PrimeiroVeio.Num() > 0)
+        {
+            UGameplayStatics::SaveDataToSlot(PrimeiroVeio, NomeDoSalvo + TEXT("_Estragado"), Usuario);
+        }
+        UE_LOG(LogPunhos, Warning, TEXT("O salvo e a reserva vieram estragados: o jogo começa do padrão (cópia em %s_Estragado)."), *NomeDoSalvo);
+        return std::string();
     }
 #if PLATFORM_DESKTOP
     // O arquivo de texto de antes (só no PC): lido uma vez; o primeiro Salvar o renomeia para .migrado.
@@ -381,11 +421,21 @@ std::string UPDSInstanciaDoJogo::LerTextoSalvo() const
     return std::string();
 }
 
+bool UPDSInstanciaDoJogo::SalvoNaoFoiLido() const
+{
+    return LeituraDoSalvo == EResultadoDaLeitura::Falhou;
+}
+
+bool UPDSInstanciaDoJogo::SalvoEstavaEstragado() const
+{
+    return LeituraDoSalvo == EResultadoDaLeitura::Estragado;
+}
+
 void UPDSInstanciaDoJogo::Salvar() const
 {
-    if (bDesligando)
+    if (bDesligando || !PodeGravarPorCima(LeituraDoSalvo))
     {
-        return;     // o Shutdown já grava na hora
+        return;     // o Shutdown já grava na hora; ou o salvo que existe não foi lido e não se grava por cima dele
     }
     const std::string Texto = EscreverProgresso(Progresso);
     if (PedirGravacao(Gravacao, Texto, FPlatformTime::Seconds()))
@@ -396,6 +446,10 @@ void UPDSInstanciaDoJogo::Salvar() const
 
 void UPDSInstanciaDoJogo::SalvarNaHora(bool bReabrir) const
 {
+    if (!PodeGravarPorCima(LeituraDoSalvo))
+    {
+        return;
+    }
     // Fecha a fila e espera a gravação em curso terminar (até 1 s), atendendo as respostas que chegam na thread do
     // jogo: gravar por cima de uma em curso poderia misturar os arquivos, ou deixar a velha por cima.
     FecharFila(Gravacao);

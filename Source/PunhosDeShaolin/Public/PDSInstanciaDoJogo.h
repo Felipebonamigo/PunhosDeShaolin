@@ -168,6 +168,17 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
     bool MostrandoErroAoSalvar() const;
 
+    // O salvo existe, mas a plataforma não o entregou ao abrir: o jogo roda com o padrão e não grava nada por cima
+    // nesta vez (o progresso pode estar lá, inteiro). O menu principal avisa: "Não foi possível ler o progresso
+    // salvo. Nada será gravado até o jogo ser aberto de novo."
+    UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
+    bool SalvoNaoFoiLido() const;
+
+    // O salvo (e a reserva) vieram estragados: o jogo começou do padrão e guardou uma cópia. O menu avisa uma vez:
+    // "O progresso salvo estava danificado e o jogo começou do início."
+    UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
+    bool SalvoEstavaEstragado() const;
+
     // Apaga fase alcançada, recorde e estatísticas; as opções ficam.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void ApagarProgresso();
@@ -779,7 +790,11 @@ private:
     FString CaminhoDoProgresso() const;
     // O progresso vai no salvo da plataforma (SaveDataToSlot): no PC, em Saved/SaveGames; nos consoles, no espaço do
     // usuário. Do usuário que abriu o jogo, com uma cópia de reserva.
-    std::string LerTextoSalvo() const;
+    // Diz também o que deu (Nucleo/PDSGravacao.h): se a plataforma não entregou um salvo que existe, tenta de novo
+    // (até 3 vezes) e, falhando, o jogo não grava por cima nesta vez; se veio estragado, guarda uma cópia (NomeDoSalvo
+    // + "_Estragado") e começa do padrão.
+    std::string LerTextoSalvo(PDS::Regras::EResultadoDaLeitura& Resultado) const;
+    PDS::Regras::EResultadoDaLeitura LeituraDoSalvo = PDS::Regras::EResultadoDaLeitura::Novo;
     static const FString NomeDoSalvo;
     static const FString NomeDaReserva;
     static int32 UsuarioDoSalvo();
