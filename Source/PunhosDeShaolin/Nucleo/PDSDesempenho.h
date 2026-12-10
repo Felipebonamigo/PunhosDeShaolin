@@ -7,6 +7,7 @@
 // da configuração de aparelho de cada plataforma, não daqui.
 #pragma once
 
+#include "PDSProgresso.h"
 #include "PDSSangue.h"
 
 #include <string>
@@ -38,6 +39,15 @@ bool LerPerfilDeDesempenho(const std::string& Nome, EPerfilDeDesempenho& Saida);
 EPerfilDeDesempenho PerfilDaPlataforma(const std::string& NomeDaPlataforma);
 
 FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil);
+
+// As opções de quem joga pela primeira vez. No portátil (tela pequena, vista de perto ou na mão) o texto começa
+// maior; o resto é igual. Depois disso a escolha é do jogador e fica no salvo.
+constexpr float TextoDoPortatil = 1.3f;
+FOpcoes OpcoesPadraoDoPerfil(EPerfilDeDesempenho Perfil);
+
+// O progresso ao abrir o jogo: sem salvo (texto vazio ou só espaços), o padrão com as opções do perfil; com salvo,
+// o que ele diz (LerProgresso), mesmo se for de outra plataforma.
+FProgresso ProgressoAoAbrir(const std::string& TextoSalvo, EPerfilDeDesempenho Perfil);
 
 } // namespace Regras
 } // namespace PDS

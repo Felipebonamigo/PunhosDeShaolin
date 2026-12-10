@@ -5256,6 +5256,25 @@ void LimitesPadraoSaoOsDoSangue()
     CONFERIR(Padrao.Jatos == JatosNoMaximo && Padrao.EscalaDeEfeitos == 1.f);
 }
 
+void OpcoesDoPortatil()
+{
+    CasoAtual = "opções do portátil";
+    CONFERIR(OpcoesPadraoDoPerfil(EPerfilDeDesempenho::Completo).TamanhoDoTexto == 1.f);
+    const FOpcoes Portatil = OpcoesPadraoDoPerfil(EPerfilDeDesempenho::Portatil);
+    CONFERIR(Portatil.TamanhoDoTexto > 1.f && Portatil.TamanhoDoTexto <= MaiorTexto);
+    CONFERIR(Portatil.Sangue && Portatil.Dicas && Portatil.Musica == FOpcoes().Musica);   // só o texto muda
+    // Primeira vez: o padrão do perfil.
+    CONFERIR(ProgressoAoAbrir("", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == Portatil.TamanhoDoTexto);
+    CONFERIR(ProgressoAoAbrir(" \n", EPerfilDeDesempenho::Portatil).Opcoes.TamanhoDoTexto == Portatil.TamanhoDoTexto);
+    CONFERIR(ProgressoAoAbrir("", EPerfilDeDesempenho::Completo).Opcoes.TamanhoDoTexto == 1.f);
+    CONFERIR(ProgressoAoAbrir("", EPerfilDeDesempenho::Portatil).FaseAlcancada == 1);
+    // Com salvo, vale a escolha do jogador, mesmo no portátil.
+    FProgresso Meu;
+    Meu.Opcoes.TamanhoDoTexto = 0.9f;
+    const FProgresso Lido = ProgressoAoAbrir(EscreverProgresso(Meu), EPerfilDeDesempenho::Portatil);
+    CONFERIR(Lido.Opcoes.TamanhoDoTexto > 0.89f && Lido.Opcoes.TamanhoDoTexto < 0.91f);
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5346,6 +5365,7 @@ int main()
     PerfilDeDesempenho();
     DesenhosNasOpcoes();
     LimitesPadraoSaoOsDoSangue();
+    OpcoesDoPortatil();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

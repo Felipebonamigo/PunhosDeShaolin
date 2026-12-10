@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — o perfil de desempenho por plataforma (ver PDSDesempenho.h).
 #include "PDSDesempenho.h"
 
+#include "PDSAcessibilidade.h"
 #include "PDSSangue.h"
 
 #include <cctype>
@@ -49,6 +50,29 @@ FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil)
         L.EscalaDeEfeitos = 0.5f;
     }
     return L;
+}
+
+FOpcoes OpcoesPadraoDoPerfil(EPerfilDeDesempenho Perfil)
+{
+    FOpcoes Opcoes;
+    if (Perfil == EPerfilDeDesempenho::Portatil)
+    {
+        Opcoes.TamanhoDoTexto = LimitarTamanhoDoTexto(TextoDoPortatil);
+    }
+    return Opcoes;
+}
+
+FProgresso ProgressoAoAbrir(const std::string& TextoSalvo, EPerfilDeDesempenho Perfil)
+{
+    bool bVazio = true;
+    for (const char C : TextoSalvo)
+    {
+        bVazio = bVazio && std::isspace(static_cast<unsigned char>(C));
+    }
+    if (!bVazio) return LerProgresso(TextoSalvo);
+    FProgresso Novo = LerProgresso("");
+    Novo.Opcoes = OpcoesPadraoDoPerfil(Perfil);
+    return Novo;
 }
 
 } // namespace Regras
