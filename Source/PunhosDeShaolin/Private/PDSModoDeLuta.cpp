@@ -31,7 +31,7 @@ void APDSModoDeLuta::StartPlay()
     // Um controle que cai no meio da luta pausa o jogo.
     AvisoDeAparelho = IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddUObject(this, &APDSModoDeLuta::QuandoAparelhoMudar);
     // O console suspende o jogo (o aparelho dorme, o jogador vai ao menu do sistema): volta pausado.
-    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &APDSModoDeLuta::QuandoForParaOFundo);
+    PDS_AVISO_DE_IR_PARA_O_FUNDO().AddUObject(this, &APDSModoDeLuta::QuandoForParaOFundo);
     // A janela que perde o foco pausa (fora do editor). Com o jogo pausado o relógio para, e tanto faz: já pausou.
     if (bPausarSemFoco && !GetWorld()->IsPlayInEditor())
     {
@@ -110,7 +110,7 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
 void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
 {
     IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().Remove(AvisoDeAparelho);
-    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
+    PDS_AVISO_DE_IR_PARA_O_FUNDO().RemoveAll(this);
     if (Foto.Aberto)
     {
         DevolverCameraDaFoto();

@@ -84,7 +84,7 @@ void UPDSInstanciaDoJogo::Init()
     // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão, com as opções do perfil da
     // plataforma (no portátil, texto maior). Isto também escolhe o perfil e o põe no log logo na abertura.
     Progresso = ProgressoAoAbrir(LerTextoSalvo(LeituraDoSalvo), PerfilDeDesempenho());
-    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
+    PDS_AVISO_DE_IR_PARA_O_FUNDO().AddUObject(this, &UPDSInstanciaDoJogo::QuandoForParaOFundo);
     PrepararConquistasDaPlataforma();
     RelogioDoSalvo = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::PassarTempoDoSalvo), 0.1f);
     // O desenho dos botões: no console já se sabe a família; no PC, ela segue o último aparelho de cada jogador. E
@@ -882,7 +882,7 @@ int32 UPDSInstanciaDoJogo::GetControlesConectados() const
 std::vector<bool> UPDSInstanciaDoJogo::JogadoresComControle() const
 {
     // No console: quem tem algum aparelho conectado no usuário da plataforma dele (o do LocalPlayer, se já existe;
-    // senão o usuário de mesmo índice).
+    // senão o usuário de mesmo índice). Todos os aparelhos do usuário, contando só os conectados.
     IPlatformInputDeviceMapper& Mapa = IPlatformInputDeviceMapper::Get();
     std::vector<bool> ComControle;
     for (int32 Jogador = 0; Jogador < PDS::Regras::MaximoDeJogadores; ++Jogador)
@@ -890,8 +890,13 @@ std::vector<bool> UPDSInstanciaDoJogo::JogadoresComControle() const
         const ULocalPlayer* Local = GetLocalPlayerByIndex(Jogador);
         const FPlatformUserId Usuario = Local ? Local->GetPlatformUserId() : FPlatformMisc::GetPlatformUserForUserIndex(Jogador);
         TArray<FInputDeviceId> Aparelhos;
-        Mapa.GetAllConnectedInputDevicesForUser(Usuario, Aparelhos);
-        ComControle.push_back(Aparelhos.Num() > 0);
+        Mapa.GetAllInputDevicesForUser(Usuario, Aparelhos);
+        bool bConectado = false;
+        for (const FInputDeviceId Aparelho : Aparelhos)
+        {
+            bConectado = bConectado || Mapa.GetInputDeviceConnectionState(Aparelho) == EInputDeviceConnectionState::Connected;
+        }
+        ComControle.push_back(bConectado);
     }
     return ComControle;
 }
@@ -2265,7 +2270,7 @@ void UPDSInstanciaDoJogo::Shutdown()
 {
     FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
     FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
-    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
+    PDS_AVISO_DE_IR_PARA_O_FUNDO().RemoveAll(this);
     if (UInputDeviceSubsystem* Aparelhos = UInputDeviceSubsystem::Get())
     {
         Aparelhos->OnInputHardwareDeviceChanged.RemoveDynamic(this, &UPDSInstanciaDoJogo::QuandoMudouOAparelho);
