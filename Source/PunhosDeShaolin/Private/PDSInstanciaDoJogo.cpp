@@ -1943,9 +1943,10 @@ bool UPDSInstanciaDoJogo::ConsumirVitoria()
 
 // ── Opções ───────────────────────────────────────────────────────────────────────────────
 
-FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
+namespace
 {
-    const FOpcoes& O = Progresso.Opcoes;
+FPDSOpcoes OpcoesParaATela(const FOpcoes& O)
+{
     FPDSOpcoes Saida;
     Saida.Musica = O.Musica;
     Saida.Efeitos = O.Efeitos;
@@ -1961,6 +1962,17 @@ FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
     Saida.Vibracao = O.Vibracao;
     Saida.bLegendasDeSom = O.LegendasDeSom;
     return Saida;
+}
+} // namespace
+
+FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoes() const
+{
+    return OpcoesParaATela(Progresso.Opcoes);
+}
+
+FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoesPadrao() const
+{
+    return OpcoesParaATela(OpcoesPadraoDoPerfil(PerfilDeDesempenho()));
 }
 
 void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)

@@ -510,6 +510,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     FPDSOpcoes GetOpcoes() const;
 
+    // As opções padrão desta plataforma (no portátil, o texto maior): um "Restaurar padrão" usa estas, nunca um
+    // FPDSOpcoes feito na mão.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
+    FPDSOpcoes GetOpcoesPadrao() const;
+
     // Guarda, aplica (tela cheia, qualidade, volume) e grava no disco.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Opções")
     void DefinirOpcoes(const FPDSOpcoes& Novas);

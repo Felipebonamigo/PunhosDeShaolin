@@ -140,7 +140,7 @@ enum class EPDSQualidade : uint8
     Media,
 };
 
-// As opções guardadas em Saved/Progresso.txt, do jeito que a tela de opções lê e devolve.
+// As opções guardadas no salvo da plataforma (PC-72), do jeito que a tela de opções lê e devolve.
 USTRUCT(BlueprintType)
 struct FPDSOpcoes
 {
