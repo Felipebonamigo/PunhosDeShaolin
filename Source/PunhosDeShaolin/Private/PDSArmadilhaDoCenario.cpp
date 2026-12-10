@@ -160,7 +160,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     const FVector Onde = Ator->GetActorLocation();
 
     // Pegou: o golpe do cenário entrou (não estava intocável nem com a proteção do chefe).
-    bool bPegou = !Combate->EstaIntocavel();
+    bool bPegou = !Combate->EstaIntocavelOuProtegido();
     if (Efeito.Acerto.Dano > 0.f)
     {
         FAcertoEntrada Entrada = Efeito.Acerto;
