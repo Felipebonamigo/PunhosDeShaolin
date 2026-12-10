@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 10/12/2026: texto maior no portátil (PC-80)
+- No Switch 2, quem joga pela primeira vez começa com o texto em 1,3 (tela pequena); depois vale a escolha do
+  jogador. 4932 conferências; ponte não compilada.
+
 ## 09/12/2026: desenho dos botões nas opções (PC-79)
 - A tela de trocar os botões mostra o desenho do aparelho do jogador (no console, só a coluna do controle). Corrigido
   o escape do texto antes de uma marca nas dicas. 4917 conferências; ponte não compilada.

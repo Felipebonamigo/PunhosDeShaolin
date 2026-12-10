@@ -11,7 +11,7 @@ Switch 2**. Antes era só PC. O cooperativo local de até 4 na mesma tela é o m
   `Nucleo/PDSDesempenho.*`, simulável no PC com `-Perfil=portatil`). O mais provável é sem Lumen (luz pré-calculada
   ou mais simples), menos partículas e sangue mais leve na tela, a mesma jogabilidade e os mesmos números de combate.
   Medir cedo, com o kit, quantos inimigos cabem a 60 fps (o alvo é o mesmo: até 8); se não couber, 30 fps estáveis
-  no Switch 2 é decisão do Felipe. O jogo portátil (tela pequena) pede o texto grande ligado por padrão.
+  no Switch 2 é decisão do Felipe. O jogo portátil (tela pequena) começa com o texto maior (1,3, PC-80).
   Diferenças de controle: o botão de confirmar da Nintendo é o da direita (A), não o de baixo (encaminhado no PC-77,
   ainda não compilado, pela tecla de confirmar que a Unreal dá para a plataforma); um Joy-Con sozinho na horizontal não tem os sete botões nem
   o analógico direito do jogo (padrão até o Felipe decidir: pedir o par de Joy-Con ou o controle Pro). O Switch 2 não tem conquistas da
