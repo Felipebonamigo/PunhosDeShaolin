@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 10/12/2026: pente-fino de compilação de toda a ponte
+- Três revisões só de compilação em toda a ponte (cerca de 17 mil linhas) acharam dois erros certos, corrigidos:
+  `EstaIntocavel()` declarado duas vezes no combate e ponteiro fraco de tipo incompleto no subsistema da luta. O
+  conferidor ganhou uma regra para cada um. Também: conversões de double para float explícitas, e a mancha de
+  sangue não pede mais para destruir o dono ao sumir.
+
 ## 10/12/2026: pente-fino de compilação (PC-72 a PC-80)
 - Uma revisão só de compilação no C++ da ponte achou dois prováveis erros, corrigidos: uma função de controles com
   nome que não existe na Unreal e o aviso de "ir para o fundo" na forma antiga (obsoleta desde a 5.5). O resto
