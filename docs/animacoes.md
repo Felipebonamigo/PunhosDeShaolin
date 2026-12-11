@@ -1,5 +1,8 @@
 # Animações
 
+O inventário do jogo inteiro (personagens, animação, cenário, efeitos, som), para decidir a fonte e o orçamento,
+está em `docs/inventario-de-producao.md`; aqui fica a lista fina da fatia vertical.
+
 Num jogo de luta fotorrealista, animação ruim estraga o realismo mais do que qualquer textura. Por isso a
 fonte das animações se decide na pré-produção e se prova na fatia vertical antes de seguir.
 

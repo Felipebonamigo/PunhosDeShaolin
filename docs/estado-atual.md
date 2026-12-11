@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 11/12/2026: inventário de produção
+- `docs/inventario-de-producao.md`: tudo o que o jogo inteiro pede de personagens, animação (300 a 400 clipes,
+  80 a 100 de destaque), cenário, efeitos, som e voz (52 falas), e as três escolhas de animação para o Felipe
+  (grátis, misto recomendado, profissional). Sem preços: cotar em reais quando ele pedir.
+
 ## 11/12/2026: núcleo conferido como no compilador da Microsoft
 - `Tools/conferir-nucleo-estrito.sh` (também no CI): cada cabeçalho e arquivo do núcleo compila sozinho, sem
   includes por tabela, e sem conversão implícita de número. Passou de primeira; os testes também rodam com a libc++.
