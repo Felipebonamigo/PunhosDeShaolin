@@ -25,3 +25,5 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q libc++-dev libc++abi-dev
           Tools/conferir-nucleo-estrito.sh
+      - name: Lista de animações em dia com as tabelas
+        run: python3 Tools/gerar-lista-de-animacoes.py --conferir

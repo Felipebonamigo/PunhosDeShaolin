@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 11/12/2026: a lista de animações do jogo inteiro
+- `docs/animacoes-do-jogo.md`, gerado das tabelas (`Tools/gerar-lista-de-animacoes.py`; o CI confere que está em
+  dia): 144 montagens com nome `AM_`, e para cada golpe os tempos de acerto, fim do acerto e total que a animação
+  tem que respeitar; as 8 finalizações em par com os instantes dos cortes; as 4 cenas finais dos chefes.
+
 ## 11/12/2026: inventário de produção
 - `docs/inventario-de-producao.md`: tudo o que o jogo inteiro pede de personagens, animação (300 a 400 clipes,
   80 a 100 de destaque), cenário, efeitos, som e voz (52 falas), e as três escolhas de animação para o Felipe
