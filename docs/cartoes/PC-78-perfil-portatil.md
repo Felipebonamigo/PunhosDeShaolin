@@ -6,7 +6,7 @@ Xbox Series X|S. O perfil portátil vale no Switch 2 e tem menos efeito na tela,
 **O que o Felipe vê:** no PC, nada muda. Com `-Perfil=portatil`, menos sangue no chão e jatos mais leves, e o
 golpe com a mesma força.
 **Teto de tempo:** 1 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** nada novo (o sangue do PC-09 em diante).
+**Depende de:** PC-11 (sangue).
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSDesempenho.*`: o perfil pela plataforma e os limites de cada um. No portátil: 12 partes e 30

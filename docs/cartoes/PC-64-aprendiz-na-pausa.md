@@ -7,7 +7,7 @@ máximo 3 vezes no jogo todo), a dica "Está difícil? Na pausa, o Modo Aprendiz
 **O que o Felipe vê:** captura da pausa com o item marcado mostrando LIGADO, e vídeo de 15 s: o jogador cai pela
 terceira vez, a dica aparece, ele pausa, liga e volta a lutar.
 **Teto de tempo:** 1 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-30 (acessibilidade) e a pausa (PC da pausa) fechados.
+**Depende de:** PC-30 (acessibilidade) e PC-26 (pausa) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo: `EItemDaPausa::ModoAprendiz` e `EAcaoDaPausa::AlternarAprendiz` (`Nucleo/PDSPausa.*`, a pausa segue

@@ -11,7 +11,7 @@
 **O que o Felipe vê:** vídeo de 40 s: Novo jogo, o festival, os sinos param, a invasão, e a terceira onda com o
 Bruto.
 **Teto de tempo:** 1 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** as cenas da história (PC das cinemáticas) e o Bruto montado (o BP do Bruto da Floresta).
+**Depende de:** PC-27 (cenas da história) e PC-82 (o `BP_Bruto`) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `CenasParaTocar` em `Nucleo/PDSHistoria.*` (o prólogo antes da 1.1; nada na fase 0). 4462 conferências.

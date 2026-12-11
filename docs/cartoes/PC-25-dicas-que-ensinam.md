@@ -7,7 +7,7 @@ finalizar") e some sozinha. Uma de cada vez, com 4 s de respiro, a mais importan
 **O que o Felipe vê:** vídeo de 90 s da fase 1 com o progresso apagado: as dicas aparecendo na hora certa, no
 controle e no teclado.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-05 (menu e opções) fechado.
+**Depende de:** PC-09 (menu e opções) fechado.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSDicas.*`, testado (843 conferências): a tabela `Data/Dicas.csv` (16 dicas), a fila com

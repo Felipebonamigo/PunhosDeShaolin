@@ -6,7 +6,7 @@ ele é diferente. O jogador aprende a escolher em quem bater primeiro.
 **O que o Felipe vê:** vídeo de 40 s: uma onda da fase 3 com uma Sombra Veterana (brilho dourado) e um Bruto
 Couraçado (brilho de ferro) entre os comuns; o nome da elite na barra de vida; a Veterana aguentando mais golpes.
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-05 (inimigos que lutam) e PC-12 (ondas) fechados.
+**Depende de:** PC-05 (inimigos que lutam) e PC-08 (ondas) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSElites.*` e a tabela `Data/Elites.csv` (multiplicadores de vida, dano, velocidade e pontos,

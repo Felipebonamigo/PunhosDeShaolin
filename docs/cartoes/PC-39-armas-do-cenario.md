@@ -6,7 +6,7 @@ na pancadaria sem golpe novo para aprender: o mesmo soco e chute, com o alcance 
 pega um jarro e arremessa (ele se espatifa e derruba); um inimigo larga uma lança ao morrer; um monge derrubado
 larga a arma e o parceiro pega.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-04 (combate) e PC-10 (agarrão) fechados.
+**Depende de:** PC-03 (combate), PC-06 (agarrão) e PC-10 (o parceiro que pega a arma) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSArmas.*` e `Data/Armas.csv` (6 armas: bastão de treino, lança quebrada, jarro de barro, galho

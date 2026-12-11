@@ -9,7 +9,7 @@ existia. Duas regras:
 **O que o Felipe vê:** vídeo de 20 s, com trechos em câmera lenta: o terceiro soco joga um inimigo contra a parede do
 Pátio, ele quica e volta para o combo; Shen pula, crava um inimigo no ar e o pega de novo no quique.
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** o combate básico e os malabarismos (PC do combate) fechados.
+**Depende de:** PC-03 (combate e lançamento) e PC-05 (inimigos que lutam) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSQuique.*` (quando quica na parede, a volta, o golpe da parede; cravar, quicar no chão, o golpe

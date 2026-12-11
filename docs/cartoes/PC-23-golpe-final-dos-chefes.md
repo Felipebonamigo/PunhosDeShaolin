@@ -12,7 +12,7 @@ Errar não trava nada: sai o pedaço de falha e a cena segue. O que muda são os
 
 **O que o Felipe vê:** vídeo de 90 s com as quatro cenas, uma perfeita e uma com erros.
 **Teto de tempo:** 6 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-09 (chefes por etapas) e PC-12 (finalizações) fechados.
+**Depende de:** PC-13 (chefes por etapas) e PC-12 (finalizações) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSGolpeFinal.*`, testado (782 conferências): leitura de `Data/GolpesFinais.csv` (recusa passos

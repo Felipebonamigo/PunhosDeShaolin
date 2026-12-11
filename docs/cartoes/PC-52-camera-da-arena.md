@@ -6,7 +6,7 @@ abismo). Até aqui ela só se afastava quando o grupo se espalhava, e com um mon
 **O que o Felipe vê:** vídeo de 60 s na fase 1: o caminho com dois trechos diferentes (a câmera muda sem tranco) e
 uma arena trancando (a câmera recua e sobe, os 6 inimigos do cerco visíveis, inclusive os de trás do monge).
 **Teto de tempo:** 1 h 30. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-08 (câmera do grupo) e PC-49 (cerco de 360°) fechados.
+**Depende de:** PC-10 (câmera do grupo) e PC-49 (cerco de 360°) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSCamera.*`: com a arena trancada a distância vai de 1250 a 1900 cm (antes 900 a 1600) e a

@@ -8,7 +8,7 @@ arquivo do progresso; o novo jogo não as tira, apagar o progresso tira. A Steam
 (precisa do número do jogo na Steam); aí ela só espelha estas.
 **O que o Felipe vê:** vídeo de 45 s: o aviso de uma conquista no meio da luta e a tela de conquistas no menu.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-05 (menu e progresso) fechado.
+**Depende de:** PC-09 (menu e progresso) fechado.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSConquistas.*`, testado (806 conferências): a tabela, os contadores (soma e maior valor), as

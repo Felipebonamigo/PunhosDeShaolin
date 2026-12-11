@@ -5,9 +5,9 @@ name: Núcleo
 
 on:
   push:
-    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', '.github/workflows/nucleo.yml']
+    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', '.github/workflows/nucleo.yml']
   pull_request:
-    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', '.github/workflows/nucleo.yml']
+    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', '.github/workflows/nucleo.yml']
 
 jobs:
   testes:
@@ -27,3 +27,5 @@ jobs:
           Tools/conferir-nucleo-estrito.sh
       - name: Lista de animações em dia com as tabelas
         run: python3 Tools/gerar-lista-de-animacoes.py --conferir
+      - name: Cartões do PC (dependências, Blueprints de inimigos e projéteis, caminho em dia)
+        run: python3 Tools/conferir-cartoes.py --conferir

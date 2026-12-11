@@ -2,6 +2,8 @@
 
 Um cartão por vez, do começo ao fim. Estados: a fazer, fazendo, compilou, visto, aprovado, FECHADO.
 O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máquina.
+A ordem que respeita as dependências, com as horas até a fatia vertical, está em [CAMINHO.md](CAMINHO.md)
+(gerado por `Tools/conferir-cartoes.py`).
 
 | Cartão | O que o Felipe vê no fim | Estado |
 |---|---|---|
@@ -85,6 +87,7 @@ O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máqu
 | [PC-79](PC-79-desenhos-nas-opcoes.md) | Tela de trocar os botões com o desenho do aparelho de cada jogador (no console, só o controle) | nuvem pronta (C++ escrito, não compilado) |
 | [PC-80](PC-80-texto-do-portatil.md) | Texto maior para quem joga a primeira vez no portátil (Switch 2), simulado com -Perfil=portatil | nuvem pronta (C++ escrito, não compilado) |
 | [PC-81](PC-81-salvo-que-nao-se-le.md) | Salvo que não se deixa ler não é apagado: aviso no menu, sem gravar por cima; o estragado ganha cópia | nuvem pronta (C++ escrito, não compilado) |
+| [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | Vídeo de 60 s: o Long contra um Bruto que aguenta os socos leves e dois Arqueiros atirando de longe; o Feiticeiro lançando a caveira | a fazer (só Blueprint e arte, sem C++ novo) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

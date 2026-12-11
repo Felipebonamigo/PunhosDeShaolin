@@ -1,0 +1,55 @@
+# PC-82: o Bruto, o Arqueiro e os projéteis que faltavam
+
+**Objetivo:** montar os dois inimigos que as ondas já chamam e nenhum cartão montava. O Bruto entra em 6 ondas
+(da terceira do Pátio em diante, PC-71) e o Arqueiro em 3 (Floresta e Poço). Sem Blueprint, o diretor da fase faz
+nascer o `APDSInimigo` puro, sem malha (só um aviso no log), e a flecha e a caveira do Feiticeiro saem como o
+`APDSProjetil` puro, sem efeito. Achado pela conferência dos cartões (`Tools/conferir-cartoes.py`), que agora
+reprova inimigo ou projétil das tabelas sem Blueprint em algum cartão.
+- **Bruto:** grandalhão lento (escala 1,38), de armadura: golpe leve machuca mas não interrompe o ataque dele
+  (coluna `Armadura`). Soco pesado e a pancada que derruba. Pede 7 sequências de socos do Long no Normal.
+- **Arqueiro:** fica longe (6 a 10,5 m), atira flechas e foge de quem chega perto; de perto, um soco fraco.
+- **Caveira do Feiticeiro:** o projétil `caveira` (crânio de fumaça verde-escura com brasa) da tabela de golpes.
+**O que o Felipe vê:** vídeo de 60 s no `L_Treino`: o Long contra um Bruto (os socos leves não o param, a pancada
+derruba) e contra dois Arqueiros (as flechas vindo de longe, o Long correndo até eles); 10 s do Feiticeiro
+lançando a caveira.
+**Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-05 (inimigos que lutam) e PC-08 (o `BP_Garra` como modelo e o diretor da fase) fechados.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Nada de C++ novo: `bruto` e `arqueiro` já estão em `Data/Lutadores.csv`, com golpes em `Data/Golpes.csv`
+  (`bruto.soco1`, `bruto.pancada`, `arqueiro.flecha`, `arqueiro.soco1`); `feiticeiro.caveira` também.
+- A IA do arqueiro (distância mínima e máxima, coluna `Arma` = `arco`) e a armadura do Bruto já são do núcleo.
+- As montagens estão em `docs/animacoes-do-jogo.md` (`AM_Bruto_*`, `AM_Arqueiro_*`), com os tempos de acerto.
+
+## Passos
+1. `BP_Bruto` (filho de `APDSInimigo`, `bruto`): sem arte própria ainda, a malha do Sombra maior e mais pesada
+   (escala da tabela), com outra cor, como o `BP_Garra` do PC-08. Montagens `soco1` e `pancada` (lenta, com o
+   peso do corpo), atingido sem cambalear (a armadura), queda.
+2. `BP_Arqueiro` (`arqueiro`): malha do Sombra com arco nas costas e capuz claro. Montagens `flecha` (puxar e
+   soltar), `soco1`, atingido; `OssoDoProjetil` na mão da corda.
+3. `BP_Flecha` (filho de `APDSProjetil`): flecha de madeira com rastro curto; `Projeteis["flecha"]` →
+   `BP_Flecha` no `BP_Arqueiro`. Ao acertar, some (não fica cravada: menos objetos em tela).
+4. `BP_Caveira` (filho de `APDSProjetil`): `Projeteis["caveira"]` → `BP_Caveira` no `BP_Feiticeiro` (do PC-13;
+   se o PC-13 ainda não fechou, deixar o `BP_Caveira` pronto e anotar no diário para ligar lá).
+5. Ligar `bruto` → `BP_Bruto` e `arqueiro` → `BP_Arqueiro` no mapa `Inimigos` do `BP_DiretorDaFase` de cada fase
+   (e do `L_Treino`).
+6. Conferir jogando:
+   - o log não mostra mais "sem Blueprint para 'bruto'", "'arqueiro'", "'flecha'" nem "'caveira'";
+   - os socos leves do Long não interrompem o Bruto; a pancada derruba;
+   - o Arqueiro mantém a distância e atira; correndo até ele, ele recua;
+   - 60 fps com 2 Brutos, 2 Arqueiros e 4 Sombras.
+7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-82/bruto-e-arqueiro.mp4`.
+
+## Regras
+- **Originalidade:** brutamontes e arqueiro são tipos genéricos; o visual é nosso (monges corrompidos do Mestre
+  Sombra), nada de inimigo de outro jogo.
+- Nada pago. Assets só no repositório de arte; linha em `docs/licencas.csv`.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas; o log sem os avisos do passo 6.
+- As conferências do passo 6 passam, jogando.
+- Vídeo e diário.
+- Em uma linha no diário: o que isto mudou na diversão e no visual.
+
+## Diário
+(o PC escreve aqui)

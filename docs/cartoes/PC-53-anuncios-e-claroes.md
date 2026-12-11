@@ -9,7 +9,7 @@ no arremessado batendo no chão; e o aviso do especial sem chi. Achados na varre
 arremesso, um inimigo tonto com o "FINALIZE!" e a finalização com o clarão preto e depois o vermelho; o especial
 apertado sem chi (o som de negado). E 10 s da chegada de um chefe (o tremor).
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-07 (HUD) fechado.
+**Depende de:** PC-07 (HUD) e PC-12 (finalizações) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSAnuncios.*`: os textos fixos, o marco do combo (a cada 5, mesmo pulando de 9 para 11 no giro),

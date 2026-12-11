@@ -8,7 +8,7 @@ quem bateu de perto fica cambaleando (0,9 s; o chefe, 0,35 s) e abre a janela de
 **O que o Felipe vê:** vídeo de 20 s, com trechos em câmera lenta: aparar o soco do Bruto, a faísca, ele cambaleando
 e o contra; aparar o chefe da fase 1; e uma defesa comum para comparar.
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** o combate básico e a esquiva (PC da esquiva) fechados.
+**Depende de:** PC-05 (combate básico) e PC-18 (esquiva) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSAparar.*` (janela, intervalo, chi, contra, desequilíbrio), a folga do Aprendiz

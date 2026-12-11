@@ -7,7 +7,7 @@ queda aguenta 2 pisões, somando os monges.
 **O que o Felipe vê:** vídeo de 15 s: Long lança um inimigo, pisa duas vezes, o terceiro chute sai como chute
 normal; depois um pisão que mata, com o sangue (se ligado).
 **Teto de tempo:** 2 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** o combate básico e o sangue (PC do sangue) fechados.
+**Depende de:** PC-05 (combate básico) e PC-11 (sangue) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSPisao.*`: quando o chute vira pisão, o limite por queda, `ResolverPisao` (o acerto no chão);
