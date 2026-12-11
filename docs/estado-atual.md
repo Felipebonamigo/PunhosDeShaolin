@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 11/12/2026: o caminho do PC e o Bruto e o Arqueiro (PC-82)
+- `Tools/conferir-cartoes.py` (também no CI) confere as dependências dos cartões e gera `docs/cartoes/CAMINHO.md`:
+  a ordem para o PC e as horas (fatia vertical em 9 cartões, até 35 h 30; os 81 somam até 238 h 15).
+- Achou 13 dependências erradas ou sem número (ex.: conquistas dependiam do "PC-05 (menu)"; o menu é o PC-09),
+  corrigidas; e que nenhum cartão montava o Bruto, o Arqueiro, a flecha e a caveira do Feiticeiro, que as ondas
+  usam (sem Blueprint nasceriam invisíveis). Novo cartão PC-82; o PC-71 passa a depender dele.
+
 ## 11/12/2026: a lista de animações do jogo inteiro
 - `docs/animacoes-do-jogo.md`, gerado das tabelas (`Tools/gerar-lista-de-animacoes.py`; o CI confere que está em
   dia): 144 montagens com nome `AM_`, e para cada golpe os tempos de acerto, fim do acerto e total que a animação
