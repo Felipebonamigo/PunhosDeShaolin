@@ -2,6 +2,10 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 11/12/2026: núcleo conferido como no compilador da Microsoft
+- `Tools/conferir-nucleo-estrito.sh` (também no CI): cada cabeçalho e arquivo do núcleo compila sozinho, sem
+  includes por tabela, e sem conversão implícita de número. Passou de primeira; os testes também rodam com a libc++.
+
 ## 10/12/2026: pente-fino de compilação de toda a ponte
 - Três revisões só de compilação em toda a ponte (cerca de 17 mil linhas) acharam dois erros certos, corrigidos:
   `EstaIntocavel()` declarado duas vezes no combate e ponteiro fraco de tipo incompleto no subsistema da luta. O
