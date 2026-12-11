@@ -20,3 +20,8 @@ jobs:
         run: Tools/testar-nucleo.sh
       - name: Testes com clang++
         run: CXX=clang++ Tools/testar-nucleo.sh
+      - name: Núcleo estrito (libc++ sem includes por tabela, conversões como erro)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libc++-dev libc++abi-dev
+          Tools/conferir-nucleo-estrito.sh
