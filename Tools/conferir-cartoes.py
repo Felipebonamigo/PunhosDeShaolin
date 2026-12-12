@@ -5,7 +5,8 @@ Confere:
 - cada cartão tem teto de tempo e a linha "Depende de";
 - toda dependência aponta para um cartão que existe, sem ciclo, e com número (nada de "o PC do sangue");
 - todo inimigo de Data/Lutadores.csv tem o seu BP_ montado em algum cartão (não basta citar);
-- todo projétil das tabelas de golpes tem o seu Blueprint ligado em algum cartão (Projeteis["x"] ou `x` → BP_).
+- todo projétil das tabelas de golpes tem o seu Blueprint ligado em algum cartão (Projeteis["x"] ou `x` → BP_);
+- todo mapa de Data/Fases.csv é montado em algum cartão ("Mapa `L_X`").
 
 Gera a ordem para o PC (cada cartão depois das suas dependências, pelo número quando dá), com o teto de tempo e o
 acumulado, e quanto custa chegar à fatia vertical (etapa 1 do plano).
@@ -121,6 +122,9 @@ def conferir_cobertura(cartoes):
         ligado = re.search(r'Projeteis\["' + re.escape(p) + r'"\]|`' + re.escape(p) + r'`\s*→', todos)
         if not ligado:
             erros.append(f"o projétil '{p}' não tem Blueprint ligado em nenhum cartão")
+    for f in ler_csv("Fases.csv"):
+        if not re.search(r"[Mm]apa `" + re.escape(f["Mapa"]) + "`", todos):
+            erros.append(f"o mapa `{f['Mapa']}` ({f['Nome']}) não é montado em nenhum cartão (\"Mapa `{f['Mapa']}`\")")
     return erros
 
 
@@ -234,7 +238,7 @@ def main():
         c["deps"] = [d for d in obrig if d in cartoes and d != i]
         if i != "PC-01" and "PC-01" not in c["deps"] and not c["deps"]:
             c["deps"] = ["PC-01"]
-        c["externa"] = bool(re.search(r"fases com arte|mapas", c["dep_texto"]))
+        c["externa"] = bool(re.search(r"fases com arte", c["dep_texto"]))
         if i not in estados:
             erros.append(f"{i}: não está na FILA.md")
     for i in estados:
