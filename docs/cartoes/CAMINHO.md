@@ -3,7 +3,7 @@
 Gerado por `Tools/conferir-cartoes.py` a partir da linha "Depende de" e do teto de tempo de cada cartão.
 Não editar à mão: mude os cartões e gere de novo (o CI confere que está em dia).
 
-- 81 cartões; somando os tetos, **238 h 15** de PC. O teto é o máximo, não a previsão.
+- 84 cartões; somando os tetos, **250 h 15** de PC. O teto é o máximo, não a previsão.
 - Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.
 
 ## Até a fatia vertical (etapa 1 do plano)
@@ -91,24 +91,27 @@ menor número. "Externa" é o que não é cartão (as fases com arte da etapa 3)
 | 58 | [PC-58](PC-58-continuar.md) | "Continuar?" | PC-26 | 1 h 30 | 202 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 59 | [PC-59](PC-59-vibracao-do-controle.md) | vibração do controle | PC-30 | 1 h | 203 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 60 | [PC-60](PC-60-aviso-pelas-costas.md) | aviso de golpe pelas costas | PC-49, PC-18 | 2 h | 205 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 61 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40 + externa | 3 h | 208 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 62 | [PC-62](PC-62-caminho-do-mestre.md) | Caminho do Mestre (novo jogo +) | PC-48, PC-17 | 1 h 30 | 210 h | nuvem pronta (C++ escrito, não compilado) |
-| 63 | [PC-63](PC-63-legendas-de-som.md) | legendas de som | PC-30 | 1 h 30 | 211 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 64 | [PC-64](PC-64-aprendiz-na-pausa.md) | Modo Aprendiz na pausa | PC-30, PC-26 | 1 h | 212 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 65 | [PC-65](PC-65-aparar.md) | aparar | PC-05, PC-18 | 2 h | 214 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 66 | [PC-66](PC-66-pisao.md) | pisão | PC-05, PC-11 | 2 h | 216 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 67 | [PC-67](PC-67-guarda-quebrada.md) | postura e guarda quebrada | PC-65 | 1 h 30 | 218 h | nuvem pronta (C++ escrito, não compilado) |
-| 68 | [PC-68](PC-68-quique.md) | quique na parede e no chão | PC-03, PC-05 | 2 h | 220 h | nuvem pronta (C++ escrito, não compilado) |
-| 69 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68 + externa | 4 h | 224 h | nuvem pronta (textos em rascunho) |
-| 70 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-68 + externa | 3 h | 227 h | nuvem pronta (C++ escrito, não compilado) |
-| 71 | [PC-71](PC-71-prologo-e-bruto-no-patio.md) | o prólogo no Novo jogo e o Bruto no Pátio | PC-27, PC-82 | 1 h | 228 h | nuvem pronta (C++ escrito, não compilado) |
-| 72 | [PC-72](PC-72-pronto-para-console.md) | pronto para console (o que dá para fazer sem o cadastro) | PC-01 | 1 h 30 | 229 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 73 | [PC-73](PC-73-conquistas-na-plataforma.md) | conquistas na plataforma e o jogo suspenso | PC-72 | 1 h | 230 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 74 | [PC-74](PC-74-desenho-dos-botoes.md) | o desenho dos botões de cada aparelho | PC-25, PC-73 | 1 h 30 | 232 h | nuvem pronta (C++ escrito, não compilado) |
-| 75 | [PC-75](PC-75-aviso-de-salvando.md) | gravar sem travar e o aviso de "salvando" | PC-72, PC-74 | 1 h | 233 h | nuvem pronta (C++ escrito, não compilado) |
-| 76 | [PC-76](PC-76-lista-de-golpes-e-controles-no-console.md) | a lista de golpes com o desenho dos botões, e os controles sem teclado no console | PC-74 | 1 h | 234 h | nuvem pronta (C++ escrito, não compilado) |
-| 77 | [PC-77](PC-77-confirmar-no-switch.md) | confirmar e voltar onde a plataforma manda (Switch 2) | PC-74 | 45 min | 234 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 78 | [PC-78](PC-78-perfil-portatil.md) | o perfil portátil (Switch 2) para os efeitos | PC-11 | 1 h | 235 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 79 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 236 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 80 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 237 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 81 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 238 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 61 | [PC-62](PC-62-caminho-do-mestre.md) | Caminho do Mestre (novo jogo +) | PC-48, PC-17 | 1 h 30 | 207 h | nuvem pronta (C++ escrito, não compilado) |
+| 62 | [PC-63](PC-63-legendas-de-som.md) | legendas de som | PC-30 | 1 h 30 | 208 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 63 | [PC-64](PC-64-aprendiz-na-pausa.md) | Modo Aprendiz na pausa | PC-30, PC-26 | 1 h | 209 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 64 | [PC-65](PC-65-aparar.md) | aparar | PC-05, PC-18 | 2 h | 211 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 65 | [PC-66](PC-66-pisao.md) | pisão | PC-05, PC-11 | 2 h | 213 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 66 | [PC-67](PC-67-guarda-quebrada.md) | postura e guarda quebrada | PC-65 | 1 h 30 | 215 h | nuvem pronta (C++ escrito, não compilado) |
+| 67 | [PC-68](PC-68-quique.md) | quique na parede e no chão | PC-03, PC-05 | 2 h | 217 h | nuvem pronta (C++ escrito, não compilado) |
+| 68 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68 + externa | 4 h | 221 h | nuvem pronta (textos em rascunho) |
+| 69 | [PC-71](PC-71-prologo-e-bruto-no-patio.md) | o prólogo no Novo jogo e o Bruto no Pátio | PC-27, PC-82 | 1 h | 222 h | nuvem pronta (C++ escrito, não compilado) |
+| 70 | [PC-72](PC-72-pronto-para-console.md) | pronto para console (o que dá para fazer sem o cadastro) | PC-01 | 1 h 30 | 223 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 71 | [PC-73](PC-73-conquistas-na-plataforma.md) | conquistas na plataforma e o jogo suspenso | PC-72 | 1 h | 224 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 72 | [PC-74](PC-74-desenho-dos-botoes.md) | o desenho dos botões de cada aparelho | PC-25, PC-73 | 1 h 30 | 226 h | nuvem pronta (C++ escrito, não compilado) |
+| 73 | [PC-75](PC-75-aviso-de-salvando.md) | gravar sem travar e o aviso de "salvando" | PC-72, PC-74 | 1 h | 227 h | nuvem pronta (C++ escrito, não compilado) |
+| 74 | [PC-76](PC-76-lista-de-golpes-e-controles-no-console.md) | a lista de golpes com o desenho dos botões, e os controles sem teclado no console | PC-74 | 1 h | 228 h | nuvem pronta (C++ escrito, não compilado) |
+| 75 | [PC-77](PC-77-confirmar-no-switch.md) | confirmar e voltar onde a plataforma manda (Switch 2) | PC-74 | 45 min | 228 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 76 | [PC-78](PC-78-perfil-portatil.md) | o perfil portátil (Switch 2) para os efeitos | PC-11 | 1 h | 229 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 77 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 230 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 78 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 231 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 79 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 232 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 80 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | a Floresta Viva em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 236 h 15 | a fazer (só mapa, sem C++ novo) |
+| 81 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | o Poço das Almas em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 240 h 15 | a fazer (só mapa, sem C++ novo) |
+| 82 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 244 h 15 | a fazer (só mapa, sem C++ novo) |
+| 83 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 247 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 84 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-08, PC-83, PC-84, PC-85, PC-68 | 3 h | 250 h 15 | nuvem pronta (C++ escrito, não compilado) |

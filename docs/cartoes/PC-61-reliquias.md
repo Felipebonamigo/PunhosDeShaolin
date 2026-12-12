@@ -7,7 +7,7 @@ jogo não zera) e se lê no bestiário, numa aba "Relíquias", com "???" até ac
 da Memória" (agora são 32).
 **O que o Felipe vê:** captura da aba "Relíquias" com 3 achadas e o resto "???"; vídeo de 15 s achando uma na fase 1.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-40 (bestiário) e os mapas das fases montados.
+**Depende de:** PC-40 (bestiário), PC-08 (o Pátio) e PC-83, PC-84 e PC-85 (os mapas das outras fases, mesmo em blocos cinzas) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSReliquias.*`: a tabela, guardar sem repetir, contar por fase, a linha `reliquia.<id>=1` no

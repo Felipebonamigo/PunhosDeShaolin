@@ -151,9 +151,10 @@ entra para o golpe final.
 | 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, raio da tempestade, vitrais, o círculo do ritual |
 
 As ondas de cada fase estão em `Data/Ondas.csv`. Cada uma dispara quando o grupo passa a distância dela no eixo da
-fase (coluna `Distancia`, contada pelo diretor da fase): não há volume de gatilho no mapa.
+fase (coluna `Distancia`, contada pelo diretor da fase): não há volume de gatilho no mapa. A planta de cada fase
+(arenas, quem vem, armadilhas, relíquias e armas), gerada das tabelas, está em `docs/plantas-das-fases.md`.
 
-As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`). Inimigo comum arremessado ou
+As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`; a coluna `Fases` diz onde cada uma vai). Inimigo comum arremessado ou
 lançado nas estacas, no abismo, nos espetos ou da beirada morre na hora; chefe e monge só levam o dano. Andando, o
 braseiro e os espetos ferem pouco e as raízes prendem. O sino, quando alguém bate nele, deixa tontos os inimigos em
 volta (prontos para a finalização). O raio cai de tempos em tempos onde a marca acende. Quem jogou ganha pontos e chi

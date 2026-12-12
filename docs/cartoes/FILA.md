@@ -88,6 +88,9 @@ A ordem que respeita as dependências, com as horas até a fatia vertical, está
 | [PC-80](PC-80-texto-do-portatil.md) | Texto maior para quem joga a primeira vez no portátil (Switch 2), simulado com -Perfil=portatil | nuvem pronta (C++ escrito, não compilado) |
 | [PC-81](PC-81-salvo-que-nao-se-le.md) | Salvo que não se deixa ler não é apagado: aviso no menu, sem gravar por cima; o estragado ganha cópia | nuvem pronta (C++ escrito, não compilado) |
 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | Vídeo de 60 s: o Long contra um Bruto que aguenta os socos leves e dois Arqueiros atirando de longe; o Feiticeiro lançando a caveira | a fazer (só Blueprint e arte, sem C++ novo) |
+| [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Floresta Viva inteira em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
+| [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Poço das Almas inteiro em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
+| [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 
 Reserva (escrever o cartão quando o anterior fechar):
 - PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.

@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 12/12/2026: as fases 2 a 4 em blocos cinzas (PC-83 a PC-85)
+- Nenhum cartão montava os mapas da Floresta, do Poço e da Torre (o PC-13 deixou as arenas "para os cartões das
+  fases", que não existiam). `Tools/gerar-plantas-das-fases.py` (no CI) gera `docs/plantas-das-fases.md` das tabelas:
+  onde cada onda tranca, quem vem com 1 e 4 jogadores (nenhuma passa de 8), cenas, armadilhas, relíquias e armas.
+- `Data/Armadilhas.csv` ganhou a coluna `Fases` (lida e testada no núcleo: 5027 conferências). Cartões PC-83 a
+  PC-85; o PC-61 e o PC-70 passam a depender deles. O conferidor de cartões reprova mapa de fase sem cartão.
+
 ## 11/12/2026: o caminho do PC e o Bruto e o Arqueiro (PC-82)
 - `Tools/conferir-cartoes.py` (também no CI) confere as dependências dos cartões e gera `docs/cartoes/CAMINHO.md`:
   a ordem para o PC e as horas (fatia vertical em 9 cartões, até 35 h 30; os 81 somam até 238 h 15).

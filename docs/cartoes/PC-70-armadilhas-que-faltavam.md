@@ -14,7 +14,7 @@ pô-las nos mapas, com malha, efeito e som, e sentir:
 **O que o Felipe vê:** vídeo de 30 s com as cinco: um inimigo rolando a escadaria, o tronco atropelando três, um
 inimigo enroscado nas correntes e finalizado, o vitral estourando, e o ritual pulsando na luta do chefe.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** as fases com arte (os mapas de cada capítulo) e o PC-68 (quique) compilado.
+**Depende de:** PC-08 (o Pátio), PC-83, PC-84 e PC-85 (os mapas das outras fases, em blocos cinzas bastam; os blocos laranja marcam onde vão estas armadilhas) e PC-68 (quique) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSArmadilha.*`: colunas novas em `Data/Armadilhas.csv` (`PrendeNoVoo`, `Desce`, `Quebra`, `Rola`),

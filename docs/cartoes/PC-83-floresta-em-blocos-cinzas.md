@@ -1,0 +1,48 @@
+# PC-83: a Floresta Viva em blocos cinzas
+
+**Objetivo:** a fase 2 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 3
+do plano: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos
+chefes "para os cartões das fases", e eles não existiam. A planta está pronta em `docs/plantas-das-fases.md`
+(gerada das tabelas): onde cada onda tranca, quem vem nela, as cenas, as armadilhas, as relíquias e as armas.
+**O que o Felipe vê:** vídeo de 3 a 4 min jogando a fase inteira com o Long, das ondas à Grão-Presa, e 60 s da onda
+maior com 4 jogadores.
+**Teto de tempo:** 4 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
+**Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (a Grão-Presa), PC-15 (o Lobo-Raiz), PC-16 (as armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
+
+## O que a nuvem já escreveu (compilar e conferir, não reescrever)
+- Nada de C++ novo: o diretor da fase lê `Data/Fases.csv` e `Data/Ondas.csv`; as ondas disparam pela distância, sem
+  volume de gatilho no mapa.
+- `docs/plantas-das-fases.md`, seção "Fase 2": 100 m de caminho, as arenas, quem vem com 1 e com 4
+  jogadores (nenhuma onda passa de 8 em tela), as armadilhas da fase (`Data/Armadilhas.csv`, coluna `Fases`).
+
+## Passos
+1. Mapa `L_Fase2_Floresta` em blocos cinzas (BSP ou as formas básicas do editor): trilha de bambuzal que se abre em clareiras: cada arena numa clareira, a trilha entre elas mais estreita (6 a 8 m). Chão de 0 a 100 m no
+   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. Luz simples que já diga o lugar:
+   névoa baixa e uma luz verde, fraca, da corrupção, vindo do fundo.
+2. `BP_DiretorDaFase` no começo, `Fase` = 2, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
+   `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.
+3. Armadilhas: as Estacas de Bambu e as Raízes que Prendem (PC-16), cada uma dentro de uma arena, à beira do caminho (onde dá para jogar o inimigo nela).
+   Para os Troncos Rolando (PC-70): deixar uma encosta livre ao lado de uma arena, marcada com um bloco laranja.
+4. Armas no chão e os pontos das relíquias da planta (a relíquia em si é do PC-61): blocos amarelos onde vão ficar.
+5. Jogar a fase inteira e conferir:
+   - o log não mostra "sem Blueprint" para nenhum inimigo da fase;
+   - cada onda tranca onde a planta diz, e a arena cabe na tela com o cerco à vista;
+   - a fase conclui só depois da Grão-Presa, no fim do caminho;
+   - 60 fps com a onda maior e 4 jogadores.
+6. Ajustar `Data/Ondas.csv` (distâncias) e `Data/Fases.csv` (comprimento) ao mapa real se precisar; depois,
+   `python3 Tools/gerar-plantas-das-fases.py` (o CI falha se a planta ficar fora de dia). Anotar no diário.
+7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-83/fase-2.mp4`.
+
+## Regras
+- É bloco cinza: nada de arte de verdade agora; a arte da fase é a etapa 3, depois de o ritmo passar.
+- **Originalidade:** o lugar é o da bíblia (seção 8), nada de cenário copiado de outro jogo.
+- Nada pago. Assets só no repositório de arte.
+
+## Critério de pronto
+- Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
+- As conferências do passo 5 passam, jogando; a planta em dia com as tabelas.
+- Vídeo e diário com os valores ajustados.
+- Em uma linha no diário: o ritmo da fase está bom? Onde cansa, onde falta luta.
+
+## Diário
+(o PC escreve aqui)

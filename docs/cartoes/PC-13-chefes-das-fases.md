@@ -9,7 +9,7 @@ de cada um, a fuga, a finalização da Grão-Presa, a rendição do Gigante, a t
 monges, e o mesmo Conjunto no solo (o outro monge entra).
 **Teto de tempo:** 10 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-07 (Mestre Sombra) e PC-12 (finalizações) fechados. As arenas de cada fase ficam para os cartões
-das fases; aqui basta o `L_Treino`.
+das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - `Data/Chefes.csv` (lida no Play): quando muda (`FuriaEm`), grito (tempo, raio, empurrão), rapidez, investida e
