@@ -58,7 +58,11 @@ struct FArmadilha
     int PontosDeEstilo = 0;         // para quem jogou
     int ChiDeEstilo = 0;
     bool AfetaMonges = true;        // falso: só inimigos (o monge sabe onde pisa)
+    std::vector<int> Fases;         // em que fases ela é posta (bíblia, seção 8; 0 = Sala de Treino)
 };
+
+// A armadilha é posta nesta fase (coluna Fases)?
+bool ArmadilhaNaFase(const FArmadilha& Armadilha, int Fase);
 
 std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::string>& Erros);
 const FArmadilha* AcharArmadilha(const std::vector<FArmadilha>& Todas, const std::string& Id);

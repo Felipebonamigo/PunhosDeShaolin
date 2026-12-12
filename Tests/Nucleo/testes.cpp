@@ -5305,6 +5305,46 @@ void LeituraDoSalvo()
         && PodeGravarPorCima(EResultadoDaLeitura::Estragado));
 }
 
+void ArmadilhasPorFase()
+{
+    CasoAtual = "Armadilhas por fase (bíblia, seção 8)";
+    std::vector<std::string> Erros;
+    const std::vector<FArmadilha> Todas = LerArmadilhas(LerArquivo("Data/Armadilhas.csv"), Erros);
+    CONFERIR(Erros.empty());
+    // Cada fase tem as suas; todas vão para a Sala de Treino.
+    const char* PorFase[5][4] = {
+        {nullptr, nullptr, nullptr, nullptr},
+        {"braseiro", "sino", "escadaria", nullptr},
+        {"estacas", "raizes", "troncos", nullptr},
+        {"abismo", "espetos", "correntes", nullptr},
+        {"beirada", "raio", "vitral", "ritual"},
+    };
+    int Contadas = 0;
+    for (int Fase = 1; Fase <= 4; ++Fase)
+    {
+        for (const char* Id : PorFase[Fase])
+        {
+            if (!Id) continue;
+            const FArmadilha* A = AcharArmadilha(Todas, Id);
+            CONFERIR(A != nullptr);
+            if (!A) continue;
+            ++Contadas;
+            CONFERIR(ArmadilhaNaFase(*A, Fase));
+            CONFERIR(ArmadilhaNaFase(*A, 0));
+            for (int Outra = 1; Outra <= 4; ++Outra)
+                if (Outra != Fase) CONFERIR(!ArmadilhaNaFase(*A, Outra));
+        }
+    }
+    CONFERIR(Contadas == static_cast<int>(Todas.size()));
+    // Fase ilegível é erro; sem a coluna, a armadilha não está em fase nenhuma (e ainda se lê).
+    std::vector<std::string> ErrosRuins;
+    LerArmadilhas("Name,Recarga,Fases\nx,1,1 dois\n", ErrosRuins);
+    CONFERIR(ErrosRuins.size() == 1);
+    std::vector<std::string> ErrosSem;
+    const std::vector<FArmadilha> Sem = LerArmadilhas("Name,Recarga\nx,1\n", ErrosSem);
+    CONFERIR(ErrosSem.empty() && Sem.size() == 1 && Sem[0].Fases.empty());
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5396,7 +5436,7 @@ int main()
     DesenhosNasOpcoes();
     LimitesPadraoSaoOsDoSangue();
     OpcoesDoPortatil();
-    LeituraDoSalvo();
+    LeituraDoSalvo(); ArmadilhasPorFase();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

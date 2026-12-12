@@ -1,14 +1,14 @@
-Name,Nome,Natureza,DanoNoVoo,MataNoVoo,DanoAndando,PrendeAndando,Recarga,RaioDoTonto,TontoPor,Ciclo,Aviso,DanoDoRaio,PontosDeEstilo,ChiDeEstilo,AfetaMonges,PrendeNoVoo,Desce,Quebra,Rola
-braseiro,Braseiro,fogo,18,False,4,0,1,0,0,0,0,0,300,10,True,0,0,False,0
-sino,Sino do Templo,pancada,15,False,0,0,1.5,500,2,0,0,0,400,10,True,0,0,False,0
-estacas,Estacas de Bambu,corte,30,True,0,0,1,0,0,0,0,0,500,15,False,0,0,False,0
-raizes,Raízes que Prendem,pancada,0,False,0,1.2,4,0,0,0,0,0,0,0,True,0,0,False,0
-abismo,Abismo,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True,0,0,False,0
-espetos,Espetos,corte,30,True,6,0,1,0,0,0,0,0,500,15,True,0,0,False,0
-beirada,Beirada da Torre,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True,0,0,False,0
-raio,Raio da Tempestade,fogo,0,False,0,0,1,0,0,7,1.2,20,0,0,True,0,0,False,0
-escadaria,Escadaria do Templo,pancada,5,False,0,0,0.35,0,0,0,0,0,250,8,True,0,900,False,0
-troncos,Troncos Rolando,pancada,0,False,0,0,1,0,0,9,1.5,22,0,0,True,0,0,False,2.5
-correntes,Correntes Penduradas,pancada,10,False,0,0,3,0,0,0,0,0,350,10,True,2,0,False,0
-vitral,Vitral da Torre,corte,25,False,0,0,1,0,0,0,0,0,400,12,True,0,0,True,0
-ritual,Círculo do Ritual,fogo,0,False,0,0,1,0,0,10,2,25,0,0,True,0,0,False,0
+Name,Nome,Natureza,DanoNoVoo,MataNoVoo,DanoAndando,PrendeAndando,Recarga,RaioDoTonto,TontoPor,Ciclo,Aviso,DanoDoRaio,PontosDeEstilo,ChiDeEstilo,AfetaMonges,PrendeNoVoo,Desce,Quebra,Rola,Fases
+braseiro,Braseiro,fogo,18,False,4,0,1,0,0,0,0,0,300,10,True,0,0,False,0,0 1
+sino,Sino do Templo,pancada,15,False,0,0,1.5,500,2,0,0,0,400,10,True,0,0,False,0,0 1
+estacas,Estacas de Bambu,corte,30,True,0,0,1,0,0,0,0,0,500,15,False,0,0,False,0,0 2
+raizes,Raízes que Prendem,pancada,0,False,0,1.2,4,0,0,0,0,0,0,0,True,0,0,False,0,0 2
+abismo,Abismo,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True,0,0,False,0,0 3
+espetos,Espetos,corte,30,True,6,0,1,0,0,0,0,0,500,15,True,0,0,False,0,0 3
+beirada,Beirada da Torre,pancada,40,True,0,0,2,0,0,0,0,0,600,20,True,0,0,False,0,0 4
+raio,Raio da Tempestade,fogo,0,False,0,0,1,0,0,7,1.2,20,0,0,True,0,0,False,0,0 4
+escadaria,Escadaria do Templo,pancada,5,False,0,0,0.35,0,0,0,0,0,250,8,True,0,900,False,0,0 1
+troncos,Troncos Rolando,pancada,0,False,0,0,1,0,0,9,1.5,22,0,0,True,0,0,False,2.5,0 2
+correntes,Correntes Penduradas,pancada,10,False,0,0,3,0,0,0,0,0,350,10,True,2,0,False,0,0 3
+vitral,Vitral da Torre,corte,25,False,0,0,1,0,0,0,0,0,400,12,True,0,0,True,0,0 4
+ritual,Círculo do Ritual,fogo,0,False,0,0,1,0,0,10,2,25,0,0,True,0,0,False,0,0 4

@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <sstream>
 
 namespace PDS
 {
@@ -67,6 +69,18 @@ std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::s
             else if (Coluna == "Desce") Ok = LerNumeroDoCsv(V, A.Desce) && Ok;
             else if (Coluna == "Quebra") Ok = LerBooleanoDoCsv(V, A.Quebra) && Ok;
             else if (Coluna == "Rola") Ok = LerNumeroDoCsv(V, A.Rola) && Ok;
+            else if (Coluna == "Fases")
+            {
+                std::istringstream Partes(V);
+                std::string Parte;
+                while (Partes >> Parte)
+                {
+                    char* Fim = nullptr;
+                    const long Fase = std::strtol(Parte.c_str(), &Fim, 10);
+                    if (!Fim || *Fim != '\0' || Fase < 0 || Fase > 99) { Ok = false; Problema = "fase ilegível: " + Parte; break; }
+                    A.Fases.push_back(static_cast<int>(Fase));
+                }
+            }
         }
         if (Ok && A.Id.empty()) { Ok = false; Problema = "sem id"; }
         if (Ok && A.Recarga <= 0.f) { Ok = false; Problema = "recarga tem de ser positiva"; }
@@ -85,6 +99,11 @@ std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::s
         Todas.push_back(A);
     }
     return Todas;
+}
+
+bool ArmadilhaNaFase(const FArmadilha& Armadilha, int Fase)
+{
+    return std::find(Armadilha.Fases.begin(), Armadilha.Fases.end(), Fase) != Armadilha.Fases.end();
 }
 
 const FArmadilha* AcharArmadilha(const std::vector<FArmadilha>& Todas, const std::string& Id)
