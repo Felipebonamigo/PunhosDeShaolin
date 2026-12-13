@@ -2,6 +2,8 @@
 
 Estado: **pré-produção começou em 08/12/2026**. Decidido pelo Felipe: Unreal Engine 5.8, PC e consoles (09/12/2026), repositório público
 (por isso a arte fica fora dele: `docs/arte-fora-do-git.md`). O dia a dia está em `docs/estado-atual.md`.
+Como seguir daqui até o jogo pronto (etapas, portões e decisões) está em `docs/plano-de-producao.md`, proposta de
+13/12/2026 para o Felipe aprovar.
 
 ## 1. O que queremos
 

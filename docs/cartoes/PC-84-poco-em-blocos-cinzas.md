@@ -16,8 +16,10 @@ maior com 4 jogadores.
   jogadores (nenhuma onda passa de 8 em tela), as armadilhas da fase (`Data/Armadilhas.csv`, coluna `Fases`).
 
 ## Passos
-1. Mapa `L_Fase3_Poco` em blocos cinzas (BSP ou as formas básicas do editor): galeria que desce em rampa, com a beira do abismo de um lado nas arenas; a arena do Gigante é a mais larga (12 m). Chão de 0 a 105 m no
-   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. Luz simples que já diga o lugar:
+1. Mapa `L_Fase3_Poco` em blocos cinzas (BSP ou as formas básicas do editor): galeria reta e plana de caverna, com a beira do abismo de um lado nas arenas (o fundo desce só à vista); a arena do Gigante é a mais larga (12 m). Chão de 0 a 105 m no
+   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
+   diretor: sem curva, rampa nem escada no caminho enquanto o "caminho com curva e desnível" do
+   `docs/plano-de-producao.md` (mudança C) não existir; o desnível fica só no que se vê em volta. Luz simples que já diga o lugar:
    escuro de caverna, só a luz azul das almas e umas tochas raras.
 2. `BP_DiretorDaFase` no começo, `Fase` = 3, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.

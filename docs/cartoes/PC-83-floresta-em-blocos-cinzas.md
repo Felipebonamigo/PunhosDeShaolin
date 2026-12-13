@@ -17,7 +17,9 @@ maior com 4 jogadores.
 
 ## Passos
 1. Mapa `L_Fase2_Floresta` em blocos cinzas (BSP ou as formas básicas do editor): trilha de bambuzal que se abre em clareiras: cada arena numa clareira, a trilha entre elas mais estreita (6 a 8 m). Chão de 0 a 100 m no
-   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. Luz simples que já diga o lugar:
+   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
+   diretor: sem curva, rampa nem escada no caminho enquanto o "caminho com curva e desnível" do
+   `docs/plano-de-producao.md` (mudança C) não existir; o desnível fica só no que se vê em volta. Luz simples que já diga o lugar:
    névoa baixa e uma luz verde, fraca, da corrupção, vindo do fundo.
 2. `BP_DiretorDaFase` no começo, `Fase` = 2, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.

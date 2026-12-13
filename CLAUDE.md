@@ -3,7 +3,8 @@
 Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2.
 Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
 
-O plano geral está em `docs/PLANO.md`, o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
+O plano geral está em `docs/PLANO.md` (e o de produção, proposta de 13/12/2026 que espera a aprovação do Felipe, em
+`docs/plano-de-producao.md`), o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
 O protótipo jogável em 2D, que deu origem às regras e aos números, está em `web/`.
 
 ## Idioma

@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 13/12/2026: plano de produção (proposta, espera o Felipe)
+- `docs/plano-de-producao.md`: como seguir até um jogo muito bem feito e fotorrealista. Três mudanças de rumo: parar
+  de criar sistema novo e compilar; provar a qualidade num "canto bonito" de 30 a 60 s antes do resto; dar forma às
+  fases. Sete etapas com portão. Até ele aprovar, nenhum sistema de jogo novo na nuvem.
+- Achados ao escrever: toda fase é hoje um corredor reto e plano (o diretor mede numa linha reta), e a ponte não
+  tem a camada do corpo (golpe que alcança o alvo, reação física, pés firmes). PC-83 a PC-85 corrigidos: pediam
+  rampa e escada em espiral.
+
 ## 12/12/2026: as fases 2 a 4 em blocos cinzas (PC-83 a PC-85)
 - Nenhum cartão montava os mapas da Floresta, do Poço e da Torre (o PC-13 deixou as arenas "para os cartões das
   fases", que não existiam). `Tools/gerar-plantas-das-fases.py` (no CI) gera `docs/plantas-das-fases.md` das tabelas:
