@@ -1,0 +1,126 @@
+// PUNHOS DE SHAOLIN — a camada do corpo (Nucleo/PDSCorpo.h): o golpe chega ao alvo e o corpo atingido cede onde
+// apanhou. Quanto andar, para onde girar, quanto a física manda e por quanto tempo são do núcleo. Aqui:
+//   - o ajuste do golpe vai para o Motion Warping do lutador (alvo `NomeDoAlvo`). A montagem do golpe precisa de
+//     uma janela de Motion Warping com esse nome no preparo (Skew Warp, "Ignore Z Axis" ligado). Sem a janela, nada
+//     muda: o golpe sai como antes;
+//   - a reação liga a física por baixo do osso da parte atingida, misturada com a animação, com as molas da
+//     animação física puxando de volta para a pose, e se desliga sozinha;
+//   - o morto cai solto (boneco de pano), menos o monge (renasce), o chefe (tem cena) e quem morre na finalização
+//     (a animação em par já termina no chão).
+// Desligável por lutador (bAjustarGolpe, bReagirComFisica, bBonecoDePanoNaMorte) e por todos, no console:
+// `pds.Corpo 0` (para comparar com e sem, no canto bonito).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Engine/EngineTypes.h"
+#include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "PDSCorpo.h"
+#include "PDSTipos.h"
+#include "PDSComponenteCorpo.generated.h"
+
+class ACharacter;
+class UMotionWarpingComponent;
+class UPDSComponenteCombate;
+class USkeletalMeshComponent;
+
+UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
+class PUNHOSDESHAOLIN_API UPDSComponenteCorpo : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    UPDSComponenteCorpo();
+
+    // ── Ajuste do golpe ──
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Ajuste")
+    bool bAjustarGolpe = true;
+
+    // O nome da janela de Motion Warping nas montagens dos golpes.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Ajuste")
+    FName NomeDoAlvo = TEXT("Alvo");
+
+    // ── Reação ──
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    bool bReagirComFisica = true;
+
+    // Os ossos de cada parte (os do esqueleto da Epic, que o MetaHuman também usa). A física liga deste osso para
+    // baixo na hierarquia: no peito, o tronco de cima, os braços e a cabeça balançam juntos.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FName OssoDaCabeca = TEXT("neck_01");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FName OssoDoPeito = TEXT("spine_03");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FName OssoDaBarriga = TEXT("spine_01");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FName OssoDaPernaEsquerda = TEXT("thigh_l");
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FName OssoDaPernaDireita = TEXT("thigh_r");
+
+    // Ajuste fino por lutador, por cima do núcleo (o Bruto cede menos, o Sombra mais).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação", meta = (ClampMin = "0", ClampMax = "2"))
+    float MultiplicadorDoPeso = 1.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação", meta = (ClampMin = "0", ClampMax = "3"))
+    float MultiplicadorDoImpulso = 1.f;
+
+    // As molas que puxam a parte de volta para a pose da animação enquanto ela cede.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Reação")
+    FPhysicalAnimationData MolasDaReacao;
+
+    // ── Morte ──
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte")
+    bool bBonecoDePanoNaMorte = true;
+
+    // Depois de quanto tempo o corpo solto dorme na física (para de custar; volta se algo o empurrar). Os mortos
+    // ficam no chão a fase inteira: sem isto, cada um seguiria simulando.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte", meta = (ClampMin = "1", ClampMax = "30"))
+    float SegundosAteAquietar = 5.f;
+
+    // O corpo já está solto (boneco de pano).
+    UFUNCTION(BlueprintPure, Category = "Corpo")
+    bool EstaSolto() const { return bSolto; }
+
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    UFUNCTION()
+    void QuandoIniciarGolpe(FName Golpe, bool bEspecial);
+
+    UFUNCTION()
+    void QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
+
+    void Ceder(const PDS::Regras::FReacaoDoCorpo& Reacao);
+    void PararDeCeder();
+    void Soltar(const PDS::Regras::FReacaoDoCorpo& Reacao);
+    bool PodeSoltar() const;
+    FName OssoDa(PDS::Regras::EParteDoCorpo Parte, bool bPelaDireita) const;
+    ACharacter* GetPersonagem() const;
+    USkeletalMeshComponent* GetMalha() const;
+
+    UPROPERTY()
+    TObjectPtr<UPDSComponenteCombate> Combate;
+
+    UPROPERTY()
+    TObjectPtr<UMotionWarpingComponent> Ajuste;
+
+    UPROPERTY()
+    TObjectPtr<UPhysicalAnimationComponent> AnimacaoFisica;
+
+    FName OssoCedendo;
+    float PesoNoComeco = 0.f;
+    float TempoCedendo = 0.f;
+    float DuracaoCedendo = 0.f;
+    TEnumAsByte<ECollisionEnabled::Type> ColisaoAntes = ECollisionEnabled::QueryOnly;
+    bool bSolto = false;
+    float TempoSolto = 0.f;
+    bool bAvisouOsso = false;
+};

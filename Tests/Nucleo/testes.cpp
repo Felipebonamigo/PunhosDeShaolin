@@ -5491,6 +5491,8 @@ void CamadaDoCorpo()
     const FReacaoDoCorpo Morto = ReagirNoCorpo(P);
     CONFERIR(Morto.BonecoDePano && !Morto.Fisica);
     CONFERIR(std::fabs(Morto.Impulso.X + ImpulsoDaMorteMinimo) < 0.01f);
+    CONFERIR(std::fabs(Morto.Subida - ImpulsoDaMorteMinimo * SubidaDaMorte) < 0.01f);
+    CONFERIR(Fraco.Subida == 0.f);
     P.Dano = 1000.f;
     CONFERIR(std::fabs(ReagirNoCorpo(P).Impulso.X + ImpulsoDaMorteMaximo) < 0.01f);
     // Sem direção (os dois no mesmo ponto): para trás de quem apanhou, sem dividir por zero.

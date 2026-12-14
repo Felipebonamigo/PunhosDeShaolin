@@ -68,6 +68,7 @@ constexpr float ImpulsoDoCorpoMaximo = 600.f;
 constexpr float ImpulsoDaMortePorDano = 25.f;   // cm/s no corpo solto, por ponto de dano
 constexpr float ImpulsoDaMorteMinimo = 300.f;
 constexpr float ImpulsoDaMorteMaximo = 1200.f;
+constexpr float SubidaDaMorte = 0.35f;          // o corpo solto sobe esta fração do impulso
 
 struct FPancada
 {
@@ -88,6 +89,7 @@ struct FReacaoDoCorpo
     float Peso = 0.f;           // 0 a 1, no começo; desce até 0 na Duracao
     float Duracao = 0.f;        // s
     FPlano Impulso;             // cm/s, para longe de quem bateu
+    float Subida = 0.f;         // cm/s para cima (só o corpo solto)
 };
 
 FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada);

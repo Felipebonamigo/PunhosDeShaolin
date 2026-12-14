@@ -116,6 +116,7 @@ FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada)
         R.BonecoDePano = true;
         const float Forca = std::min(std::max(Dano * ImpulsoDaMortePorDano, ImpulsoDaMorteMinimo), ImpulsoDaMorteMaximo);
         R.Impulso = FPlano{ Longe.X * Forca, Longe.Y * Forca };
+        R.Subida = Forca * SubidaDaMorte;
         return R;
     }
     case EReacao::Bloqueou:

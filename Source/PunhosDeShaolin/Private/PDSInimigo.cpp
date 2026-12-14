@@ -17,6 +17,9 @@
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
+#include "PDSComponenteCorpo.h"
+#include "MotionWarpingComponent.h"
+#include "PhysicsEngine/PhysicalAnimationComponent.h"
 #include "PDSCerco.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
@@ -84,6 +87,9 @@ APDSInimigo::APDSInimigo()
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
     Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
     Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
+    Corpo = CreateDefaultSubobject<UPDSComponenteCorpo>(TEXT("Corpo"));
+    AjusteDoGolpe = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("AjusteDoGolpe"));
+    AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
     Combate->Lutador = IdDoLutador;
     Combate->Lado = EPDSLado::Inimigo;
     Combate->VidaMaxima = 30.f;

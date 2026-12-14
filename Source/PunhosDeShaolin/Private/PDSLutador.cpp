@@ -20,6 +20,9 @@
 #include "PDSControleDoJogador.h"
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
+#include "PDSComponenteCorpo.h"
+#include "MotionWarpingComponent.h"
+#include "PhysicsEngine/PhysicalAnimationComponent.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 #include "PDSSubsistemaLuta.h"
@@ -70,6 +73,9 @@ APDSLutador::APDSLutador()
     Combate = CreateDefaultSubobject<UPDSComponenteCombate>(TEXT("Combate"));
     Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
     Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
+    Corpo = CreateDefaultSubobject<UPDSComponenteCorpo>(TEXT("Corpo"));
+    AjusteDoGolpe = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("AjusteDoGolpe"));
+    AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
 }
 
 void APDSLutador::NotifyControllerChanged()

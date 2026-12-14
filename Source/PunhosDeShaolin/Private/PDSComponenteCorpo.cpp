@@ -1,0 +1,323 @@
+// PUNHOS DE SHAOLIN — a camada do corpo. Ver PDSComponenteCorpo.h.
+#include "PDSComponenteCorpo.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "MotionWarpingComponent.h"
+#include "PDSComponenteCombate.h"
+#include "PDSPisao.h"
+#include "PunhosDeShaolin.h"
+
+using namespace PDS::Regras;
+
+namespace
+{
+TAutoConsoleVariable<int32> CVarPDSCorpo(
+    TEXT("pds.Corpo"), 1,
+    TEXT("Camada do corpo (ajuste do golpe, reação com física, boneco de pano): 1 ligada, 0 desligada, para comparar."),
+    ECVF_Default);
+
+bool CorpoLigado()
+{
+    return CVarPDSCorpo.GetValueOnGameThread() != 0;
+}
+
+// Nome próprio (não "ParaNucleo"): no unity build os .cpp se juntam e os namespaces anônimos também.
+EReacao ReacaoDoCorpoNoNucleo(EPDSReacao Reacao)
+{
+    switch (Reacao)
+    {
+    case EPDSReacao::Bloqueou: return EReacao::Bloqueou;
+    case EPDSReacao::Atingido: return EReacao::Atingido;
+    case EPDSReacao::Lancado: return EReacao::Lancado;
+    case EPDSReacao::Malabarismo: return EReacao::Malabarismo;
+    case EPDSReacao::Derrubado: return EReacao::Derrubado;
+    case EPDSReacao::Aguentou: return EReacao::Aguentou;
+    case EPDSReacao::Morto: return EReacao::Morto;
+    }
+    return EReacao::Atingido;
+}
+} // namespace
+
+UPDSComponenteCorpo::UPDSComponenteCorpo()
+{
+    PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bStartWithTickEnabled = false;
+    // Molas firmes: a parte balança e volta, não fica mole como um boneco.
+    MolasDaReacao.bIsLocalSimulation = false;
+    MolasDaReacao.OrientationStrength = 1000.f;
+    MolasDaReacao.AngularVelocityStrength = 100.f;
+    MolasDaReacao.PositionStrength = 1000.f;
+    MolasDaReacao.VelocityStrength = 100.f;
+}
+
+void UPDSComponenteCorpo::BeginPlay()
+{
+    Super::BeginPlay();
+    AActor* Dono = GetOwner();
+    Combate = Dono ? Dono->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    if (!Combate)
+    {
+        return;
+    }
+    Combate->AoIniciarGolpe.AddDynamic(this, &UPDSComponenteCorpo::QuandoIniciarGolpe);
+    Combate->AoReceber.AddDynamic(this, &UPDSComponenteCorpo::QuandoReceber);
+    Ajuste = Dono->FindComponentByClass<UMotionWarpingComponent>();
+    AnimacaoFisica = Dono->FindComponentByClass<UPhysicalAnimationComponent>();
+    if (AnimacaoFisica)
+    {
+        AnimacaoFisica->SetSkeletalMeshComponent(GetMalha());
+    }
+    if (bAjustarGolpe && !Ajuste)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: sem UMotionWarpingComponent; o golpe não se ajusta ao alvo."), *GetNameSafe(Dono));
+    }
+}
+
+void UPDSComponenteCorpo::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (Combate)
+    {
+        Combate->AoIniciarGolpe.RemoveDynamic(this, &UPDSComponenteCorpo::QuandoIniciarGolpe);
+        Combate->AoReceber.RemoveDynamic(this, &UPDSComponenteCorpo::QuandoReceber);
+    }
+    Super::EndPlay(EndPlayReason);
+}
+
+ACharacter* UPDSComponenteCorpo::GetPersonagem() const
+{
+    return Cast<ACharacter>(GetOwner());
+}
+
+USkeletalMeshComponent* UPDSComponenteCorpo::GetMalha() const
+{
+    const ACharacter* Personagem = GetPersonagem();
+    return Personagem ? Personagem->GetMesh() : nullptr;
+}
+
+// ── Ajuste do golpe ──────────────────────────────────────────────────────────────────────
+void UPDSComponenteCorpo::QuandoIniciarGolpe(FName /*Golpe*/, bool /*bEspecial*/)
+{
+    AActor* Dono = GetOwner();
+    UWorld* Mundo = GetWorld();
+    if (!Dono || !Mundo || !Combate || !Ajuste)
+    {
+        return;
+    }
+    if (!bAjustarGolpe || !CorpoLigado())
+    {
+        Ajuste->RemoveWarpTarget(NomeDoAlvo);
+        return;
+    }
+    const FGolpe& Golpe = Combate->GetGolpeAtual();
+    const bool bPisao = Golpe.Id == IdDoPisao;
+    // Os adversários vivos, relativos a este lutador. Caído só conta para o pisão (o soco não mergulha no chão).
+    std::vector<FPlano> Relativos;
+    const FVector Aqui = Dono->GetActorLocation();
+    for (TActorIterator<APawn> It(Mundo); It; ++It)
+    {
+        const UPDSComponenteCombate* Outro = It->FindComponentByClass<UPDSComponenteCombate>();
+        if (!Outro || Outro == Combate || Outro->Lado == Combate->Lado || !Outro->EstaVivo())
+        {
+            continue;
+        }
+        if ((Outro->GetEstado() == EPDSEstado::Caido) != bPisao)
+        {
+            continue;
+        }
+        const FVector Rel = It->GetActorLocation() - Aqui;
+        Relativos.push_back(FPlano{ static_cast<float>(Rel.X), static_cast<float>(Rel.Y) });
+    }
+    const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+    const FAjusteDoGolpe Resultado = AjustarGolpe(Golpe, Relativos, FPlano{ static_cast<float>(Frente.X), static_cast<float>(Frente.Y) });
+    if (!Resultado.TemAlvo)
+    {
+        Ajuste->RemoveWarpTarget(NomeDoAlvo);
+        return;
+    }
+    const FVector Destino = Aqui + FVector(Resultado.Destino.X, Resultado.Destino.Y, 0.f);
+    Ajuste->AddOrUpdateWarpTargetFromLocationAndRotation(NomeDoAlvo, Destino, FRotator(0.f, Resultado.Rumo, 0.f));
+}
+
+// ── Reação ───────────────────────────────────────────────────────────────────────────────
+void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float /*VidaRestante*/)
+{
+    const AActor* Dono = GetOwner();
+    if (!Dono || !Combate || bSolto || !CorpoLigado())
+    {
+        return;
+    }
+    FPancada Pancada;
+    Pancada.Dano = Dano;
+    Pancada.Reacao = ReacaoDoCorpoNoNucleo(Reacao);
+    // A parte: a do golpe que está saindo de quem bateu. Projétil e arremesso não têm golpe na mão: o peito.
+    const UPDSComponenteCombate* Quem = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    Pancada.Parte = Quem && Quem->TemGolpe() ? ParteDoGolpe(Quem->GetGolpeAtual()) : EParteDoCorpo::Peito;
+    // De onde veio: de quem bateu (o projétil está onde acertou); sem origem, ao contrário do último acerto.
+    const FVector Aqui = Dono->GetActorLocation();
+    const FVector DeOnde = Origem ? (Origem->GetActorLocation() - Aqui) : -Combate->GetDirecaoDoUltimoAcerto() * 100.f;
+    Pancada.DeOnde = FPlano{ static_cast<float>(DeOnde.X), static_cast<float>(DeOnde.Y) };
+    const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+    Pancada.Frente = FPlano{ static_cast<float>(Frente.X), static_cast<float>(Frente.Y) };
+
+    const FReacaoDoCorpo Resultado = ReagirNoCorpo(Pancada);
+    if (Resultado.BonecoDePano)
+    {
+        if (PodeSoltar())
+        {
+            Soltar(Resultado);
+        }
+        return;
+    }
+    if (Resultado.Fisica && bReagirComFisica)
+    {
+        Ceder(Resultado);
+    }
+}
+
+FName UPDSComponenteCorpo::OssoDa(EParteDoCorpo Parte, bool bPelaDireita) const
+{
+    switch (Parte)
+    {
+    case EParteDoCorpo::Cabeca: return OssoDaCabeca;
+    case EParteDoCorpo::Peito: return OssoDoPeito;
+    case EParteDoCorpo::Barriga: return OssoDaBarriga;
+    case EParteDoCorpo::Pernas: return bPelaDireita ? OssoDaPernaDireita : OssoDaPernaEsquerda;
+    }
+    return OssoDoPeito;
+}
+
+void UPDSComponenteCorpo::Ceder(const FReacaoDoCorpo& Reacao)
+{
+    USkeletalMeshComponent* Malha = GetMalha();
+    if (!Malha)
+    {
+        return;
+    }
+    const FName Osso = OssoDa(Reacao.Parte, Reacao.PelaDireita);
+    if (Osso.IsNone() || !Malha->GetBodyInstance(Osso))
+    {
+        if (!bAvisouOsso)
+        {
+            bAvisouOsso = true;
+            UE_LOG(LogPunhos, Warning, TEXT("%s: o osso '%s' não tem corpo no Physics Asset; sem reação com física."),
+                *GetNameSafe(GetOwner()), *Osso.ToString());
+        }
+        return;
+    }
+    // Uma parte por vez: um golpe novo noutra parte termina a anterior.
+    if (!OssoCedendo.IsNone() && OssoCedendo != Osso)
+    {
+        PararDeCeder();
+    }
+    if (OssoCedendo.IsNone())
+    {
+        ColisaoAntes = Malha->GetCollisionEnabled();
+        if (ColisaoAntes != ECollisionEnabled::QueryAndPhysics)
+        {
+            Malha->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+        }
+    }
+    if (AnimacaoFisica)
+    {
+        AnimacaoFisica->ApplyPhysicalAnimationSettingsBelow(Osso, MolasDaReacao, true);
+    }
+    Malha->SetAllBodiesBelowSimulatePhysics(Osso, true, true);
+    PesoNoComeco = FMath::Clamp(Reacao.Peso * MultiplicadorDoPeso, 0.f, 1.f);
+    Malha->SetAllBodiesBelowPhysicsBlendWeight(Osso, PesoNoComeco, false, true);
+    Malha->AddImpulse(FVector(Reacao.Impulso.X, Reacao.Impulso.Y, 0.f) * MultiplicadorDoImpulso, Osso, true);
+    OssoCedendo = Osso;
+    TempoCedendo = 0.f;
+    DuracaoCedendo = FMath::Max(Reacao.Duracao, 0.05f);
+    SetComponentTickEnabled(true);
+}
+
+void UPDSComponenteCorpo::PararDeCeder()
+{
+    USkeletalMeshComponent* Malha = GetMalha();
+    if (Malha && !OssoCedendo.IsNone())
+    {
+        Malha->SetAllBodiesBelowPhysicsBlendWeight(OssoCedendo, 0.f, false, true);
+        Malha->SetAllBodiesBelowSimulatePhysics(OssoCedendo, false, true);
+        if (!bSolto && ColisaoAntes != ECollisionEnabled::QueryAndPhysics)
+        {
+            Malha->SetCollisionEnabled(ColisaoAntes);
+        }
+    }
+    OssoCedendo = NAME_None;
+    SetComponentTickEnabled(false);
+}
+
+void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    USkeletalMeshComponent* Malha = GetMalha();
+    if (Malha && bSolto)
+    {
+        TempoSolto += DeltaTime;
+        if (TempoSolto >= SegundosAteAquietar)
+        {
+            Malha->PutAllRigidBodiesToSleep();
+            SetComponentTickEnabled(false);
+        }
+        return;
+    }
+    if (!Malha || OssoCedendo.IsNone())
+    {
+        SetComponentTickEnabled(false);
+        return;
+    }
+    TempoCedendo += DeltaTime;
+    const float Falta = 1.f - TempoCedendo / DuracaoCedendo;
+    if (Falta <= 0.f)
+    {
+        PararDeCeder();
+        return;
+    }
+    Malha->SetAllBodiesBelowPhysicsBlendWeight(OssoCedendo, PesoNoComeco * Falta, false, true);
+}
+
+// ── Morte ────────────────────────────────────────────────────────────────────────────────
+bool UPDSComponenteCorpo::PodeSoltar() const
+{
+    return bBonecoDePanoNaMorte && Combate && Combate->Lado == EPDSLado::Inimigo && !Combate->EhChefe()
+        && !Combate->EstaSendoFinalizado();
+}
+
+void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
+{
+    ACharacter* Personagem = GetPersonagem();
+    USkeletalMeshComponent* Malha = GetMalha();
+    if (!Personagem || !Malha)
+    {
+        return;
+    }
+    PararDeCeder();
+    bSolto = true;
+    // O corpo solto bate no cenário, não nos lutadores nem na câmera.
+    Malha->SetCollisionProfileName(TEXT("Ragdoll"));
+    Malha->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+    Malha->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+    Malha->SetAllBodiesSimulatePhysics(true);
+    Malha->SetAllBodiesPhysicsBlendWeight(1.f);
+    Malha->WakeAllRigidBodies();
+    const FVector Impulso = FVector(Reacao.Impulso.X, Reacao.Impulso.Y, Reacao.Subida) * MultiplicadorDoImpulso;
+    Malha->SetAllPhysicsLinearVelocity(Personagem->GetVelocity() + Impulso);
+    // A cápsula fica onde morreu e não atrapalha ninguém.
+    if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())
+    {
+        Capsula->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+    }
+    if (UCharacterMovementComponent* Movimento = Personagem->GetCharacterMovement())
+    {
+        Movimento->StopMovementImmediately();
+        Movimento->DisableMovement();
+    }
+    TempoSolto = 0.f;
+    SetComponentTickEnabled(true);
+}

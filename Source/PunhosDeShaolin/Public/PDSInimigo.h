@@ -17,6 +17,9 @@
 class UPDSComponenteCombate;
 class UPDSComponenteSangue;
 class UPDSComponenteSom;
+class UPDSComponenteCorpo;
+class UMotionWarpingComponent;
+class UPhysicalAnimationComponent;
 class UPDSSubsistemaLuta;
 class APDSInimigo;
 class UAnimMontage;
@@ -49,6 +52,18 @@ public:
     // O som do golpe em camadas (listas de sons ligadas no Blueprint).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate")
     TObjectPtr<UPDSComponenteSom> Som;
+
+    // A camada do corpo: o golpe anda até o alvo, o corpo cede com física, o morto cai solto (desliga com pds.Corpo 0).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
+    TObjectPtr<UPDSComponenteCorpo> Corpo;
+
+    // O passo do golpe até o alvo: a montagem marca a janela "Alvo" (Motion Warping) e o Corpo põe o destino.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
+    TObjectPtr<UMotionWarpingComponent> AjusteDoGolpe;
+
+    // As molas que deixam o corpo ceder ao golpe sem largar a animação.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
+    TObjectPtr<UPhysicalAnimationComponent> AnimacaoFisica;
 
     // Linha de Data/Lutadores.csv (e coluna Lutador de Data/Golpes.csv): sombra, garra, bruto, arqueiro...
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")

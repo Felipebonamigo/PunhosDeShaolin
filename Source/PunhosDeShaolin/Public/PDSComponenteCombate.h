@@ -563,6 +563,14 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetTempoNoGolpe() const { return bTemGolpe ? TempoNoGolpe : 0.f; }
 
+    // O golpe em curso (a camada do corpo lê para ajustar o passo até o alvo e escolher onde o golpe pega).
+    // Só vale com TemGolpe().
+    const PDS::Regras::FGolpe& GetGolpeAtual() const { return GolpeAtual; }
+    bool TemGolpe() const { return bTemGolpe; }
+
+    // Está no meio de uma finalização (o corpo não cai solto: a finalização tem a sua animação).
+    bool EstaSendoFinalizado() const { return Finalizador.IsValid(); }
+
     // O golpe sendo preparado (antes de o acerto ligar): quanto falta, o preparo inteiro e o alcance. Falso fora do
     // preparo. O aviso de golpe pelas costas usa (Nucleo/PDSAvisoDeGolpe.h).
     bool LerPreparo(float& Restante, float& Total, float& Alcance) const;
