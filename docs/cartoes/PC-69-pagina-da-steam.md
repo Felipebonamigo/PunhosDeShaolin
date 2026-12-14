@@ -5,7 +5,7 @@
 **O que o Felipe vê:** as 10 capturas em `docs/img/pc-69/`, o trailer e a tabela de requisitos preenchida em
 `docs/steam/pagina.md`.
 **Teto de tempo:** 4 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** as 4 fases com arte (etapa 3) e os cartões de combate PC-65 a PC-68 fechados. Antes disso, não
+**Depende de:** as 4 fases com arte (etapa 4 do plano de produção) e os cartões de combate PC-65 a PC-68 fechados. Antes disso, não
 começar: captura de bloco cinza não serve para a loja.
 
 ## O que a nuvem já escreveu

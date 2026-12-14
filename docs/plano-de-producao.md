@@ -1,6 +1,7 @@
 # Plano de produção: do código ao jogo que se vê
 
-**Proposta de 13/12/2026, para o Felipe aprovar.** O `docs/PLANO.md` diz o que é o jogo; este diz como seguir daqui
+**Proposta de 13/12/2026. Em 14/12 o Felipe respondeu "Siga": seguimos com as mudanças A e B e com o caminho
+recomendado da C ("linear com respiro") até ele dizer outra coisa.** O `docs/PLANO.md` diz o que é o jogo; este diz como seguir daqui
 até um jogo muito bem feito e fotorrealista: o que *Shaolin Monks* foi no seu tempo, feito com a qualidade de hoje.
 A referência é o gênero e a sensação. Personagens, nomes, golpes, história e visual continuam nossos (CLAUDE.md,
 "Licenças e originalidade").
@@ -92,8 +93,8 @@ nota no fim da seção).
 | Etapa | O que entra | Portão: o que o Felipe vê e decide |
 |---|---|---|
 | **0. Ligar** | PC-01 e PC-03: a ponte compila inteira, o primeiro soco no boneco. A nuvem corrige os erros no mesmo dia | Compilou e o soco sai. Sem decisão; é a base |
-| **1. Canto bonito** | PC-02, a camada do corpo (seção 5, item 1), luz e som finais em 10 m do Pátio, as fontes de animação lado a lado (PC-22) e o teste de 12 em tela | Vídeo de 30 a 60 s e 2 min jogando. **Decide: é este o visual? Qual fonte de animação? Há orçamento?** |
-| **2. Fatia vertical** | Os 9 cartões do `docs/cartoes/CAMINHO.md`, mais sangue (PC-11) e som (PC-19), tudo na qualidade do canto bonito | 5 min do Pátio que parecem jogo de verdade, a 60 fps. **Decide: seguir, ajustar ou mudar o rumo.** E o tamanho da campanha, já sabendo quanto custa um minuto |
+| **1. Canto bonito** | PC-02; o PC-86 (a camada do corpo da seção 5, item 1, luz e som finais em 10 m do Pátio e o teste de 12 em tela); as fontes de animação lado a lado (PC-22) | Vídeo de 30 a 60 s e 2 min jogando. **Decide: é este o visual? Qual fonte de animação? Há orçamento?** |
+| **2. Fatia vertical** | Os cartões da etapa 2 do `docs/cartoes/CAMINHO.md`, com sangue (PC-11) e som (PC-19), tudo na qualidade do canto bonito | 5 min do Pátio que parecem jogo de verdade, a 60 fps. **Decide: seguir, ajustar ou mudar o rumo.** E o tamanho da campanha, já sabendo quanto custa um minuto |
 | **3. O jogo inteiro numa fase** | Todos os cartões de sistema, provados no Pátio e na Sala de Treino: 4 jogadores, finalizações, poderes, chefes, armadilhas, menus, progressão | O Pátio completo, do menu ao resultado, de 1 a 4 jogadores. Vira a demonstração do jogo; é quando a página da Steam faz sentido |
 | **4. As outras fases** | Uma de cada vez: blocos cinzas (PC-83 a PC-85), ritmo aprovado, depois arte, luz e som. Uma fecha antes de a próxima começar | Cada fase jogada do começo ao fim |
 | **5. História** | As 18 cenas, rostos, vozes, os dois finais | A campanha inteira com história |
@@ -108,10 +109,13 @@ tem do PC.
 ## 7. O que a nuvem faz daqui em diante
 
 1. **Plantão de compilação** na etapa 0: cada erro do PC corrigido no mesmo dia e virando regra no conferidor.
-2. **Cartões que faltam:** o do canto bonito, o PC-22 (comparar as fontes de animação) e os de arte de cada fase,
-   que hoje não existem.
+2. **Cartões que faltam:** os de arte de cada fase, que hoje não existem. O do canto bonito (PC-86) e o PC-22
+   (comparar as fontes de animação) foram escritos em 14/12.
 3. **A camada do corpo**, só o que o canto bonito pede, em peças pequenas que se desligam; de preferência com o PC
-   livre para compilar no mesmo dia, para não aumentar a conta do que nunca compilou.
+   livre para compilar no mesmo dia, para não aumentar a conta do que nunca compilou. Escrita em 14/12 (regras no
+   `Nucleo/PDSCorpo.h`, com teste; a ponte no `UPDSComponenteCorpo`, não compilada): o golpe chega ao alvo, o
+   corpo cede onde apanhou, o morto cai solto. Faltam, para depois do canto bonito, os dois corpos casados da
+   finalização e os pés firmes (IK).
 4. **O caminho com curva e desnível**, se o Felipe aprovar a mudança C: é regra pura, testável aqui, e só precisa
    estar pronta antes da etapa 4.
 5. **Não faz:** sistema de jogo novo, modo novo, ou tabela nova que nenhuma etapa pede.
@@ -135,7 +139,7 @@ cenário. Preço se cota em reais quando o Felipe pedir; nada é pago sem ele ap
 
 | Quando | Decisão |
 |---|---|
-| Agora | Aprova as mudanças A e B? Qual caminho da mudança C (recomendo "linear com respiro")? |
+| Agora | Aprova as mudanças A e B? Qual caminho da mudança C? (14/12: "Siga"; adotados A, B e "linear com respiro" até ele mudar) |
 | Agora | Quantas horas por semana este jogo tem do PC |
 | Portão 1 | O visual, a fonte de animação e o orçamento |
 | Portão 2 | Seguir, ajustar ou mudar; o tamanho da campanha |

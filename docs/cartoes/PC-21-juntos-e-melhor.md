@@ -20,7 +20,7 @@ o caído), ele levanta; depois o Mestre Sombra com a barra maior.
 2. `WBP_Luta`: sobre o monge caído sem vidas, um círculo de pincel enchendo com `GetProgressoParaLevantar` e o
    ícone do botão B; no `AoJogadorLevantado`, um brilho de chi subindo do chão e um gongo curto.
 3. Animação de levantar (o caído se ergue apoiado) e, em quem ajuda, a pose de estender a mão (montagem em laço
-   enquanto segura B perto de um caído; pode ficar para o PC-22 se apertar o tempo).
+   enquanto segura B perto de um caído; pode ficar para depois, anotado no diário, se apertar o tempo).
 4. Conferir jogando:
    - com 2 monges, um cai sem vidas e o outro o levanta em 2,5 s; soltar B faz o círculo voltar;
    - com 3, dois ajudando levantam mais rápido;

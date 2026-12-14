@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 14/12/2026: a camada do corpo e o canto bonito (PC-86, PC-22)
+- O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. Falta
+  saber quantas horas por semana o jogo tem do PC.
+- Camada do corpo: regras em `Nucleo/PDSCorpo.h` (5081 conferências) e a ponte `UPDSComponenteCorpo` (não
+  compilada) no monge e no inimigo. O golpe chega ao alvo (Motion Warping), o corpo cede onde apanhou e o morto
+  cai solto; tudo desliga com `pds.Corpo 0`.
+- Cartões PC-86 (o canto bonito) e PC-22 (as fontes de animação lado a lado). O `CAMINHO.md` põe o canto bonito
+  primeiro: 7 cartões, até 29 h 30 de PC. A fatia vertical, com sangue e som, chega a 61 h 30.
+
 ## 13/12/2026: plano de produção (proposta, espera o Felipe)
 - `docs/plano-de-producao.md`: como seguir até um jogo muito bem feito e fotorrealista. Três mudanças de rumo: parar
   de criar sistema novo e compilar; provar a qualidade num "canto bonito" de 30 a 60 s antes do resto; dar forma às

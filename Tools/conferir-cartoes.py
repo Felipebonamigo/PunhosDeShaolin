@@ -24,10 +24,14 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTOES = os.path.join(RAIZ, "docs", "cartoes")
 SAIDA = os.path.join(CARTOES, "CAMINHO.md")
 
-# Etapa 1 do plano (docs/PLANO.md, seção 6): o Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder,
-# 1 finalização e o Mestre Sombra. PC-04 é o poder, PC-06 a finalização, PC-08 a fase com o Mestre Sombra e
-# PC-82 o Bruto (o terceiro tipo de inimigo do Pátio).
-FATIA_VERTICAL = ["PC-04", "PC-06", "PC-08", "PC-82"]
+# Etapa 1 do plano de produção (docs/plano-de-producao.md, seção 6): o canto bonito, 10 m do Pátio na qualidade
+# final (PC-86), com as fontes de animação lado a lado (PC-22).
+CANTO_BONITO = ["PC-86", "PC-22"]
+
+# Etapa 2: a fatia vertical, o Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização e o
+# Mestre Sombra, com sangue e som. PC-04 é o poder, PC-06 a finalização, PC-08 a fase com o Mestre Sombra, PC-82 o
+# Bruto (o terceiro tipo de inimigo do Pátio), PC-11 o sangue e PC-19 o som.
+FATIA_VERTICAL = ["PC-04", "PC-06", "PC-08", "PC-82", "PC-11", "PC-19"]
 
 # Palavras que fazem de uma frase da "Depende de" uma ajuda, não uma obrigação.
 AJUDA = re.compile(r"ajuda|não é obrigatório|não precisa", re.IGNORECASE)
@@ -128,10 +132,15 @@ def conferir_cobertura(cartoes):
     return erros
 
 
-def ordenar(cartoes, primeiro=()):
-    """Ordem topológica; entre os prontos, os de `primeiro` (a fatia vertical) e depois o de menor número."""
+def ordenar(cartoes, etapas=()):
+    """Ordem topológica; entre os prontos, os da primeira etapa (o canto bonito), os da segunda (a fatia vertical)
+    e depois o de menor número."""
     feitos, ordem = set(), []
-    restantes = sorted(cartoes, key=lambda i: (i not in primeiro, int(i[3:])))
+
+    def etapa(i):
+        return next((n for n, cartoes_da_etapa in enumerate(etapas) if i in cartoes_da_etapa), len(etapas))
+
+    restantes = sorted(cartoes, key=lambda i: (etapa(i), int(i[3:])))
     while restantes:
         for ident in restantes:
             if all(d in feitos for d in cartoes[ident]["deps"]):
@@ -164,7 +173,9 @@ def horas(m):
 
 def gerar(cartoes, ordem, estados):
     total = sum(c["min"] for c in cartoes.values())
-    fatia = fecho(cartoes, FATIA_VERTICAL)
+    canto = fecho(cartoes, CANTO_BONITO)
+    fatia = fecho(cartoes, FATIA_VERTICAL) - canto
+    min_canto = sum(cartoes[i]["min"] for i in canto)
     min_fatia = sum(cartoes[i]["min"] for i in fatia)
     linhas = [
         "# Caminho do PC (gerado)",
@@ -175,16 +186,35 @@ def gerar(cartoes, ordem, estados):
         f"- {len(cartoes)} cartões; somando os tetos, **{horas(total)}** de PC. O teto é o máximo, não a previsão.",
         "- Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.",
         "",
-        "## Até a fatia vertical (etapa 1 do plano)",
+        "## Até o canto bonito (etapa 1 do plano de produção)",
         "",
-        "O Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização e o Mestre Sombra; é o",
-        "ponto de decisão do plano (seguir, ajustar ou mudar o rumo). Alvos: " + ", ".join(FATIA_VERTICAL) + ".",
-        f"São {len(fatia)} cartões e até **{horas(min_fatia)}** de PC, nesta ordem:",
+        "10 m do Pátio na qualidade final: o Long contra os Sombras, a sequência de socos e a finalização, com a",
+        "camada do corpo, luz e som finais, e as fontes de animação lado a lado. Decide: é este o visual? Qual fonte",
+        "de animação? Há orçamento? Alvos: " + ", ".join(CANTO_BONITO) + ".",
+        f"São {len(canto)} cartões e até **{horas(min_canto)}** de PC, nesta ordem:",
         "",
         "| Cartão | O que é | Teto | Acumulado |",
         "|---|---|---|---|",
     ]
     acum = 0
+    for i in ordem:
+        if i in canto:
+            acum += cartoes[i]["min"]
+            c = cartoes[i]
+            linhas.append(f"| [{i}]({c['arquivo']}) | {c['titulo']} | {horas(c['min'])} | {horas(acum)} |")
+    linhas += [
+        "",
+        "## Depois, até a fatia vertical (etapa 2)",
+        "",
+        "O Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização, sangue, som e o Mestre",
+        "Sombra, tudo na qualidade do canto bonito; é o ponto de decisão do plano (seguir, ajustar ou mudar o rumo).",
+        "Alvos: " + ", ".join(FATIA_VERTICAL) + ".",
+        f"Mais {len(fatia)} cartões e até **{horas(min_fatia)}** de PC (desde o começo, até "
+        f"**{horas(min_canto + min_fatia)}**), nesta ordem:",
+        "",
+        "| Cartão | O que é | Teto | Acumulado |",
+        "|---|---|---|---|",
+    ]
     for i in ordem:
         if i in fatia:
             acum += cartoes[i]["min"]
@@ -194,8 +224,8 @@ def gerar(cartoes, ordem, estados):
         "",
         "## Todos, na ordem",
         "",
-        "Cada cartão vem depois das suas dependências; entre os que já podem, primeiro os da fatia vertical, depois o de",
-        "menor número. \"Externa\" é o que não é cartão (as fases com arte da etapa 3).",
+        "Cada cartão vem depois das suas dependências; entre os que já podem, primeiro os do canto bonito, depois os",
+        "da fatia vertical, depois o de menor número. \"Externa\" é o que não é cartão (as fases com arte, etapa 4 do plano).",
         "",
         "| # | Cartão | O que é | Depende de | Teto | Acumulado | Estado |",
         "|---|---|---|---|---|---|---|",
@@ -244,11 +274,13 @@ def main():
     for i in estados:
         if i not in cartoes:
             erros.append(f"FILA.md cita {i}, que não tem cartão")
-    for alvo in FATIA_VERTICAL:
-        if alvo not in cartoes:
-            erros.append(f"a fatia vertical cita {alvo}, que não existe")
+    for nome, alvos in (("o canto bonito", CANTO_BONITO), ("a fatia vertical", FATIA_VERTICAL)):
+        for alvo in alvos:
+            if alvo not in cartoes:
+                erros.append(f"{nome} cita {alvo}, que não existe")
     erros += conferir_cobertura(cartoes)
-    ordem, presos = ordenar(cartoes, fecho(cartoes, [a for a in FATIA_VERTICAL if a in cartoes]) if not erros else ())
+    etapas = () if erros else [fecho(cartoes, a) for a in (CANTO_BONITO, FATIA_VERTICAL)]
+    ordem, presos = ordenar(cartoes, etapas)
     if ordem is None:
         erros.append("ciclo nas dependências entre: " + ", ".join(presos))
     if erros:

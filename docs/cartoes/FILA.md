@@ -2,7 +2,7 @@
 
 Um cartão por vez, do começo ao fim. Estados: a fazer, fazendo, compilou, visto, aprovado, FECHADO.
 O Detonauto tem prioridade no PC; a central decide quando este jogo pega a máquina.
-A ordem que respeita as dependências, com as horas até a fatia vertical, está em [CAMINHO.md](CAMINHO.md)
+A ordem que respeita as dependências, com as horas até o canto bonito e a fatia vertical, está em [CAMINHO.md](CAMINHO.md)
 (gerado por `Tools/conferir-cartoes.py`).
 
 | Cartão | O que o Felipe vê no fim | Estado |
@@ -28,6 +28,7 @@ A ordem que respeita as dependências, com as horas até a fatia vertical, está
 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | Vídeo de 90 s com som: a música crescendo com a luta (percussão, tensão, chefe, Fúria) e os golpes soando em camadas | nuvem pronta (C++ escrito, não compilado) |
 | [PC-20](PC-20-nota-de-estilo.md) | Vídeo de 60 s: a nota de estilo subindo de Noviço a Dragão variando os golpes, caindo ao apanhar, e o bônus no fim da fase | nuvem pronta (C++ escrito, não compilado) |
 | [PC-21](PC-21-juntos-e-melhor.md) | Vídeo de 60 s com 3 monges: um levanta o companheiro caído sem vidas segurando B, e o chefe com a vida do tamanho do grupo | nuvem pronta (C++ escrito, não compilado) |
+| [PC-22](PC-22-fontes-de-animacao.md) | Vídeo de 60 a 90 s: a sequência de socos e o chute do Long de cada fonte grátis (Mixamo, Unreal, captura por vídeo), lado a lado e em câmera lenta, com horas e nota de cada uma | a fazer (só animação, sem C++ novo) |
 | [PC-23](PC-23-golpe-final-dos-chefes.md) | Vídeo de 90 s: as cenas finais dos quatro chefes, uma perfeita e uma com erros | nuvem pronta (C++ escrito, não compilado) |
 | [PC-24](PC-24-conquistas.md) | Vídeo de 45 s: o aviso de uma conquista na luta e a tela de conquistas no menu | nuvem pronta (C++ escrito, não compilado) |
 | [PC-25](PC-25-dicas-que-ensinam.md) | Vídeo de 90 s da fase 1 com o progresso apagado: as dicas aparecendo na hora certa | nuvem pronta (C++ escrito, não compilado) |
@@ -91,6 +92,6 @@ A ordem que respeita as dependências, com as horas até a fatia vertical, está
 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Floresta Viva inteira em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Poço das Almas inteiro em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
+| [PC-86](PC-86-canto-bonito.md) | O canto bonito: 30 a 60 s de 10 m do Pátio na qualidade final (o golpe chega ao alvo, o corpo cede onde apanhou, o morto cai solto), a camada do corpo desligada e ligada lado a lado, e os tempos de quadro com 12 em tela | nuvem pronta (C++ escrito, não compilado) |
 
-Reserva (escrever o cartão quando o anterior fechar):
-- PC-22: comparar fontes de animação. Os 3 golpes de destaque de Long pelo Mixamo e por captura por vídeo, lado a lado em câmera lenta.
+Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.
