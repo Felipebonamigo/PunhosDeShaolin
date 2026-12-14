@@ -15,6 +15,9 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   PC-87 a PC-94. Os do Pátio entram na fatia vertical (o plano pede o Pátio inteiro na qualidade do canto bonito):
   até 77 h 30, perto de 10 semanas a 8 h por semana. Uma fase fecha antes da outra; a página da Steam (PC-69) passa
   a depender das 4 prontas. Os 94 cartões somam até 326 h.
+- O caminho com curva e desnível (mudança C): regra no núcleo, `Nucleo/PDSCaminhoDaFase.h` (5133 conferências).
+  Sem caminho, a reta de sempre. Confere quina, curva fechada, ladeira, o caminho perto de si e arena torta ou em
+  ladeira. A ponte (spline no diretor) fica para quando o PC estiver compilando, antes do PC-83.
 
 ## 13/12/2026: plano de produção (proposta, espera o Felipe)
 - `docs/plano-de-producao.md`: como seguir até um jogo muito bem feito e fotorrealista. Três mudanças de rumo: parar

@@ -18,8 +18,11 @@ maior com 4 jogadores.
 ## Passos
 1. Mapa `L_Fase4_Torre` em blocos cinzas (BSP ou as formas básicas do editor): uma ponte e um terraço reto por fora da torre (a beirada sempre de um lado) até o topo aberto, onde fica a arena do Feiticeiro. Chão de 0 a 85 m no
    eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
-   diretor: sem curva, rampa nem escada no caminho enquanto o "caminho com curva e desnível" do
-   `docs/plano-de-producao.md` (mudança C) não existir; o desnível fica só no que se vê em volta. Luz simples que já diga o lugar:
+   diretor, enquanto o diretor não ler o caminho com curva e desnível (mudança C do `docs/plano-de-producao.md`).
+   A regra já está no núcleo (`Nucleo/PDSCaminhoDaFase.h`); a ponte, uma spline no diretor, entra antes deste
+   cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir dentro dos limites de lá
+   (curva com raio de pelo menos 6 m, rampa até 35 graus, arena quase reta: até 8 graus de inclinação e 30 de giro);
+   sem ela, montar reto e deixar o desnível no que se vê em volta. Luz simples que já diga o lugar:
    noite de tempestade, clarões de raio (a luz do `BP_Armadilha_raio`) e o brilho do círculo no topo.
 2. `BP_DiretorDaFase` no começo, `Fase` = 4, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.

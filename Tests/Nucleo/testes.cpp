@@ -62,6 +62,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorpo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPostura.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSQuique.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDaFase.h"
 
 #include <algorithm>
 #include <cmath>
@@ -5501,6 +5502,227 @@ void CamadaDoCorpo()
     CONFERIR(Junto.Impulso.X < 0.f && std::isfinite(Junto.Impulso.X) && std::isfinite(Junto.Impulso.Y));
 }
 
+// Monta caminhos para os testes: retas e curvas amostradas, como a ponte amostra a spline do mapa.
+struct FTracado
+{
+    std::vector<FPonto3> Pontos{ FPonto3{} };
+    float RumoGraus = 0.f;      // 0 = X; positivo gira para a direita (para o Y)
+    float Subida = 0.f;         // cm de altura por cm andado
+
+    void Andar(float Cm)
+    {
+        const float R = RumoGraus / 57.2957795f;
+        const FPonto3 U = Pontos.back();
+        Pontos.push_back(FPonto3{ U.X + std::cos(R) * Cm, U.Y + std::sin(R) * Cm, U.Z + Subida * Cm });
+    }
+    void Reto(float Cm, float Passo = 100.f)
+    {
+        for (float Feito = 0.f; Feito + 0.5f < Cm; Feito += Passo)
+        {
+            Andar(std::min(Passo, Cm - Feito));
+        }
+    }
+    // Graus positivos para a direita, em passos de 5 graus (a corda de cada passo).
+    void Curva(float Raio, float Graus)
+    {
+        const float Passo = Graus > 0.f ? 5.f : -5.f;
+        const float Corda = 2.f * Raio * std::sin(2.5f / 57.2957795f);
+        for (float Feito = 0.f; std::fabs(Feito) + 0.01f < std::fabs(Graus); Feito += Passo)
+        {
+            RumoGraus += Passo * 0.5f;
+            Andar(Corda);
+            RumoGraus += Passo * 0.5f;
+        }
+    }
+};
+
+bool TemProblema(const std::vector<FProblemaDoCaminho>& Problemas, EProblemaDoCaminho Tipo)
+{
+    return std::any_of(Problemas.begin(), Problemas.end(), [Tipo](const FProblemaDoCaminho& P) { return P.Tipo == Tipo; });
+}
+
+void CaminhoDaFase()
+{
+    CasoAtual = "caminho da fase: sem caminho é a reta de sempre";
+    {
+        FCaminhoDaFase Reta;
+        CONFERIR(!Reta.TemCaminho());
+        const FNoCaminho No = Reta.Projetar(FPonto3{ 300.f, -50.f, 10.f });
+        PERTO(No.Eixo, 300.f);
+        PERTO(No.Lado, -50.f);
+        PERTO(No.Altura, 0.f);
+        const FPonto3 P = Reta.Ponto(300.f, -50.f);
+        PERTO(P.X, 300.f);
+        PERTO(P.Y, -50.f);
+        PERTO(Reta.Rumo(500.f), 0.f);
+        CONFERIR(ConferirCaminho(Reta, 9000.f, { 1250.f, 4625.f }).empty());
+        // Um ponto só, ou pontos repetidos, também não fazem caminho.
+        Reta.Definir({ FPonto3{ 5.f, 5.f, 0.f }, FPonto3{ 5.4f, 5.f, 0.f } });
+        CONFERIR(!Reta.TemCaminho());
+    }
+
+    CasoAtual = "caminho da fase: reta de dois pontos, antes da entrada e depois do fim";
+    {
+        FCaminhoDaFase C;
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 9000.f, 0.f, 0.f } });
+        CONFERIR(C.TemCaminho());
+        PERTO(C.Comprimento(), 9000.f);
+        FNoCaminho No = C.Projetar(FPonto3{ 4000.f, 250.f, 0.f });
+        PERTO(No.Eixo, 4000.f);
+        PERTO(No.Lado, 250.f);
+        No = C.Projetar(FPonto3{ -200.f, 30.f, 0.f });
+        PERTO(No.Eixo, -200.f);
+        PERTO(No.Lado, 30.f);
+        No = C.Projetar(FPonto3{ 9500.f, -40.f, 0.f });
+        PERTO(No.Eixo, 9500.f);
+        PERTO(No.Lado, -40.f);
+        const FPonto3 P = C.Ponto(9500.f, 100.f);
+        PERTO(P.X, 9500.f);
+        PERTO(P.Y, 100.f);
+    }
+
+    CasoAtual = "caminho da fase: o lado tem sinal (direita positiva)";
+    {
+        FCaminhoDaFase C;
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 1000.f, 1000.f, 0.f } });
+        // Indo para X e Y ao mesmo tempo, o ponto (1000, 0) fica à esquerda.
+        const FNoCaminho No = C.Projetar(FPonto3{ 1000.f, 0.f, 0.f });
+        CONFERIR(std::fabs(No.Eixo - 707.107f) < 0.1f);
+        CONFERIR(std::fabs(No.Lado + 707.107f) < 0.1f);
+        CONFERIR(std::fabs(C.Rumo(500.f) - 45.f) < 0.01f);
+    }
+
+    CasoAtual = "caminho da fase: curva para a direita, ida e volta";
+    {
+        FTracado T;
+        T.Reto(2000.f);
+        T.Curva(2000.f, 90.f);
+        T.Reto(3000.f);
+        FCaminhoDaFase C;
+        C.Definir(T.Pontos);
+        const float Arco = 18.f * 2.f * 2000.f * std::sin(2.5f / 57.2957795f);
+        CONFERIR(std::fabs(C.Comprimento() - (2000.f + Arco + 3000.f)) < 1.f);
+        // Depois da curva anda para Y: o lado de dentro (a direita) é o X menor.
+        const FPonto3 Fim = T.Pontos.back();
+        FNoCaminho No = C.Projetar(FPonto3{ Fim.X + 100.f, Fim.Y - 1000.f, 0.f });
+        CONFERIR(std::fabs(No.Eixo - (C.Comprimento() - 1000.f)) < 1.f);
+        CONFERIR(std::fabs(No.Lado + 100.f) < 1.f);
+        CONFERIR(std::fabs(C.Rumo(C.Comprimento() - 1000.f) - 90.f) < 0.5f);
+        CONFERIR(std::fabs(C.Rumo(2000.f + Arco * 0.5f) - 45.f) < 3.f);
+        CONFERIR(C.Rumo(500.f) < 0.5f);
+        // Ida e volta pela curva, dos dois lados, sem saltos.
+        bool bVoltou = true;
+        for (float E = 1500.f; E < 2000.f + Arco + 500.f; E += 37.f)
+        {
+            for (const float Lado : { -450.f, 0.f, 450.f })
+            {
+                const FPonto3 P = C.Ponto(E, Lado);
+                const FNoCaminho De = C.Projetar(P);
+                const FPonto3 Q = C.Ponto(De.Eixo, De.Lado);
+                bVoltou = bVoltou && std::fabs(De.Eixo - E) < 20.f && std::fabs(De.Lado - Lado) < 20.f
+                          && std::hypot(Q.X - P.X, Q.Y - P.Y) < 20.f;
+            }
+        }
+        CONFERIR(bVoltou);
+        // O lado muda aos poucos: dois Eixos vizinhos, o mesmo lado, pontos vizinhos (sem salto na quina).
+        bool bMacio = true;
+        for (float E = 1500.f; E < 2000.f + Arco + 500.f; E += 10.f)
+        {
+            const FPonto3 A = C.Ponto(E, 450.f);
+            const FPonto3 B = C.Ponto(E + 10.f, 450.f);
+            bMacio = bMacio && std::hypot(B.X - A.X, B.Y - A.Y) < 20.f;
+        }
+        CONFERIR(bMacio);
+        // A curva larga não tem problema; arenas nas retas, nem elas.
+        CONFERIR(ConferirCaminho(C, C.Comprimento(), { 1200.f, C.Comprimento() - 1300.f }).empty());
+    }
+
+    CasoAtual = "caminho da fase: altura";
+    {
+        FCaminhoDaFase C;
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 1000.f, 0.f, 0.f }, FPonto3{ 2000.f, 0.f, 300.f } });
+        const FNoCaminho No = C.Projetar(FPonto3{ 1500.f, 50.f, 999.f });
+        PERTO(No.Eixo, 1500.f);
+        PERTO(No.Altura, 150.f);
+        PERTO(C.Ponto(1500.f, 0.f).Z, 150.f);
+        PERTO(C.Ponto(2600.f, 0.f).Z, 300.f);
+        PERTO(C.Ponto(-300.f, 0.f).Z, 0.f);
+        // O Eixo é medido no plano: a rampa não alonga a fase.
+        PERTO(C.Comprimento(), 2000.f);
+    }
+
+    CasoAtual = "caminho da fase: o que o mapa não pode ter";
+    {
+        FCaminhoDaFase C;
+        // Quina: dois pontos e uma curva de 90 graus seca.
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 1000.f, 0.f, 0.f }, FPonto3{ 1000.f, 1000.f, 0.f } });
+        std::vector<FProblemaDoCaminho> Problemas = ConferirCaminho(C, 2000.f, {});
+        CONFERIR(Problemas.size() == 1 && Problemas[0].Tipo == EProblemaDoCaminho::Quina);
+        CONFERIR(!Problemas.empty() && std::fabs(Problemas[0].Eixo - 1000.f) < 0.1f && std::fabs(Problemas[0].Valor - 90.f) < 0.1f);
+
+        // Curva fechada: raio de 3 m, menor que a meia largura (6 m). Um problema só, não um por ponto.
+        FTracado Fechada;
+        Fechada.Reto(1000.f);
+        Fechada.Curva(300.f, 90.f);
+        Fechada.Reto(1000.f);
+        C.Definir(Fechada.Pontos);
+        Problemas = ConferirCaminho(C, C.Comprimento(), {});
+        CONFERIR(Problemas.size() == 1 && Problemas[0].Tipo == EProblemaDoCaminho::CurvaFechada);
+        CONFERIR(!Problemas.empty() && std::fabs(Problemas[0].Valor - 300.f) < 5.f);
+
+        // Ladeira: 45 graus.
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 1000.f, 0.f, 0.f }, FPonto3{ 2000.f, 0.f, 1000.f } });
+        Problemas = ConferirCaminho(C, 2000.f, {});
+        CONFERIR(TemProblema(Problemas, EProblemaDoCaminho::Ladeira));
+        CONFERIR(!TemProblema(Problemas, EProblemaDoCaminho::Quina));
+
+        // Rampa de 20 graus: anda, mas não serve para arena.
+        FTracado Rampa;
+        Rampa.Reto(3000.f);
+        Rampa.Subida = std::tan(20.f / 57.2957795f);
+        Rampa.Reto(3000.f);
+        Rampa.Subida = 0.f;
+        Rampa.Reto(3000.f);
+        C.Definir(Rampa.Pontos);
+        Problemas = ConferirCaminho(C, 9000.f, { 1200.f, 4500.f, 7800.f });
+        CONFERIR(Problemas.size() == 1 && Problemas[0].Tipo == EProblemaDoCaminho::ArenaEmLadeira);
+        CONFERIR(!Problemas.empty() && std::fabs(Problemas[0].Eixo - 4500.f) < 0.1f && std::fabs(Problemas[0].Valor - 20.f) < 0.5f);
+
+        // Arena torta: a curva de 20 m de raio dentro dos 24 m da arena gira mais de 30 graus.
+        FTracado Larga;
+        Larga.Reto(3000.f);
+        Larga.Curva(2000.f, 90.f);
+        Larga.Reto(3000.f);
+        C.Definir(Larga.Pontos);
+        Problemas = ConferirCaminho(C, C.Comprimento(), { 3000.f + 1570.f });
+        CONFERIR(Problemas.size() == 1 && Problemas[0].Tipo == EProblemaDoCaminho::ArenaTorta);
+
+        // Perto de si: depois de 270 graus de curva, o caminho volta para perto da entrada.
+        FTracado Volta;
+        Volta.Reto(1000.f);
+        Volta.Curva(700.f, 270.f);
+        Volta.Reto(3000.f);
+        C.Definir(Volta.Pontos);
+        Problemas = ConferirCaminho(C, C.Comprimento(), {});
+        CONFERIR(TemProblema(Problemas, EProblemaDoCaminho::PertoDeSi));
+        CONFERIR(!TemProblema(Problemas, EProblemaDoCaminho::CurvaFechada));
+        // Uma volta de 180 graus com folga (raio de 7 m) não acusa.
+        FTracado Grampo;
+        Grampo.Reto(3000.f);
+        Grampo.Curva(700.f, 180.f);
+        Grampo.Reto(3000.f);
+        C.Definir(Grampo.Pontos);
+        CONFERIR(!TemProblema(ConferirCaminho(C, C.Comprimento(), {}), EProblemaDoCaminho::PertoDeSi));
+
+        // Curto: 30 m de caminho para uma fase de 90 m.
+        C.Definir({ FPonto3{ 0.f, 0.f, 0.f }, FPonto3{ 3000.f, 0.f, 0.f } });
+        Problemas = ConferirCaminho(C, 9000.f, {});
+        CONFERIR(Problemas.size() == 1 && Problemas[0].Tipo == EProblemaDoCaminho::CaminhoCurto);
+        CONFERIR(!Problemas.empty() && std::fabs(Problemas[0].Valor - 6000.f) < 0.1f);
+        CONFERIR(std::string(DescreverProblemaDoCaminho(EProblemaDoCaminho::CaminhoCurto)).find("curto") != std::string::npos);
+    }
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5592,7 +5814,7 @@ int main()
     DesenhosNasOpcoes();
     LimitesPadraoSaoOsDoSangue();
     OpcoesDoPortatil();
-    LeituraDoSalvo(); ArmadilhasPorFase(); CamadaDoCorpo();
+    LeituraDoSalvo(); ArmadilhasPorFase(); CamadaDoCorpo(); CaminhoDaFase();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }

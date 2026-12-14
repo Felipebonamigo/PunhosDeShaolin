@@ -18,8 +18,11 @@ maior com 4 jogadores.
 ## Passos
 1. Mapa `L_Fase3_Poco` em blocos cinzas (BSP ou as formas básicas do editor): galeria reta e plana de caverna, com a beira do abismo de um lado nas arenas (o fundo desce só à vista); a arena do Gigante é a mais larga (12 m). Chão de 0 a 105 m no
    eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
-   diretor: sem curva, rampa nem escada no caminho enquanto o "caminho com curva e desnível" do
-   `docs/plano-de-producao.md` (mudança C) não existir; o desnível fica só no que se vê em volta. Luz simples que já diga o lugar:
+   diretor, enquanto o diretor não ler o caminho com curva e desnível (mudança C do `docs/plano-de-producao.md`).
+   A regra já está no núcleo (`Nucleo/PDSCaminhoDaFase.h`); a ponte, uma spline no diretor, entra antes deste
+   cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir dentro dos limites de lá
+   (curva com raio de pelo menos 6 m, rampa até 35 graus, arena quase reta: até 8 graus de inclinação e 30 de giro);
+   sem ela, montar reto e deixar o desnível no que se vê em volta. Luz simples que já diga o lugar:
    escuro de caverna, só a luz azul das almas e umas tochas raras.
 2. `BP_DiretorDaFase` no começo, `Fase` = 3, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.

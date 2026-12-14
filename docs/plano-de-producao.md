@@ -66,6 +66,12 @@ curva, subida, nem sala ao lado. Para um jogo deste tipo é pouco. Três caminho
 | **Linear com respiro (recomendado)** | O caminho faz curva, sobe e desce; cada fase ganha 2 ou 3 cantos fora do caminho, com relíquia, arma ou desafio, alguns abertos só por um poder (o Racha-Montanha quebra a parede, a Garra Flamejante queima as raízes) | Médio: uma regra nova de caminho (pura, testável na nuvem) e mais montagem de mapa |
 | Mundo interligado | Um mapa só, com ida e volta entre as áreas | Alto: muda câmera, diretor, salvamento e a arte; não recomendo para o nosso tamanho |
 
+Adotado em 14/12 (o "Siga" do Felipe): linear com respiro. A regra do caminho está no núcleo, com teste
+(`Nucleo/PDSCaminhoDaFase.h`): o diretor continua medindo por eixo e lado, e só a conta com o mapa muda. Ela também
+confere o que o mapa não pode ter (quina, curva fechada, ladeira, arena torta ou em ladeira). Falta a ponte, uma
+spline no diretor, que entra quando o PC estiver compilando e antes dos blocos cinzas das fases 2 a 4. Os cantos
+abertos só por um poder são uma mecânica nova: ficam para depois da fatia vertical (mudança A).
+
 ## 5. A receita do "parece real", por ordem de peso
 
 1. **O corpo e o contato.** É o que mais pesa e é o que a ponte ainda não tem. Quatro peças, todas da Unreal:
@@ -131,8 +137,9 @@ bonito, o PC-86 anota as horas de verdade de cada parte, e este calendário é r
    `Nucleo/PDSCorpo.h`, com teste; a ponte no `UPDSComponenteCorpo`, não compilada): o golpe chega ao alvo, o
    corpo cede onde apanhou, o morto cai solto. Faltam, para depois do canto bonito, os dois corpos casados da
    finalização e os pés firmes (IK).
-4. **O caminho com curva e desnível**, se o Felipe aprovar a mudança C: é regra pura, testável aqui, e só precisa
-   estar pronta antes da etapa 4.
+4. **O caminho com curva e desnível** (mudança C, adotada): a regra pura foi escrita em 14/12, com teste. A ponte
+   (a spline no diretor da fase, trocando a reta em `NoEixo`, `NoLado`, `NoMundo` e no rumo da câmera) entra
+   quando o PC estiver compilando, antes do PC-83.
 5. **Não faz:** sistema de jogo novo, modo novo, ou tabela nova que nenhuma etapa pede.
 
 ## 8. O que não sai bem sem gente ou sem compra
