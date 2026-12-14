@@ -2,15 +2,19 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
-## 14/12/2026: a camada do corpo e o canto bonito (PC-86, PC-22)
+## 14/12/2026: a camada do corpo, o canto bonito e a arte das fases (PC-22, PC-86 a PC-94)
 - O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. As horas
-  de PC ele deixou comigo: premissa de 8 h por semana, sem tirar do Detonauto (canto bonito em até 4 semanas,
-  fatia vertical em até 8; calendário no plano, seção 6, refeito com as horas medidas no PC-86).
+  de PC ele deixou comigo: premissa de 8 h por semana, sem tirar do Detonauto (canto bonito em até 4 semanas;
+  calendário no plano, seção 6, refeito com as horas medidas no PC-86).
 - Camada do corpo: regras em `Nucleo/PDSCorpo.h` (5081 conferências) e a ponte `UPDSComponenteCorpo` (não
   compilada) no monge e no inimigo. O golpe chega ao alvo (Motion Warping), o corpo cede onde apanhou e o morto
   cai solto; tudo desliga com `pds.Corpo 0`.
 - Cartões PC-86 (o canto bonito) e PC-22 (as fontes de animação lado a lado). O `CAMINHO.md` põe o canto bonito
-  primeiro: 7 cartões, até 29 h 30 de PC. A fatia vertical, com sangue e som, chega a 61 h 30.
+  primeiro: 7 cartões, até 29 h 30 de PC.
+- Cartões de arte das fases, que não existiam: cenário (10 h) e luz, clima e som de ambiente (6 h) de cada uma,
+  PC-87 a PC-94. Os do Pátio entram na fatia vertical (o plano pede o Pátio inteiro na qualidade do canto bonito):
+  até 77 h 30, perto de 10 semanas a 8 h por semana. Uma fase fecha antes da outra; a página da Steam (PC-69) passa
+  a depender das 4 prontas. Os 94 cartões somam até 326 h.
 
 ## 13/12/2026: plano de produção (proposta, espera o Felipe)
 - `docs/plano-de-producao.md`: como seguir até um jogo muito bem feito e fotorrealista. Três mudanças de rumo: parar

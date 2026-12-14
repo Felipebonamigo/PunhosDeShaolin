@@ -3,7 +3,7 @@
 Gerado por `Tools/conferir-cartoes.py` a partir da linha "Depende de" e do teto de tempo de cada cartão.
 Não editar à mão: mude os cartões e gere de novo (o CI confere que está em dia).
 
-- 86 cartões; somando os tetos, **262 h 15** de PC. O teto é o máximo, não a previsão.
+- 94 cartões; somando os tetos, **326 h 15** de PC. O teto é o máximo, não a previsão.
 - Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.
 
 ## Até o canto bonito (etapa 1 do plano de produção)
@@ -25,10 +25,11 @@ São 7 cartões e até **29 h 30** de PC, nesta ordem:
 
 ## Depois, até a fatia vertical (etapa 2)
 
-O Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização, sangue, som e o Mestre
-Sombra, tudo na qualidade do canto bonito; é o ponto de decisão do plano (seguir, ajustar ou mudar o rumo).
-Alvos: PC-04, PC-06, PC-08, PC-82, PC-11, PC-19.
-Mais 6 cartões e até **32 h** de PC (desde o começo, até **61 h 30**), nesta ordem:
+O Long no Pátio inteiro com arte, 3 tipos de inimigo, combate completo, 1 poder, 1 finalização, sangue, som e
+o Mestre Sombra, tudo na qualidade do canto bonito; é o ponto de decisão do plano (seguir, ajustar ou mudar o
+rumo).
+Alvos: PC-04, PC-06, PC-08, PC-82, PC-11, PC-19, PC-88.
+Mais 8 cartões e até **48 h** de PC (desde o começo, até **77 h 30**), nesta ordem:
 
 | Cartão | O que é | Teto | Acumulado |
 |---|---|---|---|
@@ -38,11 +39,13 @@ Mais 6 cartões e até **32 h** de PC (desde o começo, até **61 h 30**), nesta
 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | 6 h | 50 h 30 |
 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | 8 h | 58 h 30 |
 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | 3 h | 61 h 30 |
+| [PC-87](PC-87-patio-com-arte.md) | o cenário do Pátio com arte | 10 h | 71 h 30 |
+| [PC-88](PC-88-luz-e-som-do-patio.md) | a luz, o clima e o som de ambiente do Pátio | 6 h | 77 h 30 |
 
 ## Todos, na ordem
 
 Cada cartão vem depois das suas dependências; entre os que já podem, primeiro os do canto bonito, depois os
-da fatia vertical, depois o de menor número. "Externa" é o que não é cartão (as fases com arte, etapa 4 do plano).
+da fatia vertical, depois o de menor número.
 
 | # | Cartão | O que é | Depende de | Teto | Acumulado | Estado |
 |---|---|---|---|---|---|---|
@@ -59,76 +62,84 @@ da fatia vertical, depois o de menor número. "Externa" é o que não é cartão
 | 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 12 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | PC-08 | 8 h | 58 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 13 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | PC-05, PC-08 | 3 h | 61 h 30 | a fazer (só Blueprint e arte, sem C++ novo) |
-| 14 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 66 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 15 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 71 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 16 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 79 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 17 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 89 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 18 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 95 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 19 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 103 h 30 | nuvem pronta (tabelas prontas, sem C++ novo) |
-| 20 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 111 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 21 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 119 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 22 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 125 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 23 | [PC-20](PC-20-nota-de-estilo.md) | a nota de estilo | PC-10 | 5 h | 130 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 24 | [PC-21](PC-21-juntos-e-melhor.md) | juntos é melhor (levantar o companheiro e o chefe do tamanho do grupo) | PC-10 | 4 h | 134 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 25 | [PC-23](PC-23-golpe-final-dos-chefes.md) | o golpe final de cada chefe | PC-13, PC-12 | 6 h | 140 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 26 | [PC-24](PC-24-conquistas.md) | conquistas | PC-09 | 3 h | 143 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 27 | [PC-25](PC-25-dicas-que-ensinam.md) | dicas que ensinam jogando | PC-09 | 3 h | 146 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 28 | [PC-26](PC-26-pausa.md) | pausa com até 4 jogadores | PC-09, PC-10 | 3 h | 149 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 29 | [PC-27](PC-27-cenas-da-historia.md) | cenas da história com legendas | PC-08, PC-09 | 4 h | 153 h 30 | nuvem pronta (C++ escrito, não compilado; falas são rascunho) |
-| 30 | [PC-28](PC-28-resultado-da-fase.md) | resultado da fase | PC-08, PC-10, PC-27 | 3 h | 156 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 31 | [PC-29](PC-29-sobrevivencia.md) | modo Sobrevivência | PC-08, PC-09, PC-13, PC-15 | 4 h | 160 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 32 | [PC-30](PC-30-acessibilidade.md) | acessibilidade | PC-09, PC-10, PC-27 | 3 h | 163 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 33 | [PC-31](PC-31-desafios-de-combo.md) | desafios de combo na sala de treino | PC-03, PC-06, PC-12 | 3 h | 166 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 34 | [PC-32](PC-32-modo-aprendiz.md) | modo Aprendiz por jogador | PC-09, PC-18 | 2 h | 168 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 35 | [PC-33](PC-33-tempo-e-medalhas.md) | tempo e medalhas por fase | PC-28 | 2 h | 170 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 36 | [PC-34](PC-34-inimigos-de-elite.md) | inimigos de elite | PC-05, PC-08 | 2 h | 172 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 37 | [PC-35](PC-35-trocar-os-botoes.md) | trocar os botões | PC-09, PC-10 | 2 h | 174 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 38 | [PC-36](PC-36-trajes.md) | trajes dos monges | PC-02, PC-09 | 3 h | 177 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 39 | [PC-37](PC-37-placar-local.md) | placar local com iniciais | PC-09, PC-28 | 2 h | 179 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 40 | [PC-38](PC-38-desafio-do-dia.md) | desafio do dia | PC-29, PC-34 | 2 h | 181 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 41 | [PC-39](PC-39-armas-do-cenario.md) | armas do cenário | PC-03, PC-06, PC-10 | 3 h | 184 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 42 | [PC-40](PC-40-bestiario.md) | bestiário | PC-09 | 2 h | 186 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 43 | [PC-41](PC-41-desafio-dos-quatro.md) | Desafio dos Quatro | PC-13, PC-29 | 2 h | 188 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 44 | [PC-42](PC-42-creditos.md) | créditos | PC-09, PC-27 | 1 h 30 | 190 h | nuvem pronta (C++ escrito, não compilado) |
-| 45 | [PC-43](PC-43-estatisticas.md) | estatísticas | PC-09 | 1 h | 191 h | nuvem pronta (C++ escrito, não compilado) |
-| 46 | [PC-44](PC-44-escolher-fase.md) | escolher fase | PC-09, PC-33 | 1 h 30 | 192 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 47 | [PC-45](PC-45-ataque-em-dupla.md) | ataque em dupla | PC-21, PC-28 | 1 h 30 | 194 h | nuvem pronta (C++ escrito, não compilado) |
-| 48 | [PC-46](PC-46-lista-de-golpes.md) | lista de golpes | PC-26, PC-35 | 1 h 30 | 195 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 49 | [PC-47](PC-47-correr-e-investida.md) | correr e investida | PC-03 | 1 h 30 | 197 h | nuvem pronta (C++ escrito, não compilado) |
-| 50 | [PC-48](PC-48-menu-completo.md) | menu principal completo | PC-09 | 1 h | 198 h | nuvem pronta (C++ escrito, não compilado) |
-| 51 | [PC-49](PC-49-cerco-de-360.md) | cerco de 360° | PC-05, PC-18 | 1 h 30 | 199 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 52 | [PC-50](PC-50-santuario.md) | santuário entre as fases | PC-17 | 1 h 30 | 201 h | nuvem pronta (C++ escrito, não compilado) |
-| 53 | [PC-51](PC-51-vasos.md) | vasos quebráveis | PC-03 | 1 h 30 | 202 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 54 | [PC-52](PC-52-camera-da-arena.md) | câmera da arena e trechos de câmera | PC-10, PC-49 | 1 h 30 | 204 h | nuvem pronta (C++ escrito, não compilado) |
-| 55 | [PC-53](PC-53-anuncios-e-claroes.md) | anúncios, clarões e tremores | PC-07, PC-12 | 2 h | 206 h | nuvem pronta (C++ escrito, não compilado) |
-| 56 | [PC-54](PC-54-modo-foto.md) | modo foto | PC-26 | 2 h | 208 h | nuvem pronta (C++ escrito, não compilado) |
-| 57 | [PC-55](PC-55-tela-de-carregamento.md) | tela de carregamento | PC-44 | 1 h 30 | 209 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 58 | [PC-56](PC-56-provocacao.md) | provocação | PC-10, PC-21 | 2 h | 211 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 59 | [PC-57](PC-57-camera-lenta-do-fim.md) | câmera lenta do fim | PC-52 | 1 h 30 | 213 h | nuvem pronta (C++ escrito, não compilado) |
-| 60 | [PC-58](PC-58-continuar.md) | "Continuar?" | PC-26 | 1 h 30 | 214 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 61 | [PC-59](PC-59-vibracao-do-controle.md) | vibração do controle | PC-30 | 1 h | 215 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 62 | [PC-60](PC-60-aviso-pelas-costas.md) | aviso de golpe pelas costas | PC-49, PC-18 | 2 h | 217 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 63 | [PC-62](PC-62-caminho-do-mestre.md) | Caminho do Mestre (novo jogo +) | PC-48, PC-17 | 1 h 30 | 219 h | nuvem pronta (C++ escrito, não compilado) |
-| 64 | [PC-63](PC-63-legendas-de-som.md) | legendas de som | PC-30 | 1 h 30 | 220 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 65 | [PC-64](PC-64-aprendiz-na-pausa.md) | Modo Aprendiz na pausa | PC-30, PC-26 | 1 h | 221 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 66 | [PC-65](PC-65-aparar.md) | aparar | PC-05, PC-18 | 2 h | 223 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 67 | [PC-66](PC-66-pisao.md) | pisão | PC-05, PC-11 | 2 h | 225 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 68 | [PC-67](PC-67-guarda-quebrada.md) | postura e guarda quebrada | PC-65 | 1 h 30 | 227 h | nuvem pronta (C++ escrito, não compilado) |
-| 69 | [PC-68](PC-68-quique.md) | quique na parede e no chão | PC-03, PC-05 | 2 h | 229 h | nuvem pronta (C++ escrito, não compilado) |
-| 70 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68 + externa | 4 h | 233 h | nuvem pronta (textos em rascunho) |
-| 71 | [PC-71](PC-71-prologo-e-bruto-no-patio.md) | o prólogo no Novo jogo e o Bruto no Pátio | PC-27, PC-82 | 1 h | 234 h | nuvem pronta (C++ escrito, não compilado) |
-| 72 | [PC-72](PC-72-pronto-para-console.md) | pronto para console (o que dá para fazer sem o cadastro) | PC-01 | 1 h 30 | 235 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 73 | [PC-73](PC-73-conquistas-na-plataforma.md) | conquistas na plataforma e o jogo suspenso | PC-72 | 1 h | 236 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 74 | [PC-74](PC-74-desenho-dos-botoes.md) | o desenho dos botões de cada aparelho | PC-25, PC-73 | 1 h 30 | 238 h | nuvem pronta (C++ escrito, não compilado) |
-| 75 | [PC-75](PC-75-aviso-de-salvando.md) | gravar sem travar e o aviso de "salvando" | PC-72, PC-74 | 1 h | 239 h | nuvem pronta (C++ escrito, não compilado) |
-| 76 | [PC-76](PC-76-lista-de-golpes-e-controles-no-console.md) | a lista de golpes com o desenho dos botões, e os controles sem teclado no console | PC-74 | 1 h | 240 h | nuvem pronta (C++ escrito, não compilado) |
-| 77 | [PC-77](PC-77-confirmar-no-switch.md) | confirmar e voltar onde a plataforma manda (Switch 2) | PC-74 | 45 min | 240 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 78 | [PC-78](PC-78-perfil-portatil.md) | o perfil portátil (Switch 2) para os efeitos | PC-11 | 1 h | 241 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 79 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 242 h 45 | nuvem pronta (C++ escrito, não compilado) |
-| 80 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 243 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 81 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 244 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 82 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | a Floresta Viva em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 248 h 15 | a fazer (só mapa, sem C++ novo) |
-| 83 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | o Poço das Almas em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 252 h 15 | a fazer (só mapa, sem C++ novo) |
-| 84 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 256 h 15 | a fazer (só mapa, sem C++ novo) |
-| 85 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 259 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 86 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-08, PC-83, PC-84, PC-85, PC-68 | 3 h | 262 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 14 | [PC-87](PC-87-patio-com-arte.md) | o cenário do Pátio com arte | PC-08, PC-86 | 10 h | 71 h 30 | a fazer (só arte, sem C++ novo) |
+| 15 | [PC-88](PC-88-luz-e-som-do-patio.md) | a luz, o clima e o som de ambiente do Pátio | PC-87 | 6 h | 77 h 30 | a fazer (só arte, sem C++ novo) |
+| 16 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 82 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 17 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 87 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 19 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 105 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | nuvem pronta (tabelas prontas, sem C++ novo) |
+| 22 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 127 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 24 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 141 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 25 | [PC-20](PC-20-nota-de-estilo.md) | a nota de estilo | PC-10 | 5 h | 146 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 26 | [PC-21](PC-21-juntos-e-melhor.md) | juntos é melhor (levantar o companheiro e o chefe do tamanho do grupo) | PC-10 | 4 h | 150 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 27 | [PC-23](PC-23-golpe-final-dos-chefes.md) | o golpe final de cada chefe | PC-13, PC-12 | 6 h | 156 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 28 | [PC-24](PC-24-conquistas.md) | conquistas | PC-09 | 3 h | 159 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 29 | [PC-25](PC-25-dicas-que-ensinam.md) | dicas que ensinam jogando | PC-09 | 3 h | 162 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 30 | [PC-26](PC-26-pausa.md) | pausa com até 4 jogadores | PC-09, PC-10 | 3 h | 165 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 31 | [PC-27](PC-27-cenas-da-historia.md) | cenas da história com legendas | PC-08, PC-09 | 4 h | 169 h 30 | nuvem pronta (C++ escrito, não compilado; falas são rascunho) |
+| 32 | [PC-28](PC-28-resultado-da-fase.md) | resultado da fase | PC-08, PC-10, PC-27 | 3 h | 172 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 33 | [PC-29](PC-29-sobrevivencia.md) | modo Sobrevivência | PC-08, PC-09, PC-13, PC-15 | 4 h | 176 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 34 | [PC-30](PC-30-acessibilidade.md) | acessibilidade | PC-09, PC-10, PC-27 | 3 h | 179 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 35 | [PC-31](PC-31-desafios-de-combo.md) | desafios de combo na sala de treino | PC-03, PC-06, PC-12 | 3 h | 182 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 36 | [PC-32](PC-32-modo-aprendiz.md) | modo Aprendiz por jogador | PC-09, PC-18 | 2 h | 184 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 37 | [PC-33](PC-33-tempo-e-medalhas.md) | tempo e medalhas por fase | PC-28 | 2 h | 186 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 38 | [PC-34](PC-34-inimigos-de-elite.md) | inimigos de elite | PC-05, PC-08 | 2 h | 188 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 39 | [PC-35](PC-35-trocar-os-botoes.md) | trocar os botões | PC-09, PC-10 | 2 h | 190 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 40 | [PC-36](PC-36-trajes.md) | trajes dos monges | PC-02, PC-09 | 3 h | 193 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 41 | [PC-37](PC-37-placar-local.md) | placar local com iniciais | PC-09, PC-28 | 2 h | 195 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 42 | [PC-38](PC-38-desafio-do-dia.md) | desafio do dia | PC-29, PC-34 | 2 h | 197 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 43 | [PC-39](PC-39-armas-do-cenario.md) | armas do cenário | PC-03, PC-06, PC-10 | 3 h | 200 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 44 | [PC-40](PC-40-bestiario.md) | bestiário | PC-09 | 2 h | 202 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 45 | [PC-41](PC-41-desafio-dos-quatro.md) | Desafio dos Quatro | PC-13, PC-29 | 2 h | 204 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 46 | [PC-42](PC-42-creditos.md) | créditos | PC-09, PC-27 | 1 h 30 | 206 h | nuvem pronta (C++ escrito, não compilado) |
+| 47 | [PC-43](PC-43-estatisticas.md) | estatísticas | PC-09 | 1 h | 207 h | nuvem pronta (C++ escrito, não compilado) |
+| 48 | [PC-44](PC-44-escolher-fase.md) | escolher fase | PC-09, PC-33 | 1 h 30 | 208 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 49 | [PC-45](PC-45-ataque-em-dupla.md) | ataque em dupla | PC-21, PC-28 | 1 h 30 | 210 h | nuvem pronta (C++ escrito, não compilado) |
+| 50 | [PC-46](PC-46-lista-de-golpes.md) | lista de golpes | PC-26, PC-35 | 1 h 30 | 211 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 51 | [PC-47](PC-47-correr-e-investida.md) | correr e investida | PC-03 | 1 h 30 | 213 h | nuvem pronta (C++ escrito, não compilado) |
+| 52 | [PC-48](PC-48-menu-completo.md) | menu principal completo | PC-09 | 1 h | 214 h | nuvem pronta (C++ escrito, não compilado) |
+| 53 | [PC-49](PC-49-cerco-de-360.md) | cerco de 360° | PC-05, PC-18 | 1 h 30 | 215 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 54 | [PC-50](PC-50-santuario.md) | santuário entre as fases | PC-17 | 1 h 30 | 217 h | nuvem pronta (C++ escrito, não compilado) |
+| 55 | [PC-51](PC-51-vasos.md) | vasos quebráveis | PC-03 | 1 h 30 | 218 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 56 | [PC-52](PC-52-camera-da-arena.md) | câmera da arena e trechos de câmera | PC-10, PC-49 | 1 h 30 | 220 h | nuvem pronta (C++ escrito, não compilado) |
+| 57 | [PC-53](PC-53-anuncios-e-claroes.md) | anúncios, clarões e tremores | PC-07, PC-12 | 2 h | 222 h | nuvem pronta (C++ escrito, não compilado) |
+| 58 | [PC-54](PC-54-modo-foto.md) | modo foto | PC-26 | 2 h | 224 h | nuvem pronta (C++ escrito, não compilado) |
+| 59 | [PC-55](PC-55-tela-de-carregamento.md) | tela de carregamento | PC-44 | 1 h 30 | 225 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 60 | [PC-56](PC-56-provocacao.md) | provocação | PC-10, PC-21 | 2 h | 227 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 61 | [PC-57](PC-57-camera-lenta-do-fim.md) | câmera lenta do fim | PC-52 | 1 h 30 | 229 h | nuvem pronta (C++ escrito, não compilado) |
+| 62 | [PC-58](PC-58-continuar.md) | "Continuar?" | PC-26 | 1 h 30 | 230 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 63 | [PC-59](PC-59-vibracao-do-controle.md) | vibração do controle | PC-30 | 1 h | 231 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 64 | [PC-60](PC-60-aviso-pelas-costas.md) | aviso de golpe pelas costas | PC-49, PC-18 | 2 h | 233 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 65 | [PC-62](PC-62-caminho-do-mestre.md) | Caminho do Mestre (novo jogo +) | PC-48, PC-17 | 1 h 30 | 235 h | nuvem pronta (C++ escrito, não compilado) |
+| 66 | [PC-63](PC-63-legendas-de-som.md) | legendas de som | PC-30 | 1 h 30 | 236 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 67 | [PC-64](PC-64-aprendiz-na-pausa.md) | Modo Aprendiz na pausa | PC-30, PC-26 | 1 h | 237 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 68 | [PC-65](PC-65-aparar.md) | aparar | PC-05, PC-18 | 2 h | 239 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 69 | [PC-66](PC-66-pisao.md) | pisão | PC-05, PC-11 | 2 h | 241 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 70 | [PC-67](PC-67-guarda-quebrada.md) | postura e guarda quebrada | PC-65 | 1 h 30 | 243 h | nuvem pronta (C++ escrito, não compilado) |
+| 71 | [PC-68](PC-68-quique.md) | quique na parede e no chão | PC-03, PC-05 | 2 h | 245 h | nuvem pronta (C++ escrito, não compilado) |
+| 72 | [PC-71](PC-71-prologo-e-bruto-no-patio.md) | o prólogo no Novo jogo e o Bruto no Pátio | PC-27, PC-82 | 1 h | 246 h | nuvem pronta (C++ escrito, não compilado) |
+| 73 | [PC-72](PC-72-pronto-para-console.md) | pronto para console (o que dá para fazer sem o cadastro) | PC-01 | 1 h 30 | 247 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 74 | [PC-73](PC-73-conquistas-na-plataforma.md) | conquistas na plataforma e o jogo suspenso | PC-72 | 1 h | 248 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 75 | [PC-74](PC-74-desenho-dos-botoes.md) | o desenho dos botões de cada aparelho | PC-25, PC-73 | 1 h 30 | 250 h | nuvem pronta (C++ escrito, não compilado) |
+| 76 | [PC-75](PC-75-aviso-de-salvando.md) | gravar sem travar e o aviso de "salvando" | PC-72, PC-74 | 1 h | 251 h | nuvem pronta (C++ escrito, não compilado) |
+| 77 | [PC-76](PC-76-lista-de-golpes-e-controles-no-console.md) | a lista de golpes com o desenho dos botões, e os controles sem teclado no console | PC-74 | 1 h | 252 h | nuvem pronta (C++ escrito, não compilado) |
+| 78 | [PC-77](PC-77-confirmar-no-switch.md) | confirmar e voltar onde a plataforma manda (Switch 2) | PC-74 | 45 min | 252 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 79 | [PC-78](PC-78-perfil-portatil.md) | o perfil portátil (Switch 2) para os efeitos | PC-11 | 1 h | 253 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 80 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 254 h 45 | nuvem pronta (C++ escrito, não compilado) |
+| 81 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 255 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 82 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 256 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | a Floresta Viva em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | a fazer (só mapa, sem C++ novo) |
+| 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | o Poço das Almas em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | a fazer (só mapa, sem C++ novo) |
+| 85 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 268 h 15 | a fazer (só mapa, sem C++ novo) |
+| 86 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 271 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 87 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-08, PC-83, PC-84, PC-85, PC-68 | 3 h | 274 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 88 | [PC-89](PC-89-floresta-com-arte.md) | o cenário da Floresta com arte | PC-83, PC-88 | 10 h | 284 h 15 | a fazer (só arte, sem C++ novo) |
+| 89 | [PC-90](PC-90-luz-e-som-da-floresta.md) | a luz, o clima e o som de ambiente da Floresta | PC-89 | 6 h | 290 h 15 | a fazer (só arte, sem C++ novo) |
+| 90 | [PC-91](PC-91-poco-com-arte.md) | o cenário do Poço com arte | PC-84, PC-90 | 10 h | 300 h 15 | a fazer (só arte, sem C++ novo) |
+| 91 | [PC-92](PC-92-luz-e-som-do-poco.md) | a luz, o clima e o som de ambiente do Poço | PC-91 | 6 h | 306 h 15 | a fazer (só arte, sem C++ novo) |
+| 92 | [PC-93](PC-93-torre-com-arte.md) | o cenário da Torre com arte | PC-85, PC-92 | 10 h | 316 h 15 | a fazer (só arte, sem C++ novo) |
+| 93 | [PC-94](PC-94-luz-e-som-da-torre.md) | a luz, o clima e o som de ambiente da Torre | PC-93 | 6 h | 322 h 15 | a fazer (só arte, sem C++ novo) |
+| 94 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68, PC-88, PC-90, PC-92, PC-94 | 4 h | 326 h 15 | nuvem pronta (textos em rascunho) |

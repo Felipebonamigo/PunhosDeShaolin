@@ -1,7 +1,7 @@
 # PC-83: a Floresta Viva em blocos cinzas
 
-**Objetivo:** a fase 2 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 3
-do plano: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos
+**Objetivo:** a fase 2 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 4
+do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos
 chefes "para os cartões das fases", e eles não existiam. A planta está pronta em `docs/plantas-das-fases.md`
 (gerada das tabelas): onde cada onda tranca, quem vem nela, as cenas, as armadilhas, as relíquias e as armas.
 **O que o Felipe vê:** vídeo de 3 a 4 min jogando a fase inteira com o Long, das ondas à Grão-Presa, e 60 s da onda
@@ -36,7 +36,7 @@ maior com 4 jogadores.
 7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-83/fase-2.mp4`.
 
 ## Regras
-- É bloco cinza: nada de arte de verdade agora; a arte da fase é a etapa 3, depois de o ritmo passar.
+- É bloco cinza: nada de arte de verdade agora; a arte da fase vem depois de o ritmo passar (PC-89 e o seguinte).
 - **Originalidade:** o lugar é o da bíblia (seção 8), nada de cenário copiado de outro jogo.
 - Nada pago. Assets só no repositório de arte.
 

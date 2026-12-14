@@ -29,9 +29,10 @@ SAIDA = os.path.join(CARTOES, "CAMINHO.md")
 CANTO_BONITO = ["PC-86", "PC-22"]
 
 # Etapa 2: a fatia vertical, o Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização e o
-# Mestre Sombra, com sangue e som. PC-04 é o poder, PC-06 a finalização, PC-08 a fase com o Mestre Sombra, PC-82 o
-# Bruto (o terceiro tipo de inimigo do Pátio), PC-11 o sangue e PC-19 o som.
-FATIA_VERTICAL = ["PC-04", "PC-06", "PC-08", "PC-82", "PC-11", "PC-19"]
+# Mestre Sombra, com sangue e som, e o Pátio inteiro na qualidade do canto bonito. PC-04 é o poder, PC-06 a
+# finalização, PC-08 a fase com o Mestre Sombra, PC-82 o Bruto (o terceiro tipo de inimigo do Pátio), PC-11 o sangue,
+# PC-19 o som e PC-88 o Pátio com arte, luz e som de ambiente (depois do cenário, PC-87).
+FATIA_VERTICAL = ["PC-04", "PC-06", "PC-08", "PC-82", "PC-11", "PC-19", "PC-88"]
 
 # Palavras que fazem de uma frase da "Depende de" uma ajuda, não uma obrigação.
 AJUDA = re.compile(r"ajuda|não é obrigatório|não precisa", re.IGNORECASE)
@@ -206,8 +207,9 @@ def gerar(cartoes, ordem, estados):
         "",
         "## Depois, até a fatia vertical (etapa 2)",
         "",
-        "O Long no Pátio com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização, sangue, som e o Mestre",
-        "Sombra, tudo na qualidade do canto bonito; é o ponto de decisão do plano (seguir, ajustar ou mudar o rumo).",
+        "O Long no Pátio inteiro com arte, 3 tipos de inimigo, combate completo, 1 poder, 1 finalização, sangue, som e",
+        "o Mestre Sombra, tudo na qualidade do canto bonito; é o ponto de decisão do plano (seguir, ajustar ou mudar o",
+        "rumo).",
         "Alvos: " + ", ".join(FATIA_VERTICAL) + ".",
         f"Mais {len(fatia)} cartões e até **{horas(min_fatia)}** de PC (desde o começo, até "
         f"**{horas(min_canto + min_fatia)}**), nesta ordem:",
@@ -225,7 +227,7 @@ def gerar(cartoes, ordem, estados):
         "## Todos, na ordem",
         "",
         "Cada cartão vem depois das suas dependências; entre os que já podem, primeiro os do canto bonito, depois os",
-        "da fatia vertical, depois o de menor número. \"Externa\" é o que não é cartão (as fases com arte, etapa 4 do plano).",
+        "da fatia vertical, depois o de menor número.",
         "",
         "| # | Cartão | O que é | Depende de | Teto | Acumulado | Estado |",
         "|---|---|---|---|---|---|---|",
@@ -235,8 +237,6 @@ def gerar(cartoes, ordem, estados):
         c = cartoes[i]
         acum += c["min"]
         deps = ", ".join(c["deps"]) or "—"
-        if c["externa"]:
-            deps += " + externa"
         linhas.append(f"| {n} | [{i}]({c['arquivo']}) | {c['titulo']} | {deps} | {horas(c['min'])} | {horas(acum)} "
                       f"| {estados.get(i, '?')} |")
     return "\n".join(linhas) + "\n"
@@ -256,7 +256,7 @@ def main():
         if c["dep_texto"] is None:
             if i != "PC-01":
                 erros.append(f"{i}: sem a linha \"Depende de\"")
-            c["deps"], c["externa"] = [], False
+            c["deps"] = []
             continue
         obrig, _, problemas = dependencias(c["dep_texto"])
         erros += [f"{i}: {p}" for p in problemas]
@@ -268,7 +268,6 @@ def main():
         c["deps"] = [d for d in obrig if d in cartoes and d != i]
         if i != "PC-01" and "PC-01" not in c["deps"] and not c["deps"]:
             c["deps"] = ["PC-01"]
-        c["externa"] = bool(re.search(r"fases com arte", c["dep_texto"]))
         if i not in estados:
             erros.append(f"{i}: não está na FILA.md")
     for i in estados:

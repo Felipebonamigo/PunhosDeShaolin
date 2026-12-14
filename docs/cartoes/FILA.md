@@ -93,5 +93,13 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Poço das Almas inteiro em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-86](PC-86-canto-bonito.md) | O canto bonito: 30 a 60 s de 10 m do Pátio na qualidade final (o golpe chega ao alvo, o corpo cede onde apanhou, o morto cai solto), a camada do corpo desligada e ligada lado a lado, e os tempos de quadro com 12 em tela | nuvem pronta (C++ escrito, não compilado) |
+| [PC-87](PC-87-patio-com-arte.md) | Vídeo de 3 a 4 min: o Pátio inteiro com o cenário de verdade, do portão arrombado ao salão das pedras, na qualidade do canto bonito | a fazer (só arte, sem C++ novo) |
+| [PC-88](PC-88-luz-e-som-do-patio.md) | 60 s do Pátio sem luta e 2 min da onda maior: a noite de festival virando incêndio, com lanternas, braseiros, fumaça e o som do lugar | a fazer (só arte, sem C++ novo) |
+| [PC-89](PC-89-floresta-com-arte.md) | Vídeo de 3 a 4 min: a Floresta inteira com o cenário de verdade, do bambuzal ao acampamento do clã | a fazer (só arte, sem C++ novo) |
+| [PC-90](PC-90-luz-e-som-da-floresta.md) | 60 s da Floresta sem luta e 2 min da onda maior: a névoa com a luz verde da corrupção e o som da mata | a fazer (só arte, sem C++ novo) |
+| [PC-91](PC-91-poco-com-arte.md) | Vídeo de 3 a 4 min: o Poço inteiro com o cenário de verdade, da garganta ao salão do Gigante | a fazer (só arte, sem C++ novo) |
+| [PC-92](PC-92-luz-e-som-do-poco.md) | 60 s do Poço sem luta e 2 min da onda maior: o escuro com as almas azuis como única luz, o eco e as correntes | a fazer (só arte, sem C++ novo) |
+| [PC-93](PC-93-torre-com-arte.md) | Vídeo de 3 a 4 min: a Torre inteira com o cenário de verdade, do caminho na beirada ao círculo do ritual | a fazer (só arte, sem C++ novo) |
+| [PC-94](PC-94-luz-e-som-da-torre.md) | 60 s da Torre sem luta e 2 min da onda maior: a tempestade, os relâmpagos e o ritual acendendo | a fazer (só arte, sem C++ novo) |
 
 Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.
