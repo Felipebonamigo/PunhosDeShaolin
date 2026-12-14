@@ -3,8 +3,9 @@
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
 ## 14/12/2026: a camada do corpo e o canto bonito (PC-86, PC-22)
-- O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. Falta
-  saber quantas horas por semana o jogo tem do PC.
+- O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. As horas
+  de PC ele deixou comigo: premissa de 8 h por semana, sem tirar do Detonauto (canto bonito em até 4 semanas,
+  fatia vertical em até 8; calendário no plano, seção 6, refeito com as horas medidas no PC-86).
 - Camada do corpo: regras em `Nucleo/PDSCorpo.h` (5081 conferências) e a ponte `UPDSComponenteCorpo` (não
   compilada) no monge e no inimigo. O golpe chega ao alvo (Motion Warping), o corpo cede onde apanhou e o morto
   cai solto; tudo desliga com `pds.Corpo 0`.

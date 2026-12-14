@@ -101,10 +101,23 @@ nota no fim da seção).
 | **6. Acabamento** | Desempenho, perfis dos consoles, inglês, gente de fora jogando, correção de defeitos | Versão de teste fechada |
 | **7. Lançamento** | PC primeiro; consoles em seguida (recomendação: cadastro, kits e certificação levam meses e pedem empresa) | Loja |
 
-Sobre prazos: os cartões somam até 250 h de PC e cobrem só a montagem dos sistemas. A arte das 4 fases, as
-animações e o polimento não estão em cartão ainda e, pela minha estimativa, custam pelo menos outro tanto. Só o
-canto bonito transforma isso em número de verdade. O calendário depende de quantas horas por semana este jogo
-tem do PC.
+Sobre prazos: os cartões somam até 262 h de PC (`docs/cartoes/CAMINHO.md`) e cobrem só a montagem dos sistemas.
+A arte das 4 fases, as animações e o polimento não estão em cartão ainda e, pela minha estimativa, custam pelo
+menos outro tanto. Só o canto bonito transforma isso em número de verdade.
+
+**Calendário.** Em 14/12 o Felipe deixou comigo as horas de PC por semana. A premissa é **8 h por semana** (duas
+sessões de 4 h), sem tirar tempo do Detonauto, que tem prioridade: dá um ou dois cartões por semana e deixa a
+nuvem corrigir a compilação entre uma sessão e outra. As semanas contam de quando a central liberar o PC:
+
+| Horas por semana | Canto bonito (até 29 h 30) | Fatia vertical (até 61 h 30) | Todos os cartões (até 262 h) | Com arte e polimento (perto de 525 h, estimativa) |
+|---|---|---|---|---|
+| 4 h | 8 semanas | 16 semanas (quase 4 meses) | 66 semanas (15 meses) | 2 anos e meio |
+| **8 h (premissa)** | **4 semanas** | **8 semanas (2 meses)** | **33 semanas (quase 8 meses)** | **15 meses** |
+| 16 h | 2 semanas | 4 semanas (1 mês) | 17 semanas (4 meses) | quase 8 meses |
+
+Os tetos são o máximo de cada cartão, não a previsão, mas o PC-01 é a primeira compilação de tudo o que a nuvem
+escreveu e pode passar do teto. O cadastro e a certificação dos consoles ficam fora da conta. No fim do canto
+bonito, o PC-86 anota as horas de verdade de cada parte, e este calendário é refeito com elas.
 
 ## 7. O que a nuvem faz daqui em diante
 
@@ -140,7 +153,7 @@ cenário. Preço se cota em reais quando o Felipe pedir; nada é pago sem ele ap
 | Quando | Decisão |
 |---|---|
 | Agora | Aprova as mudanças A e B? Qual caminho da mudança C? (14/12: "Siga"; adotados A, B e "linear com respiro" até ele mudar) |
-| Agora | Quantas horas por semana este jogo tem do PC |
+| Agora | Quantas horas por semana este jogo tem do PC (14/12: o Felipe deixou comigo; premissa de 8 h, seção 6) |
 | Portão 1 | O visual, a fonte de animação e o orçamento |
 | Portão 2 | Seguir, ajustar ou mudar; o tamanho da campanha |
 | Etapa 3 | Página da Steam (a taxa é paga); PC primeiro e consoles depois? |
