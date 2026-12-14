@@ -50,6 +50,7 @@ struct FGolpe
     float PesoIa = 0;           // chance relativa de a IA escolher este golpe de perto (0 = não usa)
     bool Atravessa = false;     // passa pelo grupo: o lutador (avanço) ou o projétil não param no primeiro acertado
     bool Volta = false;         // projétil que vai até a metade do alcance e volta para quem jogou (Bastão Eco)
+    std::string Parte;          // onde o golpe pega o corpo: "cabeca", "peito", "barriga", "pernas" ou vazio (PDSCorpo.h)
 };
 
 enum class EFaseDoGolpe { Preparo, Ativo, Recuperacao, Terminado };

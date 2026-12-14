@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — regras de combate puras. Ver PDSRegras.h.
 #include "PDSRegras.h"
+#include "PDSCorpo.h"
 #include "PDSQuique.h"
 
 #include <algorithm>
@@ -432,6 +433,15 @@ std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& 
             else if (Nome == "IaPeso") Num(G.PesoIa);
             else if (Nome == "Atravessa") Bool(G.Atravessa);
             else if (Nome == "Volta") Bool(G.Volta);
+            else if (Nome == "Parte")
+            {
+                G.Parte = V;
+                if (!ParteValida(V))
+                {
+                    Ok = false;
+                    Problema = "Parte='" + V + "'";
+                }
+            }
         }
         if (!Ok)
         {

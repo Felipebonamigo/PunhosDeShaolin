@@ -59,6 +59,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSLegendasDeSom.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAparar.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPisao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSCorpo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPostura.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSQuique.h"
 
@@ -5345,6 +5346,159 @@ void ArmadilhasPorFase()
     CONFERIR(ErrosSem.empty() && Sem.size() == 1 && Sem[0].Fases.empty());
 }
 
+void CamadaDoCorpo()
+{
+    CasoAtual = "Camada do corpo: ajuste do golpe";
+    FGolpe Soco;
+    Soco.Id = "soco1";
+    Soco.Alcance = 160.f;
+    const FPlano Frente{ 1.f, 0.f };
+    // Alvo a 250 cm na frente: o ideal é 96 cm (0,6 do alcance); anda 150 (o máximo), não os 154 que faltam.
+    {
+        const FAjusteDoGolpe A = AjustarGolpe(Soco, { FPlano{ 250.f, 0.f } }, Frente);
+        CONFERIR(A.TemAlvo && A.Alvo == 0);
+        CONFERIR(std::fabs(A.Anda - AjusteMaximo) < 0.01f);
+        CONFERIR(std::fabs(A.Destino.X - AjusteMaximo) < 0.01f && std::fabs(A.Destino.Y) < 0.01f);
+        CONFERIR(std::fabs(A.Rumo) < 0.01f);
+    }
+    // A 150 cm: anda 54 e para com o alvo a 96 cm.
+    {
+        const FAjusteDoGolpe A = AjustarGolpe(Soco, { FPlano{ 150.f, 0.f } }, Frente);
+        CONFERIR(std::fabs(A.Anda - 54.f) < 0.01f);
+    }
+    // Já perto (80 cm): gira, mas não anda nem recua.
+    {
+        const FAjusteDoGolpe A = AjustarGolpe(Soco, { FPlano{ 0.f, 80.f } }, FPlano{ 0.707f, 0.707f });
+        CONFERIR(A.TemAlvo && A.Anda == 0.f);
+        CONFERIR(std::fabs(A.Rumo - 90.f) < 0.01f);
+    }
+    // Golpe curto: o ideal nunca é menor que a distância mínima (os corpos não se encaixam).
+    {
+        FGolpe Curto = Soco;
+        Curto.Alcance = 60.f;
+        const FAjusteDoGolpe A = AjustarGolpe(Curto, { FPlano{ 150.f, 0.f } }, Frente);
+        CONFERIR(std::fabs(A.Anda - (150.f - DistanciaMinima)) < 0.01f);
+    }
+    // Fora do cone (60°) ou longe demais: nada.
+    CONFERIR(!AjustarGolpe(Soco, { FPlano{ 100.f, 173.2f } }, Frente).TemAlvo);
+    CONFERIR(!AjustarGolpe(Soco, { FPlano{ Soco.Alcance + AjusteMaximo + 10.f, 0.f } }, Frente).TemAlvo);
+    CONFERIR(!AjustarGolpe(Soco, {}, Frente).TemAlvo);
+    // Dois alvos: o mais perto e alinhado, como o golpe direcional.
+    {
+        const std::vector<FPlano> Dois{ FPlano{ 280.f, 0.f }, FPlano{ 140.f, 20.f } };
+        CONFERIR(AjustarGolpe(Soco, Dois, Frente).Alvo == EscolherAlvoNaDirecao(Dois, Frente, Soco.Alcance + AjusteMaximo, MeioConeDoAjuste));
+        CONFERIR(AjustarGolpe(Soco, Dois, Frente).Alvo == 1);
+    }
+    // Giro do Shen (dos dois lados): não ajusta.
+    {
+        FGolpe Giro = Soco;
+        Giro.DosDoisLados = true;
+        CONFERIR(!AjustarGolpe(Giro, { FPlano{ 150.f, 0.f } }, Frente).TemAlvo);
+    }
+    // Investida e projétil: só giram, e procuram mais longe.
+    {
+        FGolpe Investida = Soco;
+        Investida.Avanco = 1000.f;
+        Investida.Ativo = 0.3f;
+        const FAjusteDoGolpe A = AjustarGolpe(Investida, { FPlano{ 500.f, 100.f } }, Frente);
+        CONFERIR(A.TemAlvo && A.Anda == 0.f && A.Destino.X == 0.f);
+        CONFERIR(A.Rumo > 10.f && A.Rumo < 12.f);
+        FGolpe Flecha;
+        Flecha.Tipo = ETipoGolpe::Projetil;
+        Flecha.Alcance = 0.f;
+        const FAjusteDoGolpe B = AjustarGolpe(Flecha, { FPlano{ 1200.f, 0.f } }, Frente);
+        CONFERIR(B.TemAlvo && B.Anda == 0.f);
+        CONFERIR(!AjustarGolpe(Flecha, { FPlano{ AlcanceDaMira + 1.f, 0.f } }, Frente).TemAlvo);
+    }
+
+    CasoAtual = "Camada do corpo: a parte atingida";
+    auto Parte = [](const char* Id, const char* Coluna) {
+        FGolpe G;
+        G.Id = Id;
+        G.Parte = Coluna;
+        return ParteDoGolpe(G);
+    };
+    CONFERIR(Parte("soco1", "") == EParteDoCorpo::Peito);
+    CONFERIR(Parte("soco3", "") == EParteDoCorpo::Cabeca);
+    CONFERIR(Parte("chute", "") == EParteDoCorpo::Barriga);
+    CONFERIR(Parte("chuteAereo", "") == EParteDoCorpo::Peito);
+    CONFERIR(Parte("rasteira", "") == EParteDoCorpo::Pernas);
+    CONFERIR(Parte("pisao", "") == EParteDoCorpo::Pernas);
+    CONFERIR(Parte("soco1", "pernas") == EParteDoCorpo::Pernas);
+    CONFERIR(ParteValida("") && ParteValida("cabeca") && !ParteValida("braco"));
+    // A coluna na tabela: lida, e valor desconhecido é erro.
+    {
+        std::vector<std::string> Erros;
+        const std::vector<FGolpe> Lidos = LerGolpes("Name,Lutador,Golpe,Parte\nlong.soco1,long,soco1,cabeca\nlong.soco2,long,soco2,\n", Erros);
+        CONFERIR(Erros.empty() && Lidos.size() == 2);
+        CONFERIR(Lidos.size() == 2 && Lidos[0].Parte == "cabeca" && Lidos[1].Parte.empty());
+        std::vector<std::string> ErrosRuins;
+        LerGolpes("Name,Lutador,Golpe,Parte\nlong.soco1,long,soco1,braco\n", ErrosRuins);
+        CONFERIR(ErrosRuins.size() == 1);
+    }
+    // As tabelas de verdade continuam lendo sem erro, e todo golpe cai numa parte.
+    for (const char* Arquivo : { "Data/Golpes.csv", "Data/GolpesDosChefes.csv", "Data/GolpesDosPoderes.csv" })
+    {
+        std::vector<std::string> Erros;
+        const std::vector<FGolpe> Todos = LerGolpes(LerArquivo(Arquivo), Erros);
+        CONFERIR(Erros.empty() && !Todos.empty());
+    }
+
+    CasoAtual = "Camada do corpo: a reação";
+    FPancada P;
+    P.Frente = FPlano{ 1.f, 0.f };
+    P.DeOnde = FPlano{ 100.f, 0.f };     // quem bateu está na frente
+    P.Parte = EParteDoCorpo::Peito;
+    // Golpe fraco e golpe forte: o forte cede mais e por mais tempo; o impulso é para trás (longe de quem bateu).
+    P.Dano = 0.f;
+    const FReacaoDoCorpo Fraco = ReagirNoCorpo(P);
+    CONFERIR(Fraco.Fisica && !Fraco.BonecoDePano);
+    CONFERIR(std::fabs(Fraco.Peso - PesoMinimo) < 1e-4f && std::fabs(Fraco.Duracao - DuracaoMinima) < 1e-4f);
+    P.Dano = 60.f;
+    const FReacaoDoCorpo Forte = ReagirNoCorpo(P);
+    CONFERIR(std::fabs(Forte.Peso - PesoMaximo) < 1e-4f && std::fabs(Forte.Duracao - DuracaoMaxima) < 1e-4f);
+    CONFERIR(Forte.Impulso.X < 0.f && std::fabs(Forte.Impulso.X + ImpulsoDoCorpoMaximo) < 0.01f);
+    CONFERIR(!Forte.PelasCostas);
+    P.Dano = 15.f;
+    const FReacaoDoCorpo Medio = ReagirNoCorpo(P);
+    CONFERIR(Medio.Peso > Fraco.Peso && Medio.Peso < Forte.Peso);
+    CONFERIR(std::fabs(Medio.Impulso.X + 15.f * ImpulsoDoCorpoPorDano) < 0.01f);
+    // De que lado: a direita de quem olha para +X é +Y (eixos da Unreal).
+    P.DeOnde = FPlano{ 0.f, 100.f };
+    CONFERIR(ReagirNoCorpo(P).PelaDireita);
+    P.DeOnde = FPlano{ 0.f, -100.f };
+    CONFERIR(!ReagirNoCorpo(P).PelaDireita);
+    P.DeOnde = FPlano{ -100.f, 0.f };
+    CONFERIR(ReagirNoCorpo(P).PelasCostas);
+    CONFERIR(ReagirNoCorpo(P).Impulso.X > 0.f);
+    // Quem voa já voa pelo movimento: sem física parcial.
+    for (EReacao Voo : { EReacao::Lancado, EReacao::Malabarismo, EReacao::Derrubado })
+    {
+        P.Reacao = Voo;
+        const FReacaoDoCorpo R = ReagirNoCorpo(P);
+        CONFERIR(!R.Fisica && !R.BonecoDePano);
+    }
+    // Defesa e armadura: pouco; a defesa sempre no peito.
+    P.Reacao = EReacao::Bloqueou;
+    P.Parte = EParteDoCorpo::Pernas;
+    CONFERIR(ReagirNoCorpo(P).Fisica && ReagirNoCorpo(P).Peso == PesoDoBloqueio && ReagirNoCorpo(P).Parte == EParteDoCorpo::Peito);
+    P.Reacao = EReacao::Aguentou;
+    CONFERIR(ReagirNoCorpo(P).Peso == PesoDaArmadura && ReagirNoCorpo(P).Parte == EParteDoCorpo::Pernas);
+    // Morto: corpo solto, com impulso entre o mínimo e o máximo, para longe de quem bateu.
+    P.Reacao = EReacao::Morto;
+    P.DeOnde = FPlano{ 100.f, 0.f };
+    P.Dano = 1.f;
+    const FReacaoDoCorpo Morto = ReagirNoCorpo(P);
+    CONFERIR(Morto.BonecoDePano && !Morto.Fisica);
+    CONFERIR(std::fabs(Morto.Impulso.X + ImpulsoDaMorteMinimo) < 0.01f);
+    P.Dano = 1000.f;
+    CONFERIR(std::fabs(ReagirNoCorpo(P).Impulso.X + ImpulsoDaMorteMaximo) < 0.01f);
+    // Sem direção (os dois no mesmo ponto): para trás de quem apanhou, sem dividir por zero.
+    P.DeOnde = FPlano{ 0.f, 0.f };
+    const FReacaoDoCorpo Junto = ReagirNoCorpo(P);
+    CONFERIR(Junto.Impulso.X < 0.f && std::isfinite(Junto.Impulso.X) && std::isfinite(Junto.Impulso.Y));
+}
+
 int main()
 {
     FasesDoGolpe();
@@ -5436,7 +5590,7 @@ int main()
     DesenhosNasOpcoes();
     LimitesPadraoSaoOsDoSangue();
     OpcoesDoPortatil();
-    LeituraDoSalvo(); ArmadilhasPorFase();
+    LeituraDoSalvo(); ArmadilhasPorFase(); CamadaDoCorpo();
     std::printf("%d conferências, %d falhas\n", Conferidos, Falhas);
     return Falhas == 0 ? 0 : 1;
 }
