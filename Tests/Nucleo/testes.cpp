@@ -1613,6 +1613,10 @@ void Armadilhas()
     CONFERIR(Combo.Pontos == Pontos);
     CONFERIR(Combo.Chi == ChiMaximo);
 
+    // Morto pelo cenário: os pontos são de quem o empurrou há pouco; o empurrão velho (ou o que nunca houve) não conta.
+    CONFERIR(EmpurraoAindaConta(0.f) && EmpurraoAindaConta(JanelaDoEmpurrao));
+    CONFERIR(!EmpurraoAindaConta(JanelaDoEmpurrao + 0.1f) && !EmpurraoAindaConta(1.0e9f) && !EmpurraoAindaConta(-1.f));
+
     // O raio: a marca acende antes, depois cai, e o ciclo recomeça.
     FRelogioDoRaio Relogio = ComecarRaio(*Raio, 0.f);
     CONFERIR(!Relogio.MarcaAcesa);

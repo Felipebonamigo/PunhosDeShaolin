@@ -1344,6 +1344,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     {
         QuemDerrubou = Origem->GetInstigator()->FindComponentByClass<UPDSComponenteCombate>();
     }
+    // Morto pelo cenário (armadilha, raio, tronco): os pontos são de quem o empurrou até lá, se foi há pouco.
+    if (!QuemDerrubou)
+    {
+        QuemDerrubou = Inimigo->Combate->GetQuemMeEmpurrou();
+    }
     if (QuemDerrubou)
     {
         if (QuemDerrubou->Lado == EPDSLado::Jogador)

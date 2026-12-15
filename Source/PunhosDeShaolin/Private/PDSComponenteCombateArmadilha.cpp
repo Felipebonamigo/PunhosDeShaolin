@@ -48,6 +48,27 @@ UPDSComponenteCombate* UPDSComponenteCombate::GetQuemMeJogou() const
     return QuemMeLancou.Get();
 }
 
+UPDSComponenteCombate* UPDSComponenteCombate::GetQuemMeEmpurrou() const
+{
+    const UWorld* Mundo = GetWorld();
+    if (!Mundo || !QuemMeEmpurrou.IsValid())
+    {
+        return nullptr;
+    }
+    return EmpurraoAindaConta(static_cast<float>(Mundo->GetTimeSeconds() - EmpurradoEm)) ? QuemMeEmpurrou.Get() : nullptr;
+}
+
+void UPDSComponenteCombate::LembrarEmpurrao(UPDSComponenteCombate* Quem)
+{
+    const UWorld* Mundo = GetWorld();
+    if (!Quem || Quem == this || Quem->Lado == Lado || !Mundo)
+    {
+        return;
+    }
+    QuemMeEmpurrou = Quem;
+    EmpurradoEm = Mundo->GetTimeSeconds();
+}
+
 void UPDSComponenteCombate::Atordoar(float Segundos)
 {
     if (!EstaVivo() || !EstaDePe(Estado) || Segundos <= 0.f)

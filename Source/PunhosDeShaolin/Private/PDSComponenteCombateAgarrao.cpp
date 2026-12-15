@@ -314,6 +314,7 @@ void UPDSComponenteCombate::SerArremessado(UPDSComponenteCombate* Quem, const FV
 {
     Captor.Reset();
     Arremessador = Quem;
+    LembrarEmpurrao(Quem);
     Atropelados.Reset();
     MudarEstado(EPDSEstado::Arremessado);
     if (Quem)

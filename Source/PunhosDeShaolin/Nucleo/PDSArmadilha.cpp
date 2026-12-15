@@ -178,6 +178,11 @@ int EstiloDaArmadilha(FCombo& Combo, const FArmadilha& Armadilha)
     return Ganho;
 }
 
+bool EmpurraoAindaConta(float DesdeOEmpurrao)
+{
+    return DesdeOEmpurrao >= 0.f && DesdeOEmpurrao <= JanelaDoEmpurrao;
+}
+
 FRelogioDoRaio ComecarRaio(const FArmadilha& Armadilha, float Desfase)
 {
     FRelogioDoRaio R;

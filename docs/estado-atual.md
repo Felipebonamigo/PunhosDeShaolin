@@ -14,8 +14,9 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   na arena, quem vai até a parede cabe); quem cai num buraco volta perto do grupo; ninguém entra depois do fim de
   jogo; inimigos e itens nascem no chão e dentro do mapa; tipo sem Blueprint nasce com o do Sombra; telas sem
   widget não travam a fase. 5162 conferências.
-- Fica para o Felipe: os pontos do inimigo que morre numa armadilha (hoje, de ninguém). Ficaram de fora 4 achados
-  menores do sangue e do som, só possíveis; o corte do roteiro com o sangue desligado está anotado no código.
+- Decisão do Felipe: o inimigo que o cenário mata (armadilha, raio, tronco) dá os pontos a quem o empurrou, o
+  último monge que o acertou ou arremessou até 3 s antes (antes, de ninguém). Ficaram de fora 4 achados menores
+  do sangue e do som, só possíveis; o corte do roteiro com o sangue desligado está anotado no código.
 
 ## 15/12/2026: revisão do laço do golpe, do Sombra e do agarrão antes do PC
 - Duas revisões independentes de comportamento, no código nunca compilado. Corrigido no laço do golpe:

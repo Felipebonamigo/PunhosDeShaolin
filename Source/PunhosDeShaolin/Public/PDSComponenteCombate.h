@@ -508,6 +508,10 @@ public:
     // Quem o arremessou ou lançou por último (o estilo da armadilha vai para ele), ou nulo.
     UPDSComponenteCombate* GetQuemMeJogou() const;
 
+    // Quem o acertou ou arremessou por último, do outro lado, se foi há pouco (EmpurraoAindaConta), ou nulo. O diretor
+    // dá a esse lutador os pontos do inimigo que o cenário matou.
+    UPDSComponenteCombate* GetQuemMeEmpurrou() const;
+
     // O sino: tonto por `Segundos` (pode ser finalizado). Quem não pode ficar tonto só cambaleia.
     void Atordoar(float Segundos);
 
@@ -801,6 +805,10 @@ private:
     // Armadilhas: duração do tonto ou do preso fora do padrão (0 = a do núcleo), e quem me lançou por golpe.
     float DuracaoForcada = 0.f;
     TWeakObjectPtr<UPDSComponenteCombate> QuemMeLancou;
+    // O último empurrão de um lutador do outro lado (golpe que pegou ou arremesso) e quando, no tempo do jogo.
+    TWeakObjectPtr<UPDSComponenteCombate> QuemMeEmpurrou;
+    double EmpurradoEm = -1.0e9;
+    void LembrarEmpurrao(UPDSComponenteCombate* Quem);
 
     // Chefes e Golpe Conjunto.
     float PisoDeVida = 0.f;

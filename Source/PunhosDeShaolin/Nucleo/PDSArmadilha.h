@@ -94,6 +94,12 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
 // Pontos e chi para quem jogou (com o multiplicador do combo nos pontos). Devolve os pontos.
 int EstiloDaArmadilha(FCombo& Combo, const FArmadilha& Armadilha);
 
+// O inimigo que o cenário mata (armadilha, raio, tronco) rende os pontos a quem o empurrou: o último lutador do outro
+// lado que o acertou ou o arremessou, se foi há até JanelaDoEmpurrao s (decisão do Felipe, 15/12/2026). Os pontos de
+// estilo da armadilha são outra coisa e continuam só de quem o jogou nela.
+constexpr float JanelaDoEmpurrao = 3.f;
+bool EmpurraoAindaConta(float DesdeOEmpurrao);
+
 // ── Raio da torre ────────────────────────────────────────────────────────────────────────
 enum class EEventoDoRaio { Nada, AcenderMarca, Cair };
 

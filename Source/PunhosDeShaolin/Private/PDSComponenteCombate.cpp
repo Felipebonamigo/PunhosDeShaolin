@@ -1260,6 +1260,12 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     UltimoAcerto = Entrada;
     DirecaoDoUltimoAcerto = Origem && GetOwner()
         ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
+    // Quem me empurrou (o lutador, ou quem disparou o projétil; o cenário não tem combate e não conta): se uma
+    // armadilha me matar logo depois, os pontos são dele.
+    {
+        AActor* Autor = Origem && Origem->GetInstigator() ? Origem->GetInstigator() : Origem;
+        LembrarEmpurrao(Autor ? Autor->FindComponentByClass<UPDSComponenteCombate>() : nullptr);
+    }
 
     // Apanhar solta quem eu segurava. Preso, só a joelhada de quem me segura me mantém preso; outro golpe me solta.
     SoltarPreso();

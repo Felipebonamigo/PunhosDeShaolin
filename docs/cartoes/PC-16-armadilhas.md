@@ -18,6 +18,9 @@ só leva o dano. O sino deixa tonto quem está em volta, pronto para a finaliza�
   sons (parado, toque, badalada, marca e raio) e os eventos `AoCairNaArmadilha` e `AoEstilo`.
 - No combate: `Atordoar` (o sino; chefe só cambaleia), `Prender` (as raízes), `GetQuemMeJogou` (arremesso e
   lançamento por golpe) e `GanharEstilo`. O subsistema da luta lê a tabela.
+- Os pontos do inimigo que o cenário mata (armadilha, raio, tronco) vão para quem o empurrou: o último monge que o
+  acertou ou arremessou, até 3 s antes (`GetQuemMeEmpurrou`; decisão do Felipe, 15/12/2026). O estilo continua só
+  de quem o jogou na armadilha.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -33,6 +36,8 @@ só leva o dano. O sino deixa tonto quem está em volta, pronto para a finaliza�
 4. `WBP_Luta`: escutar `AoEstilo` e subir o texto "+500 ESTILO" sobre quem jogou.
 5. Conferir jogando:
    - arremesso nas estacas mata o Sombra na hora; o Mestre Sombra só leva o dano;
+   - quem arremessou ganha o estilo e também os pontos do Sombra (os pontos sobem na barra dele); o Sombra que
+     entra sozinho no braseiro, sem ninguém o ter acertado há mais de 3 s, não dá pontos a ninguém;
    - o monge passa pelas estacas sem se ferir e se queima no braseiro;
    - o sino badala e os inimigos em volta ficam tontos (finalização liberada); o chefe só cambaleia;
    - as raízes prendem por pouco mais de 1 s e não pegam de novo antes de 4 s;
