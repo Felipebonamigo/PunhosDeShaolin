@@ -304,7 +304,12 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
     for (const UPDSComponenteCombate* Monge : Monges)
     {
         FMongeNoConjunto Pedido;
-        Pedido.Vivo = Monge->EstaVivo();
+        // Caído, no ar, preso ou finalizando não é puxado para o Conjunto (conta como fora, igual ao morto).
+        const EPDSEstado E = Monge->GetEstado();
+        const bool bOcupado = E == EPDSEstado::Lancado || E == EPDSEstado::Caido || E == EPDSEstado::Levantando
+            || E == EPDSEstado::Tonto || E == EPDSEstado::Agarrado || E == EPDSEstado::Arremessado
+            || E == EPDSEstado::Finalizando || E == EPDSEstado::Finalizado;
+        Pedido.Vivo = Monge->EstaVivo() && !bOcupado;
         Pedido.ChiCheioAoPedir = Monge->TinhaChiCheioAoPedir();
         Pedido.PediuHa = Monge->GetPediuOPoderHa();
         const FVector Onde = Monge->GetOwner()->GetActorLocation();

@@ -605,6 +605,17 @@ void APDSLutador::ApertouPulo()
     if (AdiantarFala(EPDSToqueNaHistoria::Confirmar)) { return; }
     if (Combate && Combate->PodeAndar() && !CenaRodando())
     {
+        // Como no protótipo, o pulo sai na velocidade do analógico mesmo saindo parado de um golpe: o chute aéreo logo
+        // depois do soco3 precisa alcançar o lançado (o malabarismo).
+        UCharacterMovementComponent* Movimento = GetCharacterMovement();
+        const FVector Para = Combate->GetMira().GetClampedToMaxSize(1.f);
+        if (Movimento && CanJump() && Para.Size2D() >= 0.3f)
+        {
+            const float Rapidez = FMath::Max(static_cast<float>(Movimento->Velocity.Size2D()), Movimento->MaxWalkSpeed * Para.Size2D());
+            const FVector Plano = Para.GetSafeNormal2D() * Rapidez;
+            Movimento->Velocity.X = Plano.X;
+            Movimento->Velocity.Y = Plano.Y;
+        }
         Jump();
     }
 }

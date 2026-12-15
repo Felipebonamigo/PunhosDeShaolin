@@ -44,20 +44,7 @@ void UPDSComponenteCombate::Agarrar()
         return;
     }
     UPDSComponenteCombate* Alvo = AcharQuemAgarrar();
-    FAlvoDoAgarrao Retrato;
-    if (Alvo)
-    {
-        const UCharacterMovementComponent* MovimentoDoAlvo = Alvo->GetMovimento();
-        const EPDSEstado E = Alvo->GetEstado();
-        Retrato.Existe = true;
-        Retrato.NoChao = !(MovimentoDoAlvo && MovimentoDoAlvo->IsFalling()) && E != EPDSEstado::Lancado;
-        Retrato.EmPe = E == EPDSEstado::Livre || E == EPDSEstado::Atacando || E == EPDSEstado::Atingido
-            || E == EPDSEstado::Defendendo || E == EPDSEstado::Tonto;
-        Retrato.Tonto = E == EPDSEstado::Tonto;
-        Retrato.Chefe = Alvo->bChefe;
-        Retrato.Armadura = Alvo->bArmadura;
-    }
-    const EAgarrar Decisao = DecidirAgarrar(Retrato);
+    const EAgarrar Decisao = DecidirAgarrar(Alvo ? Alvo->RetratoParaAgarrar() : FAlvoDoAgarrao());
     // O tonto é finalizado mesmo com arma na mão (ela cai no chão). Fora isso, a arma na mão vai arremessada; e
     // mão vazia sem ninguém para segurar pega a arma do chão que estiver perto.
     if (TemArma())
@@ -106,6 +93,7 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
     const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
     UPDSComponenteCombate* Melhor = nullptr;
     float MelhorDistancia = TNumericLimits<float>::Max();
+    int32 MelhorPreferencia = -1;
     for (const FOverlapResult& Sobreposto : Sobrepostos)
     {
         AActor* Outro = Sobreposto.GetActor();
@@ -120,13 +108,30 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
         {
             continue;
         }
-        if (Distancia < MelhorDistancia)
+        // Um caído na frente não rouba o botão de quem está em pé logo atrás dele.
+        const EAgarrar Decisao = DecidirAgarrar(Combate->RetratoParaAgarrar());
+        const int32 Preferencia = Decisao == EAgarrar::Finalizar ? 2 : Decisao == EAgarrar::Agarrar ? 1 : 0;
+        if (Preferencia > MelhorPreferencia || (Preferencia == MelhorPreferencia && Distancia < MelhorDistancia))
         {
+            MelhorPreferencia = Preferencia;
             MelhorDistancia = Distancia;
             Melhor = Combate;
         }
     }
     return Melhor;
+}
+
+FAlvoDoAgarrao UPDSComponenteCombate::RetratoParaAgarrar() const
+{
+    FAlvoDoAgarrao Retrato;
+    Retrato.Existe = true;
+    Retrato.NoChao = !EstaNoAr() && Estado != EPDSEstado::Lancado;
+    Retrato.EmPe = Estado == EPDSEstado::Livre || Estado == EPDSEstado::Atacando || Estado == EPDSEstado::Atingido
+        || Estado == EPDSEstado::Defendendo || Estado == EPDSEstado::Tonto;
+    Retrato.Tonto = Estado == EPDSEstado::Tonto;
+    Retrato.Chefe = bChefe;
+    Retrato.Armadura = bArmadura;
+    return Retrato;
 }
 
 // ── Segurando ────────────────────────────────────────────────────────────────────────────
@@ -140,6 +145,7 @@ void UPDSComponenteCombate::ComecarAgarrao(UPDSComponenteCombate* Alvo)
     Encarar(Alvo->GetOwner());
     Preso = Alvo;
     Agarrao = FAgarrao();
+    JoelhadaRestante = 0.f;
     MudarEstado(EPDSEstado::Agarrando);
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
@@ -175,6 +181,7 @@ void UPDSComponenteCombate::AtualizarAgarrao(float DeltaTime)
         MudarEstado(EPDSEstado::Livre);
         return;
     }
+    JoelhadaRestante = FMath::Max(0.f, JoelhadaRestante - DeltaTime);
     if (!AvancarAgarrao(Agarrao, DeltaTime))
     {
         // Ninguém fez nada: o preso se solta sozinho.
@@ -189,7 +196,8 @@ void UPDSComponenteCombate::AtualizarAgarrao(float DeltaTime)
     {
         FVector Lugar = Dono->GetActorLocation() + Dono->GetActorForwardVector().GetSafeNormal2D() * DistanciaDoAgarrao;
         Lugar.Z = Outro->GetActorLocation().Z;
-        Outro->SetActorLocation(Lugar, false, nullptr, ETeleportType::TeleportPhysics);
+        // Com varredura: o preso não entra na parede (os lutadores ele atravessa, AtualizarAtravessar).
+        Outro->SetActorLocation(Lugar, true);
         Preso->Encarar(Dono);
     }
 }
@@ -197,7 +205,7 @@ void UPDSComponenteCombate::AtualizarAgarrao(float DeltaTime)
 void UPDSComponenteCombate::Joelhada()
 {
     UPDSComponenteCombate* Alvo = Preso.Get();
-    if (!Alvo)
+    if (!Alvo || JoelhadaRestante > 0.f)
     {
         return;
     }
@@ -216,6 +224,7 @@ void UPDSComponenteCombate::Joelhada()
     {
         TocarMontagem(*Montagem, Dados->Total);
     }
+    JoelhadaRestante = Dados->Total;
 
     AActor* AlvoAtor = Alvo->GetOwner();
     FAcertoEntrada AcertoDoJoelho = AcertoDaJoelhada(*Dados);
@@ -280,6 +289,13 @@ void UPDSComponenteCombate::Arremessar()
         Direcao = Dono->GetActorForwardVector().GetSafeNormal2D();
     }
     Dono->SetActorRotation(FRotator(0.f, Direcao.Rotation().Yaw, 0.f));
+    // O preso passa para o lado do arremesso antes de voar: jogado para trás, ele não sai de dentro do monge.
+    if (AActor* AlvoAtor = Alvo->GetOwner())
+    {
+        FVector Lugar = Dono->GetActorLocation() + Direcao * DistanciaDoAgarrao;
+        Lugar.Z = AlvoAtor->GetActorLocation().Z;
+        AlvoAtor->SetActorLocation(Lugar, true);
+    }
 
     Preso.Reset();
     Agarrao = FAgarrao();
@@ -372,7 +388,9 @@ void UPDSComponenteCombate::AtualizarArremessado()
             continue;
         }
         Atropelados.Add(Outro);
-        const FAcertoResultado Resultado = Combate->ReceberGolpe(AcertoDoAtropelo(), Personagem);
+        // O atropelo é de quem jogou: os pontos, o estilo e a morte vão para ele (sem ele, para o corpo voando).
+        AActor* Autor = QuemJogou && QuemJogou->GetOwner() ? QuemJogou->GetOwner() : Personagem;
+        const FAcertoResultado Resultado = Combate->ReceberGolpe(AcertoDoAtropelo(), Autor);
         Combate->Congelar(CongelamentoDoAtropelo);
         if (QuemJogou)
         {

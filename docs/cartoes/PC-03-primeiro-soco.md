@@ -25,26 +25,48 @@ se quiser, o executável de teste para jogar.
 1. Compilar `PunhosDeShaolinEditor`. Erros: consertar, anotar no diário e acrescentar a regra ao conferidor.
 2. Controles em `Content/PunhosDeShaolin/Entrada/`: `IMC_Luta` e as ações `IA_Mover` (2D), `IA_Soco` (X),
    `IA_Chute` (Y), `IA_Especial` (RT), `IA_Defender` (RB), `IA_Pular` (A), também no teclado (WASD, J, K, L, Shift, espaço).
+   `IA_Defender` fica sem gatilho (ou com Down): com o Pressed, o Completed chega no quadro seguinte e a defesa solta.
 3. Animações: do Mixamo, soco de jab, direto, gancho (lança), chute frontal e uma reação de "atingido", com
    retarget para o esqueleto do Long (MetaHuman) ou do Manny. Uma montagem por golpe (`AM_Long_Soco1`...).
 4. `BP_Long` (filho de `APDSLutador`): malha, ABP, `MapaDeControles` e as ações, e no componente Combate as
    `Montagens` (soco1, soco2, soco3, chute), a `MontagemAtingido` e um `TremorDeAcerto` (`BP_TremorAcerto`,
    onda curta de 0,15 s).
+   No ABP, as poses pelo estado do combate (`GetEstado`): no ar (Lancado), deitado (Caido), levantando, tonto, morto
+   e a guarda (Defendendo). Sem isso o caído fica 1,15 s de pé e o soco parece atravessá-lo (a caixa ignora caídos
+   de propósito), e o boneco que morre fica em pé.
 5. `BP_Boneco` (filho de `APDSBonecoDeTreino`) com o Manny e a `MontagemAtingido`. Mapa `L_Treino`: o pátio do
    PC-02, se existir, ou um chão simples com luz, com 3 bonecos, um deles com `bSempreDefendendo`.
 6. Jogar no controle com `bMostrarAcerto` ligado e conferir:
    - errar o soco1 não deixa emendar; acertar deixa (a sequência sai X, X, X no ritmo);
    - o soco3 lança e um chute aéreo logo depois quica o boneco no ar (malabarismo);
    - o boneco defendendo leva 20% pela frente e o dano inteiro pelas costas;
-   - o congelamento e o tremor se sentem sem parecer travamento.
+   - o congelamento e o tremor se sentem sem parecer travamento;
+   - martelar o chute no meio da sequência não corta o soco (golpeando, o chute só sai como o segundo pisão);
+   - dois socos seguidos no mesmo boneco (o Long e um segundo jogador, ou o giro) não o lançam como malabarismo.
 7. Ajustar `TempoNoCongelamento`, `GravidadeNoAr`, `LarguraDoAcerto` e as colunas da tabela até ficar gostoso.
-   Anotar cada valor mudado (antes e depois) no diário.
+   Anotar cada valor mudado (antes e depois) no diário. Se o chute aéreo não alcançar o soco3 (o boneco fica uns
+   0,57 s no ar; o pulo do monge, a 700 cm/s com gravidade 1, leva uns 1,4 s e parece flutuar), aproximar o pulo do
+   protótipo (×2,5: `JumpZVelocity` 1600 e `GravityScale` 5) ou baixar o `Recuo` do soco3. O pulo já sai na
+   velocidade do analógico, como no protótipo.
 8. Gravar o vídeo (1920×1080, 60 fps) em `docs/img/pc-03/primeiro-soco.mp4`, com um trecho em câmera lenta
    (`slomo 0.25`) mostrando o congelamento.
 
+## Notas da revisão (15/12/2026)
+- O boneco com `bSempreDefendendo` quebra a guarda depois de uns 6 socos (postura do PC-67) e passa a levar o dano
+  inteiro: é o esperado, não é erro.
+- "No ar" agora é caindo e longe do chão (mais de 10 cm): o empurrão de chão e a esquiva põem o boneco em queda por
+  uns quadros, e o golpe seguinte virava malabarismo, o soco virava chute aéreo e a Fúria caía.
+- O golpe que acerta quem está esquivando, intocável ou protegido passa sem pegar: não congela, não conta combo.
+- A montagem de atingido e a de bloqueio param quando o lutador volta a ficar livre (antes deslizava na pose).
+- A caixa do acerto conta só a cápsula de quem apanha (a malha com Physics Asset também respondia).
+- Dois congelamentos juntos: vale o que acaba depois. A caixa de `bMostrarAcerto` fica vermelha o golpe todo que
+  acertou.
+- Se incomodar no controle, anotar no diário e a nuvem faz: guardar o soco apertado no congelamento por uns 0,15 s;
+  virar o monge para o analógico no começo do golpe.
+
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
-- As quatro conferências do passo 6 passam, jogando.
+- As conferências do passo 6 passam, jogando.
 - Vídeo e diário com os valores ajustados; o que mudou em `Data/Golpes.csv` vai num commit separado.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 

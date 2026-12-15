@@ -150,7 +150,7 @@ void UPDSComponenteCorpo::QuandoIniciarGolpe(FName /*Golpe*/, bool /*bEspecial*/
 void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float /*VidaRestante*/)
 {
     const AActor* Dono = GetOwner();
-    if (!Dono || !Combate || bSolto || !CorpoLigado())
+    if (!Dono || !Combate || bSolto || bSoltarPendente || !CorpoLigado())
     {
         return;
     }
@@ -174,7 +174,9 @@ void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao R
     {
         if (PodeSoltar())
         {
-            Soltar(Resultado);
+            bSoltarPendente = true;
+            SoltarDepois = Resultado;
+            SetComponentTickEnabled(true);
         }
         return;
     }
@@ -270,6 +272,20 @@ void UPDSComponenteCorpo::PararDeCeder()
 void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (bSoltarPendente)
+    {
+        const AActor* Dono = GetOwner();
+        if (Dono && Dono->CustomTimeDilation < 1.f)
+        {
+            return;
+        }
+        bSoltarPendente = false;
+        if (PodeSoltar())
+        {
+            Soltar(SoltarDepois);
+        }
+        return;
+    }
     if (bDesfazendo)
     {
         TempoSeDesfazendo += DeltaTime;

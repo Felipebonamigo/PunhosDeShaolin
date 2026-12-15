@@ -24,8 +24,8 @@ Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta p
 
 ## Passos
 1. Compilar com o editor fechado. Erro: corrigir no C++ e anotar o que o conferidor deixou passar.
-2. Controles: `IA_Furia` (booleano, segurar) no `IMC_Luta` com LT e Shift esquerdo; no mapa do WASD, Q. Ligar em
-   `AcaoFuria` do `BP_Long` e do `BP_Shen` e em `AcoesDoWasd.Furia`.
+2. Controles: `IA_Furia` (booleano, segurar, sem gatilho Pressed) no `IMC_Luta` com LT e U (o Shift é a defesa,
+   PC-03); no mapa do WASD, Q. Ligar em `AcaoFuria` do `BP_Long` e do `BP_Shen` e em `AcoesDoWasd.Furia`.
 3. Montagens pela coluna Golpe em `Montagens`: `garraFlamejante`, `dragaoAscendente` (Long), `rachaMontanha`,
    `bastaoEco` (Shen). A Garra avança 1,4 m/s por 0,35 s com os punhos em chamas; o Dragão sobe em espiral.
 4. Projéteis: `Projeteis["ondaDePedra"]` → `BP_OndaDePedra` (lascas rasgando o chão, sem luz própria);

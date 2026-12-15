@@ -67,6 +67,12 @@ entrando com Start no meio da luta.
 - Vídeo e diário com os valores ajustados da câmera.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
+## Notas da revisão (15/12/2026)
+- Duas finalizações ao mesmo tempo: a câmera lenta só volta ao normal quando a última acaba.
+- O Golpe Conjunto não puxa o monge caído, no ar, preso ou finalizando (conta como fora, igual ao morto).
+- Com 4 monges, as fichas de ataque continuam 2 no total e cada inimigo só troca de alvo quando o dele sai da luta.
+  Se a luta ficar vazia para 4, anotar no diário: a nuvem decide com o Felipe (fichas por monge ou mais fichas).
+
 ## Fica para depois
 - Golpe Conjunto para quem está de chi cheio junto.
 - Sangue e desmembramento: cartão PC-11 (já escrito).

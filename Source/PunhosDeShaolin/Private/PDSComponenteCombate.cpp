@@ -40,6 +40,8 @@ constexpr float DuracaoLevantando = 0.45f;
 constexpr float DuracaoTonto = 3.f;
 // Um lançado só conta como "pousou" depois disso, senão o primeiro quadro (ainda no chão) já o derruba.
 constexpr float TempoMinimoNoAr = 0.1f;
+// cm entre a cápsula e o chão abaixo dos quais quem está "caindo" ainda conta como no chão (rente, empurrado).
+constexpr float AlturaParaEstarNoAr = 10.f;
 
 } // namespace
 
@@ -180,6 +182,22 @@ UCharacterMovementComponent* UPDSComponenteCombate::GetMovimento() const
     return Personagem ? Personagem->GetCharacterMovement() : nullptr;
 }
 
+bool UPDSComponenteCombate::EstaNoAr() const
+{
+    const UCharacterMovementComponent* Movimento = GetMovimento();
+    if (!Movimento || !Movimento->IsFalling() || !Movimento->UpdatedComponent)
+    {
+        return false;
+    }
+    if (Movimento->Velocity.Z > 0.f)
+    {
+        return true;
+    }
+    FFindFloorResult Chao;
+    Movimento->FindFloor(Movimento->UpdatedComponent->GetComponentLocation(), Chao, false);
+    return !(Chao.IsWalkableFloor() && Chao.FloorDist <= AlturaParaEstarNoAr);
+}
+
 FDificuldade UPDSComponenteCombate::DificuldadeDasRegras() const
 {
     FDificuldade DoJogo = FDificuldade::Normal();
@@ -222,6 +240,16 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
             Quem->StopAnimMontage(MontagemDaProvocacao);
         }
     }
+    // A reação acabou e ele está livre: a montagem de atingido ou de bloqueio sai junto, senão ele anda deslizando na
+    // pose até ela terminar (o estado manda: Atingido dura 0,3 s; a montagem toca no comprimento dela).
+    if ((Estado == EPDSEstado::Atingido || Estado == EPDSEstado::Defendendo) && Novo == EPDSEstado::Livre)
+    {
+        if (ACharacter* Quem = GetPersonagem())
+        {
+            if (MontagemAtingido) { Quem->StopAnimMontage(MontagemAtingido); }
+            if (MontagemBloqueio) { Quem->StopAnimMontage(MontagemBloqueio); }
+        }
+    }
     Estado = Novo;
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
@@ -259,9 +287,7 @@ void UPDSComponenteCombate::Soco()
         }
         return;
     }
-    const UCharacterMovementComponent* Movimento = GetMovimento();
-    const bool bNoAr = Movimento && Movimento->IsFalling();
-    IniciarGolpe(GolpeDoBotao(false, bNoAr));
+    IniciarGolpe(GolpeDoBotao(false, EstaNoAr()));
 }
 
 void UPDSComponenteCombate::Chute()
@@ -271,18 +297,22 @@ void UPDSComponenteCombate::Chute()
         Joelhada();
         return;
     }
-    // O pisão que ainda não desceu não é trocado por outro chute (quem martela o botão perderia o pisão).
-    if (Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Id == IdDoPisao)
+    // Golpeando, o chute não cancela o golpe (como no protótipo: só o soco emenda e só o especial cancela). A única
+    // saída é o segundo pisão, na recuperação do primeiro; quem martela o botão não perde o pisão que ainda não desceu.
+    if (Estado == EPDSEstado::Atacando)
     {
-        const EFaseDoGolpe Fase = FaseNoTempo(GolpeAtual, TempoNoGolpe);
-        if (Fase == EFaseDoGolpe::Preparo || Fase == EFaseDoGolpe::Ativo)
+        if (!bTemGolpe || GolpeAtual.Id != IdDoPisao || FaseNoTempo(GolpeAtual, TempoNoGolpe) != EFaseDoGolpe::Recuperacao)
         {
             return;
         }
+        const FName SegundoPisao = GolpeDoBotao(true, false);
+        if (SegundoPisao == FName(UTF8_TO_TCHAR(IdDoPisao)))
+        {
+            IniciarGolpe(SegundoPisao);
+        }
+        return;
     }
-    const UCharacterMovementComponent* Movimento = GetMovimento();
-    const bool bNoAr = Movimento && Movimento->IsFalling();
-    IniciarGolpe(GolpeDoBotao(true, bNoAr));
+    IniciarGolpe(GolpeDoBotao(true, EstaNoAr()));
 }
 
 FName UPDSComponenteCombate::GolpeDoBotao(bool bChute, bool bNoAr)
@@ -362,7 +392,7 @@ void UPDSComponenteCombate::AtualizarCorrida(float DeltaTime)
             RazaoDeCorrida = RazaoDaCorrida(*Linha);
         }
     }
-    if (AvancarCorrida(Corrida, ForcaDoEmpurrao, PodeAndar() && !Movimento->IsFalling(), DeltaTime))
+    if (AvancarCorrida(Corrida, ForcaDoEmpurrao, PodeAndar() && !EstaNoAr(), DeltaTime))
     {
         AoMudarCorrida.Broadcast(Corrida.Correndo);
     }
@@ -525,7 +555,9 @@ void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
 // Golpe que atravessa (Garra Flamejante): a cápsula deixa de bater nos outros lutadores enquanto ele dura.
 void UPDSComponenteCombate::AtualizarAtravessar()
 {
-    const bool bDeve = Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Atravessa;
+    // Golpe que atravessa, preso (colado no captor) e voando arremessado (passa por cima de quem atropela).
+    const bool bDeve = (Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Atravessa)
+        || Estado == EPDSEstado::Agarrado || Estado == EPDSEstado::Arremessado;
     if (bDeve == bAtravessando)
     {
         return;
@@ -881,6 +913,12 @@ void UPDSComponenteCombate::ProcurarAcertos()
             Vaso->Acertar(Atacante, Lado == EPDSLado::Jogador);
             continue;
         }
+        // Lutador: só a cápsula conta. A malha (perfil CharacterMesh, tipo Pawn) com Physics Asset também responde ao
+        // overlap, e um braço fora do eixo dentro da caixa contaria como acerto.
+        if (Sobreposto.GetComponent() != AlvoAtor->GetRootComponent())
+        {
+            continue;
+        }
         UPDSComponenteCombate* AlvoCombate = AlvoAtor->FindComponentByClass<UPDSComponenteCombate>();
         if (!AlvoCombate || AlvoCombate == this || AlvoCombate->Lado == Lado || !AlvoCombate->EstaVivo())
         {
@@ -929,10 +967,8 @@ void UPDSComponenteCombate::ProcurarAcertos()
         // O monge no ar que derruba um inimigo no ar o crava no chão (Nucleo/PDSQuique.h).
         if (Lado == EPDSLado::Jogador)
         {
-            const UCharacterMovementComponent* MeuMovimento = GetMovimento();
-            const UCharacterMovementComponent* MovimentoDoAlvo = AlvoCombate->GetMovimento();
-            const bool bAlvoNoAr = AlvoCombate->Estado == EPDSEstado::Lancado || (MovimentoDoAlvo && MovimentoDoAlvo->IsFalling());
-            Entrada.Crava = CravaNoChao(AlvoCombate->Quique, MeuMovimento && MeuMovimento->IsFalling(),
+            const bool bAlvoNoAr = AlvoCombate->Estado == EPDSEstado::Lancado || AlvoCombate->EstaNoAr();
+            Entrada.Crava = CravaNoChao(AlvoCombate->Quique, EstaNoAr(),
                 Entrada.Derruba && GolpeAtual.Id == GolpeQueCrava, bAlvoNoAr);
         }
         const FAcertoResultado Resultado = AlvoCombate->ReceberGolpe(Entrada, Atacante);
@@ -944,6 +980,12 @@ void UPDSComponenteCombate::ProcurarAcertos()
         if (Resultado.Aparado)
         {
             break;
+        }
+        // Esquivado, intocável ou chefe protegido: o golpe passa sem pegar (aguentou com dano 0). Não conta acerto,
+        // combo, chi, estilo, emenda nem congela; o brilho da proteção já saiu no AoReceber de quem apanhou.
+        if (Resultado.Reacao == EReacao::Aguentou && Resultado.DanoAplicado <= 0.f)
+        {
+            continue;
         }
         bAcertouNoGolpe = true;
         bAcertouAlguem = true;
@@ -1008,7 +1050,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
 
     if (bMostrarAcerto)
     {
-        DrawDebugBox(Mundo, Centro, MeiaCaixa, Giro, bAcertouAlguem ? FColor::Red : FColor::Green, false, 0.f, 0, 1.5f);
+        DrawDebugBox(Mundo, Centro, MeiaCaixa, Giro, bAcertouNoGolpe ? FColor::Red : FColor::Green, false, 0.f, 0, 1.5f);
     }
 }
 
@@ -1084,8 +1126,7 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
     // Na Fúria nada interrompe o monge (bíblia, §3): não cai nem voa, só o dano entra.
     Retrato.Inabalavel = PDS::Regras::EstaNaFuria(Furia);
     Retrato.Chefe = bChefe;
-    const UCharacterMovementComponent* Movimento = GetMovimento();
-    Retrato.NoAr = Estado == EPDSEstado::Lancado || (Movimento && Movimento->IsFalling());
+    Retrato.NoAr = Estado == EPDSEstado::Lancado || EstaNoAr();
     // A defesa só segura o que vem pela frente: o atacante tem de estar no meio-espaço para onde o alvo olha.
     if (Atacante && GetOwner())
     {
@@ -1481,8 +1522,14 @@ void UPDSComponenteCombate::Congelar(float Segundos)
         return;
     }
     Dono->CustomTimeDilation = TempoNoCongelamento;
+    // Dois congelamentos juntos: vale o que acaba depois (um golpe leve logo depois do forte não encurta o peso dele).
+    FTimerManager& Relogio = Mundo->GetTimerManager();
+    if (Relogio.IsTimerActive(TimerCongelamento) && Relogio.GetTimerRemaining(TimerCongelamento) >= Segundos)
+    {
+        return;
+    }
     // O temporizador do mundo não sente o CustomTimeDilation do ator: conta tempo de jogo de verdade.
-    Mundo->GetTimerManager().SetTimer(TimerCongelamento, this, &UPDSComponenteCombate::DescongelarTudo, Segundos, false);
+    Relogio.SetTimer(TimerCongelamento, this, &UPDSComponenteCombate::DescongelarTudo, Segundos, false);
 }
 
 void UPDSComponenteCombate::DescongelarTudo()

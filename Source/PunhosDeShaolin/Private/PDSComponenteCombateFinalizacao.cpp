@@ -7,6 +7,8 @@
 
 #include "Animation/AnimMontage.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -202,9 +204,31 @@ void UPDSComponenteCombate::LigarCameraLenta(bool bLigar)
         return;
     }
     bCameraLentaLigada = bLigar;
+    if (!bLigar && OutroComCameraLenta())
+    {
+        return;
+    }
     // Com a câmera lenta desligada nas opções, o estado anda igual, só o mundo não fica lento.
     const bool bLenta = bLigar && UPDSInstanciaDoJogo::CameraLentaPermitida(this);
     UGameplayStatics::SetGlobalTimeDilation(this, bLenta ? EscalaDaCameraLenta : 1.f);
+}
+
+bool UPDSComponenteCombate::OutroComCameraLenta() const
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo)
+    {
+        return false;
+    }
+    for (TActorIterator<APawn> It(Mundo); It; ++It)
+    {
+        const UPDSComponenteCombate* Outro = It->FindComponentByClass<UPDSComponenteCombate>();
+        if (Outro && Outro != this && Outro->bCameraLentaLigada)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void UPDSComponenteCombate::EndPlay(const EEndPlayReason::Type Motivo)

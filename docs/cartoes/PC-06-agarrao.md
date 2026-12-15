@@ -34,6 +34,8 @@ um agarrão que se solta sozinho e uma finalização (provisória) num Sombra to
 3. Montagens (Mixamo, retarget para o Long e para o Sombra): `AM_Long_Agarrar`, `AM_Long_Joelhada`
    (em `Montagens["joelhada"]`), `AM_Long_Arremessar`, `AM_Sombra_Agarrado`, `AM_Sombra_Arremessado`,
    `AM_Long_Finalizar` e `AM_Sombra_Finalizado` (um par, mesma duração).
+   No ABP do Long e do Sombra, a pose de segurar e a de preso pelo estado (`Agarrando`, `Agarrado`): sem isso, depois
+   da joelhada os dois voltam à pose parada enquanto o agarrão continua.
 4. No `BP_Sombra`, conferir que `Pontos` veio da tabela (100) e as montagens de preso.
 5. Jogar em `L_Treino` com 3 Sombras e conferir:
    - agarrar no vazio dá soco; agarrar o Sombra prende na frente, sem atravessar a cápsula;
@@ -41,9 +43,14 @@ um agarrão que se solta sozinho e uma finalização (provisória) num Sombra to
    - o arremesso vai para onde o analógico aponta e derruba quem estiver no caminho;
    - um Sombra que bate no Long enquanto ele segura faz o Long soltar;
    - o Sombra levanta tonto com pouca vida (22%) e agarrar nele finaliza; ninguém bate no Long durante a finalização;
-   - o chi enche com joelhadas, não com arremesso; a finalização enche o chi todo.
+   - o chi enche com joelhadas, não com arremesso; a finalização enche o chi todo;
+   - com um Sombra caído na frente e outro de pé logo atrás, agarrar pega o de pé (o tonto vem antes de todos);
+   - jogado para trás, o preso passa para trás do Long antes de voar; voando, atravessa os outros e os derruba;
+   - martelar o chute segurando não encavala joelhadas (cada uma espera a anterior acabar);
+   - o Sombra que morre atropelado dá os pontos ao Long; o preso não entra na parede.
 6. Ajustar `DistanciaDoAgarrao` e `AlcanceDoAgarrao` (núcleo) se a pegada ficar estranha com a animação; anotar.
 7. Gravar o vídeo (1920×1080, 60 fps) em `docs/img/pc-06/agarrao.mp4`.
+
 
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.

@@ -262,6 +262,8 @@ public:
     // um peteleco no analógico é esquiva (RB com direção).
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void DefinirMira(FVector Direcao);
+    // O analógico no chão (tamanho até 1), zero solto.
+    FVector GetMira() const { return Mira; }
 
     // ── Provocação (Nucleo/PDSProvocacao.h) ──────────────────────────────────────────────
     // Chama os inimigos mais perto (os chefes não caem): eles largam quem caçavam e vêm neste monge. Parado por
@@ -639,7 +641,12 @@ private:
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
 
     // Agarrão e finalização (PDSComponenteCombateAgarrao.cpp).
+    // s até a joelhada em curso acabar: martelar o chute não encavala joelhadas (no tempo do lutador, congelamento junto).
+    float JoelhadaRestante = 0.f;
+    // Quem agarrar: o tonto primeiro (finalização), depois quem dá para segurar, e só então o mais perto.
     UPDSComponenteCombate* AcharQuemAgarrar() const;
+    // Este lutador visto por quem quer agarrá-lo (a regra do núcleo decide entre soco, agarrão e finalização).
+    PDS::Regras::FAlvoDoAgarrao RetratoParaAgarrar() const;
     void ComecarAgarrao(UPDSComponenteCombate* Alvo);
     void AtualizarAgarrao(float DeltaTime);
     void Joelhada();
@@ -655,6 +662,8 @@ private:
     bool TentarFinalizacaoDeChi();
     void AvancarFinalizacao(float DeltaTime);
     void LigarCameraLenta(bool bLigar);
+    // Outro lutador ainda com o mundo lento (duas finalizações juntas no cooperativo): só o último volta o ritmo.
+    bool OutroComCameraLenta() const;
     bool RecarregarFinalizacoes();
     void SerFinalizado(UPDSComponenteCombate* Quem);
     void MorrerNaFinalizacao();
@@ -665,6 +674,10 @@ private:
     const PDS::Regras::FGolpe* AcharGolpe(FName Golpe) const;
     ACharacter* GetPersonagem() const;
     UCharacterMovementComponent* GetMovimento() const;
+    // No ar de verdade: caindo e longe do chão. O empurrão no chão (LaunchCharacter sem subida) e a esquiva põem o
+    // boneco em MOVE_Falling por uns quadros, mais o congelamento; só o IsFalling() fazia o golpe seguinte virar
+    // malabarismo, o soco virar chute aéreo e a Fúria cair.
+    bool EstaNoAr() const;
 
     // Golpes deste lutador. Vetor do C++ padrão, não TMap: os contêineres da Unreal movem os itens copiando
     // bytes, e o std::string de dentro do FGolpe não aguenta isso.

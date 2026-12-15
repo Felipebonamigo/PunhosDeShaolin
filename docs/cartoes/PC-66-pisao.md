@@ -42,7 +42,8 @@ normal; depois um pisão que mata, com o sangue (se ligado).
 
 ## Notas da revisão (09/12/2026)
 - Martelar o chute não troca mais o pisão que ainda não desceu por um chute comum, e o segundo pisão sai emendando
-  do primeiro (o chute que cancela também pode virar pisão).
+  do primeiro. Desde 15/12/2026 o chute não cancela outro golpe (como no protótipo e na bíblia): golpeando, ele só
+  sai como o segundo pisão, na recuperação do primeiro.
 - O cone ficou de 35° e no máximo 90 cm para o lado: antes o chute virava pisão num caído que a caixa do acerto não
   alcançava.
 - Em dupla, o pisão não lança nem anuncia lançamento; com arma na mão, o pisão é do pé (não gasta a arma); o caído

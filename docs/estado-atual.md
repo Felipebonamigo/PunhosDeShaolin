@@ -2,6 +2,22 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 15/12/2026: revisão do laço do golpe, do Sombra e do agarrão antes do PC
+- Duas revisões independentes de comportamento, no código nunca compilado. Corrigido no laço do golpe:
+  - o chute cancelava qualquer golpe, até no preparo, e se reiniciava (malabarismo infinito com um botão). Agora,
+    como no protótipo e na bíblia, golpeando o chute só sai como o segundo pisão;
+  - o empurrão de chão punha o alvo "no ar" por uns quadros (mais o congelamento): o golpe seguinte, de outro monge
+    ou do giro, virava malabarismo, a Fúria caía e o soco virava chute aéreo. "No ar" agora mede o chão;
+  - golpe em quem esquiva, intocável ou protegido rendia combo, chi, emenda e congelamento;
+  - menores: montagem de reação que sobrava ao estado, congelamento curto encurtando o longo, a malha contando como
+    acerto, o morto soltando no meio do congelamento, o pulo sem a velocidade do analógico, o Shift em duas ações.
+- No Sombra e no agarrão: a defesa era sorteada por quadro e subia com o fps (agora uma vez por golpe, com a chance
+  do protótipo, 5150 conferências); o Sombra defendendo virava na hora para o monge e girava caído ou preso; o
+  atropelo dava os pontos ao corpo voando; o arremesso para trás saía de dentro do monge; agarrar pegava o caído
+  da frente em vez do de pé atrás; o preso entrava na parede; a cápsula do arremessado parava no primeiro.
+- Decisões de desenho anotadas nos cartões, sem mexer: fichas de ataque 2 no total com 4 monges, alvo que não
+  troca, cerco que não usa o lado sorteado (PC-05, PC-10). Poses por estado no ABP (PC-03, PC-06).
+
 ## 15/12/2026: revisão da camada do corpo antes do PC e os mortos no chão
 - O PC ainda não começou (PC-01 a fazer). Uma revisão independente da ponte do corpo, que nunca foi compilada,
   não achou erro de compilação provável e achou 3 defeitos de comportamento, agora corrigidos:

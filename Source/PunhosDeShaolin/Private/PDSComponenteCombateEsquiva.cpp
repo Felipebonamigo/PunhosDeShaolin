@@ -29,7 +29,7 @@ bool UPDSComponenteCombate::Esquivar(FVector Direcao)
     ACharacter* Personagem = GetPersonagem();
     UCharacterMovementComponent* Movimento = GetMovimento();
     const FVector Para = Direcao.GetSafeNormal2D();
-    if (!Personagem || !Movimento || Para.IsNearlyZero() || Movimento->IsFalling())
+    if (!Personagem || !Movimento || Para.IsNearlyZero() || EstaNoAr())
     {
         return false;
     }
@@ -101,7 +101,7 @@ void UPDSComponenteCombate::CameraLentaDaEsquiva()
     // O relógio do mundo anda devagar: o tempo real vira tempo de jogo vezes o ritmo.
     Mundo->GetTimerManager().SetTimer(TimerDaEsquiva, FTimerDelegate::CreateWeakLambda(this, [this]()
     {
-        if (bLentaDaEsquiva && !bCameraLentaLigada)
+        if (bLentaDaEsquiva && !bCameraLentaLigada && !OutroComCameraLenta())
         {
             UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
         }

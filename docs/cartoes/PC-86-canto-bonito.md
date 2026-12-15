@@ -58,7 +58,7 @@ obrigatório.
    - Anotar os valores finais no diário; se mudarem muito, a nuvem leva ao núcleo.
 5. **O morto que cai solto:**
    - o Sombra morto cai como um corpo e voa um pouco com o último golpe, mole, sem ficar duro nem meio em pé
-     depois de ter cedido a outros golpes;
+     depois de ter cedido a outros golpes; ele só solta depois do congelamento do golpe (não voa no meio dele);
    - morto pelo pisão, amolece onde está, sem voar;
    - não atravessa chão nem parede, não empurra os lutadores nem a câmera, e nada bate no lugar invisível onde ele
      morreu;

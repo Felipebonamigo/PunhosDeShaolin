@@ -135,6 +135,10 @@ private:
     float DuracaoCedendo = 0.f;
     TEnumAsByte<ECollisionEnabled::Type> ColisaoAntes = ECollisionEnabled::QueryOnly;
     bool bSolto = false;
+    // O golpe que mata congela os dois; a física do Chaos não sente o CustomTimeDilation e o corpo voaria no meio do
+    // congelamento. O corpo solta no primeiro quadro depois dele (o tique espera; nada mais roda nesse meio-tempo).
+    bool bSoltarPendente = false;
+    PDS::Regras::FReacaoDoCorpo SoltarDepois;
     float TempoSolto = 0.f;
     bool bDesfazendo = false;
     float TempoSeDesfazendo = 0.f;
