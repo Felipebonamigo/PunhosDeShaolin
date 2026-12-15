@@ -21,6 +21,7 @@
 #include "PDSBonecoDeTreino.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
+#include "PDSComponenteSangue.h"
 #include "PDSSubsistemaLuta.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSVaso.h"
@@ -556,9 +557,11 @@ void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
 // Golpe que atravessa (Garra Flamejante): a cápsula deixa de bater nos outros lutadores enquanto ele dura.
 void UPDSComponenteCombate::AtualizarAtravessar()
 {
-    // Golpe que atravessa, preso (colado no captor) e voando arremessado (passa por cima de quem atropela).
+    // Golpe que atravessa, preso (colado no captor), voando arremessado (passa por cima de quem atropela) e o par da
+    // finalização (o contato da animação fica mais perto que as duas cápsulas deixam).
     const bool bDeve = (Estado == EPDSEstado::Atacando && bTemGolpe && GolpeAtual.Atravessa)
-        || Estado == EPDSEstado::Agarrado || Estado == EPDSEstado::Arremessado;
+        || Estado == EPDSEstado::Agarrado || Estado == EPDSEstado::Arremessado
+        || (Estado == EPDSEstado::Finalizando && !bNoConjunto) || Estado == EPDSEstado::Finalizado;
     if (bDeve == bAtravessando)
     {
         return;
@@ -718,6 +721,11 @@ void UPDSComponenteCombate::Renascer()
     bFoiFinalizado = false;
     bMorteNoRoteiro = false;
     MudarEstado(EPDSEstado::Livre);
+    // Volta limpo: sem o sangue e a queima da vida de antes.
+    if (UPDSComponenteSangue* Sangue = GetOwner() ? GetOwner()->FindComponentByClass<UPDSComponenteSangue>() : nullptr)
+    {
+        Sangue->LimparDoCorpo();
+    }
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
         Movimento->GravityScale = GravidadeNormal;
@@ -1173,6 +1181,10 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         FAcertoResultado Nada;
         Nada.Reacao = EReacao::Aguentou;
         Nada.VidaRestante = Vida;
+        // O sangue e o som leem o golpe deste acerto, não o do anterior.
+        UltimoAcerto = Entrada;
+        DirecaoDoUltimoAcerto = Origem && GetOwner()
+            ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
         AoReceber.Broadcast(Origem, 0.f, EPDSReacao::Aguentou, Vida);
         return Nada;
     }
@@ -1495,8 +1507,13 @@ void UPDSComponenteCombate::AtualizarCorpo()
         // Com roteiro, quem termina é o roteiro (AvancarFinalizacao).
         if (!bComRoteiro && TempoNoEstado >= (bNoConjunto ? DuracaoDoConjunto : DuracaoDaFinalizacao))
         {
+            const bool bEraFinalizacao = !bNoConjunto;
             bNoConjunto = false;
             MudarEstado(EPDSEstado::Livre);
+            if (bEraFinalizacao)
+            {
+                AoTerminarFinalizacao.Broadcast();
+            }
         }
         break;
     case EPDSEstado::Finalizado:

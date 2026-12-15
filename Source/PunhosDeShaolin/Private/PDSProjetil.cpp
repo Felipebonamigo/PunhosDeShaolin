@@ -176,11 +176,14 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     // A origem do golpe é o próprio projétil: o alvo é empurrado no sentido em que o fogo vinha, e a defesa
     // segura se o fogo chega pela frente, mesmo que quem disparou esteja de lado.
     const FAcertoResultado Resultado = Alvo->ReceberGolpe(AcertoDoProjetil(Dados), this);
-    if (!Resultado.Aparado)
+    // Intocável (finalizando, renascendo) ou protegido: o fogo bate e não pega, como o golpe de perto. Congelar quem
+    // finaliza atrasava a montagem e o roteiro dele, e o par saía de sincronia.
+    const bool bPegou = !Resultado.Aparado && !(Resultado.Reacao == EReacao::Aguentou && Resultado.DanoAplicado <= 0.f);
+    if (bPegou)
     {
         Alvo->Congelar(Dados.Congela);
     }
-    UPDSComponenteCombate* QuemDisparou = Resultado.Aparado ? nullptr : Dono.Get();
+    UPDSComponenteCombate* QuemDisparou = bPegou ? Dono.Get() : nullptr;
     if (QuemDisparou)
     {
         QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado);

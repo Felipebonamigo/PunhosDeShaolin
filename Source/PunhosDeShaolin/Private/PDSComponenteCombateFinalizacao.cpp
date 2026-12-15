@@ -22,6 +22,12 @@
 
 using namespace PDS::Regras;
 
+namespace
+{
+// cm entre quem finaliza e o alvo: as animações em par são feitas com esta distância.
+constexpr float DistanciaDoPar = 100.f;
+} // namespace
+
 bool UPDSComponenteCombate::RecarregarFinalizacoes()
 {
     Finalizacoes.clear();
@@ -69,6 +75,11 @@ bool UPDSComponenteCombate::TentarFinalizacaoDeChi()
     {
         return false;
     }
+    // Como no agarrão: a arma na mão cai no chão (a animação em par é de mão vazia).
+    if (TemArma())
+    {
+        SoltarArma();
+    }
     Finalizar(Alvo, EComandoDeFinalizacao::Especial);
     return true;
 }
@@ -104,12 +115,27 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     {
         Movimento->StopMovementImmediately();
     }
-    // As duas montagens são um par: o alvo fica a 1 m, de frente.
+    Alvo->SerFinalizado(this);
+    // As duas cápsulas deixam de se empurrar já (o contato da animação em par fica a menos de 80 cm).
+    AtualizarAtravessar();
+    Alvo->AtualizarAtravessar();
+    // As duas montagens são um par: o alvo fica a 1 m, de frente. Com varredura: perto de parede ou pilar ele para no
+    // muro, e quem finaliza recua para manter o metro, em vez de o alvo entrar na parede ou cair da beirada.
     if (AActor* AlvoAtor = Alvo->GetOwner())
     {
-        FVector Lugar = Dono->GetActorLocation() + Dono->GetActorForwardVector().GetSafeNormal2D() * 100.f;
+        const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+        FVector Lugar = Dono->GetActorLocation() + Frente * DistanciaDoPar;
         Lugar.Z = AlvoAtor->GetActorLocation().Z;
-        AlvoAtor->SetActorLocation(Lugar, false, nullptr, ETeleportType::TeleportPhysics);
+        FHitResult Batida;
+        AlvoAtor->SetActorLocation(Lugar, true, &Batida, ETeleportType::TeleportPhysics);
+        if (Batida.bBlockingHit)
+        {
+            FVector Recuo = AlvoAtor->GetActorLocation() - Frente * DistanciaDoPar;
+            Recuo.Z = Dono->GetActorLocation().Z;
+            Dono->SetActorLocation(Recuo, true, nullptr, ETeleportType::TeleportPhysics);
+        }
+        // Parado antes do lugar pela parede, ele pode ter ficado fora da linha: volta a olhar para quem finaliza.
+        Alvo->Encarar(Dono);
     }
 
     UAnimMontage* Minha = MontagemFinalizar;
@@ -125,11 +151,24 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
             DoAlvo = Achada->Get();
         }
     }
-    TocarUmaVez(Minha);
-    Alvo->SerFinalizado(this);
+    // A tabela manda no tempo do par (o roteiro corta e mata pela Duracao): as montagens se esticam para caber nela.
+    // Muito diferente, avisa: o certo é ajustar a tabela à animação (PC-12).
+    const float Duracao = Escolhida ? Escolhida->Duracao : 0.f;
+    for (UAnimMontage* Montagem : { Minha, DoAlvo })
+    {
+        if (Montagem && Duracao > 0.f && FMath::Abs(Montagem->GetPlayLength() - Duracao) > 0.1f * Duracao)
+        {
+            UE_LOG(LogPunhos, Warning, TEXT("A montagem %s dura %.2f s e a finalização %s, %.2f s: ajustar a Duracao na Finalizacoes.csv."),
+                *Montagem->GetName(), Montagem->GetPlayLength(), UTF8_TO_TCHAR(Escolhida->Id.c_str()), Duracao);
+        }
+    }
+    if (Minha)
+    {
+        TocarMontagem(Minha, Duracao > 0.f ? Duracao : Minha->GetPlayLength());
+    }
     if (DoAlvo)
     {
-        Alvo->TocarUmaVez(DoAlvo);
+        Alvo->TocarMontagem(DoAlvo, Duracao > 0.f ? Duracao : DoAlvo->GetPlayLength());
     }
 
     // O roteiro manda: partes, morte, câmera lenta e fim.
@@ -192,6 +231,7 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
             AlvoDaFinalizacao.Reset();
             LigarCameraLenta(false);
             MudarEstado(EPDSEstado::Livre);
+            AoTerminarFinalizacao.Broadcast();
             return;
         }
     }
@@ -204,6 +244,8 @@ void UPDSComponenteCombate::LigarCameraLenta(bool bLigar)
         return;
     }
     bCameraLentaLigada = bLigar;
+    // O som (silêncio curto) e a câmera ouvem o momento, mesmo com a câmera lenta desligada nas opções.
+    AoCameraLentaDaFinalizacao.Broadcast(bLigar);
     if (!bLigar && OutroComCameraLenta())
     {
         return;
@@ -224,6 +266,23 @@ bool UPDSComponenteCombate::OutroComCameraLenta() const
     {
         const UPDSComponenteCombate* Outro = It->FindComponentByClass<UPDSComponenteCombate>();
         if (Outro && Outro != this && Outro->bCameraLentaLigada)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool UPDSComponenteCombate::AlgumaCameraLentaDeLutador(const UWorld* Mundo)
+{
+    if (!Mundo)
+    {
+        return false;
+    }
+    for (TActorIterator<APawn> It(const_cast<UWorld*>(Mundo)); It; ++It)
+    {
+        const UPDSComponenteCombate* Combate = It->FindComponentByClass<UPDSComponenteCombate>();
+        if (Combate && (Combate->bCameraLentaLigada || Combate->bLentaDaEsquiva))
         {
             return true;
         }

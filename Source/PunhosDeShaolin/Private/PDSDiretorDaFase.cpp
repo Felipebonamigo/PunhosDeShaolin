@@ -790,7 +790,9 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     TArray<FVector, TInlineAllocator<16>> OndeEstaoOsInimigos;
     for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
     {
-        if (It->Combate && It->Combate->EstaVivo())
+        // Quem está sendo finalizado ainda conta: a arena só abre (e a câmera lenta do último só vem) quando ele morre
+        // no roteiro, não no começo da finalização.
+        if (It->Combate && (It->Combate->EstaVivo() || It->Combate->EstaSendoFinalizado()))
         {
             ++InimigosVivos;
             OndeEstaoOsInimigos.Add(It->GetActorLocation());
@@ -1479,6 +1481,12 @@ void APDSDiretorDaFase::RodarCameraLenta()
 {
     // O relógio dela é o de verdade: o tempo do mundo está lento justamente por causa dela.
     const bool bAcabou = AvancarCameraLenta(CameraLenta, static_cast<float>(FApp::GetDeltaTime()));
+    // Uma finalização ou uma esquiva ligou a lenta dela no meio da nossa: ela manda no mundo e o devolve ao ritmo
+    // quando acabar. Daqui em diante, só a câmera anda.
+    if (bDilatandoOMundo && UPDSComponenteCombate::AlgumaCameraLentaDeLutador(GetWorld()))
+    {
+        bDilatandoOMundo = false;
+    }
     if (bDilatandoOMundo)
     {
         UGameplayStatics::SetGlobalTimeDilation(this, bAcabou ? 1.f : DilatacaoDaCameraLenta(CameraLenta));

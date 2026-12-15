@@ -25,7 +25,8 @@ cena com o sangue desligado.
   os parâmetros `Jatos`, `Intensidade` e `Direcao`; manchas e poça (decal no chão); parâmetros de material `Sangue`
   e `Queimado` em todas as malhas do lutador; esconde o osso (`head`, `upperarm_l/r`, `thigh_l/r`) em todas as
   malhas que o tenham; faz voar a parte (`Partes`), prende a tampa do corte no toco (`Tampas`) e o jorro
-  (`EfeitoDoToco`, 3 s); evento `AoArrancar` para som e câmera lenta; `Arrancar` para ensaio.
+  (`EfeitoDoToco`, 3 s); evento `AoArrancar` para o som; `Arrancar` para ensaio. A câmera lenta da finalização
+  já vem do roteiro (PC-12): não pôr outra no `AoArrancar`.
 - O componente de combate guarda o último golpe recebido (natureza, pé, especial, direção).
 
 ## Regras
@@ -49,16 +50,22 @@ cena com o sangue desligado.
 4. Partes: no Blender, cortar da malha do Sombra a cabeça, os braços e as pernas no osso certo, fechar o corte com
    carne e osso e importar como `SM_Sombra_Cabeca`, `SM_Sombra_Braco_E` etc.; `BP_Parte_*` com física e colisão
    simples; tampas do toco (`SM_Toco_*`). Ligar em `Partes` e `Tampas` do `BP_Sombra` (e da Garra).
-5. Conferir que esconder o osso some também no rosto, no cabelo e na roupa do MetaHuman (malhas que seguem o corpo).
-   Se o rosto não sumir, anotar e ligar o osso certo do rosto na tabela `Ossos`.
-6. Som no `AoArrancar`: carne rasgando e osso quebrando, sem exagero; câmera lenta curta na finalização.
+5. Conferir que esconder o osso some também no rosto e na roupa do MetaHuman (malhas que seguem o corpo). O cabelo,
+   a barba, as sobrancelhas e os cílios (Groom) não são malha com esqueleto: pôr a etiqueta `Cabeca` (Component
+   Tags) em cada um, e eles somem com a cabeça. A tampa do toco (`SM_Toco_*`) tem o pivô na junta do corte (ombro,
+   quadril, pescoço), na direção do osso cortado; a parte que voa (`BP_Parte_*`) não bate nas cápsulas, só no
+   chão, nas paredes e nos corpos.
+6. Som no `AoArrancar`: carne rasgando e osso quebrando, sem exagero.
 7. Conferir jogando no `L_Fase1_Patio`:
    - soco fraco espirra pouco, chute forte espirra muito, a Garra corta e sangra mais;
    - defesa não sangra; o Sopro queima e não arranca;
-   - morte por golpe forte às vezes arranca, do lado certo; finalização sempre leva a cabeça; o Mestre Sombra só
-     perde a cabeça na finalização;
+   - morte por golpe forte às vezes arranca, do lado certo; finalização sempre leva a cabeça (o Mestre Sombra não
+     morre na fase 1: foge, e nunca fica tonto);
+   - o jato sai do lugar do golpe no corpo (no peito, mesmo ajoelhado ou deitado; no toco, no corte), não no ar;
+   - a poça nasce embaixo de onde o corpo parou, não no meio do voo;
    - o chão vai ficando manchado e as manchas velhas somem sem piscar; partes somem afundando depois de 30 s;
-   - "Sangue: desligado" no menu tira tudo isso (fica o golpe, o som e a faísca da defesa);
+   - "Sangue: desligado" no menu tira tudo isso (fica o golpe, o som e a faísca da defesa); desligado pela pausa
+     no meio da luta, o que já estava na tela some (partes, manchas, sujeira, tocos) e os corpos voltam inteiros;
    - 60 fps no pior momento com 4 jogadores.
 8. Vídeo (1920×1080, 60 fps) em `docs/img/pc-11/sangue-e-desmembramento.mp4`.
 

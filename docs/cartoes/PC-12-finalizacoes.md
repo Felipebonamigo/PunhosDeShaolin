@@ -4,8 +4,8 @@
 (B), para frente (direção + B), para trás (direção para longe + B) e a de chi (especial com 50 de chi). Cada uma é um
 roteiro: as partes saem na hora certa, o alvo morre no momento do golpe final, a câmera fica lenta no instante mais
 forte e o nome da finalização aparece na tela. A de fogo queima em vez de cortar.
-**O que o Felipe vê:** vídeo de 60 a 90 s com as 8 finalizações (4 do Long, 4 do Shen) no Sombra, uma no Mestre
-Sombra (só as marcadas para chefe) e uma com "Sangue: desligado".
+**O que o Felipe vê:** vídeo de 60 a 90 s com as 8 finalizações (4 do Long, 4 do Shen) no Sombra, uma na Garra e
+uma com "Sangue: desligado".
 **Teto de tempo:** 8 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-06 (agarrão) e PC-11 (sangue) fechados.
 
@@ -23,7 +23,9 @@ Sombra (só as marcadas para chefe) e uma com "Sangue: desligado".
   toca a montagem da finalização em quem finaliza (`MontagensDasFinalizacoes`, chave = id) e no alvo
   (`MontagensAoSerFinalizado`, chave = `lutador.id`), roda o roteiro, liga a câmera lenta global
   (`EscalaDaCameraLenta` 0,3) e garante desligar no fim e no `EndPlay`. Evento `AoComecarFinalizacao(alvo, id, nome)`
-  para o nome na tela, o som e a câmera. Especial perto de um tonto com chi suficiente vira a finalização de chi.
+  para o nome na tela, o som e a câmera; `AoCameraLentaDaFinalizacao(ligada)` no instante mais forte e
+  `AoTerminarFinalizacao` quando o monge volta a lutar. Especial perto de um tonto com chi suficiente vira a
+  finalização de chi.
 - `UPDSComponenteSangue::ArrancarNoRoteiro`: arranca a parte que o roteiro manda (com jato forte); a finalização com
   roteiro não sorteia outro corte; a de fogo queima o corpo.
 
@@ -34,15 +36,21 @@ Sombra (só as marcadas para chefe) e uma com "Sangue: desligado".
    instante do golpe e a morte no golpe final. Fonte: a mesma do PC-02/PC-03 (Mixamo limpo ou captura por vídeo);
    ajustar o tempo da tabela à animação, não o contrário, e anotar os números novos no diário.
    - Montagens `AM_Long_CoiceDoDragao`, `AM_Sombra_CoiceDoDragao` etc. Ligar em `MontagensDasFinalizacoes` do
-     `BP_Long`/`BP_Shen` e em `MontagensAoSerFinalizado` do `BP_Sombra` e do `BP_MestreSombra`.
-3. Câmera: no `AoComecarFinalizacao`, aproximar a câmera do par (corte ou trilho curto) e voltar no fim; com 4
-   jogadores, a câmera volta a enquadrar o grupo no fim. Nome da finalização em `WBP_Luta`, grande, 1,5 s.
-4. Som: golpe pesado e osso no corte; fôlego do monge; silêncio curto na câmera lenta.
+     `BP_Long`/`BP_Shen` e em `MontagensAoSerFinalizado` do `BP_Sombra` e da Garra.
+   - As duas montagens do par se esticam para durar a `Duracao` da tabela; se diferirem dela mais de 10%, o log
+     avisa: ajustar a `Duracao` (e os tempos do roteiro) à animação.
+3. Câmera: no `AoComecarFinalizacao`, aproximar a câmera do par (corte ou trilho curto) e voltar no
+   `AoTerminarFinalizacao`; com 4 jogadores, a câmera volta a enquadrar o grupo no fim. Nome da finalização em
+   `WBP_Luta`, grande, 1,5 s.
+4. Som: golpe pesado e osso no corte; fôlego do monge; silêncio curto na câmera lenta (no
+   `AoCameraLentaDaFinalizacao`, que avisa ligar e desligar).
 5. Conferir jogando no `L_Fase1_Patio`:
    - parado, frente e trás dão as três finalizações diferentes; especial com 50 de chi dá a de chi e gasta o chi;
    - sem chi, o especial perto do tonto é o especial normal;
    - as partes saem na hora do golpe, do lado certo; a morte vem no golpe final; Brasa Interior queima e não corta;
-   - o Mestre Sombra só aceita Coice do Dragão, Brasa Interior, Golpe do Pilão e Montanha que Cai;
+   - nenhum chefe da história é finalizado assim: o Mestre Sombra foge sem ficar tonto (PC-13) e a Grão-Presa
+     tonta troca a finalização pela cena dela; a regra `NoChefe` da tabela fica coberta no teste do núcleo;
+   - perto de parede ou pilar, o par não entra na parede: o alvo para no muro e o monge recua;
    - a câmera lenta sempre volta ao normal (inclusive saindo da fase no meio da finalização);
    - "Sangue: desligado": a finalização acontece, sem partes e sem sangue.
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-12/finalizacoes.mp4`.

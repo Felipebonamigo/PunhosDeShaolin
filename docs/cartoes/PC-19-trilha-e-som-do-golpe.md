@@ -28,7 +28,9 @@ no cerco, a Fúria, e a luta contra o Mestre Sombra; os golpes leves e pesados s
    tambores do templo), tensão (cordas graves), chefe (metais e coro) e Fúria (percussão rápida). Fonte grátis com
    licença, ou feita por IA **só com o Felipe aprovando** (marcar `gerado_por_ia`). Nada pago sem aprovação.
 4. Cada camada em laço, na `ClasseDaMusica` (o volume das opções vale), com Virtualization Mode: Play When Silent.
-   Ligar no `BP_DiretorDaFase` do Pátio. Os sons do golpe na `ClasseDosEfeitos`.
+   Ligar no `BP_DiretorDaFase` do Pátio. Os sons do golpe na `ClasseDosEfeitos`, com uma concorrência
+   (`SC_Golpe`: até 16 vozes, parar a mais baixa) para a trilha e as vozes não serem cortadas. O jogo já toca no
+   máximo um som por lista a cada quadro e não repete a variação nem entre inimigos diferentes.
 5. Conferir jogando:
    - sem inimigo, só a base; o primeiro golpe traz a percussão em meio segundo; 6 s sem golpe, ela cai pela metade;
    - 5 Sombras na tela, ou um monge com menos de 30% de vida, trazem a tensão;

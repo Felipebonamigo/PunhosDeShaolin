@@ -33,6 +33,7 @@
 #include "MoviePlayer.h"
 #include "PDSComponenteCombate.h"
 #include "PDSLutador.h"
+#include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
@@ -2037,6 +2038,7 @@ FPDSOpcoes UPDSInstanciaDoJogo::GetOpcoesPadrao() const
 void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
 {
     FOpcoes& O = Progresso.Opcoes;
+    const bool bSangueAntes = O.Sangue;
     O.Musica = FMath::Clamp(Novas.Musica, 0.f, 1.f);
     O.Efeitos = FMath::Clamp(Novas.Efeitos, 0.f, 1.f);
     O.Tremor = Novas.bTremor;
@@ -2052,6 +2054,17 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.LegendasDeSom = Novas.bLegendasDeSom;
     AplicarOpcoes();
     Salvar();
+    // Desligou o sangue no meio da luta (pela pausa): o que já estava na tela some também.
+    if (bSangueAntes && !O.Sangue)
+    {
+        if (UWorld* Mundo = GetWorld())
+        {
+            if (UPDSSubsistemaLuta* Luta = Mundo->GetSubsystem<UPDSSubsistemaLuta>())
+            {
+                Luta->LimparSangue();
+            }
+        }
+    }
 }
 
 FLinearColor UPDSInstanciaDoJogo::GetCorDoJogador(int32 Jogador) const

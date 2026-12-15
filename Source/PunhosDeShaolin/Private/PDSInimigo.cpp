@@ -252,7 +252,8 @@ void APDSInimigo::Gritar()
     {
         ACharacter* Perto = *It;
         const UPDSComponenteCombate* Outro = Perto ? Perto->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
-        if (!Outro || Outro->Lado != EPDSLado::Jogador || !Outro->EstaVivo())
+        // Quem está finalizando fica: voar no meio separava o par.
+        if (!Outro || Outro->Lado != EPDSLado::Jogador || !Outro->EstaVivo() || Outro->GetEstado() == EPDSEstado::Finalizando)
         {
             continue;
         }

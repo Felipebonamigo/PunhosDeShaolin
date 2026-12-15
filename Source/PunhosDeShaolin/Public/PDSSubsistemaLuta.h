@@ -12,13 +12,16 @@
 #include "PDSGolpeFinal.h"
 #include "PDSIa.h"
 #include "PDSRegras.h"
+#include "PDSSom.h"
 #include "PDSTipos.h"
+#include "UObject/ObjectKey.h"
 #include "PDSSubsistemaLuta.generated.h"
 
 class APDSDiretorDaFase;
 class APDSLutador;
 class APDSInimigo;
 class UDecalComponent;
+class USoundBase;
 class UPDSComponenteCombate;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoChefe, APDSInimigo*, Chefe);
@@ -181,10 +184,16 @@ public:
     // Sorteio comum aos inimigos do mapa.
     PDS::Regras::FAleatorio& GetAleatorio() { return Aleatorio; }
 
+    // O som do golpe: a variação da lista, sem repetir a última entre todos os lutadores que usam a mesma lista, e no
+    // máximo um som por lista a cada quadro (o giro que acerta 8 Sombras não toca 8 pilhas). Nulo: não tocar agora.
+    USoundBase* SortearSom(const TArray<TObjectPtr<USoundBase>>& Lista);
+
     // Partes arrancadas e manchas de sangue: as mais antigas somem quando passam do limite (60 fps com 4 jogadores
     // e 8 inimigos; ver Nucleo/PDSSangue.h).
     void RegistrarParte(AActor* Parte);
     void RegistrarMancha(UDecalComponent* Mancha);
+    // O sangue foi desligado no menu: as partes e as manchas somem, e cada corpo volta limpo e inteiro.
+    void LimparSangue();
 
     // Um inimigo morto no chão: some quando sai da tela; na tela, os mais velhos se desfazem quando passam do
     // limite do perfil (Nucleo/PDSCorpo.h, DestinoDosMortos). Na história o chefe não entra (a fase acaba nele);
@@ -219,6 +228,13 @@ private:
 
     TArray<TWeakObjectPtr<AActor>> Partes;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;
+    struct FSorteioDaLista
+    {
+        PDS::Regras::FSorteioSemRepetir Sorteio;
+        uint64 Quadro = 0;
+    };
+    // A chave é o primeiro som da lista (os Blueprints do mesmo inimigo têm a mesma lista).
+    TMap<TObjectKey<USoundBase>, FSorteioDaLista> SorteiosDosSons;
     TArray<FPDSMortoRegistrado> Mortos;     // do mais velho para o mais novo
     bool bConferindoMortos = false;
     void ConferirMortos();

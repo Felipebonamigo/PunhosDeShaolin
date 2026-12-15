@@ -52,6 +52,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAgarrar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessar, AActor*, Preso);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int32, Pontos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoTerminarFinalizacao);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoCameraLentaDaFinalizacao, bool, bLigada);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
@@ -240,6 +242,14 @@ public:
     // Qual finalização começou e o nome dela na tela ("GARRAS DO TIGRE").
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoComecarFinalizacao AoComecarFinalizacao;
+
+    // A finalização acabou e quem finalizou voltou a lutar: a câmera volta ao grupo (PC-12).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoTerminarFinalizacao AoTerminarFinalizacao;
+
+    // O instante mais forte da finalização começou (true) ou passou (false): silêncio curto, câmera (PC-12).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoCameraLentaDaFinalizacao AoCameraLentaDaFinalizacao;
 
     // ── Comandos ─────────────────────────────────────────────────────────────────────────
     UFUNCTION(BlueprintCallable, Category = "Combate")
@@ -573,6 +583,8 @@ public:
 
     // Está no meio de uma finalização (o corpo não cai solto: a finalização tem a sua animação).
     bool EstaSendoFinalizado() const { return Finalizador.IsValid(); }
+    // Alguma câmera lenta de lutador (finalização ou esquiva) está no comando do mundo. A do diretor da fase cede.
+    static bool AlgumaCameraLentaDeLutador(const UWorld* Mundo);
 
     // O golpe sendo preparado (antes de o acerto ligar): quanto falta, o preparo inteiro e o alcance. Falso fora do
     // preparo. O aviso de golpe pelas costas usa (Nucleo/PDSAvisoDeGolpe.h).

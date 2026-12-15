@@ -62,17 +62,11 @@ private:
     UFUNCTION()
     void QuandoIniciarGolpe(FName Golpe, bool bEspecial);
 
-    void Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, PDS::Regras::FSorteioSemRepetir& Sorteio, float Volume, float Tom);
+    // O sorteio sem repetir e o limite por quadro ficam no subsistema da luta (comuns a todos os lutadores).
+    void Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, float Volume, float Tom);
 
     UPROPERTY()
     TObjectPtr<UPDSComponenteCombate> Combate;
 
-    PDS::Regras::FSorteioSemRepetir SorteioDoImpacto;
-    PDS::Regras::FSorteioSemRepetir SorteioDoBloqueio;
-    PDS::Regras::FSorteioSemRepetir SorteioDoPano;
-    PDS::Regras::FSorteioSemRepetir SorteioDoOsso;
-    PDS::Regras::FSorteioSemRepetir SorteioDaDor;
-    PDS::Regras::FSorteioSemRepetir SorteioDaMorte;
-    PDS::Regras::FSorteioSemRepetir SorteioDoGrito;
     int32 ContadorDeGritos = 0;
 };

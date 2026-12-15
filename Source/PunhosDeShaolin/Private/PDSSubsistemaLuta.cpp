@@ -2,6 +2,7 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "Components/DecalComponent.h"
+#include "CoreGlobals.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -16,6 +17,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSComponenteCorpo.h"
+#include "PDSComponenteSangue.h"
 #include "PDSCorpo.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSInimigo.h"
@@ -523,6 +525,54 @@ void UPDSSubsistemaLuta::RegistrarMancha(UDecalComponent* Mancha)
         Manchas.RemoveAt(0);
     }
     Manchas.Add(Mancha);
+}
+
+USoundBase* UPDSSubsistemaLuta::SortearSom(const TArray<TObjectPtr<USoundBase>>& Lista)
+{
+    if (Lista.Num() == 0)
+    {
+        return nullptr;
+    }
+    FSorteioDaLista& Dela = SorteiosDosSons.FindOrAdd(TObjectKey<USoundBase>(Lista[0].Get()));
+    const uint64 Agora = GFrameCounter;
+    if (Dela.Quadro == Agora)
+    {
+        return nullptr;
+    }
+    Dela.Quadro = Agora;
+    const int Indice = PDS::Regras::Sortear(Dela.Sorteio, Lista.Num(), Aleatorio);
+    return Lista.IsValidIndex(Indice) ? Lista[Indice].Get() : nullptr;
+}
+
+void UPDSSubsistemaLuta::LimparSangue()
+{
+    for (const TWeakObjectPtr<AActor>& Parte : Partes)
+    {
+        if (AActor* Ator = Parte.Get())
+        {
+            Ator->Destroy();
+        }
+    }
+    Partes.Reset();
+    for (const TWeakObjectPtr<UDecalComponent>& Mancha : Manchas)
+    {
+        if (UDecalComponent* Decal = Mancha.Get())
+        {
+            // Some em pouco tempo, sem piscar (o dono do decal não é a mancha: não destruir o dono).
+            Decal->SetFadeOut(0.f, 0.3f, false);
+        }
+    }
+    Manchas.Reset();
+    if (UWorld* Mundo = GetWorld())
+    {
+        for (TActorIterator<APawn> It(Mundo); It; ++It)
+        {
+            if (UPDSComponenteSangue* Sangue = It->FindComponentByClass<UPDSComponenteSangue>())
+            {
+                Sangue->LimparDoCorpo();
+            }
+        }
+    }
 }
 
 // ── Legendas de som ──────────────────────────────────────────────────────────────────────

@@ -9,6 +9,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/TimerHandle.h"
 #include "PDSSangue.h"
 #include "PDSTipos.h"
 #include "PDSComponenteSangue.generated.h"
@@ -18,6 +19,8 @@ class UNiagaraSystem;
 class UPDSComponenteCombate;
 class USkeletalMeshComponent;
 class UStaticMesh;
+class UNiagaraComponent;
+class USceneComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoArrancar, EPDSParte, Parte, AActor*, ParteNoChao);
 
@@ -90,15 +93,30 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, TSubclassOf<AActor>> Partes;
 
-    // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado.
+    // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado, onde a parte começava.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, TObjectPtr<UStaticMesh>> Tampas;
+
+    // Onde sai o jato do golpe comum: no osso do peito, que segue a pose (ajoelhado, deitado, pisado no chão). O
+    // corte do roteiro sai no osso da parte cortada.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    FName OssoDoPeito = TEXT("spine_03");
+
+    // Componentes com esta etiqueta (Component Tags) somem junto com a cabeça: o cabelo, a barba e os cílios do
+    // MetaHuman (Groom, que não é malha com esqueleto e não some com o osso), um chapéu.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    FName EtiquetaDaCabeca = TEXT("Cabeca");
+
+    // Segundos que a queima do fogo fica acesa no corpo depois do último golpe de fogo (um efeito só por lutador).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo", meta = (ClampMin = "0.1"))
+    float TempoDaQueima = 3.f;
 
     // Segundos que o toco jorra.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo", meta = (ClampMin = "0"))
     float TempoDoJorro = 3.f;
 
-    // Arrancou: som de carne e osso, câmera lenta curta na finalização (Blueprint).
+    // Arrancou: som de carne e osso (Blueprint). A câmera lenta da finalização já vem do roteiro, em C++: não pôr
+    // outra aqui. Com o sangue desligado ou no corpo de pedra, não há corte e este evento não sai.
     UPROPERTY(BlueprintAssignable, Category = "Sangue")
     FPDSAoArrancar AoArrancar;
 
@@ -112,6 +130,10 @@ public:
     // O roteiro da finalização arranca esta parte agora (impulso das regras; a cabeça voa mais alto).
     bool ArrancarNoRoteiro(PDS::Regras::EParte Parte, const FVector& Direcao);
 
+    // O sangue foi desligado no menu, ou o monge renasceu: o corpo volta limpo e inteiro (sem sujeira, queima, tampa
+    // nem jorro; as partes escondidas voltam a aparecer).
+    void LimparDoCorpo();
+
 protected:
     virtual void BeginPlay() override;
 
@@ -119,8 +141,12 @@ private:
     UFUNCTION()
     void QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante);
 
-    void Sangrar(const PDS::Regras::FSangue& Sangue, const FVector& Direcao);
-    void Manchar(UMaterialInterface* Material, float Tamanho, float Atraso);
+    // Osso: onde sai o jato (o da parte cortada); sem ele, o do peito.
+    void Sangrar(const PDS::Regras::FSangue& Sangue, const FVector& Direcao, FName Osso = NAME_None);
+    FVector PontoDoJato(const FVector& Direcao, FName Osso) const;
+    // EsperasPeloCorpo: quantas vezes a mancha ainda espera o corpo parar de voar antes de pintar (a poça).
+    void Manchar(UMaterialInterface* Material, float Tamanho, float Atraso, int32 EsperasPeloCorpo = 0);
+    void Queimar();
     void SujarCorpo(FName Parametro, float Valor) const;
     bool FazerCorte(const PDS::Regras::FCorte& Corte, const FVector& Direcao);
     USkeletalMeshComponent* GetCorpo() const;
@@ -131,4 +157,8 @@ private:
     PDS::Regras::FCorpo Corpo;
     float Sujeira = 0.f;
     float Queimado = 0.f;
+    TWeakObjectPtr<UNiagaraComponent> Queima;
+    FTimerHandle RelogioDaQueima;
+    // As tampas e os jorros presos nos tocos (somem no LimparDoCorpo).
+    TArray<TWeakObjectPtr<USceneComponent>> NoToco;
 };

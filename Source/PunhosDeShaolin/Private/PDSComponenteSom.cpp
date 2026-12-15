@@ -12,9 +12,17 @@ using namespace PDS::Regras;
 
 namespace
 {
-ENatureza NaturezaPelaReacao(const UPDSComponenteCombate* Combate)
+// A morte na finalização soa como golpe cheio: o dano dela é só a vida que restava, quase sempre pouca.
+constexpr float DanoDoSomDaFinalizacao = 20.f;
+
+ENatureza NaturezaPelaReacao(const UPDSComponenteCombate* Combate, bool bFinalizado)
 {
-    return Combate ? Combate->GetUltimoAcerto().Natureza : ENatureza::Pancada;
+    if (!Combate)
+    {
+        return ENatureza::Pancada;
+    }
+    // A finalização não passa pelo ReceberGolpe: a natureza é a dela (fogo, corte), não a do último golpe.
+    return bFinalizado ? Combate->GetNaturezaDaFinalizacao() : Combate->GetUltimoAcerto().Natureza;
 }
 
 EReacao ParaNucleo(EPDSReacao Reacao)
@@ -53,8 +61,13 @@ void UPDSComponenteSom::BeginPlay()
 void UPDSComponenteSom::QuandoReceber(AActor* /*Origem*/, float Dano, EPDSReacao Reacao, float /*VidaRestante*/)
 {
     const EReacao NoNucleo = ParaNucleo(Reacao);
+    const bool bFinalizado = NoNucleo == EReacao::Morto && Combate && Combate->FoiFinalizado();
+    if (bFinalizado)
+    {
+        Dano = FMath::Max(Dano, DanoDoSomDaFinalizacao);
+    }
     const bool bForte = Dano >= 12.f || NoNucleo == EReacao::Derrubado || NoNucleo == EReacao::Lancado || NoNucleo == EReacao::Morto;
-    const FSomDoGolpe Som = SomDoAcerto(NaturezaPelaReacao(Combate), Dano, NoNucleo, bForte);
+    const FSomDoGolpe Som = SomDoAcerto(NaturezaPelaReacao(Combate, bFinalizado), Dano, NoNucleo, bForte);
 
     // A trilha ouve: houve golpe agora.
     if (UWorld* Mundo = GetWorld())
@@ -70,30 +83,30 @@ void UPDSComponenteSom::QuandoReceber(AActor* /*Origem*/, float Dano, EPDSReacao
     }
     if (Som.Bloqueio)
     {
-        Tocar(Bloqueio, SorteioDoBloqueio, Som.Volume, Som.Tom);
+        Tocar(Bloqueio, Som.Volume, Som.Tom);
         return;
     }
     if (Som.Impacto)
     {
         const TArray<TObjectPtr<USoundBase>>& Lista = Som.Natureza == ENatureza::Corte ? ImpactoDeCorte
             : (Som.Natureza == ENatureza::Fogo ? ImpactoDeFogo : ImpactoDePancada);
-        Tocar(Lista, SorteioDoImpacto, Som.Volume, Som.Tom);
+        Tocar(Lista, Som.Volume, Som.Tom);
     }
-    if (Som.Pano) { Tocar(Pano, SorteioDoPano, Som.Volume * 0.7f, 1.f); }
-    if (Som.Osso) { Tocar(Osso, SorteioDoOsso, Som.Volume, Som.Tom); }
-    if (Som.VozDeDor) { Tocar(VozDeDor, SorteioDaDor, Som.Volume, TomDaVoz); }
-    if (Som.VozDeMorte) { Tocar(VozDeMorte, SorteioDaMorte, 1.f, TomDaVoz); }
+    if (Som.Pano) { Tocar(Pano, Som.Volume * 0.7f, 1.f); }
+    if (Som.Osso) { Tocar(Osso, Som.Volume, Som.Tom); }
+    if (Som.VozDeDor) { Tocar(VozDeDor, Som.Volume, TomDaVoz); }
+    if (Som.VozDeMorte) { Tocar(VozDeMorte, 1.f, TomDaVoz); }
 }
 
 void UPDSComponenteSom::QuandoIniciarGolpe(FName /*Golpe*/, bool bEspecial)
 {
     if (GritaNoGolpe(bEspecial, ContadorDeGritos))
     {
-        Tocar(Grito, SorteioDoGrito, bEspecial ? 1.f : 0.8f, TomDaVoz);
+        Tocar(Grito, bEspecial ? 1.f : 0.8f, TomDaVoz);
     }
 }
 
-void UPDSComponenteSom::Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, FSorteioSemRepetir& Sorteio, float Volume, float Tom)
+void UPDSComponenteSom::Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, float Volume, float Tom)
 {
     UWorld* Mundo = GetWorld();
     UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
@@ -101,9 +114,8 @@ void UPDSComponenteSom::Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, FSort
     {
         return;
     }
-    const int Indice = Sortear(Sorteio, Lista.Num(), Luta->GetAleatorio());
-    if (Lista.IsValidIndex(Indice) && Lista[Indice])
+    if (USoundBase* Som = Luta->SortearSom(Lista))
     {
-        UGameplayStatics::PlaySoundAtLocation(this, Lista[Indice], GetOwner()->GetActorLocation(), Volume, Tom);
+        UGameplayStatics::PlaySoundAtLocation(this, Som, GetOwner()->GetActorLocation(), Volume, Tom);
     }
 }

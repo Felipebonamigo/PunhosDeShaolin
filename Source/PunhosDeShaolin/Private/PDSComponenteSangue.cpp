@@ -74,6 +74,13 @@ EParte NoNucleo(EPDSParte Parte)
     }
     return EParte::Nenhuma;
 }
+
+// A poça espera o corpo parar: solto, ele ainda voa com o último golpe por mais de um segundo.
+constexpr float VelocidadeDoCorpoParado = 60.f;   // cm/s
+constexpr float IntervaloDaEsperaDaPoca = 0.3f;   // s
+constexpr int32 EsperasDaPoca = 10;               // até 3 s a mais
+// O jato sai um pouco para fora do osso, do lado de onde veio o golpe.
+constexpr float AfastarDoOsso = 12.f;             // cm
 } // namespace
 
 UPDSComponenteSangue::UPDSComponenteSangue()
@@ -136,7 +143,14 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
 
     // Lasca de pedra não é sangue: sai mesmo com o sangue desligado.
     const ECorpo Feito = NoNucleo(TipoDeCorpo);
-    Sangrar(SangueNoCorpo(SangueDoAcerto(Entrada, NoNucleo(Reacao), bLigado || Feito == ECorpo::Pedra), Feito), Direcao);
+    const FSangue Sangue = SangueNoCorpo(SangueDoAcerto(Entrada, NoNucleo(Reacao), bLigado || Feito == ECorpo::Pedra), Feito);
+    Sangrar(Sangue, Direcao);
+    // A finalização de fogo (Brasa Interior) deixa o corpo carbonizado de vez, não só chamuscado.
+    if (bFinalizacao && Sangue.Queima)
+    {
+        Queimado = 1.f;
+        SujarCorpo(ParametroDeQueimado, Queimado);
+    }
 
     // Só inimigo perde parte: o jogador renasce inteiro. Finalização com roteiro já arrancou o que tinha de arrancar.
     if (Reacao != EPDSReacao::Morto || Combate->Lado != EPDSLado::Inimigo || (bFinalizacao && Combate->FinalizadoComRoteiro()))
@@ -160,7 +174,7 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
     FazerCorte(DecidirCorte(Pedido, Corpo, Luta->GetAleatorio()), Direcao);
 }
 
-void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao)
+void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao, FName Osso)
 {
     AActor* Dono = GetOwner();
     if (!Dono)
@@ -169,12 +183,7 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     }
     if (Sangue.Queima)
     {
-        if (EfeitoDaQueima)
-        {
-            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaQueima,
-                GetCorpo() ? static_cast<USceneComponent*>(GetCorpo()) : Dono->GetRootComponent(),
-                NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true));
-        }
+        Queimar();
         Queimado = FMath::Min(1.f, Queimado + 0.35f);
         SujarCorpo(ParametroDeQueimado, Queimado);
         return;
@@ -183,8 +192,7 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     {
         return;
     }
-    // Na altura do peito, do lado de onde veio o golpe.
-    const FVector Ponto = Dono->GetActorLocation() + FVector(0.f, 0.f, 40.f) - Direcao * 25.f;
+    const FVector Ponto = PontoDoJato(Direcao, Osso);
     UNiagaraSystem* Efeito = EfeitoDoJato;
     if (TipoDeCorpo == EPDSCorpo::Pedra) { Efeito = EfeitoDasLascas; }
     else if (TipoDeCorpo == EPDSCorpo::Sombra) { Efeito = EfeitoDaFumaca; }
@@ -205,14 +213,109 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     }
     if (Sangue.Poca)
     {
-        // A poça vem depois que o corpo cai.
-        Manchar(MaterialDaPoca, TamanhoDaPoca, 0.8f);
+        // A poça vem depois que o corpo cai e para.
+        Manchar(MaterialDaPoca, TamanhoDaPoca, 0.8f, EsperasDaPoca);
     }
     Sujeira = FMath::Min(1.f, Sujeira + Sangue.SujarCorpo);
     SujarCorpo(ParametroDeSangue, Sujeira);
 }
 
-void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, float Atraso)
+FVector UPDSComponenteSangue::PontoDoJato(const FVector& Direcao, FName Osso) const
+{
+    const FName Onde = Osso.IsNone() ? OssoDoPeito : Osso;
+    const USkeletalMeshComponent* Malha = GetCorpo();
+    if (Malha && !Onde.IsNone() && Malha->GetBoneIndex(Onde) != INDEX_NONE)
+    {
+        // No osso, segue a pose: ajoelhado, deitado, pisado no chão com a cápsula ainda de pé.
+        return Malha->GetBoneLocation(Onde) - Direcao * AfastarDoOsso;
+    }
+    // Sem o osso: na altura do peito, do lado de onde veio o golpe.
+    return GetOwner()->GetActorLocation() + FVector(0.f, 0.f, 40.f) - Direcao * 25.f;
+}
+
+void UPDSComponenteSangue::Queimar()
+{
+    AActor* Dono = GetOwner();
+    if (!EfeitoDaQueima || !Dono)
+    {
+        return;
+    }
+    // Um efeito só por lutador: golpes de fogo seguidos mantêm a mesma queima acesa, em vez de empilhar.
+    if (!Queima.IsValid() || !Queima->IsActive())
+    {
+        Queima = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaQueima,
+            GetCorpo() ? static_cast<USceneComponent*>(GetCorpo()) : Dono->GetRootComponent(),
+            NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true);
+        UPDSInstanciaDoJogo::EscalarEfeito(Queima.Get());
+    }
+    // Apaga um tempo depois do último golpe de fogo (o efeito pode ser em laço).
+    TWeakObjectPtr<UNiagaraComponent> Fraca = Queima;
+    Dono->GetWorldTimerManager().SetTimer(RelogioDaQueima, FTimerDelegate::CreateWeakLambda(this, [Fraca]()
+    {
+        if (Fraca.IsValid()) { Fraca->Deactivate(); }
+    }), TempoDaQueima, false);
+}
+
+void UPDSComponenteSangue::LimparDoCorpo()
+{
+    AActor* Dono = GetOwner();
+    if (!Dono)
+    {
+        return;
+    }
+    Sujeira = 0.f;
+    Queimado = 0.f;
+    SujarCorpo(ParametroDeSangue, 0.f);
+    SujarCorpo(ParametroDeQueimado, 0.f);
+    Dono->GetWorldTimerManager().ClearTimer(RelogioDaQueima);
+    if (Queima.IsValid())
+    {
+        Queima->DestroyComponent();
+    }
+    Queima.Reset();
+    for (const TWeakObjectPtr<USceneComponent>& Cada : NoToco)
+    {
+        if (USceneComponent* Componente = Cada.Get())
+        {
+            Componente->DestroyComponent();
+        }
+    }
+    NoToco.Reset();
+    // As partes escondidas voltam (a que voou já sumiu com o LimparSangue do subsistema).
+    TArray<USkeletalMeshComponent*> Malhas;
+    Dono->GetComponents<USkeletalMeshComponent>(Malhas);
+    for (int32 i = 0; i < static_cast<int32>(EParte::PernaDireita); ++i)
+    {
+        if (!Corpo.Arrancada[i])
+        {
+            continue;
+        }
+        const EPDSParte Parte = NaUnreal(static_cast<EParte>(i + 1));
+        if (const FName* Osso = Ossos.Find(Parte))
+        {
+            for (USkeletalMeshComponent* Malha : Malhas)
+            {
+                if (Malha->GetBoneIndex(*Osso) != INDEX_NONE)
+                {
+                    Malha->UnHideBoneByName(*Osso);
+                }
+            }
+        }
+        if (Parte == EPDSParte::Cabeca && !EtiquetaDaCabeca.IsNone())
+        {
+            for (UActorComponent* Componente : Dono->GetComponentsByTag(USceneComponent::StaticClass(), EtiquetaDaCabeca))
+            {
+                if (USceneComponent* Cena = Cast<USceneComponent>(Componente))
+                {
+                    Cena->SetVisibility(true, true);
+                }
+            }
+        }
+    }
+    Corpo = FCorpo();
+}
+
+void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, float Atraso, int32 EsperasPeloCorpo)
 {
     AActor* Dono = GetOwner();
     if (!Material || !Dono)
@@ -221,7 +324,7 @@ void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, 
     }
     TWeakObjectPtr<UPDSComponenteSangue> Eu(this);
     TWeakObjectPtr<UMaterialInterface> Mat(Material);
-    auto Pintar = [Eu, Mat, Tamanho]()
+    auto Pintar = [Eu, Mat, Tamanho, EsperasPeloCorpo]()
     {
         UPDSComponenteSangue* Este = Eu.Get();
         AActor* Ator = Este ? Este->GetOwner() : nullptr;
@@ -232,8 +335,16 @@ void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, 
         // Procura o chão embaixo do lutador (ele pode estar voando). Solto (boneco de pano, PDSComponenteCorpo), o
         // corpo já não está na cápsula, que ficou onde ele morreu: procura embaixo do corpo.
         FHitResult Chao;
-        const USkeletalMeshComponent* MalhaSolta = Este->GetCorpo();
-        const FVector De = MalhaSolta && MalhaSolta->IsSimulatingPhysics() ? MalhaSolta->Bounds.Origin : Ator->GetActorLocation();
+        USkeletalMeshComponent* MalhaSolta = Este->GetCorpo();
+        const bool bSolto = MalhaSolta && MalhaSolta->IsSimulatingPhysics();
+        // Ainda voando (o último golpe o jogou longe): espera ele parar, senão a poça nasce no meio do caminho.
+        const FVector Velocidade = bSolto ? MalhaSolta->GetPhysicsLinearVelocity() : Ator->GetVelocity();
+        if (EsperasPeloCorpo > 0 && Velocidade.SizeSquared() > FMath::Square(VelocidadeDoCorpoParado))
+        {
+            Este->Manchar(Mat.Get(), Tamanho, IntervaloDaEsperaDaPoca, EsperasPeloCorpo - 1);
+            return;
+        }
+        const FVector De = bSolto ? MalhaSolta->Bounds.Origin : Ator->GetActorLocation();
         FCollisionQueryParams Parametros(TEXT("ChaoDoSangue"), false, Ator);
         if (!Ator->GetWorld()->LineTraceSingleByChannel(Chao, De, De - FVector(0.f, 0.f, 600.f), ECC_Visibility, Parametros))
         {
@@ -303,11 +414,12 @@ bool UPDSComponenteSangue::ArrancarNoRoteiro(EParte Parte, const FVector& Direca
     Corte.Impulso = ImpulsoBase + DanoDeSangueCheio * ImpulsoPorDano;
     Corte.Subida = Parte == EParte::Cabeca ? SubidaDaCabeca : SubidaDaParte;
     Corte.Giro = FMath::FRandRange(-720.f, 720.f);
-    // Cada parte que sai espirra como um corte forte.
+    // Cada parte que sai espirra como um corte forte, no lugar do corte (antes de a parte sumir da malha).
     FAcertoEntrada Forte;
     Forte.Dano = DanoDeSangueCheio;
     Forte.Natureza = ENatureza::Corte;
-    Sangrar(SangueDoAcerto(Forte, EReacao::Atingido, true), Direcao);
+    const FName* OssoDaParte = Ossos.Find(NaUnreal(Parte));
+    Sangrar(SangueDoAcerto(Forte, EReacao::Atingido, true), Direcao, OssoDaParte ? *OssoDaParte : NAME_None);
     return FazerCorte(Corte, Direcao);
 }
 
@@ -325,8 +437,9 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
         return false;
     }
 
-    // Onde a parte estava, antes de sumir da malha.
+    // Onde a parte estava, antes de sumir da malha; e onde ela começava, no espaço do osso pai (o toco).
     const FTransform NoOsso = Malha->GetSocketTransform(*Osso, RTS_World);
+    const FTransform NoPai = Malha->GetSocketTransform(*Osso, RTS_ParentBoneSpace);
     const FName Pai = Malha->GetParentBone(*Osso);
 
     // Some da malha (e das outras malhas que seguem o mesmo esqueleto: rosto, cabelo, roupa).
@@ -339,27 +452,42 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
             Cada->HideBoneByName(*Osso, EPhysBodyOp::PBO_Term);
         }
     }
+    // O cabelo do MetaHuman (Groom) não é malha com esqueleto: some pela etiqueta.
+    if (Parte == EPDSParte::Cabeca && !EtiquetaDaCabeca.IsNone())
+    {
+        for (UActorComponent* Componente : GetOwner()->GetComponentsByTag(USceneComponent::StaticClass(), EtiquetaDaCabeca))
+        {
+            if (USceneComponent* Cena = Cast<USceneComponent>(Componente))
+            {
+                Cena->SetVisibility(false, true);
+            }
+        }
+    }
 
     // A tampa do corte no toco.
     if (const TObjectPtr<UStaticMesh>* Tampa = Tampas.Find(Parte))
     {
         if (*Tampa && !Pai.IsNone())
         {
-            UStaticMeshComponent* NoToco = NewObject<UStaticMeshComponent>(GetOwner());
-            NoToco->SetStaticMesh(*Tampa);
-            NoToco->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            NoToco->SetupAttachment(Malha, Pai);
-            NoToco->RegisterComponent();
+            UStaticMeshComponent* TampaNoToco = NewObject<UStaticMeshComponent>(GetOwner());
+            TampaNoToco->SetStaticMesh(*Tampa);
+            TampaNoToco->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            TampaNoToco->SetupAttachment(Malha, Pai);
+            // Na junta do corte (no ombro, no quadril, no pescoço), não na origem do osso pai.
+            TampaNoToco->SetRelativeTransform(NoPai);
+            TampaNoToco->RegisterComponent();
+            NoToco.Add(TampaNoToco);
         }
     }
 
     // O toco jorra por alguns segundos.
     if (EfeitoDoToco && !Pai.IsNone())
     {
-        if (UNiagaraComponent* Jorro = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDoToco, Malha, Pai, FVector::ZeroVector,
-                                                                                    FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true))
+        if (UNiagaraComponent* Jorro = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDoToco, Malha, Pai, NoPai.GetLocation(),
+                                                                                    NoPai.Rotator(), EAttachLocation::KeepRelativeOffset, true))
         {
             UPDSInstanciaDoJogo::EscalarEfeito(Jorro);
+            NoToco.Add(Jorro);
             TWeakObjectPtr<UNiagaraComponent> Fraco(Jorro);
             FTimerHandle Timer;
             GetOwner()->GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [Fraco]()
@@ -383,6 +511,14 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
     if (NoChao)
     {
         NoChao->SetLifeSpan(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasPartes);
+        // A parte nasce dentro da cápsula de quem a perdeu (de pé, mesmo morto): sem isto ela é cuspida para fora
+        // ou ricocheteia num lugar invisível. Não bate em cápsula nenhuma; o chão, as paredes e os corpos seguem.
+        TArray<UPrimitiveComponent*> Pecas;
+        NoChao->GetComponents<UPrimitiveComponent>(Pecas);
+        for (UPrimitiveComponent* Peca : Pecas)
+        {
+            Peca->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+        }
         if (UPrimitiveComponent* Raiz = Cast<UPrimitiveComponent>(NoChao->GetRootComponent()))
         {
             if (Raiz->IsSimulatingPhysics())
