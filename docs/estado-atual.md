@@ -2,6 +2,21 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 15/12/2026: revisões do primeiro Play, da finalização, do sangue, do som e do diretor da fase
+- Primeiro Play (PC-03): os mapas do teclado são refeitos depois de criar os jogadores; o Long é posto no mapa com
+  Auto Possess Player 0 até o PC-09; aviso no log se faltar o Mapa De Controles; ABP com leitura thread-safe.
+- Finalização: o par se encara e não atravessa parede; as montagens esticam à `Duracao` (aviso se a diferença
+  passa de 10%); eventos `AoTerminarFinalizacao` e `AoCameraLentaDaFinalizacao`; a câmera lenta do diretor não
+  briga com a da finalização. O Mestre Sombra saiu do cartão PC-12: nenhum chefe da história é finalizado.
+- Sangue: o jato sai do osso, a poça espera o corpo parar, a queima é uma só, as partes não batem nas cápsulas, e
+  "Sangue desligado" limpa a tela. Som: o sorteio sem repetir é um só para todos (no subsistema).
+- Diretor: a câmera conta com o campo de visão (55°) e recua até todos caberem (separação máxima 18 m → 14 m;
+  na arena, quem vai até a parede cabe); quem cai num buraco volta perto do grupo; ninguém entra depois do fim de
+  jogo; inimigos e itens nascem no chão e dentro do mapa; tipo sem Blueprint nasce com o do Sombra; telas sem
+  widget não travam a fase. 5162 conferências.
+- Fica para o Felipe: os pontos do inimigo que morre numa armadilha (hoje, de ninguém). Ficaram de fora 4 achados
+  menores do sangue e do som, só possíveis; o corte do roteiro com o sangue desligado está anotado no código.
+
 ## 15/12/2026: revisão do laço do golpe, do Sombra e do agarrão antes do PC
 - Duas revisões independentes de comportamento, no código nunca compilado. Corrigido no laço do golpe:
   - o chute cancelava qualquer golpe, até no preparo, e se reiniciava (malabarismo infinito com um botão). Agora,

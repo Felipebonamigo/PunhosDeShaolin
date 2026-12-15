@@ -18,6 +18,7 @@ class UPDSComponenteCorpo;
 class UMotionWarpingComponent;
 class UPhysicalAnimationComponent;
 class UPDSInstanciaDoJogo;
+class UDamageType;
 class USpringArmComponent;
 struct FInputActionValue;
 
@@ -148,6 +149,9 @@ public:
 protected:
     virtual void NotifyControllerChanged() override;
     virtual void UnPossessed() override;
+    // Caiu abaixo do KillZ (um buraco no cenário): o diretor da fase o traz de volta perto do grupo, em vez de a
+    // Unreal destruir o monge e deixar o jogador sem corpo. Sem diretor no mapa, o de sempre.
+    virtual void FellOutOfWorld(const UDamageType& TipoDoDano) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 public:

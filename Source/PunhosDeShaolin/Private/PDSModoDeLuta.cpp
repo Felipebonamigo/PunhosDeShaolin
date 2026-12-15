@@ -100,7 +100,19 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
 {
     APlayerController* Controle = UGameplayStatics::GetPlayerControllerFromID(this, Jogador);
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
-    if (!Controle || Controle->GetPawn() || !Instancia || !Instancia->EntrarNaLuta(Jogador))
+    if (!Controle || Controle->GetPawn() || !Instancia)
+    {
+        return false;
+    }
+    // O fim de jogo já fechou: ninguém entra numa fase que acabou (a tela de fim espera a volta ao menu).
+    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    {
+        if (It->JogoEncerrado())
+        {
+            return false;
+        }
+    }
+    if (!Instancia->EntrarNaLuta(Jogador))
     {
         return false;
     }

@@ -31,6 +31,7 @@ struct FEnquadramento
     float Lado = 0;             // e de lado
     float Distancia = 0;        // da câmera até esse ponto (o "zoom")
     float Inclinacao = 0;       // graus a mais para baixo (negativo), somados à inclinação de sempre
+    float Caber = 0;            // a menor distância em que todos os jogadores cabem (os trechos não chegam mais perto)
 };
 
 struct FTrechoDaCamera
@@ -39,9 +40,14 @@ struct FTrechoDaCamera
     float Fim = 0;
     float DistanciaExtra = 0;   // cm (negativo aproxima)
     float InclinacaoExtra = 0;  // graus (negativo olha mais de cima)
-    float LadoExtra = 0;        // cm de lado (o trecho mostra mais o fundo ou a frente)
+    float LadoExtra = 0;        // cm de lado: positivo leva o olhar para a frente (o lado da câmera), negativo para o fundo
 };
 
+// O campo de visão horizontal da câmera do diretor (a ponte usa este) e a metade da largura vista a cada cm de
+// distância, tan(CampoDeVisao / 2). Mudar um pede mudar o outro (o teste confere).
+constexpr float CampoDeVisaoDaCamera = 55.f;         // graus
+constexpr float MeiaLarguraPorDistancia = 0.52057f;
+constexpr float MargemNaTela = 100.f;                // cm entre o lutador mais de fora e a borda da imagem
 constexpr float DistanciaMinimaDaCamera = 900.f;     // um jogador, ou todos juntos
 constexpr float DistanciaMaximaDaCamera = 1600.f;    // o grupo espalhado ao máximo
 constexpr float EspalhamentoSemAfastar = 600.f;      // até aqui a câmera não se afasta
@@ -49,19 +55,27 @@ constexpr float AfastamentoPorCm = 0.7f;             // cm de distância por cm 
 constexpr float PesoDoLado = 1.6f;                   // a profundidade aparece menos: pesa mais no espalhamento
 constexpr float OlharAdiante = 200.f;                // a câmera olha um pouco para onde a fase anda
 constexpr float FolgaNaArena = 400.f;                // arena trancada: o meio pode andar isso para cada lado
-constexpr float SeparacaoMaxima = 1800.f;            // no eixo, entre o jogador e o mais distante do grupo
+// No eixo, entre o jogador e o mais distante do grupo: o máximo que cabe na tela com a câmera no mais longe dela
+// (DistanciaMaximaDaCamera × MeiaLarguraPorDistancia × 2, menos as margens).
+constexpr float SeparacaoMaxima = 1400.f;
 constexpr float DistanciaMinimaNaArena = 1250.f;     // arena trancada: recua para mostrar o cerco
 constexpr float DistanciaMaximaNaArena = 1900.f;
 constexpr float InclinacaoNaArena = -10.f;           // e olha mais de cima
-constexpr float InimigoAlemDaArena = 600.f;          // inimigo até aqui além da folga da arena entra no quadro
+constexpr float InimigoAlemDaArena = 800.f;          // inimigo até aqui além da folga da arena (a parede) entra no quadro
 constexpr float PesoDosInimigos = 0.6f;              // o espalhamento dos inimigos afasta menos que o do grupo
 constexpr float TransicaoDoTrecho = 400.f;           // cm de mistura na borda de um trecho
 constexpr float DistanciaMinimaAbsoluta = 400.f;     // nenhum trecho chega mais perto que isto
 constexpr float RapidezDaCamera = 7.f;               // a mesma suavização do protótipo
+// O grupo mais espalhado que LimitesNoGrupo deixa cabe na tela com a câmera no máximo, e o cerco chega à parede.
+static_assert(SeparacaoMaxima <= 2.f * (DistanciaMaximaDaCamera * MeiaLarguraPorDistancia - MargemNaTela),
+              "SeparacaoMaxima não cabe na tela");
+static_assert(FolgaNaArena + InimigoAlemDaArena >= LarguraDaArena * 0.5f, "o inimigo na parede da arena fica fora");
 constexpr float IntocavelAoEntrar = 2.f;             // quem entra no meio da fase (o protótipo dava 2 s)
 constexpr float EntradaAtrasDoGrupo = 150.f;         // e nasce um pouco atrás do meio do grupo
 
-// Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada.
+// Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada. A
+// distância cresce até todos caberem na largura da imagem (com MargemNaTela), sem passar do máximo; espalhados, o
+// olhar adiante encolhe para o de trás não sair.
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
                               const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {});
 

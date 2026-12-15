@@ -203,6 +203,12 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase|História")
     FPDSAoComecarCena AoComecarCena;
 
+    // O Blueprint liga no AoComecarCena quando a cena tem câmera própria (Level Sequence com corte de câmera, a câmera
+    // próxima nos monges): o diretor para de mexer na câmera e na vista dos jogadores até a história acabar. Volta a
+    // desligado sozinho no fim.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fase|História")
+    bool bCenaComCameraPropria = false;
+
     // Uma legenda: quem fala (long, shen, wu, kuro, feiticeiro, almas), o texto e quanto tempo fica.
     UPROPERTY(BlueprintAssignable, Category = "Fase|História")
     FPDSAoFala AoFala;
@@ -397,12 +403,26 @@ private:
     // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
     PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
     bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
+    void LentaDoUltimoDaArena();
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     FVector NoMundo(float Eixo, float Lado) const;
+    // O chão embaixo do ponto (procurado de BuscaAcima cm acima dele para baixo, só no cenário), mais Acima. Sem chão
+    // achado, o ponto mais Acima. A arena pode ficar num degrau acima ou abaixo do diretor.
+    FVector NoChao(const FVector& Ponto, float Acima, float BuscaAcima) const;
+    // Um lugar de nascer no eixo da fase, dentro do mapa: o que cairia antes do começo ou depois do fim entra pelo
+    // outro lado da arena.
+    float DentroDoMapa(float NaFase) const;
+    // Onde volta quem renasce ou entra: perto dos vivos (um pouco atrás); sem ninguém de pé, onde ele mesmo caiu
+    // (ou, para quem entra, onde a câmera olha).
+    float EixoParaVoltar(const APDSLutador* Jogador, bool bOndeCaiu) const;
 public:
+    // Caiu fora do mundo (buraco, abaixo do KillZ): volta no chão perto do grupo, intocável por um instante.
+    void TrazerDeVolta(APDSLutador* Jogador);
+    // O fim de jogo já fechou (sem continuar aberto): ninguém entra mais na luta.
+    bool JogoEncerrado() const { return bFimDeJogo && !Continuar.Aberto; }
     // O ponto que a câmera do grupo olha agora e o chão embaixo dele (para o modo foto).
     FVector GetOlharDaCamera() const;
     float GetChaoDoOlhar() const;

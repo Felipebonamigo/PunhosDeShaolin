@@ -8,6 +8,15 @@ namespace PDS
 {
 namespace Regras
 {
+namespace
+{
+// A distância em que quem está entre Min e Max no eixo cabe na imagem que olha para Eixo, com a margem.
+float DistanciaQueCabe(float Eixo, float Min, float Max)
+{
+    const float MaisLonge = std::max(0.f, std::max(Max - Eixo, Eixo - Min));
+    return (MaisLonge + MargemNaTela) / MeiaLarguraPorDistancia;
+}
+} // namespace
 
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
                               const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos)
@@ -27,18 +36,21 @@ FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDa
     FEnquadramento Alvo;
     // O meio da caixa que cabe todos (não a média: dois de um lado e um do outro ainda cabem).
     const float Meio = (MinEixo + MaxEixo) * 0.5f;
-    if (Estado.Travado)
-        Alvo.Eixo = std::max(Estado.CentroDaArena - FolgaNaArena, std::min(Estado.CentroDaArena + FolgaNaArena, Meio));
-    else
-        Alvo.Eixo = std::max(0.f, std::min(Comprimento, Meio + OlharAdiante));
+    const float JogadorMaisAtras = MinEixo, JogadorMaisAdiante = MaxEixo;
     Alvo.Lado = (SomaLado / N) * 0.5f;
     float Espalhamento = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
     if (!Estado.Travado)
     {
-        Alvo.Distancia = std::max(DistanciaMinimaDaCamera, std::min(DistanciaMaximaDaCamera,
+        const float Pedida = std::max(DistanciaMinimaDaCamera, std::min(DistanciaMaximaDaCamera,
             DistanciaMinimaDaCamera + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+        // Olha adiante só o que sobra na imagem depois do de trás (espalhados, o olhar encolhe até zero).
+        const float Sobra = Pedida * MeiaLarguraPorDistancia - MargemNaTela - (MaxEixo - MinEixo) * 0.5f;
+        Alvo.Eixo = std::max(0.f, std::min(Comprimento, Meio + std::max(0.f, std::min(OlharAdiante, Sobra))));
+        Alvo.Caber = std::min(DistanciaMaximaDaCamera, DistanciaQueCabe(Alvo.Eixo, MinEixo, MaxEixo));
+        Alvo.Distancia = std::max(Pedida, Alvo.Caber);
         return Alvo;
     }
+    Alvo.Eixo = std::max(Estado.CentroDaArena - FolgaNaArena, std::min(Estado.CentroDaArena + FolgaNaArena, Meio));
     // Arena: o cerco entra no quadro (os inimigos da arena, não os que ainda vêm de longe), com peso menor.
     for (const FNoChao& I : Inimigos)
     {
@@ -50,8 +62,11 @@ FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDa
     }
     const float ComInimigos = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
     Espalhamento = std::max(Espalhamento, Espalhamento + (ComInimigos - Espalhamento) * PesoDosInimigos);
-    Alvo.Distancia = std::max(DistanciaMinimaNaArena, std::min(DistanciaMaximaNaArena,
+    const float Pedida = std::max(DistanciaMinimaNaArena, std::min(DistanciaMaximaNaArena,
         DistanciaMinimaNaArena + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+    // O meio fica perto do centro da arena: quem foi até a parede cabe porque a câmera recua.
+    Alvo.Caber = std::min(DistanciaMaximaNaArena, DistanciaQueCabe(Alvo.Eixo, JogadorMaisAtras, JogadorMaisAdiante));
+    Alvo.Distancia = std::max(Pedida, Alvo.Caber);
     Alvo.Inclinacao = InclinacaoNaArena;
     return Alvo;
 }
@@ -83,7 +98,7 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
     if (Peso <= 0.f) return Novo;
     // Dois trechos encostados: a média (sem somar os dois na emenda).
     const float Divisor = std::max(1.f, Peso);
-    Novo.Distancia = std::max(DistanciaMinimaAbsoluta, Alvo.Distancia + Distancia / Divisor);
+    Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Alvo.Caber), Alvo.Distancia + Distancia / Divisor);
     Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
     Novo.Lado = Alvo.Lado + Lado / Divisor;
     return Novo;
@@ -97,6 +112,7 @@ FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento&
     Novo.Lado = Atual.Lado + (Alvo.Lado - Atual.Lado) * K;
     Novo.Distancia = Atual.Distancia + (Alvo.Distancia - Atual.Distancia) * K;
     Novo.Inclinacao = Atual.Inclinacao + (Alvo.Inclinacao - Atual.Inclinacao) * K;
+    Novo.Caber = Alvo.Caber;
     return Novo;
 }
 

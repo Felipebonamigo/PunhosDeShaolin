@@ -22,7 +22,9 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
 - Componente: `Renascer`, `GanharPontos`, intocável depois de renascer.
 
 ## Regras
-- Arte do pátio: a do PC-02. Para a Garra, sem arte própria ainda, o `BP_Garra` usa a malha do Sombra com outra cor.
+- Arte do pátio: a do PC-02. Para a Garra e o Bruto, sem arte própria ainda, o `BP_Garra` e o `BP_Bruto` usam a
+  malha do Sombra com outra cor (o Bruto um pouco maior). Tipo sem Blueprint no mapa nasce como o `sombra`, com um
+  aviso no log: se aparecer o aviso, falta a linha no mapa.
 - Itens com arte nossa simples: um bule de chá de barro e um pergaminho enrolado (Megascans ou malha simples).
 - Nada pago; linha em `docs/licencas.csv` para cada asset. Assets só no repositório de arte.
 
@@ -30,8 +32,11 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
 1. Compilar `PunhosDeShaolinEditor` com o editor fechado. Erros: consertar, anotar e virar regra no conferidor.
 2. Mapa `L_Fase1_Patio`: o pátio do PC-02 esticado ao longo de 90 m (comprimento da tabela) e com pelo menos 9 m de
    largura de chão; paredes ou muros dos lados. `APDSDiretorDaFase` no começo, `Fase` = 1, seta para o fim,
-   `bMostrarArena` ligado no ensaio. `Inimigos`: sombra → BP_Sombra, garra → BP_Garra, mestreSombra → BP_MestreSombra.
-3. `BP_Cha` e `BP_Pergaminho` (filhos de `APDSItem`) com malha e som; ligar no diretor.
+   `bMostrarArena` ligado no ensaio. `Inimigos`: sombra → BP_Sombra, garra → BP_Garra, bruto → BP_Bruto,
+   mestreSombra → BP_MestreSombra. A câmera fica à direita da seta, olhando para a esquerda: o fundo do cenário
+   (os prédios do templo) vai do lado esquerdo da seta, e a frente (o lado da câmera) fica livre de parede alta.
+3. `BP_Cha` e `BP_Pergaminho` (filhos de `APDSItem`) com malha e som; ligar no diretor. A base da malha no pivô
+   (o diretor põe o item com o pivô no chão): se o bule afundar ou flutuar, acertar o pivô, não o código.
 4. Interface (`WBP_Luta`): vida, chi, combo, pontos e vidas do jogador; aviso de onda ("Onda 2/4"), "SIGA" com seta,
    "CAMINHO LIVRE", "FASE CONCLUÍDA"; e `WBP_FimDeJogo` com "Tentar de novo" (chama `RecomecarFase`). A barra do chefe
    é a do PC-07.
@@ -41,7 +46,8 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
      "Tentar de novo" recomeça a fase;
    - o chá cura e o pergaminho enche o chi;
    - a fase conclui só depois do Mestre Sombra, no fim do pátio;
-   - 60 fps com a onda maior (3 Sombras + Garra) e o Sopro.
+   - 60 fps com a onda maior (2 Sombras, Garra e Bruto) e o Sopro;
+   - pular num buraco do cenário (se houver) traz o monge de volta perto do grupo, piscando, sem perder a vida.
 6. Ajustar `Data/Ondas.csv` (distâncias e quantidades) e `Data/Fases.csv` (comprimento) ao mapa real; anotar cada
    valor. A partir daqui as tabelas de fase passam a ser a fonte (o protótipo não manda mais nelas): anotar a data em
    `CLAUDE.md`, regra 3.

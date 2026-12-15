@@ -43,6 +43,13 @@ bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
     Saida = TCHAR_TO_UTF8(*Texto);
     return true;
 }
+
+// Ninguém nasce a menos disto do começo ou do fim do mapa (cm).
+constexpr float MargemDoMapa = 150.f;
+// O chão de quem nasce é procurado a partir desta altura acima do diretor (a arena pode estar num degrau) (cm).
+constexpr float AlturaDaBuscaDoChao = 400.f;
+// O item que cai procura o chão a partir de um pouco acima de onde nasceu (cm).
+constexpr float BuscaDoChaoDoItem = 50.f;
 } // namespace
 
 APDSDiretorDaFase::APDSDiretorDaFase()
@@ -58,7 +65,8 @@ APDSDiretorDaFase::APDSDiretorDaFase()
     // Posição e giro no mundo, refeitos a cada quadro: a câmera não anda com o diretor.
     Camera->SetUsingAbsoluteLocation(true);
     Camera->SetUsingAbsoluteRotation(true);
-    Camera->SetFieldOfView(55.f);
+    // O núcleo enquadra o grupo contando com este campo de visão (PDSCamera.h).
+    Camera->SetFieldOfView(PDS::Regras::CampoDeVisaoDaCamera);
 }
 
 void APDSDiretorDaFase::BeginPlay()
@@ -271,6 +279,7 @@ void APDSDiretorDaFase::RodarHistoria(float DeltaSeconds, const TArray<APDSLutad
 void APDSDiretorDaFase::AcabarHistoria()
 {
     bNaHistoria = false;
+    bCenaComCameraPropria = false;
     if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
     {
         Luta->TerminouHistoria(this);
@@ -386,6 +395,11 @@ void APDSDiretorDaFase::AbrirResultado()
         AoTempoDaFase.Broadcast(TempoDeLuta, MedalhaDaFase, bRecordeDeTempo);
     }
     AoResultado.Broadcast(FichasDaTela, DestaquesDaTela);
+    // Sem tela ligada (antes do PC-28), a fase não fica 20 s parada esperando o resultado que ninguém vê.
+    if (!AoResultado.IsBound())
+    {
+        FecharResultado();
+    }
 }
 
 void APDSDiretorDaFase::FecharResultado()
@@ -405,8 +419,9 @@ void APDSDiretorDaFase::FecharResultado()
 bool APDSDiretorDaFase::AbrirSantuario()
 {
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    // Sem tela ligada (antes do PC-50), não há santuário: os monges não ficam 2 min travados.
     if (!Instancia || bSobrevivencia || Instancia->EhFaseAvulsa() || !TemSantuario(Fase, Instancia->GetProximaFase())
-        || TelaDeResultado.Presentes == 0)
+        || TelaDeResultado.Presentes == 0 || !AoAbrirSantuario.IsBound())
     {
         return false;
     }
@@ -620,7 +635,7 @@ void APDSDiretorDaFase::PorChaNoMeio()
 {
     TSubclassOf<APDSItem> Classe = ClasseDoCha ? ClasseDoCha : TSubclassOf<APDSItem>(APDSItem::StaticClass());
     // Adiado: o Tipo vale antes do BeginPlay (que pega o item na hora se nasce em cima de alguém).
-    const FTransform Lugar(NoMundo(Estado.CentroDaArena, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento));
+    const FTransform Lugar(NoChao(NoMundo(Estado.CentroDaArena, 0.f), 0.f, AlturaDaBuscaDoChao));
     if (APDSItem* Novo = GetWorld()->SpawnActorDeferred<APDSItem>(Classe, Lugar, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
     {
         Novo->Tipo = EPDSItem::Cha;
@@ -658,6 +673,73 @@ float APDSDiretorDaFase::NoLado(const FVector& Lugar) const
 FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
 {
     return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
+}
+
+FVector APDSDiretorDaFase::NoChao(const FVector& Ponto, float Acima, float BuscaAcima) const
+{
+    FHitResult Chao;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSChaoDoDiretor), false, this);
+    const FVector Inicio = Ponto + FVector(0.f, 0.f, BuscaAcima);
+    // Pelo tipo do objeto, não pelo canal: a cápsula ou o corpo de um lutador embaixo não é chão.
+    if (GetWorld()->LineTraceSingleByObjectType(Chao, Inicio, Inicio - FVector(0.f, 0.f, BuscaAcima + 1500.f),
+        FCollisionObjectQueryParams(ECC_WorldStatic), Parametros))
+    {
+        return FVector(Ponto.X, Ponto.Y, Chao.ImpactPoint.Z + Acima);
+    }
+    return Ponto + FVector(0.f, 0.f, Acima);
+}
+
+float APDSDiretorDaFase::DentroDoMapa(float NaFase) const
+{
+    if (Comprimento <= 0.f)
+    {
+        return NaFase;
+    }
+    const float Margem = FMath::Min(MargemDoMapa, Comprimento * 0.5f);
+    if (NaFase < Margem || NaFase > Comprimento - Margem)
+    {
+        NaFase = 2.f * Estado.CentroDaArena - NaFase;
+    }
+    return FMath::Clamp(NaFase, Margem, Comprimento - Margem);
+}
+
+float APDSDiretorDaFase::EixoParaVoltar(const APDSLutador* Jogador, bool bOndeCaiu) const
+{
+    std::vector<FNoChao> Vivos;
+    for (const TPair<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador>& Par : Registros)
+    {
+        const APDSLutador* Outro = Par.Key.Get();
+        if (Outro && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+        {
+            FNoChao Ponto;
+            Ponto.Eixo = NoEixo(Outro->GetActorLocation());
+            Vivos.push_back(Ponto);
+        }
+    }
+    if (!Vivos.empty())
+    {
+        return EixoDeEntrada(Vivos, Estado, Comprimento);
+    }
+    // Ninguém de pé: onde ele caiu (ou onde a câmera olha), dentro da arena, longe das bordas.
+    float Minimo = 0.f, Maximo = 0.f;
+    LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
+    const float Onde = NoEixo(bOndeCaiu && Jogador ? Jogador->GetActorLocation() : GetOlharDaCamera());
+    return FMath::Clamp(Onde, FMath::Min(Minimo + 200.f, Maximo), FMath::Max(Maximo - 200.f, Minimo));
+}
+
+void APDSDiretorDaFase::TrazerDeVolta(APDSLutador* Jogador)
+{
+    if (!Jogador || !Jogador->Combate)
+    {
+        return;
+    }
+    if (UCharacterMovementComponent* Movimento = Jogador->GetCharacterMovement())
+    {
+        Movimento->StopMovementImmediately();
+    }
+    const float Onde = EixoParaVoltar(Jogador, false);
+    Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), Jogador->GetActorRotation());
+    Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
 }
 
 FVector APDSDiretorDaFase::GetOlharDaCamera() const
@@ -768,7 +850,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         RodarHistoria(DeltaSeconds, Jogadores);
         if (bNaHistoria && bHistoriaParaALuta)
         {
-            MoverCamera(DeltaSeconds, Jogadores);
+            // A cena com câmera própria manda na vista: a do diretor só volta quando a história acaba.
+            if (!bCenaComCameraPropria)
+            {
+                MoverCamera(DeltaSeconds, Jogadores);
+            }
             return;
         }
     }
@@ -838,32 +924,33 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             break;
         case EEventoDaFase::OndaVencida:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
+            LentaDoUltimoDaArena();
             break;
         case EEventoDaFase::CaminhoLivre:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
             AoCaminhoLivre.Broadcast();
-            // O último da arena caiu: a câmera lenta curta (sem mexer a câmera, então o centro não importa). Se foi o
-            // chefe, a dele já passou: não vem outra em seguida.
-            if (!bChefeCaiuNaArena)
-            {
-                ComecarCameraLentaDoFim(ECameraLenta::UltimoDaArena, FVector::ZeroVector);
-            }
-            bChefeCaiuNaArena = false;
+            LentaDoUltimoDaArena();
             if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->AnunciarFixo(EPDSAnuncio::CaminhoLivre, nullptr);
             }
             break;
         case EEventoDaFase::FaseConcluida:
-            ConcluirFase(Jogadores);
+            // Antes do ConcluirFase, que já abre a cena do fim (ou o resultado): o "FASE CONCLUÍDA" vem primeiro.
             AoFaseConcluida.Broadcast();
             if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
             {
                 Luta->Clarear(EPDSClarao::FaseConcluida);
             }
+            ConcluirFase(Jogadores);
             break;
         case EEventoDaFase::Nada:
             break;
+        }
+        // A câmera lenta do chefe já passou e ainda há inimigos na arena: o último deles terá a sua.
+        if (bChefeCaiuNaArena && !CameraLenta.Ativa && InimigosVivos > 0)
+        {
+            bChefeCaiuNaArena = false;
         }
     }
 
@@ -946,11 +1033,21 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
             Classe = *Escolhida;
         }
     }
+    else if (const TSubclassOf<APDSInimigo>* DoSombra = Inimigos.Find(FName(TEXT("sombra"))); DoSombra && *DoSombra)
+    {
+        // Com o corpo do Sombra (as regras e a vida são as do tipo, pela tabela): melhor que um inimigo invisível
+        // trancando a arena.
+        UE_LOG(LogPunhos, Warning, TEXT("%s: sem Blueprint para '%s' em Inimigos; nasce com o do Sombra."), *GetName(), *Tipo);
+        Classe = *DoSombra;
+    }
     else
     {
         UE_LOG(LogPunhos, Warning, TEXT("%s: sem Blueprint para '%s'; nasce o APDSInimigo puro."), *GetName(), *Tipo);
     }
-    const FVector Onde = NoMundo(NaFase, AoLado) + FVector(0.f, 0.f, AlturaDeNascimento);
+    // Na onda 1 a arena fica perto do começo: quem nasceria antes dele (dentro da parede, ou no vazio) entra pelo
+    // outro lado.
+    NaFase = DentroDoMapa(NaFase);
+    const FVector Onde = NoChao(NoMundo(NaFase, AoLado), AlturaDeNascimento, AlturaDaBuscaDoChao);
     // Olhando para dentro da arena.
     const float Sentido = NaFase > Estado.CentroDaArena ? -1.f : 1.f;
     const FRotator Giro(0.f, (GetActorForwardVector() * Sentido).Rotation().Yaw, 0.f);
@@ -1052,11 +1149,10 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             Registro.TempoMorto += DeltaSeconds;
             if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Renascer)
             {
-                // Volta dentro da arena (ou onde caiu, se a arena está aberta), no centro da largura do chão.
-                float Minimo = 0.f, Maximo = 0.f;
-                LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
-                const float Onde = FMath::Clamp(NoEixo(Jogador->GetActorLocation()), Minimo + 200.f, Maximo - 200.f);
-                Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), Jogador->GetActorRotation());
+                // Volta perto de quem está de pé (o grupo andou enquanto ele estava caído); sozinho, onde caiu, dentro
+                // da arena. No centro da largura do chão.
+                const float Onde = EixoParaVoltar(Jogador, true);
+                Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), Jogador->GetActorRotation());
                 Combate->Renascer();
                 Registro.bMorteContada = false;
                 Situacao.Vivo = true;
@@ -1115,7 +1211,8 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
     {
         // bFimDeJogo já fica ligado com a tela aberta: a luta não acaba duas vezes.
         bFimDeJogo = true;
-        if (PodeContinuar(bSobrevivencia, bDesafioDosQuatro))
+        // Sem tela ligada (antes do PC-58), nada de 10 s parado: o fim de jogo vem direto.
+        if (PodeContinuar(bSobrevivencia, bDesafioDosQuatro) && AoAbrirContinuar.IsBound())
         {
             AbrirContinuar(Continuar);
             AoAbrirContinuar.Broadcast();
@@ -1161,7 +1258,7 @@ bool APDSDiretorDaFase::AceitarContinuar()
         Registro = FPDSRegistroDoJogador();
         // Volta onde caiu, dentro da arena, como no renascer de sempre.
         const float Onde = FMath::Clamp(NoEixo(Jogador->GetActorLocation()), Minimo + 200.f, Maximo - 200.f);
-        Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), Jogador->GetActorRotation());
+        Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), Jogador->GetActorRotation());
         Combate->Renascer();
         // Os pontos voltam a zero, com o bônus de estilo guardado: o placar não premia quem comprou mais tempo.
         Combate->ColherBonusDeEstilo();
@@ -1241,7 +1338,13 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
         return;
     }
     // Pontos de quem derrubou (a finalização já pagou os dela) e a ficha da fase.
-    if (UPDSComponenteCombate* QuemDerrubou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr)
+    UPDSComponenteCombate* QuemDerrubou = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    // O Sopro do Dragão e a arma arremessada chegam como o próprio projétil: quem disparou é o instigador dele.
+    if (!QuemDerrubou && Origem && Origem->GetInstigator())
+    {
+        QuemDerrubou = Origem->GetInstigator()->FindComponentByClass<UPDSComponenteCombate>();
+    }
+    if (QuemDerrubou)
     {
         if (QuemDerrubou->Lado == EPDSLado::Jogador)
         {
@@ -1333,8 +1436,9 @@ void APDSDiretorDaFase::SoltarItemNoChao(EItem Item, const FVector& Onde)
         Classe = APDSItem::StaticClass();
     }
     // Adiado: o Tipo vale antes do BeginPlay (que pega o item na hora se nasce em cima de alguém; sem isto, o
-    // pergaminho do vaso quebrado curava quem estava colado nele).
-    const FTransform Lugar(Onde);
+    // pergaminho do vaso quebrado curava quem estava colado nele). No chão embaixo de onde caiu: o inimigo morre no
+    // ar (malabarismo) e o ponto dele é o meio da cápsula; o item não cai sozinho.
+    const FTransform Lugar(NoChao(Onde, 0.f, BuscaDoChaoDoItem));
     if (APDSItem* Novo = GetWorld()->SpawnActorDeferred<APDSItem>(Classe, Lugar, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
     {
         Novo->Tipo = Item == EItem::Cha ? EPDSItem::Cha : EPDSItem::Pergaminho;
@@ -1456,6 +1560,17 @@ void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
     }
 }
 
+void APDSDiretorDaFase::LentaDoUltimoDaArena()
+{
+    // O último da arena caiu: a câmera lenta curta (sem mexer a câmera, então o centro não importa). Se foi o chefe,
+    // a dele acabou de passar: não vem outra em seguida.
+    if (!bChefeCaiuNaArena)
+    {
+        ComecarCameraLentaDoFim(ECameraLenta::UltimoDaArena, FVector::ZeroVector);
+    }
+    bChefeCaiuNaArena = false;
+}
+
 void APDSDiretorDaFase::ComecarCameraLentaDoFim(ECameraLenta Tipo, const FVector& Centro)
 {
     if (!bCameraLentaNoFim || !ComecarCameraLenta(CameraLenta, Tipo))
@@ -1553,19 +1668,9 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
     // Entrou no meio da fase (Start com o grupo já andando): nasce perto do grupo, intocável por um instante.
     if (TempoNaFase > 1.f && Jogador->Combate)
     {
-        std::vector<FNoChao> Vivos;
-        for (const TPair<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador>& Par : Registros)
-        {
-            const APDSLutador* Outro = Par.Key.Get();
-            if (Outro && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
-            {
-                FNoChao Ponto;
-                Ponto.Eixo = NoEixo(Outro->GetActorLocation());
-                Vivos.push_back(Ponto);
-            }
-        }
-        const float Onde = EixoDeEntrada(Vivos, Estado, Comprimento);
-        Jogador->TeleportTo(NoMundo(Onde, 0.f) + FVector(0.f, 0.f, AlturaDeNascimento), GetActorRotation());
+        // Sem ninguém de pé (todos caídos, arena aberta): onde a câmera olha, não o começo do mapa.
+        const float Onde = EixoParaVoltar(Jogador, false);
+        Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), GetActorRotation());
         Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
     }
 

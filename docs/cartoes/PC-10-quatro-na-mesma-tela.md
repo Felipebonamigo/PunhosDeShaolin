@@ -12,8 +12,12 @@ entrando com Start no meio da luta.
 - Núcleo, testado (349 conferências):
   - `Nucleo/PDSCamera.h`: a câmera do grupo olha o meio da caixa que cabe todos os vivos, 2 m adiante para onde a fase
     anda (na arena trancada, até 4 m do centro), e se afasta de 9 m até 16 m quando o grupo se espalha (a
-    profundidade pesa 1,6×). Suavização igual à do protótipo. Ninguém se afasta mais de 18 m do resto do grupo. Quem
+    profundidade pesa 1,6×). Suavização igual à do protótipo. Ninguém se afasta mais de 14 m do resto do grupo. Quem
     entra no meio da fase nasce 1,5 m atrás do meio do grupo, intocável por 2 s.
+  - A distância conta com o campo de visão de 55° (`CampoDeVisaoDaCamera`, o mesmo que a ponte põe na câmera): a
+    câmera recua até o mais de fora caber com 1 m de margem, e espalhados ela deixa de olhar adiante. Assim o grupo
+    mais espalhado que a separação deixa cabe a 16 m, e na arena quem foi até a parede cabe. Os trechos de câmera não
+    aproximam além disso. Quem renasce volta perto de onde caiu (sem passar dos limites do grupo).
   - Escolha para até 4: cada um entra com o próprio botão, já no monge seguinte ao de quem entrou antes (Long, Shen,
     Long, Shen); vários podem ser o mesmo monge; Voltar é de cada um.
   - Controles: com controle para todos, controle 0 no jogador 1 (que também tem o teclado); faltando um, o teclado
@@ -50,7 +54,9 @@ entrando com Start no meio da luta.
    canto de quem está fora.
 6. `L_Fase1_Patio`: tirar `bMostrarArena`; ajustar no diretor `InclinacaoDaCamera` e `AlturaDoOlhar`, e em
    `Nucleo/PDSCamera.h` as distâncias mínima e máxima e a separação máxima, até 4 monges espalhados caberem com
-   folga (anotar os valores; mudar a constante no núcleo e rodar `Tools/testar-nucleo.sh`).
+   folga (anotar os valores; mudar a constante no núcleo e rodar `Tools/testar-nucleo.sh`). Mudar o campo de visão
+   pede mudar junto `MeiaLarguraPorDistancia` (a tangente da metade; o teste confere). Se o de cima ou o de baixo
+   da tela é que sai (a profundidade), é `PesoDoLado` ou a inclinação, não a largura.
 7. Conferir jogando:
    - 1, 2, 3 e 4 jogadores escolhidos no menu nascem com o monge e a cor certos;
    - com 1 jogador a câmera fica como antes (perto); com 4 espalhados ela se afasta e ninguém sai da tela;

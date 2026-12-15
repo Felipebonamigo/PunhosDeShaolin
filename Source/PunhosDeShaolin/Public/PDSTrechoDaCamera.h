@@ -29,7 +29,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
     float InclinacaoExtra = 0.f;
 
-    // Cm de lado: positivo mostra mais o fundo do cenário.
+    // Cm de lado: negativo mostra mais o fundo do cenário, positivo mais a frente. A câmera fica à direita da seta do
+    // diretor olhando para a esquerda, então o fundo é o lado esquerdo da seta.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
     float LadoExtra = 0.f;
 };

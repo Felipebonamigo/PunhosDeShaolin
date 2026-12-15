@@ -967,10 +967,27 @@ void Camera()
     FEnquadramento A = EnquadrarGrupo({ { 1000, 0 } }, Livre, 9000, Atual);
     PERTO(A.Eixo, 1000 + OlharAdiante);
     PERTO(A.Distancia, DistanciaMinimaDaCamera);
-    // Quatro espalhados: olha o meio da caixa e se afasta, sem passar do máximo.
+    // O campo de visão da ponte e a conta da largura andam juntos.
+    PERTO(std::tan(CampoDeVisaoDaCamera * 3.14159265f / 360.f), MeiaLarguraPorDistancia);
+    // Todos os jogadores entre Min e Max cabem na imagem, com a margem.
+    const auto Cabem = [](const FEnquadramento& E, float Min, float Max)
+    {
+        return std::max(Max - E.Eixo, E.Eixo - Min) + MargemNaTela <= E.Distancia * MeiaLarguraPorDistancia + 0.5f;
+    };
+    CONFERIR(Cabem(A, 1000, 1000));
+    // Quatro espalhados: olha o meio da caixa (o olhar adiante some para o de trás caber) e se afasta, sem passar
+    // do máximo.
     A = EnquadrarGrupo({ { 1000, -200 }, { 1100, 200 }, { 1200, 0 }, { 2400, 0 } }, Livre, 9000, Atual);
-    PERTO(A.Eixo, 1700 + OlharAdiante);
+    PERTO(A.Eixo, 1700.f);
     CONFERIR(A.Distancia > DistanciaMinimaDaCamera && A.Distancia <= DistanciaMaximaDaCamera);
+    CONFERIR(Cabem(A, 1000, 2400));
+    // Um pouco espalhados: ainda olha adiante, menos que sozinho, e todos cabem.
+    A = EnquadrarGrupo({ { 1000, 0 }, { 1600, 0 } }, Livre, 9000, Atual);
+    CONFERIR(A.Eixo > 1300.f && A.Eixo < 1300 + OlharAdiante);
+    CONFERIR(Cabem(A, 1000, 1600));
+    // O grupo mais espalhado que LimitesNoGrupo deixa cabe, fora e dentro da arena.
+    A = EnquadrarGrupo({ { 1000, 0 }, { 1000 + SeparacaoMaxima, 0 } }, Livre, 9000, Atual);
+    CONFERIR(Cabem(A, 1000, 1000 + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaDaCamera);
     A = EnquadrarGrupo({ { 0, 0 }, { 5000, 0 } }, Livre, 9000, Atual);
     PERTO(A.Distancia, DistanciaMaximaDaCamera);
     // Profundidade pesa mais.
@@ -981,6 +998,17 @@ void Camera()
     PERTO(EnquadrarGrupo({ { 8990, 0 } }, Livre, 9000, Atual).Eixo, 9000.f);
     FEstadoDaFase Travado; Travado.Travado = true; Travado.CentroDaArena = 3000;
     PERTO(EnquadrarGrupo({ { 4000, 0 } }, Travado, 9000, Atual).Eixo, 3000 + FolgaNaArena);
+    // Arena: quem foi até a parede cabe (a câmera recua), sozinho ou com o grupo no máximo de separação.
+    float ParedeMin = 0, ParedeMax = 0;
+    LimitesDoJogador(Travado, 9000, ParedeMin, ParedeMax);
+    A = EnquadrarGrupo({ { ParedeMax, 0 } }, Travado, 9000, Atual);
+    CONFERIR(Cabem(A, ParedeMax, ParedeMax) && A.Distancia > DistanciaMinimaNaArena);
+    CONFERIR(A.Distancia <= DistanciaMaximaNaArena);
+    A = EnquadrarGrupo({ { ParedeMin, 0 }, { ParedeMin + SeparacaoMaxima, 0 } }, Travado, 9000, Atual);
+    CONFERIR(Cabem(A, ParedeMin, ParedeMin + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaNaArena);
+    // O inimigo encostado na parede entra no cerco.
+    CONFERIR(EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual, { { ParedeMax, 0 } }).Distancia >
+             DistanciaMinimaNaArena);
     // Arena: recua e olha mais de cima mesmo com um monge só; o cerco afasta mais; inimigo de longe não conta.
     const FEnquadramento ArenaSo = EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual);
     PERTO(ArenaSo.Distancia, DistanciaMinimaNaArena);
@@ -1016,6 +1044,10 @@ void Camera()
     PERTO(Emenda.Lado, 50.f);
     FTrechoDaCamera Perto; Perto.Inicio = 0; Perto.Fim = 5000; Perto.DistanciaExtra = -5000;
     PERTO(AplicarTrechos(Base, { Perto }).Distancia, DistanciaMinimaAbsoluta);
+    // Um trecho que aproxima não corta ninguém do quadro.
+    const FEnquadramento Espalhados = EnquadrarGrupo({ { 1000, 0 }, { 2200, 0 } }, Livre, 9000, Atual);
+    CONFERIR(Espalhados.Caber > DistanciaMinimaAbsoluta);
+    PERTO(AplicarTrechos(Espalhados, { Perto }).Distancia, Espalhados.Caber);
     Base.Eixo = 9000;
     PERTO(AplicarTrechos(Base, { Ponte, Patio }).Distancia, 900.f);
     FEnquadramento Inclinado; Inclinado.Inclinacao = -10;

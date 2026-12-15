@@ -28,6 +28,8 @@
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 #include "Camera/PlayerCameraManager.h"
+#include "EngineUtils.h"
+#include "PDSDiretorDaFase.h"
 
 // Só o que a troca de botões usa (o resto do arquivo não abre o namespace do núcleo).
 using PDS::Regras::EBotaoDoJogo;
@@ -84,6 +86,17 @@ void APDSLutador::NotifyControllerChanged()
     Super::NotifyControllerChanged();
     // Aqui e não no BeginPlay: o lutador que o modo de jogo faz nascer só ganha o controle depois do BeginPlay.
     LigarMapas();
+}
+
+void APDSLutador::FellOutOfWorld(const UDamageType& TipoDoDano)
+{
+    TActorIterator<APDSDiretorDaFase> Diretor(GetWorld());
+    if (Diretor)
+    {
+        Diretor->TrazerDeVolta(this);
+        return;
+    }
+    Super::FellOutOfWorld(TipoDoDano);
 }
 
 void APDSLutador::UnPossessed()

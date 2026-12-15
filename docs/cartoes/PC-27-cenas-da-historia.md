@@ -28,6 +28,9 @@ monges): o que se aprova aqui é a hora, o ritmo e a legenda.
    `AoFimDaCena` do diretor. Respeita o tamanho de texto das opções, se houver.
 3. No `BP_DiretorDaFase`, `AoComecarCena`: tocar o Level Sequence `L_Cena_<id>` (ponto vira traço baixo: "1.2" →
    `L_Cena_1_2`) se existir; sem ele, uma câmera lenta e próxima nos monges. `AoFimDaCena` para a sequência.
+   Quando a cena tem câmera própria (a sequência ou a câmera próxima), ligar `bCenaComCameraPropria` no diretor ao
+   começar: sem isso, o diretor leva a câmera do grupo para o lugar da cena a cada quadro e briga com a sequência.
+   Ele desliga sozinho no fim da cena.
 4. Sequências provisórias só para 1.1, 1.2 e 1.3 (as outras ficam com a câmera padrão até a etapa de cenas).
 5. Conferir jogando:
    - a 1.1 toca ao abrir a fase 1, e a dica do começo só aparece depois dela;

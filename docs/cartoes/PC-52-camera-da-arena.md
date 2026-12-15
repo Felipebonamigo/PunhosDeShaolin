@@ -16,16 +16,20 @@ uma arena trancando (a câmera recua e sobe, os 6 inimigos do cerco visíveis, i
 - `APDSTrechoDaCamera`: uma caixa azul no editor (some no jogo) com `DistanciaExtra`, `InclinacaoExtra` e
   `LadoExtra`. O diretor lê todas no BeginPlay pela extensão da caixa no eixo da fase (por isso os trechos ficam no
   mapa da fase, não num subnível carregado depois). Sem ninguém vivo, a câmera fica parada.
+- A distância conta com o campo de visão (55°): na arena, quem foi até a parede cabe porque a câmera recua, e o
+  inimigo encostado na parede entra no cerco. Um trecho que aproxima não passa da distância em que todos cabem.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Na fase 1, pôr 2 ou 3 trechos onde o cenário pede (por exemplo, o corredor do mosteiro com −200 de distância e o
-   pátio com +300 e −8°). Ajustar olhando, não pela conta.
+   pátio com +300 e −8°). Ajustar olhando, não pela conta. A câmera fica à direita da seta do diretor, olhando para
+   a esquerda: `LadoExtra` negativo mostra mais o fundo (o lado esquerdo da seta), positivo mais a frente.
 3. Conferir a arena com 1 jogador e 6 Sombras: ninguém do cerco fica fora da tela; com 4 jogadores espalhados, a
    câmera não passa de 1900 cm e ninguém some. Se ficar longe demais ou perto demais, anotar o número que pareceu
    certo no diário (a nuvem acerta as constantes).
 4. Conferir que a câmera não atravessa parede nos trechos (se atravessar, anotar onde; o recurso é um trecho com
-   distância negativa ali).
+   distância negativa ali; com o grupo espalhado ela não aproxima além de todos caberem, e aí o recurso é a parede
+   da frente sumir para a câmera, anotando onde).
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-52/camera.mp4`.
 
 ## Regras
