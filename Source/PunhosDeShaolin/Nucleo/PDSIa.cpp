@@ -80,6 +80,17 @@ FDecisaoIa Pausar(const FPerfilIa& Perfil, FCerebroIa& Cerebro, FAleatorio& Rng)
 }
 } // namespace
 
+float ChanceDeDefenderNoGolpe(float DefendePorQuadro)
+{
+    const float NaoDefendeNoQuadro = 1.f - std::clamp(DefendePorQuadro, 0.f, 1.f);
+    float NaoDefendeNoGolpe = 1.f;
+    for (int Quadro = 0; Quadro < QuadrosDeReacaoNoPrototipo; ++Quadro)
+    {
+        NaoDefendeNoGolpe *= NaoDefendeNoQuadro;
+    }
+    return 1.f - NaoDefendeNoGolpe;
+}
+
 FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,
                     const FVisaoIa& Visao, float Dt, FAleatorio& Rng)
 {
@@ -92,7 +103,8 @@ FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDo
     if (!Visao.TemAlvo || !Visao.PodeAgir) return Decisao(EAcaoIa::Nada, Cerebro);
 
     // Defender quando o alvo começa um golpe de perto.
-    if (Perfil.Defende > 0 && Visao.AlvoIniciandoGolpe && Visao.Distancia < DistanciaParaDefender && Rng.Chance(Perfil.Defende))
+    if (Perfil.Defende > 0 && Visao.AlvoIniciandoGolpe && Visao.Distancia < DistanciaParaDefender
+        && Rng.Chance(ChanceDeDefenderNoGolpe(Perfil.Defende)))
     {
         Cerebro.DefendendoPor = DuracaoDaDefesaIa;
         return Decisao(EAcaoIa::Defender, Cerebro);

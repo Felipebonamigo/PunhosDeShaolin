@@ -48,7 +48,7 @@ struct FVisaoIa
     bool TemAlvo = true;
     bool PodeAgir = true;               // livre (não está golpeando, apanhando nem caído)
     float Distancia = 0;                // cm até o alvo, no chão
-    bool AlvoIniciandoGolpe = false;    // o alvo começou um golpe há menos de JanelaDeReacao
+    bool AlvoIniciandoGolpe = false;    // o alvo começou um golpe novo (a ponte avisa uma vez por golpe)
     bool FichaLivre = true;             // conseguiria uma ficha de ataque agora
 };
 
@@ -75,6 +75,9 @@ struct FDecisaoIa
 
 // Valores do protótipo, de px para cm (× 2,5).
 constexpr float JanelaDeReacao = 0.05f;         // s: a IA só "vê" o golpe no comecinho
+// O protótipo sorteava a defesa a cada quadro (a 60 por segundo) da janela de reação, 3 sorteios por golpe. Aqui o
+// sorteio é um só por golpe, para a chance não subir com o fps; a coluna IaDefende segue a chance por quadro de lá.
+constexpr int QuadrosDeReacaoNoPrototipo = 3;
 constexpr float DistanciaParaDefender = 275.f;
 constexpr float DuracaoDaDefesaIa = 0.55f;
 constexpr float FolgaDoAlcance = 20.f;          // ataca um pouco além do alcance
@@ -84,6 +87,9 @@ constexpr float InvestidaMin = 350.f;
 constexpr float InvestidaMax = 900.f;
 constexpr float AtiradorPertoDemais = 150.f;    // atirador encurralado dá um soco
 constexpr float ChanceDeTrocarDeLado = 0.3f;
+
+// A chance de defender um golpe, dada a chance por quadro do protótipo (IaDefende 0,15 dá uns 39%).
+float ChanceDeDefenderNoGolpe(float DefendePorQuadro);
 
 // Cérebro novo: começa com uma pausa curta e um lado sorteado (os inimigos não chegam todos juntos).
 FCerebroIa CriarCerebro(FAleatorio& Rng);

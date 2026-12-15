@@ -323,7 +323,7 @@ struct FPerfilIa
 {
     float Alcance = 0;          // perto o bastante para atacar
     float Agressividade = 0;    // chance de atacar quando está perto (senão pausa)
-    float Defende = 0;          // chance de defender quando o alvo começa um golpe perto
+    float Defende = 0;          // chance por quadro do protótipo de defender o golpe que começa perto (ver PDSIa.h)
     float PausaMin = 0;         // s de pausa entre ataques
     float PausaMax = 0;
     float Investe = 0;          // investida de meia distância (por segundo, mais ou menos)

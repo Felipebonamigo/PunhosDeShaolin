@@ -230,7 +230,8 @@ private:
 
     void AplicarTabela();
     AActor* ProcurarAlvo() const;
-    PDS::Regras::FVisaoIa Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo) const;
+    // O que o inimigo vê neste quadro. Cada golpe novo do alvo é avisado uma vez só (a defesa sorteia por golpe).
+    PDS::Regras::FVisaoIa Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo, float DeltaSeconds);
     // A direita da tela no chão (a câmera do primeiro jogador; sem ela, o EixoDoCerco).
     FVector DireitaDaTela() const;
     // Onde parar em volta do alvo: a vaga do cerco de 360° dada a este inimigo entre os que miram o mesmo alvo.
@@ -259,6 +260,9 @@ private:
     TWeakObjectPtr<AActor> UltimoAgressor;
     FText NomeNaTela;
     TWeakObjectPtr<AActor> Alvo;
+    // O golpe do alvo que o inimigo já viu: de quem é e há quanto tempo estava (um golpe novo zera o tempo).
+    TWeakObjectPtr<UPDSComponenteCombate> GolpeVistoDe;
+    float TempoDoGolpeVisto = 0.f;
     // A elite (cópia: tem std::string, membro simples fora de contêiner da Unreal).
     PDS::Regras::FElite Elite;
     bool bElite = false;

@@ -41,6 +41,15 @@ se quiser, o executável de teste para jogar.
 5. Ajustar `IaAgressividade`, `IaPausaMin/Max` e `IaPeso` até a luta ser tensa e justa no Normal.
 6. Gravar o vídeo (1920×1080, 60 fps) em `docs/img/pc-05/sombra-luta-de-volta.mp4`.
 
+## Notas da revisão (15/12/2026)
+- A defesa é sorteada uma vez por golpe do Long, com a chance do protótipo (IaDefende 0,15 por quadro dá uns 39%
+  por golpe); antes, sorteada a cada quadro, ela subia com o fps. Defendendo, o Sombra vira no passo normal (dá
+  para contorná-lo e bater pelas costas); caído, tonto ou preso, ele não gira nem levanta a guarda.
+- Para anotar no diário, sem mexer agora (decisão de desenho, com o PC-10): as fichas de ataque são 2 no total, não
+  por monge; o inimigo só troca de alvo quando o dele sai da luta; o cerco não usa o lado sorteado (`LadoDoCerco`)
+  e conta nas vagas quem está caído; o inimigo não tem limite de arena. Se algo disso aparecer jogando (fila, dois
+  Sombras trocando de vaga e tremendo, um Sombra fora da arena), escrever o que se viu.
+
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - As conferências do passo 3 passam, jogando; 60 fps com 3 Sombras e o Sopro.

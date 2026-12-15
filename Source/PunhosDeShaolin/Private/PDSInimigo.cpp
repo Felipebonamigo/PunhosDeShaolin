@@ -749,7 +749,7 @@ void APDSInimigo::Tick(float DeltaSeconds)
         return;
     }
 
-    const FVisaoIa Visao = Olhar(Alvo.Get(), CombateDoAlvo);
+    const FVisaoIa Visao = Olhar(Alvo.Get(), CombateDoAlvo, DeltaSeconds);
     FDecisaoIa Decisao;
     if (bTemEtapas)
     {
@@ -796,7 +796,7 @@ AActor* APDSInimigo::ProcurarAlvo() const
     return Melhor;
 }
 
-FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo) const
+FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo, float DeltaSeconds)
 {
     FVisaoIa Visao;
     Visao.TemAlvo = OAlvo != nullptr && CombateDoAlvo != nullptr;
@@ -804,7 +804,23 @@ FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* Co
     if (Visao.TemAlvo)
     {
         Visao.Distancia = FVector::Dist2D(OAlvo->GetActorLocation(), GetActorLocation());
-        Visao.AlvoIniciandoGolpe = CombateDoAlvo->GetEstado() == EPDSEstado::Atacando && CombateDoAlvo->GetTempoNoGolpe() < JanelaDeReacao;
+    }
+    // Um golpe é novo quando o alvo começa a golpear, troca de golpe (o tempo volta) ou é outro alvo. Ele só conta se
+    // ainda está no comecinho: no quadro em que começou, ou na janela de reação se o quadro foi curto.
+    if (Visao.TemAlvo && CombateDoAlvo->GetEstado() == EPDSEstado::Atacando)
+    {
+        const float Tempo = CombateDoAlvo->GetTempoNoGolpe();
+        if (GolpeVistoDe.Get() != CombateDoAlvo || Tempo < TempoDoGolpeVisto)
+        {
+            Visao.AlvoIniciandoGolpe = Tempo <= FMath::Max(JanelaDeReacao, DeltaSeconds);
+            GolpeVistoDe = const_cast<UPDSComponenteCombate*>(CombateDoAlvo);
+        }
+        TempoDoGolpeVisto = Tempo;
+    }
+    else
+    {
+        GolpeVistoDe = nullptr;
+        TempoDoGolpeVisto = 0.f;
     }
     const UPDSSubsistemaLuta* Luta = GetLuta();
     Visao.FichaLivre = Luta && Luta->FichaLivre(IdDaFicha());
@@ -826,8 +842,13 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
         Encarar(OAlvo, DeltaSeconds, false);
         break;
     case EAcaoIa::Defender:
-        Encarar(OAlvo, DeltaSeconds, true);
-        Combate->DefinirDefesa(true);
+        // A guarda sobe só de pé e livre, virando na hora para o golpe; já defendendo, vira no passo normal (dá para
+        // contornar a guarda). Caído, tonto ou preso, o tempo de defesa corre sem girar o corpo.
+        if (Combate->GetEstado() == EPDSEstado::Livre || Combate->GetEstado() == EPDSEstado::Defendendo)
+        {
+            Encarar(OAlvo, DeltaSeconds, Combate->GetEstado() == EPDSEstado::Livre);
+            Combate->DefinirDefesa(true);
+        }
         break;
     case EAcaoIa::Aproximar:
         if (OAlvo)

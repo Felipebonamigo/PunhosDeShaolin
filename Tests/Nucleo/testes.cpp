@@ -497,6 +497,23 @@ void Ia()
         FCerebroIa C2; V.Distancia = 400; V.AlvoIniciandoGolpe = true;
         CONFERIR(PensarIa(Defensor, GolpesSombra, C2, V, Dt, Rng).Acao != EAcaoIa::Defender);
     }
+    // A defesa é sorteada uma vez por golpe, com a chance dos 3 quadros do protótipo (não sobe com o fps).
+    {
+        PERTO(ChanceDeDefenderNoGolpe(0.f), 0.f);
+        PERTO(ChanceDeDefenderNoGolpe(1.f), 1.f);
+        PERTO(ChanceDeDefenderNoGolpe(0.15f), 1.f - 0.85f * 0.85f * 0.85f);
+        CONFERIR(ChanceDeDefenderNoGolpe(0.5f) > 0.5f && ChanceDeDefenderNoGolpe(2.f) <= 1.f);
+        FPerfilIa Defensor = Bravo; Defensor.Defende = 0.15f;
+        FAleatorio Rng; FVisaoIa V; V.Distancia = 200; V.AlvoIniciandoGolpe = true;
+        int Defendeu = 0;
+        const int Golpes = 4000;
+        for (int I = 0; I < Golpes; ++I)
+        {
+            FCerebroIa C;
+            Defendeu += PensarIa(Defensor, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Defender ? 1 : 0;
+        }
+        CONFERIR(std::fabs(static_cast<float>(Defendeu) / Golpes - ChanceDeDefenderNoGolpe(0.15f)) < 0.03f);
+    }
     // Arqueiro: recua se perto, vem se longe, atira na faixa e sem pedir ficha.
     {
         FPerfilIa Perfil = Arqueiro->Ia; Perfil.Agressividade = 1.f;
