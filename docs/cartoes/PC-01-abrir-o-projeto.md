@@ -11,9 +11,21 @@
 
 ## Passos
 1. Clonar `Felipebonamigo/PunhosDeShaolin` ao lado do Detonauto, por exemplo em `D:\PunhosDeShaolin`.
-2. Rodar os testes do núcleo: `Tools/testar-nucleo.sh` (Git Bash ou WSL). Se não houver g++ ou clang, compilar
-   `Tests/Nucleo/testes.cpp` com `Source/PunhosDeShaolin/Nucleo/PDSRegras.cpp` no `cl` do Visual Studio
-   (`/std:c++17 /EHs-c- /GR- /W4 /WX`) e rodar a partir da raiz do projeto. Tem que dar `0 falhas`.
+2. Rodar os testes do núcleo: `Tools/testar-nucleo.sh` (Git Bash ou WSL, com g++; `CXX=clang++` troca o
+   compilador). Sem g++ nem clang, no "x64 Native Tools Command Prompt" do Visual Studio, a partir da raiz do
+   projeto (todos os `.cpp` do núcleo entram; `/utf-8` pelos acentos e `_HAS_EXCEPTIONS=0` para a biblioteca
+   padrão compilar sem exceções, como na Unreal):
+
+   ```
+   mkdir Intermediate\TestesNucleo
+   cl /nologo /std:c++17 /utf-8 /EHs-c- /GR- /D_HAS_EXCEPTIONS=0 /W4 /WX ^
+      /FoIntermediate\TestesNucleo\ /FeIntermediate\TestesNucleo\testes.exe ^
+      Source\PunhosDeShaolin\Nucleo\*.cpp Tests\Nucleo\testes.cpp
+   Intermediate\TestesNucleo\testes.exe
+   ```
+
+   Tem que dar `0 falhas`. Um aviso que só o `cl` dá (ele vê coisas que o g++ não vê) vai inteiro para o diário:
+   a nuvem corrige no mesmo dia.
 3. Gerar os arquivos do Visual Studio pelo `.uproject` e compilar o alvo `PunhosDeShaolinEditor` (Development
    Editor). Qualquer aviso tratado como erro no `Nucleo/` é defeito do núcleo: anotar no diário a mensagem inteira.
 4. Abrir o editor. Conferir que os plugins do `.uproject` (PoseSearch, MotionWarping, Chooser, AnimationWarping,
