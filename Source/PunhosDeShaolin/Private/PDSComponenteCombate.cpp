@@ -535,7 +535,9 @@ void UPDSComponenteCombate::AtualizarAtravessar()
     {
         if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())
         {
-            Capsula->SetCollisionResponseToChannel(ECC_Pawn, bDeve ? ECR_Overlap : ECR_Block);
+            // O inimigo morto deixa os lutadores passarem (APDSInimigo::QuandoMorrer); o monge renasce e volta a bater.
+            const ECollisionResponse SemAtravessar = Lado == EPDSLado::Inimigo && !EstaVivo() ? ECR_Ignore : ECR_Block;
+            Capsula->SetCollisionResponseToChannel(ECC_Pawn, bDeve ? ECR_Overlap : SemAtravessar);
         }
     }
 }

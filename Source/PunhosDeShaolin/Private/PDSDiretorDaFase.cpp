@@ -1273,6 +1273,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     {
         return;
     }
+    // Nos modos sem fim, o chefe vem de novo a cada tantas ondas: o morto (ou o que se rendeu) sai como os outros.
+    if (Inimigo->Combate->bChefe && (bSobrevivencia || bDesafioDosQuatro))
+    {
+        Luta->RegistrarMorto(Inimigo);
+    }
     bool bAlguemPrecisa = false;
     for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
     {

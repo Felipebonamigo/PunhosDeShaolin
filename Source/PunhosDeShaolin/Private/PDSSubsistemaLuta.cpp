@@ -405,7 +405,14 @@ void UPDSSubsistemaLuta::RegistrarMorto(AActor* Morto)
     {
         return;
     }
-    Mortos.AddUnique(Morto);
+    if (Mortos.ContainsByPredicate([Morto](const FPDSMortoRegistrado& Cada) { return Cada.Ator.Get() == Morto; }))
+    {
+        return;
+    }
+    FPDSMortoRegistrado Novo;
+    Novo.Ator = Morto;
+    Novo.RegistradoEm = Mundo->GetTimeSeconds();
+    Mortos.Add(Novo);
     if (!bConferindoMortos)
     {
         // Um relógio só, para a fase inteira: sem mortos, a conferência volta logo.
@@ -414,25 +421,35 @@ void UPDSSubsistemaLuta::RegistrarMorto(AActor* Morto)
         FTimerHandle Relogio;
         Mundo->GetTimerManager().SetTimer(Relogio, this, &UPDSSubsistemaLuta::ConferirMortos, IntervaloDosMortos, true);
     }
-    ConferirMortos();
 }
 
 void UPDSSubsistemaLuta::ConferirMortos()
 {
     UWorld* Mundo = GetWorld();
-    if (!Mundo || Limpar(Mortos) == 0)
+    Mortos.RemoveAll([](const FPDSMortoRegistrado& Cada) { return !Cada.Ator.IsValid(); });
+    if (!Mundo || Mortos.Num() == 0)
     {
         return;
     }
-    // A última vez que cada um apareceu na tela, pela Unreal (atrás de uma pilastra também conta como fora).
+    // A última vez que cada um apareceu na tela, pela Unreal: só a imagem conta, não a sombra. Atrás de uma
+    // pilastra, depende de a Unreal ter descartado a malha (conferir no PC-86).
     const double Agora = Mundo->GetTimeSeconds();
     std::vector<PDS::Regras::FMortoNoChao> NoChao;
     NoChao.reserve(Mortos.Num());
-    for (const TWeakObjectPtr<AActor>& Cada : Mortos)
+    for (const FPDSMortoRegistrado& Cada : Mortos)
     {
-        const UPDSComponenteCorpo* Corpo = Cada->FindComponentByClass<UPDSComponenteCorpo>();
+        AActor* Ator = Cada.Ator.Get();
+        float NaTela = -1000.f;
+        TArray<UPrimitiveComponent*> Desenhaveis;
+        Ator->GetComponents<UPrimitiveComponent>(Desenhaveis);
+        for (const UPrimitiveComponent* Desenhavel : Desenhaveis)
+        {
+            NaTela = FMath::Max(NaTela, Desenhavel->GetLastRenderTimeOnScreen());
+        }
+        const double Visto = FMath::Max(static_cast<double>(NaTela), Cada.RegistradoEm);
+        const UPDSComponenteCorpo* Corpo = Ator->FindComponentByClass<UPDSComponenteCorpo>();
         PDS::Regras::FMortoNoChao Morto;
-        Morto.ForaDaTela = FMath::Max(0.f, static_cast<float>(Agora - static_cast<double>(Cada->GetLastRenderTime())));
+        Morto.ForaDaTela = static_cast<float>(FMath::Max(0.0, Agora - Visto));
         Morto.Desfazendo = Corpo && Corpo->EstaSeDesfazendo();
         NoChao.push_back(Morto);
     }
@@ -440,7 +457,7 @@ void UPDSSubsistemaLuta::ConferirMortos()
         PDS::Regras::DestinoDosMortos(NoChao, UPDSInstanciaDoJogo::LimitesDeEfeitos().MortosNoChao);
     for (int32 i = 0; i < Mortos.Num(); ++i)
     {
-        AActor* Ator = Mortos[i].Get();
+        AActor* Ator = Mortos[i].Ator.Get();
         if (!Ator)
         {
             continue;
@@ -464,7 +481,6 @@ void UPDSSubsistemaLuta::ConferirMortos()
             break;
         }
     }
-    Limpar(Mortos);
 }
 
 void UPDSSubsistemaLuta::RegistrarParte(AActor* Parte)

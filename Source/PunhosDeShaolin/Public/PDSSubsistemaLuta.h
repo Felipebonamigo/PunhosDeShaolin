@@ -31,6 +31,13 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoClarear, FLinearColor, Cor, f
 // O Golpe Conjunto saiu: quem soltou (B nulo no solo: o outro monge entra pela cena) e o centro da explosão.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoGolpeConjunto, AActor*, MongeA, AActor*, MongeB, bool, bSolo, FVector, Centro);
 
+// Um morto no chão, para o subsistema da luta (RegistrarMorto).
+struct FPDSMortoRegistrado
+{
+    TWeakObjectPtr<AActor> Ator;
+    double RegistradoEm = 0.0;      // hora do mundo: quem nunca foi desenhado conta a partir daqui
+};
+
 UCLASS()
 class PUNHOSDESHAOLIN_API UPDSSubsistemaLuta : public UWorldSubsystem
 {
@@ -180,7 +187,9 @@ public:
     void RegistrarMancha(UDecalComponent* Mancha);
 
     // Um inimigo morto no chão: some quando sai da tela; na tela, os mais velhos se desfazem quando passam do
-    // limite do perfil (Nucleo/PDSCorpo.h, DestinoDosMortos). O chefe não entra.
+    // limite do perfil (Nucleo/PDSCorpo.h, DestinoDosMortos). Na história o chefe não entra (a fase acaba nele);
+    // na Sobrevivência e no Desafio dos Quatro, o diretor o registra. A conferência é no relógio, nunca na hora: o
+    // aviso de morte ainda está correndo e quem bateu ainda usa o morto.
     void RegistrarMorto(AActor* Morto);
 
 private:
@@ -210,7 +219,7 @@ private:
 
     TArray<TWeakObjectPtr<AActor>> Partes;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;
-    TArray<TWeakObjectPtr<AActor>> Mortos;      // do mais velho para o mais novo
+    TArray<FPDSMortoRegistrado> Mortos;     // do mais velho para o mais novo
     bool bConferindoMortos = false;
     void ConferirMortos();
 };

@@ -65,8 +65,9 @@ obrigatório.
    - a poça de sangue nasce embaixo do corpo, não onde ele morreu;
    - para de se mexer uns 5 s depois de parar (caído de um degrau, não congela no ar);
    - o morto que sai da tela some; com mais de 8 mortos na tela (9 Sombras postos no mapa servem), o mais velho
-     se desfaz em 1,5 s. Com um parâmetro escalar `Sumir` (0 a 1) no material do Sombra, ele se
-     dissolve; sem ele, some de uma vez no fim. Fazer o `Sumir` só se for rápido; senão, anotar no diário;
+     some de uma vez. Se for rápido, dar ao material do Sombra um parâmetro escalar que o dissolve (0 a 1) e pôr
+     o nome dele em `ParametroDeSumir` no componente Corpo: o mais velho passa a se desfazer em 1,5 s. Senão,
+     anotar no diário;
    - o finalizado no chão não segura o monge que passa por cima;
    - na finalização, segue a animação dela, sem cair solto.
 6. **Luz e som finais** em 10 m do Pátio do PC-02:

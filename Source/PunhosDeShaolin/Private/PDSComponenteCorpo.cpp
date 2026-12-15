@@ -8,7 +8,9 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HAL/IConsoleManager.h"
+#include "Components/MeshComponent.h"
 #include "MotionWarpingComponent.h"
+#include "NiagaraComponent.h"
 #include "PDSComponenteCombate.h"
 #include "PDSPisao.h"
 #include "PunhosDeShaolin.h"
@@ -277,14 +279,12 @@ void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FA
         {
             return;
         }
-        if (!ParametroDeSumir.IsNone())
+        // Todas as malhas do morto: o corpo, a tampa do toco (malha estática) e o que o Blueprint pendurar.
+        TArray<UMeshComponent*> Malhas;
+        Dono->GetComponents<UMeshComponent>(Malhas);
+        for (UMeshComponent* Cada : Malhas)
         {
-            TArray<USkeletalMeshComponent*> Malhas;
-            Dono->GetComponents<USkeletalMeshComponent>(Malhas);
-            for (USkeletalMeshComponent* Cada : Malhas)
-            {
-                Cada->SetScalarParameterValueOnMaterials(ParametroDeSumir, Quanto);
-            }
+            Cada->SetScalarParameterValueOnMaterials(ParametroDeSumir, Quanto);
         }
         if (Quanto >= 1.f)
         {
@@ -374,11 +374,25 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
 
 void UPDSComponenteCorpo::Desfazer()
 {
-    if (bDesfazendo)
+    AActor* Dono = GetOwner();
+    if (bDesfazendo || !Dono)
     {
+        return;
+    }
+    // Sem o parâmetro no material não há o que mostrar: parado 1,5 s e sumindo de estalo seria pior. Some já.
+    if (ParametroDeSumir.IsNone())
+    {
+        Dono->Destroy();
         return;
     }
     bDesfazendo = true;
     TempoSeDesfazendo = 0.f;
+    // Os efeitos presos ao corpo (o jorro, a queima) param de soltar partículas e acabam sozinhos.
+    TArray<UNiagaraComponent*> Efeitos;
+    Dono->GetComponents<UNiagaraComponent>(Efeitos);
+    for (UNiagaraComponent* Efeito : Efeitos)
+    {
+        Efeito->Deactivate();
+    }
     SetComponentTickEnabled(true);
 }

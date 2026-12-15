@@ -14,6 +14,11 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   inteiro a desenhar. Agora o morto que sai da tela some e, na tela, passando de 8 (4 no Switch 2), o mais velho
   se desfaz (`DestinoDosMortos` no núcleo, 5145 conferências; parâmetro `Sumir` no material, opcional). O chefe
   fica. E o finalizado no chão não segura mais os monges (a cápsula de pé barrava quem passava).
+- A revisão independente disso achou 2 defeitos, corrigidos: o chefe morto (ou rendido) ficava para sempre na
+  Sobrevivência e no Desafio dos Quatro, que o repetem (agora o diretor o registra); e o desfazer só pegava o
+  corpo, não a tampa do toco nem os efeitos presos a ele. Menores: o morto não some mais dentro do aviso de morte
+  (quem bateu ainda o usava) nem antes do primeiro quadro; conta só a imagem na tela, não a sombra; o parâmetro
+  de sumir é opcional (sem ele, some de uma vez). O PC-01 ganhou o caminho certo dos testes pelo `cl`.
 
 ## 14/12/2026: a camada do corpo, o canto bonito e a arte das fases (PC-22, PC-86 a PC-94)
 - O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. As horas

@@ -7,8 +7,9 @@
 //   - a reação liga a física por baixo do osso da parte atingida, misturada com a animação, com as molas da
 //     animação física puxando de volta para a pose, e se desliga sozinha (as molas saem junto);
 //   - o morto cai solto (boneco de pano), menos o monge (renasce), o chefe (tem cena) e quem morre na finalização
-//     (a animação em par já termina no chão). Depois some quando sai da tela, ou se desfaz (ParametroDeSumir) se
-//     houver mortos demais na tela: quem decide é o subsistema da luta, com Nucleo/PDSCorpo.h.
+//     (a animação em par já termina no chão). O inimigo morto, solto ou não, depois some quando sai da tela, ou se
+//     desfaz (ParametroDeSumir) se houver mortos demais na tela: quem decide é o subsistema da luta, com
+//     Nucleo/PDSCorpo.h.
 // Desligável por lutador (bAjustarGolpe, bReagirComFisica, bBonecoDePanoNaMorte) e por todos, no console:
 // `pds.Corpo 0` (para comparar com e sem, no canto bonito).
 #pragma once
@@ -79,22 +80,22 @@ public:
     bool bBonecoDePanoNaMorte = true;
 
     // Depois de quanto tempo o corpo solto dorme na física, se já tiver parado (senão, espera parar, até o quádruplo
-    // disto); volta se algo o empurrar. Os mortos ficam no chão a fase inteira: sem isto, cada um seguiria
+    // disto); volta se algo o empurrar. O morto fica no chão até sair da tela: sem isto, cada um seguiria
     // simulando. A animação do corpo solto já para ao soltar.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte", meta = (ClampMin = "1", ClampMax = "30"))
     float SegundosAteAquietar = 5.f;
 
-    // O parâmetro escalar dos materiais que desfaz o morto, de 0 a 1 (ver Desfazer). Sem ele no material, o corpo
-    // some de uma vez no fim.
+    // O parâmetro escalar, de 0 a 1, que dissolve os materiais do morto (ver Desfazer), em todas as malhas dele.
+    // Vazio (o padrão, enquanto a arte não o tiver): o morto some de uma vez.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte")
-    FName ParametroDeSumir = TEXT("Sumir");
+    FName ParametroDeSumir;
 
     // O corpo já está solto (boneco de pano).
     UFUNCTION(BlueprintPure, Category = "Corpo")
     bool EstaSolto() const { return bSolto; }
 
-    // O morto se desfaz em TempoDeDesfazer (Nucleo/PDSCorpo.h) e some. Quem chama é o subsistema da luta, quando há
-    // mortos demais na tela.
+    // O morto se desfaz em TempoDeDesfazer (Nucleo/PDSCorpo.h) e some; sem ParametroDeSumir, some já. Quem chama é
+    // o subsistema da luta, quando há mortos demais na tela.
     void Desfazer();
     bool EstaSeDesfazendo() const { return bDesfazendo; }
 

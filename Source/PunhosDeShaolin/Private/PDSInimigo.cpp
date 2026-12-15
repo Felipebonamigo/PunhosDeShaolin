@@ -539,7 +539,8 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
             Luta->ChefeCaiu(this);
         }
         Luta->InimigoMorreu(this, Origem);
-        // Some quando sair da tela ou quando houver mortos demais (o chefe fica: a fase acaba nele).
+        // Some quando sair da tela ou quando houver mortos demais. O chefe, na história, fica (a fase acaba nele);
+        // na Sobrevivência e no Desafio dos Quatro, quem o registra é o diretor.
         if (!Combate->bChefe)
         {
             Luta->RegistrarMorto(this);
