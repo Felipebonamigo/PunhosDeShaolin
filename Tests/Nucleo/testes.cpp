@@ -5197,6 +5197,7 @@ void PerfilDeDesempenho()
     CONFERIR(P.TempoDasManchas > 5.f);     // a ponte some a mancha nos últimos 5 s
     CONFERIR(P.Jatos < C.Jatos && P.Jatos > 0);
     CONFERIR(P.EscalaDeEfeitos > 0.f && P.EscalaDeEfeitos < 1.f);
+    CONFERIR(C.MortosNoChao == MortosNoChaoNoMaximo && P.MortosNoChao < C.MortosNoChao && P.MortosNoChao > 0);
     for (EPerfilDeDesempenho Perfil : {EPerfilDeDesempenho::Completo, EPerfilDeDesempenho::Portatil})
     {
         EPerfilDeDesempenho Lido = EPerfilDeDesempenho::Completo;
@@ -5509,6 +5510,30 @@ void CamadaDoCorpo()
     // De pé, o mesmo golpe voa.
     P.NoChao = false;
     CONFERIR(ReagirNoCorpo(P).Subida > 0.f);
+
+    // Os mortos no chão, do mais velho para o mais novo.
+    using D = EDestinoDoMorto;
+    CONFERIR(DestinoDosMortos({}, 8).empty());
+    // Todos na tela, dentro do limite: ficam.
+    std::vector<FMortoNoChao> Mortos(3);
+    CONFERIR(DestinoDosMortos(Mortos, 8) == std::vector<D>({ D::Fica, D::Fica, D::Fica }));
+    // Fora da tela por tempo bastante: some; um instante fora (a câmera passando) não.
+    Mortos[1].ForaDaTela = ForaDaTelaParaSumir;
+    Mortos[2].ForaDaTela = ForaDaTelaParaSumir * 0.5f;
+    CONFERIR(DestinoDosMortos(Mortos, 8) == std::vector<D>({ D::Fica, D::Some, D::Fica }));
+    // Passou do limite na tela: o mais velho se desfaz; o que sai da tela não conta para o limite.
+    CONFERIR(DestinoDosMortos(Mortos, 1) == std::vector<D>({ D::Desfaz, D::Some, D::Fica }));
+    // Quem já se desfaz não conta e não é chamado de novo: o próximo mais velho é que sai.
+    Mortos[1].ForaDaTela = 0.f;
+    Mortos[0].Desfazendo = true;
+    CONFERIR(DestinoDosMortos(Mortos, 1) == std::vector<D>({ D::Fica, D::Desfaz, D::Fica }));
+    // Fora da tela, até o que se desfaz some de vez.
+    Mortos[0].ForaDaTela = 5.f;
+    CONFERIR(DestinoDosMortos(Mortos, 2)[0] == D::Some);
+    // Limite zero ou negativo: nenhum fica na tela.
+    std::vector<FMortoNoChao> Dois(2);
+    CONFERIR(DestinoDosMortos(Dois, 0) == std::vector<D>({ D::Desfaz, D::Desfaz }));
+    CONFERIR(DestinoDosMortos(Dois, -3) == std::vector<D>({ D::Desfaz, D::Desfaz }));
 }
 
 // Monta caminhos para os testes: retas e curvas amostradas, como a ponte amostra a spline do mapa.

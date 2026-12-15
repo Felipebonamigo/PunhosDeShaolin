@@ -528,6 +528,9 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
     {
         UPDSInstanciaDoJogo::MedirPor(this, TEXT("elites"));
     }
+    // O morto no chão não segura os lutadores (o finalizado, o chefe e quem não cai solto ficam com a cápsula de pé;
+    // o boneco de pano já a desliga toda).
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());
@@ -536,6 +539,11 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
             Luta->ChefeCaiu(this);
         }
         Luta->InimigoMorreu(this, Origem);
+        // Some quando sair da tela ou quando houver mortos demais (o chefe fica: a fase acaba nele).
+        if (!Combate->bChefe)
+        {
+            Luta->RegistrarMorto(this);
+        }
     }
 }
 

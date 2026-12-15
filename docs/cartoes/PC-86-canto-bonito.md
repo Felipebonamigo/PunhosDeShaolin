@@ -64,6 +64,10 @@ obrigatório.
      morreu;
    - a poça de sangue nasce embaixo do corpo, não onde ele morreu;
    - para de se mexer uns 5 s depois de parar (caído de um degrau, não congela no ar);
+   - o morto que sai da tela some; com mais de 8 mortos na tela (9 Sombras postos no mapa servem), o mais velho
+     se desfaz em 1,5 s. Com um parâmetro escalar `Sumir` (0 a 1) no material do Sombra, ele se
+     dissolve; sem ele, some de uma vez no fim. Fazer o `Sumir` só se for rápido; senão, anotar no diário;
+   - o finalizado no chão não segura o monge que passa por cima;
    - na finalização, segue a animação dela, sem cair solto.
 6. **Luz e som finais** em 10 m do Pátio do PC-02:
    - luz: lanternas e braseiro com Lumen, névoa, poças no chão de pedra e a câmera do jogo;

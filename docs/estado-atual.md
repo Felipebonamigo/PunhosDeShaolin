@@ -2,7 +2,7 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
-## 15/12/2026: revisão da camada do corpo antes do PC
+## 15/12/2026: revisão da camada do corpo antes do PC e os mortos no chão
 - O PC ainda não começou (PC-01 a fazer). Uma revisão independente da ponte do corpo, que nunca foi compilada,
   não achou erro de compilação provável e achou 3 defeitos de comportamento, agora corrigidos:
   - as molas da reação ficavam no osso e, no boneco de pano, puxavam o morto de volta à pose (duro, meio em pé);
@@ -10,8 +10,10 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   - o morto pelo pisão voava, contra a regra do combate ("fica no chão"). Regra no núcleo: `FPancada::NoChao`.
 - Menores, também corrigidos: sem Physics Asset o morto não se solta (ficaria congelado de pé); o corpo só dorme
   depois de parar; a animação do corpo solto pausa; a investida vai com "Warp Translation" desligado (PC-86).
-- Fica em aberto: os mortos não somem da fase (antes da camada já era assim). Medir no PC-86 com 8 corpos; se
-  pesar na Sobrevivência, um limite como o das partes arrancadas.
+- Os mortos não sumiam da fase (já era assim antes da camada): na Sobrevivência, sem fim, cada um um personagem
+  inteiro a desenhar. Agora o morto que sai da tela some e, na tela, passando de 8 (4 no Switch 2), o mais velho
+  se desfaz (`DestinoDosMortos` no núcleo, 5145 conferências; parâmetro `Sumir` no material, opcional). O chefe
+  fica. E o finalizado no chão não segura mais os monges (a cápsula de pé barrava quem passava).
 
 ## 14/12/2026: a camada do corpo, o canto bonito e a arte das fases (PC-22, PC-86 a PC-94)
 - O Felipe respondeu "Siga" ao plano: seguimos com A, B e o caminho "linear com respiro" até ele mudar. As horas

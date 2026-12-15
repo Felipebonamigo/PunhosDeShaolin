@@ -150,5 +150,33 @@ FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada)
     return R;
 }
 
+std::vector<EDestinoDoMorto> DestinoDosMortos(const std::vector<FMortoNoChao>& Mortos, int Maximo)
+{
+    std::vector<EDestinoDoMorto> Destinos(Mortos.size(), EDestinoDoMorto::Fica);
+    int Ficam = 0;
+    for (size_t i = 0; i < Mortos.size(); ++i)
+    {
+        if (Mortos[i].ForaDaTela >= ForaDaTelaParaSumir)
+        {
+            Destinos[i] = EDestinoDoMorto::Some;
+        }
+        else if (!Mortos[i].Desfazendo)
+        {
+            ++Ficam;
+        }
+    }
+    // Passou do limite na tela: os mais velhos se desfazem.
+    int Sobram = Ficam - std::max(Maximo, 0);
+    for (size_t i = 0; i < Mortos.size() && Sobram > 0; ++i)
+    {
+        if (Destinos[i] == EDestinoDoMorto::Fica && !Mortos[i].Desfazendo)
+        {
+            Destinos[i] = EDestinoDoMorto::Desfaz;
+            --Sobram;
+        }
+    }
+    return Destinos;
+}
+
 } // namespace Regras
 } // namespace PDS

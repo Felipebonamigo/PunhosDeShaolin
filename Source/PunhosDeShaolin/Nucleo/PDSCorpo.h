@@ -96,5 +96,26 @@ struct FReacaoDoCorpo
 
 FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada);
 
+// ── Os mortos no chão ────────────────────────────────────────────────────────────────────
+// O morto fica no chão até sair da tela: então some de uma vez, sem ninguém ver (a câmera anda pela fase e deixa os
+// mortos para trás). Na tela, só sai quem passar do limite do perfil (FLimitesDeEfeitos::MortosNoChao): o mais velho
+// se desfaz aos poucos. Sem isto os mortos se acumulam (na Sobrevivência, sem fim) e cada um é um personagem
+// inteiro a desenhar. O chefe e o monge ficam de fora (a ponte não os registra).
+constexpr int MortosNoChaoNoMaximo = 8;         // além dos 4 monges e 8 inimigos vivos; o PC-86 mede
+constexpr float ForaDaTelaParaSumir = 1.f;      // s sem aparecer na tela
+constexpr float TempoDeDesfazer = 1.5f;         // s do corpo se desfazendo até sumir
+
+struct FMortoNoChao
+{
+    float ForaDaTela = 0.f;     // s desde a última vez que apareceu na tela
+    bool Desfazendo = false;    // já está se desfazendo (sai sozinho no fim)
+};
+
+enum class EDestinoDoMorto { Fica, Some, Desfaz };
+
+// Mortos: do mais velho para o mais novo. Devolve o destino de cada um, na mesma ordem. Maximo: quantos podem
+// ficar, sem contar os que já se desfazem.
+std::vector<EDestinoDoMorto> DestinoDosMortos(const std::vector<FMortoNoChao>& Mortos, int Maximo);
+
 } // namespace Regras
 } // namespace PDS

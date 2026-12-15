@@ -15,6 +15,8 @@
 #include "PDSInstanciaDoJogo.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSComponenteCorpo.h"
+#include "PDSCorpo.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSInimigo.h"
 #include "PDSLutador.h"
@@ -395,6 +397,75 @@ int32 Limpar(TArray<TWeakObjectPtr<T>>& Lista)
     return Lista.Num();
 }
 } // namespace
+
+void UPDSSubsistemaLuta::RegistrarMorto(AActor* Morto)
+{
+    UWorld* Mundo = GetWorld();
+    if (!Morto || !Mundo)
+    {
+        return;
+    }
+    Mortos.AddUnique(Morto);
+    if (!bConferindoMortos)
+    {
+        // Um relógio só, para a fase inteira: sem mortos, a conferência volta logo.
+        bConferindoMortos = true;
+        constexpr float IntervaloDosMortos = 0.25f;     // s
+        FTimerHandle Relogio;
+        Mundo->GetTimerManager().SetTimer(Relogio, this, &UPDSSubsistemaLuta::ConferirMortos, IntervaloDosMortos, true);
+    }
+    ConferirMortos();
+}
+
+void UPDSSubsistemaLuta::ConferirMortos()
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo || Limpar(Mortos) == 0)
+    {
+        return;
+    }
+    // A última vez que cada um apareceu na tela, pela Unreal (atrás de uma pilastra também conta como fora).
+    const double Agora = Mundo->GetTimeSeconds();
+    std::vector<PDS::Regras::FMortoNoChao> NoChao;
+    NoChao.reserve(Mortos.Num());
+    for (const TWeakObjectPtr<AActor>& Cada : Mortos)
+    {
+        const UPDSComponenteCorpo* Corpo = Cada->FindComponentByClass<UPDSComponenteCorpo>();
+        PDS::Regras::FMortoNoChao Morto;
+        Morto.ForaDaTela = FMath::Max(0.f, static_cast<float>(Agora - static_cast<double>(Cada->GetLastRenderTime())));
+        Morto.Desfazendo = Corpo && Corpo->EstaSeDesfazendo();
+        NoChao.push_back(Morto);
+    }
+    const std::vector<PDS::Regras::EDestinoDoMorto> Destinos =
+        PDS::Regras::DestinoDosMortos(NoChao, UPDSInstanciaDoJogo::LimitesDeEfeitos().MortosNoChao);
+    for (int32 i = 0; i < Mortos.Num(); ++i)
+    {
+        AActor* Ator = Mortos[i].Get();
+        if (!Ator)
+        {
+            continue;
+        }
+        switch (Destinos[static_cast<size_t>(i)])
+        {
+        case PDS::Regras::EDestinoDoMorto::Fica:
+            break;
+        case PDS::Regras::EDestinoDoMorto::Some:
+            Ator->Destroy();
+            break;
+        case PDS::Regras::EDestinoDoMorto::Desfaz:
+            if (UPDSComponenteCorpo* Corpo = Ator->FindComponentByClass<UPDSComponenteCorpo>())
+            {
+                Corpo->Desfazer();
+            }
+            else
+            {
+                Ator->Destroy();
+            }
+            break;
+        }
+    }
+    Limpar(Mortos);
+}
 
 void UPDSSubsistemaLuta::RegistrarParte(AActor* Parte)
 {

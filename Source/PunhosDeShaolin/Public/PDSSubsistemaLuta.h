@@ -179,6 +179,10 @@ public:
     void RegistrarParte(AActor* Parte);
     void RegistrarMancha(UDecalComponent* Mancha);
 
+    // Um inimigo morto no chão: some quando sai da tela; na tela, os mais velhos se desfazem quando passam do
+    // limite do perfil (Nucleo/PDSCorpo.h, DestinoDosMortos). O chefe não entra.
+    void RegistrarMorto(AActor* Morto);
+
 private:
     std::vector<PDS::Regras::FLegendaDeSom> TabelaDeLegendas;
     PDS::Regras::FLegendas Legendas;
@@ -206,4 +210,7 @@ private:
 
     TArray<TWeakObjectPtr<AActor>> Partes;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;
+    TArray<TWeakObjectPtr<AActor>> Mortos;      // do mais velho para o mais novo
+    bool bConferindoMortos = false;
+    void ConferirMortos();
 };

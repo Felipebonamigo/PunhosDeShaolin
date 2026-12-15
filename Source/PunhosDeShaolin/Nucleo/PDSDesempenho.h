@@ -1,12 +1,13 @@
 // PUNHOS DE SHAOLIN — o perfil de desempenho por plataforma. Regras puras, sem Unreal (ver PDSRegras.h).
 //
 // A jogabilidade é a mesma em todo lugar (os números do combate não mudam). O que muda é o quanto de efeito fica
-// na tela: partes e manchas de sangue no chão, por quanto tempo, quantos jatos, e uma escala para as partículas
-// (o Niagara lê "EscalaDeEfeitos"). O PC, o PlayStation 5 e o Xbox Series X|S usam o perfil completo; o Switch 2,
-// o portátil (decisão do Felipe, 09/12/2026: ele entra com perfil próprio). A luz (Lumen ou não) e a resolução são
-// da configuração de aparelho de cada plataforma, não daqui.
+// na tela: partes e manchas de sangue e mortos no chão, por quanto tempo, quantos jatos, e uma escala para as
+// partículas (o Niagara lê "EscalaDeEfeitos"). O PC, o PlayStation 5 e o Xbox Series X|S usam o perfil completo;
+// o Switch 2, o portátil (decisão do Felipe, 09/12/2026: ele entra com perfil próprio). A luz (Lumen ou não) e a
+// resolução são da configuração de aparelho de cada plataforma, não daqui.
 #pragma once
 
+#include "PDSCorpo.h"
 #include "PDSProgresso.h"
 #include "PDSSangue.h"
 
@@ -29,6 +30,7 @@ struct FLimitesDeEfeitos
     float TempoDasManchas = PDS::Regras::TempoDasManchas;   // s até a mancha sumir
     int Jatos = PDS::Regras::JatosNoMaximo;                 // jatos de sangue por acerto, no máximo
     float EscalaDeEfeitos = 1.f;        // multiplica a quantidade de partículas
+    int MortosNoChao = PDS::Regras::MortosNoChaoNoMaximo;  // mortos na tela (PDSCorpo.h)
 };
 
 const char* NomeDoPerfilDeDesempenho(EPerfilDeDesempenho Perfil);   // "completo", "portatil"

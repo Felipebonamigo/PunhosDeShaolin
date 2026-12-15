@@ -39,6 +39,7 @@ FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil)
     L.TempoDasManchas = TempoDasManchas;
     L.Jatos = JatosNoMaximo;
     L.EscalaDeEfeitos = 1.f;
+    L.MortosNoChao = MortosNoChaoNoMaximo;
     if (Perfil == EPerfilDeDesempenho::Portatil)
     {
         // Metade do que fica no chão e por menos tempo; o sangue continua forte no golpe (a violência é a mesma).
@@ -48,6 +49,7 @@ FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil)
         L.TempoDasManchas = 45.f;
         L.Jatos = 4;
         L.EscalaDeEfeitos = 0.5f;
+        L.MortosNoChao = 4;
     }
     return L;
 }

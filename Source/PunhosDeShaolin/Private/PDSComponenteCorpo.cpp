@@ -268,6 +268,30 @@ void UPDSComponenteCorpo::PararDeCeder()
 void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (bDesfazendo)
+    {
+        TempoSeDesfazendo += DeltaTime;
+        const float Quanto = FMath::Clamp(TempoSeDesfazendo / TempoDeDesfazer, 0.f, 1.f);
+        AActor* Dono = GetOwner();
+        if (!Dono)
+        {
+            return;
+        }
+        if (!ParametroDeSumir.IsNone())
+        {
+            TArray<USkeletalMeshComponent*> Malhas;
+            Dono->GetComponents<USkeletalMeshComponent>(Malhas);
+            for (USkeletalMeshComponent* Cada : Malhas)
+            {
+                Cada->SetScalarParameterValueOnMaterials(ParametroDeSumir, Quanto);
+            }
+        }
+        if (Quanto >= 1.f)
+        {
+            Dono->Destroy();
+        }
+        return;
+    }
     USkeletalMeshComponent* Malha = GetMalha();
     if (Malha && bSolto)
     {
@@ -345,5 +369,16 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
         Movimento->DisableMovement();
     }
     TempoSolto = 0.f;
+    SetComponentTickEnabled(true);
+}
+
+void UPDSComponenteCorpo::Desfazer()
+{
+    if (bDesfazendo)
+    {
+        return;
+    }
+    bDesfazendo = true;
+    TempoSeDesfazendo = 0.f;
     SetComponentTickEnabled(true);
 }
