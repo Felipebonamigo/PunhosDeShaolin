@@ -2,8 +2,9 @@
 //
 // No começo da fase cria os 4 jogadores locais (sem tela dividida: a câmera é uma só, a do diretor). Só ganha
 // lutador quem entrou na escolha; os outros entram no meio da fase com Start. No Blueprint filho (BP_ModoDeLuta) a
-// tabela Monges liga o id da escolha ao Blueprint do monge (long → BP_Long, shen → BP_Shen). Sem instância do jogo
-// (mapa aberto direto no editor), só o jogador 1, com o DefaultPawnClass de sempre.
+// tabela Monges liga o id da escolha ao Blueprint do monge (long → BP_Long, shen → BP_Shen). A instância do jogo vem
+// do DefaultEngine.ini e existe também no Play do editor; com o mapa aberto direto, sem passar pela escolha, só o
+// jogador 1 entra, com o Long (ou com o lutador posto no mapa com Auto Possess Player = Player 0).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -120,6 +121,8 @@ public:
 
 private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);
+    // Cada lutador com controle de jogador local religa os mapas (a divisão do teclado mudou).
+    void RefazerMapasDosLutadores();
 
     // Modo foto: a câmera do diretor da fase, solta. O que ela tinha antes volta ao fechar.
     void SoltarCameraDaFoto();

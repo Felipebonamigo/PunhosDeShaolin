@@ -52,6 +52,18 @@ void APDSModoDeLuta::StartPlay()
             UGameplayStatics::CreatePlayer(this, Indice, true);
         }
     }
+    // O lutador do jogador 1 ganhou o controle antes do StartPlay (no Play do editor e no jogo empacotado) e ligou os
+    // mapas com a divisão do teclado de antes do AplicarControles: refaz agora, com a divisão certa.
+    RefazerMapasDosLutadores();
+}
+
+void APDSModoDeLuta::RefazerMapasDosLutadores()
+{
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        // Sem controle de jogador local, o LigarMapas não faz nada.
+        It->LigarMapas();
+    }
 }
 
 UClass* APDSModoDeLuta::GetDefaultPawnClassForController_Implementation(AController* Controle)
@@ -95,13 +107,7 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
     // O diretor da fase põe o recém-chegado perto do grupo e intocável (APDSDiretorDaFase::ComecarJogador).
     RestartPlayer(Controle);
     // A divisão do teclado pode ter mudado com ele dentro: todos refazem os mapas.
-    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-    {
-        if (APDSLutador* Lutador = It->IsValid() ? Cast<APDSLutador>((*It)->GetPawn()) : nullptr)
-        {
-            Lutador->LigarMapas();
-        }
-    }
+    RefazerMapasDosLutadores();
     return Controle->GetPawn() != nullptr;
 }
 

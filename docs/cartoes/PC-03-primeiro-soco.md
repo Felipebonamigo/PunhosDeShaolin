@@ -10,6 +10,8 @@ se quiser, o executável de teste para jogar.
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - `UPDSComponenteCombate`: lê `Data/Golpes.csv` direto (editar o CSV e dar Play de novo já vale), toca as
   montagens no tempo da tabela, procura acerto numa caixa na frente do lutador, aplica as regras do núcleo.
+  Os CSVs se editam num editor de texto (VS Code, Bloco de Notas), não no Excel: aberto no Excel, o arquivo fica
+  travado e o Play pode não ler; e o Excel em português salva com ";" e vírgula decimal, que a leitura recusa.
 - `APDSLutador`: andar relativo à câmera, câmera alta de lado, soco, chute, especial, defesa, pulo.
 - `APDSBonecoDeTreino`: o Sombra parado, que escreve o dano e a reação e volta à vida em 2 s.
 - Antes do commit de qualquer mudança no C++: `python3 Tools/conferir-cpp/conferir_cpp.py --todos` e
@@ -24,25 +26,32 @@ se quiser, o executável de teste para jogar.
 ## Passos
 1. Compilar `PunhosDeShaolinEditor`. Erros: consertar, anotar no diário e acrescentar a regra ao conferidor.
 2. Controles em `Content/PunhosDeShaolin/Entrada/`: `IMC_Luta` e as ações `IA_Mover` (2D), `IA_Soco` (X),
-   `IA_Chute` (Y), `IA_Especial` (RT), `IA_Defender` (RB), `IA_Pular` (A), também no teclado (WASD, J, K, L, Shift, espaço).
+   `IA_Chute` (Y), `IA_Especial` (RT), `IA_Defender` (RB), `IA_Pular` (A), também no teclado (WASD, J, K, L,
+   Shift, espaço).
    `IA_Defender` fica sem gatilho (ou com Down): com o Pressed, o Completed chega no quadro seguinte e a defesa solta.
 3. Animações: do Mixamo, soco de jab, direto, gancho (lança), chute frontal e uma reação de "atingido", com
    retarget para o esqueleto do Long (MetaHuman) ou do Manny. Uma montagem por golpe (`AM_Long_Soco1`...).
+   Chute aéreo, investida e pisão podem sair provisórios, repetindo a montagem do chute.
 4. `BP_Long` (filho de `APDSLutador`): malha, ABP, `MapaDeControles` e as ações, e no componente Combate as
-   `Montagens` (soco1, soco2, soco3, chute), a `MontagemAtingido` e um `TremorDeAcerto` (`BP_TremorAcerto`,
-   onda curta de 0,15 s).
+   `Montagens` (soco1, soco2, soco3, chute, chuteAereo, investida, pisao), a `MontagemAtingido` e um
+   `TremorDeAcerto` (`BP_TremorAcerto`, onda curta de 0,15 s).
    No ABP, as poses pelo estado do combate (`GetEstado`): no ar (Lancado), deitado (Caido), levantando, tonto, morto
    e a guarda (Defendendo). Sem isso o caído fica 1,15 s de pé e o soco parece atravessá-lo (a caixa ignora caídos
-   de propósito), e o boneco que morre fica em pé.
+   de propósito), e o boneco que morre fica em pé. Ler o estado no Event Blueprint Update Animation é o caminho
+   simples; com o Use Multi Threaded Animation Update, `GetEstado` e `EstaVivo` já são thread-safe.
 5. `BP_Boneco` (filho de `APDSBonecoDeTreino`) com o Manny e a `MontagemAtingido`. Mapa `L_Treino`: o pátio do
-   PC-02, se existir, ou um chão simples com luz, com 3 bonecos, um deles com `bSempreDefendendo`.
-6. Jogar no controle com `bMostrarAcerto` ligado e conferir:
+   PC-02, se existir, ou um chão simples com luz, com 3 bonecos, um deles com `bSempreDefendendo`, e o `BP_Long`
+   posto no mapa com `Auto Possess Player` = `Player 0` (o modo de jogo do projeto ainda é o padrão da Unreal, que
+   sem isso faz nascer um `DefaultPawn` voador e o Long fica parado). O log avisa se faltar o `MapaDeControles`.
+6. Jogar no controle com `bMostrarAcerto` ligado e conferir (soltar o analógico antes do X: com ele no fim por
+   0,3 s o monge corre, e o X vira a investida):
    - errar o soco1 não deixa emendar; acertar deixa (a sequência sai X, X, X no ritmo);
    - o soco3 lança e um chute aéreo logo depois quica o boneco no ar (malabarismo);
    - o boneco defendendo leva 20% pela frente e o dano inteiro pelas costas;
    - o congelamento e o tremor se sentem sem parecer travamento;
    - martelar o chute no meio da sequência não corta o soco (golpeando, o chute só sai como o segundo pisão);
-   - dois socos seguidos no mesmo boneco (o Long e um segundo jogador, ou o giro) não o lançam como malabarismo.
+   - na sequência X, X, X só o soco3 lança: o soco2 não vira malabarismo;
+   - correndo (analógico no fim), o X sai como a investida.
 7. Ajustar `TempoNoCongelamento`, `GravidadeNoAr`, `LarguraDoAcerto` e as colunas da tabela até ficar gostoso.
    Anotar cada valor mudado (antes e depois) no diário. Se o chute aéreo não alcançar o soco3 (o boneco fica uns
    0,57 s no ar; o pulo do monge, a 700 cm/s com gravidade 1, leva uns 1,4 s e parece flutuar), aproximar o pulo do

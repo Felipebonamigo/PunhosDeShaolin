@@ -26,6 +26,7 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 #include "PDSSubsistemaLuta.h"
+#include "PunhosDeShaolin.h"
 #include "Camera/PlayerCameraManager.h"
 
 // Só o que a troca de botões usa (o resto do arquivo não abre o namespace do núcleo).
@@ -145,6 +146,11 @@ void APDSLutador::LigarMapas()
         {
             Subsistema->AddMappingContext(Mapa, 0);
             MapasLigados.Add(Mapa);
+        }
+        else
+        {
+            // Sem isto o monge fica parado sem dizer por quê: falta pôr o IMC_Luta no Mapa De Controles do BP.
+            UE_LOG(LogPunhos, Warning, TEXT("%s sem Mapa De Controles: os botões não chegam ao monge."), *GetName());
         }
         return;
     }

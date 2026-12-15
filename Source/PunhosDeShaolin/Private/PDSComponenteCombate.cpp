@@ -85,7 +85,8 @@ UPDSComponenteCombate::UPDSComponenteCombate()
 void UPDSComponenteCombate::BeginPlay()
 {
     Super::BeginPlay();
-    // A dificuldade do menu vale para todos; sem instância do jogo (mapa aberto direto) fica a do editor.
+    // A dificuldade do menu (a do salvo) vale para todos e passa por cima da posta no Blueprint, também no Play do
+    // editor; a do Blueprint só fica se não houver instância do jogo.
     if (UPDSInstanciaDoJogo::Obter(this))
     {
         Dificuldade = UPDSInstanciaDoJogo::DificuldadeAtual(this);

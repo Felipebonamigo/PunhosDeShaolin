@@ -542,7 +542,8 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetVida() const { return Vida; }
 
-    UFUNCTION(BlueprintPure, Category = "Combate")
+    // Seguros de chamar no Blueprint de animação com Use Multi Threaded Animation Update (funções thread-safe).
+    UFUNCTION(BlueprintPure, Category = "Combate", meta = (BlueprintThreadSafe))
     EPDSEstado GetEstado() const { return Estado; }
 
     UFUNCTION(BlueprintPure, Category = "Combate")
@@ -554,7 +555,7 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     int64 GetPontos() const { return Combo.Pontos; }
 
-    UFUNCTION(BlueprintPure, Category = "Combate")
+    UFUNCTION(BlueprintPure, Category = "Combate", meta = (BlueprintThreadSafe))
     bool EstaVivo() const { return Estado != EPDSEstado::Morto && Estado != EPDSEstado::Finalizado; }
 
     // Quem este lutador está segurando (nulo se ninguém).

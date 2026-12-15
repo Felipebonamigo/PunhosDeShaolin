@@ -54,9 +54,10 @@ public:
     virtual void Init() override;
     virtual void Shutdown() override;
 
-    // A instância do jogo, se for esta classe (nula no editor sem a configuração, ou em mapas de teste).
+    // A instância do jogo, se for esta classe. O DefaultEngine.ini a põe também no Play do editor; nula só se alguém
+    // trocar a GameInstanceClass (ou num teste que monta o mundo sem ela).
     static UPDSInstanciaDoJogo* Obter(const UObject* Contexto);
-    // Dificuldade da partida; Normal se não há instância (abrir um mapa direto no editor).
+    // Dificuldade da partida (a do salvo); Normal se não há instância.
     static EPDSDificuldade DificuldadeAtual(const UObject* Contexto);
 
     // ── Ajustes (no Blueprint filho, BP_InstanciaDoJogo) ────────────────────────────────

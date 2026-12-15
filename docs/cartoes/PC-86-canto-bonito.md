@@ -35,7 +35,8 @@ obrigatório.
 
 ## Passos
 1. **Compilar** com o editor fechado. É a primeira compilação desta ponte: erro vai para o diário, com a
-   mensagem inteira, e a nuvem corrige no mesmo dia.
+   mensagem inteira, e a nuvem corrige no mesmo dia. No pátio, o Long entra como no `L_Treino` do PC-03: posto
+   no mapa com `Auto Possess Player` = `Player 0` (o modo de jogo das fases só chega no PC-09).
 2. **Physics Asset** do Long e do Sombra:
    - corpos (cápsulas simples) em `neck_01`, `spine_03`, `spine_01`, `thigh_l` e `thigh_r`, e nos ossos abaixo
      deles;
