@@ -2,9 +2,10 @@
 // apanhou. Quanto andar, para onde girar, quanto a física manda e por quanto tempo são do núcleo. Aqui:
 //   - o ajuste do golpe vai para o Motion Warping do lutador (alvo `NomeDoAlvo`). A montagem do golpe precisa de
 //     uma janela de Motion Warping com esse nome no preparo (Skew Warp, "Ignore Z Axis" ligado). Sem a janela, nada
-//     muda: o golpe sai como antes;
+//     muda: o golpe sai como antes. Na investida, que anda sozinha no ativo e só gira, a janela vai com "Warp
+//     Translation" desligado (o alvo fica onde ela está: com a translação ligada, o passo do preparo sumiria);
 //   - a reação liga a física por baixo do osso da parte atingida, misturada com a animação, com as molas da
-//     animação física puxando de volta para a pose, e se desliga sozinha;
+//     animação física puxando de volta para a pose, e se desliga sozinha (as molas saem junto);
 //   - o morto cai solto (boneco de pano), menos o monge (renasce), o chefe (tem cena) e quem morre na finalização
 //     (a animação em par já termina no chão).
 // Desligável por lutador (bAjustarGolpe, bReagirComFisica, bBonecoDePanoNaMorte) e por todos, no console:
@@ -76,8 +77,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte")
     bool bBonecoDePanoNaMorte = true;
 
-    // Depois de quanto tempo o corpo solto dorme na física (para de custar; volta se algo o empurrar). Os mortos
-    // ficam no chão a fase inteira: sem isto, cada um seguiria simulando.
+    // Depois de quanto tempo o corpo solto dorme na física, se já tiver parado (senão, espera parar, até o quádruplo
+    // disto); volta se algo o empurrar. Os mortos ficam no chão a fase inteira: sem isto, cada um seguiria
+    // simulando. A animação do corpo solto já para ao soltar.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corpo|Morte", meta = (ClampMin = "1", ClampMax = "30"))
     float SegundosAteAquietar = 5.f;
 

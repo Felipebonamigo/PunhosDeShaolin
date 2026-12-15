@@ -164,6 +164,8 @@ void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao R
     Pancada.DeOnde = FPlano{ static_cast<float>(DeOnde.X), static_cast<float>(DeOnde.Y) };
     const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
     Pancada.Frente = FPlano{ static_cast<float>(Frente.X), static_cast<float>(Frente.Y) };
+    // O pisão só pega o caído: morto por ele, o corpo já está deitado. O combate grava o acerto antes de avisar.
+    Pancada.NoChao = Combate->GetUltimoAcerto().NoChao;
 
     const FReacaoDoCorpo Resultado = ReagirNoCorpo(Pancada);
     if (Resultado.BonecoDePano)
@@ -242,6 +244,16 @@ void UPDSComponenteCorpo::PararDeCeder()
     USkeletalMeshComponent* Malha = GetMalha();
     if (Malha && !OssoCedendo.IsNone())
     {
+        // Tira as molas da parte: sem isto elas ficam na física e puxam o corpo de volta à pose quando ele se soltar.
+        if (AnimacaoFisica)
+        {
+            FPhysicalAnimationData SemMolas = MolasDaReacao;
+            SemMolas.OrientationStrength = 0.f;
+            SemMolas.AngularVelocityStrength = 0.f;
+            SemMolas.PositionStrength = 0.f;
+            SemMolas.VelocityStrength = 0.f;
+            AnimacaoFisica->ApplyPhysicalAnimationSettingsBelow(OssoCedendo, SemMolas, true);
+        }
         Malha->SetAllBodiesBelowPhysicsBlendWeight(OssoCedendo, 0.f, false, true);
         Malha->SetAllBodiesBelowSimulatePhysics(OssoCedendo, false, true);
         if (!bSolto && ColisaoAntes != ECollisionEnabled::QueryAndPhysics)
@@ -259,8 +271,11 @@ void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FA
     USkeletalMeshComponent* Malha = GetMalha();
     if (Malha && bSolto)
     {
+        // Dorme quando parar (caindo ou escorregando, dormir o congelaria no ar); se nunca parar, no quádruplo.
+        constexpr float VelocidadeDoCorpoQuieto = 20.f;     // cm/s na pelve
         TempoSolto += DeltaTime;
-        if (TempoSolto >= SegundosAteAquietar)
+        const bool bParado = Malha->GetPhysicsLinearVelocity().SizeSquared() <= FMath::Square(VelocidadeDoCorpoQuieto);
+        if (TempoSolto >= SegundosAteAquietar && (bParado || TempoSolto >= SegundosAteAquietar * 4.f))
         {
             Malha->PutAllRigidBodiesToSleep();
             SetComponentTickEnabled(false);
@@ -285,8 +300,10 @@ void UPDSComponenteCorpo::TickComponent(float DeltaTime, ELevelTick TickType, FA
 // ── Morte ────────────────────────────────────────────────────────────────────────────────
 bool UPDSComponenteCorpo::PodeSoltar() const
 {
+    // Sem Physics Asset não há corpo para soltar: o morto ficaria congelado de pé, sem o voo da morte.
+    const USkeletalMeshComponent* Malha = GetMalha();
     return bBonecoDePanoNaMorte && Combate && Combate->Lado == EPDSLado::Inimigo && !Combate->EhChefe()
-        && !Combate->EstaSendoFinalizado();
+        && !Combate->EstaSendoFinalizado() && Malha && Malha->GetPhysicsAsset();
 }
 
 void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
@@ -299,6 +316,14 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
     }
     PararDeCeder();
     bSolto = true;
+    // Nenhuma mola no corpo solto (as de outras partes que já cederam, inclusive) e nada mais a atualizar nelas.
+    if (AnimacaoFisica)
+    {
+        AnimacaoFisica->SetStrengthMultiplyer(0.f);
+        AnimacaoFisica->SetComponentTickEnabled(false);
+    }
+    // Com a física mandando em tudo, a animação não aparece mais: para de calcular.
+    Malha->bPauseAnims = true;
     // O corpo solto bate no cenário, não nos lutadores nem na câmera.
     Malha->SetCollisionProfileName(TEXT("Ragdoll"));
     Malha->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
@@ -308,10 +333,11 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
     Malha->WakeAllRigidBodies();
     const FVector Impulso = FVector(Reacao.Impulso.X, Reacao.Impulso.Y, Reacao.Subida) * MultiplicadorDoImpulso;
     Malha->SetAllPhysicsLinearVelocity(Personagem->GetVelocity() + Impulso);
-    // A cápsula fica onde morreu e não atrapalha ninguém.
+    // A cápsula fica onde morreu, longe do corpo que voa: sem colisão nenhuma, não segura lutador, parte arrancada
+    // nem câmera. Nada procura o morto pela cápsula (as buscas filtram por EstaVivo).
     if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())
     {
-        Capsula->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+        Capsula->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     if (UCharacterMovementComponent* Movimento = Personagem->GetCharacterMovement())
     {

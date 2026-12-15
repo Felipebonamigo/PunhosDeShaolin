@@ -48,7 +48,8 @@ obrigatório.
    do acerto (coluna `Inicio` da `Golpes.csv`). Conferir:
    - o soco dado a 1,2 m chega ao Sombra sem escorregar;
    - de frente para a parede, não atravessa;
-   - o golpe que já anda sozinho (`investida`) só gira para o alvo;
+   - o golpe que já anda sozinho (`investida`) só gira para o alvo: na montagem dela, a janela vai com "Warp
+     Translation" desligado (ligado, o passo do preparo some);
    - sem ninguém na frente, o golpe sai como antes.
 4. **O corpo que cede:** bater em cada parte e ver a parte ceder e voltar. O `soco3` pega na cabeça, o `chute` na
    barriga, o `pisao` nas pernas e o resto no peito.
@@ -56,9 +57,13 @@ obrigatório.
      pancada, e não boneco mole nem estátua.
    - Anotar os valores finais no diário; se mudarem muito, a nuvem leva ao núcleo.
 5. **O morto que cai solto:**
-   - o Sombra morto cai como um corpo e voa um pouco com o último golpe;
-   - não atravessa chão nem parede, não empurra os lutadores nem a câmera;
-   - para de se mexer em 5 s;
+   - o Sombra morto cai como um corpo e voa um pouco com o último golpe, mole, sem ficar duro nem meio em pé
+     depois de ter cedido a outros golpes;
+   - morto pelo pisão, amolece onde está, sem voar;
+   - não atravessa chão nem parede, não empurra os lutadores nem a câmera, e nada bate no lugar invisível onde ele
+     morreu;
+   - a poça de sangue nasce embaixo do corpo, não onde ele morreu;
+   - para de se mexer uns 5 s depois de parar (caído de um degrau, não congela no ar);
    - na finalização, segue a animação dela, sem cair solto.
 6. **Luz e som finais** em 10 m do Pátio do PC-02:
    - luz: lanternas e braseiro com Lumen, névoa, poças no chão de pedra e a câmera do jogo;

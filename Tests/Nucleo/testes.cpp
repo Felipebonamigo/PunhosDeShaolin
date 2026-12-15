@@ -5500,6 +5500,15 @@ void CamadaDoCorpo()
     P.DeOnde = FPlano{ 0.f, 0.f };
     const FReacaoDoCorpo Junto = ReagirNoCorpo(P);
     CONFERIR(Junto.Impulso.X < 0.f && std::isfinite(Junto.Impulso.X) && std::isfinite(Junto.Impulso.Y));
+    // Morto pelo pisão, já deitado: solto, mas sem voo, por maior que seja o dano.
+    P.DeOnde = FPlano{ 100.f, 0.f };
+    P.NoChao = true;
+    const FReacaoDoCorpo Pisado = ReagirNoCorpo(P);
+    CONFERIR(Pisado.BonecoDePano && !Pisado.Fisica);
+    CONFERIR(Pisado.Impulso.X == 0.f && Pisado.Impulso.Y == 0.f && Pisado.Subida == 0.f);
+    // De pé, o mesmo golpe voa.
+    P.NoChao = false;
+    CONFERIR(ReagirNoCorpo(P).Subida > 0.f);
 }
 
 // Monta caminhos para os testes: retas e curvas amostradas, como a ponte amostra a spline do mapa.

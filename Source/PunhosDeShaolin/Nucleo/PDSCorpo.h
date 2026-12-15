@@ -10,8 +10,9 @@
 //   - REAÇÃO DO CORPO: quem apanha cede com física na parte atingida (cabeça, peito, barriga, ou a perna do lado de
 //     onde veio o golpe), com mais força quanto maior o dano, e volta para a animação em seguida. Lançado, derrubado
 //     e malabarismo já voam pelo movimento: a física parcial fica de fora deles.
-//   - MORTE: morto por golpe, o corpo cai solto (boneco de pano), empurrado para longe de quem bateu. A ponte deixa
-//     de fora o monge (que renasce), o chefe (que tem cena) e a finalização (que tem a animação em par).
+//   - MORTE: morto por golpe, o corpo cai solto (boneco de pano), empurrado para longe de quem bateu; o pisado no
+//     chão só amolece onde está, sem voo. A ponte deixa de fora o monge (que renasce), o chefe (que tem cena) e a
+//     finalização (que tem a animação em par).
 #pragma once
 
 #include "PDSEsquiva.h"
@@ -77,6 +78,7 @@ struct FPancada
     EParteDoCorpo Parte = EParteDoCorpo::Peito;
     FPlano DeOnde;              // de quem apanhou para quem bateu (no chão)
     FPlano Frente;              // para onde quem apanhou olha (unitário)
+    bool NoChao = false;        // já estava deitado (o pisão no caído): morto, cai solto sem voar
 };
 
 struct FReacaoDoCorpo

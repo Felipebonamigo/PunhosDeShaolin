@@ -229,9 +229,11 @@ void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, 
         {
             return;
         }
-        // Procura o chão embaixo do lutador (ele pode estar voando).
+        // Procura o chão embaixo do lutador (ele pode estar voando). Solto (boneco de pano, PDSComponenteCorpo), o
+        // corpo já não está na cápsula, que ficou onde ele morreu: procura embaixo do corpo.
         FHitResult Chao;
-        const FVector De = Ator->GetActorLocation();
+        const USkeletalMeshComponent* MalhaSolta = Este->GetCorpo();
+        const FVector De = MalhaSolta && MalhaSolta->IsSimulatingPhysics() ? MalhaSolta->Bounds.Origin : Ator->GetActorLocation();
         FCollisionQueryParams Parametros(TEXT("ChaoDoSangue"), false, Ator);
         if (!Ator->GetWorld()->LineTraceSingleByChannel(Chao, De, De - FVector(0.f, 0.f, 600.f), ECC_Visibility, Parametros))
         {

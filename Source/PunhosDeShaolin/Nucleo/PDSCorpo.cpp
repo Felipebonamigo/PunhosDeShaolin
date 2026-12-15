@@ -114,6 +114,11 @@ FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada)
     case EReacao::Morto:
     {
         R.BonecoDePano = true;
+        // Pisado no chão: o corpo já está deitado e fica onde está (o combate também não o lança).
+        if (Pancada.NoChao)
+        {
+            return R;
+        }
         const float Forca = std::min(std::max(Dano * ImpulsoDaMortePorDano, ImpulsoDaMorteMinimo), ImpulsoDaMorteMaximo);
         R.Impulso = FPlano{ Longe.X * Forca, Longe.Y * Forca };
         R.Subida = Forca * SubidaDaMorte;
