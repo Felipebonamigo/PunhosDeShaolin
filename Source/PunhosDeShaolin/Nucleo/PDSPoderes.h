@@ -74,13 +74,23 @@ constexpr float RapidezNaFuria = 1.15f;         // multiplica a velocidade de an
 struct FFuria
 {
     float Resta = 0;            // s que ainda restam (0 = fora da Fúria)
+    float Duracao = 0;          // s que ela tinha ao começar, já com a melhoria (para a barra esvaziar de 1 a 0)
+    int ChiParado = 0;          // o chi não enche na Fúria: fica neste valor (ou abaixo, se gastar) até ela acabar
 };
 
-// Começa com o chi cheio (ou chi infinito, para ensaiar): gasta todo o chi. Falso se não deu.
-bool ComecarFuria(FFuria& Furia, FCombo& Combo, bool ChiInfinito);
+// Começa com o chi cheio (ou chi infinito, para ensaiar): gasta todo o chi. Extra são os s da melhoria
+// "Fúria mais longa". Falso se não deu.
+bool ComecarFuria(FFuria& Furia, FCombo& Combo, bool ChiInfinito, float Extra = 0.f);
 // Devolve true no quadro em que a Fúria acaba.
 bool AvancarFuria(FFuria& Furia, float Dt);
 bool EstaNaFuria(const FFuria& Furia);
+// O chi não enche na Fúria, venha de onde vier (esquiva, aparar, finalização, pergaminho, armadilha, provocação):
+// devolve o chi ao valor parado. Chamar a cada quadro e antes de mostrar o chi.
+void SegurarChiNaFuria(FCombo& Combo, FFuria& Furia);
+// De 1 (acabou de começar) a 0 (fora da Fúria), para a barra.
+float FracaoDaFuria(const FFuria& Furia);
+// Acaba com a Fúria na hora (morte, finalizado, renascer). Devolve true se ela estava valendo.
+bool EncerrarFuria(FFuria& Furia);
 // O golpe de perto na Fúria: mais dano.
 FAcertoEntrada GolpeNaFuria(FAcertoEntrada Entrada, const FFuria& Furia);
 

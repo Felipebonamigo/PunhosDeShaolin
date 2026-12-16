@@ -340,13 +340,14 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
     UPDSInstanciaDoJogo::MedirPor(this, TEXT("conjuntos"));
 
     TWeakObjectPtr<AActor> Quem(A->GetOwner());
+    TWeakObjectPtr<AActor> Parceiro(B ? B->GetOwner() : nullptr);
     FTimerHandle Timer;
-    Mundo->GetTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, Quem, Centro]() { ExplodirConjunto(Quem, Centro); }),
+    Mundo->GetTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, Quem, Parceiro, Centro]() { ExplodirConjunto(Quem, Parceiro, Centro); }),
                                       AcertoDoConjuntoEm, false);
     return true;
 }
 
-void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro)
+void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, TWeakObjectPtr<AActor> Parceiro, FVector Centro)
 {
     UWorld* Mundo = GetWorld();
     if (!Mundo)
@@ -355,6 +356,8 @@ void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector C
     }
     AActor* Origem = Quem.Get();
     UPDSComponenteCombate* CombateDeQuem = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    AActor* OutroMonge = Parceiro.Get();
+    UPDSComponenteCombate* CombateDoParceiro = OutroMonge ? OutroMonge->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
     TArray<APDSInimigo*> Atingidos;
     for (TActorIterator<APDSInimigo> It(Mundo); It; ++It)
     {
@@ -374,6 +377,11 @@ void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector C
         if (CombateDeQuem)
         {
             CombateDeQuem->RegistrarAcertoSemChi(Inimigo, Resultado);
+        }
+        // Os dois pagaram o chi: o parceiro também soma o acerto no combo e nos pontos (a morte fica com a origem).
+        if (CombateDoParceiro)
+        {
+            CombateDoParceiro->RegistrarAcertoSemChi(Inimigo, Resultado);
         }
     }
 }

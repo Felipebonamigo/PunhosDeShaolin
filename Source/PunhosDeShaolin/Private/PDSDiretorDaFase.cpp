@@ -947,8 +947,10 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         case EEventoDaFase::Nada:
             break;
         }
-        // A câmera lenta do chefe já passou e ainda há inimigos na arena: o último deles terá a sua.
-        if (bChefeCaiuNaArena && !CameraLenta.Ativa && InimigosVivos > 0)
+        // A câmera lenta do chefe já passou e ainda há outros inimigos na arena: o último deles terá a sua. O chefe
+        // vencido que ainda faz a cena ou foge não conta (a câmera lenta dele saiu no golpe, não sai outra na fuga).
+        const bool bChefeAindaAli = ChefeQueCaiu.IsValid() && ChefeQueCaiu->Combate && ChefeQueCaiu->Combate->EstaVivo();
+        if (bChefeCaiuNaArena && !CameraLenta.Ativa && InimigosVivos > (bChefeAindaAli ? 1 : 0))
         {
             bChefeCaiuNaArena = false;
         }
@@ -1562,6 +1564,7 @@ void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
         Pe.Z = GetChaoDoOlhar();
         ComecarCameraLentaDoFim(ECameraLenta::Chefe, Pe);
         bChefeCaiuNaArena = true;
+        ChefeQueCaiu = Chefe;
     }
 }
 

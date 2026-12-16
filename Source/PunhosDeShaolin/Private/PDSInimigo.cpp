@@ -119,6 +119,11 @@ void APDSInimigo::EndPlay(const EEndPlayReason::Type Motivo)
         Luta->DevolverFicha(IdDaFicha());
         Luta->TerminouCenaFinal(this);      // sumiu no meio da cena: os botões voltam a ser golpes
     }
+    // O chefe destruído de pé (caiu fora do mundo): a barra e a fase não ficam esperando por ele.
+    if (Motivo == EEndPlayReason::Destroyed && Combate && Combate->bChefe && Combate->EstaVivo())
+    {
+        AvisarQueOChefeCaiu();
+    }
     Super::EndPlay(Motivo);
 }
 
@@ -191,6 +196,13 @@ void APDSInimigo::AplicarEtapa()
 
 void APDSInimigo::AvancarEtapas(float DeltaSeconds)
 {
+    // Lançado pelo golpe (o que cruzou os 50% ou o que o levou ao piso): a etapa vira quando ele toca o chão. Sem isto
+    // o Recompor parava o voo no ar e ele gritava ou abria a cena flutuando. A queda do chefe já saiu no golpe.
+    const EPDSEstado NoCorpo = Combate->GetEstado();
+    if (NoCorpo == EPDSEstado::Lancado || NoCorpo == EPDSEstado::Arremessado)
+    {
+        return;
+    }
     for (const EEventoDoChefe Evento : AvancarChefe(LutaDoChefe, EstadoDoChefe, Combate->GetVida(), Combate->VidaMaxima, DeltaSeconds))
     {
         switch (Evento)
@@ -216,15 +228,17 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
         case EEventoDoChefe::Fugir:
             Combate->Recompor();
             if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
-            // Antes da fumaça, os monges ainda tentam alcançá-lo (a fuga segue depois da cena).
-            AbrirCenaFinal(EDepoisDaCena::Seguir, nullptr);
+            // Antes da fumaça, os monges ainda tentam alcançá-lo: a fuga (e o aviso da etapa, que a bomba de fumaça
+            // escuta) vem quando a cena acaba.
+            bEtapaEsperaACena = AbrirCenaFinal(EDepoisDaCena::Seguir, nullptr);
             break;
         case EEventoDoChefe::Sumir:
             TerminarComoVencido(true);
             break;
         case EEventoDoChefe::Render:
-            // Os monges acalmam o guardião; sem cena, ele se rende na hora.
-            if (!AbrirCenaFinal(EDepoisDaCena::Render, nullptr))
+            // Os monges acalmam o guardião (ele ajoelha quando a cena acaba); sem cena, ele se rende na hora.
+            bEtapaEsperaACena = AbrirCenaFinal(EDepoisDaCena::Render, nullptr);
+            if (!bEtapaEsperaACena)
             {
                 TerminarComoVencido(false);
             }
@@ -233,7 +247,10 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
             break;
         }
         AplicarEtapa();
-        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+        if (!bEtapaEsperaACena)
+        {
+            AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+        }
     }
     // Gritando, transformando, fugindo ou rendido: ninguém encosta.
     if (ChefeIntocavel(EstadoDoChefe) && Combate->EstaVivo())
@@ -269,10 +286,12 @@ void APDSInimigo::Gritar()
 void APDSInimigo::TerminarComoVencido(bool bSumir)
 {
     Combate->SairDaLuta();
+    // O rendido fica ajoelhado no caminho: os monges passam por ele (como pelo morto).
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+    AvisarQueOChefeCaiu();
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());
-        Luta->ChefeCaiu(this);
         Luta->InimigoMorreu(this, UltimoAgressor.Get());
     }
     if (bSumir)
@@ -280,6 +299,19 @@ void APDSInimigo::TerminarComoVencido(bool bSumir)
         SetActorHiddenInGame(true);
         SetActorEnableCollision(false);
         SetLifeSpan(0.5f);
+    }
+}
+
+void APDSInimigo::AvisarQueOChefeCaiu()
+{
+    if (bChefeJaCaiu)
+    {
+        return;
+    }
+    bChefeJaCaiu = true;
+    if (UPDSSubsistemaLuta* Luta = GetLuta())
+    {
+        Luta->ChefeCaiu(this);
     }
 }
 
@@ -486,6 +518,12 @@ void APDSInimigo::FecharCenaFinal()
         Luta->TerminouCenaFinal(this);
     }
     AoCenaFinal.Broadcast(false, bPerfeita, Pontos);
+    // A etapa que a cena segurou (a fuga, a rendição) começa agora: a bomba de fumaça e o ajoelhar escutam isto.
+    if (bEtapaEsperaACena)
+    {
+        bEtapaEsperaACena = false;
+        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+    }
 
     switch (DepoisDaCena)
     {
@@ -537,7 +575,7 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
         Luta->DevolverFicha(IdDaFicha());
         if (Combate->bChefe)
         {
-            Luta->ChefeCaiu(this);
+            AvisarQueOChefeCaiu();
         }
         Luta->InimigoMorreu(this, Origem);
         // Some quando sair da tela ou quando houver mortos demais. O chefe, na história, fica (a fase acaba nele);
@@ -551,9 +589,25 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
 
 void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante)
 {
+    // Quem bateu, como lutador: o projétil some logo, e o crédito do chefe que foge ou se rende vem segundos depois.
+    // Do cenário, quem o empurrou até lá; sem ninguém, fica o último que bateu.
     if (Origem)
     {
-        UltimoAgressor = Origem;
+        AActor* Autor = Origem->GetInstigator() ? Origem->GetInstigator() : Origem;
+        if (Autor->FindComponentByClass<UPDSComponenteCombate>())
+        {
+            UltimoAgressor = Autor;
+        }
+        else if (const UPDSComponenteCombate* Empurrou = Combate->GetQuemMeEmpurrou())
+        {
+            UltimoAgressor = Empurrou->GetOwner();
+        }
+    }
+    // O golpe que o levou ao piso do fim (fuga ou rendição): a queda do chefe é agora (anúncio, barra, câmera lenta),
+    // não quando a cena e a fuga acabam.
+    if (bTemEtapas && ChefeVencidoNoPiso(LutaDoChefe, EstadoDoChefe, Combate->GetVida(), Combate->VidaMaxima))
+    {
+        AvisarQueOChefeCaiu();
     }
     // Segurou o golpe e segue defendendo: insiste na defesa (até a guarda quebrar, Nucleo/PDSPostura.h).
     if (Reacao == EPDSReacao::Bloqueou && Combate->GetEstado() == EPDSEstado::Defendendo)
@@ -579,9 +633,15 @@ bool APDSInimigo::UsarPoderDeChefe(AActor* OAlvo)
     switch (PensarChefe(Perfil, MemoriaDoChefe, Combate->GetVida(), Combate->VidaMaxima, bPodeSumir, OAlvo != nullptr))
     {
     case EAcaoDoChefe::Teleportar:
-        UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeSome"), GetActorLocation());
-        Teleportar(OAlvo, DistanciaDoTeleporte * Perfil.Escala);
+    {
+        const FVector Antes = GetActorLocation();
+        if (!Teleportar(OAlvo, DistanciaDoTeleporte * Perfil.Escala))
+        {
+            return false;
+        }
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeSome"), Antes);
         return true;
+    }
     case EAcaoDoChefe::Invocar:
         UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeInvoca"), GetActorLocation());
         Invocar();
@@ -597,29 +657,57 @@ bool APDSInimigo::UsarPoderDeChefe(AActor* OAlvo)
     return false;
 }
 
-void APDSInimigo::Teleportar(AActor* OAlvo, float Distancia)
+bool APDSInimigo::Teleportar(AActor* OAlvo, float Distancia)
 {
-    if (!OAlvo)
+    UWorld* Mundo = GetWorld();
+    if (!OAlvo || !Mundo)
     {
-        return;
+        return false;
     }
     const FVector De = GetActorLocation();
-    // Atrás de quem bateu: do lado contrário para onde ele olha.
-    FVector Para = OAlvo->GetActorLocation() - OAlvo->GetActorForwardVector().GetSafeNormal2D() * Distancia;
-    Para.Z = De.Z;
-    const FRotator Olhando(0.f, (OAlvo->GetActorLocation() - Para).Rotation().Yaw, 0.f);
-    // TeleportTo procura um lugar livre perto do pedido (parede, outro lutador).
-    if (!TeleportTo(Para, Olhando))
+    const FVector NoAlvo = OAlvo->GetActorLocation();
+    const FVector Costas = -OAlvo->GetActorForwardVector().GetSafeNormal2D();
+    const float Meia = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSTeleporteDoChefe), false, this);
+    Parametros.AddIgnoredActor(OAlvo);
+    const FCollisionObjectQueryParams Cenario(ECC_WorldStatic);
+    // Atrás de quem bateu (do lado contrário para onde ele olha); com parede ou vazio ali, de um lado ou do outro.
+    const float Giros[] = { 0.f, 90.f, -90.f };
+    for (const float Giro : Giros)
     {
-        return;
+        FVector Para = NoAlvo + Costas.RotateAngleAxis(Giro, FVector::UpVector) * Distancia;
+        // Nada de parede entre o alvo e o ponto (não aparece do outro lado do muro)...
+        FHitResult Parede;
+        if (Mundo->LineTraceSingleByObjectType(Parede, NoAlvo, FVector(Para.X, Para.Y, NoAlvo.Z), Cenario, Parametros))
+        {
+            continue;
+        }
+        // ... e chão embaixo dele (sem chão, é a beira de um abismo).
+        FHitResult Chao;
+        const FVector Alto(Para.X, Para.Y, NoAlvo.Z + Meia);
+        if (!Mundo->LineTraceSingleByObjectType(Chao, Alto, Alto - FVector(0.f, 0.f, Meia * 2.f + 300.f), Cenario, Parametros))
+        {
+            continue;
+        }
+        Para.Z = Chao.ImpactPoint.Z + Meia + 2.f;
+        const FRotator Olhando(0.f, (NoAlvo - Para).Rotation().Yaw, 0.f);
+        // TeleportTo ainda ajeita o ponto se houver um lutador em cima.
+        if (!TeleportTo(Para, Olhando))
+        {
+            continue;
+        }
+        if (UPDSSubsistemaLuta* Luta = GetLuta())
+        {
+            Luta->DevolverFicha(IdDaFicha());
+        }
+        Combate->Recompor();
+        Teleportou(MemoriaDoChefe, Cerebro);
+        AoTeleportar.Broadcast(De, GetActorLocation());
+        return true;
     }
-    if (UPDSSubsistemaLuta* Luta = GetLuta())
-    {
-        Luta->DevolverFicha(IdDaFicha());
-    }
-    Combate->Recompor();
-    Teleportou(MemoriaDoChefe, Cerebro);
-    AoTeleportar.Broadcast(De, GetActorLocation());
+    // Sem lugar: desiste desta vez (sem isto, o chefe tentava de novo a cada quadro, parado, apanhando).
+    MemoriaDoChefe.GolpesLevados = 0;
+    return false;
 }
 
 void APDSInimigo::Invocar()

@@ -93,6 +93,9 @@ float PisoDeVida(const FChefe& Chefe, const FEstadoDoChefe& Estado, float VidaMa
 
 // Um quadro da luta. `Vida` já é a de depois dos golpes deste quadro.
 std::vector<EEventoDoChefe> AvancarChefe(const FChefe& Chefe, FEstadoDoChefe& Estado, float Vida, float VidaMax, float Dt);
+// O golpe que levou o chefe ao piso do fim da luta (Foge ou Rende): o próximo AvancarChefe o faz fugir ou se render.
+// A ponte espera o chefe lançado tocar o chão para avançar as etapas; a queda do chefe (a câmera lenta) é no golpe.
+bool ChefeVencidoNoPiso(const FChefe& Chefe, const FEstadoDoChefe& Estado, float Vida, float VidaMax);
 
 // O Golpe Conjunto acertou o chefe: com a proteção erguida, quebra e o chefe está vencido (devolve true).
 bool ConjuntoAcertouChefe(FEstadoDoChefe& Estado);

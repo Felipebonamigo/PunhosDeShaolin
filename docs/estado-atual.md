@@ -2,6 +2,20 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões do Sopro com os projéteis e do Mestre Sombra com a trilha
+- Mestre Sombra e chefes: a queda (anúncio, barra, câmera lenta) sai no golpe que leva o chefe ao piso, não quando
+  ele some; o grito, a cena e a fuga esperam ele tocar o chão; o teleporte só aceita ponto com chão e sem parede
+  (atrás ou dos lados) e desiste se não achar; o rendido deixa os monges passarem; sem segunda câmera lenta quando
+  o chefe que fugiu some; o tiro do chefe dá a morte a quem o acertou por último. Trilha: a fúria do chefe acende.
+- Fúria: o chi não enche nela, venha de onde vier (a bíblia já pedia); morrer ou ser finalizado acaba com ela;
+  a barra tem `GetFracaoDaFuria` (passava de 100% com a Fúria mais longa).
+- Projéteis: levam o multiplicador de dano (elite, Desafio do Dia, Punho de Pedra); quem se esquiva deixa o tiro
+  passar; o poder de longe conta como especial no estilo; só o golpe que soltou o tiro libera emendar; luz sem
+  sombra e apagada com intensidade 0 (flecha); param em portão que se mexe; a arma jogada volta fora da parede.
+  O Golpe Conjunto soma o acerto aos dois monges. 5182 conferências.
+- Ficaram em cartão, para conferir jogando: o raspão do tiro (PC-04), o Arqueiro sem linha de visão (PC-82) e a
+  onda de pedra em rampa (PC-14).
+
 ## 15/12/2026: revisões do primeiro Play, da finalização, do sangue, do som e do diretor da fase
 - Primeiro Play (PC-03): os mapas do teclado são refeitos depois de criar os jogadores; o Long é posto no mapa com
   Auto Possess Player 0 até o PC-09; aviso no log se faltar o Mapa De Controles; ABP com leitura thread-safe.

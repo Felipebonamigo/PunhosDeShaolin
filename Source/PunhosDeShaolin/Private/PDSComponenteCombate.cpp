@@ -225,6 +225,11 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
         NovoVoo(Quique);
         VelocidadeDoVoo = FVector::ZeroVector;
     }
+    // Quem morre ou é finalizado sai da Fúria (sem a aura no corpo nem a Fúria guardada para depois de renascer).
+    if (Novo == EPDSEstado::Morto || Novo == EPDSEstado::Finalizado)
+    {
+        PararFuria();
+    }
     // Quem cai, é agarrado ou morre larga a arma.
     if (TemArma() && (Novo == EPDSEstado::Caido || Novo == EPDSEstado::Agarrado || Novo == EPDSEstado::Morto
         || Novo == EPDSEstado::Lancado || Novo == EPDSEstado::Finalizado))
@@ -407,9 +412,8 @@ void UPDSComponenteCombate::Especial()
     // LT + RT: a Fúria (chi cheio), de qualquer jeito que o monge esteja de pé e livre.
     if (bSegurandoFuria && Lado == EPDSLado::Jogador)
     {
-        if (Estado == EPDSEstado::Livre && ComecarFuria(Furia, Combo, bChiInfinito))
+        if (Estado == EPDSEstado::Livre && ComecarFuria(Furia, Combo, bChiInfinito, FuriaExtra))
         {
-            Furia.Resta += FuriaExtra;
             // A rapidez da Fúria entra na velocidade pelo AtualizarCorrida, a cada quadro.
             AoMudarFuria.Broadcast(true);
         }
@@ -548,7 +552,17 @@ TArray<FName> UPDSComponenteCombate::GetPoderesLiberados() const
 
 void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
 {
+    // O chi não enche na Fúria, venha de onde vier (esquiva, aparar, finalização, pergaminho, armadilha).
+    SegurarChiNaFuria(Combo, Furia);
     if (AvancarFuria(Furia, DeltaTime))
+    {
+        AoMudarFuria.Broadcast(false);
+    }
+}
+
+void UPDSComponenteCombate::PararFuria()
+{
+    if (EncerrarFuria(Furia))
     {
         AoMudarFuria.Broadcast(false);
     }
@@ -620,6 +634,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     bTemGolpe = true;
     TempoNoGolpe = 0.f;
     bAcertouNoGolpe = false;
+    ++NumeroDoGolpe;
     bArmaGastaNoGolpe = false;
     bDisparouNoGolpe = false;
     ProximoTique = GolpeAtual.Inicio;
@@ -650,6 +665,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
 void UPDSComponenteCombate::Restaurar()
 {
     InterromperGolpe();
+    PararFuria();
     Vida = VidaMaxima;
     Combo = FCombo();
     ZerarPostura(Postura);
@@ -710,6 +726,7 @@ FPDSFichaDaFase UPDSComponenteCombate::GetFichaDaFase() const
 void UPDSComponenteCombate::Renascer()
 {
     InterromperGolpe();
+    PararFuria();
     SoltarPreso();
     Captor.Reset();
     Vida = VidaMaxima;
@@ -1104,15 +1121,27 @@ void UPDSComponenteCombate::Disparar()
         return;
     }
     const ELado LadoDasRegras = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
-    Projetil->Iniciar(CriarProjetil(GolpeAtual, LadoDasRegras), this, Frente);
+    // O multiplicador de dano (dificuldade do inimigo, chefe na fúria) vale para o tiro também, como para a mão.
+    FProjetil Dados = CriarProjetil(GolpeAtual, LadoDasRegras);
+    Dados.Dano *= MultiplicadorDeDano;
+    Projetil->Iniciar(Dados, this, Frente);
 }
 
-void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoResultado& Resultado)
+void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoResultado& Resultado, bool bDoGolpeAtual,
+    bool bEspecial)
 {
-    bAcertouNoGolpe = true;
+    // Só o tiro do golpe que ainda corre libera emendar: o que chega depois não vale para o soco que errou.
+    if (bDoGolpeAtual && Estado == EPDSEstado::Atacando)
+    {
+        bAcertouNoGolpe = true;
+    }
     if (Lado == EPDSLado::Jogador && Resultado.Reacao != EReacao::Bloqueou)
     {
         SomarAcerto(Resultado.DanoAplicado, ProjetilEncheChi);
+        if (bEspecial)
+        {
+            RegistrarEstilo(EAcaoDeEstilo::Especial);
+        }
     }
     if (Lado == EPDSLado::Jogador)
     {

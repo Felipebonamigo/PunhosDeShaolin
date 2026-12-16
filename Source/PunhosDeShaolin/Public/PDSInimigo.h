@@ -165,6 +165,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Chefe")
     bool TemEtapas() const { return bTemEtapas; }
 
+    // Na fúria, ou com a proteção erguida (o clímax do Feiticeiro): a trilha toca a camada da fúria.
+    bool EstaNaFuriaDoChefe() const { return bTemEtapas && PDS::Regras::ChefeNaFuria(EstadoDoChefe); }
+
     // O Golpe Conjunto acertou: com a proteção erguida, o chefe cai de vez (devolve true).
     bool ConjuntoAcertou(AActor* Origem);
 
@@ -215,6 +218,8 @@ private:
     void AvancarEtapas(float DeltaSeconds);
     void Gritar();
     void TerminarComoVencido(bool bSumir);
+    // A queda do chefe (anúncio, barra, câmera lenta do diretor), uma vez só: no golpe que o venceu.
+    void AvisarQueOChefeCaiu();
 
     // O que acontece quando a cena final termina.
     enum class EDepoisDaCena : uint8 { Seguir, Render, Morrer };
@@ -225,7 +230,8 @@ private:
     void TocarSecaoDaCena(const TCHAR* Prefixo, int32 Passo);
     void MatarDeVez(AActor* Origem);
     void AplicarEtapa();
-    void Teleportar(AActor* OAlvo, float Distancia);
+    // Atrás do alvo, ou dos lados; só onde há chão e nenhuma parede no meio. Sem lugar, desiste desta vez.
+    bool Teleportar(AActor* OAlvo, float Distancia);
     void Invocar();
 
     void AplicarTabela();
@@ -250,6 +256,9 @@ private:
     PDS::Regras::FChefe LutaDoChefe;
     PDS::Regras::FEstadoDoChefe EstadoDoChefe;
     bool bTemEtapas = false;
+    bool bChefeJaCaiu = false;
+    // A fuga ou a rendição começou com a cena final: o aviso da etapa (a fumaça, o ajoelhar) espera a cena acabar.
+    bool bEtapaEsperaACena = false;
     // A cena final rodando (a cópia tem std::string: membro simples, fora de contêiner da Unreal).
     PDS::Regras::FCenaFinal Cena;
     bool bNaCenaFinal = false;

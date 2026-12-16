@@ -23,8 +23,8 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
   cheio a até 9 m, apertando o poder com até 0,4 s de diferença; sozinho, só contra a proteção).
 - Núcleo `Nucleo/PDSSangue.*`: pedra solta lascas sem mancha e nunca perde parte; sombra solta fumaça sem mancha.
 - `APDSInimigo`: roda as etapas (mesmo com a IA desligada, para ensaiar), evento `AoMudarEtapa(Etapa)` e
-  `GetEtapaDoChefe` para animação, som e interface; grito joga os monges longe; fuga some com o chefe; rendição o deixa
-  ajoelhado (sai da luta sem morrer); a proteção enche o chi dos monges.
+  `GetEtapaDoChefe` para animação, som e interface; grito joga os monges longe; fuga some com o chefe; rendição o
+  deixa ajoelhado (sai da luta sem morrer); a proteção enche o chi dos monges.
 - `UPDSComponenteCombate`: piso de vida (o golpe que mataria derruba), proteção (golpe bate e não tira, `AoReceber`
   com dano 0 e "aguentou"), `bPodeFicarTonto`, `MontagemDoConjunto`. Apertar o poder com o chi cheio tenta o Conjunto.
 - `UPDSSubsistemaLuta`: lê `Chefes.csv`, junta os pedidos do Conjunto, evento `AoGolpeConjunto(A, B, bSolo, Centro)`
@@ -42,7 +42,10 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
    corpo inteiro na 2.
 3. Montagens de cada golpe da tabela e da fúria, grito, transformação, fuga (bomba de fumaça), rendição (ajoelhar e
    abrir o caminho), proteção (mãos erguidas, esfera de energia). Ligar as de etapa no `AoMudarEtapa`; a `ABP` lê
-   `GetEtapaDoChefe` (rendido: ajoelhado; não tocar a morte).
+   `GetEtapaDoChefe` (rendido: ajoelhado; não tocar a morte). Com a cena final, o `AoMudarEtapa` da fuga e o da
+   rendição só saem quando a cena acaba (a fumaça e o ajoelhar não atropelam a montagem da cena); a etapa já muda
+   antes, então a `ABP` não deve trocar de pose pela etapa enquanto `EstaNaCenaFinal`. O rendido não segura os
+   monges (a cápsula deixa passar).
 4. Projéteis: `Projeteis["pedra"]` → `BP_Pedra` (pedra que gira, poeira ao bater); `Projeteis["raio"]` → `BP_Raio`
    (raio rápido, luz forte e curta).
 5. Efeitos: `NS_Grito` (onda de ar e poeira), `NS_Lascas` (Gigante), `NS_FumacaDoFeiticeiro`, `NS_Protecao`

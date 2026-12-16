@@ -27,14 +27,17 @@ no cerco, a Fúria, e a luta contra o Mestre Sombra; os golpes leves e pesados s
 3. A trilha do Pátio em 5 camadas do mesmo tamanho (2 a 3 min, em laço): base (cordas e flauta), percussão (taiko e
    tambores do templo), tensão (cordas graves), chefe (metais e coro) e Fúria (percussão rápida). Fonte grátis com
    licença, ou feita por IA **só com o Felipe aprovando** (marcar `gerado_por_ia`). Nada pago sem aprovação.
-4. Cada camada em laço, na `ClasseDaMusica` (o volume das opções vale), com Virtualization Mode: Play When Silent.
+4. Cada camada em laço, na `ClasseDaMusica` (o volume das opções vale), com Virtualization Mode: Play When Silent,
+   Priority 4 e "Bypass Volume Scale for Priority" (a camada quase muda não é a primeira cortada quando faltam vozes,
+   e o jogo não a recomeça: ela voltaria fora do compasso).
    Ligar no `BP_DiretorDaFase` do Pátio. Os sons do golpe na `ClasseDosEfeitos`, com uma concorrência
    (`SC_Golpe`: até 16 vozes, parar a mais baixa) para a trilha e as vozes não serem cortadas. O jogo já toca no
    máximo um som por lista a cada quadro e não repete a variação nem entre inimigos diferentes.
 5. Conferir jogando:
-   - sem inimigo, só a base; o primeiro golpe traz a percussão em meio segundo; 6 s sem golpe, ela cai pela metade;
+   - sem inimigo, só a base; inimigo na tela traz meia percussão, e o golpe a completa em meio segundo; 6 s sem
+     golpe, ela volta à metade;
    - 5 Sombras na tela, ou um monge com menos de 30% de vida, trazem a tensão;
-   - a Fúria e o chefe trazem as camadas deles; vencer a fase deixa só a base;
+   - a Fúria e o chefe trazem as camadas deles (a do chefe sai no golpe que o vence); vencer a fase deixa só a base;
    - soco leve e chute forte soam diferentes (osso e tom mais grave no forte); defesa só faz o tranco;
    - a mesma variação nunca toca duas vezes seguidas; o grito não cansa (1 a cada 3 golpes);
    - 60 fps com 4 monges e 8 inimigos lutando.

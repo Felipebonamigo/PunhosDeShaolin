@@ -403,6 +403,8 @@ private:
     // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
     PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
     bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
+    // O chefe vencido que ainda está na arena (a cena e a fuga, a rendição): não conta como "outro inimigo".
+    TWeakObjectPtr<APDSInimigo> ChefeQueCaiu;
     void LentaDoUltimoDaArena();
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;

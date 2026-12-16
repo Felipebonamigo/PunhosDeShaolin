@@ -21,6 +21,9 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
 ## Mudou depois
 - PC-13: o Mestre Sombra não fica tonto nem é finalizado; com a vida no fim ele foge numa bomba de fumaça
   (capítulo 1 da história). No passo 5, conferir a fuga no lugar da finalização.
+- Revisão de 16/12/2026: o teleporte só aceita um ponto com chão e sem parede entre ele e o alvo (atrás, ou de um
+  lado ou do outro); sem lugar, desiste desta vez. A queda do chefe (anúncio, barra, câmera lenta) sai no golpe que
+  o leva a 1 de vida; o grito, a cena e a fuga esperam ele tocar o chão (antes ele parava no ar).
 
 ## Regras
 - O Mestre Sombra é nosso: monge de capuz preto, faixa dourada, sem máscara, sem símbolo, sem golpe característico
@@ -34,12 +37,17 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
    (filho de `APDSProjetil`, uma estrela de metal girando, sem luz própria: `IntensidadeDaLuz` 0).
 3. `NS_FumacaDeSombra` (sumir e aparecer): ligar no `AoTeleportar` do `BP_MestreSombra`, nos dois pontos, com som.
 4. `WBP_BarraDoChefe`: barra larga embaixo, nome (`GetNomeNaTela`) e vida; aparece no `AoChefeAparecer` do
-   subsistema da luta e some no `AoChefeCair`. Anúncio do nome grande na entrada por 2 s.
+   subsistema da luta e some no `AoChefeCair`. Anúncio do nome grande na entrada por 2 s. Ao ser criada, a barra
+   também lê `GetChefe` (o chefe posto no mapa pode nascer antes do HUD e o evento passar antes).
 5. Mapa `L_Treino`: dois `BP_Sombra` e o `BP_MestreSombra` entrando depois. Jogar e conferir:
-   - 3 golpes que passam e ele some, reaparecendo atrás; defendido não conta;
+   - 3 golpes que passam e ele some, reaparecendo atrás; defendido não conta; de costas para uma parede, ele
+     aparece de lado, nunca dentro dela nem do outro lado;
    - de longe ele atira estrelas; de perto emenda os 3 socos quando acerta (o terceiro lança) e às vezes defende;
    - não dá para agarrá-lo; ele fica tonto só com 10% e a finalização funciona;
-   - a barra aparece com o nome e some quando ele cai.
+   - a barra aparece com o nome e some quando ele cai;
+   - o golpe que cruza os 50% o lança, e ele grita só depois de cair (nada de grito flutuando); o golpe que o leva
+     ao fim dispara a câmera lenta na hora, e a cena e a fuga vêm quando ele cai. Se a cena abrir ainda na
+     lentidão e incomodar, anotar.
 6. Ensaio do Feiticeiro, sem arte final: `BP_Feiticeiro` com o Manny (`IdDoLutador` = `feiticeiro`,
    `ClasseDosInvocados` = `BP_Sombra`). Conferir que chama 2 Sombras aos 66% e aos 33% e some para longe.
 7. Ajustar na tabela, se a luta ficar fácil ou injusta no Normal: `IaAgressividade`, `IaDefende`, `IaArremessa`,

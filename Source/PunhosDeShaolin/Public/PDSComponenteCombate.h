@@ -406,6 +406,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetFuriaRestante() const { return Furia.Resta; }
+    // De 1 a 0, já com a melhoria "Fúria mais longa": é o que a barra da Fúria mostra.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetFracaoDaFuria() const { return PDS::Regras::FracaoDaFuria(Furia); }
 
     // Liga e desliga a Fúria (brilho, som, aura, música).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
@@ -560,8 +563,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate", meta = (BlueprintThreadSafe))
     EPDSEstado GetEstado() const { return Estado; }
 
+    // Na Fúria o chi não enche: mostra o valor parado, mesmo no quadro em que algo tentou encher.
     UFUNCTION(BlueprintPure, Category = "Combate")
-    int32 GetChi() const { return Combo.Chi; }
+    int32 GetChi() const { return PDS::Regras::EstaNaFuria(Furia) ? FMath::Min(Combo.Chi, Furia.ChiParado) : Combo.Chi; }
 
     UFUNCTION(BlueprintPure, Category = "Combate")
     int32 GetCombo() const { return Combo.Contagem; }
@@ -609,7 +613,11 @@ public:
 
     // Um acerto indireto deste lutador (projétil, atropelo, queda do arremesso): conta no combo e nos pontos sem
     // encher chi, e treme a câmera.
-    void RegistrarAcertoSemChi(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado);
+    // bDoGolpeAtual: o tiro saiu do golpe que ainda corre (libera emendar). bEspecial: poder do monge (estilo).
+    void RegistrarAcertoSemChi(AActor* Alvo, const PDS::Regras::FAcertoResultado& Resultado, bool bDoGolpeAtual = false,
+        bool bEspecial = false);
+    // Conta os golpes começados: o projétil guarda o do disparo.
+    int32 GetNumeroDoGolpe() const { return NumeroDoGolpe; }
 
     // Foi finalizado por uma finalização com roteiro (as partes saem pelo roteiro, não pelo sorteio do sangue).
     bool FinalizadoComRoteiro() const { return bMorteNoRoteiro; }
@@ -713,6 +721,7 @@ private:
     bool bTemGolpe = false;
     float TempoNoGolpe = 0.f;
     bool bAcertouNoGolpe = false;
+    int32 NumeroDoGolpe = 0;
     bool bDisparouNoGolpe = false;
     float ProximoTique = 0.f;
     TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
@@ -758,6 +767,8 @@ private:
     FName GolpeDoBotao(bool bChute, bool bNoAr);
     bool bAtravessando = false;
     void AtualizarFuria(float DeltaTime);
+    // Acaba com a Fúria já (morte, finalizado, renascer) e avisa a interface.
+    void PararFuria();
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
 

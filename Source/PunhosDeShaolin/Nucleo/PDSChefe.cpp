@@ -248,6 +248,21 @@ bool ChefeIntocavel(const FEstadoDoChefe& Estado)
     }
 }
 
+bool ChefeVencidoNoPiso(const FChefe& Chefe, const FEstadoDoChefe& Estado, float Vida, float VidaMax)
+{
+    if (Estado.Etapa != EEtapaDoChefe::Normal && Estado.Etapa != EEtapaDoChefe::Gritando
+        && Estado.Etapa != EEtapaDoChefe::Furia)
+    {
+        return false;
+    }
+    const float Piso = PisoDeVida(Chefe, Estado, VidaMax);
+    if (!(Piso > 0.f && Vida <= Piso + 1e-3f) || (NaUltimaEtapa(Chefe, Estado) && Chefe.ProtecaoEm > 0.f))
+    {
+        return false;
+    }
+    return Chefe.Fim == EFimDoChefe::Foge || Chefe.Fim == EFimDoChefe::Rende;
+}
+
 bool ChefeNaFuria(const FEstadoDoChefe& Estado)
 {
     return Estado.Etapa == EEtapaDoChefe::Furia || Estado.Etapa == EEtapaDoChefe::Protegido;

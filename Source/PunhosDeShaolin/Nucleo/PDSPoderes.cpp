@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — poderes e Fúria. Ver PDSPoderes.h.
 #include "PDSPoderes.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace PDS
@@ -157,7 +158,7 @@ std::vector<std::string> PoderesLiberados(const std::vector<FPoder>& Poderes, co
     return Saida;
 }
 
-bool ComecarFuria(FFuria& Furia, FCombo& Combo, bool ChiInfinito)
+bool ComecarFuria(FFuria& Furia, FCombo& Combo, bool ChiInfinito, float Extra)
 {
     if (EstaNaFuria(Furia) || (!ChiInfinito && Combo.Chi < ChiMaximo))
     {
@@ -167,8 +168,42 @@ bool ComecarFuria(FFuria& Furia, FCombo& Combo, bool ChiInfinito)
     {
         Combo.Chi = 0;
     }
-    Furia.Resta = DuracaoDaFuria;
+    Furia.Duracao = DuracaoDaFuria + std::max(0.f, Extra);
+    Furia.Resta = Furia.Duracao;
+    Furia.ChiParado = Combo.Chi;
     return true;
+}
+
+void SegurarChiNaFuria(FCombo& Combo, FFuria& Furia)
+{
+    if (!EstaNaFuria(Furia))
+    {
+        return;
+    }
+    if (Combo.Chi > Furia.ChiParado)
+    {
+        Combo.Chi = Furia.ChiParado;
+    }
+    else
+    {
+        Furia.ChiParado = Combo.Chi;     // gastou: o que sobrou é o novo teto
+    }
+}
+
+float FracaoDaFuria(const FFuria& Furia)
+{
+    if (!EstaNaFuria(Furia) || Furia.Duracao <= 0.f)
+    {
+        return 0.f;
+    }
+    return std::min(1.f, Furia.Resta / Furia.Duracao);
+}
+
+bool EncerrarFuria(FFuria& Furia)
+{
+    const bool Estava = EstaNaFuria(Furia);
+    Furia = FFuria();
+    return Estava;
 }
 
 bool AvancarFuria(FFuria& Furia, float Dt)

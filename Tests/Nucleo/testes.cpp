@@ -1366,9 +1366,11 @@ void LutaDosChefes()
     AvancarChefe(*Mestre, E, 100, 320, 0.016f);     // grita
     AvancarChefe(*Mestre, E, 100, 320, 1.0f);       // fúria
     CONFERIR(E.Etapa == EEtapaDoChefe::Furia);
+    // O golpe que o leva a 1 já é a queda (a fuga sai no quadro seguinte, ou quando ele toca o chão).
+    CONFERIR(!ChefeVencidoNoPiso(*Mestre, E, 100, 320) && ChefeVencidoNoPiso(*Mestre, E, 1, 320));
     Ev = AvancarChefe(*Mestre, E, 1, 320, 0.016f);
     CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Fugir);
-    CONFERIR(ChefeIntocavel(E));
+    CONFERIR(ChefeIntocavel(E) && !ChefeVencidoNoPiso(*Mestre, E, 1, 320));
     CONFERIR(AvancarChefe(*Mestre, E, 1, 320, 1.0f).empty());
     Ev = AvancarChefe(*Mestre, E, 1, 320, 0.6f);
     CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Sumir);
@@ -1390,6 +1392,7 @@ void LutaDosChefes()
     CONFERIR(DecidirCorte(Pedido, Corpo, Rng).Parte == EParte::Nenhuma);
     E = FEstadoDoChefe();
     E.Etapa = EEtapaDoChefe::Furia;
+    CONFERIR(ChefeVencidoNoPiso(*Gigante, E, 1, 560));
     Ev = AvancarChefe(*Gigante, E, 1, 560, 0.016f);
     CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Render);
     CONFERIR(E.Etapa == EEtapaDoChefe::Rendido && ChefeIntocavel(E));
@@ -1400,6 +1403,7 @@ void LutaDosChefes()
     E = FEstadoDoChefe();
     CONFERIR(CorpoNaEtapa(*Feiticeiro, E) == ECorpo::Sombra);
     CONFERIR(PisoDeVida(*Feiticeiro, E, 640) == 1.f);
+    CONFERIR(!ChefeVencidoNoPiso(*Feiticeiro, E, 1, 640));     // transforma-se: a luta não acabou
     Ev = AvancarChefe(*Feiticeiro, E, 1, 640, 0.016f);
     CONFERIR(Ev.size() == 1 && Ev[0] == EEventoDoChefe::Transformar);
     CONFERIR(ChefeIntocavel(E));
@@ -1533,6 +1537,35 @@ void PoderesEFuria()
     CONFERIR(!EstaNaFuria(Furia));
     PERTO(GolpeNaFuria(E, Furia).Dano, 10.f);
     CONFERIR(!AvancarFuria(Furia, 1.f));
+
+    CasoAtual = "fúria: o chi não enche nela";
+    Furia = FFuria();
+    Combo.Chi = ChiMaximo;
+    CONFERIR(ComecarFuria(Furia, Combo, false, 2.f));
+    PERTO(Furia.Resta, 10.f);
+    PERTO(FracaoDaFuria(Furia), 1.f);
+    Combo.Chi = 60;                                  // pergaminho na Fúria
+    SegurarChiNaFuria(Combo, Furia);
+    CONFERIR(Combo.Chi == 0);
+    CONFERIR(!AvancarFuria(Furia, 5.f));
+    PERTO(FracaoDaFuria(Furia), 0.5f);
+    CONFERIR(AvancarFuria(Furia, 5.f));
+    PERTO(FracaoDaFuria(Furia), 0.f);
+    Combo.Chi = 60;                                  // acabou: volta a encher
+    SegurarChiNaFuria(Combo, Furia);
+    CONFERIR(Combo.Chi == 60);
+    // Chi infinito (ensaio): não gasta, e o chi fica onde estava.
+    Combo.Chi = 40;
+    CONFERIR(ComecarFuria(Furia, Combo, true));
+    PERTO(Furia.Resta, DuracaoDaFuria);
+    Combo.Chi = 30;                                  // gastou num poder: 30 é o novo teto
+    SegurarChiNaFuria(Combo, Furia);
+    Combo.Chi = 34;
+    SegurarChiNaFuria(Combo, Furia);
+    CONFERIR(Combo.Chi == 30);
+    CONFERIR(EncerrarFuria(Furia));                  // morreu nela
+    CONFERIR(!EstaNaFuria(Furia) && FracaoDaFuria(Furia) == 0.f);
+    CONFERIR(!EncerrarFuria(Furia));
 
     CasoAtual = "projétil que volta";
     if (!Eco || !Racha) return;

@@ -215,7 +215,8 @@ private:
     std::vector<PDS::Regras::FArma> Armas;
     std::vector<PDS::Regras::FGolpeFinal> GolpesFinais;
     double UltimoGolpeEm = -1.0e9;
-    void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, FVector Centro);
+    // Quem é a origem do golpe (o crédito das mortes); o Parceiro, se houver, ganha o acerto no combo e nos pontos.
+    void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, TWeakObjectPtr<AActor> Parceiro, FVector Centro);
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;
 

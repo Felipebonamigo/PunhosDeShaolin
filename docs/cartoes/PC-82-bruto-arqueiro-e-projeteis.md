@@ -27,9 +27,11 @@ lançando a caveira.
    peso do corpo), atingido sem cambalear (a armadura), queda.
 2. `BP_Arqueiro` (`arqueiro`): malha do Sombra com arco nas costas e capuz claro. Montagens `flecha` (puxar e
    soltar), `soco1`, atingido; `OssoDoProjetil` na mão da corda.
-3. `BP_Flecha` (filho de `APDSProjetil`): flecha de madeira com rastro curto; `Projeteis["flecha"]` →
-   `BP_Flecha` no `BP_Arqueiro`. Ao acertar, some (não fica cravada: menos objetos em tela).
-4. `BP_Caveira` (filho de `APDSProjetil`): `Projeteis["caveira"]` → `BP_Caveira` no `BP_Feiticeiro` (do PC-13;
+3. `BP_Flecha` (filho de `APDSProjetil`): flecha de madeira com rastro curto; `IntensidadeDaLuz` 0 (a flecha não
+   brilha: sem isso ela leva a luz de fogo do padrão); `Projeteis["flecha"]` → `BP_Flecha` no `BP_Arqueiro`. Ao
+   acertar, some (não fica cravada: menos objetos em tela).
+4. `BP_Caveira` (filho de `APDSProjetil`): luz verde fraca, sem sombra;
+   `Projeteis["caveira"]` → `BP_Caveira` no `BP_Feiticeiro` (do PC-13;
    se o PC-13 ainda não fechou, deixar o `BP_Caveira` pronto e anotar no diário para ligar lá).
 5. Ligar `bruto` → `BP_Bruto` e `arqueiro` → `BP_Arqueiro` no mapa `Inimigos` do `BP_DiretorDaFase` de cada fase
    (e do `L_Treino`).
@@ -37,6 +39,9 @@ lançando a caveira.
    - o log não mostra mais "sem Blueprint para 'bruto'", "'arqueiro'", "'flecha'" nem "'caveira'";
    - os socos leves do Long não interrompem o Bruto; a pancada derruba;
    - o Arqueiro mantém a distância e atira; correndo até ele, ele recua;
+   - esquivando no meio do voo, a flecha passa pelo Long e segue (não estoura nele);
+   - um portão que se mexe, fechado entre os dois, segura a flecha; se o Arqueiro ficar atirando no portão (a IA
+     não olha a linha de visão), anotar no diário;
    - 60 fps com 2 Brutos, 2 Arqueiros e 4 Sombras.
 7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-82/bruto-e-arqueiro.mp4`.
 

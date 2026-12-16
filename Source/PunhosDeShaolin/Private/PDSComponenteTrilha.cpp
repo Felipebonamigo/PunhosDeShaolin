@@ -82,7 +82,7 @@ FSituacaoDaLuta UPDSComponenteTrilha::LerALuta() const
         if (OChefe && OChefe->Combate && OChefe->Combate->EstaVivo())
         {
             S.ChefeNaLuta = true;
-            S.ChefeNaFuria = OChefe->GetEtapaDoChefe() == EPDSEtapaDoChefe::Furia;
+            S.ChefeNaFuria = OChefe->EstaNaFuriaDoChefe();
         }
     }
     return S;

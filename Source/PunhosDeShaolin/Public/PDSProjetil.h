@@ -51,9 +51,13 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
     TObjectPtr<USoundBase> SomDeImpacto;
 
-    // Intensidade média da luz em voo (a luz tremeluz em volta dela).
+    // Intensidade média da luz em voo (a luz tremeluz em volta dela). 0 apaga a luz (flecha, faca, arma jogada).
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil", meta = (ClampMin = "0"))
     float IntensidadeDaLuz = 20000.f;
+
+    // Sombra da luz em voo: cara com vários tiros na tela (e no Switch 2); ligar só no poder que pede (PC-04).
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
+    bool bLuzComSombra = false;
 
     // Tremeluzir da luz: 0 = luz parada; 0,3 = fogo vivo.
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil", meta = (ClampMin = "0", ClampMax = "1"))
@@ -84,6 +88,8 @@ private:
     TArray<TWeakObjectPtr<AActor>> Acertados;
     void Voltar();
     TWeakObjectPtr<UPDSComponenteCombate> Dono;
+    // Qual golpe de quem disparou soltou este tiro: só ele conta como "acertou no golpe" (para emendar).
+    int32 GolpeDeOrigem = INDEX_NONE;
     bool bIniciado = false;
     bool bAcabou = false;
     UPROPERTY(Transient)

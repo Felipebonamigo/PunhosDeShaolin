@@ -45,23 +45,27 @@ APDSProjetil::APDSProjetil()
     Efeito = CreateDefaultSubobject<UNiagaraComponent>(TEXT("Efeito"));
     Efeito->SetupAttachment(Esfera);
 
-    // Luz de fogo: quente, com sombra, para o Lumen pintar o cenário por onde passa.
+    // Luz de fogo: quente, para o Lumen pintar o cenário por onde passa. Sem sombra por padrão (bLuzComSombra).
     Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
     Luz->SetupAttachment(Esfera);
     Luz->SetLightColor(FLinearColor(1.f, 0.45f, 0.15f));
     Luz->SetIntensity(20000.f);
     Luz->SetAttenuationRadius(700.f);
-    Luz->SetCastShadows(true);
+    Luz->SetCastShadows(false);
 }
 
 void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDono, const FVector& Direcao)
 {
     Dados = InDados;
     Dono = InDono;
+    GolpeDeOrigem = InDono ? InDono->GetNumeroDoGolpe() : INDEX_NONE;
     bIniciado = true;
     if (Luz)
     {
+        // Flecha e faca não brilham: com intensidade 0 a luz nem entra na cena.
         Luz->SetIntensity(IntensidadeDaLuz);
+        Luz->SetCastShadows(bLuzComSombra);
+        Luz->SetVisibility(IntensidadeDaLuz > 0.f);
     }
 
     if (AActor* QuemDisparou = InDono ? InDono->GetOwner() : nullptr)
@@ -118,7 +122,7 @@ void APDSProjetil::Tick(float DeltaSeconds)
             return;
         }
     }
-    if (Luz && Tremeluzir > 0.f)
+    if (Luz && Tremeluzir > 0.f && IntensidadeDaLuz > 0.f)
     {
         Relogio += DeltaSeconds;
         const float Ruido = FMath::PerlinNoise1D(Relogio * 12.f);   // -1 a 1
@@ -129,6 +133,20 @@ void APDSProjetil::Tick(float DeltaSeconds)
 void APDSProjetil::QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro, UPrimitiveComponent* OutroComponente,
     int32 IndiceDoCorpo, bool bDeVarredura, const FHitResult& Varredura)
 {
+    // Peça móvel que bloqueia as outras (portão, porta que se mexe): a esfera só a sobrepõe por causa dos vasos, mas
+    // o tiro para nela como na parede. Vaso (quebra e deixa seguir) e lutador ficam com o TentarAcertar; o que voa
+    // pela física (membro cortado, destroço) não segura o tiro.
+    if (Outro && OutroComponente && !Cast<APDSVaso>(Outro) && !Outro->FindComponentByClass<UPDSComponenteCombate>()
+        && !OutroComponente->IsSimulatingPhysics()
+        && OutroComponente->GetCollisionObjectType() == ECC_WorldDynamic
+        && OutroComponente->GetCollisionResponseToChannel(ECC_WorldDynamic) == ECR_Block)
+    {
+        if (bIniciado && !bAcabou)
+        {
+            Explodir(GetActorLocation());
+        }
+        return;
+    }
     TentarAcertar(Outro);
 }
 
@@ -168,7 +186,8 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
         return false;
     }
 
-    if (Dados.Atravessa && Acertados.Contains(Outro))
+    // Quem já levou nesta ida (o que atravessa) ou já se esquivou dele não é acertado de novo.
+    if (Acertados.Contains(Outro))
     {
         return false;
     }
@@ -179,6 +198,12 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     // Intocável (finalizando, renascendo) ou protegido: o fogo bate e não pega, como o golpe de perto. Congelar quem
     // finaliza atrasava a montagem e o roteiro dele, e o par saía de sincronia.
     const bool bPegou = !Resultado.Aparado && !(Resultado.Reacao == EReacao::Aguentou && Resultado.DanoAplicado <= 0.f);
+    // Esquivou (o passo ainda corre): o tiro passa por ele e segue, como o golpe de perto que pega o vento.
+    if (!bPegou && Alvo->GetEstado() == EPDSEstado::Esquivando)
+    {
+        Acertados.Add(Outro);
+        return false;
+    }
     if (bPegou)
     {
         Alvo->Congelar(Dados.Congela);
@@ -186,7 +211,9 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     UPDSComponenteCombate* QuemDisparou = bPegou ? Dono.Get() : nullptr;
     if (QuemDisparou)
     {
-        QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado);
+        // O poder do monge conta como especial no estilo; só o golpe que soltou o tiro vale para emendar.
+        QuemDisparou->RegistrarAcertoSemChi(Outro, Resultado, QuemDisparou->GetNumeroDoGolpe() == GolpeDeOrigem,
+            Dados.Especial);
     }
     // O que atravessa (onda de pedra, bastão) segue em frente; os outros explodem no primeiro.
     if (Dados.Atravessa)
@@ -240,7 +267,9 @@ void APDSProjetil::Explodir(const FVector& Local)
     UWorld* Mundo = GetWorld();
     if (ArmaQueSobra && Mundo)
     {
-        const FTransform Lugar(Local);
+        // A arma volta onde o projétil está (o centro da esfera, fora da parede), não no ponto da batida, que fica
+        // na superfície e a deixava meio enterrada.
+        const FTransform Lugar(GetActorLocation());
         if (APDSArmaNoChao* NoChao = Mundo->SpawnActorDeferred<APDSArmaNoChao>(ArmaQueSobra, Lugar, nullptr, nullptr,
             ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
         {
