@@ -23,6 +23,7 @@ class UPhysicalAnimationComponent;
 class UPDSSubsistemaLuta;
 class APDSInimigo;
 class UAnimMontage;
+class UDamageType;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
@@ -209,6 +210,8 @@ public:
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
+    // Caiu abaixo do fundo do mundo (um buraco sem a armadilha do vão): o comum morre ali, como de qualquer morte.
+    virtual void FellOutOfWorld(const UDamageType& TipoDoDano) override;
     virtual void Tick(float DeltaSeconds) override;
 
 private:

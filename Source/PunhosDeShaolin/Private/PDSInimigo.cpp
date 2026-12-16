@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — o inimigo que luta de volta. Ver PDSInimigo.h.
 #include "PDSInimigo.h"
 #include "PDSCaminhoDoMestre.h"
+#include "PDSArmadilha.h"
 
 #include "AIController.h"
 #include "Camera/PlayerCameraManager.h"
@@ -125,6 +126,18 @@ void APDSInimigo::EndPlay(const EEndPlayReason::Type Motivo)
         AvisarQueOChefeCaiu();
     }
     Super::EndPlay(Motivo);
+}
+
+void APDSInimigo::FellOutOfWorld(const UDamageType& TipoDoDano)
+{
+    // Sem isto, a Unreal o destruía sem AoMorrer: nem pontos, nem item, nem estatística, nem bestiário. O chefe é
+    // tratado no EndPlay (a barra e a fase não ficam esperando por ele).
+    if (Combate && Combate->EstaVivo() && !Combate->EhChefe())
+    {
+        Combate->PerderIntocavel();
+        Combate->ReceberGolpe(GolpeDoCenario(100000.f, ENatureza::Pancada), this);
+    }
+    Super::FellOutOfWorld(TipoDoDano);
 }
 
 void APDSInimigo::AplicarTabela()

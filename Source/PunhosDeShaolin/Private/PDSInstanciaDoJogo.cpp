@@ -103,6 +103,15 @@ public:
         return Dona && Dona->OuviuTecla(InKeyEvent);
     }
 
+    virtual bool HandleKeyUpEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
+    {
+        if (UPDSInstanciaDoJogo* Dona = Instancia.Get())
+        {
+            Dona->SoltouTecla(InKeyEvent);
+        }
+        return false;
+    }
+
     virtual bool HandleAnalogInputEvent(FSlateApplication& SlateApp, const FAnalogInputEvent& InAnalogInputEvent) override
     {
         UPDSInstanciaDoJogo* Dona = Instancia.Get();
@@ -677,7 +686,7 @@ EPDSDificuldade UPDSInstanciaDoJogo::GetDificuldade() const
     return ParaDificuldade(Progresso.Dificuldade);
 }
 
-void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
+void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio, EPDSArena Arena)
 {
     Escolha = FEscolha();
     FaseDeInicio = Inicio;
@@ -685,6 +694,11 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
     bNovoJogoPendente = false;
     FaseVencidaAgora = 0;
     bFaseAvulsa = false;
+    // Uma escolha nova é uma partida nova: o modo da arena de antes não passa para ela.
+    bDesafioDoDia = false;
+    bDesafioDosQuatro = false;
+    ArenaDaEscolha = Arena;
+    DiaDaEscolha = Hoje();
     for (bool& Tem : bTemSalvo) { Tem = false; }
     bVenceu = false;
     bEscolhaAberta = true;
@@ -701,6 +715,18 @@ void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre)
     bMestreDoNovoJogo = bCaminhoDoMestre;
     bNovoJogoPendente = true;
     bPrologoPendente = true;
+}
+
+bool UPDSInstanciaDoJogo::EscolherParaArena(EPDSArena Arena)
+{
+    if (Arena == EPDSArena::Nenhuma
+        || (Arena == EPDSArena::DesafioDoDia && TabelaDeModificadores.empty())
+        || (Arena == EPDSArena::DesafioDosQuatro && !DesafioDosQuatroLiberado()))
+    {
+        return false;
+    }
+    PrepararEscolha(FaseDaSobrevivencia, Arena);
+    return true;
 }
 
 bool UPDSInstanciaDoJogo::ConsumirPrologo()
@@ -1109,10 +1135,16 @@ bool UPDSInstanciaDoJogo::OuviuTecla(const FKeyEvent& Evento)
     const FKey Tecla = Evento.GetKey();
     const bool bDoControle = Tecla.IsGamepadKey();
     const int32 Usuario = static_cast<int32>(Evento.GetUserIndex());
+    const FTeclaNaEscolha DaTecla = TeclaNaEscolha(TCHAR_TO_UTF8(*Tecla.GetFName().ToString()), TeclasFixas.ConfirmarADireita);
+    // O confirmar seguro de qualquer aparelho (os créditos andam mais rápido).
+    if (DaTecla.Comando == EComandoDaEscolha::Confirmar)
+    {
+        ConfirmarSegurados.AddUnique(TPair<int32, FKey>(Usuario, Tecla));
+    }
     FTeclaNaEscolha Lida;
     if (bEscolhaAberta && !Evento.IsRepeat())
     {
-        Lida = TeclaNaEscolha(TCHAR_TO_UTF8(*Tecla.GetFName().ToString()), TeclasFixas.ConfirmarADireita);
+        Lida = DaTecla;
     }
     // Quem chega e confirma no controle 0, com o 0 no teclado: vale o que o 0 usava antes desta tecla.
     const bool bNovato = bDoControle && Usuario == 0 && Lida.Comando == EComandoDaEscolha::Confirmar
@@ -1129,11 +1161,21 @@ bool UPDSInstanciaDoJogo::OuviuTecla(const FKeyEvent& Evento)
             UltimoUsoDoControleZero = Agora;
         }
     }
+    // As iniciais do placar na tela: as letras de qualquer jogador (segurar o direcional passa as letras).
+    if (bIniciaisNaTela && bEscrevendoIniciais && DaTecla.Comando != EComandoDaEscolha::Nenhum)
+    {
+        return ComandarIniciais(JogadorDoAparelho(Usuario, bDoControle, DaTecla.DoWasd), DaTecla.Comando, Evento.IsRepeat());
+    }
     if (Lida.Comando == EComandoDaEscolha::Nenhum)
     {
         return false;
     }
     return ComandarEscolha(bNovato ? 1 : JogadorDoAparelho(Usuario, bDoControle, Lida.DoWasd), Lida.Comando, bNovato);
+}
+
+void UPDSInstanciaDoJogo::SoltouTecla(const FKeyEvent& Evento)
+{
+    ConfirmarSegurados.Remove(TPair<int32, FKey>(static_cast<int32>(Evento.GetUserIndex()), Evento.GetKey()));
 }
 
 bool UPDSInstanciaDoJogo::OuviuEixo(const FAnalogInputEvent& Evento)
@@ -1145,7 +1187,9 @@ bool UPDSInstanciaDoJogo::OuviuEixo(const FAnalogInputEvent& Evento)
     {
         UltimoUsoDoControleZero = FPlatformTime::Seconds();
     }
-    if (!bEscolhaAberta || Tecla != EKeys::Gamepad_LeftX || Usuario < 0 || Usuario >= PDS::Regras::MaximoDeJogadores)
+    const bool bNasIniciais = bIniciaisNaTela && bEscrevendoIniciais;
+    if ((!bEscolhaAberta && !bNasIniciais) || Tecla != EKeys::Gamepad_LeftX || Usuario < 0
+        || Usuario >= PDS::Regras::MaximoDeJogadores)
     {
         return false;
     }
@@ -1161,8 +1205,12 @@ bool UPDSInstanciaDoJogo::OuviuEixo(const FAnalogInputEvent& Evento)
         return false;
     }
     Inclinado = true;
-    return ComandarEscolha(JogadorDoAparelho(Usuario, true, false),
-        Valor > 0.f ? EComandoDaEscolha::Direita : EComandoDaEscolha::Esquerda, false);
+    const EComandoDaEscolha Comando = Valor > 0.f ? EComandoDaEscolha::Direita : EComandoDaEscolha::Esquerda;
+    if (bNasIniciais)
+    {
+        return ComandarIniciais(JogadorDoAparelho(Usuario, true, false), Comando, false);
+    }
+    return ComandarEscolha(JogadorDoAparelho(Usuario, true, false), Comando, false);
 }
 
 void UPDSInstanciaDoJogo::OuviuClique()
@@ -1227,10 +1275,11 @@ FName UPDSInstanciaDoJogo::GetMonge(int32 Jogador) const
 
 const FLutador* UPDSInstanciaDoJogo::AcharLutadorDaTabela(FName IdDoLutador) const
 {
-    const std::string Id(TCHAR_TO_UTF8(*IdDoLutador.ToString().ToLower()));
+    // Sem diferenciar maiúsculas: os ids da tabela têm maiúscula no meio ("loboRaiz", "mestreSombra").
+    const std::string Id(TCHAR_TO_UTF8(*IdDoLutador.ToString()));
     for (const FLutador& L : LutadoresDoBestiario)
     {
-        if (L.Id == Id)
+        if (MesmoId(L.Id, Id))
         {
             return &L;
         }
@@ -1263,6 +1312,16 @@ bool UPDSInstanciaDoJogo::ComecarLuta()
     }
     // A escolha fecha aqui, mesmo se a fase não abrir: o ouvido das teclas não pode ficar com o Enter do menu.
     bEscolhaAberta = false;
+    // A escolha aberta para uma arena abre a arena (cada Abrir conta a partida).
+    const EPDSArena Arena = ArenaDaEscolha;
+    ArenaDaEscolha = EPDSArena::Nenhuma;
+    switch (Arena)
+    {
+    case EPDSArena::Sobrevivencia:    return AbrirSobrevivencia();
+    case EPDSArena::DesafioDoDia:     return AbrirDesafioDoDiaEm(DiaDaEscolha);
+    case EPDSArena::DesafioDosQuatro: return AbrirDesafioDosQuatro();
+    default: break;
+    }
     if (bNovoJogoPendente)
     {
         bNovoJogoPendente = false;
@@ -1327,6 +1386,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
     FaseVencidaAgora = 0;
     FaseAtual = Fase;
     FecharIniciais();
+    bEntradaParaMostrar = false;     // outra partida começou: o menu não mostra o placar da de antes
     LimparMostrador(MostradorDeDicas);
     AplicarControles();
     SortearFraseDoCarregamento(Fase, UTF8_TO_TCHAR(Linha->Nome.c_str()));
@@ -1348,6 +1408,7 @@ void UPDSInstanciaDoJogo::IrParaMenu()
     bDesafioDoDia = false;
     bDesafioDosQuatro = false;
     bFaseAvulsa = false;
+    ArenaDaEscolha = EPDSArena::Nenhuma;
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
     ComecarCreditos();
@@ -1371,6 +1432,8 @@ void UPDSInstanciaDoJogo::FecharIniciais()
         Progresso.Placar.UltimasIniciais = EditorDeIniciais.Letras;
     }
     bEscrevendoIniciais = false;
+    bIniciaisNaTela = false;
+    DonoDasIniciais = -1;
     PosicaoEmEdicao = -1;
     EditorDeIniciais = FEditorDeIniciais();
     Salvar();
@@ -1501,6 +1564,9 @@ bool UPDSInstanciaDoJogo::RegistrarFimDeJogo(int64 Pontos)
 
 int32 UPDSInstanciaDoJogo::AnotarNoPlacar(EPDSModoDoPlacar Modo, int64 Pontos, int32 Alcance)
 {
+    // Uma edição ainda aberta (não devia haver) fecha antes: a posição dela mudaria com a linha nova, e as iniciais
+    // dela são as últimas usadas da linha nova.
+    FecharIniciais();
     FLinhaDoPlacar Linha;
     Linha.Iniciais = Progresso.Placar.UltimasIniciais;
     Linha.Pontos = Pontos;
@@ -1519,10 +1585,17 @@ int32 UPDSInstanciaDoJogo::AnotarNoPlacar(EPDSModoDoPlacar Modo, int64 Pontos, i
     {
         return -1;
     }
+    // Sem tela que ouça (o WBP_Iniciais ainda não montado), a linha fica com as últimas iniciais: quem espera as
+    // iniciais (a ida ao menu depois da vitória) não espera para sempre.
     EditorDeIniciais = ComecarIniciais(Progresso.Placar.UltimasIniciais);
-    bEscrevendoIniciais = true;
+    bEscrevendoIniciais = AoEntrarNoPlacar.IsBound();
+    bIniciaisNaTela = false;
+    DonoDasIniciais = -1;
     ModoEmEdicao = Modo;
     PosicaoEmEdicao = Posicao;
+    bEntradaParaMostrar = true;
+    ModoParaMostrar = Modo;
+    PosicaoParaMostrar = Posicao;
     Salvar();
     AoEntrarNoPlacar.Broadcast(Modo, Posicao);
     return Posicao;
@@ -1570,7 +1643,6 @@ void UPDSInstanciaDoJogo::MudarLetraDoPlacar(int32 Passo)
         return;
     }
     MudarLetra(EditorDeIniciais, Passo >= 0 ? 1 : -1);
-    EscreverIniciaisNaLinha();
     AoMudarIniciais.Broadcast();
 }
 
@@ -1581,10 +1653,13 @@ bool UPDSInstanciaDoJogo::ConfirmarLetraDoPlacar()
         return true;
     }
     ConfirmarLetra(EditorDeIniciais);
-    EscreverIniciaisNaLinha();
     if (EditorDeIniciais.Pronto)
     {
+        // Só agora as letras vão para a linha: fechar o jogo no meio (o salvo do Shutdown) deixa as de antes.
+        EscreverIniciaisNaLinha();
         bEscrevendoIniciais = false;
+        bIniciaisNaTela = false;
+        DonoDasIniciais = -1;
         Progresso.Placar.UltimasIniciais = EditorDeIniciais.Letras;
         Salvar();
     }
@@ -1599,6 +1674,67 @@ void UPDSInstanciaDoJogo::VoltarLetraDoPlacar()
         VoltarLetra(EditorDeIniciais);
         AoMudarIniciais.Broadcast();
     }
+}
+
+void UPDSInstanciaDoJogo::MostrarIniciais()
+{
+    if (!bEscrevendoIniciais)
+    {
+        return;
+    }
+    bIniciaisNaTela = true;
+    InicioDasIniciais = FPlatformTime::Seconds();
+    DonoDasIniciais = -1;
+}
+
+bool UPDSInstanciaDoJogo::ConsumirEntradaNoPlacar(EPDSModoDoPlacar& Modo, int32& Posicao)
+{
+    Modo = ModoParaMostrar;
+    Posicao = PosicaoParaMostrar;
+    const bool bTinha = bEntradaParaMostrar;
+    bEntradaParaMostrar = false;
+    return bTinha;
+}
+
+bool UPDSInstanciaDoJogo::ComandarIniciais(int32 Jogador, EComandoDaEscolha Comando, bool bRepeticao)
+{
+    // O primeiro meio segundo da tela não conta (nem escolhe quem escreve).
+    constexpr double EsperaDasIniciais = 0.5;
+    if (Jogador < 0 || Jogador >= PDS::Regras::MaximoDeJogadores
+        || FPlatformTime::Seconds() - InicioDasIniciais < EsperaDasIniciais)
+    {
+        return true;
+    }
+    // Um escreve por vez: o primeiro que mexe fica com as letras até o fim.
+    if (DonoDasIniciais < 0)
+    {
+        DonoDasIniciais = Jogador;
+    }
+    if (Jogador != DonoDasIniciais)
+    {
+        return true;
+    }
+    switch (Comando)
+    {
+    case EComandoDaEscolha::Confirmar:
+        if (!bRepeticao)
+        {
+            ConfirmarLetraDoPlacar();
+        }
+        break;
+    case EComandoDaEscolha::Voltar:
+        if (!bRepeticao)
+        {
+            VoltarLetraDoPlacar();
+        }
+        break;
+    case EComandoDaEscolha::TrajeAcima:
+    case EComandoDaEscolha::Direita:     MudarLetraDoPlacar(1); break;
+    case EComandoDaEscolha::TrajeAbaixo:
+    case EComandoDaEscolha::Esquerda:    MudarLetraDoPlacar(-1); break;
+    default: break;
+    }
+    return true;
 }
 
 EPDSMedalha UPDSInstanciaDoJogo::RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde)
@@ -1870,13 +2006,32 @@ FData UPDSInstanciaDoJogo::Hoje()
     return Data;
 }
 
+FData UPDSInstanciaDoJogo::DiaEmVista() const
+{
+    // Na partida, o dia que ela joga (mesmo depois da meia-noite); na escolha aberta para o desafio, o dia em que ela
+    // abriu (o que o menu mostrou); fora disso, hoje.
+    if (bDesafioDoDia)
+    {
+        return DiaDoDesafio;
+    }
+    if (bEscolhaAberta && ArenaDaEscolha == EPDSArena::DesafioDoDia)
+    {
+        return DiaDaEscolha;
+    }
+    return Hoje();
+}
+
 bool UPDSInstanciaDoJogo::AbrirDesafioDoDia()
+{
+    return AbrirDesafioDoDiaEm(Hoje());
+}
+
+bool UPDSInstanciaDoJogo::AbrirDesafioDoDiaEm(const FData& Dia)
 {
     if (TabelaDeModificadores.empty())
     {
         return false;
     }
-    const FData Dia = Hoje();
     EfeitoDoDia = SomarModificadores(ModificadoresDoDia(TabelaDeModificadores, Dia));
     if (!AbrirSobrevivencia())
     {
@@ -1890,7 +2045,7 @@ bool UPDSInstanciaDoJogo::AbrirDesafioDoDia()
 TArray<FPDSModificador> UPDSInstanciaDoJogo::GetModificadoresDeHoje() const
 {
     TArray<FPDSModificador> Saida;
-    for (const FModificador& M : ModificadoresDoDia(TabelaDeModificadores, Hoje()))
+    for (const FModificador& M : ModificadoresDoDia(TabelaDeModificadores, DiaEmVista()))
     {
         FPDSModificador Novo;
         Novo.Id = FName(UTF8_TO_TCHAR(M.Id.c_str()));
@@ -1903,12 +2058,12 @@ TArray<FPDSModificador> UPDSInstanciaDoJogo::GetModificadoresDeHoje() const
 
 int64 UPDSInstanciaDoJogo::GetRecordeDeHojeEmOndas() const
 {
-    return RecordeDeHoje(Progresso.DesafioDoDia, Hoje()).Ondas;
+    return RecordeDeHoje(Progresso.DesafioDoDia, DiaEmVista()).Ondas;
 }
 
 int64 UPDSInstanciaDoJogo::GetRecordeDeHojeEmPontos() const
 {
-    return RecordeDeHoje(Progresso.DesafioDoDia, Hoje()).Pontos;
+    return RecordeDeHoje(Progresso.DesafioDoDia, DiaEmVista()).Pontos;
 }
 
 bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
@@ -2188,6 +2343,8 @@ void UPDSInstanciaDoJogo::QuandoForParaOFundo()
 {
     // O console pode fechar o jogo dormindo sem avisar de novo: o progresso vai já.
     SalvarNaHora(true);
+    // As teclas soltas enquanto dormia não chegam: os créditos não ficam acelerados para sempre.
+    ConfirmarSegurados.Reset();
 }
 
 void UPDSInstanciaDoJogo::Medir(FName Medida, int64 Quanto)
@@ -2605,13 +2762,15 @@ void UPDSInstanciaDoJogo::AnotarNoBestiario(FName IdDoLutador)
     // Só na memória, como as outras contagens: grava na próxima passagem de fase.
     if (const FFichaDoBestiario* Ficha = AcharFicha(TabelaDoBestiario, Id))
     {
-        if (DicaAcabouDeAparecer(*Ficha, Progresso.Bestiario))
-        {
-            AoMudarBestiario.Broadcast(IdDoLutador, EPDSEstadoDaFicha::ComDica);
-        }
-        else if (bNova)
+        // A ficha nova vem primeiro, mesmo quando já chega com a dica (a do Feiticeiro, que pede uma derrota só): o
+        // aviso diz "Novo no bestiário", e a ficha aberta já mostra a dica.
+        if (bNova)
         {
             AoMudarBestiario.Broadcast(IdDoLutador, EPDSEstadoDaFicha::Revelada);
+        }
+        else if (DicaAcabouDeAparecer(*Ficha, Progresso.Bestiario))
+        {
+            AoMudarBestiario.Broadcast(IdDoLutador, EPDSEstadoDaFicha::ComDica);
         }
     }
     if (bNova)
@@ -2673,10 +2832,18 @@ bool UPDSInstanciaDoJogo::AbrirDesafioDosQuatro()
 
 bool UPDSInstanciaDoJogo::RegistrarDesafioDosQuatro(bool bVitoria, int32 Chefes, float Tempo)
 {
-    const bool bRecorde = PDS::Regras::RegistrarDesafioDosQuatro(Progresso.Quatro, bVitoria, Chefes, Tempo);
+    // "Melhor tempo!" só quando bate um tempo de antes, como nas fases: a primeira vitória não tem o que bater.
+    const bool bTinhaTempo = Progresso.Quatro.MelhorTempo > 0;
+    const bool bRecorde = PDS::Regras::RegistrarDesafioDosQuatro(Progresso.Quatro, bVitoria, Chefes, Tempo) && bTinhaTempo;
     Salvar();
     ConferirAgora();
     return bRecorde;
+}
+
+FName UPDSInstanciaDoJogo::GetChefeDoDesafio(int32 Numero) const
+{
+    const std::string Id = ChefeDoDesafio(Numero - 1);
+    return Id.empty() ? NAME_None : FName(UTF8_TO_TCHAR(Id.c_str()));
 }
 
 TArray<FPDSItemDosCreditos> UPDSInstanciaDoJogo::GetCreditos() const
@@ -2787,6 +2954,7 @@ float UPDSInstanciaDoJogo::GetPosicaoDosCreditos(float AlturaDaTela) const
 void UPDSInstanciaDoJogo::ComecarCreditos()
 {
     RolagemDosCreditos = FRolagem();
+    ConfirmarSegurados.Reset();
 }
 
 bool UPDSInstanciaDoJogo::AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela)

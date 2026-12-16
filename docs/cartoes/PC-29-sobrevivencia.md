@@ -34,9 +34,10 @@ entre as ondas e a tela de fim com "recorde novo".
    o `BP_DiretorDaFase` de Fase 10 e `bSobrevivencia` ligado, braseiros e um sino de armadilha. O chão vai 6 m além
    de cada lado da arena (36 m ao todo, o diretor no começo): é por ali que os inimigos entram, e a câmera, presa na
    arena, mostra só o começo desse chão. Os `PlayerStart` ficam no meio, a uns 18 m do diretor.
-3. Menu: "Sobrevivência" abaixo de "História", mostrando o recorde (ondas e pontos); chama `AbrirSobrevivencia`.
-   A tela da escolha dos monges (PC-09) lembra qual modo a abriu e chama `AbrirSobrevivencia`, `AbrirDesafioDoDia`
-   ou `AbrirDesafioDosQuatro` no lugar do `ComecarLuta` (que abriria a fase 1).
+3. Menu: "Sobrevivência" abaixo de "História", mostrando o recorde (ondas e pontos); chama
+   `EscolherParaArena(Sobrevivencia)` e abre a tela da escolha dos monges (PC-09), que no fim chama `ComecarLuta`
+   como sempre: a instância lembra a arena e abre a Sobrevivência, o desafio do dia ou o Desafio dos Quatro (revisão
+   de 16/12/2026; antes nada abria a escolha para as arenas). O `AbrirSobrevivencia` direto fica para o "de novo".
 4. HUD: "Onda N" grande no `AoOndaComecar`, a contagem do descanso (`GetDescansoQueFalta`) e, no
    `AoFimDaSobrevivencia`, a tela de fim com as ondas, os pontos e "recorde novo" quando for o caso. Aqui o
    `GetOnda` e o `GetTotalDeOndas` dão 0: o HUD usa `GetOndaDaSobrevivencia`, e o `AoOndaVencida` (total 0) não

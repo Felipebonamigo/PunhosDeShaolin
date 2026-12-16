@@ -13,17 +13,26 @@ um botão acelera; no fim, volta ao menu. O mesmo pelo item "Créditos".
   rápido). 3412 conferências.
 - `Data/Creditos.csv`: a equipe. **O Felipe confere como quer o próprio nome** (está só "Felipe").
 - `Tools/gerar-creditos.py` escreve `Data/CreditosDeTerceiros.csv` com cada linha de `docs/licencas.csv` que tem a
-  coluna `credito` preenchida. O teste do núcleo falha se o gerado estiver atrasado em relação à tabela.
+  coluna `credito` preenchida. O teste do núcleo falha se o gerado estiver atrasado em relação à tabela (nome e papel
+  de cada linha) ou se uma licença CC BY estiver sem o crédito; o script também recusa esse caso.
 - `UPDSInstanciaDoJogo`: `GetCreditos` (itens com a altura de cada um), `ComecarCreditos`, `AvancarCreditos`,
   `GetSubidaDosCreditos`.
+- Revisão de 16/12/2026, já no código:
+  - `AlguemSegurandoConfirmar`: algum jogador segura o confirmar (o ouvido das teclas ouve todos os aparelhos; no
+    menu, só o jogador 1 tem um controle da Unreal); começa solto a cada `ComecarCreditos`, e o confirmar que abriu
+    os créditos não acelera até ser apertado de novo;
+  - o teste confere cada crédito de terceiros (nome e papel, na ordem), não só quantos são.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Creditos`: uma caixa vertical com os itens de `GetCreditos` (seção maior e dourada; nome com o papel em
    letra menor ao lado ou embaixo). No Construct, `ComecarCreditos` (sem ele a segunda abertura fica parada no fim).
-   O topo da lista fica em Y = `GetPosicaoDosCreditos(1080)` (começa abaixo da tela); no Tick, `AvancarCreditos` com o
-   botão de confirmar segurado; quando devolver verdadeiro, volta ao menu (`IrParaMenu`). Fundo: um cenário do jogo
-   em câmera lenta, ou preto.
+   O topo da lista fica em Y = `GetPosicaoDosCreditos(1080)` (começa abaixo da tela); no Tick,
+   `AvancarCreditos(InDeltaTime, AlguemSegurandoConfirmar())`, com o delta do Tick do widget (o do mundo muda com a
+   câmera lenta do fundo). Cada item numa SizeBox com a `Altura` dele (mais alto, a lista acabaria antes de a última
+   linha sair da tela). Quando devolver verdadeiro: depois do final, volta ao menu (`IrParaMenu`); pelo item do menu,
+   basta tirar o widget. Fundo: um cenário do jogo em câmera lenta, ou preto. Enquanto `docs/licencas.csv` não tiver
+   crédito, a seção de terceiros não aparece.
 3. No `WBP_Menu`, quando `ConsumirVitoria` for verdadeiro (PC-09), abrir `WBP_Creditos` logo depois da tela de
    vitória: só a história vencida chega lá (a fase 4 avulsa não toca o final nem rola os créditos). No menu, um item
    "Créditos".

@@ -282,6 +282,7 @@ void APDSProjetil::Explodir(const FVector& Local)
         {
             NoChao->IdDaArma = IdDaArmaQueSobra;
             NoChao->Usos = UsosDaArmaQueSobra;
+            NoChao->bCaida = true;
             NoChao->FinishSpawning(Lugar);
         }
     }

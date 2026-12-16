@@ -3789,14 +3789,50 @@ void Creditos()
     const std::vector<FLinhaDosCreditos> Terceiros = LerCreditos(LerArquivo("Data/CreditosDeTerceiros.csv"), Erros);
     CONFERIR(Erros.empty());
     CONFERIR(!Equipe.empty());
-    // O gerado está em dia com docs/licencas.csv: um crédito para cada asset com a coluna "credito" preenchida.
-    std::vector<std::string> Cabecalho;
-    size_t ComCredito = 0;
-    for (const FLinhaCsv& Linha : LerCsv(LerArquivo("docs/licencas.csv"), Cabecalho, Erros))
+    // O gerado está em dia com docs/licencas.csv (Tools/gerar-creditos.py): na ordem, um crédito para cada asset com
+    // a coluna "credito" preenchida, com o mesmo nome e o papel "asset (licença)". E toda licença CC BY tem o crédito
+    // (é a atribuição que ela pede).
+    {
+        const auto Aparado = [](const std::string& T)
+        {
+            const size_t Ini = T.find_first_not_of(" \t\r\n");
+            const size_t Fim = T.find_last_not_of(" \t\r\n");
+            return Ini == std::string::npos ? std::string() : T.substr(Ini, Fim - Ini + 1);
+        };
+        std::vector<std::string> Cabecalho;
+        const std::vector<FLinhaCsv> Licencas = LerCsv(LerArquivo("docs/licencas.csv"), Cabecalho, Erros);
+        CONFERIR(Erros.empty());
+        int ColAsset = -1, ColLicenca = -1, ColCredito = -1;
         for (size_t c = 0; c < Cabecalho.size(); ++c)
-            if (Cabecalho[c] == "credito" && !Linha.Campos[c].empty()) ++ComCredito;
-    CONFERIR(Erros.empty());
-    CONFERIR(Terceiros.size() == ComCredito);
+        {
+            if (Cabecalho[c] == "asset") ColAsset = static_cast<int>(c);
+            if (Cabecalho[c] == "licenca") ColLicenca = static_cast<int>(c);
+            if (Cabecalho[c] == "credito") ColCredito = static_cast<int>(c);
+        }
+        CONFERIR(ColAsset >= 0 && ColLicenca >= 0 && ColCredito >= 0);
+        size_t Proximo = 0;
+        for (const FLinhaCsv& Linha : Licencas)
+        {
+            if (ColAsset < 0 || ColLicenca < 0 || ColCredito < 0) break;
+            const auto Campo = [&](int Col)
+            {
+                return static_cast<size_t>(Col) < Linha.Campos.size() ? Aparado(Linha.Campos[static_cast<size_t>(Col)]) : std::string();
+            };
+            const std::string Credito = Campo(ColCredito), Asset = Campo(ColAsset), Licenca = Campo(ColLicenca);
+            std::string Prefixo = Licenca.substr(0, 5);
+            for (char& Ch : Prefixo) Ch = static_cast<char>(std::toupper(static_cast<unsigned char>(Ch)));
+            if (Prefixo == "CC BY") CONFERIR(!Credito.empty());
+            if (Credito.empty()) continue;
+            CONFERIR(Proximo < Terceiros.size());
+            if (Proximo < Terceiros.size())
+            {
+                CONFERIR(Terceiros[Proximo].Nome == Credito);
+                CONFERIR(Terceiros[Proximo].Papel == (Licenca.empty() ? Asset : Asset + " (" + Licenca + ")"));
+            }
+            ++Proximo;
+        }
+        CONFERIR(Terceiros.size() == Proximo);
+    }
     for (const FLinhaDosCreditos& L : Terceiros) CONFERIR(L.Secao == "Recursos de terceiros");
 
     std::vector<std::string> ErrosRuins;

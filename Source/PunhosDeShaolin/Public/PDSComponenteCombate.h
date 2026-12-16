@@ -62,6 +62,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuicar, bool, bParede);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessarArma, FName, Arma);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarCorrida, bool, bCorrendo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoGolpeEmDupla, AActor*, Alvo, int32, Corrente, bool, bLancou);
 
@@ -398,9 +399,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate|Arma")
     FPDSAoMudarArma AoMudarArma;
 
-    // A arma acabou (no último uso ou ao se espatifar no arremesso): lascas, cacos, som.
+    // A arma acabou na mão (no último uso): lascas, cacos, som. A que se espatifa no arremesso não chama isto (os
+    // cacos saem onde ela bate: o efeito de impacto do Blueprint do projétil dela, em Projeteis).
     UPROPERTY(BlueprintAssignable, Category = "Combate|Arma")
     FPDSAoQuebrarArma AoQuebrarArma;
+
+    // A arma saiu da mão arremessada (antes do AoMudarArma vazio): a animação do arremesso.
+    UPROPERTY(BlueprintAssignable, Category = "Combate|Arma")
+    FPDSAoArremessarArma AoArremessarArma;
 
     // Até onde (cm) o agarrar alcança uma arma no chão.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Arma", meta = (ClampMin = "0"))

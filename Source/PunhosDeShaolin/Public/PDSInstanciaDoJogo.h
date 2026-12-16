@@ -219,9 +219,20 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool EscolhaPronta() const;
 
-    // Com a escolha pronta, abre a fase de onde o jogo começa (Novo jogo: 1; Continuar: a alcançada).
+    // Com a escolha pronta, abre a fase de onde o jogo começa (Novo jogo: 1; Continuar: a alcançada) ou a arena que
+    // abriu a escolha (EscolherParaArena).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     bool ComecarLuta();
+
+    // Abre a escolha dos monges para uma arena (o item do menu chama isto e abre o WBP_Selecao): o ComecarLuta abre
+    // a Sobrevivência, o desafio do dia (com os modificadores do dia em que a escolha abriu) ou o Desafio dos Quatro.
+    // Falso se a arena não está liberada (o dos Quatro antes de vencer a história; o do dia sem a tabela).
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
+    bool EscolherParaArena(EPDSArena Arena);
+
+    // A arena que a escolha aberta vai abrir (Nenhuma: a história).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    EPDSArena GetArenaDaEscolha() const { return ArenaDaEscolha; }
 
     // Id do monge do jogador ("long", "shen"); vazio para quem não entrou.
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
@@ -282,6 +293,7 @@ public:
     // A tela da escolha ouve cada aparelho por aqui (o menu não tem um jogador da Unreal para cada controle): o
     // ouvido das teclas chama antes da interface e do jogo. Verdadeiro: a tecla foi usada (a interface não a vê).
     bool OuviuTecla(const FKeyEvent& Evento);
+    void SoltouTecla(const FKeyEvent& Evento);
     bool OuviuEixo(const FAnalogInputEvent& Evento);
     // Um clique do mouse conta como o jogador 0 no teclado.
     void OuviuClique();
@@ -405,10 +417,17 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
     int32 GetMaisLongeNosQuatro() const { return Progresso.Quatro.MaisLonge; }
 
-    // O diretor chama no fim (vencendo ou sem vidas). Devolve verdadeiro se é melhor tempo novo.
+    // O diretor chama no fim (vencendo ou sem vidas). Devolve verdadeiro se bateu o melhor tempo de antes (a primeira
+    // vitória não é "melhor tempo!").
     bool RegistrarDesafioDosQuatro(bool bVitoria, int32 Chefes, float Tempo);
 
-    // Os de hoje (a tela do menu mostra antes de entrar).
+    // O id do chefe N (1 a 4) do desafio, na ordem; None fora disso. Para o menu ("chegou ao Gigante": o chefe
+    // GetMaisLongeNosQuatro + 1) e o fim ("caiu no 3º": o chefe Chefes + 1), com GetNomeDoLutador.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Desafio dos Quatro")
+    FName GetChefeDoDesafio(int32 Numero) const;
+
+    // Os de hoje (a tela do menu mostra antes de entrar). Com a escolha aberta para o desafio do dia, os do dia em
+    // que ela abriu; na partida, os que ela está jogando (mesmo depois da meia-noite).
     UFUNCTION(BlueprintPure, Category = "Jogo|Desafio do dia")
     TArray<FPDSModificador> GetModificadoresDeHoje() const;
 
@@ -439,6 +458,12 @@ public:
     // A tela chama a cada quadro; segurar um botão acelera. Devolve verdadeiro no quadro em que a lista acaba.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Créditos")
     bool AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela = 1080.f);
+
+    // Algum jogador segura o confirmar (o mesmo da escolha: o da plataforma no controle, Enter/espaço, J): o bSegurando
+    // do AvancarCreditos. O menu só tem o jogador 1 na Unreal; isto ouve todos os aparelhos. Começa solto a cada
+    // ComecarCreditos (o confirmar que abriu os créditos não acelera até ser apertado de novo).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
+    bool AlguemSegurandoConfirmar() const { return ConfirmarSegurados.Num() > 0; }
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Créditos")
     float GetSubidaDosCreditos() const { return RolagemDosCreditos.Subiu; }
@@ -553,6 +578,11 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Fases")
     bool ConsumirVitoria();
 
+    // A história acabou de ser vencida e a fase ainda está aberta (o resultado e a cena final): a pausa não abre,
+    // porque recomeçar a última fase contaria a vitória duas vezes (placar, vitórias, final).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Fases")
+    bool VenceuAHistoriaAgora() const { return bVenceu && FaseAtual > 0; }
+
     // ── Opções (WBP_Opcoes) ─────────────────────────────────────────────────────────────
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     FPDSOpcoes GetOpcoes() const;
@@ -619,8 +649,9 @@ protected:
 public:
     // ── Placar local (Nucleo/PDSPlacar.h) ───────────────────────────────────────────────
     // A partida acabou: os pontos do grupo entram no placar se passarem do décimo. A linha entra já com as últimas
-    // iniciais; o AoEntrarNoPlacar abre o WBP_Iniciais, que muda as letras com as funções abaixo. Devolve a posição
-    // (0 a 9) ou -1.
+    // iniciais; o AoEntrarNoPlacar abre o WBP_Iniciais, que muda as letras com as funções abaixo. Sem ninguém ouvindo
+    // o AoEntrarNoPlacar, a linha fica com as últimas iniciais e a edição nem abre (a partida não espera por uma tela
+    // que não existe). Devolve a posição (0 a 9) ou -1.
     int32 AnotarNoPlacar(EPDSModoDoPlacar Modo, int64 Pontos, int32 Alcance);
 
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Placar")
@@ -636,6 +667,17 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
     bool EstaEscrevendoIniciais() const { return bEscrevendoIniciais; }
 
+    // O WBP_Iniciais chama no Construct, já na tela: daí em diante o ouvido das teclas passa as letras de qualquer
+    // jogador (o primeiro que mexer fica com elas até o fim; os outros não mexem). Os apertos do primeiro meio
+    // segundo não contam (quem vinha martelando o soco não confirma as três letras sem ver).
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
+    void MostrarIniciais();
+
+    // A linha que a última partida pôs no placar, uma vez: o menu chama ao chegar e abre o WBP_Placar na aba do modo,
+    // com a linha da posição piscando. Falso se a partida não entrou no placar, ou se outra partida já começou.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
+    bool ConsumirEntradaNoPlacar(EPDSModoDoPlacar& Modo, int32& Posicao);
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
     FString GetIniciaisEmEdicao() const;
 
@@ -643,7 +685,8 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Placar")
     int32 GetLetraEmEdicao() const { return EditorDeIniciais.Cursor; }
 
-    // Direcional para cima e para baixo: +1 ou -1.
+    // Direcional para cima e para baixo: +1 ou -1. A letra só vai para a linha do placar com a terceira confirmada
+    // (ou ao sair do mapa com a tela aberta): fechar o jogo no meio deixa as iniciais de antes.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Placar")
     void MudarLetraDoPlacar(int32 Passo);
 
@@ -839,7 +882,7 @@ private:
     mutable PDS::Regras::FGravacao Gravacao;
     void AplicarOpcoes();
     void AplicarSom();
-    void PrepararEscolha(int32 Inicio);
+    void PrepararEscolha(int32 Inicio, EPDSArena Arena = EPDSArena::Nenhuma);
     // O arquivo de texto antigo (Saved/Progresso.txt), lido só para trazer o progresso de antes no PC.
     FString CaminhoDoProgresso() const;
     // O progresso vai no salvo da plataforma (SaveDataToSlot): no PC, em Saved/SaveGames; nos consoles, no espaço do
@@ -920,11 +963,27 @@ private:
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
     PDS::Regras::FData DiaDoDesafio;
+    // O dia em que a escolha abriu para o desafio do dia: o menu mostrou os modificadores dele.
+    PDS::Regras::FData DiaDaEscolha;
+    PDS::Regras::FData DiaEmVista() const;
+    bool AbrirDesafioDoDiaEm(const PDS::Regras::FData& Dia);
+    EPDSArena ArenaDaEscolha = EPDSArena::Nenhuma;
     PDS::Regras::FEditorDeIniciais EditorDeIniciais;
     bool bEscrevendoIniciais = false;
     EPDSModoDoPlacar ModoEmEdicao = EPDSModoDoPlacar::Historia;
     int32 PosicaoEmEdicao = -1;
     void EscreverIniciaisNaLinha();
+    // Os confirmar seguros agora (usuário do aparelho e tecla), para os créditos.
+    TArray<TPair<int32, FKey>> ConfirmarSegurados;
+    // A tela das iniciais está aberta (MostrarIniciais): o ouvido das teclas comanda as letras.
+    bool bIniciaisNaTela = false;
+    double InicioDasIniciais = 0.0;
+    int32 DonoDasIniciais = -1;
+    bool ComandarIniciais(int32 Jogador, PDS::Regras::EComandoDaEscolha Comando, bool bRepeticao);
+    // A última entrada no placar, para o menu mostrar (ConsumirEntradaNoPlacar).
+    bool bEntradaParaMostrar = false;
+    EPDSModoDoPlacar ModoParaMostrar = EPDSModoDoPlacar::Historia;
+    int32 PosicaoParaMostrar = -1;
     PDS::Regras::FMostradorDeDicas MostradorDeDicas;
     int64 ExperienciaDaUltimaFase = 0;
     PDS::Regras::FEscolha Escolha;

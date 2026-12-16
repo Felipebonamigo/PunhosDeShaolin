@@ -38,8 +38,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arma")
     TObjectPtr<USoundBase> SomDePegar = nullptr;
 
-    // A arma mais perto de quem quer pegar, dentro do raio (cm); nula se não há.
+    // A arma mais perto de quem quer pegar, dentro do raio (cm) e sem desnível grande (a do fundo do vão não vem para
+    // quem está na beirada); nula se não há.
     static APDSArmaNoChao* MaisPerto(const AActor* Quem, float Raio);
+
+    // Nasceu na luta (largada, caída de inimigo, arremessada), não posta no nível: sem chão embaixo (o abismo) some, e
+    // entra no teto das armas caídas (a mais velha some quando passa dele). Quem a faz nascer marca antes do
+    // FinishSpawning.
+    bool bCaida = false;
 
     // Entrega a arma a quem pegou e some. Falso se a arma não está na tabela ou já foi pega.
     bool SerPega(UPDSComponenteCombate* Combate);

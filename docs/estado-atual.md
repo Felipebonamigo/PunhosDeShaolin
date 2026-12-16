@@ -2,6 +2,17 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões do placar, desafio do dia, armas, bestiário, Quatro e créditos (PC-37 a 42)
+- Arenas: `EscolherParaArena` abre a escolha dos monges para a Sobrevivência, o desafio do dia e o dos Quatro (antes
+  nada abria); a escolha nova limpa o modo de antes; o dia do desafio fica preso na escolha (meia-noite).
+- Placar: as letras só valem confirmadas; sem tela ligada a vitória não trava; qualquer jogador escreve (o primeiro);
+  o menu mostra a linha nova (`ConsumirEntradaNoPlacar`); sem pausa depois de zerar (linha duplicada).
+- Jejum sem nenhum chá. Armas: o golpe que lança ainda lança; o jarro arremessado quebra no impacto; a do abismo
+  some; teto de 8 caídas. Bestiário: nomes com maiúscula no meio; o Feiticeiro avisa "novo"; queda fora do mundo
+  conta. Quatro: sem "SIGA" entre chefes; "melhor tempo!" só batendo um de antes; `GetChefeDoDesafio`.
+- Créditos: `AlguemSegurandoConfirmar` (qualquer jogador); o teste confere nome e papel de cada terceiro.
+- Próximo: revisões do PC-43 (estatísticas) em diante.
+
 ## 16/12/2026: revisões dos desafios, Aprendiz, medalhas, elites, botões e trajes (PC-31 a 36)
 - Desafios: passos sem caixa (três nunca fechavam no empacotado); desafios 4 e 6 com o golpe que derruba no fim; o
   boneco pode atacar (esquiva) e levantar sempre tonto (finalização); nada da sala conta para as conquistas.

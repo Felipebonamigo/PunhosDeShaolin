@@ -258,6 +258,13 @@ void APDSModoDeLuta::ApertouPausa(int32 Jogador)
     {
         return;
     }
+    // Depois de vencer a história, o resultado e a cena final seguem sem pausa: recomeçar a última fase contaria a
+    // vitória duas vezes (a linha do placar, as vitórias, o final).
+    const UPDSInstanciaDoJogo* DaPartida = UPDSInstanciaDoJogo::Obter(this);
+    if (!Pausa.Pausado && DaPartida && DaPartida->VenceuAHistoriaAgora())
+    {
+        return;
+    }
     // Com a tela "CONTINUAR?" aberta, o Start de qualquer um continua em vez de pausar.
     if (!Pausa.Pausado)
     {

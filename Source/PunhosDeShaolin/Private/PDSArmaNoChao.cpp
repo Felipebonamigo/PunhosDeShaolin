@@ -12,6 +12,15 @@
 
 using namespace PDS::Regras;
 
+namespace
+{
+// Armas caídas ao mesmo tempo no mapa (a Sobrevivência tranca a arena a partida toda; as que vão para fora do
+// alcance e as dos 8% dos inimigos iam se somando).
+constexpr int32 TetoDeArmasCaidas = 8;
+// Desnível (cm) até onde o agarrar alcança a arma: o centro do monge fica uns 90 cm acima do chão.
+constexpr float DesnivelDePegarArma = 150.f;
+} // namespace
+
 APDSArmaNoChao::APDSArmaNoChao()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -45,6 +54,35 @@ void APDSArmaNoChao::BeginPlay()
     {
         SetActorLocation(Chao.ImpactPoint + FVector(0.f, 0.f, 5.f));
     }
+    else if (bCaida)
+    {
+        // Sem chão em 10 m: caiu no abismo (o inimigo que morreu no vão, o bastão que parou sobre ele). Some.
+        Destroy();
+        return;
+    }
+    if (!bCaida)
+    {
+        return;
+    }
+    // O teto das caídas: passando dele, a mais velha que ninguém pegou some.
+    APDSArmaNoChao* MaisVelha = nullptr;
+    int32 Caidas = 0;
+    for (TActorIterator<APDSArmaNoChao> It(Mundo); It; ++It)
+    {
+        if (*It == this || !It->bCaida || It->bPega || It->IsActorBeingDestroyed())
+        {
+            continue;
+        }
+        ++Caidas;
+        if (!MaisVelha || It->GetGameTimeSinceCreation() > MaisVelha->GetGameTimeSinceCreation())
+        {
+            MaisVelha = *It;
+        }
+    }
+    if (Caidas >= TetoDeArmasCaidas && MaisVelha)
+    {
+        MaisVelha->Destroy();
+    }
 }
 
 APDSArmaNoChao* APDSArmaNoChao::MaisPerto(const AActor* Quem, float Raio)
@@ -58,7 +96,7 @@ APDSArmaNoChao* APDSArmaNoChao::MaisPerto(const AActor* Quem, float Raio)
     float MelhorDistancia = Raio * Raio;
     for (TActorIterator<APDSArmaNoChao> It(Mundo); It; ++It)
     {
-        if (It->bPega)
+        if (It->bPega || FMath::Abs(It->GetActorLocation().Z - Quem->GetActorLocation().Z) > DesnivelDePegarArma)
         {
             continue;
         }

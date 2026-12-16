@@ -1045,6 +1045,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
         FAcertoEntrada Entrada = GolpeNaFuria(bComArma ? AcertoDaArma(ArmaSegurada) : AcertoDoGolpe(GolpeAtual), Furia);
         // A arma que derruba (o jarro) derruba com qualquer golpe; sem ela, vale o do golpe.
         Entrada.Derruba = (bComArma && Entrada.Derruba) || GolpeAtual.Derruba || (GolpeAtual.DerrubaNoFim && bUltimoTique);
+        // Com a arma, o golpe que lança ainda lança: o terceiro soco abre o malabarismo como sem ela.
+        if (bComArma)
+        {
+            Entrada.Lanca = GolpeAtual.Lanca;
+        }
         Entrada.LadoDaOrigem = Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
         Entrada.Dano *= MultiplicadorDeDano;
         const bool bNoContra = Lado == EPDSLado::Jogador && EmContra(Esquiva);

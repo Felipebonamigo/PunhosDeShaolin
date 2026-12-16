@@ -266,23 +266,29 @@ outro jogo.
 
 Como no fliperama: os dez melhores da história e da Sobrevivência, com os pontos do grupo, até onde chegou, quantos
 jogaram e com quais monges. Quem entra escolhe três letras com o direcional; as últimas usadas já vêm escritas.
-Fica no progresso. Regras em `Nucleo/PDSPlacar.*`. Placar online fica fora por ora.
+Qualquer jogador escreve (o primeiro que mexer fica com as letras), e elas só valem com a terceira confirmada: fechar
+o jogo no meio deixa as de antes. Ao voltar ao menu, o placar abre com a linha nova piscando. Depois de zerar, a pausa
+não abre no resultado nem na cena final (recomeçar a última fase contaria a mesma volta duas vezes). Fica no
+progresso. Regras em `Nucleo/PDSPlacar.*`. Placar online fica fora por ora.
 
 ## 22. Desafio do dia
 
 A arena da Sobrevivência com dois modificadores sorteados pela data: Pele de Pedra, Mãos Pesadas, Vento nas Costas,
-Noite das Elites, Jejum (sem chá)... Todo PC sorteia os mesmos no mesmo dia, sem internet; os que deixam mais difícil
-valem mais pontos. O recorde é só do dia e não entra no placar. Jogar em sete dias diferentes dá a conquista "Todo
-Dia". Tabela em `Data/Modificadores.csv`, regras em `Nucleo/PDSDesafioDoDia.*`.
+Noite das Elites, Jejum (nenhum chá: nem no descanso, nem dos inimigos e dos vasos)... Todo PC sorteia os mesmos no
+mesmo dia, sem internet; os que deixam mais difícil valem mais pontos. Valem os do dia em que a escolha dos monges
+abriu: a partida que passa da meia-noite segue com eles e conta naquele dia. O recorde é só do dia e não entra no
+placar. Jogar em sete dias diferentes dá a conquista "Todo Dia". Tabela em `Data/Modificadores.csv`, regras em
+`Nucleo/PDSDesafioDoDia.*`.
 
 ## 23. Armas do cenário
 
 Bastão de treino, lança quebrada, jarro de barro, galho nodoso, corrente do poço e tocha da torre: cada fase tem as
 suas, postas no chão ou largadas por inimigo comum. O monge pega com o botão de agarrar (quando não há ninguém para
-segurar) e bate com o soco e o chute de sempre, com o alcance e o peso da arma; cada golpe que acerta gasta um uso,
-e a arma quebra no último. Agarrar de novo arremessa: derruba quem pegar, e o jarro, o galho nodoso e a tocha se espatifam. Quem cai
-larga a arma. O especial é sempre do monge. Quebrar 20 armas dá a conquista "Tudo Serve". Tabela em
-`Data/Armas.csv`, regras em `Nucleo/PDSArmas.*`.
+segurar) e bate com o soco e o chute de sempre, com o alcance e o peso da arma (o golpe que lança ainda lança, e o
+malabarismo segue); cada golpe que acerta gasta um uso, e a arma quebra no último. Agarrar de novo arremessa: derruba
+quem pegar, e o jarro, o galho nodoso e a tocha se espatifam onde batem. Quem cai larga a arma. A que cai no abismo
+some, e no máximo oito armas caídas ficam no chão (a mais velha some). O especial é sempre do monge. Quebrar 20 armas
+dá a conquista "Tudo Serve". Tabela em `Data/Armas.csv`, regras em `Nucleo/PDSArmas.*`.
 
 ## 24. Bestiário
 
@@ -294,14 +300,16 @@ em rascunho), regras em `Nucleo/PDSBestiario.*`.
 ## 25. Desafio dos Quatro
 
 Depois de vencer a história, o menu ganha o Desafio dos Quatro: na arena da Sobrevivência, o Mestre Sombra, a
-Grão-Presa, o Gigante do Poço e o Feiticeiro, um de cada vez. Entre um e outro, seis segundos de descanso devolvem
-35% da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu, e vencer dá a conquista "Os
-Quatro Mestres". Regras em `Nucleo/PDSDesafioDosQuatro.*`.
+Grão-Presa, o Gigante do Poço e o Feiticeiro, um de cada vez. Entre um e outro, seis segundos de descanso devolvem 35%
+da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu ("melhor tempo!" só quando bate um
+de antes), e vencer dá a conquista "Os Quatro Mestres". Sair pela pausa com o último chefe já caído ainda é vitória.
+Regras em `Nucleo/PDSDesafioDosQuatro.*`.
 
 ## 26. Créditos
 
 Sobem depois do final e pelo item "Créditos" do menu: a equipe e, em "Recursos de terceiros", cada asset que pede
-atribuição, gerado de `docs/licencas.csv`. Segurar um botão acelera. Regras em `Nucleo/PDSCreditos.*`.
+atribuição, gerado de `docs/licencas.csv` (uma licença CC BY sem o crédito não passa no teste). Qualquer jogador
+segurando o confirmar acelera. Regras em `Nucleo/PDSCreditos.*`.
 
 ## 27. Estatísticas
 

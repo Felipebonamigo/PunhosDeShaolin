@@ -294,6 +294,8 @@ void APDSArmadilhaDoCenario::TirarDoVao(AActor* Ator, UPDSComponenteCombate& Com
     // vêm como de qualquer morte, e os pontos vão para quem o empurrou (o cenário não tem combate).
     if (Combate.Lado == EPDSLado::Inimigo && !Combate.EhChefe())
     {
+        // Mesmo o que chegou intocável (levantando de uma queda): o vão não tem volta para ele.
+        Combate.PerderIntocavel();
         Combate.ReceberGolpe(GolpeDoCenario(DanoQueMata, Dados.Natureza), this);
         return;
     }

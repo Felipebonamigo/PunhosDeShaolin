@@ -100,12 +100,13 @@ void UPDSComponenteCombate::ArremessarArmaDaMao()
     {
         UE_LOG(LogPunhos, Error, TEXT("%s: a arma '%s' arremessada não nasceu."), *GetNameSafe(Atirador), *Id.ToString());
     }
+    // A que se espatifa conta como quebrada, mas os cacos saem no impacto do projétil, não na mão.
     if (bQuebra)
     {
         UPDSInstanciaDoJogo::MedirPor(this, TEXT("armasQuebradas"));
-        AoQuebrarArma.Broadcast(Id);
     }
     ClasseDaArma = nullptr;
+    AoArremessarArma.Broadcast(Id);
     AoMudarArma.Broadcast(NAME_None, 0);
 }
 
@@ -128,6 +129,7 @@ void UPDSComponenteCombate::SoltarArma()
         {
             NoChao->IdDaArma = Id;
             NoChao->Usos = Usos;
+            NoChao->bCaida = true;
             NoChao->FinishSpawning(FTransform(Lugar));
         }
     }

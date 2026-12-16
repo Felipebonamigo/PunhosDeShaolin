@@ -25,7 +25,7 @@ struct FModificador
     float VelocidadeDosInimigos = 1;
     float ChanceDeElite = 0;    // somada à chance da onda
     float Pontos = 1;
-    bool SemCha = false;        // o chá do descanso não aparece
+    bool SemCha = false;        // nenhum chá aparece (o do descanso, o dos inimigos e o dos vasos)
 };
 
 // Multiplicadores entre 0,25 e 4, chance de elite entre 0 e 1, ids sem repetir, grupo preenchido.

@@ -14,20 +14,28 @@ SAIDA = os.path.join(RAIZ, "Data", "CreditosDeTerceiros.csv")
 SECAO = "Recursos de terceiros"
 
 
-def linhas_dos_creditos():
+def linhas_dos_creditos(sem_credito):
     with open(ENTRADA, newline="", encoding="utf-8") as f:
         for linha in csv.DictReader(f):
             credito = (linha.get("credito") or "").strip()
-            if not credito:
-                continue
             asset = (linha.get("asset") or "").strip()
             licenca = (linha.get("licenca") or "").strip()
+            if not credito:
+                # A CC BY pede a atribuição: sem o crédito, o asset não pode entrar no jogo.
+                if licenca.upper().startswith("CC BY"):
+                    sem_credito.append(asset)
+                continue
             papel = f"{asset} ({licenca})" if licenca else asset
             yield [SECAO, credito, papel]
 
 
 def main():
-    linhas = list(linhas_dos_creditos())
+    sem_credito = []
+    linhas = list(linhas_dos_creditos(sem_credito))
+    if sem_credito:
+        for asset in sem_credito:
+            print(f"erro: {asset} é CC BY e está sem a coluna credito em docs/licencas.csv", file=sys.stderr)
+        return 1
     with open(SAIDA, "w", newline="", encoding="utf-8") as f:
         escritor = csv.writer(f, lineterminator="\n")
         escritor.writerow(["Secao", "Nome", "Papel"])

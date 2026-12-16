@@ -341,7 +341,8 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase|Desafio dos Quatro")
     FPDSAoChefeDoDesafio AoChefeDoDesafio;
 
-    // Venceu os quatro, ou todos sem vidas (vem antes do AoFimDeJogo).
+    // Venceu os quatro (sem AoFimDeJogo), ou todos sem vidas: aí o AoFimDeJogo vem logo depois, e a tela do fim de jogo
+    // comum não abre no desafio (EhDesafioDosQuatro).
     UPROPERTY(BlueprintAssignable, Category = "Fase|Desafio dos Quatro")
     FPDSAoFimDosQuatro AoFimDosQuatro;
 

@@ -646,7 +646,8 @@ void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 Inimigos
                 Jogador->Combate->DefinirVida(CurarEntreChefes(Jogador->Combate->GetVida(), Jogador->Combate->VidaMaxima));
             }
         }
-        AoOndaVencida.Broadcast(ChefesVencidos(EstadoDosQuatro), ChefesDoDesafio);
+        // Total 0, como na Sobrevivência: a arena fica trancada, o HUD não mostra "SIGA" (a troca é o AoChefeDoDesafio).
+        AoOndaVencida.Broadcast(ChefesVencidos(EstadoDosQuatro), 0);
         break;
     case EEventoDoDesafio::Venceu:
         // Acabou: quem cair depois (numa armadilha) não vira derrota.
@@ -1455,7 +1456,17 @@ void APDSDiretorDaFase::SairDaPartida()
     }
     if (bDesafioDosQuatro)
     {
-        Instancia->RegistrarDesafioDosQuatro(false, ChefesVencidos(EstadoDosQuatro), EstadoDosQuatro.TempoDeLuta);
+        // O último chefe já caiu (na câmera lenta da queda, ou no meio segundo de folga do núcleo) e a arena está
+        // vazia: sair agora ainda é a vitória, com o tempo de luta de até aqui.
+        int32 InimigosDePe = 0;
+        for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+        {
+            InimigosDePe += It->Combate && (It->Combate->EstaVivo() || It->Combate->EstaSendoFinalizado()) ? 1 : 0;
+        }
+        const bool bUltimoCaiu = EstadoDosQuatro.Etapa == EEtapaDoDesafio::Lutando
+            && EstadoDosQuatro.Chefe == ChefesDoDesafio - 1 && EstadoDosQuatro.Tempo >= 0.5f && InimigosDePe == 0;
+        Instancia->RegistrarDesafioDosQuatro(bUltimoCaiu, bUltimoCaiu ? ChefesDoDesafio : ChefesVencidos(EstadoDosQuatro),
+            EstadoDosQuatro.TempoDeLuta);
     }
     else
     {
@@ -1594,6 +1605,7 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
                     ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
                 {
                     ArmaNoChao->IdDaArma = Id;
+                    ArmaNoChao->bCaida = true;
                     ArmaNoChao->FinishSpawning(Lugar);
                 }
             }
@@ -1616,7 +1628,8 @@ void APDSDiretorDaFase::QuandoVasoQuebrar(AActor* Vaso, bool bComItem, EPDSItem 
 
 void APDSDiretorDaFase::SoltarItemNoChao(EItem Item, const FVector& Onde)
 {
-    if (Item == EItem::Nenhum)
+    // O "Jejum" do desafio do dia: nenhum chá, nem o do descanso, nem o dos inimigos e dos vasos.
+    if (Item == EItem::Nenhum || (Item == EItem::Cha && bComEfeitoDoDia && EfeitoDoDia.SemCha))
     {
         return;
     }

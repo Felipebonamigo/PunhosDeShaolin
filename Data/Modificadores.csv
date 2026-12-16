@@ -6,4 +6,4 @@ tudoOuNada,Tudo ou Nada,Inimigos com metade da vida e o dobro do dano.,dano,0.5,
 ventoNasCostas,Vento nas Costas,Inimigos mais rápidos.,velocidade,1,1,1.25,0,1.2,False
 lamaNoPatio,Lama no Pátio,Inimigos mais lentos; vale menos pontos.,velocidade,1,1,0.8,0,0.85,False
 noiteDasElites,Noite das Elites,Muito mais inimigos de elite.,elite,1,1,1,0.3,1.3,False
-jejum,Jejum,Sem chá no descanso entre as ondas.,cha,1,1,1,0,1.25,True
+jejum,Jejum,Nenhum chá: nem no descanso nem dos inimigos e vasos.,cha,1,1,1,0,1.25,True
