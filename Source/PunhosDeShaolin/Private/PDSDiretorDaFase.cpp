@@ -51,6 +51,9 @@ constexpr float MargemDoMapa = 150.f;
 constexpr float AlturaDaBuscaDoChao = 400.f;
 // O item que cai procura o chão a partir de um pouco acima de onde nasceu (cm).
 constexpr float BuscaDoChaoDoItem = 50.f;
+// No golpe final do chefe e no Conjunto, a câmera chega a esta fração da distância do grupo, em 1/VelocidadeDoFoco s.
+constexpr float AproximarNoFoco = 0.55f;
+constexpr float VelocidadeDoFoco = 2.5f;
 } // namespace
 
 APDSDiretorDaFase::APDSDiretorDaFase()
@@ -120,6 +123,7 @@ void APDSDiretorDaFase::BeginPlay()
     {
         Luta->AoInimigoMorrer.AddDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
         Luta->AoChefeCair.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeCair);
+        Luta->AoGolpeConjunto.AddDynamic(this, &APDSDiretorDaFase::QuandoGolpeConjunto);
         Luta->AoVasoQuebrar.AddDynamic(this, &APDSDiretorDaFase::QuandoVasoQuebrar);
     }
 }
@@ -1558,6 +1562,41 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         Lugar = FMath::Lerp(Lugar, LugarDaVolta, PesoDaLenta);
         Rumo = FQuat::Slerp(Giro.Quaternion(), GiroDaVolta.Quaternion(), PesoDaLenta).Rotator();
     }
+    // Golpe final do chefe: fecha entre ele e os monges. Golpe Conjunto: fecha nos dois enquanto dura.
+    bool bTemFoco = false;
+    const UPDSSubsistemaLuta* LutaDaCena = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+    if (LutaDaCena && LutaDaCena->CenaFinalRodando())
+    {
+        for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+        {
+            if (It->EstaNaCenaFinal())
+            {
+                FVector Soma = It->GetActorLocation();
+                int32 Contados = 1;
+                for (const APDSLutador* Jogador : Jogadores)
+                {
+                    if (Jogador->Combate && Jogador->Combate->EstaVivo())
+                    {
+                        Soma += Jogador->GetActorLocation();
+                        ++Contados;
+                    }
+                }
+                FocoDaCamera = Soma / Contados;
+                bTemFoco = true;
+                break;
+            }
+        }
+    }
+    TempoDoFocoNoConjunto = FMath::Max(0.f, TempoDoFocoNoConjunto - DeltaSeconds);
+    bTemFoco = bTemFoco || TempoDoFocoNoConjunto > 0.f;
+    PesoDoFoco = FMath::FInterpConstantTo(PesoDoFoco, bTemFoco ? 1.f : 0.f, DeltaSeconds, VelocidadeDoFoco);
+    if (PesoDoFoco > 0.f)
+    {
+        FVector OlharDoFoco = FocoDaCamera;
+        OlharDoFoco.Z = GetChaoDoOlhar() + AlturaDoOlhar;
+        const FVector LugarDoFoco = OlharDoFoco - Rumo.Vector() * Enquadramento.Distancia * AproximarNoFoco;
+        Lugar = FMath::Lerp(Lugar, LugarDoFoco, PesoDoFoco);
+    }
     Camera->SetWorldLocationAndRotation(Lugar, Rumo);
 
     // Todos olham por ela (também os jogadores que ainda não entraram).
@@ -1582,6 +1621,12 @@ void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
         bChefeCaiuNaArena = true;
         ChefeQueCaiu = Chefe;
     }
+}
+
+void APDSDiretorDaFase::QuandoGolpeConjunto(AActor* MongeA, AActor* MongeB, bool bSolo, FVector OndeFoi)
+{
+    FocoDaCamera = OndeFoi;
+    TempoDoFocoNoConjunto = DuracaoDoConjunto;
 }
 
 void APDSDiretorDaFase::LentaDoUltimoDaArena()

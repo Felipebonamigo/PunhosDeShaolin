@@ -1557,6 +1557,14 @@ void PoderesEFuria()
     CONFERIR(EscolherPoder(Poderes, "sombra", EComandoDoPoder::Parado, 1).empty());
     CONFERIR(PoderesLiberados(Poderes, "long", 1).size() == 1);
     CONFERIR(PoderesLiberados(Poderes, "long", 4).size() == 3);
+    // Rejogar a fase 1 depois de chegar à 3 mantém os poderes; a arena vale o progresso; o treino, tudo.
+    CONFERIR(FaseQueLiberaPoderes(1, 3) == 3);
+    CONFERIR(FaseQueLiberaPoderes(2, 1) == 2);
+    CONFERIR(FaseQueLiberaPoderes(UltimaFase + 6, 1) == 1);
+    CONFERIR(FaseQueLiberaPoderes(UltimaFase + 6, 4) == 4);
+    CONFERIR(FaseQueLiberaPoderes(UltimaFase + 6, 0) == 1);
+    CONFERIR(FaseQueLiberaPoderes(0, 2) == 0);
+    CONFERIR(PoderesLiberados(Poderes, "shen", FaseQueLiberaPoderes(UltimaFase + 6, 1)).size() == 1);
 
     CasoAtual = "fúria";
     FFuria Furia;
@@ -1613,7 +1621,9 @@ void PoderesEFuria()
     CONFERIR(AvancarProjetil(B, 1.0f) && !B.VirouAgora);
     CONFERIR(AvancarProjetil(B, 0.3f) && B.VirouAgora && B.Voltando);   // passou de 1250 cm
     CONFERIR(AvancarProjetil(B, 0.1f) && !B.VirouAgora);                // vira uma vez só
-    CONFERIR(!AvancarProjetil(B, 1.2f));
+    CONFERIR(AvancarProjetil(B, 1.2f) && B.Voltando);                   // na volta, o prazo da ida não vale
+    CONFERIR(AvancarProjetil(B, VoltaMaximaDoProjetil - 1.4f));         // 2,9 s voltando
+    CONFERIR(!AvancarProjetil(B, 0.2f) && B.Voltando);                  // passou do teto: a ponte o pega
     FProjetil O = CriarProjetil(*Racha, ELado::Jogador);
     CONFERIR(O.Atravessa && !O.Volta);
     CONFERIR(AvancarProjetil(O, 2.f) && !O.VirouAgora);

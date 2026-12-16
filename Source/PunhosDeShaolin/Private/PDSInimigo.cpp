@@ -321,11 +321,13 @@ bool APDSInimigo::ConjuntoAcertou(AActor* Origem)
     {
         return false;
     }
-    // A proteção quebrou: a cena final e, no fim dela (ou já, sem cena), o golpe que sobrou leva o chefe de vez.
+    // A proteção quebrou: a cena final e, no fim dela (ou já, sem cena), o golpe que sobrou leva o chefe de vez. O
+    // aviso da etapa (vencido) espera a cena, como a fuga e a rendição.
     AplicarEtapa();
-    AoMudarEtapa.Broadcast(GetEtapaDoChefe());
-    if (!AbrirCenaFinal(EDepoisDaCena::Morrer, Origem))
+    bEtapaEsperaACena = AbrirCenaFinal(EDepoisDaCena::Morrer, Origem);
+    if (!bEtapaEsperaACena)
     {
+        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
         MatarDeVez(Origem);
     }
     return true;
@@ -407,6 +409,15 @@ bool APDSInimigo::AbrirCenaFinal(EDepoisDaCena Depois, AActor* Origem)
 void APDSInimigo::RodarCenaFinal(float DeltaSeconds)
 {
     Combate->FicarIntocavel(0.2f);
+    // Quem entrou na luta ou voltou com a cena rodando assiste de fora: os botões dele também são da cena (não viram
+    // golpe), então fica intocável como os outros.
+    if (UPDSSubsistemaLuta* Luta = GetLuta())
+    {
+        for (UPDSComponenteCombate* Monge : Luta->GetMongesVivos())
+        {
+            Monge->FicarIntocavel(0.2f);
+        }
+    }
     for (const FEventoDaCena& Evento : AvancarCenaFinal(Cena, DeltaSeconds))
     {
         TratarEventoDaCena(Evento);
@@ -809,6 +820,17 @@ void APDSInimigo::Tick(float DeltaSeconds)
     if (bTemEtapas)
     {
         AvancarEtapas(DeltaSeconds);
+        // A proteção só cai com o Conjunto: quem gastou o chi (ou voltou à luta) recebe de novo, para a luta não
+        // ficar sem saída.
+        if (Combate->EstaProtegido())
+        {
+            TempoParaEncherChi -= DeltaSeconds;
+            if (TempoParaEncherChi <= 0.f)
+            {
+                Luta->EncherChiDosMonges();
+                TempoParaEncherChi = RecargaNaProtecao;
+            }
+        }
         if (!ChefePodeAgir(EstadoDoChefe) || !Combate->EstaVivo())
         {
             return;

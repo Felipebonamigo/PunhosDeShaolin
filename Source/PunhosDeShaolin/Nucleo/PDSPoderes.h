@@ -60,6 +60,11 @@ void OlharParaOComando(const FOlharAntesDaMira& Memoria, float OlharX, float Olh
 
 bool PoderLiberado(const FPoder& Poder, int Fase);
 
+// A fase que libera os poderes (a que vai para PoderLiberado). Na história, a maior entre a jogada e a alcançada: quem
+// chegou ao capítulo 3 não perde o poder ao rejogar a fase 1. Nas arenas (sobrevivência, desafios: fase além da
+// última da história), a alcançada. Fase 0 (sala de treino): todos.
+int FaseQueLiberaPoderes(int FaseJogada, int FaseAlcancada);
+
 // O golpe (coluna Golpe) que sai. Trancado ou sem poder nesse comando: o parado. Vazio se o lutador não tem poder.
 std::string EscolherPoder(const std::vector<FPoder>& Poderes, const std::string& Lutador, EComandoDoPoder Comando, int Fase);
 

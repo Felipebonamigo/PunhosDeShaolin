@@ -107,6 +107,13 @@ void APDSProjetil::Tick(float DeltaSeconds)
     }
     if (!AvancarProjetil(Dados, DeltaSeconds))
     {
+        // O que voltava e não alcançou a mão a tempo (o dono correu para longe) é pego sem explosão.
+        if (Dados.Voltando)
+        {
+            bAcabou = true;
+            Destroy();
+            return;
+        }
         Explodir(GetActorLocation());
         return;
     }

@@ -38,7 +38,7 @@ finalizações, num visual fotorrealista.
 | A | Pulo; no ar, X ou Y é golpe aéreo |
 | B | Agarrar; perto de inimigo tonto, finaliza (parado, para frente ou para trás: três finalizações; especial com 50 de chi perto do tonto: a de chi) |
 | RB | Defender; com direção, esquiva |
-| RT | Poder de chi: parado, para a frente ou para trás escolhe qual dos 3 (trancado sai o primeiro; "trás" é em relação a onde o monge olhava antes de virar, por 0,4 s) |
+| RT | Poder de chi: parado, para a frente ou para trás escolhe qual dos 3 (trancado sai o primeiro; "trás" é em relação a onde o monge olhava antes de virar, por 0,4 s; o "trás" sai para esse olhar, no inimigo da frente, e o "frente" sai para a mira) |
 | LT + RT | Fúria (chi cheio): 8 s com dano 1,5×, mais rapidez e sem ser interrompido; o chi não enche nela |
 | Os dois jogadores, RT juntos | Golpe Conjunto |
 | Direcional para baixo | Provocar (teclado: T) |
@@ -132,14 +132,15 @@ como a história manda:
 | O Feiticeiro | Raio | Etapa 1 com corpo de sombra; transforma-se no liberto (vida cheia, corpo de carne), que aos 15% ergue a proteção que só o Golpe Conjunto quebra |
 
 **Golpe final:** cada luta de chefe fecha com uma cena curta de botões no tempo (Atrás da Fumaça, Quebra-Couraça,
-Acalmar o Guardião, O Último Sopro): o botão acende sobre o monge 0,5 s antes e vale numa janela de 0,3 s (0,35 s no Acalmar o Guardião). Errar não
-trava a história; acertar dá pontos, estilo e a cena inteira. No cooperativo, quem erra perde a vez naquele passo e o
-colega ainda pode acertar; no Feiticeiro os passos alternam entre os monges. Regras em `Nucleo/PDSGolpeFinal.*`,
-números em `Data/GolpesFinais.csv`.
+Acalmar o Guardião, O Último Sopro): o botão acende sobre o monge 0,5 s antes da marca e vale de 0,3 s antes a 0,3 s
+depois dela (0,35 s no Acalmar o Guardião). Errar não trava a história; acertar dá pontos, estilo e a cena inteira. No
+cooperativo, quem erra perde a vez naquele passo e o colega ainda pode acertar; no Feiticeiro os passos alternam entre
+os monges. Regras em `Nucleo/PDSGolpeFinal.*`, números em `Data/GolpesFinais.csv`.
 
 **Golpe Conjunto:** dois monges de chi cheio apertam o poder com até 0,4 s de diferença, a até 9 m um do outro. Quando
-a proteção do Feiticeiro sobe, o chi de todos enche; no jogo solo, o Conjunto sai sozinho contra ela e o outro monge
-entra para o golpe final.
+a proteção do Feiticeiro sobe, o chi de todos enche (e volta a encher a cada 3 s enquanto ela está de pé, para quem
+gastou o chi ou voltou à luta); no jogo solo, o Conjunto sai sozinho contra ela e o outro monge entra para o golpe
+final.
 
 ## 8. Fases
 

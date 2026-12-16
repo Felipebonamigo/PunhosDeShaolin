@@ -263,6 +263,12 @@ FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
 
 bool AvancarProjetil(FProjetil& Projetil, float Dt)
 {
+    if (Projetil.Voltando)
+    {
+        Projetil.VirouAgora = false;
+        Projetil.TempoVoltando += Dt;
+        return Projetil.TempoVoltando < VoltaMaximaDoProjetil;
+    }
     Projetil.Vida -= Dt;
     Projetil.Percorrido += Projetil.Velocidade * Dt;
     // O que volta vira na metade do caminho (a ida e a volta somam o alcance inteiro).

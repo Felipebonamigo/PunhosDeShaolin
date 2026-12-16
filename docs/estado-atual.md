@@ -2,6 +2,19 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões dos chefes, do golpe final, dos poderes e da esquiva (PC-13, PC-14, PC-18 e PC-23)
+- Chefes: com a proteção do Feiticeiro de pé, o chi dos monges volta a encher a cada 3 s (antes, quem gastou o chi
+  na Fúria deixava a luta sem saída). O diretor fecha a câmera na cena final e no Golpe Conjunto. A cena da
+  Grão-Presa paga a finalização a quem agarrou; a cena abre com todos de pé; quem entra com ela rodando fica
+  intocável; o aviso de "vencido" do Feiticeiro espera a cena; O Último Sopro começa 0,8 s depois (o Conjunto acabava
+  em cima do primeiro botão).
+- Poderes: o "trás" sai para onde o monge olhava e o "frente" para a mira; o Bastão Eco volta à mão mesmo com o
+  Shen andando (núcleo, com teste) e não sai outro com ele no ar; a fase que libera os poderes é a maior entre a
+  jogada e a alcançada (arenas: a alcançada; mapa aberto direto: a do diretor); LT + RT sem chi dá o "negado".
+- Esquiva: o soco do analógico direito não apaga mais a mira do esquerdo (RB virava esquiva, RT e o pulo saíam de
+  lado); o direcional ignora caídos; armadilha não dá esquiva perfeita. Ficaram para o PC ver: a esquiva na escada,
+  o empurrão do grito e a dica do direcional no teclado. Cartões e bíblia atualizados.
+
 ## 16/12/2026: revisões do menu, da escolha e do jogo a quatro (PC-09 e PC-10)
 - Menu: o Novo jogo só grava ao começar a luta; recomeçar a fase recém-vencida volta ao que se trouxe; Apagar
   progresso guarda as teclas; Opções só reaplicam tela e qualidade quando mudam; nome e título do monge para a

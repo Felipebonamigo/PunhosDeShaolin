@@ -229,7 +229,7 @@ Cinemáticas com os monges apertando os botões na hora: cada passo é o instant
 | Mestre Sombra | Atrás da Fumaça | 2,60 | 0,80 soco, 1,40 chute, 2,00 agarrar |
 | Grão-Presa | Quebra-Couraça | 3,40 | 0,70 agarrar, 1,30 soco, 1,90 soco, 2,70 chute |
 | O Gigante do Poço | Acalmar o Guardião | 3,20 | 0,80 defesa, 1,60 defesa, 2,40 defesa |
-| O Feiticeiro | O Último Sopro | 3,80 | 0,60 soco, 1,20 chute, 1,80 soco, 2,40 chute, 3,20 poder |
+| O Feiticeiro | O Último Sopro | 4,60 | 1,40 soco, 2,00 chute, 2,60 soco, 3,20 chute, 4,00 poder |
 
 Montagens listadas: 144, fora locomoção (Game Animation Sample), as reações de
 queda, chão, levantar, tonto e morte de cada esqueleto, e as cenas da história (`Data/Cenas.csv`).

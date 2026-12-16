@@ -97,6 +97,9 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
         APDSInimigo* ChefeTonto = Cast<APDSInimigo>(Alvo->GetOwner());
         if (ChefeTonto && ChefeTonto->FinalizarComCena(Dono))
         {
+            // A cena conta como a finalização: os pontos dela vão para quem agarrou (o diretor não paga o finalizado).
+            const int32 GanhoDaCena = Lado == EPDSLado::Jogador ? Finalizou(Combo, Alvo->Pontos) : 0;
+            AoFinalizar.Broadcast(Alvo->GetOwner(), GanhoDaCena);
             return;
         }
     }

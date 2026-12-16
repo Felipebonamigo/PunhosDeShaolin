@@ -19,6 +19,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSBonecoDeTreino.h"
+#include "PDSDiretorDaFase.h"
+#include "EngineUtils.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSProjetil.h"
 #include "PDSComponenteSangue.h"
@@ -417,11 +419,18 @@ void UPDSComponenteCombate::Especial()
             // A rapidez da Fúria entra na velocidade pelo AtualizarCorrida, a cada quadro.
             AoMudarFuria.Broadcast(true);
         }
+        else if (Estado == EPDSEstado::Livre && !PDS::Regras::EstaNaFuria(Furia))
+        {
+            NegarEspecial();     // sem o chi cheio: o jogador ouve por que não saiu
+        }
         return;
     }
 
     // A direção escolhe qual dos três poderes (o que ainda está trancado sai como o primeiro).
     FName IdDoPoder(TEXT("especial"));
+    // Para onde o poder sai: "frente" vai para a mira; "trás" volta para onde o monge olhava antes de virar (o golpe
+    // sai no inimigo que estava à frente, não de costas para ele); parado, para onde ele olha.
+    FVector RumoDoPoder = FVector::ZeroVector;
     if (!Poderes.empty() && GetOwner())
     {
         // O olhar de antes de o monge virar para a mira (ele vira rápido demais para o "trás" sair de outro jeito).
@@ -432,11 +441,14 @@ void UPDSComponenteCombate::Especial()
         const FVector Olhar = FVector(OlharX, OlharY, 0.f).GetSafeNormal2D();
         const float Forca = FMath::Min(1.f, static_cast<float>(Mira.Size2D()));
         const float Cosseno = Forca > 0.f ? FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar) : 0.f;
-        const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), ComandoDoPoder(Cosseno, Forca), FaseDaPartida());
+        const EComandoDoPoder Comando = ComandoDoPoder(Cosseno, Forca);
+        const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), Comando, FaseDaPartida());
         if (!Escolhido.empty())
         {
             IdDoPoder = FName(UTF8_TO_TCHAR(Escolhido.c_str()));
         }
+        RumoDoPoder = Comando == EComandoDoPoder::Frente ? FVector(Mira.GetSafeNormal2D())
+            : Comando == EComandoDoPoder::Tras ? Olhar : FVector::ZeroVector;
     }
     const FGolpe* GolpeEspecial = AcharGolpe(IdDoPoder);
     if (!GolpeEspecial)
@@ -465,16 +477,15 @@ void UPDSComponenteCombate::Especial()
     {
         return;
     }
+    // Um Bastão Eco por vez: com o outro no ar, o monge está sem o bastão na mão.
+    if (GolpeEspecial->Volta && BastaoNoAr.IsValid())
+    {
+        NegarEspecial();
+        return;
+    }
     if (!bChiInfinito && !GastarChi(Combo, GolpeEspecial->Chi))
     {
-        if (Lado == EPDSLado::Jogador)
-        {
-            AoEspecialNegado.Broadcast();
-            if (SomDoNegado)
-            {
-                UGameplayStatics::PlaySound2D(this, SomDoNegado);
-            }
-        }
+        NegarEspecial();
         return;
     }
     if (bCancelando)
@@ -482,14 +493,48 @@ void UPDSComponenteCombate::Especial()
         InterromperGolpe();
         MudarEstado(EPDSEstado::Livre);
     }
+    if (!RumoDoPoder.IsNearlyZero() && GetOwner())
+    {
+        GetOwner()->SetActorRotation(FRotator(0.f, RumoDoPoder.Rotation().Yaw, 0.f));
+    }
     IniciarGolpe(IdDoPoder);
+}
+
+void UPDSComponenteCombate::NegarEspecial()
+{
+    if (Lado != EPDSLado::Jogador)
+    {
+        return;
+    }
+    AoEspecialNegado.Broadcast();
+    if (SomDoNegado)
+    {
+        UGameplayStatics::PlaySound2D(this, SomDoNegado);
+    }
+}
+
+bool UPDSComponenteCombate::EstaComOBastaoNoAr() const
+{
+    return BastaoNoAr.IsValid();
 }
 
 int32 UPDSComponenteCombate::FaseDaPartida() const
 {
-    // Sem instância (mapa aberto direto no editor), vale como a sala de treino: todos os poderes.
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
-    return Instancia ? Instancia->GetFaseAtual() : 0;
+    int32 Jogada = Instancia ? Instancia->GetFaseAtual() : 0;
+    int32 Alcancada = Instancia ? Instancia->GetFaseAlcancada() : 0;
+    // Mapa aberto direto no editor (a instância fica na fase 0): vale a fase do diretor do mapa, sozinha (a sala de
+    // treino tem a fase 0: todos os poderes).
+    if (Jogada <= 0 && GetWorld())
+    {
+        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        {
+            Jogada = It->Fase;
+            Alcancada = 0;
+            break;
+        }
+    }
+    return FaseQueLiberaPoderes(Jogada, Alcancada);
 }
 
 TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
@@ -1125,6 +1170,10 @@ void UPDSComponenteCombate::Disparar()
     FProjetil Dados = CriarProjetil(GolpeAtual, LadoDasRegras);
     Dados.Dano *= MultiplicadorDeDano;
     Projetil->Iniciar(Dados, this, Frente);
+    if (Dados.Volta)
+    {
+        BastaoNoAr = Projetil;
+    }
 }
 
 void UPDSComponenteCombate::RegistrarAcertoSemChi(AActor* Alvo, const FAcertoResultado& Resultado, bool bDoGolpeAtual,
@@ -1176,11 +1225,25 @@ FAlvo UPDSComponenteCombate::RetratoComoAlvo(const AActor* Atacante) const
 
 FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entrada, AActor* Origem)
 {
-    // Esquiva: no meio do passo o golpe não pega (a primeira vez é a perfeita).
+    // Esquiva: no meio do passo o golpe não pega (a primeira vez é a perfeita). Só o golpe de um lutador do outro lado
+    // (ou o tiro dele) conta como esquivado: a armadilha só não pega, sem câmera lenta, chi nem contra-ataque.
     if (Estado == EPDSEstado::Esquivando)
     {
+        const UPDSComponenteCombate* QuemBateu = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (!QuemBateu && Origem && Origem->GetOwner())
+        {
+            QuemBateu = Origem->GetOwner()->FindComponentByClass<UPDSComponenteCombate>();
+        }
+        const float Folga = AjudaDoAprendiz(bAprendiz).FolgaDaEsquiva;
+        if ((!QuemBateu || QuemBateu->Lado == Lado) && EstaInvulneravel(Esquiva, Folga))
+        {
+            FAcertoResultado Nada;
+            Nada.Reacao = EReacao::Aguentou;
+            Nada.VidaRestante = Vida;
+            return Nada;
+        }
         bool bPerfeita = false;
-        if (EsquivouGolpe(Esquiva, Combo, bPerfeita, AjudaDoAprendiz(bAprendiz).FolgaDaEsquiva))
+        if (EsquivouGolpe(Esquiva, Combo, bPerfeita, Folga))
         {
             if (bPerfeita)
             {

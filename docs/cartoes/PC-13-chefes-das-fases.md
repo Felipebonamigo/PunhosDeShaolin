@@ -51,18 +51,23 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
 5. Efeitos: `NS_Grito` (onda de ar e poeira), `NS_Lascas` (Gigante), `NS_FumacaDoFeiticeiro`, `NS_Protecao`
    (acende quando um golpe bate nela), `NS_Transformacao`, `NS_GolpeConjunto` (Shen ergue a coluna de pedra, Long a
    incendeia, a explosão toma a arena). Som para cada um; tremor de câmera no grito, na pisada e no Conjunto.
-6. Golpe Conjunto: `MontagemDoConjunto` no `BP_Long` e no `BP_Shen`. No `AoGolpeConjunto` do subsistema: câmera
-   aproxima dos dois; no solo, o outro monge (o que ninguém escolheu) aparece ao lado só para a cena e some no fim.
+6. Golpe Conjunto: `MontagemDoConjunto` no `BP_Long` e no `BP_Shen`. A câmera do diretor já fecha nos dois enquanto
+   o Conjunto dura (2 s) e volta ao grupo (código, 16/12/2026); o Blueprint só põe o tremor. No solo (`bSolo` no
+   `AoGolpeConjunto` do subsistema), o Blueprint põe ao lado do monge um ator só de cena com a malha do outro monge
+   (o que ninguém escolheu), sem controle e sem combate, toca nele a `MontagemDoConjunto` e o tira no fim (2 s).
 7. Interface: a barra do chefe troca de cor na fúria; "PROTEGIDO" na barra quando a proteção sobe, com a dica "Golpe
-   Conjunto!" e o chi dos monges cheio.
+   Conjunto!" e o chi dos monges cheio. Com a proteção de pé, o chi de todos volta a encher a cada 3 s (código).
 8. Conferir jogando no `L_Treino` (vida dos chefes baixa para ensaiar):
-   - aos 50% cada um grita, empurra quem está perto, fica mais rápido e usa os golpes novos;
+   - aos 50% cada um grita, empurra quem está perto, fica mais rápido e usa os golpes novos (o empurrão é só um
+     impulso, sem reação de golpe: se o monge voar parado ou socando no ar, anotar no diário: a nuvem faz a reação);
    - o Mestre Sombra foge na fumaça e conta como vencido (sem tonto, sem finalização);
-   - a Grão-Presa fica tonta com 10% e aceita as finalizações de chefe;
+   - a Grão-Presa fica tonta com 10%; agarrá-la tonta abre o Quebra-Couraça (PC-23) no lugar da finalização, e os
+     pontos da finalização vão para quem agarrou;
    - o Gigante solta lascas (com o sangue desligado também), não perde parte e se ajoelha no fim; a fase continua;
    - o Feiticeiro some e chama Sombras, transforma-se (6 s, intocável), volta com a vida cheia e sangrando, chama
      de novo, ergue a proteção aos 15%; golpe nenhum passa; o Conjunto com dois monges o derruba e queima;
    - sozinho, o Conjunto só sai contra a proteção;
+   - com a proteção de pé, gastar o chi (Fúria ou poder) e ver o chi voltar cheio em até 3 s;
    - 60 fps no pior momento (Feiticeiro, 4 Sombras invocadas, 4 monges).
 9. Vídeo (1920×1080, 60 fps) em `docs/img/pc-13/chefes.mp4`.
 

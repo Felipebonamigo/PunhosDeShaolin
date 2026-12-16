@@ -14,6 +14,7 @@
 #include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameMapsSettings.h"
+#include "Input/Events.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/InputDeviceSubsystem.h"

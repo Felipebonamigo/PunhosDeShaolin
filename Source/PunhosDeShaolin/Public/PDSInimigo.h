@@ -259,6 +259,8 @@ private:
     bool bChefeJaCaiu = false;
     // A fuga ou a rendição começou com a cena final: o aviso da etapa (a fumaça, o ajoelhar) espera a cena acabar.
     bool bEtapaEsperaACena = false;
+    // Com a proteção de pé, o tempo até encher de novo o chi dos monges (RecargaNaProtecao).
+    float TempoParaEncherChi = 0.f;
     // A cena final rodando (a cópia tem std::string: membro simples, fora de contêiner da Unreal).
     PDS::Regras::FCenaFinal Cena;
     bool bNaCenaFinal = false;

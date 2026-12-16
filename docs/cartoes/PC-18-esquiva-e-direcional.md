@@ -30,7 +30,14 @@ contra-ataque, e socos para todos os lados pelo analógico direito.
    - RB com direção esquiva; RB parado defende; segurando RB, empurrar o analógico esquiva;
    - o Sombra acerta no começo da esquiva, mas não no meio (a perfeita fica fácil de sentir, sem ser de graça);
    - depois da perfeita, o soco seguinte tira mais e o brilho apaga;
-   - o analógico direito soca para os 8 lados e vira para o Sombra que estiver perto da direção;
+   - o analógico direito soca para os 8 lados e vira para o Sombra que estiver perto da direção (o caído e o que
+     levanta ficam de fora);
+   - depois de socar com o analógico direito, com o esquerdo solto: RB defende (não esquiva), RT dá o poder parado e
+     o pulo sai reto;
+   - esquivar por cima do braseiro ou dos espetos (PC-16) não dá a perfeita (sem câmera lenta, chi nem contra): no
+     meio do passo, só não machuca;
+   - esquivar descendo a escadaria do pátio ou uma rampa: se o monge voar degraus, anotar no diário (a nuvem troca o
+     impulso da esquiva por velocidade no chão);
    - 4 monges esquivando juntos não deixam o mundo lento para sempre (a câmera lenta volta a 1).
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-18/esquiva.mp4`.
 

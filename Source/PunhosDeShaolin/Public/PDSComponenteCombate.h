@@ -210,9 +210,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoAcertar AoAcertar;
 
-    // Especial apertado sem chi bastante (o protótipo tocava o som "negado").
+    // Especial apertado sem chi bastante (o protótipo tocava o som "negado"). Também: a Fúria sem o chi cheio e o
+    // Bastão Eco com o outro ainda no ar.
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoEspecialNegado AoEspecialNegado;
+
+    // O Bastão Eco deste monge está voando (o Blueprint esconde o bastão da mão enquanto isto for verdade).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool EstaComOBastaoNoAr() const;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Som")
     TObjectPtr<USoundBase> SomDoNegado = nullptr;
@@ -356,7 +361,8 @@ public:
     // A cena final do chefe acabou: o golpe que fecha precisa passar.
     void PerderIntocavel() { Intocavel = 0.f; }
 
-    // Entra na cena final do chefe: larga o golpe e quem segura, para e fica intocável por estes segundos.
+    // Entra na cena final do chefe: larga o golpe e quem segura, fica de pé (se não está preso nem finalizando), para e
+    // fica intocável por estes segundos.
     void EntrarNaCena(float Segundos);
 
     // A cena final da Grão-Presa substitui a finalização: para os finais (Nucleo/PDSCaminho.h), conta como finalizada.
@@ -771,6 +777,10 @@ private:
     void PararFuria();
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+    // O "negado" do especial: o evento e o som (só no monge).
+    void NegarEspecial();
+    // O projétil que volta (Bastão Eco) ainda no ar: outro só sai quando este voltar.
+    TWeakObjectPtr<APDSProjetil> BastaoNoAr;
 
     // Nota de estilo.
     PDS::Regras::FMedidorDeEstilo Estilo;

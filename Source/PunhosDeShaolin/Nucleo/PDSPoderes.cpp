@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — poderes e Fúria. Ver PDSPoderes.h.
 #include "PDSPoderes.h"
+#include "PDSProgresso.h"
 
 #include <algorithm>
 #include <cmath>
@@ -137,6 +138,13 @@ void OlharParaOComando(const FOlharAntesDaMira& Memoria, float OlharX, float Olh
 bool PoderLiberado(const FPoder& Poder, int Fase)
 {
     return Fase <= 0 || Poder.Capitulo <= Fase;
+}
+
+int FaseQueLiberaPoderes(int FaseJogada, int FaseAlcancada)
+{
+    if (FaseJogada <= 0) return 0;
+    if (FaseJogada > UltimaFase) return std::max(1, FaseAlcancada);
+    return std::max(FaseJogada, FaseAlcancada);
 }
 
 std::string EscolherPoder(const std::vector<FPoder>& Poderes, const std::string& Lutador, EComandoDoPoder Comando, int Fase)

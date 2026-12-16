@@ -281,16 +281,20 @@ struct FProjetil
     bool Volta = false;
     bool Voltando = false;          // já virou e vem de volta
     bool VirouAgora = false;        // virou neste quadro: a ponte aponta para quem jogou e libera acertar de novo
+    float TempoVoltando = 0;        // s desde que virou
 };
 
 constexpr float VidaDoProjetil = 2.5f;
+// Na volta, o projétil segue quem jogou sem o prazo nem o alcance da ida (o dono andou): só este teto, e então a ponte
+// o pega sem explosão.
+constexpr float VoltaMaximaDoProjetil = 3.0f;   // s
 constexpr float CongelamentoDoProjetil = 0.04f;
 constexpr bool ProjetilEncheChi = false;
 
 // Cria o projétil de um golpe do tipo projétil. O alcance máximo é o que ele percorre na vida inteira.
 FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado);
 
-// Passa o tempo. Devolve falso quando o projétil acabou (tempo ou distância).
+// Passa o tempo. Devolve falso quando o projétil acabou (tempo ou distância; na volta, VoltaMaximaDoProjetil).
 bool AvancarProjetil(FProjetil& Projetil, float Dt);
 
 // O acerto que o projétil entrega a quem ele atinge.

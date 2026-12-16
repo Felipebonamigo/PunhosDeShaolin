@@ -42,11 +42,20 @@ void UPDSComponenteCombate::FazerGolpeConjunto()
 
 void UPDSComponenteCombate::EntrarNaCena(float Segundos)
 {
-    InterromperGolpe();
-    SoltarPreso();
-    if (UCharacterMovementComponent* Movimento = GetMovimento())
+    // A cena começa com todos de pé: quem estava caído, no ar, tonto, defendendo, esquivando ou no meio de um golpe
+    // volta ao normal. Quem está preso por outro ou finalizando só para (soltar ali desmontava o par).
+    if (EstaVivo() && Estado != EPDSEstado::Agarrado && Estado != EPDSEstado::Finalizando)
     {
-        Movimento->StopMovementImmediately();
+        Recompor();
+    }
+    else
+    {
+        InterromperGolpe();
+        SoltarPreso();
+        if (UCharacterMovementComponent* Movimento = GetMovimento())
+        {
+            Movimento->StopMovementImmediately();
+        }
     }
     FicarIntocavel(Segundos);
 }

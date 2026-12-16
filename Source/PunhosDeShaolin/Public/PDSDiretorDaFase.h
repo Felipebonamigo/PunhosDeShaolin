@@ -384,6 +384,13 @@ private:
     // Esta câmera lenta é quem deixou o mundo devagar (outra, da esquiva ou da finalização, pode já estar no comando).
     bool bDilatandoOMundo = false;
 
+    // A câmera fecha no golpe final do chefe (entre ele e os monges) e no Golpe Conjunto, e volta ao grupo no fim.
+    UFUNCTION()
+    void QuandoGolpeConjunto(AActor* MongeA, AActor* MongeB, bool bSolo, FVector OndeFoi);
+    FVector FocoDaCamera = FVector::ZeroVector;
+    float TempoDoFocoNoConjunto = 0.f;
+    float PesoDoFoco = 0.f;
+
     UFUNCTION()
     void QuandoVasoQuebrar(AActor* Vaso, bool bComItem, EPDSItem Item);
 

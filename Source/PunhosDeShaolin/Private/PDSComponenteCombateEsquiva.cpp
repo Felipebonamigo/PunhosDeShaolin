@@ -118,6 +118,9 @@ void UPDSComponenteCombate::GolpeNaDirecao(FVector Direcao)
     {
         return;
     }
+    // A direção vale só para este soco (o arremesso de quem está agarrando a lê): a mira do analógico esquerdo volta
+    // logo depois, senão a defesa virava esquiva, o poder e o pulo saíam para o lado do soco.
+    const FVector MiraDoAnalogico = Mira;
     Mira = Para;
     // Só gira se o soco vai mesmo sair (livre, ou emendando a sequência).
     const bool bVaiGolpear = Estado == EPDSEstado::Livre
@@ -131,7 +134,9 @@ void UPDSComponenteCombate::GolpeNaDirecao(FVector Direcao)
         for (TActorIterator<APawn> It(Mundo); It; ++It)
         {
             const UPDSComponenteCombate* Outro = It->FindComponentByClass<UPDSComponenteCombate>();
-            if (!Outro || Outro == this || Outro->Lado == Lado || !Outro->EstaVivo())
+            // O caído e o que levanta ficam de fora: o soco passa por cima deles.
+            if (!Outro || Outro == this || Outro->Lado == Lado || !Outro->EstaVivo()
+                || Outro->GetEstado() == EPDSEstado::Caido || Outro->GetEstado() == EPDSEstado::Levantando)
             {
                 continue;
             }
@@ -148,4 +153,5 @@ void UPDSComponenteCombate::GolpeNaDirecao(FVector Direcao)
         }
     }
     Soco();
+    Mira = MiraDoAnalogico;
 }

@@ -123,6 +123,9 @@ constexpr float DanoDoConjunto = 80.f;
 constexpr float RaioDoConjunto = 2500.f;        // cm em volta dos dois: a arena inteira
 constexpr float DuracaoDoConjunto = 2.0f;       // s parados e intocáveis fazendo o golpe
 constexpr float AcertoDoConjuntoEm = 1.2f;      // s até a explosão acertar
+// Com a proteção de pé, o chi dos monges vivos enche de novo a cada RecargaNaProtecao: quem gastou o chi (Fúria,
+// poder, um Conjunto que não quebrou) ou voltou à luta não deixa a proteção sem saída.
+constexpr float RecargaNaProtecao = 3.0f;       // s
 
 struct FMongeNoConjunto
 {
