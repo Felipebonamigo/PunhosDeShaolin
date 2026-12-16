@@ -15,6 +15,8 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
 - `Data/Ondas.csv`: o lobo nas ondas 1, 3 e 5 da floresta; a alma nas ondas 1, 3 e 5 do poço; o guarda nas ondas 1
   e 3 da torre (os testes conferem que todo inimigo das ondas existe e tem golpe).
 - A Alma Presa some e volta como o Mestre Sombra (coluna `Teleporta` = 2): o C++ já faz isso para qualquer inimigo.
+  Desde 16/12/2026, o sumiço de quem não é chefe ganha a legenda própria (`inimigoSome`, "inimigo sumindo na
+  fumaça", prioridade 1), e não a do chefe.
 - **Desde hoje as tabelas são a fonte:** o exportador do protótipo se aposentou (CLAUDE.md, regra 3) e o CI não
   compara mais com o protótipo.
 
@@ -26,7 +28,8 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
    esqueleto do lobo (cabeça, patas da frente, patas de trás); sangue escuro misturado com seiva.
 3. `BP_AlmaPresa` (`almaPresa`): figura de monge translúcida, azul, com fumaça subindo; `Sangue.TipoDeCorpo` =
    Sombra e `EfeitoDaFumaca` azul; `Projeteis["lamento"]` → `BP_Lamento` (onda azul lenta com som de voz). Fumaça no
-   `AoTeleportar`.
+   `AoTeleportar`. O acerto do lamento usa o som `fogo` da tabela (não há som de voz entre os de acerto): se soar
+   errado, a voz do `BP_Lamento` cobre, e anotar no diário.
 4. `BP_GuardaDaTorre` (`guardaDaTorre`): MetaHuman de armadura escura e lança longa; montagens `soco1` (estocada),
    `soco2` (varrida), `investida`, bloqueio com a lança.
 5. Ligar os três no mapa `Inimigos` do `BP_DiretorDaFase` de cada fase (e do `L_Treino`).

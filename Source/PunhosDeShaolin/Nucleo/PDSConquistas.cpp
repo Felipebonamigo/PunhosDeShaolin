@@ -34,8 +34,9 @@ bool LerContagemDaConquista(const std::string& Texto, long long& Saida)
 
 long long* Contador(FConquistas& Conquistas, const std::string& Medida)
 {
+    // Sem caixa: no jogo empacotado o FName da medida pode chegar como "EsquivasPerfeitas" (ver PDSIds.h).
     for (std::pair<std::string, long long>& Par : Conquistas.Contadores)
-        if (Par.first == Medida) return &Par.second;
+        if (MesmoId(Par.first, Medida)) return &Par.second;
     Conquistas.Contadores.emplace_back(Medida, 0);
     return &Conquistas.Contadores.back().second;
 }
@@ -169,7 +170,7 @@ void AnotarMaximo(FConquistas& Conquistas, const std::string& Medida, long long 
 long long ValorDoContador(const FConquistas& Conquistas, const std::string& Medida)
 {
     for (const std::pair<std::string, long long>& Par : Conquistas.Contadores)
-        if (Par.first == Medida) return Par.second;
+        if (MesmoId(Par.first, Medida)) return Par.second;
     return 0;
 }
 
@@ -183,7 +184,7 @@ bool ConquistaGanha(const FConquistas& Conquistas, const std::string& Id)
 long long ValorDaMedida(const FConquistas& Conquistas, const FMedidasFixas& Fixas, const std::string& Medida)
 {
     for (const std::pair<std::string, long long>& Par : Fixas)
-        if (Par.first == Medida) return Par.second;
+        if (MesmoId(Par.first, Medida)) return Par.second;
     return ValorDoContador(Conquistas, Medida);
 }
 

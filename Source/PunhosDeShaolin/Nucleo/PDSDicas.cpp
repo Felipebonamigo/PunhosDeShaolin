@@ -90,13 +90,15 @@ int VezesVista(const FDicasVistas& Vistas, const std::string& Id)
 }
 
 void AvisarGatilho(const std::vector<FDica>& Todas, const FDicasVistas& Vistas, FMostradorDeDicas& Mostrador,
-                   const std::string& Gatilho)
+                   const std::string& Gatilho, int Jogador, bool Urgente)
 {
     for (const FDica& D : Todas)
     {
         if (!MesmoId(D.Gatilho, Gatilho) || VezesVista(Vistas, D.Id) >= D.Vezes || NaFilaOuNaTela(Mostrador, D.Id)) continue;
         FNaFila Nova;
         Nova.Id = D.Id;
+        Nova.Jogador = Jogador;
+        Nova.Urgente = Urgente;
         Mostrador.Fila.push_back(Nova);
     }
 }
@@ -105,13 +107,16 @@ std::vector<FEventoDaDica> AvancarDicas(const std::vector<FDica>& Todas, FDicasV
                                         FMostradorDeDicas& Mostrador, float Dt)
 {
     std::vector<FEventoDaDica> Eventos;
+    const bool TemUrgente = std::any_of(Mostrador.Fila.begin(), Mostrador.Fila.end(),
+                                        [](const FNaFila& F) { return F.Urgente; });
     if (!Mostrador.Atual.empty())
     {
         Mostrador.Resta -= Dt;
-        if (Mostrador.Resta <= 0.f)
+        if (Mostrador.Resta <= 0.f || TemUrgente)
         {
-            Eventos.push_back({EEventoDaDica::Esconder, Mostrador.Atual});
+            Eventos.push_back({EEventoDaDica::Esconder, Mostrador.Atual, Mostrador.JogadorAtual});
             Mostrador.Atual.clear();
+            Mostrador.JogadorAtual = -1;
             Mostrador.Respiro = RespiroEntreDicas;
         }
     }
@@ -126,22 +131,31 @@ std::vector<FEventoDaDica> AvancarDicas(const std::vector<FDica>& Todas, FDicasV
         return F.Esperando > EsperaMaximaNaFila || AcharDica(Todas, F.Id) == nullptr;
     }), Mostrador.Fila.end());
 
-    if (Mostrador.Atual.empty() && Mostrador.Respiro <= 0.f && !Mostrador.Fila.empty())
+    const bool AindaUrgente = std::any_of(Mostrador.Fila.begin(), Mostrador.Fila.end(),
+                                          [](const FNaFila& F) { return F.Urgente; });
+    if (Mostrador.Atual.empty() && (Mostrador.Respiro <= 0.f || AindaUrgente) && !Mostrador.Fila.empty())
     {
         size_t Melhor = 0;
         for (size_t i = 1; i < Mostrador.Fila.size(); ++i)
         {
-            if (AcharDica(Todas, Mostrador.Fila[i].Id)->Prioridade > AcharDica(Todas, Mostrador.Fila[Melhor].Id)->Prioridade)
+            const FNaFila& Esta = Mostrador.Fila[i];
+            const FNaFila& DaVez = Mostrador.Fila[Melhor];
+            const bool Passa = Esta.Urgente != DaVez.Urgente
+                ? Esta.Urgente
+                : AcharDica(Todas, Esta.Id)->Prioridade > AcharDica(Todas, DaVez.Id)->Prioridade;
+            if (Passa)
             {
                 Melhor = i;
             }
         }
         const FDica* D = AcharDica(Todas, Mostrador.Fila[Melhor].Id);
         Mostrador.Atual = D->Id;
+        Mostrador.JogadorAtual = Mostrador.Fila[Melhor].Jogador;
         Mostrador.Resta = D->Duracao;
+        Mostrador.Respiro = 0.f;
         Mostrador.Fila.erase(Mostrador.Fila.begin() + static_cast<std::ptrdiff_t>(Melhor));
         ++*VezesDe(Vistas, D->Id);
-        Eventos.push_back({EEventoDaDica::Mostrar, D->Id});
+        Eventos.push_back({EEventoDaDica::Mostrar, D->Id, Mostrador.JogadorAtual});
     }
     return Eventos;
 }

@@ -48,20 +48,24 @@ struct FNaFila
 {
     std::string Id;
     float Esperando = 0;
+    int Jogador = -1;           // quem disparou (os botões do texto são os do aparelho dele); -1: dica do grupo
+    bool Urgente = false;       // passa na frente de tudo e tira a da tela (a cena final do chefe não espera)
 };
 
 struct FMostradorDeDicas
 {
     std::string Atual;          // vazio: nenhuma na tela
+    int JogadorAtual = -1;
     float Resta = 0;            // s até a atual sumir
     float Respiro = 0;          // s até poder mostrar a próxima
     std::vector<FNaFila> Fila;
 };
 
 // A ponte avisa um gatilho. Põe na fila as dicas dele que ainda podem aparecer (sem repetir a que já está na fila ou
-// na tela). Com as dicas desligadas nas opções, a ponte simplesmente não avisa.
+// na tela). Com as dicas desligadas nas opções, a ponte simplesmente não avisa. Urgente: a dica entra na frente,
+// sem respiro, e a que estiver na tela sai no próximo passo (a hora dela é agora ou nunca).
 void AvisarGatilho(const std::vector<FDica>& Todas, const FDicasVistas& Vistas, FMostradorDeDicas& Mostrador,
-                   const std::string& Gatilho);
+                   const std::string& Gatilho, int Jogador = -1, bool Urgente = false);
 
 enum class EEventoDaDica { Mostrar, Esconder };
 
@@ -69,10 +73,11 @@ struct FEventoDaDica
 {
     EEventoDaDica Tipo = EEventoDaDica::Mostrar;
     std::string Id;
+    int Jogador = -1;
 };
 
-// Passa o tempo: esconde a atual quando acaba, tira da fila as que perderam a hora, mostra a próxima (a de maior
-// prioridade; empate, a que chegou antes) e conta a vez dela.
+// Passa o tempo: esconde a atual quando acaba (ou quando chega uma urgente), tira da fila as que perderam a hora,
+// mostra a próxima (a urgente; senão a de maior prioridade; empate, a que chegou antes) e conta a vez dela.
 std::vector<FEventoDaDica> AvancarDicas(const std::vector<FDica>& Todas, FDicasVistas& Vistas,
                                         FMostradorDeDicas& Mostrador, float Dt);
 

@@ -2473,6 +2473,20 @@ void Dicas()
     AvancarDicas(T, Vistas, Ocupado, 1.5f);
     CONFERIR(Ocupado.Fila.empty());
     CONFERIR(VezesVista(Vistas, "outra") == 0);
+    // A dica sabe de quem é (os botões do texto são os do aparelho dele) e a urgente não espera: tira a da tela e
+    // aparece sem o respiro, mesmo com prioridade menor.
+    FDicasVistas Novas;
+    FMostradorDeDicas Ja;
+    AvisarGatilho(T, Novas, Ja, "g", 2);
+    E = AvancarDicas(T, Novas, Ja, 0.1f);
+    CONFERIR(E.size() == 1 && E[0].Id == "forte" && E[0].Jogador == 2 && Ja.JogadorAtual == 2);
+    AvisarGatilho(T, Novas, Ja, "h", -1, true);
+    E = AvancarDicas(T, Novas, Ja, 0.1f);
+    CONFERIR(E.size() == 2 && E[0].Tipo == EEventoDaDica::Esconder && E[0].Id == "forte" && E[0].Jogador == 2);
+    CONFERIR(E[1].Tipo == EEventoDaDica::Mostrar && E[1].Id == "outra" && E[1].Jogador == -1);
+    CONFERIR(Ja.Fila.size() == 1 && Ja.Fila[0].Id == "fraca");         // a fraca segue na fila, sem passar na frente
+    E = AvancarDicas(T, Novas, Ja, 2.f);
+    CONFERIR(E.size() == 1 && E[0].Tipo == EEventoDaDica::Esconder);   // depois da urgente, o respiro volta
 
     // Fica no progresso; o novo jogo não zera, apagar zera; a opção de desligar também é guardada.
     FProgresso P;
@@ -4824,7 +4838,7 @@ void LegendasDeSom()
     std::vector<std::string> Erros;
     const std::vector<FLegendaDeSom> Todas = LerLegendasDeSom(LerArquivo("Data/LegendasDeSom.csv"), Erros);
     CONFERIR(Erros.empty() && Todas.size() >= 8);
-    for (const char* Id : {"chefeEntra", "companheiroCaido", "inimigosChegando", "projetil", "armadilha", "chefeInvoca", "chefeSome", "sino", "trovao"})
+    for (const char* Id : {"chefeEntra", "companheiroCaido", "inimigosChegando", "projetil", "armadilha", "chefeInvoca", "chefeSome", "inimigoSome", "sino", "trovao"})
     {
         CONFERIR(AcharLegendaDeSom(Todas, Id) != nullptr);        // os que a ponte chama
     }
@@ -5973,6 +5987,14 @@ void IdsSemCaixa()
     C.Experiencia = 100000;
     CONFERIR(ComprarMelhoria(C, Melhorias, "Long", "Vida"));
     CONFERIR(NivelDaMelhoria(C, "long", "vida") == 1 && NivelDaMelhoria(C, "LONG", "VIDA") == 1);
+    // As medidas das conquistas: o FName da ficha pode chegar como "EsquivasPerfeitas" no empacotado.
+    FConquistas Q;
+    SomarMedida(Q, "EsquivasPerfeitas", 3);
+    SomarMedida(Q, "esquivasPerfeitas", 2);
+    AnotarMaximo(Q, "NotaMaxima", 4);
+    CONFERIR(Q.Contadores.size() == 2 && ValorDoContador(Q, "esquivasperfeitas") == 5);
+    const FMedidasFixas Fixas = {{"inimigos", 7}};
+    CONFERIR(ValorDaMedida(Q, Fixas, "notaMaxima") == 4 && ValorDaMedida(Q, Fixas, "Inimigos") == 7);
     CONFERIR(Erros.empty());
 }
 

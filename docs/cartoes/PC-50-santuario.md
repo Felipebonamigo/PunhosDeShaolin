@@ -14,7 +14,8 @@ melhoria e aperta "Seguir"; um volta atrás para comprar mais; quando os dois se
   disso, todos seguem). 3826 conferências.
 - `APDSDiretorDaFase`: `AoAbrirSantuario`, `AoSeguirNoSantuario(Jogador, bSeguiu)`, `AoFecharSantuario`,
   `SeguirDoSantuario`, `VoltarAoSantuario`, `JaSeguiuDoSantuario`, `GetTempoQueFaltaNoSantuario`. Fechar o
-  resultado abre o santuário quando há; a luta fica parada (como numa cena) até ele fechar.
+  resultado abre o santuário quando há; a luta fica parada (como numa cena) até ele fechar. Desde 16/12/2026 ela
+  segue parada depois dele, e a próxima fase abre 0,5 s depois (não mais 4 s com os monges soltos).
 - Os botões de cada monge chegam ao santuário (a história rodando engole os botões do lutador): agarrar segue ou
   volta atrás (no C++); soco ou pulo dispara `AoConfirmarNoSantuario(Jogador)` e o direcional (ou um peteleco no
   analógico de andar, para o vizinho do teclado) `AoEscolherNoSantuario(Jogador, Direcao)`, para a coluna de cada um

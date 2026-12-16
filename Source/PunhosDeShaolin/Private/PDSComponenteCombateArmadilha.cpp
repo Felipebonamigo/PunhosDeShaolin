@@ -243,9 +243,13 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
         }
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
         {
-            Instancia->AnotarCombo(Combo.Contagem);
-            if (Combo.Contagem == 5) { Instancia->AvisarDica(TEXT("comboDe5")); }
-            if (ChiAntes < ChiMaximo && Combo.Chi >= ChiMaximo) { Instancia->AvisarDica(TEXT("chiCheio")); }
+            // O combo no boneco da sala de treino não vale o recorde nem a conquista (o boneco não revida).
+            if (!NaSalaDeTreino())
+            {
+                Instancia->AnotarCombo(Combo.Contagem);
+            }
+            if (Combo.Contagem == 5) { UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("comboDe5")); }
+            if (ChiAntes < ChiMaximo && Combo.Chi >= ChiMaximo) { UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("chiCheio")); }
         }
     }
 }

@@ -875,7 +875,12 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AvancarCombo(Combo, DeltaTime);
     Intocavel = FMath::Max(0.f, Intocavel - DeltaTime);
     AvancarDupla(Dupla, DeltaTime);
-    AtualizarFuria(DeltaTime);
+    const UPDSSubsistemaLuta* LutaDoTique = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    // A Fúria não se gasta numa cena da história (nem no resultado): ligada antes da cena, volta inteira com a luta.
+    if (!LutaDoTique || !LutaDoTique->HistoriaRodando())
+    {
+        AtualizarFuria(DeltaTime);
+    }
     AtualizarCorrida(DeltaTime);
     AtualizarEsquiva(DeltaTime);
     AvancarAparar(EstadoDoAparar, DeltaTime);
@@ -893,8 +898,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     // O estilo para nas cenas da história e na cena final do chefe: nem cai parado nem junta bônus sem luta.
     if (Lado == EPDSLado::Jogador)
     {
-        const UPDSSubsistemaLuta* LutaDoEstilo = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
-        const bool bEmCena = LutaDoEstilo && (LutaDoEstilo->HistoriaRodando() || LutaDoEstilo->CenaFinalRodando());
+        const bool bEmCena = LutaDoTique && (LutaDoTique->HistoriaRodando() || LutaDoTique->CenaFinalRodando());
         if (!bEmCena && AvancarEstilo(Estilo, DeltaTime))
         {
             AoMudarNota.Broadcast(GetNotaDeEstilo());
@@ -1099,7 +1103,11 @@ void UPDSComponenteCombate::ProcurarAcertos()
             if (EmDupla.EmDupla)
             {
                 RegistrarEstilo(EAcaoDeEstilo::Dupla);
-                UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
+                // A dupla no boneco da sala de treino não conta para a conquista.
+                if (!NaSalaDeTreino())
+                {
+                    UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
+                }
                 ++Ficha.Duplas;
                 AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca && !bAlvoPesado && !bPisao);
             }

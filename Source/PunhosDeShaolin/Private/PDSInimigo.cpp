@@ -416,7 +416,8 @@ bool APDSInimigo::AbrirCenaFinal(EDepoisDaCena Depois, AActor* Origem)
     }
     Luta->DevolverFicha(IdDaFicha());
     Luta->ComecouCenaFinal(this);
-    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("cenaFinal"));
+    // A cena dura uns 2 s: a dica não espera a fila (tira a que estiver na tela).
+    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("cenaFinal"), true);
     AoCenaFinal.Broadcast(true, false, 0);
     return true;
 }
@@ -665,7 +666,8 @@ bool APDSInimigo::UsarPoderDeChefe(AActor* OAlvo)
         {
             return false;
         }
-        UPDSSubsistemaLuta::LegendarPor(this, TEXT("chefeSome"), Antes);
+        // A Alma Presa também some (coluna Teleporta), a cada dois golpes: a legenda de chefe ficaria errada nela.
+        UPDSSubsistemaLuta::LegendarPor(this, Combate->EhChefe() ? FName(TEXT("chefeSome")) : FName(TEXT("inimigoSome")), Antes);
         return true;
     }
     case EAcaoDoChefe::Invocar:

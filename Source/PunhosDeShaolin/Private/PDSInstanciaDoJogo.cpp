@@ -17,6 +17,8 @@
 #include "Input/Events.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/InputDeviceSubsystem.h"
 #include "Engine/LocalPlayer.h"
 #include "HAL/PlatformInput.h"
@@ -1375,12 +1377,17 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
     const FRegrasDaPartida DaPartida = RegrasDaPartida(bFaseAvulsa);
     ExperienciaDaUltimaFase = DaPartida.ContaNoCaminho ? GanharExperiencia(Progresso.Caminho, PontosNaFase) : 0;
 
-    // Ninguém terminou a fase com menos vidas do que trouxe: fase sem perder vida (continuar é ter perdido todas).
+    // Ninguém caiu na fase nem terminou com menos vidas do que trouxe: fase sem perder vida (continuar é ter perdido
+    // todas). As quedas contam também: quem entrou com 0 vidas e foi levantado não perde vida, mas caiu.
     bool bSemPerderVida = !bContinuou;
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
         const int32 Trouxe = bTemSalvo[i] ? Salvos[i].Vidas : VidasIniciais;
         if (Jogadores[i] && Vidas.IsValidIndex(i) && Vidas[i] < Trouxe)
+        {
+            bSemPerderVida = false;
+        }
+        if (Jogadores[i] && Jogadores[i]->Combate && Jogadores[i]->Combate->Ficha.Quedas > 0)
         {
             bSemPerderVida = false;
         }
@@ -1874,7 +1881,13 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
     bFaseAvulsa = false;
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
-    return AbrirFase(FaseDaSobrevivencia);
+    if (!AbrirFase(FaseDaSobrevivencia))
+    {
+        return false;
+    }
+    // Uma partida nova, como a do ComecarLuta (o desafio do dia e o dos Quatro passam por aqui).
+    ++Progresso.Estatisticas.Partidas;
+    return true;
 }
 
 bool UPDSInstanciaDoJogo::AbrirSalaDeTreino()
@@ -1914,16 +1927,17 @@ bool UPDSInstanciaDoJogo::PegarJogadorSalvo(int32 Jogador, FJogadorSalvo& Saida)
     return true;
 }
 
-void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
+void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto, bool bNaHistoria)
 {
     const EDestino Destino = DestinoDoInimigo(bFicouTonto, bFinalizado);
-    // A fase avulsa não decide o final.
-    if (RegrasDaPartida(bFaseAvulsa).ContaNoCaminho)
+    // A fase avulsa e as arenas não decidem o final.
+    const bool bContaNoCaminho = bNaHistoria && RegrasDaPartida(bFaseAvulsa).ContaNoCaminho;
+    if (bContaNoCaminho)
     {
         RegistrarDestino(Progresso.Caminho, Destino);
     }
     // A dica fala do final da história: só onde o destino conta (na fase avulsa ela enganaria).
-    if (Destino == EDestino::Poupado && RegrasDaPartida(bFaseAvulsa).ContaNoCaminho)
+    if (Destino == EDestino::Poupado && bContaNoCaminho)
     {
         AvisarDica(TEXT("inimigoPoupado"));
     }
@@ -2231,27 +2245,48 @@ float UPDSInstanciaDoJogo::GetFracaoDaConquista(FName Id) const
 
 // ── Dicas ────────────────────────────────────────────────────────────────────────────────
 
-void UPDSInstanciaDoJogo::AvisarDica(FName Gatilho)
+void UPDSInstanciaDoJogo::AvisarDica(FName Gatilho, int32 Jogador, bool bUrgente)
 {
     if (Progresso.Opcoes.Dicas)
     {
-        AvisarGatilho(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, NomeDaMedida(Gatilho));
+        const int Quem = (Jogador >= 0 && Jogador < MaximoDeJogadores) ? Jogador : -1;
+        AvisarGatilho(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, NomeDaMedida(Gatilho), Quem, bUrgente);
     }
 }
 
-void UPDSInstanciaDoJogo::AvisarDicaPor(const UObject* Contexto, FName Gatilho)
+void UPDSInstanciaDoJogo::AvisarDicaPor(const UObject* Contexto, FName Gatilho, bool bUrgente)
 {
-    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    if (!Instancia)
     {
-        Instancia->AvisarDica(Gatilho);
+        return;
     }
+    // O jogador de quem disparou: componente -> ator -> pawn -> controle de jogador.
+    const AActor* Ator = Cast<AActor>(Contexto);
+    if (const UActorComponent* Componente = Cast<UActorComponent>(Contexto))
+    {
+        Ator = Componente->GetOwner();
+    }
+    int32 Jogador = -1;
+    const APlayerController* Controle = Cast<APlayerController>(Ator);
+    if (const APawn* Corpo = Cast<APawn>(Ator))
+    {
+        Controle = Cast<APlayerController>(Corpo->GetController());
+    }
+    if (Controle)
+    {
+        Jogador = UGameplayStatics::GetPlayerControllerID(const_cast<APlayerController*>(Controle));
+    }
+    Instancia->AvisarDica(Gatilho, Jogador, bUrgente);
 }
 
 void UPDSInstanciaDoJogo::PassarTempoDasDicas(float DeltaSeconds)
 {
-    if (!Progresso.Opcoes.Dicas && MostradorDeDicas.Atual.empty())
+    // Desligadas, ou sem a faixa na tela (antes do PC-25, ou num mapa sem WBP_Dica): nada aparece, e nada conta como
+    // vista (senão a dica se gastava sem ninguém a ler).
+    if (!Progresso.Opcoes.Dicas || !AoMostrarDica.IsBound())
     {
-        MostradorDeDicas.Fila.clear();
+        EsconderDicas();
         return;
     }
     for (const FEventoDaDica& Evento : AvancarDicas(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, DeltaSeconds))
@@ -2263,8 +2298,18 @@ void UPDSInstanciaDoJogo::PassarTempoDasDicas(float DeltaSeconds)
             continue;
         }
         const FDica* Dica = AcharDica(TabelaDeDicas, Evento.Id);
-        AoMostrarDica.Broadcast(Id, Dica ? TextoDoNucleo(Dica->Texto) : FText::GetEmpty(), Dica ? Dica->Duracao : 0.f);
+        AoMostrarDica.Broadcast(Id, Dica ? TextoDoNucleo(Dica->Texto) : FText::GetEmpty(), Dica ? Dica->Duracao : 0.f,
+            Evento.Jogador);
     }
+}
+
+void UPDSInstanciaDoJogo::EsconderDicas()
+{
+    if (!MostradorDeDicas.Atual.empty())
+    {
+        AoEsconderDica.Broadcast(FName(UTF8_TO_TCHAR(MostradorDeDicas.Atual.c_str())));
+    }
+    LimparMostrador(MostradorDeDicas);
 }
 
 int32 UPDSInstanciaDoJogo::GetConquistasGanhas() const
@@ -2393,6 +2438,7 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.TelaCheia = Novas.bTelaCheia;
     O.Qualidade = Novas.Qualidade == EPDSQualidade::Media ? EQualidade::Media : EQualidade::Alta;
     O.Sangue = Novas.bSangue;
+    const bool bDicasAntes = O.Dicas;
     O.Dicas = Novas.bDicas;
     O.TamanhoDoTexto = LimitarTamanhoDoTexto(Novas.TamanhoDoTexto);
     O.Paleta = Novas.Paleta == EPDSPaletaDosJogadores::Daltonismo ? EPaletaDosJogadores::Daltonismo : EPaletaDosJogadores::Padrao;
@@ -2410,6 +2456,11 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
         AplicarSom();
     }
     Salvar();
+    // Desligou as dicas pela pausa: a da tela some já (o diretor não roda com o jogo pausado).
+    if (bDicasAntes && !O.Dicas)
+    {
+        EsconderDicas();
+    }
     // Desligou o sangue no meio da luta (pela pausa): o que já estava na tela some também.
     if (bSangueAntes && !O.Sangue)
     {
@@ -2421,6 +2472,7 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
             }
         }
     }
+    AoMudarOpcoes.Broadcast();
 }
 
 FLinearColor UPDSInstanciaDoJogo::GetCorDoJogador(int32 Jogador) const
@@ -2635,6 +2687,8 @@ void UPDSInstanciaDoJogo::QuandoTerminarDeCarregar(UWorld* Mundo)
     // Blueprint) vem sem tela, em vez de com a frase velha.
     WidgetDeCarregamento = nullptr;
     bMostrarCarregamento = false;
+    // O volume das opções de novo: a troca de mapa pode ter tirado o mix (a música voltaria a 100%).
+    AplicarSom();
 }
 
 void UPDSInstanciaDoJogo::Shutdown()

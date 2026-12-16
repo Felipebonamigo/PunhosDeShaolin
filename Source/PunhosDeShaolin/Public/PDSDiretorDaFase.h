@@ -43,6 +43,8 @@ struct FPDSRegistroDoJogador
     int32 Vidas = PDS::Regras::VidasIniciais;
     float TempoMorto = 0.f;
     bool bMorteContada = false;
+    bool bDicaDoCaidoDada = false;  // a dica de levantar já foi pedida nesta queda
+    bool bEntrouDepoisDoFim = false; // entrou com a fase já vencida (na cena do fim): fica fora dos destaques
     // Sem vidas: o companheiro pode levantá-lo (Nucleo/PDSJuntos.h).
     PDS::Regras::FLevantar Levantar;
 };
@@ -182,6 +184,11 @@ public:
     // Saindo da fase (pela pausa) com a contagem aberta: o fim de jogo vale na hora (recordes e placar).
     UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
     void DesistirDoContinuar();
+
+    // Saindo da partida pela pausa (Recomeçar ou Voltar ao menu): com a contagem aberta, o DesistirDoContinuar; na
+    // arena no meio da luta, a partida vale como um fim de jogo (recorde e placar), sem as telas do fim.
+    UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
+    void SairDaPartida();
 
     UPROPERTY(BlueprintAssignable, Category = "Fase")
     FPDSAoJogador AoJogadorRenascer;
@@ -452,6 +459,8 @@ private:
     void AcabarHistoria();
     void SoltarOnda();
     void EsperarProximaFase();
+    // A fase vencida acabou de vez (resultado e santuário fechados): a luta fica parada até a próxima abrir.
+    void SairDaFase();
     void AbrirResultado();
     void FecharResultado();
 
@@ -488,6 +497,10 @@ private:
     EPDSMedalha MedalhaDaFase = EPDSMedalha::Nenhuma;
     bool bRecordeDeTempo = false;
     bool bAvisouComeco = false;     // a primeira dica da fase já foi pedida
+    bool bAlguemCercado = false;    // no quadro anterior (a dica do cerco sai quando ele começa)
+    bool bDoisDeChiCheio = false;   // no quadro anterior (a do Golpe Conjunto sai quando o segundo enche)
+    bool bLutaParadaAntes = false;  // no quadro anterior: quando a luta para, a dica da tela some
+    bool bSaindoDaFase = false;     // o resultado e o santuário fecharam: a luta fica parada até a próxima fase
 
     std::vector<PDS::Regras::FCenaDaHistoria> CenasDaHistoria;
     std::vector<PDS::Regras::FFala> Falas;

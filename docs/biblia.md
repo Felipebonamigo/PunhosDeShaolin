@@ -215,7 +215,9 @@ empate, nenhum jogando sozinho: o placar é para rir junto, não para brigar. Ta
 
 Um modo à parte: uma arena, ondas sem fim que crescem com o número da onda e com o grupo, um chefe de 5 em 5 (em
 rodízio, mais forte a cada volta), no máximo 8 inimigos vivos. Vale o recorde de ondas e de pontos. Não mexe na
-história. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivencia.*`.
+história, e a história não mexe nela: os monges entram sem as melhorias do santuário (o recorde mede a mão de quem
+joga). Os inimigos derrotados contam nas estatísticas e nas conquistas; sair pela pausa no meio vale como um fim de
+jogo. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivencia.*`.
 
 ## 16. Acessibilidade
 

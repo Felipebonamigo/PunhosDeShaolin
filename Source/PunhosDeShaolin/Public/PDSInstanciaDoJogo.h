@@ -38,6 +38,7 @@ class UUserWidget;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoSairDaEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarOpcoes);
 // O jogador trocou de aparelho (do teclado para o controle, ou de controle): as dicas e as opções redesenham os botões.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarFamiliaDeBotoes, int32, Jogador, EPDSFamiliaDeBotoes, Familia);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEntrarNoPlacar, EPDSModoDoPlacar, Modo, int32, Posicao);
@@ -47,7 +48,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoAcharReliquia, FName, Id, FTe
 // Uma conquista nova (o aviso no canto da tela escuta este).
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoGanharConquista, FName, Id, FText, Nome);
 // A dica que ensina jogando: o texto traz marcas de botão ({soco}, {agarrar}...) que a interface troca pelo desenho.
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoMostrarDica, FName, Id, FText, Texto, float, Duracao);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoMostrarDica, FName, Id, FText, Texto, float, Duracao, int32, Jogador);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsconderDica, FName, Id);
 
 UCLASS()
@@ -505,9 +506,9 @@ public:
     // O que o jogador trouxe da fase anterior (vidas, chi, vida, pontos). Falso se começa do zero.
     bool PegarJogadorSalvo(int32 Jogador, PDS::Regras::FJogadorSalvo& Saida) const;
 
-    // Um inimigo caiu. Ficou tonto e foi finalizado, ou ficou tonto e caiu de outro jeito (poupado): conta para o
-    // final da história.
-    void ContarInimigo(bool bFinalizado, bool bFicouTonto);
+    // Um inimigo caiu: conta nas estatísticas (e nas conquistas) em todo modo. Na história (bNaHistoria), também
+    // para o final: ficou tonto e foi finalizado, ou ficou tonto e caiu de outro jeito (poupado).
+    void ContarInimigo(bool bFinalizado, bool bFicouTonto, bool bNaHistoria);
 
     // ── O caminho do monge: os dois finais e a experiência (Nucleo/PDSCaminho.h) ─────────
     // Qual final a cena 4.5 mostra. O placar fica escondido do jogador.
@@ -561,9 +562,14 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     FPDSOpcoes GetOpcoesPadrao() const;
 
-    // Guarda, aplica (tela cheia, qualidade, volume) e grava no disco.
+    // Guarda, aplica (tela cheia, qualidade, volume) e grava no disco. No fim, avisa o AoMudarOpcoes.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Opções")
     void DefinirOpcoes(const FPDSOpcoes& Novas);
+
+    // As opções mudaram (pela pausa, no meio da luta): quem pintou algo com elas no BeginPlay pinta de novo (a cor e a
+    // forma de cada jogador na paleta, o tamanho do texto de um widget já aberto).
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Opções")
+    FPDSAoMudarOpcoes AoMudarOpcoes;
 
     UFUNCTION(BlueprintPure, Category = "Jogo|Opções")
     bool QuerTremor() const { return Progresso.Opcoes.Tremor; }
@@ -763,14 +769,21 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Dicas")
     FPDSAoEsconderDica AoEsconderDica;
 
-    // Aconteceu algo que uma dica explica ("inimigoTonto", "chiCheio"...). Com as dicas desligadas, nada.
+    // Aconteceu algo que uma dica explica ("inimigoTonto", "chiCheio"...). Com as dicas desligadas, nada. Jogador:
+    // quem disparou (o AoMostrarDica o devolve, para os botões do texto serem os do aparelho dele); -1, do grupo.
+    // Urgente: entra na frente e tira a da tela (a cena final do chefe dura 2 s e não espera a fila).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Dicas")
-    void AvisarDica(FName Gatilho);
+    void AvisarDica(FName Gatilho, int32 Jogador = -1, bool bUrgente = false);
 
-    static void AvisarDicaPor(const UObject* Contexto, FName Gatilho);
+    // Pelo componente, ator ou controle de quem disparou: o jogador sai do controle dono dele (inimigo, item ou
+    // diretor dão -1).
+    static void AvisarDicaPor(const UObject* Contexto, FName Gatilho, bool bUrgente = false);
 
-    // O diretor da fase passa o tempo das dicas a cada quadro.
+    // O diretor da fase passa o tempo das dicas a cada quadro em que a luta corre.
     void PassarTempoDasDicas(float DeltaSeconds);
+
+    // A luta parou (cena, resultado, santuário) ou as dicas foram desligadas: a da tela some e a fila se esvazia.
+    void EsconderDicas();
 
     // ── Tela de carregamento (Nucleo/PDSCarregamento.h, Data/Carregamento.csv) ──────────────
     // O WBP_Carregamento: criado a cada fase que abre e mostrado pelo MoviePlayer enquanto o mapa carrega (fora do

@@ -383,10 +383,15 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::RecomecarFase:
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();
-        // Recomeçando no meio do "CONTINUAR?": como no menu, o fim de jogo vale antes (recorde e placar).
+        // Recomeçando no meio do "CONTINUAR?" ou da arena: como no menu, o fim de jogo vale antes (recorde e placar).
+        // As iniciais de um recorde feito agora ficam com as últimas usadas (não há tela para escrevê-las).
         for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
         {
-            It->DesistirDoContinuar();
+            It->SairDaPartida();
+        }
+        if (Instancia)
+        {
+            Instancia->FecharIniciais();
         }
         // A fase recomeça com o que cada monge trouxe para ela (vida, chi, pontos e vidas guardados na entrada).
         if (Instancia && Instancia->GetFaseAtual() > 0 && Instancia->AbrirFase(Instancia->GetFaseAtual()))
@@ -402,10 +407,10 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::VoltarAoMenu:
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();
-        // Saindo no meio do "CONTINUAR?": o fim de jogo vale agora, com recorde e placar.
+        // Saindo no meio do "CONTINUAR?" ou da arena: o fim de jogo vale agora, com recorde e placar.
         for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
         {
-            It->DesistirDoContinuar();
+            It->SairDaPartida();
         }
         if (Instancia)
         {

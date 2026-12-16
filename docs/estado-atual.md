@@ -2,6 +2,18 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões das conquistas, dicas, cenas, resultado, Sobrevivência e acessibilidade (PC-24 a 30)
+- Conquistas: as medidas sem caixa (seis nunca saíam no empacotado); as arenas contam inimigos e partidas; o boneco
+  do treino não conta combo nem dupla; "fase sem perder vida" pede nenhuma queda.
+- Dicas: dizem de qual jogador são (os botões do aparelho dele); cerco, caído e dois de chi cheio só na borda; a da
+  cena final passa na frente; nenhuma por cima de cena, resultado ou santuário; desligar apaga a faixa.
+- Cenas e resultado: depois do resultado e do santuário a luta fica parada (a próxima fase abre em 0,5 s); a última
+  fase espera as iniciais; quem entra na cena do fim não ganha destaque; a Fúria não se gasta na cena.
+- Sobrevivência: mapa de 36 m (os inimigos entram andando); sair pela pausa registra a partida; Fase 10 liga o modo
+  sozinha; sem as melhorias do santuário. Opções: `AoMudarOpcoes` e o volume reaplicado a cada mapa.
+- PC-15: a Alma Presa some com a legenda de inimigo, não a de chefe.
+- Núcleo com teste; cartões PC-15, 24, 25, 27, 28, 29, 30 e 50 com as notas de montagem.
+
 ## 16/12/2026: revisões das armadilhas, do caminho, do estilo, do juntos e da pausa (PC-16, 17, 20, 21 e 26)
 - Ids sem caixa: no jogo empacotado o FName guarda a caixa do primeiro registro ("Vida", "Sombra"), e as buscas por
   id das tabelas falhavam fora do editor. O núcleo compara ids sem olhar maiúsculas (`Nucleo/PDSIds.h`, com teste).

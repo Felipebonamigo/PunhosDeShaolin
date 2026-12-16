@@ -47,6 +47,8 @@ bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
 
 // Ninguém nasce a menos disto do começo ou do fim do mapa (cm).
 constexpr float MargemDoMapa = 150.f;
+// s entre fechar o resultado (ou o santuário) e abrir a próxima fase: as telas já foram a comemoração.
+constexpr float EsperaDepoisDoResultado = 0.5f;
 // O chão de quem nasce é procurado a partir desta altura acima do diretor (a arena pode estar num degrau) (cm).
 constexpr float AlturaDaBuscaDoChao = 400.f;
 // O item que cai procura o chão a partir de um pouco acima de onde nasceu (cm).
@@ -76,6 +78,14 @@ APDSDiretorDaFase::APDSDiretorDaFase()
 void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
+    // A linha da Sobrevivência em Data/Fases.csv não tem ondas nem fim: com a caixa desmarcada no mapa, andar até o fim
+    // da arena "venceria" a fase 10 como se fosse a última da história (final, placar, a volta terminada).
+    if (Fase == PDS::Regras::FaseDaSobrevivencia && !bSobrevivencia)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: Fase = %d é a da Sobrevivência; ligando bSobrevivencia (marcar no BP_DiretorDaFase do mapa)."),
+            *GetNameSafe(this), Fase);
+        bSobrevivencia = true;
+    }
     // Mapa aberto como outra fase (a cópia provisória do pátio sem trocar o Fase do diretor): sem o aviso, a fase não
     // traz o que os monges levaram, usa as ondas da outra e, vencida, reabre a mesma para sempre.
     if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
@@ -111,7 +121,7 @@ void APDSDiretorDaFase::BeginPlay()
             UE_LOG(LogPunhos, Error, TEXT("Sobrevivencia: %s"), UTF8_TO_TCHAR(Erro.c_str()));
         }
         bTabelasOk = !TiposDaSobrevivencia.empty();
-        // A arena é a fase inteira, trancada desde o começo.
+        // A arena fica no meio do mapa, trancada desde o começo; os lados de fora são por onde os inimigos entram.
         Estado.Travado = true;
         Estado.CentroDaArena = Comprimento * 0.5f;
     }
@@ -262,7 +272,14 @@ void APDSDiretorDaFase::TocarProximaCena()
         {
             It->Combate->DefinirSegurandoAgarrar(false);
         }
+        // A pose de estender a mão não fica congelada na cena (o CuidarDosJogadores não roda com a luta parada).
+        if (It->Combate)
+        {
+            It->Combate->DefinirLevantandoCompanheiro(false);
+        }
     }
+    // Cada cena diz de novo se tem câmera própria (o Blueprint liga no AoComecarCena): a anterior não vale para esta.
+    bCenaComCameraPropria = false;
     FText Titulo;
     for (const FCenaDaHistoria& Cena : CenasDaHistoria)
     {
@@ -385,13 +402,17 @@ void APDSDiretorDaFase::AbrirResultado()
             continue;
         }
         Combate->Ficha.Jogador = Jogador;
-        Fichas.push_back(Combate->FichaComPontos());
+        const FPDSRegistroDoJogador* Registro = Registros.Find(*It);
+        if (!Registro || !Registro->bEntrouDepoisDoFim)
+        {
+            Fichas.push_back(Combate->FichaComPontos());
+        }
         FichasDaTela.Add(Combate->GetFichaDaFase());
         Presentes |= 1u << Jogador;
     }
-    if (Fichas.empty())
+    if (FichasDaTela.IsEmpty())
     {
-        EsperarProximaFase();
+        SairDaFase();
         return;
     }
     FichasDaTela.Sort([](const FPDSFichaDaFase& A, const FPDSFichaDaFase& B) { return A.Jogador < B.Jogador; });
@@ -434,14 +455,12 @@ void APDSDiretorDaFase::AbrirResultado()
 void APDSDiretorDaFase::FecharResultado()
 {
     bNoResultado = false;
-    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
-    {
-        Luta->TerminouHistoria(this);
-    }
     AoFecharResultado.Broadcast();
+    // A luta continua parada (o santuário, ou a espera da próxima fase): os monges não voltam a andar, a apanhar das
+    // armadilhas e a cair no fim de jogo depois da fase vencida.
     if (!AbrirSantuario())
     {
-        EsperarProximaFase();
+        SairDaFase();
     }
 }
 
@@ -468,11 +487,17 @@ bool APDSDiretorDaFase::AbrirSantuario()
 void APDSDiretorDaFase::FecharSantuario()
 {
     bNoSantuario = false;
+    AoFecharSantuario.Broadcast();
+    SairDaFase();
+}
+
+void APDSDiretorDaFase::SairDaFase()
+{
+    bSaindoDaFase = true;
     if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
     {
-        Luta->TerminouHistoria(this);
+        Luta->ComecouHistoria(this);
     }
-    AoFecharSantuario.Broadcast();
     EsperarProximaFase();
 }
 
@@ -803,7 +828,18 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (Instancia)
     {
-        Instancia->PassarTempoDasDicas(DeltaSeconds);
+        // As dicas só correm com a luta: numa cena que para a luta, no resultado e no santuário, a da tela some e
+        // nenhuma aparece por cima (nem se gasta sem servir).
+        const bool bLutaParada = bNoSantuario || bNoResultado || bSaindoDaFase || (bNaHistoria && bHistoriaParaALuta);
+        if (bLutaParada && !bLutaParadaAntes)
+        {
+            Instancia->EsconderDicas();
+        }
+        bLutaParadaAntes = bLutaParada;
+        if (!bLutaParada)
+        {
+            Instancia->PassarTempoDasDicas(DeltaSeconds);
+        }
         // O tempo real: a câmera lenta da esquiva e da finalização não tira tempo da conta.
         Instancia->SomarTempoJogado(GetWorld()->DeltaRealTimeSeconds);
     }
@@ -882,6 +918,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         MoverCamera(DeltaSeconds, Jogadores);
         return;
     }
+    // Resultado e santuário fechados, a próxima fase abrindo: a luta não volta.
+    if (bSaindoDaFase)
+    {
+        MoverCamera(DeltaSeconds, Jogadores);
+        return;
+    }
     // Cena da história: a que para a luta só deixa a câmera andar.
     if (bNaHistoria)
     {
@@ -922,7 +964,9 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             OndeEstaoOsInimigos.Add(It->GetActorLocation());
         }
     }
-    // Três inimigos ou mais em volta de um monge: a dica do golpe para todos os lados.
+    // Três inimigos ou mais em volta de um monge: a dica do golpe para todos os lados. Só quando o cerco começa (a
+    // cada quadro, a dica voltava para a fila assim que sumia e gastava as vezes dela no mesmo cerco).
+    int32 Cercado = -1;
     if (Instancia && InimigosVivos >= 3)
     {
         for (const APDSLutador* Jogador : Jogadores)
@@ -934,11 +978,16 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             }
             if (EmVolta >= 3)
             {
-                Instancia->AvisarDica(TEXT("cercado"));
+                Cercado = IndiceDoJogador(Jogador);
                 break;
             }
         }
     }
+    if (Cercado >= 0 && !bAlguemCercado)
+    {
+        Instancia->AvisarDica(TEXT("cercado"), Cercado);
+    }
+    bAlguemCercado = Cercado >= 0;
 
     if (Vivos > 0 && bSobrevivencia && bDesafioDosQuatro)
     {
@@ -1186,6 +1235,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             if (!Registro.bMorteContada)
             {
                 Registro.bMorteContada = true;
+                Registro.bDicaDoCaidoDada = false;
                 Registro.TempoMorto = 0.f;
                 Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
                 ++Combate->Ficha.Quedas;
@@ -1201,7 +1251,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 // Três quedas na fase sem o Aprendiz: a dica lembra que a pausa o liga (uma vez por fase).
                 if (PDS::Regras::ContarQuedaParaAjuda(OfertaDoAprendiz, IndiceDoJogador(Jogador), Combate->EhAprendiz()))
                 {
-                    UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("quedasSeguidas"));
+                    UPDSInstanciaDoJogo::AvisarDicaPor(Jogador, TEXT("quedasSeguidas"));
                 }
             }
             Registro.TempoMorto += DeltaSeconds;
@@ -1218,8 +1268,10 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             }
             else if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Fora)
             {
-                if (Jogadores.Num() > 1)
+                // Uma vez por queda (a cada quadro, a dica voltava à fila assim que sumia e se gastava no mesmo caído).
+                if (Jogadores.Num() > 1 && !Registro.bDicaDoCaidoDada)
                 {
+                    Registro.bDicaDoCaidoDada = true;
                     UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("companheiroCaido"));
                 }
                 // Sem vidas: os companheiros vivos ao lado, segurando o agarrar, o levantam.
@@ -1264,10 +1316,12 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
         const UPDSComponenteCombate* Combate = Jogador->Combate;
         DeChiCheio += (Combate && Combate->EstaVivo() && Combate->GetChi() >= ChiMaximo) ? 1 : 0;
     }
-    if (DeChiCheio >= 2)
+    // Quando o segundo enche (não a cada quadro: com a proteção do chefe o chi volta a cada 3 s e a dica se gastava).
+    if (DeChiCheio >= 2 && !bDoisDeChiCheio)
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("doisChiCheio"));
     }
+    bDoisDeChiCheio = DeChiCheio >= 2;
 
     if (!bFimDeJogo && FimDeJogo(Situacoes))
     {
@@ -1346,6 +1400,47 @@ void APDSDiretorDaFase::DesistirDoContinuar()
         Jogadores.Add(*It);
     }
     EncerrarJogo(Jogadores);
+}
+
+void APDSDiretorDaFase::SairDaPartida()
+{
+    if (Continuar.Aberto)
+    {
+        DesistirDoContinuar();
+        return;
+    }
+    // Saindo da arena pela pausa no meio da luta: a partida vale como um fim de jogo (recorde, placar, conquistas, o
+    // dia do desafio), só sem as telas do fim (o mapa já vai trocar).
+    if (!bSobrevivencia || bFimDeJogo || !bTabelasOk)
+    {
+        return;
+    }
+    bFimDeJogo = true;
+    TArray<APDSLutador*> Jogadores;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        Jogadores.Add(*It);
+    }
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador && Jogador->Combate)
+        {
+            Jogador->Combate->PagarBonusDeEstilo();
+        }
+    }
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia)
+    {
+        return;
+    }
+    if (bDesafioDosQuatro)
+    {
+        Instancia->RegistrarDesafioDosQuatro(false, ChefesVencidos(EstadoDosQuatro), EstadoDosQuatro.TempoDeLuta);
+    }
+    else
+    {
+        Instancia->RegistrarSobrevivencia(EstadoDaSobrevivencia.Vencidas, PontosDoGrupo(Jogadores));
+    }
 }
 
 void APDSDiretorDaFase::EncerrarJogo(const TArray<APDSLutador*>& Jogadores)
@@ -1435,11 +1530,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
         }
     }
 
-    // A Sobrevivência não mexe no final da história.
+    // As arenas contam nas estatísticas e nas conquistas, mas não mexem no final da história.
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
-    if (Instancia && !bSobrevivencia)
+    if (Instancia)
     {
-        Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto());
+        Instancia->ContarInimigo(Inimigo->Combate->FoiFinalizado(), Inimigo->Combate->FicouTonto(), !bSobrevivencia);
     }
     // O chefe vai ao bestiário pelo subsistema da luta (que também vê o que foge).
     if (Instancia && !Inimigo->Combate->bChefe && !Inimigo->TemEtapas())
@@ -1787,6 +1882,9 @@ void APDSDiretorDaFase::CrescerChefesComOGrupo(int32 Jogadores)
 
 void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const
 {
+    // Quem aperta Start na cena do fim aparece no resultado, mas sem lutar não ganha destaque ("Intocável" com 0 de
+    // dano levado).
+    Registro.bEntrouDepoisDoFim = bRelogioParado;
     if (Jogador->Combate)
     {
         Jogador->Combate->ZerarFichaDaFase();
@@ -1808,9 +1906,10 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
         Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
     }
 
-    // As melhorias compradas no santuário valem para este monge (antes do estado trazido: a vida máxima muda).
+    // As melhorias compradas no santuário valem para este monge (antes do estado trazido: a vida máxima muda). Nas
+    // arenas não: o recorde mede a mão de quem joga, igual para todos, e não o quanto a história já andou.
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
-    if (Instancia && Jogador->Combate)
+    if (Instancia && Jogador->Combate && !bSobrevivencia)
     {
         Jogador->Combate->AplicarMelhorias(Instancia->BonusDoMonge(Jogador->Combate->Lutador));
     }
@@ -1874,15 +1973,27 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
 
 void APDSDiretorDaFase::EsperarProximaFase()
 {
-    GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, FMath::Max(0.01f, TempoAteAProximaFase));
+    // Com a tela de resultado ligada, ela já foi o tempo da vitória: a próxima fase abre logo. Sem ela (antes do
+    // PC-28), o "FASE CONCLUÍDA" fica os segundos de sempre.
+    const float Espera = AoResultado.IsBound() ? FMath::Min(TempoAteAProximaFase, EsperaDepoisDoResultado) : TempoAteAProximaFase;
+    GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, FMath::Max(0.01f, Espera));
 }
 
 void APDSDiretorDaFase::AbrirProximaFase()
 {
-    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia)
     {
-        Instancia->IrParaProximaFase();
+        return;
     }
+    // As iniciais do placar (a última fase entra no placar ao ser vencida): sair para o menu agora fecharia a edição
+    // e gravaria as letras de antes. Espera quem está escrevendo.
+    if (Instancia->EstaEscrevendoIniciais())
+    {
+        GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, 0.5f);
+        return;
+    }
+    Instancia->IrParaProximaFase();
 }
 
 void APDSDiretorDaFase::Desenhar() const

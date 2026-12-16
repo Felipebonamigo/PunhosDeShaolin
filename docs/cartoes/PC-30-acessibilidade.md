@@ -17,23 +17,36 @@ deuteranopia), e vídeo de 30 s trocando o tamanho do texto e desligando clarõe
 - `UPDSInstanciaDoJogo`: `GetCorDoJogador` (linear, para o material), `GetFormaDoJogador`, `GetTamanhoDoTexto`,
   `GetIntensidadeDosClaroes`, `QuerCameraLenta`, `GetVibracao`. A câmera lenta da esquiva e da finalização já
   respeita a opção.
+- Revisão de 16/12/2026, já no código: o evento `AoMudarOpcoes` da instância, no fim de todo `DefinirOpcoes` (para
+  repintar o que foi pintado no BeginPlay); o volume das opções é aplicado de novo a cada mapa carregado (a troca de
+  mapa podia tirar o mix e a música voltar a 100%).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Opcoes`: a aba Acessibilidade com os cinco controles, mexendo em `FPDSOpcoes` e chamando `DefinirOpcoes`.
 3. Trocar a cor fixa dos jogadores (PC-10) por `GetCorDoJogador` na faixa, nas vestes e no marcador; o marcador ganha
-   a forma de `GetFormaDoJogador`. A troca de paleta vale na hora, sem reabrir a fase.
-4. Legendas, dicas e menus: a fonte multiplica por `GetTamanhoDoTexto`, sem cortar texto em 1,6 a 1080p.
+   a forma de `GetFormaDoJogador`. A troca de paleta vale na hora, sem reabrir a fase: pintar no `Possessed` (ou na
+   troca de controle), não no `BeginPlay` (quem entra no meio ainda não tem controle ali, e a cor vem do índice do
+   controle), e de novo no `AoMudarOpcoes`.
+4. Legendas, dicas e menus: a fonte multiplica por `GetTamanhoDoTexto`, sem cortar texto em 1,6 a 1080p; os widgets
+   abertos refazem a fonte no `AoMudarOpcoes`.
 5. Clarões: o pós-processo e os Niagara de clarão (finalização, poder, raio da fase 4) multiplicam a força por
-   `GetIntensidadeDosClaroes`.
-6. Vibração: todo Force Feedback do jogo passa a escala `GetVibracao` (0 desliga). A do combate já a usa (PC-59).
+   `GetIntensidadeDosClaroes`. O `AoClarear` traz só a cor e a duração: a opacidade vem de `GetOpacidadeDoClarao`,
+   que já leva a opção em conta.
+6. Vibração: todo Force Feedback do jogo passa a escala `GetVibracao` (0 desliga). A do combate já a usa (PC-59);
+   a tocada em Blueprint, fora do combate, multiplica à mão. O tremor da câmera vai só ao controle do jogador 1:
+   com uma tela só, é o certo.
 7. Conferir jogando:
    - na paleta de daltonismo, com o filtro de deuteranopia do editor (Show > Visualize > Color Deficiency, se houver;
      senão pós-processo de simulação), os 4 marcadores se distinguem de longe;
    - texto em 1,6 cabe na legenda mais longa de `Data/Falas.csv` e na dica mais longa;
    - com câmera lenta desligada, esquiva perfeita e finalização seguem em tempo normal, e nada fica preso lento;
    - vibração 0 não vibra nada;
-   - as opções ficam salvas depois de fechar o jogo.
+   - as opções ficam salvas depois de fechar o jogo;
+   - trocar a paleta pela pausa repinta os monges na hora;
+   - música em 20% continua em 20% ao passar para a fase seguinte;
+   - câmera lenta desligada: na volta da câmera do chefe (PC-57) os inimigos comuns seguem em tempo normal; anotar
+     no diário se ficar estranho na onda 5 da Sobrevivência.
 8. Captura e vídeo (1920×1080) em `docs/img/pc-30/`.
 
 ## Regras

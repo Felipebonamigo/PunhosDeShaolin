@@ -14,25 +14,43 @@ entre as ondas e a tela de fim com "recorde novo".
 - Núcleo `Nucleo/PDSSobrevivencia.*`, testado (2263 conferências): orçamento da onda, tipos liberados por onda,
   rodízio dos chefes, fila de no máximo 8, descanso entre ondas, recorde no progresso.
 - `Data/Sobrevivencia.csv` (custo e onda de cada tipo; ajustável sem compilar) e a linha 10 de `Data/Fases.csv`
-  (mapa `L_Sobrevivencia`, 2400 cm). Conquista nova "Inabalável" (10 ondas) em `Data/Conquistas.csv`.
+  (mapa `L_Sobrevivencia`, 3600 cm: a arena de 24 m no meio e 6 m de cada lado, por onde os inimigos entram).
+  Conquista nova "Inabalável" (10 ondas) em `Data/Conquistas.csv`.
 - `APDSDiretorDaFase`: `bSobrevivencia`, `AoFimDaSobrevivencia(Vencidas, Pontos, bRecorde)`,
   `GetOndaDaSobrevivencia`, `GetDescansoQueFalta`; `AoOndaComecar` e `AoOndaVencida` valem aqui (total 0).
 - `UPDSInstanciaDoJogo`: `AbrirSobrevivencia`, `GetRecordeDeOndas`, `GetRecordeDePontosNaSobrevivencia`.
-
+- Revisão de 16/12/2026, já no código:
+  - os inimigos derrotados nas arenas (Sobrevivência, desafio do dia, Desafio dos Quatro) contam nas estatísticas e
+    nas conquistas (Cem Sombras, Mil Sombras...), sem mexer no final da história; a partida da arena conta também;
+  - a fase 10 tinha o comprimento da arena (24 m): os inimigos nasciam fora do mapa e eram puxados para dentro da
+    área dos monges, aparecendo do nada; agora o mapa tem 36 m e eles entram andando pelos lados;
+  - um diretor de Fase 10 com `bSobrevivencia` desmarcado liga sozinho (com aviso no log): antes, andar até o fim
+    "vencia" a fase 10 como a última da história;
+  - sair pela pausa (Recomeçar ou Voltar ao menu) no meio da arena registra a partida como um fim de jogo (recorde,
+    placar com as últimas iniciais, "Inabalável", o dia do desafio), sem as telas do fim.
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Mapa `L_Sobrevivencia`: o pátio do templo cortado numa arena de 24 m (pode reaproveitar o `L_Fase1_Patio`), com
-   o `BP_DiretorDaFase` de Fase 10 e `bSobrevivencia` ligado, braseiros e um sino de armadilha.
+   o `BP_DiretorDaFase` de Fase 10 e `bSobrevivencia` ligado, braseiros e um sino de armadilha. O chão vai 6 m além
+   de cada lado da arena (36 m ao todo, o diretor no começo): é por ali que os inimigos entram, e a câmera, presa na
+   arena, mostra só o começo desse chão. Os `PlayerStart` ficam no meio, a uns 18 m do diretor.
 3. Menu: "Sobrevivência" abaixo de "História", mostrando o recorde (ondas e pontos); chama `AbrirSobrevivencia`.
+   A tela da escolha dos monges (PC-09) lembra qual modo a abriu e chama `AbrirSobrevivencia`, `AbrirDesafioDoDia`
+   ou `AbrirDesafioDosQuatro` no lugar do `ComecarLuta` (que abriria a fase 1).
 4. HUD: "Onda N" grande no `AoOndaComecar`, a contagem do descanso (`GetDescansoQueFalta`) e, no
-   `AoFimDaSobrevivencia`, a tela de fim com as ondas, os pontos e "recorde novo" quando for o caso.
+   `AoFimDaSobrevivencia`, a tela de fim com as ondas, os pontos e "recorde novo" quando for o caso. Aqui o
+   `GetOnda` e o `GetTotalDeOndas` dão 0: o HUD usa `GetOndaDaSobrevivencia`, e o `AoOndaVencida` (total 0) não
+   mostra "siga". A contagem do descanso some na tela de fim. O `AoEntrarNoPlacar` chega antes do
+   `AoFimDaSobrevivencia`: a tela de iniciais (PC-37) abre depois que a de fim fecha.
 5. Conferir jogando:
    - a onda 1 só tem Sombras; tipos novos aparecem nas ondas da tabela;
    - nunca mais de 8 inimigos vivos, mesmo com 4 monges nas ondas altas;
    - na onda 5 o Mestre Sombra, na 10 o Grão-Presa, na 15 o Gigante, na 20 o Mestre Sombra com mais vida;
    - o chá aparece no começo da onda 6;
    - finalizar na Sobrevivência não muda o final da história (conferir o caminho antes e depois);
-   - o recorde fica salvo depois de fechar o jogo;
+   - o recorde fica salvo depois de fechar o jogo; sair pela pausa na onda 7 também grava as 6 vencidas;
+   - os inimigos entram andando pelos lados, nunca aparecem dentro da arena;
+   - derrotar Sombras na arena sobe as estatísticas (menu, Estatísticas);
    - o desempenho fica em 60 fps com 8 inimigos e 4 monges.
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-29/sobrevivencia.mp4`.
 
