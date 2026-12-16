@@ -77,12 +77,21 @@ float FracaoDentroDaNota(const FMedidorDeEstilo& Medidor)
 
 float RegistrarAcao(FMedidorDeEstilo& Medidor, EAcaoDeEstilo Acao)
 {
-    if (Medidor.TemUltima && Medidor.Ultima == Acao) ++Medidor.Seguidas;
-    else Medidor.Seguidas = 1;
-    Medidor.TemUltima = true;
-    Medidor.Ultima = Acao;
     Medidor.Parado = 0.f;
-    const int Excesso = std::max(0, Medidor.Seguidas - RepeticoesSemPerda);
+    int Vezes = 0;
+    if (Acao == EAcaoDeEstilo::Dupla)
+    {
+        Vezes = ++Medidor.DuplasSeguidas;
+    }
+    else
+    {
+        if (Medidor.TemUltima && Medidor.Ultima == Acao) ++Medidor.Seguidas;
+        else { Medidor.Seguidas = 1; Medidor.DuplasSeguidas = 0; }
+        Medidor.TemUltima = true;
+        Medidor.Ultima = Acao;
+        Vezes = Medidor.Seguidas;
+    }
+    const int Excesso = std::max(0, Vezes - RepeticoesSemPerda);
     const float Ganho = ValorDaAcao(Acao) / std::pow(2.f, static_cast<float>(Excesso));
     const float Antes = Medidor.Valor;
     Medidor.Valor = std::min(MaximoDeEstilo, Medidor.Valor + Ganho);
@@ -94,6 +103,7 @@ void PerderEstilo(FMedidorDeEstilo& Medidor)
     Medidor.Valor = std::max(0.f, Medidor.Valor - EstiloPerdidoAoApanhar);
     Medidor.TemUltima = false;
     Medidor.Seguidas = 0;
+    Medidor.DuplasSeguidas = 0;
 }
 
 bool AvancarEstilo(FMedidorDeEstilo& Medidor, float Dt)

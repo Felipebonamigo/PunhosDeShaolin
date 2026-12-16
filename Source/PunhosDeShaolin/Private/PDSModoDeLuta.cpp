@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+#include "PDSComponenteCombate.h"
 #include "PDSControleDoJogador.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSFase.h"
@@ -215,6 +216,28 @@ void APDSModoDeLuta::AplicarPausa()
         AtualizarVistaPausado(false);
     }
     UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
+    if (!Pausa.Pausado)
+    {
+        bOpcoesAbertas = false;
+        // O botão que fechou a pausa (o A do Continuar, o Start) não vira golpe ao voltar, e o agarrar segurado
+        // antes da pausa não segue levantando ninguém: cada um aperta de novo.
+        for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            APlayerController* Controle = It->Get();
+            if (!Controle)
+            {
+                continue;
+            }
+            Controle->FlushPressedKeys();
+            if (APDSLutador* Monge = Cast<APDSLutador>(Controle->GetPawn()))
+            {
+                if (Monge->Combate)
+                {
+                    Monge->Combate->DefinirSegurandoAgarrar(false);
+                }
+            }
+        }
+    }
     // A pausa cala a vibração de todos (o PlayerTick não roda pausado).
     if (Pausa.Pausado)
     {
@@ -231,6 +254,10 @@ void APDSModoDeLuta::AplicarPausa()
 
 void APDSModoDeLuta::ApertouPausa(int32 Jogador)
 {
+    if (bOpcoesAbertas)
+    {
+        return;
+    }
     // Com a tela "CONTINUAR?" aberta, o Start de qualquer um continua em vez de pausar.
     if (!Pausa.Pausado)
     {
@@ -255,7 +282,7 @@ void APDSModoDeLuta::ApertouPausa(int32 Jogador)
 
 void APDSModoDeLuta::NavegouNaPausa(int32 Jogador, int32 Passo)
 {
-    if (!Pausa.Pausado)
+    if (!Pausa.Pausado || bOpcoesAbertas)
     {
         return;
     }
@@ -273,7 +300,7 @@ void APDSModoDeLuta::NavegouNaPausa(int32 Jogador, int32 Passo)
 
 void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
 {
-    if (!Pausa.Pausado)
+    if (!Pausa.Pausado || bOpcoesAbertas)
     {
         return;
     }
@@ -291,7 +318,7 @@ void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
 
 void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)
 {
-    if (!Pausa.Pausado)
+    if (!Pausa.Pausado || bOpcoesAbertas)
     {
         return;
     }
@@ -311,6 +338,7 @@ void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)
 
 void APDSModoDeLuta::FecharOpcoesDaPausa()
 {
+    bOpcoesAbertas = false;
     AoMudarPausa.Broadcast();
 }
 
@@ -322,6 +350,8 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::Nada:
         return;
     case PDS::Regras::EAcaoDaPausa::AbrirOpcoes:
+        // Sem ninguém ouvindo (antes do WBP_Opcoes), a pausa segue com os botões dela.
+        bOpcoesAbertas = AoAbrirOpcoesNaPausa.IsBound();
         AoAbrirOpcoesNaPausa.Broadcast();
         return;
     case PDS::Regras::EAcaoDaPausa::AbrirModoFoto:
@@ -353,6 +383,11 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     case PDS::Regras::EAcaoDaPausa::RecomecarFase:
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();
+        // Recomeçando no meio do "CONTINUAR?": como no menu, o fim de jogo vale antes (recorde e placar).
+        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        {
+            It->DesistirDoContinuar();
+        }
         // A fase recomeça com o que cada monge trouxe para ela (vida, chi, pontos e vidas guardados na entrada).
         if (Instancia && Instancia->GetFaseAtual() > 0 && Instancia->AbrirFase(Instancia->GetFaseAtual()))
         {

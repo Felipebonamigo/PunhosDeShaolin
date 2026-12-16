@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — inimigos de elite (ver PDSElites.h).
 #include "PDSElites.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cmath>
@@ -94,7 +95,7 @@ std::vector<FElite> LerElites(const std::string& Csv, std::vector<std::string>& 
 const FElite* AcharElite(const std::vector<FElite>& Elites, const std::string& Id)
 {
     for (const FElite& E : Elites)
-        if (E.Id == Id) return &E;
+        if (MesmoId(E.Id, Id)) return &E;
     return nullptr;
 }
 

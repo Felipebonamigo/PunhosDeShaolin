@@ -5,6 +5,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSArmaNoChao.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSJuntos.h"
 #include "PDSSubsistemaLuta.h"
 
 #include "PunhosDeShaolin.h"
@@ -13,7 +14,9 @@
 #include "Components/CapsuleComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 using namespace PDS::Regras;
@@ -29,6 +32,26 @@ constexpr float FrenteDoAgarrao = 0.5f;
 AActor* UPDSComponenteCombate::GetPreso() const
 {
     return Preso.IsValid() ? Preso->GetOwner() : nullptr;
+}
+
+bool UPDSComponenteCombate::TemCompanheiroCaidoPerto() const
+{
+    const AActor* Dono = GetOwner();
+    UWorld* Mundo = GetWorld();
+    if (!Dono || !Mundo || Lado != EPDSLado::Jogador)
+    {
+        return false;
+    }
+    for (TActorIterator<APawn> It(Mundo); It; ++It)
+    {
+        const UPDSComponenteCombate* Outro = *It != Dono ? It->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        if (Outro && Outro->Lado == EPDSLado::Jogador && !Outro->EstaVivo()
+            && FVector::Dist2D(It->GetActorLocation(), Dono->GetActorLocation()) <= DistanciaParaLevantar)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // ── O botão ──────────────────────────────────────────────────────────────────────────────

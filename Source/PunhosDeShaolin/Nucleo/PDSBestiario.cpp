@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — bestiário (ver PDSBestiario.h).
 #include "PDSBestiario.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -52,7 +53,7 @@ std::vector<FFichaDoBestiario> LerBestiario(const std::string& Csv, const std::v
 const FFichaDoBestiario* AcharFicha(const std::vector<FFichaDoBestiario>& Fichas, const std::string& Id)
 {
     for (const FFichaDoBestiario& F : Fichas)
-        if (F.Id == Id) return &F;
+        if (MesmoId(F.Id, Id)) return &F;
     return nullptr;
 }
 
@@ -61,7 +62,7 @@ bool AnotarDerrota(FBestiario& Bestiario, const std::string& Id)
     if (Id.empty()) return false;
     for (FDerrotasDoTipo& T : Bestiario.Tipos)
     {
-        if (T.Id == Id)
+        if (MesmoId(T.Id, Id))
         {
             ++T.Quantas;
             return T.Quantas == 1;
@@ -74,7 +75,7 @@ bool AnotarDerrota(FBestiario& Bestiario, const std::string& Id)
 long long DerrotasDe(const FBestiario& Bestiario, const std::string& Id)
 {
     for (const FDerrotasDoTipo& T : Bestiario.Tipos)
-        if (T.Id == Id) return T.Quantas;
+        if (MesmoId(T.Id, Id)) return T.Quantas;
     return 0;
 }
 
@@ -108,7 +109,7 @@ bool LerLinhaDoBestiario(FBestiario& Bestiario, const std::string& Chave, const 
     if (Id.empty() || Valor.empty() || !Fim || *Fim != '\0' || Numero <= 0) return true;
     for (FDerrotasDoTipo& T : Bestiario.Tipos)
     {
-        if (T.Id == Id)
+        if (MesmoId(T.Id, Id))
         {
             T.Quantas = Numero;
             return true;

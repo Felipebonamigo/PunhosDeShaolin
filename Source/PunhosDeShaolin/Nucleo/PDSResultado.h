@@ -35,6 +35,7 @@ struct FFichaDaFase
     int Armadilhas = 0;
     int Duplas = 0;                 // golpes em dupla (PDSDupla.h)
     int Aparos = 0;                 // golpes aparados (PDSAparar.h)
+    long long BonusDeEstilo = 0;    // pontos de estilo pagos no fim (PDSEstilo.h), já dentro de Pontos
 };
 
 // Uma medida da ficha pelo nome da tabela (pontos, inimigos, finalizacoes, maiorCombo, notaMaxima, danoLevado,

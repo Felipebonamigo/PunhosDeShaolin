@@ -24,7 +24,7 @@ constexpr int NumeroDeNotas = 5;
 constexpr float MaximoDeEstilo = 100.f;
 constexpr float EstiloParadoAntesDeCair = 2.f;      // s sem ação antes de começar a cair
 constexpr float QuedaDoEstilo = 8.f;                // por s
-constexpr float EstiloPerdidoAoApanhar = 25.f;
+constexpr float EstiloPerdidoAoApanhar = 20.f;         // a largura de uma nota: um golpe derruba uma nota, não duas
 constexpr int RepeticoesSemPerda = 2;               // a mesma ação, até esta vez seguida, vale inteira
 
 struct FMedidorDeEstilo
@@ -34,6 +34,7 @@ struct FMedidorDeEstilo
     bool TemUltima = false;
     EAcaoDeEstilo Ultima = EAcaoDeEstilo::Soco;
     int Seguidas = 0;           // quantas vezes seguidas a última ação veio
+    int DuplasSeguidas = 0;     // duplas desde a última ação nova (a dupla não troca a última ação)
     float Bonus = 0.f;          // pontos de estilo juntados, ainda não pagos
 };
 
@@ -46,7 +47,8 @@ float PontosPorSegundoNaNota(ENotaDeEstilo Nota);
 // Quanto da nota já encheu (0 a 1), para a barrinha embaixo do nome.
 float FracaoDentroDaNota(const FMedidorDeEstilo& Medidor);
 
-// Uma ação bonita. Devolve quanto o medidor subiu.
+// Uma ação bonita. Devolve quanto o medidor subiu. A dupla vem junto com o golpe que entrou: não conta como ação nova
+// (o soco repetido em dupla segue rendendo menos) e rende menos a cada dupla seguida sem uma ação nova no meio.
 float RegistrarAcao(FMedidorDeEstilo& Medidor, EAcaoDeEstilo Acao);
 // Levou golpe (que tirou vida).
 void PerderEstilo(FMedidorDeEstilo& Medidor);

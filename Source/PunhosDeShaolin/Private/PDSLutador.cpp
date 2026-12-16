@@ -571,6 +571,12 @@ void APDSLutador::ApertouAgarrar()
     {
         return;
     }
+    // Perto do companheiro caído, o botão é só para segurar e levantá-lo: nada de arremessar a arma, pegar item ou
+    // socar no lugar (o agarrão do preso na mão, Agarrando, ainda arremessa).
+    if (Combate && Combate->GetEstado() != EPDSEstado::Agarrando && Combate->TemCompanheiroCaidoPerto())
+    {
+        return;
+    }
     if (Combate)
     {
         Combate->Agarrar();

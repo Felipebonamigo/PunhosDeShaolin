@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — os trajes dos monges (ver PDSTrajes.h).
 #include "PDSTrajes.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 
@@ -64,7 +65,7 @@ std::vector<FTraje> TrajesDoMonge(const std::vector<FTraje>& Trajes, const std::
 {
     std::vector<FTraje> Dele;
     for (const FTraje& T : Trajes)
-        if (T.Monge == Monge) Dele.push_back(T);
+        if (MesmoId(T.Monge, Monge)) Dele.push_back(T);
     std::sort(Dele.begin(), Dele.end(), [](const FTraje& A, const FTraje& B) { return A.Ordem < B.Ordem; });
     return Dele;
 }
@@ -77,7 +78,7 @@ bool TrajeLiberado(const FTraje& Traje, const std::vector<std::string>& Conquist
 int TrajesLiberados(const std::vector<FTraje>& Trajes, const std::string& Monge, const std::vector<std::string>& ConquistasGanhas)
 {
     int N = 0;
-    for (const FTraje& T : Trajes) N += T.Monge == Monge && TrajeLiberado(T, ConquistasGanhas) ? 1 : 0;
+    for (const FTraje& T : Trajes) N += MesmoId(T.Monge, Monge) && TrajeLiberado(T, ConquistasGanhas) ? 1 : 0;
     return N;
 }
 
@@ -113,8 +114,8 @@ const FTraje* TrajeDoJogador(const FEscolha& Escolha, int Jogador, const std::ve
     const FTraje* Padrao = nullptr;
     for (const FTraje& T : Trajes)
     {
-        if (T.Monge != Monge) continue;
-        if (T.Id == Procurado) return &T;
+        if (!MesmoId(T.Monge, Monge)) continue;
+        if (MesmoId(T.Id, Procurado)) return &T;
         if (T.Ordem == 1) Padrao = &T;
     }
     return Padrao;

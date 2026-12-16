@@ -77,8 +77,14 @@ void UPDSComponenteCombate::Atordoar(float Segundos)
     }
     InterromperGolpe();
     SoltarPreso();
-    MudarEstado(bPodeFicarTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
-    DuracaoForcada = bPodeFicarTonto ? Segundos : FMath::Min(Segundos, DuracaoAtingidoDoSino);
+    // Chefe nenhum fica tonto com o sino, nem a Grão-Presa (que fica tonta no fim da luta, para a cena final): tonto,
+    // ele poderia ser finalizado de vida cheia.
+    const bool bTonto = bPodeFicarTonto && !bChefe;
+    // O tonto do sino não é a chance de poupar (ContarInimigo): quem o grupo matar depois não conta como poupado.
+    const bool bJaFicouTonto = bFicouTonto;
+    MudarEstado(bTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
+    bFicouTonto = bJaFicouTonto;
+    DuracaoForcada = bTonto ? Segundos : FMath::Min(Segundos, DuracaoAtingidoDoSino);
     if (MontagemAtingido)
     {
         TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength());
@@ -110,8 +116,11 @@ void UPDSComponenteCombate::Enroscar(float Segundos)
     }
     InterromperGolpe();
     SoltarPreso();
-    // O inimigo enroscado fica tonto (pode ser finalizado); o chefe (que não fica tonto) e o monge só ficam presos.
-    MudarEstado(Lado == EPDSLado::Inimigo && bPodeFicarTonto ? EPDSEstado::Tonto : EPDSEstado::Atingido);
+    // O inimigo enroscado fica tonto (pode ser finalizado); o chefe (nenhum, nem a Grão-Presa) e o monge só ficam presos.
+    // Como no sino, o tonto das correntes não conta como chance de poupar.
+    const bool bJaFicouTonto = bFicouTonto;
+    MudarEstado(Lado == EPDSLado::Inimigo && bPodeFicarTonto && !bChefe ? EPDSEstado::Tonto : EPDSEstado::Atingido);
+    bFicouTonto = bJaFicouTonto;
     DuracaoForcada = Segundos;
     if (UCharacterMovementComponent* Movimento = GetMovimento())
     {
@@ -126,10 +135,10 @@ void UPDSComponenteCombate::Enroscar(float Segundos)
     }
 }
 
-int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha)
+int32 UPDSComponenteCombate::GanharEstilo(const FArmadilha& Armadilha, bool bContaNasConquistas)
 {
     RegistrarEstilo(EAcaoDeEstilo::Armadilha);
-    if (Lado == EPDSLado::Jogador)
+    if (Lado == EPDSLado::Jogador && bContaNasConquistas)
     {
         UPDSInstanciaDoJogo::MedirPor(this, TEXT("armadilhas"));
         ++Ficha.Armadilhas;
@@ -167,7 +176,11 @@ void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
         AoMudarNota.Broadcast(GetNotaDeEstilo());
         if (Lado == EPDSLado::Jogador)
         {
-            UPDSInstanciaDoJogo::AnotarMaximoPor(this, TEXT("notaMaxima"), static_cast<int64>(NotaDoMedidor(Estilo)));
+            // A nota tirada no boneco da sala de treino não vale a conquista do Dragão (a ficha guarda do mesmo jeito).
+            if (!NaSalaDeTreino())
+            {
+                UPDSInstanciaDoJogo::AnotarMaximoPor(this, TEXT("notaMaxima"), static_cast<int64>(NotaDoMedidor(Estilo)));
+            }
             Ficha.NotaMaxima = FMath::Max(Ficha.NotaMaxima, static_cast<int32>(NotaDoMedidor(Estilo)));
             if (static_cast<int32>(NotaDoMedidor(Estilo)) > static_cast<int32>(Antes))
             {
@@ -180,6 +193,17 @@ void UPDSComponenteCombate::AvisarSeANotaMudou(ENotaDeEstilo Antes)
 int32 UPDSComponenteCombate::ColherBonusDeEstilo()
 {
     return static_cast<int32>(FMath::Min<long long>(PDS::Regras::ColherBonusDeEstilo(Estilo), MAX_int32));
+}
+
+int32 UPDSComponenteCombate::PagarBonusDeEstilo()
+{
+    const int32 Bonus = ColherBonusDeEstilo();
+    if (Bonus > 0)
+    {
+        GanharPontos(Bonus);
+        Ficha.BonusDeEstilo += Bonus;
+    }
+    return Bonus;
 }
 
 void UPDSComponenteCombate::AplicarMelhorias(const FBonusDoMonge& Bonus)

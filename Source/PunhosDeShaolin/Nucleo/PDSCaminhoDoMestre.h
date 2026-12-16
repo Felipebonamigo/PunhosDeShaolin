@@ -21,7 +21,7 @@ bool CaminhoDoMestreLiberado(const FProgresso& Progresso);
 FDificuldade DificuldadeNoMestre(FDificuldade Base, bool Mestre);
 float ChanceDeEliteNoMestre(float Chance, bool Mestre);
 // O novo jogo: com Mestre, guarda melhorias e experiência e zera só o placar do final; sem, zera o caminho todo
-// (ComecarHistoria). Marca no progresso para o "Continuar" seguir na mesma volta, da fase 1 (FaseDoMestre).
+// (ComecarHistoria). O "Continuar" segue na mesma volta, da fase 1 (FaseDaVolta), com Mestre ou não.
 void ComecarVolta(FProgresso& Progresso, bool Mestre);
 
 } // namespace Regras

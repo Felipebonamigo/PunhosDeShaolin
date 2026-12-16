@@ -2,6 +2,21 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões das armadilhas, do caminho, do estilo, do juntos e da pausa (PC-16, 17, 20, 21 e 26)
+- Ids sem caixa: no jogo empacotado o FName guarda a caixa do primeiro registro ("Vida", "Sombra"), e as buscas por
+  id das tabelas falhavam fora do editor. O núcleo compara ids sem olhar maiúsculas (`Nucleo/PDSIds.h`, com teste).
+- Armadilhas: caído, levantando ou no agarrão não queima nem prende; o abismo tira do vão o monge e o chefe (e mata o
+  inimigo comum que fica nele); o voo e o andar têm recargas separadas; as cenas param as armadilhas; o primeiro raio
+  tem o aviso inteiro; o sino e as correntes não deixam o chefe tonto; raio e tronco longe da câmera ficam mudos.
+- Caminho: recomeçar a fase ou sair dela sem vencer devolve o caminho da entrada; o "Continuar" segue a volta atual
+  (`FaseDaVolta`, com migração do progresso antigo); o tonto do cenário não conta como poupado.
+- Estilo: apanhar tira 20 (uma nota, nunca duas); defender não tira; a dupla não apaga a repetição; o medidor para
+  nas cenas; o bônus fica na ficha e o fim de jogo também paga; a nota do treino não vale conquista.
+- Juntos e pausa: só ajuda quem está livre (com a pose exposta); B perto do caído só segura; o chefe cresce com quem
+  entra no meio; o caído fica na arena. Com as Opções abertas a pausa de trás não mexe; despausar esquece as teclas.
+- 5450 conferências, 0 falhas; conferidor de C++ e núcleo estrito limpos. Cartões PC-16, 17, 20, 21, 26 e 62 com
+  as notas de montagem.
+
 ## 16/12/2026: revisões dos chefes, do golpe final, dos poderes e da esquiva (PC-13, PC-14, PC-18 e PC-23)
 - Chefes: com a proteção do Feiticeiro de pé, o chi dos monges volta a encher a cada 3 s (antes, quem gastou o chi
   na Fúria deixava a luta sem saída). O diretor fecha a câmera na cena final e no Golpe Conjunto. A cena da

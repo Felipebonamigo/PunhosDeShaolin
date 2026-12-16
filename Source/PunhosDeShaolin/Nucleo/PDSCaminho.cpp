@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o caminho do monge. Ver PDSCaminho.h.
 #include "PDSCaminho.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -78,7 +79,7 @@ const FMelhoria* AcharMelhoria(const std::vector<FMelhoria>& Todas, const std::s
 {
     for (const FMelhoria& M : Todas)
     {
-        if (M.Id == Id) return &M;
+        if (MesmoId(M.Id, Id)) return &M;
     }
     return nullptr;
 }
@@ -105,7 +106,7 @@ int NivelDaMelhoria(const FCaminho& Caminho, const std::string& Monge, const std
 {
     for (const FNivelComprado& N : Caminho.Niveis)
     {
-        if (N.Monge == Monge && N.Melhoria == Melhoria) return N.Nivel;
+        if (MesmoId(N.Monge, Monge) && MesmoId(N.Melhoria, Melhoria)) return N.Nivel;
     }
     return 0;
 }
@@ -126,7 +127,7 @@ bool ComprarMelhoria(FCaminho& Caminho, const std::vector<FMelhoria>& Todas, con
     Caminho.Experiencia -= Custo;
     for (FNivelComprado& N : Caminho.Niveis)
     {
-        if (N.Monge == Monge && N.Melhoria == Id)
+        if (MesmoId(N.Monge, Monge) && MesmoId(N.Melhoria, Id))
         {
             ++N.Nivel;
             return true;
@@ -176,7 +177,7 @@ bool LerLinhaDoCaminho(FCaminho& Caminho, const std::string& Chave, const std::s
     N.Nivel = static_cast<int>(std::min<long long>(Numero, 99));
     for (FNivelComprado& Existente : Caminho.Niveis)
     {
-        if (Existente.Monge == N.Monge && Existente.Melhoria == N.Melhoria)
+        if (MesmoId(Existente.Monge, N.Monge) && MesmoId(Existente.Melhoria, N.Melhoria))
         {
             Existente.Nivel = N.Nivel;
             return true;

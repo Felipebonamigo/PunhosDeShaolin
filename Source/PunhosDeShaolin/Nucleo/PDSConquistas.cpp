@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as conquistas (ver PDSConquistas.h).
 #include "PDSConquistas.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -147,7 +148,7 @@ const char* NomeDoTrofeu(ETrofeu Trofeu)
 const FConquista* AcharConquista(const std::vector<FConquista>& Todas, const std::string& Id)
 {
     for (const FConquista& C : Todas)
-        if (C.Id == Id) return &C;
+        if (MesmoId(C.Id, Id)) return &C;
     return nullptr;
 }
 
@@ -174,7 +175,9 @@ long long ValorDoContador(const FConquistas& Conquistas, const std::string& Medi
 
 bool ConquistaGanha(const FConquistas& Conquistas, const std::string& Id)
 {
-    return std::find(Conquistas.Ganhas.begin(), Conquistas.Ganhas.end(), Id) != Conquistas.Ganhas.end();
+    for (const std::string& Ganha : Conquistas.Ganhas)
+        if (MesmoId(Ganha, Id)) return true;
+    return false;
 }
 
 long long ValorDaMedida(const FConquistas& Conquistas, const FMedidasFixas& Fixas, const std::string& Medida)

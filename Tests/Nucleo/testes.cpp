@@ -3,6 +3,7 @@
 // Cada caso confere uma decisão de design herdada do protótipo web.
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAcessibilidade.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmadilha.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSIds.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCamera.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSArmas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSBestiario.h"
@@ -847,6 +848,7 @@ void Progresso()
     const std::vector<EItemDoMenu> NoConsole = ItensDoMenu(Novo, EPlataforma::Console);
     CONFERIR(NoConsole.size() == 11 && !Tem(NoConsole, EItemDoMenu::Sair) && NoConsole.back() == EItemDoMenu::Creditos);
     Novo.FaseAlcancada = 2;
+    Novo.FaseDaVolta = 2;
     Menu = ItensDoMenu(Novo);
     CONFERIR(Menu.size() == 14 && Menu[0] == EItemDoMenu::Continuar && Menu[1] == EItemDoMenu::NovoJogo
              && Menu[2] == EItemDoMenu::EscolherFase);
@@ -1673,8 +1675,26 @@ void Armadilhas()
     CONFERIR(!E.Nada && !E.Acerto.Derruba && E.Acerto.Dano < Braseiro->DanoNoVoo && !E.DaEstilo);
     Andando.DesdeOUltimo = 0.2f;
     CONFERIR(TocarArmadilha(*Braseiro, Andando).Nada);
-    // Andando nas estacas: nada (só no voo).
+    // No chão, levantando ou no agarrão, o braseiro não pega (caído no chão ninguém apanha; o agarrão não se desfaz).
     Andando.DesdeOUltimo = 5.f;
+    FContato NoChao = Andando;
+    NoChao.Como = EComoChegou::Caido;
+    CONFERIR(TocarArmadilha(*Braseiro, NoChao).Nada);
+    FContato SaindoDoChao = Andando;
+    SaindoDoChao.Levantando = true;
+    CONFERIR(TocarArmadilha(*Braseiro, SaindoDoChao).Nada);
+    FContato Segurando = Andando;
+    Segurando.NoAgarrao = true;
+    CONFERIR(TocarArmadilha(*Braseiro, Segurando).Nada);
+    // A queimadura de andar não segura o voo: quem acabou de queimar e é jogado no fogo leva o golpe do voo.
+    FContato JogadoNoFogo = Voo;
+    JogadoNoFogo.DesdeOUltimo = 0.2f;
+    E = TocarArmadilha(*Braseiro, JogadoNoFogo);
+    CONFERIR(!E.Nada && E.DoVoo && E.Acerto.Dano == Braseiro->DanoNoVoo);
+    // Mas quem quica depois do voo não leva outro.
+    JogadoNoFogo.DesdeOUltimoVoo = 0.2f;
+    CONFERIR(TocarArmadilha(*Braseiro, JogadoNoFogo).Nada);
+    // Andando nas estacas: nada (só no voo).
     CONFERIR(TocarArmadilha(*Estacas, Andando).Nada);
     // Raízes prendem quem pisa, sem dano.
     E = TocarArmadilha(*Raizes, Andando);
@@ -1712,8 +1732,14 @@ void Armadilhas()
     CONFERIR(Marcas == 2 && Quedas == 2);
     CONFERIR(std::fabs(PrimeiraMarca - (Raio->Ciclo - Raio->Aviso)) < 0.02f);
     CONFERIR(std::fabs(PrimeiraQueda - Raio->Ciclo) < 0.02f);
-    const FRelogioDoRaio Meio = ComecarRaio(*Raio, 0.95f);
-    CONFERIR(Meio.MarcaAcesa);
+    // Começar no fim do ciclo não pula o aviso: a marca acende no primeiro quadro e o raio vem o aviso inteiro depois.
+    FRelogioDoRaio Meio = ComecarRaio(*Raio, 0.95f);
+    CONFERIR(!Meio.MarcaAcesa);
+    CONFERIR(AvancarRaio(*Raio, Meio, 0.01f) == EEventoDoRaio::AcenderMarca);
+    CONFERIR(AvancarRaio(*Raio, Meio, Raio->Aviso - 0.05f) == EEventoDoRaio::Nada);
+    CONFERIR(AvancarRaio(*Raio, Meio, 0.05f) == EEventoDoRaio::Cair);
+    FRelogioDoRaio Fim = ComecarRaio(*Raio, 1.f);
+    CONFERIR(AvancarRaio(*Raio, Fim, 0.01f) == EEventoDoRaio::AcenderMarca);
     const FAcertoEntrada Acerto = AcertoDoRaio(*Raio);
     CONFERIR(Acerto.Dano == Raio->DanoDoRaio && Acerto.Lanca > 0.f && Acerto.IgnoraDefesa);
     // Armadilha sem ciclo não tem raio.
@@ -1762,7 +1788,7 @@ void ArmadilhasQueFaltavam()
     FContato Degrau = Voo;
     Degrau.DesdeOUltimo = Escadaria->Recarga + 0.01f;
     CONFERIR(!TocarArmadilha(*Escadaria, Degrau).Nada);
-    // Caído no degrau segue rolando; nas outras armadilhas caído é como andando.
+    // Caído no degrau segue rolando; nas outras armadilhas, caído no chão não apanha.
     FContato NoDegrau;
     NoDegrau.Como = EComoChegou::Caido;
     NoDegrau.Degraus = 3;
@@ -1773,9 +1799,11 @@ void ArmadilhasQueFaltavam()
     FContato CaidoNasEstacas;
     CaidoNasEstacas.Como = EComoChegou::Caido;
     CONFERIR(TocarArmadilha(*Estacas, CaidoNasEstacas).Nada);
-    // As raízes prendem de pé, nunca enroscam (nem quem chega voando).
+    // As raízes prendem de pé, nunca enroscam; quem passa voando por cima não fica preso nem marcado (a recarga não
+    // começa: ele é preso quando se levantar ali).
     const FArmadilha* Raizes = AcharArmadilha(Todas, "raizes");
-    CONFERIR(Raizes && !TocarArmadilha(*Raizes, Voo).Enroscou && TocarArmadilha(*Raizes, Voo).Preso > 0.f);
+    CONFERIR(Raizes && TocarArmadilha(*Raizes, Voo).Nada && TocarArmadilha(*Raizes, Andando).Preso > 0.f);
+    CONFERIR(!TocarArmadilha(*Raizes, Andando).Enroscou);
     // O monge também rola (sem estilo).
     FContato Monge = Voo;
     Monge.Lado = ELado::Jogador;
@@ -2095,10 +2123,33 @@ void NotaDeEstilo()
     }
     CONFERIR(NotaDoMedidor(Bonito) == ENotaDeEstilo::Dragao);
     CONFERIR(Bonito.Valor <= MaximoDeEstilo);
-    // Apanhar derruba 25 e zera a sequência.
+    // Apanhar derruba a largura de uma nota e zera a sequência: de qualquer valor, no máximo uma nota abaixo.
     const float Antes = Bonito.Valor;
     PerderEstilo(Bonito);
     CONFERIR(std::fabs(Bonito.Valor - (Antes - EstiloPerdidoAoApanhar)) < 1e-3 && Bonito.Seguidas == 0);
+    for (float V = 0.f; V <= MaximoDeEstilo; V += 0.5f)
+    {
+        FMedidorDeEstilo Golpeado;
+        Golpeado.Valor = V;
+        const int NotaAntes = static_cast<int>(NotaDoMedidor(Golpeado));
+        PerderEstilo(Golpeado);
+        CONFERIR(NotaAntes - static_cast<int>(NotaDoMedidor(Golpeado)) <= 1);
+    }
+    // A dupla não apaga a repetição do golpe: soco, dupla, soco, dupla... o soco segue rendendo menos, e a dupla
+    // também, até vir uma ação nova.
+    FMedidorDeEstilo EmDupla;
+    float UltimoSoco = 0.f, UltimaDupla = 0.f;
+    for (int i = 0; i < 5; ++i)
+    {
+        UltimoSoco = RegistrarAcao(EmDupla, EAcaoDeEstilo::Soco);
+        UltimaDupla = RegistrarAcao(EmDupla, EAcaoDeEstilo::Dupla);
+        EmDupla.Valor = 0.f;
+    }
+    CONFERIR(EmDupla.Seguidas == 5 && EmDupla.DuplasSeguidas == 5);
+    PERTO(UltimoSoco, ValorDaAcao(EAcaoDeEstilo::Soco) / 8.f);
+    PERTO(UltimaDupla, ValorDaAcao(EAcaoDeEstilo::Dupla) / 8.f);
+    PERTO(RegistrarAcao(EmDupla, EAcaoDeEstilo::Chute), ValorDaAcao(EAcaoDeEstilo::Chute));
+    PERTO(RegistrarAcao(EmDupla, EAcaoDeEstilo::Dupla), ValorDaAcao(EAcaoDeEstilo::Dupla));
     // Parado: não cai antes de 2 s, depois cai 8 por s.
     FMedidorDeEstilo Parado;
     Parado.Valor = 50.f;
@@ -4732,13 +4783,26 @@ void CaminhoDoMestre()
     CONFERIR(FaseParaContinuar(P) == 1);
     RegistrarFaseAlcancada(P, 3);
     CONFERIR(FaseParaContinuar(P) == 3 && P.FaseAlcancada == 4);
-    CONFERIR(LerProgresso(EscreverProgresso(P)).FaseDoMestre == 3);
+    CONFERIR(LerProgresso(EscreverProgresso(P)).FaseDaVolta == 3);
     ComecarVolta(P, true);
     CONFERIR(FaseParaContinuar(P) == 1);
-    // O novo jogo comum tira a marca e zera tudo.
+    // O novo jogo comum tira a marca e zera tudo, e também recomeça da fase 1 (não da mais longe de sempre, com o
+    // caminho zerado): o "Continuar" só volta depois de passar da 1.
     ComecarVolta(P, false);
     CONFERIR(!P.CaminhoDoMestre && P.Caminho.Experiencia == 0 && P.Caminho.Niveis.empty());
-    CONFERIR(FaseParaContinuar(P) == 4);
+    CONFERIR(FaseParaContinuar(P) == 1 && P.FaseAlcancada == 4);
+    CONFERIR(ItensDoMenu(P).front() == EItemDoMenu::NovoJogo);
+    RegistrarFaseAlcancada(P, 2);
+    CONFERIR(FaseParaContinuar(P) == 2 && ItensDoMenu(P).front() == EItemDoMenu::Continuar);
+    // Venceu a última: a volta acabou, e o "Continuar" some (não reabre a Torre para ganhar experiência de novo).
+    TerminarVolta(P);
+    CONFERIR(FaseParaContinuar(P) == 0 && ItensDoMenu(P).front() == EItemDoMenu::NovoJogo);
+    CONFERIR(LerProgresso(EscreverProgresso(P)).FaseDaVolta == 0);
+    RegistrarFaseAlcancada(P, 3);
+    CONFERIR(FaseParaContinuar(P) == 0);
+    // Progresso gravado antes da fase da volta: o "Continuar" segue o que era (a fase do Mestre, ou a mais longe).
+    CONFERIR(LerProgresso("fase=3\n").FaseDaVolta == 3);
+    CONFERIR(LerProgresso("fase=4\ncaminhoDoMestre=sim\nfaseDoMestre=2\n").FaseDaVolta == 2);
 
     // Por cima da dificuldade escolhida.
     const FDificuldade Dificil = DificuldadeNoMestre(FDificuldade::Dificil(), true);
@@ -5891,8 +5955,30 @@ void CaminhoDaFase()
     }
 }
 
+// Fora do editor, o FName guarda um jeito só de escrever cada nome: "sombra" pode voltar da ponte como "Sombra".
+void IdsSemCaixa()
+{
+    CasoAtual = "ids sem caixa";
+    CONFERIR(MesmoId("sombra", "Sombra") && MesmoId("garraFlamejante", "GarraFlamejante") && MesmoId("", ""));
+    CONFERIR(!MesmoId("soco1", "soco") && !MesmoId("long", "shen") && !MesmoId("a", ""));
+    std::vector<std::string> Erros;
+    const std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
+    const FGolpe* DoSombra = AcharGolpe(Golpes, "Sombra.soco1");
+    CONFERIR(DoSombra && DoSombra->Chave == "sombra.soco1");
+    CONFERIR(AcharGolpe(Golpes, "long.Especial") != nullptr);
+    const std::vector<FMelhoria> Melhorias = LerMelhorias(LerArquivo("Data/Melhorias.csv"), Erros);
+    const FMelhoria* Vida = AcharMelhoria(Melhorias, "Vida");
+    CONFERIR(Vida && Vida->Id == "vida" && AcharMelhoria(Melhorias, "FURIA") != nullptr);
+    FCaminho C;
+    C.Experiencia = 100000;
+    CONFERIR(ComprarMelhoria(C, Melhorias, "Long", "Vida"));
+    CONFERIR(NivelDaMelhoria(C, "long", "vida") == 1 && NivelDaMelhoria(C, "LONG", "VIDA") == 1);
+    CONFERIR(Erros.empty());
+}
+
 int main()
 {
+    IdsSemCaixa();
     FasesDoGolpe();
     SequenciaSoEmendaQuemAcertou();
     CancelarEmEspecial();

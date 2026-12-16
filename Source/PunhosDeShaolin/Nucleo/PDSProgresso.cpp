@@ -58,6 +58,9 @@ const char* NomeDoNivel(ENivelDeDificuldade N)
 FProgresso LerProgresso(const std::string& Texto)
 {
     FProgresso P;
+    // Progresso de antes da fase da volta: o "Continuar" seguia a fase do Mestre (na volta dele) ou a mais longe.
+    bool LeuFaseDaVolta = false;
+    int FaseDoMestreAntiga = 0;
     size_t Inicio = 0;
     while (Inicio < Texto.size())
     {
@@ -81,7 +84,15 @@ FProgresso LerProgresso(const std::string& Texto)
             else if (V == "normal") P.Dificuldade = ENivelDeDificuldade::Normal;
         }
         else if (Chave == "caminhoDoMestre") LerSimNao(V, P.CaminhoDoMestre);
-        else if (Chave == "faseDoMestre") { if (LerInteiro(V, Numero)) P.FaseDoMestre = static_cast<int>(std::min<long long>(UltimaFase, std::max<long long>(1, Numero))); }
+        else if (Chave == "faseDaVolta")
+        {
+            if (LerInteiro(V, Numero))
+            {
+                P.FaseDaVolta = static_cast<int>(std::min<long long>(UltimaFase, std::max<long long>(0, Numero)));
+                LeuFaseDaVolta = true;
+            }
+        }
+        else if (Chave == "faseDoMestre") { if (LerInteiro(V, Numero)) FaseDoMestreAntiga = static_cast<int>(std::min<long long>(UltimaFase, std::max<long long>(1, Numero))); }
         else if (Chave == "musica") LerFracao(V, P.Opcoes.Musica);
         else if (Chave == "efeitos") LerFracao(V, P.Opcoes.Efeitos);
         else if (Chave == "tremor") LerSimNao(V, P.Opcoes.Tremor);
@@ -117,6 +128,10 @@ FProgresso LerProgresso(const std::string& Texto)
         else if (LerLinhaDoDesafioDosQuatro(P.Quatro, Chave, V)) {}
         else LerLinhaDoCaminho(P.Caminho, Chave, V);
     }
+    if (!LeuFaseDaVolta)
+    {
+        P.FaseDaVolta = P.CaminhoDoMestre && FaseDoMestreAntiga > 0 ? FaseDoMestreAntiga : P.FaseAlcancada;
+    }
     P.Versao = VersaoDoProgresso;
     return P;
 }
@@ -130,7 +145,8 @@ std::string EscreverProgresso(const FProgresso& P)
     T += "fase=" + std::to_string(P.FaseAlcancada) + "\n";
     T += "recorde=" + std::to_string(P.Recorde) + "\n";
     T += std::string("dificuldade=") + NomeDoNivel(P.Dificuldade) + "\n";
-    if (P.CaminhoDoMestre) T += "caminhoDoMestre=sim\nfaseDoMestre=" + std::to_string(P.FaseDoMestre) + "\n";
+    if (P.CaminhoDoMestre) T += "caminhoDoMestre=sim\n";
+    T += "faseDaVolta=" + std::to_string(P.FaseDaVolta) + "\n";
     T += "musica=" + Fracao(P.Opcoes.Musica) + "\n";
     T += "efeitos=" + Fracao(P.Opcoes.Efeitos) + "\n";
     T += "tremor=" + SimNao(P.Opcoes.Tremor) + "\n";
@@ -194,13 +210,18 @@ std::vector<std::string> ConferirConquistasDoProgresso(const std::vector<FConqui
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase)
 {
     Progresso.FaseAlcancada = std::max(Progresso.FaseAlcancada, std::min(UltimaFase, Fase));
-    if (Progresso.CaminhoDoMestre)
-        Progresso.FaseDoMestre = std::max(Progresso.FaseDoMestre, std::min(UltimaFase, Fase));
+    if (Progresso.FaseDaVolta > 0)
+        Progresso.FaseDaVolta = std::max(Progresso.FaseDaVolta, std::min(UltimaFase, Fase));
+}
+
+void TerminarVolta(FProgresso& Progresso)
+{
+    Progresso.FaseDaVolta = 0;
 }
 
 int FaseParaContinuar(const FProgresso& Progresso)
 {
-    return Progresso.CaminhoDoMestre ? Progresso.FaseDoMestre : Progresso.FaseAlcancada;
+    return Progresso.FaseDaVolta;
 }
 
 bool RegistrarRecorde(FProgresso& Progresso, long long Pontos)
@@ -240,7 +261,7 @@ std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso, EPlataforma Pl
 {
     std::vector<EItemDoMenu> Itens;
     const bool Andou = Progresso.FaseAlcancada > 1;
-    if (Andou) Itens.push_back(EItemDoMenu::Continuar);
+    if (FaseParaContinuar(Progresso) > 1) Itens.push_back(EItemDoMenu::Continuar);
     Itens.push_back(EItemDoMenu::NovoJogo);
     if (Andou) Itens.push_back(EItemDoMenu::EscolherFase);
     Itens.push_back(EItemDoMenu::SalaDeTreino);

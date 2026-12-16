@@ -56,7 +56,8 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 - **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
 - **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
 - **Nota de estilo:** Noviço, Discípulo, Monge, Mestre, Dragão. Sobe variando (repetir rende cada vez menos), cai
-  parado e ao apanhar; a nota alta junta pontos pagos no fim da fase (`Nucleo/PDSEstilo.*`).
+  parado e ao apanhar (um golpe derruba uma nota, nunca duas; defender não derruba); a nota alta junta pontos pagos
+  no fim da fase (`Nucleo/PDSEstilo.*`).
 - **Chi:** +4 por acerto de punho ou arma, até 100; projétil e arremesso não enchem.
 - **Finalização:** ao levantar com até 22% da vida (chefe: 10%), o inimigo fica tonto por 3 s.
 - **Fichas de ataque:** no máximo 2 inimigos atacando ao mesmo tempo.
@@ -155,13 +156,15 @@ As ondas de cada fase estão em `Data/Ondas.csv`. Cada uma dispara quando o grup
 fase (coluna `Distancia`, contada pelo diretor da fase): não há volume de gatilho no mapa. A planta de cada fase
 (arenas, quem vem, armadilhas, relíquias e armas), gerada das tabelas, está em `docs/plantas-das-fases.md`.
 
-As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`; a coluna `Fases` diz onde cada uma vai). Inimigo comum arremessado ou
-lançado nas estacas, no abismo, nos espetos ou da beirada morre na hora; chefe e monge só levam o dano. Andando, o
-braseiro e os espetos ferem pouco e as raízes prendem. O sino, quando alguém bate nele, deixa tontos os inimigos em
-volta (prontos para a finalização). O raio cai de tempos em tempos onde a marca acende. Quem jogou ganha pontos e chi
-de estilo. Quem é jogado na escadaria rola até o pé, levando um pouco a cada degrau; nas correntes, fica enroscado
-(pronto para a finalização); no vitral, leva um corte e o vidro se vai. Os troncos da encosta roncam e depois rolam de
-ponta a ponta, e o círculo do ritual pulsa e queima quem estiver dentro, monge ou inimigo, no mesmo relógio do raio.
+As armadilhas estão em `Data/Armadilhas.csv` (regras em `Nucleo/PDSArmadilha.*`; a coluna `Fases` diz onde cada uma
+vai). Inimigo comum arremessado ou lançado nas estacas, no abismo, nos espetos ou da beirada morre na hora; chefe e
+monge só levam o dano (do abismo, voltam à beirada). Andando, o braseiro e os espetos ferem pouco e as raízes prendem;
+caído no chão, nada disso pega (só a escadaria segue rolando quem cai nela). Nas cenas da história, as armadilhas
+param. O sino, quando alguém bate nele, deixa tontos os inimigos em volta (prontos para a finalização). O raio cai de
+tempos em tempos onde a marca acende. Quem jogou ganha pontos e chi de estilo. Quem é jogado na escadaria rola até o
+pé, levando um pouco a cada degrau; nas correntes, fica enroscado (pronto para a finalização); no vitral, leva um
+corte e o vidro se vai. Os troncos da encosta roncam e depois rolam de ponta a ponta, e o círculo do ritual pulsa e
+queima quem estiver dentro, monge ou inimigo, no mesmo relógio do raio.
 
 ## 9. Visual
 
@@ -332,8 +335,9 @@ da tela é o da câmera que se vê. Só dois atacam por vez (as fichas); os outr
 
 ## 33. Santuário entre as fases
 
-Depois do resultado de uma fase da história que tem próxima, o santuário: cada jogador gasta os pontos nas melhorias
-do Caminho do Monge e aperta "Seguir"; pode voltar atrás enquanto os outros não seguiram. A próxima fase abre quando
+Depois do resultado de uma fase da história que tem próxima, o santuário: cada jogador compra melhorias do Caminho
+do Monge para o monge dele, com a experiência do grupo (um caixa só, que os pontos de todos enchem), e aperta
+"Seguir"; pode voltar atrás enquanto os outros não seguiram. A próxima fase abre quando
 todos seguem, ou depois de 2 minutos. Não há santuário na fase avulsa, na sobrevivência nem depois da última fase.
 Regras em `Nucleo/PDSSantuario.*`.
 

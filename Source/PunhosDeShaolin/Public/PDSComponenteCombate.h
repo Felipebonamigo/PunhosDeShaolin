@@ -321,8 +321,12 @@ public:
     // Uma ação bonita (só monge). As de golpe, arremesso, armadilha, finalização e esquiva já são contadas aqui.
     void RegistrarEstilo(PDS::Regras::EAcaoDeEstilo Acao);
 
-    // Paga os pontos de estilo juntados (o diretor chama ao concluir a fase).
+    // Tira os pontos de estilo juntados, sem pagar (o continuar zera os pontos e o bônus junto).
     int32 ColherBonusDeEstilo();
+
+    // Paga os pontos de estilo juntados: entram nos pontos e na ficha da fase (BonusDeEstilo). O diretor chama ao
+    // concluir a fase e no fim de jogo (a Sobrevivência e a história que acabou também pagam o que juntaram).
+    int32 PagarBonusDeEstilo();
 
     // Começa um golpe pelo id da coluna "Golpe". Falso se o lutador não pode agir ou o golpe não existe.
     UFUNCTION(BlueprintCallable, Category = "Combate")
@@ -521,7 +525,7 @@ public:
     // dá a esse lutador os pontos do inimigo que o cenário matou.
     UPDSComponenteCombate* GetQuemMeEmpurrou() const;
 
-    // O sino: tonto por `Segundos` (pode ser finalizado). Quem não pode ficar tonto só cambaleia.
+    // O sino: tonto por `Segundos` (pode ser finalizado). Quem não pode ficar tonto, e todo chefe, só cambaleia.
     void Atordoar(float Segundos);
 
     // As raízes: preso no lugar por `Segundos`, de pé (cambaleando, sem agir).
@@ -534,13 +538,24 @@ public:
     bool EstaIntocavelOuProtegido() const { return Intocavel > 0.f || bProtegido; }
 
     // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
-    int32 GanharEstilo(const PDS::Regras::FArmadilha& Armadilha);
+    // bContaNasConquistas falso (o boneco da sala de treino): não mede a conquista "O Cenário Ajuda" nem a ficha.
+    int32 GanharEstilo(const PDS::Regras::FArmadilha& Armadilha, bool bContaNasConquistas = true);
 
     bool EhChefe() const { return bChefe; }
 
-    // O botão de agarrar está apertado (segurar perto do companheiro caído o levanta).
+    // O botão de agarrar está apertado (segurar perto do companheiro caído o levanta). Sair do Livre (golpe, apanhar,
+    // defender) larga: é preciso apertar de novo.
     void DefinirSegurandoAgarrar(bool bSegurando) { bSegurandoAgarrar = bSegurando; }
     bool EstaSegurandoAgarrar() const { return bSegurandoAgarrar; }
+
+    // Há um monge caído (morto, esperando renascer ou ser levantado) ao alcance de levantar (DistanciaParaLevantar).
+    // Perto dele, o agarrar só segura: não arremessa a arma, não pega item nem soca.
+    bool TemCompanheiroCaidoPerto() const;
+
+    // Está levantando um companheiro agora (o diretor conta a ajuda): a pose de estender a mão no ABP.
+    UFUNCTION(BlueprintPure, Category = "Combate|Juntos")
+    bool EstaLevantandoCompanheiro() const { return bLevantandoCompanheiro; }
+    void DefinirLevantandoCompanheiro(bool bLevantando) { bLevantandoCompanheiro = bLevantando; }
 
     // ── O caminho do monge ───────────────────────────────────────────────────────────────
     // Já ficou tonto alguma vez (o inimigo que cai depois disso conta como finalizado ou poupado).
@@ -777,6 +792,8 @@ private:
     void PararFuria();
     void AtualizarAtravessar();
     int32 FaseDaPartida() const;
+    // O mapa é a sala de treino (o diretor dele tem a fase 0): o boneco não conta para as conquistas.
+    bool NaSalaDeTreino() const;
     // O "negado" do especial: o evento e o som (só no monge).
     void NegarEspecial();
     // O projétil que volta (Bastão Eco) ainda no ar: outro só sai quando este voltar.
@@ -813,6 +830,7 @@ private:
     void CameraLentaDaEsquiva();
 
     bool bSegurandoAgarrar = false;
+    bool bLevantandoCompanheiro = false;
 
     // Caminho do monge.
     bool bFicouTonto = false;

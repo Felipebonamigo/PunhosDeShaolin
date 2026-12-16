@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — regras de combate puras. Ver PDSRegras.h.
 #include "PDSRegras.h"
+#include "PDSIds.h"
 #include "PDSCorpo.h"
 #include "PDSQuique.h"
 
@@ -462,7 +463,7 @@ std::vector<FGolpe> LerGolpes(const std::string& Csv, std::vector<std::string>& 
 const FGolpe* AcharGolpe(const std::vector<FGolpe>& Golpes, const std::string& Chave)
 {
     for (const FGolpe& G : Golpes)
-        if (G.Chave == Chave) return &G;
+        if (MesmoId(G.Chave, Chave)) return &G;
     return nullptr;
 }
 
@@ -551,7 +552,7 @@ const FLutador* AcharLutador(const std::vector<FLutador>& Lutadores, const std::
 {
     for (const FLutador& L : Lutadores)
     {
-        if (L.Id == Id) return &L;
+        if (MesmoId(L.Id, Id)) return &L;
     }
     return nullptr;
 }

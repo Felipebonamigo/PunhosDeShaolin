@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — poderes e Fúria. Ver PDSPoderes.h.
 #include "PDSPoderes.h"
+#include "PDSIds.h"
 #include "PDSProgresso.h"
 
 #include <algorithm>
@@ -25,7 +26,7 @@ const FPoder* Achar(const std::vector<FPoder>& Poderes, const std::string& Lutad
 {
     for (const FPoder& P : Poderes)
     {
-        if (P.Lutador == Lutador && P.Comando == Comando) return &P;
+        if (MesmoId(P.Lutador, Lutador) && P.Comando == Comando) return &P;
     }
     return nullptr;
 }

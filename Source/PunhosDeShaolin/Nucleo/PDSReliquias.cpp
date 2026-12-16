@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as relíquias escondidas (ver PDSReliquias.h).
 #include "PDSReliquias.h"
+#include "PDSIds.h"
 
 #include "PDSRegras.h"
 
@@ -59,7 +60,7 @@ std::vector<FReliquia> LerReliquias(const std::string& Csv, std::vector<std::str
 const FReliquia* AcharReliquia(const std::vector<FReliquia>& Todas, const std::string& Id)
 {
     for (const FReliquia& R : Todas)
-        if (R.Id == Id) return &R;
+        if (MesmoId(R.Id, Id)) return &R;
     return nullptr;
 }
 
@@ -74,7 +75,7 @@ std::vector<const FReliquia*> ReliquiasDaFase(const std::vector<FReliquia>& Toda
 bool TemReliquia(const FReliquiasAchadas& Achadas, const std::string& Id)
 {
     for (const std::string& Ja : Achadas.Ids)
-        if (Ja == Id) return true;
+        if (MesmoId(Ja, Id)) return true;
     return false;
 }
 

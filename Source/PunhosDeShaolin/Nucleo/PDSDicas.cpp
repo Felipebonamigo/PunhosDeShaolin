@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as dicas que ensinam jogando (ver PDSDicas.h).
 #include "PDSDicas.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -25,16 +26,16 @@ bool IdValido(const std::string& Id)
 int* VezesDe(FDicasVistas& Vistas, const std::string& Id)
 {
     for (std::pair<std::string, int>& Par : Vistas.Vezes)
-        if (Par.first == Id) return &Par.second;
+        if (MesmoId(Par.first, Id)) return &Par.second;
     Vistas.Vezes.emplace_back(Id, 0);
     return &Vistas.Vezes.back().second;
 }
 
 bool NaFilaOuNaTela(const FMostradorDeDicas& Mostrador, const std::string& Id)
 {
-    if (Mostrador.Atual == Id) return true;
+    if (MesmoId(Mostrador.Atual, Id)) return true;
     for (const FNaFila& F : Mostrador.Fila)
-        if (F.Id == Id) return true;
+        if (MesmoId(F.Id, Id)) return true;
     return false;
 }
 } // namespace
@@ -77,14 +78,14 @@ std::vector<FDica> LerDicas(const std::string& Csv, std::vector<std::string>& Er
 const FDica* AcharDica(const std::vector<FDica>& Todas, const std::string& Id)
 {
     for (const FDica& D : Todas)
-        if (D.Id == Id) return &D;
+        if (MesmoId(D.Id, Id)) return &D;
     return nullptr;
 }
 
 int VezesVista(const FDicasVistas& Vistas, const std::string& Id)
 {
     for (const std::pair<std::string, int>& Par : Vistas.Vezes)
-        if (Par.first == Id) return Par.second;
+        if (MesmoId(Par.first, Id)) return Par.second;
     return 0;
 }
 
@@ -93,7 +94,7 @@ void AvisarGatilho(const std::vector<FDica>& Todas, const FDicasVistas& Vistas, 
 {
     for (const FDica& D : Todas)
     {
-        if (D.Gatilho != Gatilho || VezesVista(Vistas, D.Id) >= D.Vezes || NaFilaOuNaTela(Mostrador, D.Id)) continue;
+        if (!MesmoId(D.Gatilho, Gatilho) || VezesVista(Vistas, D.Id) >= D.Vezes || NaFilaOuNaTela(Mostrador, D.Id)) continue;
         FNaFila Nova;
         Nova.Id = D.Id;
         Mostrador.Fila.push_back(Nova);

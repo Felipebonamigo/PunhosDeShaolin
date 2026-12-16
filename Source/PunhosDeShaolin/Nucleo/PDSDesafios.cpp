@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — desafios de combo na sala de treino (ver PDSDesafios.h).
 #include "PDSDesafios.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 
@@ -66,7 +67,7 @@ std::vector<FDesafio> DesafiosDoLutador(const std::vector<FDesafio>& Todos, cons
 {
     std::vector<FDesafio> Dele;
     for (const FDesafio& D : Todos)
-        if (D.Lutador == Lutador) Dele.push_back(D);
+        if (MesmoId(D.Lutador, Lutador)) Dele.push_back(D);
     return Dele;
 }
 
@@ -113,7 +114,9 @@ bool AvancarDesafio(FTreinoDeDesafio& Treino, float Dt)
 
 bool DesafioFeito(const FDesafiosFeitos& Feitos, const std::string& Id)
 {
-    return std::find(Feitos.Ids.begin(), Feitos.Ids.end(), Id) != Feitos.Ids.end();
+    for (const std::string& Feito : Feitos.Ids)
+        if (MesmoId(Feito, Id)) return true;
+    return false;
 }
 
 bool MarcarDesafio(FDesafiosFeitos& Feitos, const std::string& Id)

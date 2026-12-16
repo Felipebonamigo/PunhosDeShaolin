@@ -14,19 +14,32 @@ o caído), ele levanta; depois o Mestre Sombra com a barra maior.
 - Diretor: o progresso por monge caído sem vidas, `GetProgressoParaLevantar` (0 a 1) e o evento
   `AoJogadorLevantado`; o chefe nasce com `MultiplicadorDeVida` (propriedade nova do `APDSInimigo`).
 - Lutador e combate: segurar o agarrar (B) fica registrado (`EstaSegurandoAgarrar`), também no WASD.
+- Revisão de 16/12/2026, já no código:
+  - só ajuda quem está livre (não quem apanha, agarra, cai ou finaliza); quem ajuda tem
+    `EstaLevantandoCompanheiro` (BlueprintPure) ligado enquanto conta;
+  - B perto de um companheiro caído só segura: não sai agarrão nem soco no vazio;
+  - o caído sem vidas fica dentro da arena (não fica do lado de fora da parede, onde ninguém o alcança);
+  - o chefe já na luta cresce quando um monge entra no meio (a mesma fração da vida, com a barra maior), e o
+    chefe que nasce depois conta quem está na luta naquela hora;
+  - B já segurado para levantar alguém não pula a cena do chefe que começa;
+  - quem é levantado volta com 0 vidas de reserva (de propósito: cair de novo sem ajuda é o fim dele).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `WBP_Luta`: sobre o monge caído sem vidas, um círculo de pincel enchendo com `GetProgressoParaLevantar` e o
    ícone do botão B; no `AoJogadorLevantado`, um brilho de chi subindo do chão e um gongo curto.
 3. Animação de levantar (o caído se ergue apoiado) e, em quem ajuda, a pose de estender a mão (montagem em laço
-   enquanto segura B perto de um caído; pode ficar para depois, anotado no diário, se apertar o tempo).
+   enquanto `EstaLevantandoCompanheiro`; pode ficar para depois, anotado no diário, se apertar o tempo). O
+   `IA_Agarrar` (PC-06) fica sem gatilho, ou com Down: com o gatilho Pressed o "soltou" chega logo depois do
+   "apertou" e segurar B não conta.
 4. Conferir jogando:
    - com 2 monges, um cai sem vidas e o outro o levanta em 2,5 s; soltar B faz o círculo voltar;
    - com 3, dois ajudando levantam mais rápido;
    - todos sem vidas e caídos: fim de jogo, como antes;
-   - a barra do Mestre Sombra é maior com mais monges (e a luta continua justa);
-   - apertar B perto do caído dá um soco no vazio no começo (aceitável; se incomodar, anotar no diário).
+   - a barra do Mestre Sombra é maior com mais monges (e a luta continua justa); um monge que entra no meio da luta
+     faz a barra crescer sem encher;
+   - apertar B perto do caído não dá soco nem agarrão; apanhando, o círculo não enche;
+   - o caído não fica fora da arena, mesmo derrubado contra a parede.
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-21/juntos.mp4`.
 
 ## Regras

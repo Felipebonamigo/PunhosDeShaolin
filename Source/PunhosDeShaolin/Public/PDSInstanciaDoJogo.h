@@ -916,6 +916,9 @@ private:
     PDS::Regras::FJogadorSalvo SalvosDaEntrada[PDS::Regras::MaximoDeJogadores];
     bool bTemSalvoDaEntrada[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };
     int32 FaseVencidaAgora = 0;
+    // O caminho do grupo como estava ao entrar na fase atual: recomeçá-la (vencida ou não) volta a ele.
+    PDS::Regras::FCaminho CaminhoDaEntrada;
+    bool bTemCaminhoDaEntrada = false;
     bool bTecladoDividido = false;
     // Como o teclado e os controles se repartem nesta partida (no PC).
     PDS::Regras::EArranjoDosControles Arranjo = PDS::Regras::EArranjoDosControles::ControleNoUm;

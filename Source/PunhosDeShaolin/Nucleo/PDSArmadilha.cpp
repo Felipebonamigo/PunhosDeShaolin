@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as armadilhas do cenário. Ver PDSArmadilha.h.
 #include "PDSArmadilha.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +22,7 @@ bool LerNaturezaDaArmadilha(const std::string& Texto, ENatureza& Saida)
     else return false;
     return true;
 }
+} // namespace
 
 FAcertoEntrada GolpeDoCenario(float Dano, ENatureza Natureza)
 {
@@ -33,7 +35,6 @@ FAcertoEntrada GolpeDoCenario(float Dano, ENatureza Natureza)
     E.Natureza = Natureza;
     return E;
 }
-} // namespace
 
 std::vector<FArmadilha> LerArmadilhas(const std::string& Csv, std::vector<std::string>& Erros)
 {
@@ -110,7 +111,7 @@ const FArmadilha* AcharArmadilha(const std::vector<FArmadilha>& Todas, const std
 {
     for (const FArmadilha& A : Todas)
     {
-        if (A.Id == Id) return &A;
+        if (MesmoId(A.Id, Id)) return &A;
     }
     return nullptr;
 }
@@ -122,21 +123,23 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
     {
         return Efeito;
     }
-    // A mesma armadilha não pega o mesmo lutador de novo logo em seguida (nem quem quicou nela).
-    if (Contato.DesdeOUltimo < Armadilha.Recarga)
-    {
-        return Efeito;
-    }
-    // Caído só conta na escadaria (rola até o pé); nas outras é como andando.
+    // Caído só conta na escadaria (rola até o pé); nas outras, caído no chão ninguém apanha (bíblia, seção 48).
     const bool Rolando = Armadilha.Desce > 0.f && Contato.Como == EComoChegou::Caido;
     if (Armadilha.Desce > 0.f && (Contato.Como != EComoChegou::Andando) && Contato.Degraus >= MaximoDeDegrausPorQueda)
     {
         return Efeito;
     }
     const bool NoVoo = Contato.Como == EComoChegou::Arremessado || Contato.Como == EComoChegou::Lancado || Rolando;
+    // A mesma armadilha não pega o mesmo lutador de novo logo em seguida (nem quem quicou nela). O voo tem a recarga
+    // dele: quem queimava parado nos espetos e é lançado neles leva o golpe do voo na hora.
+    if ((NoVoo ? Contato.DesdeOUltimoVoo : Contato.DesdeOUltimo) < Armadilha.Recarga)
+    {
+        return Efeito;
+    }
     if (NoVoo && (Armadilha.DanoNoVoo > 0.f || Armadilha.PrendeNoVoo > 0.f || Armadilha.Desce > 0.f))
     {
         Efeito.Nada = false;
+        Efeito.DoVoo = true;
         Efeito.Acerto = GolpeDoCenario(Armadilha.DanoNoVoo, Armadilha.Natureza);
         Efeito.Mata = Armadilha.MataNoVoo && Contato.Lado == ELado::Inimigo && !Contato.Chefe;
         Efeito.Badalou = Armadilha.RaioDoTonto > 0.f;
@@ -152,6 +155,12 @@ FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& C
         }
         // Na escadaria, só o primeiro degrau tem quem jogou (a ponte esquece o lançador depois do golpe do cenário).
         Efeito.DaEstilo = Contato.Lado == ELado::Inimigo;
+        return Efeito;
+    }
+    // O que é de andar só pega quem está de pé e solto: nem quem voa por cima (as raízes não seguram no ar), nem quem
+    // está no chão ou levantando, nem quem está no agarrão (o fogo não desfaz o agarrão na beira do braseiro).
+    if (Contato.Como != EComoChegou::Andando || Contato.Levantando || Contato.NoAgarrao)
+    {
         return Efeito;
     }
     if (Armadilha.DanoAndando > 0.f)
@@ -187,8 +196,8 @@ FRelogioDoRaio ComecarRaio(const FArmadilha& Armadilha, float Desfase)
 {
     FRelogioDoRaio R;
     const float D = Desfase < 0.f ? 0.f : (Desfase > 1.f ? 1.f : Desfase);
-    R.Tempo = Armadilha.Ciclo * D;
-    R.MarcaAcesa = Armadilha.Ciclo > 0.f && R.Tempo >= Armadilha.Ciclo - Armadilha.Aviso;
+    R.Tempo = std::min(Armadilha.Ciclo * D, std::max(0.f, Armadilha.Ciclo - Armadilha.Aviso));
+    R.MarcaAcesa = false;
     return R;
 }
 

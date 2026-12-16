@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o golpe final de cada chefe (ver PDSGolpeFinal.h).
 #include "PDSGolpeFinal.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -112,7 +113,7 @@ std::vector<FGolpeFinal> LerGolpesFinais(const std::string& Csv, std::vector<std
 const FGolpeFinal* AcharGolpeFinal(const std::vector<FGolpeFinal>& Todos, const std::string& Chefe)
 {
     for (const FGolpeFinal& G : Todos)
-        if (G.Chefe == Chefe) return &G;
+        if (MesmoId(G.Chefe, Chefe)) return &G;
     return nullptr;
 }
 

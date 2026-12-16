@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as finalizações. Ver PDSFinalizacao.h.
 #include "PDSFinalizacao.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 
@@ -124,7 +125,7 @@ const FFinalizacao* EscolherFinalizacao(const std::vector<FFinalizacao>& Todas, 
     auto Achar = [&](EComandoDeFinalizacao C) -> const FFinalizacao*
     {
         for (const FFinalizacao& F : Todas)
-            if (F.Lutador == Lutador && F.Comando == C && (!AlvoChefe || F.NoChefe)) return &F;
+            if (MesmoId(F.Lutador, Lutador) && F.Comando == C && (!AlvoChefe || F.NoChefe)) return &F;
         return nullptr;
     };
     if (Comando == EComandoDeFinalizacao::Especial)

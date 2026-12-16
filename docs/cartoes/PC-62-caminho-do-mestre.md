@@ -17,9 +17,11 @@ nas fases da história (não na avulsa, na Sobrevivência nem nos desafios). Ven
 - `UPDSInstanciaDoJogo`: `NovoJogo(Nivel, bCaminhoDoMestre)`, `CaminhoDoMestreLiberado`, `EstaNoCaminhoDoMestre`,
   `MestreNestaFase` (a medida `vitoria.mestre` na vitória). O inimigo nasce com a vida do Mestre, o monge apanha
   com o dano do Mestre (`UPDSComponenteCombate::bCaminhoDoMestre`) e o diretor sorteia mais elites.
-- Revisão: o "Continuar" da volta do Mestre abre na fase aonde ela chegou (`FaseDoMestre`), não na mais longe de
-  sempre (senão um Mestre interrompido pularia para a Torre). Inimigo com `bUsarTabela` desligado não recebe nem a
-  dificuldade nem o Mestre (como já era): só os de teste usam isso.
+- Revisão: o "Continuar" da volta do Mestre abre na fase aonde ela chegou, não na mais longe de sempre (senão um
+  Mestre interrompido pularia para a Torre). Desde 16/12/2026 isso vale para toda volta, comum ou do Mestre
+  (`FaseDaVolta` no núcleo, `faseDaVolta=` no progresso; o `faseDoMestre=` antigo é lido como migração).
+  Inimigo com `bUsarTabela` desligado não recebe nem a dificuldade nem o Mestre (como já era): só os de teste
+  usam isso.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).

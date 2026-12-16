@@ -43,7 +43,7 @@ void ComecarVolta(FProgresso& Progresso, bool Mestre)
         ComecarHistoria(Progresso);
     }
     Progresso.CaminhoDoMestre = Mestre;
-    Progresso.FaseDoMestre = 1;
+    Progresso.FaseDaVolta = 1;
 }
 
 } // namespace Regras

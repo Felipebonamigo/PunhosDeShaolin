@@ -14,11 +14,12 @@
 
 class UBoxComponent;
 class UNiagaraComponent;
+class UPDSComponenteCombate;
 class UNiagaraSystem;
 class USoundBase;
 class UStaticMeshComponent;
 
-// Alguém caiu na armadilha (bMatou: inimigo comum morto na hora). Para o texto de estilo na tela.
+// Alguém caiu na armadilha e o golpe pegou (bMatou: inimigo comum morto na hora). Para o texto de estilo na tela.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoCairNaArmadilha, AActor*, Vitima, bool, bMatou);
 // Quem jogou ganhou pontos de estilo.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEstilo, AActor*, Quem, int32, Pontos);
@@ -49,7 +50,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (ClampMin = "0", ClampMax = "1"))
     float Desfase = 0.f;
 
-    // Abismo e beirada: o monge que cai volta por aqui (relativo à armadilha), com o dano. Zero: não volta.
+    // Abismo e beirada: o monge e o chefe que caem voltam por aqui (relativo à armadilha, em terra firme), com o dano
+    // se chegaram voando; o inimigo comum que cai no vão morre. Zero: ninguém volta (só para armadilha sem vão).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (MakeEditWidget = "true"))
     FVector PontoDeVolta = FVector::ZeroVector;
 
@@ -76,9 +78,13 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<UNiagaraSystem> EfeitoParado = nullptr;
 
-    // Em quem cai (faíscas, lascas de bambu, poeira).
+    // Em quem cai (faíscas, lascas de bambu, poeira). Sem sangue aqui: o sangue vai no EfeitoDeSangueDoToque.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<UNiagaraSystem> EfeitoDoToque = nullptr;
+
+    // O sangue em quem cai (as estacas, os espetos): só com o sangue ligado nas opções.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UNiagaraSystem> EfeitoDeSangueDoToque = nullptr;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<USoundBase> SomDoToque = nullptr;
@@ -123,6 +129,8 @@ protected:
 
 private:
     void Tocar(AActor* Ator);
+    void TirarDoVao(AActor* Ator, UPDSComponenteCombate& Combate);
+    bool PertoDaCamera(const FVector& Onde) const;
     void Badalar(const FVector& Centro);
     void CairORaio();
     void ApagarMarca();
@@ -138,8 +146,9 @@ private:
     bool bTemDados = false;
     PDS::Regras::FRelogioDoRaio Relogio;
 
-    // Quando esta armadilha pegou cada lutador pela última vez (s do mundo).
+    // Quando esta armadilha pegou cada lutador pela última vez (s do mundo), e pela última vez chegando voando.
     TMap<TWeakObjectPtr<AActor>, double> UltimoToque;
+    TMap<TWeakObjectPtr<AActor>, double> UltimoVoo;
 
     // Vitral: depois de quebrado, a armadilha não faz mais nada.
     bool bQuebrada = false;

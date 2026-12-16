@@ -254,6 +254,15 @@ void APDSDiretorDaFase::TocarProximaCena()
     const std::string Id = FilaDeCenas.back();
     FilaDeCenas.pop_back();
     Tocador = ComecarCenaDaHistoria(Falas, Id);
+    // Quem segurava o agarrar para levantar um companheiro não pula a cena com o mesmo aperto: para pular, solta e
+    // segura de novo. (Quem segura antes da cena, longe de um caído, pula como sempre.)
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        if (It->Combate && It->Combate->TemCompanheiroCaidoPerto())
+        {
+            It->Combate->DefinirSegurandoAgarrar(false);
+        }
+    }
     FText Titulo;
     for (const FCenaDaHistoria& Cena : CenasDaHistoria)
     {
@@ -551,6 +560,7 @@ void APDSDiretorDaFase::RodarSobrevivencia(float DeltaSeconds, int32 InimigosViv
                 Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
                 MultiplicadorDoChefe(Monges) * OndaDaSobrevivencia.VidaDoChefe, nullptr, false);
             InimigosVivos += Chefe ? 1 : 0;
+            JogadoresDosChefes = Monges;
         }
         FazerEntrarDaFila(InimigosVivos);
         AoOndaComecar.Broadcast(EstadoDaSobrevivencia.Onda, 0);
@@ -583,6 +593,7 @@ void APDSDiretorDaFase::RodarDesafioDosQuatro(float DeltaSeconds, int32 Inimigos
             MultiplicadorDoChefe(Jogadores.Num()), nullptr, false))
         {
             Novo->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
+            JogadoresDosChefes = Jogadores.Num();
         }
         AoChefeDoDesafio.Broadcast(EstadoDosQuatro.Chefe + 1, FName(*Chefe));
         break;
@@ -829,12 +840,19 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
 
     // Quem já está no mapa entra agora, mesmo que a cena do começo segure o resto do quadro: senão, ao fim da cena,
     // todos pareceriam ter chegado no meio da fase (teleporte e intocável).
+    bool bAlguemEntrou = false;
     for (APDSLutador* Jogador : Jogadores)
     {
         if (Jogador->Combate && !Registros.Contains(Jogador))
         {
             ComecarJogador(Jogador, Registros.Add(Jogador));
+            bAlguemEntrou = true;
         }
+    }
+    // Quem entra com um chefe já na luta: ele cresce com o grupo, como se tivesse nascido com todos.
+    if (bAlguemEntrou)
+    {
+        CrescerChefesComOGrupo(Jogadores.Num());
     }
 
     // O relógio da câmera lenta do fim anda sempre, mesmo com uma cena, o resultado ou o santuário por cima (senão o
@@ -978,9 +996,11 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
 
     for (APDSLutador* Jogador : Jogadores)
     {
-        if (Jogador->Combate && Jogador->Combate->EstaVivo())
+        // O caído também fica na arena (o voo da morte não o joga além da parede, onde ninguém o levanta), mas não é
+        // arrastado com o grupo.
+        if (Jogador->Combate)
         {
-            ManterNaArena(Jogador, Jogadores);
+            ManterNaArena(Jogador, Jogadores, !Jogador->Combate->EstaVivo());
         }
     }
     CuidarDosJogadores(DeltaSeconds, Jogadores);
@@ -999,6 +1019,13 @@ void APDSDiretorDaFase::ComecarOnda()
     const float Meia = LarguraDaArena * 0.5f;
     // Entram pelos dois lados, alternando, começando por um lado sorteado (como no protótipo).
     float Lado = (Luta && Luta->GetAleatorio().Chance(0.5f)) ? 1.f : -1.f;
+    // Conta o grupo agora: a cena do chefe pode ter deixado alguém entrar depois de a onda começar.
+    int32 NaOnda = 0;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        ++NaOnda;
+    }
+    JogadoresNaOnda = FMath::Max(1, NaOnda);
     const std::vector<std::string> Quem = QuemNasce(Onda, JogadoresNaOnda);
     // Algumas viram elite (nunca o chefe, no máximo duas por onda).
     std::vector<std::string> DeElite(Quem.size());
@@ -1019,6 +1046,7 @@ void APDSDiretorDaFase::ComecarOnda()
         // O chefe cresce com o grupo (os comuns já vêm em maior número).
         APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
             MultiplicadorDoChefe(JogadoresNaOnda), nullptr, false);
+        JogadoresDosChefes = JogadoresNaOnda;
         if (Chefe)
         {
             Chefe->AoMudarEtapa.AddDynamic(this, &APDSDiretorDaFase::QuandoChefeMudarEtapa);
@@ -1103,7 +1131,7 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     return Novo;
 }
 
-void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const
+void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores, bool bSoAArena) const
 {
     float Minimo = 0.f, Maximo = 0.f;
     LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
@@ -1111,7 +1139,7 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     std::vector<float> Outros;
     for (const APDSLutador* Outro : Jogadores)
     {
-        if (Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+        if (!bSoAArena && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
         {
             Outros.push_back(NoEixo(Outro->GetActorLocation()));
         }
@@ -1129,6 +1157,14 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
 void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores)
 {
     std::vector<FSituacaoDoJogador> Situacoes;
+    // A pose de levantar o companheiro vale só no quadro em que a ajuda conta (marcada abaixo).
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador && Jogador->Combate)
+        {
+            Jogador->Combate->DefinirLevantandoCompanheiro(false);
+        }
+    }
     for (APDSLutador* Jogador : Jogadores)
     {
         UPDSComponenteCombate* Combate = Jogador->Combate;
@@ -1192,11 +1228,15 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 for (APDSLutador* Outro : Jogadores)
                 {
                     UPDSComponenteCombate* OutroCombate = Outro ? Outro->Combate.Get() : nullptr;
-                    if (Outro != Jogador && OutroCombate && OutroCombate->EstaVivo() && OutroCombate->EstaSegurandoAgarrar()
+                    // Só ajuda quem está livre (sem golpear, defender, apanhar nem segurar alguém): segurar o agarrar
+                    // não levanta ninguém no meio de um combo.
+                    if (Outro != Jogador && OutroCombate && OutroCombate->GetEstado() == EPDSEstado::Livre
+                        && OutroCombate->EstaSegurandoAgarrar()
                         && FVector::Dist2D(Outro->GetActorLocation(), Jogador->GetActorLocation()) <= DistanciaParaLevantar)
                     {
                         ++Ajudando;
                         QuemAjuda.Add(OutroCombate);
+                        OutroCombate->DefinirLevantandoCompanheiro(true);
                     }
                 }
                 if (AvancarLevantar(Registro.Levantar, Ajudando, DeltaSeconds))
@@ -1311,6 +1351,14 @@ void APDSDiretorDaFase::DesistirDoContinuar()
 void APDSDiretorDaFase::EncerrarJogo(const TArray<APDSLutador*>& Jogadores)
 {
     GetWorldTimerManager().ClearTimer(TimerDaProximaFase);
+    // O estilo juntado até cair também paga: a Sobrevivência e a arena não têm fase concluída para pagar depois.
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        if (Jogador && Jogador->Combate)
+        {
+            Jogador->Combate->PagarBonusDeEstilo();
+        }
+    }
     if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
     {
         int64 Melhor = 0;
@@ -1720,6 +1768,23 @@ void APDSDiretorDaFase::LerTrechosDaCamera()
     }
 }
 
+void APDSDiretorDaFase::CrescerChefesComOGrupo(int32 Jogadores)
+{
+    if (Jogadores <= JogadoresDosChefes)
+    {
+        return;
+    }
+    const float Razao = MultiplicadorDoChefe(Jogadores) / MultiplicadorDoChefe(JogadoresDosChefes);
+    JogadoresDosChefes = Jogadores;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        if (It->Combate && It->Combate->EhChefe())
+        {
+            It->CrescerComOGrupo(Razao);
+        }
+    }
+}
+
 void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const
 {
     if (Jogador->Combate)
@@ -1785,7 +1850,7 @@ void APDSDiretorDaFase::ConcluirFase(const TArray<APDSLutador*>& Jogadores)
             // Os pontos de estilo juntados na fase entram agora (e viram experiência com o resto).
             if (Jogador && Jogador->Combate)
             {
-                Jogador->Combate->GanharPontos(Jogador->Combate->ColherBonusDeEstilo());
+                Jogador->Combate->PagarBonusDeEstilo();
             }
         }
     }

@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — a lista de golpes da pausa (ver PDSListaDeGolpes.h).
 #include "PDSListaDeGolpes.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 
@@ -168,7 +169,7 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
     {
         for (const FLinhaDaLista& L : Linhas)
         {
-            if (L.Grupo != Grupo || (L.Lutador != "todos" && L.Lutador != Lutador)) continue;
+            if (L.Grupo != Grupo || (L.Lutador != "todos" && !MesmoId(L.Lutador, Lutador))) continue;
             FEntradaDaLista E;
             E.Grupo = Grupo;
             E.Nome = L.Nome;
@@ -182,7 +183,7 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
 
     for (const FPoder& P : Poderes)
     {
-        if (P.Lutador != Lutador) continue;
+        if (!MesmoId(P.Lutador, Lutador)) continue;
         FEntradaDaLista E;
         E.Grupo = EGrupoDaLista::Poderes;
         E.Comando = TextoDoComandoDoPoder(P.Comando);
@@ -196,7 +197,7 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
 
     for (const FFinalizacao& F : Finalizacoes)
     {
-        if (F.Lutador != Lutador) continue;
+        if (!MesmoId(F.Lutador, Lutador)) continue;
         FEntradaDaLista E;
         E.Grupo = EGrupoDaLista::Finalizacoes;
         E.Nome = F.Nome;

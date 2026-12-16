@@ -70,11 +70,12 @@ struct FEstatisticas
 struct FProgresso
 {
     int Versao = VersaoDoProgresso;
-    int FaseAlcancada = 1;      // 1 a UltimaFase: onde "Continuar" começa
+    int FaseAlcancada = 1;      // 1 a UltimaFase: a mais longe de sempre (libera "Escolher fase")
     long long Recorde = 0;
     ENivelDeDificuldade Dificuldade = ENivelDeDificuldade::Normal;
     bool CaminhoDoMestre = false;   // a volta atual é o Caminho do Mestre (Nucleo/PDSCaminhoDoMestre.h)
-    int FaseDoMestre = 1;           // aonde a volta do Mestre chegou: o "Continuar" dela começa aqui, não na FaseAlcancada
+    int FaseDaVolta = 1;            // aonde a volta atual (o novo jogo, com Mestre ou não) chegou: o "Continuar" começa
+                                    // aqui, não na FaseAlcancada; 0: a volta acabou (venceu a última fase)
     FOpcoes Opcoes;
     FEstatisticas Estatisticas;
     FCaminho Caminho;           // finalizados, poupados, experiência e melhorias (Nucleo/PDSCaminho.h)
@@ -100,9 +101,13 @@ std::vector<std::string> ConferirConquistasDoProgresso(const std::vector<FConqui
 FProgresso LerProgresso(const std::string& Texto);
 std::string EscreverProgresso(const FProgresso& Progresso);
 
-// Passou de fase: a próxima fica liberada para "Continuar" (nunca volta para trás).
+// Passou de fase: a próxima fica liberada para "Continuar" e "Escolher fase" (nunca volta para trás).
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase);
-// Onde o "Continuar" do menu abre: a fase da volta do Mestre, se é ela; senão, a mais longe já alcançada.
+// Venceu a última fase: a volta acabou, e o "Continuar" some até o próximo novo jogo (senão ele reabriria a Torre e
+// cada volta nela daria experiência de novo).
+void TerminarVolta(FProgresso& Progresso);
+// Onde o "Continuar" do menu abre: aonde a volta atual chegou (depois de um novo jogo, a fase 1, mesmo que outra volta
+// tenha ido mais longe); 0 quando não há volta para continuar.
 int FaseParaContinuar(const FProgresso& Progresso);
 // Devolve verdadeiro se é recorde novo.
 bool RegistrarRecorde(FProgresso& Progresso, long long Pontos);

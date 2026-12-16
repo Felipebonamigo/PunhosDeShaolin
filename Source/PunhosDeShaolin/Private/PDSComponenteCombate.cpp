@@ -40,6 +40,8 @@ namespace
 constexpr float DuracaoAtingido = 0.3f;
 constexpr float DuracaoCaido = 0.7f;
 constexpr float DuracaoLevantando = 0.45f;
+// Golpe do cenário em quem voa a mais que isto (cm/s, no plano): empurra no rumo do voo (ReceberGolpe).
+constexpr float VooQueSegueNoCenario = 100.f;
 constexpr float DuracaoTonto = 3.f;
 // Um lançado só conta como "pousou" depois disso, senão o primeiro quadro (ainda no chão) já o derruba.
 constexpr float TempoMinimoNoAr = 0.1f;
@@ -263,6 +265,12 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
     bFicouTonto = bFicouTonto || Novo == EPDSEstado::Tonto;
+    // Levantar o companheiro é de quem segura o agarrar parado: golpear, apanhar ou defender larga o botão.
+    if (Novo != EPDSEstado::Livre)
+    {
+        bSegurandoAgarrar = false;
+        bLevantandoCompanheiro = false;
+    }
     // As dicas que ensinam jogando: o monge levou o primeiro golpe ou esquivou; um inimigo ficou tonto.
     if (Lado == EPDSLado::Jogador)
     {
@@ -537,6 +545,17 @@ int32 UPDSComponenteCombate::FaseDaPartida() const
     return FaseQueLiberaPoderes(Jogada, Alcancada);
 }
 
+bool UPDSComponenteCombate::NaSalaDeTreino() const
+{
+    const UWorld* Mundo = GetWorld();
+    if (!Mundo)
+    {
+        return false;
+    }
+    TActorIterator<APDSDiretorDaFase> Primeiro(Mundo);
+    return Primeiro && Primeiro->Fase == 0;
+}
+
 TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
 {
     TArray<FPDSGolpeDaLista> Saida;
@@ -765,6 +784,7 @@ FPDSFichaDaFase UPDSComponenteCombate::GetFichaDaFase() const
     Saida.Armadilhas = Dela.Armadilhas;
     Saida.Duplas = Dela.Duplas;
     Saida.Aparos = Dela.Aparos;
+    Saida.BonusDeEstilo = Dela.BonusDeEstilo;
     return Saida;
 }
 
@@ -870,9 +890,15 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
         const FVector Olhar = GetOwner()->GetActorForwardVector();
         AnotarOlharDaMira(OlharDaMira, Mira.X, Mira.Y, Olhar.X, Olhar.Y, DeltaTime);
     }
-    if (Lado == EPDSLado::Jogador && AvancarEstilo(Estilo, DeltaTime))
+    // O estilo para nas cenas da história e na cena final do chefe: nem cai parado nem junta bônus sem luta.
+    if (Lado == EPDSLado::Jogador)
     {
-        AoMudarNota.Broadcast(GetNotaDeEstilo());
+        const UPDSSubsistemaLuta* LutaDoEstilo = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+        const bool bEmCena = LutaDoEstilo && (LutaDoEstilo->HistoriaRodando() || LutaDoEstilo->CenaFinalRodando());
+        if (!bEmCena && AvancarEstilo(Estilo, DeltaTime))
+        {
+            AoMudarNota.Broadcast(GetNotaDeEstilo());
+        }
     }
 
     if (Estado == EPDSEstado::Atacando)
@@ -1340,18 +1366,32 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         }
     }
     Vida = Resultado.VidaRestante;
-    // Monge que apanha perde estilo.
+    // Monge que apanha perde estilo. O golpe defendido (que tira um pouco de vida) não: defender é fazer certo.
     if (Lado == EPDSLado::Jogador && Resultado.DanoAplicado > 0.f)
     {
         Ficha.DanoLevado += Resultado.DanoAplicado;
-        const ENotaDeEstilo NotaAntes = NotaDoMedidor(Estilo);
-        PerderEstilo(Estilo);
-        AvisarSeANotaMudou(NotaAntes);
+        if (Resultado.Reacao != EReacao::Bloqueou)
+        {
+            const ENotaDeEstilo NotaAntes = NotaDoMedidor(Estilo);
+            PerderEstilo(Estilo);
+            AvisarSeANotaMudou(NotaAntes);
+        }
     }
     // O sangue (UPDSComponenteSangue) lê isto no AoReceber.
     UltimoAcerto = Entrada;
     DirecaoDoUltimoAcerto = Origem && GetOwner()
         ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
+    // O golpe do cenário (armadilha, raio, tronco: sem combate nem atirador) em quem chega voando segue o voo, em vez
+    // de jogar para longe do centro da caixa: quem morre no abismo cai no vão, não volta voando para a beirada.
+    if (Origem && GetOwner() && !Origem->GetInstigator() && !Origem->FindComponentByClass<UPDSComponenteCombate>()
+        && (Estado == EPDSEstado::Lancado || Estado == EPDSEstado::Arremessado))
+    {
+        const FVector Voo = GetOwner()->GetVelocity();
+        if (Voo.SizeSquared2D() > FMath::Square(VooQueSegueNoCenario))
+        {
+            DirecaoDoUltimoAcerto = Voo.GetSafeNormal2D();
+        }
+    }
     // Quem me empurrou (o lutador, ou quem disparou o projétil; o cenário não tem combate e não conta): se uma
     // armadilha me matar logo depois, os pontos são dele.
     {
@@ -1379,11 +1419,8 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
 
     ACharacter* Personagem = GetPersonagem();
     UCharacterMovementComponent* Movimento = GetMovimento();
-    FVector Direcao = FVector::ZeroVector;
-    if (Origem && GetOwner())
-    {
-        Direcao = (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D();
-    }
+    // Para longe de quem bateu (ou no rumo do voo, no golpe do cenário: ver acima).
+    const FVector Direcao = DirecaoDoUltimoAcerto;
     const FVector Empurrao = Direcao * Resultado.VelocidadeHorizontal;
 
     switch (Resultado.Reacao)

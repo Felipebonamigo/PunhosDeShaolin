@@ -703,7 +703,12 @@ bool UPDSInstanciaDoJogo::ConsumirPrologo()
 
 void UPDSInstanciaDoJogo::Continuar()
 {
-    PrepararEscolha(FaseParaContinuar(Progresso));
+    // Sem volta para continuar (a última fase foi vencida, ou nem passou da 1), o menu nem mostra o item.
+    const int32 Fase = FaseParaContinuar(Progresso);
+    if (Fase >= 1)
+    {
+        PrepararEscolha(Fase);
+    }
 }
 
 void UPDSInstanciaDoJogo::Sair()
@@ -1285,6 +1290,22 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
         }
         bVenceu = false;
     }
+    // O caminho (experiência, finalizados, poupados) também volta ao da entrada a cada recomeço da mesma fase, vencida
+    // ou não: senão a experiência da vitória e os destinos da tentativa perdida contam duas vezes. Entrar numa fase
+    // nova (ou vir do menu) guarda o caminho de agora como o da entrada.
+    if (FaseAtual > 0 && Fase == FaseAtual && bTemCaminhoDaEntrada)
+    {
+        Progresso.Caminho = CaminhoDaEntrada;
+        if (Progresso.FaseDaVolta == 0 && FaseVencidaAgora == Fase)
+        {
+            Progresso.FaseDaVolta = Fase;       // a última fase, recomeçada: a volta ainda não acabou
+        }
+    }
+    else
+    {
+        CaminhoDaEntrada = Progresso.Caminho;
+        bTemCaminhoDaEntrada = true;
+    }
     FaseVencidaAgora = 0;
     FaseAtual = Fase;
     FecharIniciais();
@@ -1297,6 +1318,13 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 
 void UPDSInstanciaDoJogo::IrParaMenu()
 {
+    // Sair no meio de uma fase não vencida (pela pausa ou no fim de jogo): o caminho volta ao da entrada. O "Continuar"
+    // recomeça a fase do começo, e os finalizados e poupados da tentativa largada não contam para o final.
+    if (FaseAtual > 0 && FaseVencidaAgora != FaseAtual && bTemCaminhoDaEntrada)
+    {
+        Progresso.Caminho = CaminhoDaEntrada;
+    }
+    bTemCaminhoDaEntrada = false;
     FaseAtual = 0;
     bEscolhaAberta = false;
     bDesafioDoDia = false;
@@ -1410,6 +1438,7 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
         AnotarNoPlacar(EPDSModoDoPlacar::Historia, DoGrupo, UltimaFase);
         ProximaFase = 0;
         bVenceu = true;
+        TerminarVolta(Progresso);
         SomarMedida(Progresso.Conquistas, FinalDaHistoria(Progresso.Caminho) == EFinal::Raiva ? "final.raiva" : "final.disciplina", 1);
         if (Progresso.Dificuldade == ENivelDeDificuldade::Dificil)
         {
@@ -1893,7 +1922,8 @@ void UPDSInstanciaDoJogo::ContarInimigo(bool bFinalizado, bool bFicouTonto)
     {
         RegistrarDestino(Progresso.Caminho, Destino);
     }
-    if (Destino == EDestino::Poupado)
+    // A dica fala do final da história: só onde o destino conta (na fase avulsa ela enganaria).
+    if (Destino == EDestino::Poupado && RegrasDaPartida(bFaseAvulsa).ContaNoCaminho)
     {
         AvisarDica(TEXT("inimigoPoupado"));
     }

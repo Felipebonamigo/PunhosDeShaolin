@@ -182,6 +182,21 @@ EPDSEtapaDoChefe APDSInimigo::GetEtapaDoChefe() const
     return NaUnreal(EstadoDoChefe.Etapa);
 }
 
+void APDSInimigo::CrescerComOGrupo(float Razao)
+{
+    if (!Combate || !Combate->EstaVivo() || Razao <= 1.f)
+    {
+        return;
+    }
+    const float Fracao = Combate->GetVida() / FMath::Max(1.f, Combate->VidaMaxima);
+    Combate->VidaMaxima *= Razao;
+    Combate->DefinirVida(Combate->VidaMaxima * Fracao);
+    if (bTemEtapas)
+    {
+        AplicarEtapa();
+    }
+}
+
 // O que a etapa muda no corpo: piso de vida, proteção, velocidade e de que é feito o corpo.
 void APDSInimigo::AplicarEtapa()
 {

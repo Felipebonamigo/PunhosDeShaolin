@@ -171,6 +171,10 @@ public:
     // O Golpe Conjunto acertou: com a proteção erguida, o chefe cai de vez (devolve true).
     bool ConjuntoAcertou(AActor* Origem);
 
+    // Um monge entrou com a luta andando: a vida máxima cresce na razão, com a mesma fração de vida, e o piso da etapa
+    // acompanha (o diretor chama, CrescerChefesComOGrupo).
+    void CrescerComOGrupo(float Razao);
+
     // ── Cena final (Nucleo/PDSGolpeFinal.h) ──────────────────────────────────────────────
     // Montagem do chefe na cena: seções "Acerto1", "Falha1", "Acerto2"... (uma de cada por passo). Sem ela, a cena
     // roda só com os botões e os eventos.

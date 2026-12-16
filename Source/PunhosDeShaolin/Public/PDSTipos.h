@@ -351,6 +351,10 @@ struct FPDSFichaDaFase
 
     UPROPERTY(BlueprintReadOnly, Category = "Resultado")
     int32 Aparos = 0;
+
+    // Os pontos de estilo pagos no fim da fase (já somados em Pontos): a linha "Estilo +N" da tela de resultado.
+    UPROPERTY(BlueprintReadOnly, Category = "Resultado")
+    int64 BonusDeEstilo = 0;
 };
 
 // Um destaque dado na tela de resultado (Data/Destaques.csv).

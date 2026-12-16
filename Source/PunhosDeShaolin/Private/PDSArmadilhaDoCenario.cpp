@@ -8,11 +8,15 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "PDSBonecoDeTreino.h"
+#include "PDSIds.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSComponenteCombate.h"
 #include "PDSSubsistemaLuta.h"
@@ -32,6 +36,11 @@ constexpr float GirosDoTroncoPorSegundo = 1.5f;
 constexpr float TempoQueEncerraAQueda = 1.f;
 // Troncos: o mínimo que o tronco empurra quem atropela, no sentido em que rola (cm/s).
 constexpr float RecuoDoTronco = 500.f;
+// Abismo e beirada: o PontoDeVolta ocupado (quatro monges caindo juntos) tenta a esta distância, em volta (cm).
+constexpr float AfastarNaVolta = 90.f;
+// Raio, troncos e ritual: o som, a legenda e o clarão do relógio só tocam a até isto da câmera (cm). O golpe vale
+// sempre; o que fica longe da luta não enche a tela de legendas.
+constexpr float DistanciaDosEfeitosDoRelogio = 4000.f;
 }
 
 APDSArmadilhaDoCenario::APDSArmadilhaDoCenario()
@@ -72,9 +81,11 @@ void APDSArmadilhaDoCenario::BeginPlay()
     Dados = *Linha;
     bTemDados = true;
     Relogio = ComecarRaio(Dados, Desfase);
-    if (Dados.Rola > 0.f && LegendaDoGolpe == FName(TEXT("trovao")))
+    // Só o raio troveja: os troncos e o ritual que ficaram com a legenda padrão mostram "[trovão]" sem trovão.
+    if (Dados.Ciclo > 0.f && !MesmoId(Dados.Id, "raio") && LegendaDoGolpe == FName(TEXT("trovao")))
     {
-        UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s: tronco com a legenda 'trovao' no golpe; trocar LegendaDoGolpe no BP."), *GetName());
+        UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s (%s): legenda 'trovao' no golpe; trocar LegendaDoGolpe no BP."),
+            *GetName(), *IdDaArmadilha.ToString());
     }
     if (EfeitoParado)
     {
@@ -88,6 +99,17 @@ void APDSArmadilhaDoCenario::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!bTemDados)
     {
+        return;
+    }
+    // Nas cenas da história e na cena final do chefe, o cenário espera: o relógio do raio para, ninguém queima nem é
+    // lançado enquanto os botões estão travados, e o tronco que rolava some (a câmera está na cena).
+    const UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    if (Luta && (Luta->HistoriaRodando() || Luta->CenaFinalRodando()))
+    {
+        if (bTroncoRolando)
+        {
+            PararTronco();
+        }
         return;
     }
 
@@ -133,13 +155,20 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         return;
     }
     const double Agora = Mundo->GetTimeSeconds();
+    const EPDSEstado EstadoDaVitima = Combate->GetEstado();
     FContato Contato;
     Contato.Como = Combate->ComoEstaChegando();
     Contato.Lado = Combate->Lado == EPDSLado::Jogador ? ELado::Jogador : ELado::Inimigo;
     Contato.Chefe = Combate->EhChefe();
+    Contato.Levantando = EstadoDaVitima == EPDSEstado::Levantando;
+    Contato.NoAgarrao = EstadoDaVitima == EPDSEstado::Agarrando || EstadoDaVitima == EPDSEstado::Agarrado;
     if (const double* Ultimo = UltimoToque.Find(Ator))
     {
         Contato.DesdeOUltimo = static_cast<float>(Agora - *Ultimo);
+    }
+    if (const double* UltimoNoVoo = UltimoVoo.Find(Ator))
+    {
+        Contato.DesdeOUltimoVoo = static_cast<float>(Agora - *UltimoNoVoo);
     }
     // Escadaria: os degraus contam enquanto ele segue rolando; parou mais de um segundo, é outra queda.
     int32& Degraus = DegrausNaQueda.FindOrAdd(Ator);
@@ -149,11 +178,22 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     }
     Contato.Degraus = Degraus;
     const FEfeitoDaArmadilha Efeito = TocarArmadilha(Dados, Contato);
+    // Abismo e beirada (os que têm PontoDeVolta): ninguém fica no vão, chegue como chegar (andando, empurrado pelo
+    // grito, de novo antes da recarga).
+    const bool bVao = !PontoDeVolta.IsNearlyZero();
     if (Efeito.Nada)
     {
+        if (bVao)
+        {
+            TirarDoVao(Ator, *Combate);
+        }
         return;
     }
     UltimoToque.Add(Ator, Agora);
+    if (Efeito.DoVoo)
+    {
+        UltimoVoo.Add(Ator, Agora);
+    }
 
     // Quem jogou: lido antes do golpe (o golpe muda o estado e esquece o arremessador).
     UPDSComponenteCombate* QuemJogou = Efeito.DaEstilo ? Combate->GetQuemMeJogou() : nullptr;
@@ -173,12 +213,12 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     }
     if (bPegou && Efeito.Preso > 0.f && Combate->EstaVivo())
     {
-        // No voo (correntes): enroscado; andando (raízes): preso de pé.
+        // No voo (correntes): enroscado; andando (raízes): preso de pé. As raízes não tiram o tonto (a finalização).
         if (Efeito.Enroscou)
         {
             Combate->Enroscar(Efeito.Preso);
         }
-        else
+        else if (Combate->GetEstado() != EPDSEstado::Tonto)
         {
             Combate->Prender(Efeito.Preso);
         }
@@ -198,33 +238,81 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     }
     if (QuemJogou)
     {
-        const int32 Pontos = QuemJogou->GanharEstilo(Dados);
+        // O boneco da sala de treino dá o estilo (para treinar), mas não conta para a conquista.
+        const int32 Pontos = QuemJogou->GanharEstilo(Dados, !Ator->IsA<APDSBonecoDeTreino>());
         if (Pontos > 0)
         {
             AoEstilo.Broadcast(QuemJogou->GetOwner(), Pontos);
         }
     }
 
-    // O monge que caiu no abismo volta pela beirada (com o dano já levado).
-    if (Contato.Lado == ELado::Jogador && !PontoDeVolta.IsNearlyZero() && Combate->EstaVivo())
+    // O monge (e o chefe) que caiu no vão volta pela beirada, com o dano já levado.
+    if (bVao)
     {
-        Ator->TeleportTo(GetActorTransform().TransformPosition(PontoDeVolta), Ator->GetActorRotation());
+        TirarDoVao(Ator, *Combate);
     }
 
-    if (EfeitoDoToque)
+    // O vitral quebra com quem bate nele, mesmo intocável; o resto (faíscas, som, aviso) só quando o golpe pegou.
+    if (bPegou)
     {
-        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Onde));
+        if (EfeitoDoToque)
+        {
+            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Onde));
+        }
+        // O sangue do toque (as estacas) respeita a opção de sangue do menu.
+        const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+        if (EfeitoDeSangueDoToque && (!Instancia || Instancia->QuerSangue()))
+        {
+            UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDeSangueDoToque, Onde));
+        }
+        if (SomDoToque)
+        {
+            UGameplayStatics::PlaySoundAtLocation(this, SomDoToque, Onde);
+            UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
+        }
+        AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata && !Combate->EstaVivo());
     }
-    if (SomDoToque)
-    {
-        UGameplayStatics::PlaySoundAtLocation(this, SomDoToque, Onde);
-        UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
-    }
-    AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata);
     if (Efeito.Quebrou)
     {
         Quebrar();
     }
+}
+
+void APDSArmadilhaDoCenario::TirarDoVao(AActor* Ator, UPDSComponenteCombate& Combate)
+{
+    // Só quem está caindo: de pé na terra, na beira da caixa, ninguém é tirado. No agarrão, quem segura está na terra
+    // e o preso está na mão dele: o arremesso decide.
+    ACharacter* Personagem = Cast<ACharacter>(Ator);
+    UCharacterMovementComponent* Movimento = Personagem ? Personagem->GetCharacterMovement() : nullptr;
+    const EPDSEstado EstadoNoVao = Combate.GetEstado();
+    if (!Movimento || !Movimento->IsFalling() || !Combate.EstaVivo() || EstadoNoVao == EPDSEstado::Agarrando
+        || EstadoNoVao == EPDSEstado::Agarrado)
+    {
+        return;
+    }
+    // O inimigo comum que cai no vão morre ali (sem ficar caindo até o fim do mundo): os pontos, o item e o bestiário
+    // vêm como de qualquer morte, e os pontos vão para quem o empurrou (o cenário não tem combate).
+    if (Combate.Lado == EPDSLado::Inimigo && !Combate.EhChefe())
+    {
+        Combate.ReceberGolpe(GolpeDoCenario(DanoQueMata, Dados.Natureza), this);
+        return;
+    }
+    // O monge e o chefe voltam pela beirada, parados: sem o resto do voo nem o lançamento do golpe que levaram agora.
+    Movimento->ClearAccumulatedForces();
+    Movimento->StopMovementImmediately();
+    // Com mais de um voltando ao mesmo tempo, o ponto pode estar ocupado: tenta em volta dele.
+    const FVector Volta = GetActorTransform().TransformPosition(PontoDeVolta);
+    const FVector Desvios[] = { FVector::ZeroVector, FVector(AfastarNaVolta, 0.f, 0.f), FVector(-AfastarNaVolta, 0.f, 0.f),
+                                FVector(0.f, AfastarNaVolta, 0.f), FVector(0.f, -AfastarNaVolta, 0.f) };
+    for (const FVector& Desvio : Desvios)
+    {
+        if (Ator->TeleportTo(Volta + Desvio, Ator->GetActorRotation()))
+        {
+            return;
+        }
+    }
+    UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s: %s não coube no PontoDeVolta; afastar o ponto da parede."),
+        *GetName(), *Ator->GetName());
 }
 
 void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
@@ -243,12 +331,13 @@ void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
         UGameplayStatics::PlaySoundAtLocation(this, SomDaBadalada, GetActorLocation());
         UPDSSubsistemaLuta::LegendarPor(this, TEXT("sino"), GetActorLocation());
     }
-    // Só os inimigos ficam tontos: o sino é a ferramenta dos monges.
+    // Só os inimigos ficam tontos: o sino é a ferramenta dos monges. O chefe intocável (no grito, na fuga) ou protegido
+    // não cambaleia: a badalada não corta o grito.
     const float RaioAoQuadrado = Dados.RaioDoTonto * Dados.RaioDoTonto;
     for (TActorIterator<APawn> It(Mundo); It; ++It)
     {
         UPDSComponenteCombate* Combate = It->FindComponentByClass<UPDSComponenteCombate>();
-        if (Combate && Combate->Lado == EPDSLado::Inimigo
+        if (Combate && Combate->Lado == EPDSLado::Inimigo && !Combate->EstaIntocavelOuProtegido()
             && FVector::DistSquared2D(It->GetActorLocation(), Centro) <= RaioAoQuadrado)
         {
             Combate->Atordoar(Dados.TontoPor);
@@ -264,11 +353,12 @@ void APDSArmadilhaDoCenario::CairORaio()
     {
         return;
     }
-    if (EfeitoDoRaio)
+    const bool bPerto = PertoDaCamera(GetActorLocation());
+    if (EfeitoDoRaio && bPerto)
     {
         UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoRaio, GetActorLocation()));
     }
-    if (SomDoRaio)
+    if (SomDoRaio && bPerto)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorLocation());
         if (!LegendaDoGolpe.IsNone())
@@ -297,14 +387,15 @@ void APDSArmadilhaDoCenario::CairORaio()
 
 void APDSArmadilhaDoCenario::AcenderAviso()
 {
-    if (EfeitoDaMarca && !Marca)
+    // A marca se destrói sozinha quando apaga (bAutoDestroy): uma por ciclo, sem acumular componentes no ator.
+    if (EfeitoDaMarca && !IsValid(Marca))
     {
         Marca = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
-            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false));
+            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true));
     }
     // O aviso dos troncos vem de onde o tronco sai.
     const FVector Onde = Dados.Rola > 0.f ? GetActorTransform().TransformPosition(InicioDoTronco) : GetActorLocation();
-    if (SomDoAviso)
+    if (SomDoAviso && PertoDaCamera(Onde))
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoAviso, Onde);
         if (!LegendaDoAviso.IsNone())
@@ -363,7 +454,7 @@ void APDSArmadilhaDoCenario::SoltarTronco()
     AtropeladosNestaPassada.Reset();
     Tronco->SetRelativeLocation(InicioDoTronco);
     Tronco->SetVisibility(true);
-    if (SomDoRaio)
+    if (SomDoRaio && PertoDaCamera(GetActorTransform().TransformPosition(InicioDoTronco)))
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDoRaio, GetActorTransform().TransformPosition(InicioDoTronco));
         if (!LegendaDoGolpe.IsNone())
@@ -409,11 +500,13 @@ void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
         {
             continue;
         }
-        // Atrás de parede ou embaixo do piso, o tronco não pega.
+        // Atrás de parede ou embaixo do piso, o tronco não pega. Só o cenário parado conta como parede (por tipo de
+        // objeto: outro lutador ou um corpo no caminho não protege ninguém).
         FHitResult Parede;
         FCollisionQueryParams ParametrosDaParede(SCENE_QUERY_STAT(PDSTroncoParede), false, this);
         ParametrosDaParede.AddIgnoredActor(Ator);
-        if (Mundo->LineTraceSingleByChannel(Parede, Onde, Ator->GetActorLocation(), ECC_WorldStatic, ParametrosDaParede))
+        if (Mundo->LineTraceSingleByObjectType(Parede, Onde, Ator->GetActorLocation(), FCollisionObjectQueryParams(ECC_WorldStatic),
+                ParametrosDaParede))
         {
             continue;
         }
@@ -446,9 +539,16 @@ void APDSArmadilhaDoCenario::PararTronco()
 
 void APDSArmadilhaDoCenario::ApagarMarca()
 {
-    if (Marca)
+    if (IsValid(Marca))
     {
         Marca->Deactivate();
-        Marca = nullptr;
     }
+    Marca = nullptr;
+}
+
+bool APDSArmadilhaDoCenario::PertoDaCamera(const FVector& Onde) const
+{
+    // Uma câmera só para todos os monges: a do primeiro jogador basta.
+    const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+    return !Camera || FVector::DistSquared(Camera->GetCameraLocation(), Onde) <= FMath::Square(DistanciaDosEfeitosDoRelogio);
 }

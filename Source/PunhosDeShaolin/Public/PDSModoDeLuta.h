@@ -64,6 +64,11 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Luta|Pausa")
     void FecharOpcoesDaPausa();
 
+    // O WBP_Opcoes está aberto por cima da pausa: os botões da pausa (Start, navegar, confirmar, voltar) esperam ele
+    // fechar (FecharOpcoesDaPausa), para o B que fecha as opções não fechar também a pausa.
+    UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
+    bool EstaComOpcoesAbertas() const { return bOpcoesAbertas; }
+
     UFUNCTION(BlueprintPure, Category = "Luta|Pausa")
     bool EstaPausado() const { return Pausa.Pausado; }
 
@@ -157,6 +162,7 @@ private:
     void QuandoForParaOFundo();
 
     PDS::Regras::FPausa Pausa;
+    bool bOpcoesAbertas = false;
     FDelegateHandle AvisoDeAparelho;
 
     // A janela perdeu o foco (alt-tab): pausa, como no protótipo. Olhado 4 vezes por segundo; não vale no editor

@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — a luta de cada chefe. Ver PDSChefe.h.
 #include "PDSChefe.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 #include <cmath>
@@ -107,7 +108,7 @@ const FChefe* AcharChefe(const std::vector<FChefe>& Chefes, const std::string& L
 {
     for (const FChefe& C : Chefes)
     {
-        if (C.Lutador == Lutador) return &C;
+        if (MesmoId(C.Lutador, Lutador)) return &C;
     }
     return nullptr;
 }

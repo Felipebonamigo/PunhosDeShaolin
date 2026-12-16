@@ -160,9 +160,12 @@ void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao R
     // A parte: a do golpe que está saindo de quem bateu. Projétil e arremesso não têm golpe na mão: o peito.
     const UPDSComponenteCombate* Quem = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
     Pancada.Parte = Quem && Quem->TemGolpe() ? ParteDoGolpe(Quem->GetGolpeAtual()) : EParteDoCorpo::Peito;
-    // De onde veio: de quem bateu (o projétil está onde acertou); sem origem, ao contrário do último acerto.
+    // De onde veio: de quem bateu (o projétil está onde acertou); sem origem, ou do cenário (a armadilha empurra no
+    // rumo do voo, ver ReceberGolpe), ao contrário do último acerto.
     const FVector Aqui = Dono->GetActorLocation();
-    const FVector DeOnde = Origem ? (Origem->GetActorLocation() - Aqui) : -Combate->GetDirecaoDoUltimoAcerto() * 100.f;
+    const bool bDoCenario = Origem && !Quem && !Origem->GetInstigator();
+    const FVector DeOnde = Origem && !bDoCenario ? (Origem->GetActorLocation() - Aqui)
+                                                 : -Combate->GetDirecaoDoUltimoAcerto() * 100.f;
     Pancada.DeOnde = FPlano{ static_cast<float>(DeOnde.X), static_cast<float>(DeOnde.Y) };
     const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
     Pancada.Frente = FPlano{ static_cast<float>(Frente.X), static_cast<float>(Frente.Y) };

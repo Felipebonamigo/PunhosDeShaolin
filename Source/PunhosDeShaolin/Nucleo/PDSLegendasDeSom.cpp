@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as legendas de som (ver PDSLegendasDeSom.h).
 #include "PDSLegendasDeSom.h"
+#include "PDSIds.h"
 
 #include "PDSRegras.h"
 
@@ -47,7 +48,7 @@ std::vector<FLegendaDeSom> LerLegendasDeSom(const std::string& Csv, std::vector<
 const FLegendaDeSom* AcharLegendaDeSom(const std::vector<FLegendaDeSom>& Todas, const std::string& Id)
 {
     for (const FLegendaDeSom& L : Todas)
-        if (L.Id == Id) return &L;
+        if (MesmoId(L.Id, Id)) return &L;
     return nullptr;
 }
 

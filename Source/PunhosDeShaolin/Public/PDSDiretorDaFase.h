@@ -413,7 +413,8 @@ private:
     // O chefe vencido que ainda está na arena (a cena e a fuga, a rendição): não conta como "outro inimigo".
     TWeakObjectPtr<APDSInimigo> ChefeQueCaiu;
     void LentaDoUltimoDaArena();
-    void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores) const;
+    // bSoAArena: só as paredes da arena (o caído), sem o limite do grupo.
+    void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores, bool bSoAArena = false) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
@@ -469,6 +470,9 @@ private:
     PDS::Regras::FEstadoDaFase Estado;
     TMap<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador> Registros;
     int32 JogadoresNaOnda = 1;
+    // Para quantos monges os chefes vivos nasceram: quem entra depois os faz crescer (CrescerChefesComOGrupo).
+    int32 JogadoresDosChefes = 1;
+    void CrescerChefesComOGrupo(int32 Jogadores);
     bool bFimDeJogo = false;
     bool bTabelasOk = false;
     FTimerHandle TimerDaProximaFase;

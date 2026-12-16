@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — as cenas da história e as legendas (ver PDSHistoria.h).
 #include "PDSHistoria.h"
+#include "PDSIds.h"
 
 #include <algorithm>
 
@@ -132,7 +133,7 @@ std::vector<FQuemFala> LerQuemFala(const std::string& Csv, std::vector<std::stri
 std::string NomeDeQuemFala(const std::vector<FQuemFala>& Tabela, const std::string& Id)
 {
     for (const FQuemFala& Q : Tabela)
-        if (Q.Id == Id) return Q.Nome;
+        if (MesmoId(Q.Id, Id)) return Q.Nome;
     return Id;
 }
 

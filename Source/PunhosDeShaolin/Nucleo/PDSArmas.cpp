@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — armas do cenário (ver PDSArmas.h).
 #include "PDSArmas.h"
+#include "PDSIds.h"
 
 #include <cstdlib>
 #include <sstream>
@@ -71,7 +72,7 @@ std::vector<FArma> LerArmas(const std::string& Csv, std::vector<std::string>& Er
 const FArma* AcharArma(const std::vector<FArma>& Armas, const std::string& Id)
 {
     for (const FArma& A : Armas)
-        if (A.Id == Id) return &A;
+        if (MesmoId(A.Id, Id)) return &A;
     return nullptr;
 }
 

@@ -30,7 +30,7 @@ enum class EComoChegou
     Andando,        // encostou de pé (ou parado em cima)
     Arremessado,    // voando de um arremesso
     Lancado,        // voando de um golpe (lançado, derrubado)
-    Caido,          // no chão: para as outras armadilhas é como andando; na escadaria, segue rolando
+    Caido,          // no chão: na escadaria, segue rolando; nas outras, nada (caído no chão ninguém apanha)
 };
 
 // Escadaria: quantos degraus alguém rola numa queda, no máximo (a caixa mal virada contra a parede não prende ninguém).
@@ -72,8 +72,11 @@ struct FContato
     EComoChegou Como = EComoChegou::Andando;
     ELado Lado = ELado::Inimigo;
     bool Chefe = false;
-    float DesdeOUltimo = 1e9f;      // s desde que esta armadilha pegou este lutador
+    float DesdeOUltimo = 1e9f;      // s desde que esta armadilha pegou este lutador (de qualquer jeito)
+    float DesdeOUltimoVoo = 1e9f;   // s desde que ela o pegou chegando voando (a queimadura de andar não segura o voo)
     int Degraus = 0;                // escadaria: degraus que já rolou nesta queda
+    bool Levantando = false;        // saindo do chão: como caído, o que é de andar não pega
+    bool NoAgarrao = false;         // segurando alguém ou preso: o que é de andar não desfaz o agarrão
 };
 
 struct FEfeitoDaArmadilha
@@ -87,9 +90,14 @@ struct FEfeitoDaArmadilha
     float Desce = 0;                // cm/s escada abaixo (a ponte empurra para a frente da armadilha)
     bool Quebrou = false;           // o vitral se foi: a armadilha desliga
     bool DaEstilo = false;          // conta pontos e chi para quem jogou
+    bool DoVoo = false;             // o golpe de quem chegou voando (a ponte guarda a recarga dele à parte)
 };
 
 FEfeitoDaArmadilha TocarArmadilha(const FArmadilha& Armadilha, const FContato& Contato);
+
+// O golpe do cenário: ignora a defesa, derruba e conta como golpe de inimigo (no monge, a dificuldade escala o dano).
+// A ponte usa direto no inimigo comum que cai no vão do abismo ou da beirada (com o dano que mata).
+FAcertoEntrada GolpeDoCenario(float Dano, ENatureza Natureza);
 
 // Pontos e chi para quem jogou (com o multiplicador do combo nos pontos). Devolve os pontos.
 int EstiloDaArmadilha(FCombo& Combo, const FArmadilha& Armadilha);
@@ -109,7 +117,8 @@ struct FRelogioDoRaio
     bool MarcaAcesa = false;
 };
 
-// Começa no meio do ciclo para os raios de uma fase não caírem todos juntos (Desfase de 0 a 1).
+// Começa no meio do ciclo para os raios de uma fase não caírem todos juntos (Desfase de 0 a 1). Nunca começa com a
+// marca já acesa: o primeiro raio sempre tem o aviso inteiro (o Desfase alto para no começo do aviso).
 FRelogioDoRaio ComecarRaio(const FArmadilha& Armadilha, float Desfase);
 EEventoDoRaio AvancarRaio(const FArmadilha& Armadilha, FRelogioDoRaio& Relogio, float Dt);
 FAcertoEntrada AcertoDoRaio(const FArmadilha& Armadilha);
