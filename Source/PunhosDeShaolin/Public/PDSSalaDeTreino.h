@@ -76,8 +76,13 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Treino")
     FPDSAoDesafioFeito AoDesafioFeito;
 
+    // Fez o último dos desafios ainda não feitos (só na hora: ao entrar na sala, ver FezTodosOsDesafios).
     UPROPERTY(BlueprintAssignable, Category = "Treino")
     FPDSAoTodosOsDesafios AoTodosOsDesafios;
+
+    // O monge já fez todos os desafios da lista dele (para o selo; ele continua treinando a partir do primeiro).
+    UFUNCTION(BlueprintPure, Category = "Treino")
+    bool FezTodosOsDesafios(int32 Jogador) const;
 
     // Os passos do desafio atual do monge (para desenhar os botões).
     UFUNCTION(BlueprintPure, Category = "Treino")
@@ -106,6 +111,10 @@ private:
     const PDS::Regras::FDesafio* DesafioDe(int32 Jogador) const;
     void EscolherDesafio(int32 Jogador, int32 Indice);
     void LigarMonges();
+
+    // O Golpe Conjunto engole o especial de quem entrou nele: conta como "especial" para os dois.
+    UFUNCTION()
+    void QuandoGolpeConjunto(AActor* MongeA, AActor* MongeB, bool bSolo, FVector Centro);
 
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPDSOuvinteDoTreino>> Ouvintes;

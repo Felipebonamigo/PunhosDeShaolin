@@ -495,5 +495,23 @@ std::string TrocarMarcasPorNomes(const std::string& Texto, EFamiliaDeBotoes Fami
     return TrocarMarcasComo(Texto, Familia, Perfil, Teclas, Padroes, Fixas, false);
 }
 
+EResultadoDaTroca ConferirTeclaFixa(const FTeclasFixas& Fixas, EPerfilDeTeclas Perfil, const std::string& Tecla)
+{
+    const auto FixaEm = [&Tecla](const FTeclasFixasDoPerfil& Deste)
+    {
+        for (const std::vector<std::string>* Lista : {&Deste.Mover, &Deste.Direcional, &Deste.Provocar, &Deste.Ocupadas})
+            for (const std::string& Fixa : *Lista)
+                if (Fixa == Tecla) return true;
+        return false;
+    };
+    if (FixaEm(Fixas.Perfis[static_cast<int>(Perfil)])) return EResultadoDaTroca::NaoServe;
+    if (Perfil == EPerfilDeTeclas::Setas || Perfil == EPerfilDeTeclas::Wasd)
+    {
+        const EPerfilDeTeclas Outro = Perfil == EPerfilDeTeclas::Setas ? EPerfilDeTeclas::Wasd : EPerfilDeTeclas::Setas;
+        if (FixaEm(Fixas.Perfis[static_cast<int>(Outro)])) return EResultadoDaTroca::DoOutroLado;
+    }
+    return EResultadoDaTroca::Trocou;
+}
+
 } // namespace Regras
 } // namespace PDS

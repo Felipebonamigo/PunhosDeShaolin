@@ -9,8 +9,10 @@
 #include "Misc/Paths.h"
 #include "PDSComponenteCombate.h"
 #include "PDSFase.h"
+#include "PDSIds.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
+#include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -121,6 +123,10 @@ void APDSSalaDeTreino::BeginPlay()
     DesafiosPorJogador.assign(MaximoDeJogadores, {});
     Treinos.assign(MaximoDeJogadores, FTreinoDeDesafio());
     IndiceDoDesafio.Init(-1, MaximoDeJogadores);
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->AoGolpeConjunto.AddDynamic(this, &APDSSalaDeTreino::QuandoGolpeConjunto);
+    }
 }
 
 void APDSSalaDeTreino::EndPlay(const EEndPlayReason::Type Motivo)
@@ -133,7 +139,43 @@ void APDSSalaDeTreino::EndPlay(const EEndPlayReason::Type Motivo)
         }
     }
     Ouvintes.Reset();
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->AoGolpeConjunto.RemoveAll(this);
+    }
     Super::EndPlay(Motivo);
+}
+
+void APDSSalaDeTreino::QuandoGolpeConjunto(AActor* MongeA, AActor* MongeB, bool bSolo, FVector Centro)
+{
+    for (const UPDSOuvinteDoTreino* Ouvinte : Ouvintes)
+    {
+        const UPDSComponenteCombate* Combate = Ouvinte ? Ouvinte->Combate.Get() : nullptr;
+        const AActor* Dono = Combate ? Combate->GetOwner() : nullptr;
+        if (!Dono || (Dono != MongeA && Dono != MongeB) || Ouvinte->Jogador < 0
+            || Ouvinte->Jogador >= static_cast<int32>(Treinos.size()))
+        {
+            continue;
+        }
+        // O especial de quem apertou primeiro já contou ao sair (o Conjunto veio logo depois e o cortou).
+        const FTreinoDeDesafio& Treino = Treinos[static_cast<size_t>(Ouvinte->Jogador)];
+        if (MesmoId(Treino.UltimaAcao, "especial") && Treino.TempoDaUltima < 1.f)
+        {
+            continue;
+        }
+        AvisarAcao(Ouvinte->Jogador, TEXT("especial"));
+    }
+}
+
+bool APDSSalaDeTreino::FezTodosOsDesafios(int32 Jogador) const
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Instancia || Jogador < 0 || Jogador >= static_cast<int32>(DesafiosPorJogador.size()))
+    {
+        return false;
+    }
+    const std::vector<FDesafio>& Dele = DesafiosPorJogador[static_cast<size_t>(Jogador)];
+    return !Dele.empty() && ProximoDesafio(Dele, Instancia->GetDesafiosFeitos()) < 0;
 }
 
 void APDSSalaDeTreino::LigarMonges()
@@ -162,11 +204,8 @@ void APDSSalaDeTreino::LigarMonges()
         DesafiosPorJogador[static_cast<size_t>(Jogador)] = DesafiosDoLutador(TodosOsDesafios, std::string(TCHAR_TO_UTF8(*Combate->Lutador.ToString())));
         const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
         const int32 Proximo = Instancia ? ProximoDesafio(DesafiosPorJogador[static_cast<size_t>(Jogador)], Instancia->GetDesafiosFeitos()) : 0;
-        EscolherDesafio(Jogador, Proximo);
-        if (Proximo < 0)
-        {
-            AoTodosOsDesafios.Broadcast(Jogador);
-        }
+        // Quem já fez todos treina de novo a partir do primeiro (o selo é do FezTodosOsDesafios).
+        EscolherDesafio(Jogador, FMath::Max(0, Proximo));
     }
 }
 
@@ -244,16 +283,17 @@ void APDSSalaDeTreino::AvisarAcao(int32 Jogador, const FString& Acao)
     {
         const FText Nome = FText::FromString(UTF8_TO_TCHAR(Desafio->Nome.c_str()));
         UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
-        if (Instancia)
-        {
-            Instancia->MarcarDesafioFeito(FName(UTF8_TO_TCHAR(Desafio->Id.c_str())));
-        }
+        const bool bNovo = Instancia && Instancia->MarcarDesafioFeito(FName(UTF8_TO_TCHAR(Desafio->Id.c_str())));
         AoDesafioFeito.Broadcast(Jogador, Nome);
-        // O próximo ainda não feito; se fez todos, segue no seguinte da lista (para treinar de novo).
+        // O próximo ainda não feito; se fez todos, segue no seguinte da lista (para treinar de novo). O "todos" só
+        // sai quando o último que faltava foi feito agora, não a cada desafio refeito.
         const int32 Proximo = Instancia ? ProximoDesafio(DesafiosPorJogador[static_cast<size_t>(Jogador)], Instancia->GetDesafiosFeitos()) : -1;
         if (Proximo < 0)
         {
-            AoTodosOsDesafios.Broadcast(Jogador);
+            if (bNovo)
+            {
+                AoTodosOsDesafios.Broadcast(Jogador);
+            }
             TrocarDesafio(Jogador, 1);
         }
         else
@@ -291,5 +331,6 @@ float APDSSalaDeTreino::GetJanelaQueFalta(int32 Jogador) const
     {
         return 0.f;
     }
-    return FMath::Clamp(1.f - Treinos[static_cast<size_t>(Jogador)].Tempo / JanelaEntrePassos, 0.f, 1.f);
+    const FTreinoDeDesafio& Treino = Treinos[static_cast<size_t>(Jogador)];
+    return FMath::Clamp(1.f - Treino.Tempo / FMath::Max(Treino.Janela, 0.01f), 0.f, 1.f);
 }

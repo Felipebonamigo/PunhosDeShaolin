@@ -68,6 +68,8 @@ struct FTeclasFixasDoPerfil
     std::vector<std::string> Mover;
     std::vector<std::string> Direcional;
     std::vector<std::string> Provocar;
+    // As outras teclas do mapa que não são dos 7 botões nem só da pausa e da foto (o mudo, o Start de entrar...).
+    std::vector<std::string> Ocupadas;
 };
 
 struct FTeclasFixas
@@ -77,6 +79,11 @@ struct FTeclasFixas
     // onde a plataforma confirma com o da direita (ver ConfirmarFicaADireita); no teclado, Enter e Esc.
     bool ConfirmarADireita = false;
 };
+
+// Antes de trocar um botão: a tecla nova é fixa? NaoServe se é fixa do próprio perfil (andar, direcional, provocar ou
+// ocupada: o soco no T também provocaria); DoOutroLado se é fixa do outro lado do teclado dividido (setas x WASD);
+// Trocou se está livre (então a troca segue em TrocarTecla).
+EResultadoDaTroca ConferirTeclaFixa(const FTeclasFixas& Fixas, EPerfilDeTeclas Perfil, const std::string& Tecla);
 
 // ── A tela de opções (trocar os botões) ──
 // A família de uma coluna das opções: as colunas do teclado (teclado inteiro, setas, WASD) são do teclado; a do

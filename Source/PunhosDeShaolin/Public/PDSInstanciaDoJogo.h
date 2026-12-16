@@ -345,7 +345,7 @@ public:
 
     // ── Tempo e medalhas por fase (Data/Medalhas.csv; regras em Nucleo/PDSMedalhas.h) ─────
     // O diretor avisa o tempo de luta da fase vencida. Guarda o recorde da fase e devolve a medalha; bRecorde é
-    // verdadeiro se bateu o melhor tempo (ou foi a primeira vez).
+    // verdadeiro se bateu um melhor tempo de antes (na primeira vitória da fase, falso: não havia o que bater).
     EPDSMedalha RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde);
 
     // 0 se a fase nunca foi vencida.
@@ -687,11 +687,17 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Controles")
     FPDSAoMudarTeclas AoMudarTeclas;
 
+    // A coluna das opções que vale agora para o jogador (0 a 3): o controle, se ele joga no controle; no teclado, o
+    // teclado inteiro, ou as setas (jogador 1) e o WASD (jogador 2) com o teclado dividido.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    EPDSPerfilDeTeclas GetPerfilDoJogador(int32 Jogador = 0) const;
+
     // O lutador lê o padrão dos mapas de controle (os assets) e passa para cá; e pega as teclas para montar os mapas.
     void AnotarPadraoDasTeclas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasDoPerfil& Padrao);
     const PDS::Regras::FTeclas& GetTeclas() const { return Progresso.Teclas; }
-    // As teclas que não trocam (andar, golpe direcional, provocar), para o desenho das marcas {mover}, {direcional} e
-    // {provocar}. O lutador as lê dos mesmos mapas.
+    const PDS::Regras::FTeclas& GetPadroesDasTeclas() const { return PadroesDasTeclas; }
+    // As teclas que não trocam (andar, golpe direcional, provocar, e as ocupadas por outra ação do mapa), para o
+    // desenho das marcas {mover}, {direcional} e {provocar} e para a troca recusar. O lutador as lê dos mesmos mapas.
     void AnotarTeclasFixas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasFixasDoPerfil& Fixas);
 
     // ── Desenho dos botões (Nucleo/PDSDesenhosDeBotao.h) ─────────────────────────────────

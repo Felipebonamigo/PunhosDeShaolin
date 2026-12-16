@@ -37,6 +37,8 @@
 #include "Misc/Paths.h"
 #include "MoviePlayer.h"
 #include "PDSComponenteCombate.h"
+#include "PDSDiretorDaFase.h"
+#include "PDSIds.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
@@ -337,6 +339,11 @@ void UPDSInstanciaDoJogo::Init()
     for (const std::string& Erro : ErrosDasMedalhas)
     {
         UE_LOG(LogPunhos, Error, TEXT("Medalhas.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+    // As metas mudaram desde o salvo (o PC afinou a tabela): o melhor tempo guardado pode valer uma medalha melhor.
+    if (SubirMedalhasPelasMetas(Progresso.RecordesDasFases, MetasDasFases))
+    {
+        Salvar();
     }
 }
 
@@ -785,14 +792,16 @@ TArray<FPDSTraje> UPDSInstanciaDoJogo::GetTrajesDoMonge(FName Monge) const
         const FConquista* Conquista = nullptr;
         for (const FConquista& C : TabelaDeConquistas)
         {
-            if (C.Id == Traje.Conquista)
+            if (MesmoId(C.Id, Traje.Conquista))
             {
                 Conquista = &C;
             }
         }
         if (Conquista)
         {
-            Novo.ComoLiberar = FText::FromString(UTF8_TO_TCHAR(Conquista->Nome.c_str()));
+            // O nome e o que fazer: "Cem Sombras: derrote 100 inimigos".
+            const std::string Como = Conquista->Descricao.empty() ? Conquista->Nome : Conquista->Nome + ": " + Conquista->Descricao;
+            Novo.ComoLiberar = FText::FromString(UTF8_TO_TCHAR(Como.c_str()));
             // Conquista oculta ainda não ganha: o traje não entrega o final.
             if (Conquista->Oculta && !Novo.bLiberado)
             {
@@ -1019,12 +1028,18 @@ void UPDSInstanciaDoJogo::AplicarControles()
         Arranjo = ArranjoAgora();
     }
     const FDistribuicao Distribuicao = Distribuir(JogadoresNaEscolha(Escolha), Arranjo);
+    const bool bEraDividido = bTecladoDividido;
     bTecladoDividido = !Distribuicao.Jogadores.empty() && Distribuicao.Jogadores[0].Teclado == ETeclado::Setas;
     // "Skip Assigning Gamepad to Player 1": o controle 0 vai para o jogador 1 (o teclado fica sozinho com o 0).
     GetMutableDefault<UGameMapsSettings>()->bOffsetPlayerGamepadIds = Distribuicao.ControlesDepoisDoTeclado;
     // Quem joga com o quê mudou: o desenho dos botões de cada um pode ter mudado junto.
     DistribuicaoDosControles = Distribuicao;
     RecalcularFamilias();
+    // O perfil de teclas dos jogadores 1 e 2 mudou (setas e WASD, ou o teclado inteiro): as marcas das dicas também.
+    if (bTecladoDividido != bEraDividido)
+    {
+        AoMudarTeclas.Broadcast();
+    }
 }
 
 bool UPDSInstanciaDoJogo::PodeJogar(int32 Jogador) const
@@ -1193,6 +1208,7 @@ bool UPDSInstanciaDoJogo::ComandarEscolha(int32 Jogador, EComandoDaEscolha Coman
     case EComandoDaEscolha::Direita:     MudarMonge(Jogador, 1); break;
     case EComandoDaEscolha::TrajeAcima:  MudarTraje(Jogador, -1); break;
     case EComandoDaEscolha::TrajeAbaixo: MudarTraje(Jogador, 1); break;
+    case EComandoDaEscolha::Aprendiz:    AlternarAprendiz(Jogador); break;
     default: break;
     }
     return true;
@@ -1587,8 +1603,11 @@ void UPDSInstanciaDoJogo::VoltarLetraDoPlacar()
 
 EPDSMedalha UPDSInstanciaDoJogo::RegistrarTempoDaFase(int32 Fase, float Tempo, int64 Pontos, bool& bRecorde)
 {
+    // "Recorde!" só quando bate um tempo de antes: a primeira vitória numa fase não tem o que bater.
+    const FRecordeDaFase* Antes = RecordeDaFase(Progresso.RecordesDasFases, Fase);
+    const bool bTinhaTempo = Antes && Antes->MelhorTempo > 0.f;
     const FFaseAnotada Anotada = AnotarFase(Progresso.RecordesDasFases, MetasDasFases, Fase, Tempo, Pontos);
-    bRecorde = Anotada.TempoNovo;
+    bRecorde = Anotada.TempoNovo && bTinhaTempo;
     Salvar();
     ConferirAgora();
     return static_cast<EPDSMedalha>(Anotada.Medalha);
@@ -1647,8 +1666,16 @@ EPDSResultadoDaTroca UPDSInstanciaDoJogo::TrocarTecla(EPDSPerfilDeTeclas Perfil,
     {
         return EPDSResultadoDaTroca::NaoServe;
     }
+    // O gatilho analógico vale como o botão do gatilho; e as fixas (andar, provocar, o mudo, o outro lado do teclado
+    // dividido) não entram: o soco no T também provocaria.
+    const std::string Nova = TeclaComoBotao(TCHAR_TO_UTF8(*Tecla.GetFName().ToString()));
+    const EResultadoDaTroca Fixa = ConferirTeclaFixa(TeclasFixas, static_cast<EPerfilDeTeclas>(Perfil), Nova);
+    if (Fixa != EResultadoDaTroca::Trocou)
+    {
+        return static_cast<EPDSResultadoDaTroca>(Fixa);
+    }
     const EResultadoDaTroca Resultado = PDS::Regras::TrocarTecla(Progresso.Teclas, PadroesDasTeclas, static_cast<EPerfilDeTeclas>(Perfil),
-        static_cast<EBotaoDoJogo>(Botao), std::string(TCHAR_TO_UTF8(*Tecla.GetFName().ToString())));
+        static_cast<EBotaoDoJogo>(Botao), Nova);
     if (Resultado == EResultadoDaTroca::Trocou || Resultado == EResultadoDaTroca::Permutou)
     {
         Salvar();
@@ -1772,6 +1799,16 @@ EPDSFamiliaDeBotoes UPDSInstanciaDoJogo::CalcularFamiliaDeBotoes(int32 Jogador) 
     }
     return static_cast<EPDSFamiliaDeBotoes>(FamiliaDoJogador(Quem, bUsouAlgo, NomeDoAparelho, bAparelhoEhControle,
         static_cast<EFamiliaDeBotoes>(FamiliaVista[Indice])));
+}
+
+EPDSPerfilDeTeclas UPDSInstanciaDoJogo::GetPerfilDoJogador(int32 Jogador) const
+{
+    // O controle conta como perfil do controle (o núcleo só faz essa troca nas marcas, pela família).
+    if (CalcularFamiliaDeBotoes(FMath::Clamp(Jogador, 0, PDS::Regras::MaximoDeJogadores - 1)) != EPDSFamiliaDeBotoes::Teclado)
+    {
+        return EPDSPerfilDeTeclas::Controle;
+    }
+    return static_cast<EPDSPerfilDeTeclas>(PerfilDoJogador(Jogador));
 }
 
 EPerfilDeTeclas UPDSInstanciaDoJogo::PerfilDoJogador(int32 Jogador) const
@@ -2182,9 +2219,26 @@ void UPDSInstanciaDoJogo::AnotarCombo(int32 Contagem)
     }
 }
 
+namespace
+{
+// O mundo do contexto é a sala de treino (o diretor dela tem a fase 0): ali o boneco volta sempre e nada do que se
+// faz nele conta para as conquistas (só os desafios, que a sala marca à parte).
+bool ContextoNaSalaDeTreino(const UObject* Contexto)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (!Mundo)
+    {
+        return false;
+    }
+    TActorIterator<APDSDiretorDaFase> Diretor(Mundo);
+    return Diretor && Diretor->Fase == 0;
+}
+} // namespace
+
 void UPDSInstanciaDoJogo::MedirPor(const UObject* Contexto, FName Medida, int64 Quanto)
 {
-    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    if (Instancia && !ContextoNaSalaDeTreino(Contexto))
     {
         Instancia->Medir(Medida, Quanto);
     }
@@ -2192,7 +2246,8 @@ void UPDSInstanciaDoJogo::MedirPor(const UObject* Contexto, FName Medida, int64 
 
 void UPDSInstanciaDoJogo::AnotarMaximoPor(const UObject* Contexto, FName Medida, int64 Valor)
 {
-    if (UPDSInstanciaDoJogo* Instancia = Obter(Contexto))
+    UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    if (Instancia && !ContextoNaSalaDeTreino(Contexto))
     {
         Instancia->AnotarMedidaMaxima(Medida, Valor);
     }

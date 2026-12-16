@@ -11,7 +11,14 @@ namespace Regras
 
 bool EhEventoDeDesafio(const std::string& Acao)
 {
-    return Acao == "agarrar" || Acao == "arremessar" || Acao == "esquiva" || Acao == "finalizar";
+    return MesmoId(Acao, "agarrar") || MesmoId(Acao, "arremessar") || MesmoId(Acao, "esquiva") || MesmoId(Acao, "finalizar");
+}
+
+float JanelaDoPasso(const FDesafio& Desafio, int Passo)
+{
+    const bool Finalizar = Passo >= 0 && Passo < static_cast<int>(Desafio.Passos.size())
+        && MesmoId(Desafio.Passos[static_cast<size_t>(Passo)], "finalizar");
+    return Finalizar ? JanelaAteFinalizar : JanelaEntrePassos;
 }
 
 std::vector<FDesafio> LerDesafios(const std::string& Csv, std::vector<std::string>& Erros)
@@ -49,7 +56,7 @@ std::vector<FDesafio> LerDesafios(const std::string& Csv, std::vector<std::strin
         if (Ok && (D.Id.empty() || D.Lutador.empty() || D.Nome.empty())) { Ok = false; Problema = "sem id, lutador ou nome"; }
         if (Ok && D.Passos.empty()) { Ok = false; Problema = "sem passos: " + D.Id; }
         for (const FDesafio& Outro : Todos)
-            if (Ok && Outro.Id == D.Id) { Ok = false; Problema = "desafio repetido: " + D.Id; }
+            if (Ok && MesmoId(Outro.Id, D.Id)) { Ok = false; Problema = "desafio repetido: " + D.Id; }
         if (!Ok)
         {
             Erros.push_back("linha " + std::to_string(Linha.Numero) + ": " + (Problema.empty() ? std::string("número ilegível") : Problema));
@@ -74,13 +81,13 @@ std::vector<FDesafio> DesafiosDoLutador(const std::vector<FDesafio>& Todos, cons
 EResultadoDoDesafio AvisarAcaoDoDesafio(FTreinoDeDesafio& Treino, const FDesafio& Desafio, const std::string& Acao)
 {
     if (Desafio.Passos.empty() || Acao.empty()) return EResultadoDoDesafio::Ignorado;
-    if (Acao == Treino.UltimaAcao && Treino.TempoDaUltima < EcoDoMesmoGolpe) return EResultadoDoDesafio::Ignorado;
+    if (MesmoId(Acao, Treino.UltimaAcao) && Treino.TempoDaUltima < EcoDoMesmoGolpe) return EResultadoDoDesafio::Ignorado;
     Treino.UltimaAcao = Acao;
     Treino.TempoDaUltima = 0.f;
     Treino.Tempo = 0.f;
 
     const size_t Passo = static_cast<size_t>(std::max(0, Treino.Passo));
-    if (Passo < Desafio.Passos.size() && Desafio.Passos[Passo] == Acao)
+    if (Passo < Desafio.Passos.size() && MesmoId(Desafio.Passos[Passo], Acao))
     {
         ++Treino.Passo;
         if (Treino.Passo >= static_cast<int>(Desafio.Passos.size()))
@@ -88,16 +95,18 @@ EResultadoDoDesafio AvisarAcaoDoDesafio(FTreinoDeDesafio& Treino, const FDesafio
             Treino = FTreinoDeDesafio();
             return EResultadoDoDesafio::Completou;
         }
+        Treino.Janela = JanelaDoPasso(Desafio, Treino.Passo);
         return EResultadoDoDesafio::Avancou;
     }
     const bool Errou = Treino.Passo > 0;
     // Fora da ordem: recomeça; se for o primeiro passo, já conta.
-    Treino.Passo = Desafio.Passos[0] == Acao ? 1 : 0;
+    Treino.Passo = MesmoId(Desafio.Passos[0], Acao) ? 1 : 0;
     if (Treino.Passo == 1 && Desafio.Passos.size() == 1)
     {
         Treino = FTreinoDeDesafio();
         return EResultadoDoDesafio::Completou;
     }
+    Treino.Janela = JanelaDoPasso(Desafio, Treino.Passo);
     return Errou ? EResultadoDoDesafio::Errou : (Treino.Passo == 1 ? EResultadoDoDesafio::Avancou : EResultadoDoDesafio::Ignorado);
 }
 
@@ -106,9 +115,10 @@ bool AvancarDesafio(FTreinoDeDesafio& Treino, float Dt)
     Treino.TempoDaUltima += Dt;
     if (Treino.Passo == 0) return false;
     Treino.Tempo += Dt;
-    if (Treino.Tempo < JanelaEntrePassos) return false;
+    if (Treino.Tempo < Treino.Janela) return false;
     Treino.Passo = 0;
     Treino.Tempo = 0.f;
+    Treino.Janela = JanelaEntrePassos;
     return true;
 }
 

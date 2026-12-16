@@ -14,6 +14,7 @@
 #include "Misc/Paths.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
@@ -56,6 +57,19 @@ constexpr float BuscaDoChaoDoItem = 50.f;
 // No golpe final do chefe e no Conjunto, a câmera chega a esta fração da distância do grupo, em 1/VelocidadeDoFoco s.
 constexpr float AproximarNoFoco = 0.55f;
 constexpr float VelocidadeDoFoco = 2.5f;
+
+// Só para ensaio e gravação (o console não existe no jogo de loja): força a chance de elite de cada inimigo comum.
+TAutoConsoleVariable<float> CVarPDSChanceDeElite(
+    TEXT("pds.ChanceDeElite"), -1.f,
+    TEXT("Ensaio: chance (0 a 1) de cada inimigo comum vir elite, no lugar da conta da fase; -1 usa a conta. Continua com ")
+    TEXT("no máximo duas por onda, a fase mínima de cada elite e nunca no chefe."),
+    ECVF_Cheat);
+
+float ChanceDeEliteComEnsaio(float DaConta)
+{
+    const float Forcada = CVarPDSChanceDeElite.GetValueOnGameThread();
+    return Forcada >= 0.f ? FMath::Min(Forcada, 1.f) : DaConta;
+}
 } // namespace
 
 APDSDiretorDaFase::APDSDiretorDaFase()
@@ -677,8 +691,8 @@ void APDSDiretorDaFase::FazerEntrarDaFila(int32 InimigosVivos)
         if (Luta && ElitesNaOnda < MaximoDeElitesPorOnda)
         {
             const std::vector<std::string> Sorteada = SortearElites(Elites, 1, FaseDaSobrevivencia,
-                FMath::Min(1.f, ChanceDeEliteNaSobrevivencia(EstadoDaSobrevivencia.Onda, DificuldadeEmNumero())
-                    + (bComEfeitoDoDia ? EfeitoDoDia.ChanceDeElite : 0.f)), Luta->GetAleatorio());
+                ChanceDeEliteComEnsaio(FMath::Min(1.f, ChanceDeEliteNaSobrevivencia(EstadoDaSobrevivencia.Onda, DificuldadeEmNumero())
+                    + (bComEfeitoDoDia ? EfeitoDoDia.ChanceDeElite : 0.f))), Luta->GetAleatorio());
             Elite = AcharElite(Elites, Sorteada[0]);
             ElitesNaOnda += Elite ? 1 : 0;
         }
@@ -821,6 +835,11 @@ namespace
 constexpr float RaioDoCercado = 350.f;     // cm
 } // namespace
 
+bool APDSDiretorDaFase::EstaComALutaParada() const
+{
+    return bNoSantuario || bNoResultado || bSaindoDaFase || Continuar.Aberto || (bNaHistoria && bHistoriaParaALuta);
+}
+
 void APDSDiretorDaFase::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -828,9 +847,9 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (Instancia)
     {
-        // As dicas só correm com a luta: numa cena que para a luta, no resultado e no santuário, a da tela some e
-        // nenhuma aparece por cima (nem se gasta sem servir).
-        const bool bLutaParada = bNoSantuario || bNoResultado || bSaindoDaFase || (bNaHistoria && bHistoriaParaALuta);
+        // As dicas só correm com a luta: numa cena que para a luta, no resultado, no santuário e no CONTINUAR?, a da
+        // tela some e nenhuma aparece por cima (nem se gasta sem servir).
+        const bool bLutaParada = EstaComALutaParada();
         if (bLutaParada && !bLutaParadaAntes)
         {
             Instancia->EsconderDicas();
@@ -1080,7 +1099,8 @@ void APDSDiretorDaFase::ComecarOnda()
     std::vector<std::string> DeElite(Quem.size());
     if (Luta)
     {
-        DeElite = SortearElites(Elites, Quem.size(), Fase, ChanceDeEliteNoMestre(ChanceDeElite(Fase, Estado.Onda, DificuldadeEmNumero()), UPDSInstanciaDoJogo::MestreNestaFase(this)), Luta->GetAleatorio());
+        const float ChanceDaOnda = ChanceDeEliteNoMestre(ChanceDeElite(Fase, Estado.Onda, DificuldadeEmNumero()), UPDSInstanciaDoJogo::MestreNestaFase(this));
+        DeElite = SortearElites(Elites, Quem.size(), Fase, Fase > 0 ? ChanceDeEliteComEnsaio(ChanceDaOnda) : ChanceDaOnda, Luta->GetAleatorio());
     }
     for (size_t i = 0; i < Quem.size(); ++i)
     {

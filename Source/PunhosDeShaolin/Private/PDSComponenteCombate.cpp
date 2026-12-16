@@ -1629,7 +1629,8 @@ void UPDSComponenteCombate::AtualizarCorpo()
         if (TempoNoEstado >= DuracaoLevantando)
         {
             // Levantou com pouca vida: fica tonto e pode ser finalizado.
-            const bool bTonto = Lado == EPDSLado::Inimigo && FicaTontoAoLevantar(Vida, VidaMaxima, bChefe) && bPodeFicarTonto;
+            const bool bTonto = Lado == EPDSLado::Inimigo && bPodeFicarTonto
+                && (FicaTontoAoLevantar(Vida, VidaMaxima, bChefe) || (bSempreTontoAoLevantar && Vida > 0.f));
             MudarEstado(bTonto ? EPDSEstado::Tonto : EPDSEstado::Livre);
         }
         break;

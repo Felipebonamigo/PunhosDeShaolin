@@ -336,6 +336,7 @@ void EntrarJogador(FEscolha& Escolha, int Jogador)
     const int Total = static_cast<int>(Escolha.Monges.size());
     Escolha.Monge[i] = Total > 0 ? (Escolha.Monge[Anterior] + 1) % Total : 0;
     Escolha.Traje[i] = 0;
+    Escolha.Aprendiz[i] = false;    // quem entra (na escolha ou no meio da fase) entra sem o modo; liga com o botão
     Escolha.Entrou[i] = true;
     Escolha.Confirmou[i] = false;
 }

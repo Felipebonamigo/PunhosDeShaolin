@@ -973,7 +973,11 @@ void Controles()
     CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Bottom", true).Comando == EComandoDaEscolha::Voltar);
     CONFERIR(TeclaNaEscolha("Gamepad_DPad_Left", false).Comando == EComandoDaEscolha::Esquerda);
     CONFERIR(TeclaNaEscolha("Gamepad_DPad_Down", false).Comando == EComandoDaEscolha::TrajeAbaixo);
-    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Top", false).Comando == EComandoDaEscolha::Nenhum);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Top", false).Comando == EComandoDaEscolha::Aprendiz);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Top", true).Comando == EComandoDaEscolha::Aprendiz);   // Nintendo
+    CONFERIR(TeclaNaEscolha("Tab", false).Comando == EComandoDaEscolha::Aprendiz && !TeclaNaEscolha("Tab", false).DoWasd);
+    CONFERIR(TeclaNaEscolha("L", false).Comando == EComandoDaEscolha::Aprendiz && TeclaNaEscolha("L", false).DoWasd);
+    CONFERIR(TeclaNaEscolha("Gamepad_LeftShoulder", false).Comando == EComandoDaEscolha::Nenhum);
     CONFERIR(TeclaNaEscolha("Enter", false).Comando == EComandoDaEscolha::Confirmar && !TeclaNaEscolha("Enter", false).DoWasd);
     CONFERIR(TeclaNaEscolha("Escape", false).Comando == EComandoDaEscolha::Voltar);
     CONFERIR(TeclaNaEscolha("Right", false).Comando == EComandoDaEscolha::Direita);
@@ -2932,6 +2936,23 @@ void DesafiosDeCombo()
             CONFERIR(Existe);
         }
         CONFERIR(D.Dica.size() < 110);
+        // O boneco derrubado ou lançado não apanha a tempo: depois de um golpe que derruba ou lança, só vem o especial
+        // ou o poder (contam quando saem) ou a finalização (que tem a janela maior).
+        for (size_t i = 0; i + 1 < D.Passos.size(); ++i)
+        {
+            const FGolpe* Este = nullptr;
+            const FGolpe* Seguinte = nullptr;
+            for (const FGolpe& G : Golpes)
+            {
+                if (G.Lutador != D.Lutador) continue;
+                if (G.Id == D.Passos[i]) Este = &G;
+                if (G.Id == D.Passos[i + 1]) Seguinte = &G;
+            }
+            if (Este && (Este->Derruba || Este->Lanca > 0.f))
+            {
+                CONFERIR((Seguinte && Seguinte->Chi > 0) || D.Passos[i + 1] == "finalizar");
+            }
+        }
     }
     const std::vector<FDesafio> DoLong = DesafiosDoLutador(Todos, "long");
     CONFERIR(DoLong.size() == 8 && DoLong[0].Id == "long1" && DoLong[7].Id == "long8");
@@ -2981,6 +3002,32 @@ void DesafiosDeCombo()
     FTreinoDeDesafio W;
     CONFERIR(AvisarAcaoDoDesafio(W, Um, "soco1") == EResultadoDoDesafio::Ignorado);
     CONFERIR(AvisarAcaoDoDesafio(W, Um, "chuteAereo") == EResultadoDoDesafio::Completou);
+    // No jogo empacotado a ação vem de um FName com a caixa do primeiro registro ("Chute", "Especial").
+    FTreinoDeDesafio X;
+    CONFERIR(AvisarAcaoDoDesafio(X, Combo, "Soco1") == EResultadoDoDesafio::Avancou);
+    AvancarDesafio(X, 0.1f);
+    CONFERIR(AvisarAcaoDoDesafio(X, Combo, "SOCO1") == EResultadoDoDesafio::Ignorado);     // eco, mesmo sem caixa
+    AvancarDesafio(X, 0.3f);
+    CONFERIR(AvisarAcaoDoDesafio(X, Combo, "soco2") == EResultadoDoDesafio::Avancou);
+    AvancarDesafio(X, 0.4f);
+    CONFERIR(AvisarAcaoDoDesafio(X, Combo, "Chute") == EResultadoDoDesafio::Completou);
+    CONFERIR(EhEventoDeDesafio("Finalizar") && !EhEventoDeDesafio("chute"));
+    // Antes de "finalizar" a janela é maior: o boneco ainda cai, levanta e fica tonto.
+    const FDesafio& Completo = DoLong[7];   // soco1 soco2 soco3 especial finalizar
+    CONFERIR(Completo.Passos.back() == "finalizar");
+    CONFERIR(JanelaDoPasso(Completo, 0) == JanelaEntrePassos && JanelaDoPasso(Completo, 4) == JanelaAteFinalizar);
+    FTreinoDeDesafio Y;
+    for (size_t i = 0; i + 1 < Completo.Passos.size(); ++i)
+    {
+        CONFERIR(AvisarAcaoDoDesafio(Y, Completo, Completo.Passos[i]) == EResultadoDoDesafio::Avancou);
+        CONFERIR(!AvancarDesafio(Y, 0.4f));
+    }
+    CONFERIR(Y.Passo == 4 && Y.Janela == JanelaAteFinalizar);
+    CONFERIR(!AvancarDesafio(Y, JanelaEntrePassos + 1.f));
+    CONFERIR(AvisarAcaoDoDesafio(Y, Completo, "Finalizar") == EResultadoDoDesafio::Completou && Y.Janela == JanelaEntrePassos);
+    FTreinoDeDesafio Z;
+    for (size_t i = 0; i + 1 < Completo.Passos.size(); ++i) AvisarAcaoDoDesafio(Z, Completo, Completo.Passos[i]);
+    CONFERIR(AvancarDesafio(Z, JanelaAteFinalizar + 0.1f) && Z.Passo == 0 && Z.Janela == JanelaEntrePassos);
 
     // Progresso: próximo desafio, marcar, ida e volta, conquista.
     FDesafiosFeitos Feitos;
@@ -3022,6 +3069,8 @@ void ModoAprendiz()
     VoltarNaEscolha(E, 2);
     VoltarNaEscolha(E, 2);                               // saiu
     CONFERIR(!EhAprendiz(E, 2));
+    EntrarJogador(E, 2);                                 // quem entra de novo (ou no meio da fase) entra sem o modo
+    CONFERIR(!EhAprendiz(E, 2) && !E.Aprendiz[1]);
 
     // A ajuda: o aprendiz apanha menos; a dificuldade do jogo continua valendo para ele.
     const FAjudaDoAprendiz Normal = AjudaDoAprendiz(false), Ajuda = AjudaDoAprendiz(true);
@@ -3097,6 +3146,17 @@ void TempoEMedalhas()
     A = AnotarFase(R, Metas, 10, 99.f, 10);       // sem meta: anota o tempo, sem medalha
     CONFERIR(A.Medalha == EMedalha::Nenhuma && A.TempoNovo && RecordeDaFase(R, 10)->MelhorTempo == 99.f);
     CONFERIR(MedalhasDe(R, EMedalha::Ouro) == 1);
+    // A tabela mudou: o melhor tempo guardado sobe de medalha se a meta afrouxou; meta apertada não tira nada.
+    FRecordesDasFases Antigos;
+    AnotarFase(Antigos, Metas, 2, Metas[1].Ouro + 5.f, 10);      // prata pelas metas de agora
+    CONFERIR(RecordeDaFase(Antigos, 2)->Medalha == EMedalha::Prata);
+    CONFERIR(!SubirMedalhasPelasMetas(Antigos, Metas));
+    std::vector<FMetaDaFase> Afrouxadas = Metas;
+    Afrouxadas[1].Ouro += 10.f;
+    CONFERIR(SubirMedalhasPelasMetas(Antigos, Afrouxadas) && RecordeDaFase(Antigos, 2)->Medalha == EMedalha::Ouro);
+    std::vector<FMetaDaFase> Apertadas = Metas;
+    Apertadas[1].Ouro = 1.f;
+    CONFERIR(!SubirMedalhasPelasMetas(Antigos, Apertadas) && RecordeDaFase(Antigos, 2)->Medalha == EMedalha::Ouro);
 
     // No progresso: escreve e lê de volta; linhas tortas não estragam.
     FProgresso P;
@@ -3233,6 +3293,7 @@ void TrocarBotoes()
     CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Wasd, "W") && !TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "LeftMouseButton"));
     CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, ""));
     CONFERIR(TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "LeftShift"));
+    CONFERIR(!TeclaServeNoPerfil(EPerfilDeTeclas::Teclado, "M") && !TeclaServeNoPerfil(EPerfilDeTeclas::Setas, "M"));   // mudo
 
     FTeclas T;
     CONFERIR(TeclaEfetiva(T, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco) == "Gamepad_FaceButton_Left");
@@ -3253,6 +3314,26 @@ void TrocarBotoes()
     CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Wasd, EBotaoDoJogo::Soco, "Z") == EResultadoDaTroca::DoOutroLado);
     CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Wasd, EBotaoDoJogo::Soco, "J") == EResultadoDaTroca::Trocou);
     CONFERIR(TrocarTecla(T, Padroes, EPerfilDeTeclas::Setas, EBotaoDoJogo::Soco, "F") == EResultadoDaTroca::Trocou);   // o F ficou livre
+    // A mesma tecla num perfil ainda no padrão: nada muda (o "voltar ao padrão" não acende à toa).
+    FTeclas Intacto;
+    CONFERIR(TrocarTecla(Intacto, Padroes, EPerfilDeTeclas::Controle, EBotaoDoJogo::Soco, "Gamepad_FaceButton_Left") == EResultadoDaTroca::Igual);
+    CONFERIR(!Intacto.Perfis[static_cast<int>(EPerfilDeTeclas::Controle)].Mudado);
+    // O gatilho analógico do mapa vira o botão do gatilho (para a troca achar a permuta).
+    CONFERIR(TeclaComoBotao("Gamepad_RightTriggerAxis") == "Gamepad_RightTrigger");
+    CONFERIR(TeclaComoBotao("Gamepad_LeftTriggerAxis") == "Gamepad_LeftTrigger" && TeclaComoBotao("Z") == "Z");
+    // As fixas (andar, provocar, mudo...) não entram na troca; no teclado dividido, nem as do outro lado.
+    FTeclasFixas Fixas;
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)].Ocupadas = {"M"};
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Teclado)].Provocar = {"T"};
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Setas)].Provocar = {"T"};
+    Fixas.Perfis[static_cast<int>(EPerfilDeTeclas::Wasd)].Provocar = {"G"};
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Teclado, "M") == EResultadoDaTroca::NaoServe);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Teclado, "T") == EResultadoDaTroca::NaoServe);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Teclado, "K") == EResultadoDaTroca::Trocou);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Setas, "T") == EResultadoDaTroca::NaoServe);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Setas, "G") == EResultadoDaTroca::DoOutroLado);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Wasd, "T") == EResultadoDaTroca::DoOutroLado);
+    CONFERIR(ConferirTeclaFixa(Fixas, EPerfilDeTeclas::Controle, "G") == EResultadoDaTroca::Trocou);
     // Nenhum botão fica sem tecla e nenhuma tecla em dois botões.
     for (int p = 0; p < NumeroDePerfis; ++p)
     {

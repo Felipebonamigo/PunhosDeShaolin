@@ -14,19 +14,35 @@ prata, e a tela de resultado com a medalha e o selo "Recorde!".
   bRecorde)`, que vem logo antes do `AoResultado`.
 - `UPDSInstanciaDoJogo`: `GetMelhorTempoDaFase`, `GetMelhoresPontosDaFase`, `GetMedalhaDaFase`, `GetMetaDaMedalha`
   e `GetMedalhaDoTempo` (para a cor do relógio).
+- Revisão de 16/12/2026, já no código:
+  - `EstaComALutaParada()` no diretor: cena que para a luta, resultado, santuário, saída para a próxima fase e
+    CONTINUAR?. `EstaNaHistoria` não serve para esconder o relógio: na transformação do chefe a história roda e a
+    luta (e o relógio) segue;
+  - "Recorde!" (`bRecorde`) só quando bate um tempo de antes: na primeira vitória da fase não sai;
+  - ao abrir o jogo, a medalha guardada sobe se o melhor tempo vale mais com as metas de agora (o PC afinou
+    `Medalhas.csv`); meta apertada não tira medalha de ninguém.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. HUD: um relógio discreto no alto (mm:ss) com `GetTempoDeLuta`; a cor segue `GetMedalhaDoTempo` (ouro, prata,
-   bronze, cinza). Some nas cenas e no resultado.
+2. HUD: um relógio discreto no alto com `GetTempoDeLuta`; a cor segue `GetMedalhaDoTempo` (ouro, prata, bronze,
+   cinza). Some com `EstaComALutaParada`.
+   - Mostrar com décimos (4:00.1) ou arredondar para cima: o tempo vale em décimos e a meta usa "até": 240,04 s é
+     prata, mas um mm:ss cortado mostraria "4:00", a meta do ouro.
+   - No 0:00, `GetMedalhaDoTempo` devolve Nenhuma: tratar 0 como ouro (senão o relógio nasce cinza).
+   - Esconder no treino e nas arenas (`GetMetaDaMedalha(Fase, Bronze) == 0`): a Sobrevivência e o Desafio dos
+     Quatro têm relógio próprio.
 3. `WBP_Resultado`: ao receber `AoTempoDaFase`, mostrar o tempo, a medalha e "Recorde!" quando `bRecorde`.
 4. Menu de fases (ou a tela de continuar): a melhor medalha e o melhor tempo de cada fase já vencida.
 5. Conferir jogando:
    - o relógio para nas cenas que param a luta, na pausa e no resultado; anda na cena da transformação do chefe;
+     também para com ninguém de pé (todos caídos ou no CONTINUAR?) e nos 2,4 s da câmera lenta da queda do chefe
+     (de propósito: com a câmera lenta desligada nas opções, a conta é a mesma);
+   - a primeira vitória numa fase não mostra "Recorde!"; a segunda, mais rápida, mostra;
    - jogar a fase 1 duas vezes: a segunda, mais lenta, não troca o recorde nem rebaixa a medalha;
    - fechar e abrir o jogo: recorde e medalha continuam.
 6. Ajustar as metas de `Data/Medalhas.csv` jogando: ouro exige jogar bem, bronze qualquer um termina. Anotar no
-   diário os tempos que o PC fez em cada fase.
+   diário os tempos que o PC fez em cada fase e em qual dificuldade (Fácil, Aprendiz e continuar não mudam as metas).
+   Apertar uma meta não rebaixa a medalha já ganha: para conferir as metas novas, usar um salvo limpo.
 7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-33/medalhas.mp4`.
 
 ## Regras

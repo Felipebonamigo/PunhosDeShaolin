@@ -104,6 +104,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate")
     bool bPodeFicarTonto = true;
 
+    // Fica tonto toda vez que levanta, com qualquer vida (o boneco de treino do desafio que pede finalizar).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combate")
+    bool bSempreTontoAoLevantar = false;
+
     // A parte deste monge no Golpe Conjunto (Shen ergue a coluna de pedra, Long a incendeia).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemDoConjunto;

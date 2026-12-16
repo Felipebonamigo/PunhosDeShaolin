@@ -97,6 +97,23 @@ FFaseAnotada AnotarFase(FRecordesDasFases& Recordes, const std::vector<FMetaDaFa
     return Saida;
 }
 
+bool SubirMedalhasPelasMetas(FRecordesDasFases& Recordes, const std::vector<FMetaDaFase>& Metas)
+{
+    bool Subiu = false;
+    for (FRecordeDaFase& R : Recordes.Fases)
+    {
+        const FMetaDaFase* Meta = AcharMeta(Metas, R.Fase);
+        if (!Meta || R.MelhorTempo <= 0.f) continue;
+        const EMedalha PeloTempo = MedalhaDoTempo(*Meta, R.MelhorTempo);
+        if (static_cast<int>(PeloTempo) > static_cast<int>(R.Medalha))
+        {
+            R.Medalha = PeloTempo;
+            Subiu = true;
+        }
+    }
+    return Subiu;
+}
+
 int MedalhasDe(const FRecordesDasFases& Recordes, EMedalha Medalha)
 {
     int N = 0;

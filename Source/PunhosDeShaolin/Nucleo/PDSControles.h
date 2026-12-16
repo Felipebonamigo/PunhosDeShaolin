@@ -37,6 +37,9 @@ const char* NomeDoPerfil(EPerfilDeTeclas Perfil);
 bool LerPerfil(const std::string& Nome, EPerfilDeTeclas& Saida);
 
 bool EhTeclaDeControle(const std::string& Tecla);   // Gamepad_*
+// O gatilho analógico como botão: "Gamepad_RightTriggerAxis" vira "Gamepad_RightTrigger" (o mapa do jogo pode usar o
+// eixo; a troca compara pelo botão). As outras teclas voltam como estão.
+std::string TeclaComoBotao(const std::string& Tecla);
 // A tecla serve para o perfil: do controle no controle, do teclado nos outros, nunca uma das que não trocam (andar,
 // direcional, pausa, menu do sistema) nem o mouse.
 bool TeclaServeNoPerfil(EPerfilDeTeclas Perfil, const std::string& Tecla);
@@ -48,7 +51,7 @@ enum class EResultadoDaTroca
 {
     Trocou,
     Permutou,       // a tecla era de outro botão do perfil: ele ficou com a tecla antiga deste
-    Igual,          // já era esta
+    Igual,          // já era esta (o perfil fica como estava, mudado ou não)
     NaoServe,       // tecla do tipo errado ou que não troca
     DoOutroLado,    // teclado dividido: a tecla é do outro jogador (setas x WASD)
 };
@@ -65,8 +68,8 @@ std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADi
 
 // A tela da escolha ouve cada aparelho por conta própria: no menu não há um jogador da Unreal para cada controle.
 // Confirmar faz entrar quem está fora e confirma o monge de quem está dentro; Voltar desfaz; os lados trocam o monge,
-// cima e baixo o traje.
-enum class EComandoDaEscolha { Nenhum, Confirmar, Voltar, Esquerda, Direita, TrajeAcima, TrajeAbaixo };
+// cima e baixo o traje; Aprendiz liga ou desliga o modo Aprendiz de quem ainda não confirmou.
+enum class EComandoDaEscolha { Nenhum, Confirmar, Voltar, Esquerda, Direita, TrajeAcima, TrajeAbaixo, Aprendiz };
 
 struct FTeclaNaEscolha
 {
@@ -74,8 +77,9 @@ struct FTeclaNaEscolha
     bool DoWasd = false;        // do lado do WASD (é do jogador 2 quando o teclado está dividido)
 };
 
-// Controle: Start e o de confirmar da plataforma confirmam, o de voltar volta, o direcional anda. Teclado: Enter e
-// espaço confirmam, Esc e Backspace voltam, as setas andam; do lado do WASD, J confirma, K volta, WASD anda.
+// Controle: Start e o de confirmar da plataforma confirmam, o de voltar volta, o direcional anda, o de cima é o
+// Aprendiz. Teclado: Enter e espaço confirmam, Esc e Backspace voltam, as setas andam, Tab é o Aprendiz; do lado do
+// WASD, J confirma, K volta, L é o Aprendiz, WASD anda.
 FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita);
 
 // As colunas da tela de trocar os botões: no PC, o controle e os três jeitos de teclado; no console, só o controle.

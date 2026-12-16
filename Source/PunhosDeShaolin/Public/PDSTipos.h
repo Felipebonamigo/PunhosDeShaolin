@@ -450,7 +450,7 @@ struct FPDSTraje
     UPROPERTY(BlueprintReadOnly, Category = "Trajes")
     bool bLiberado = false;
 
-    // O nome da conquista que libera (vazio no padrão).
+    // A conquista que libera, com o que fazer ("Cem Sombras: Derrote 100 inimigos"); vazio no padrão.
     UPROPERTY(BlueprintReadOnly, Category = "Trajes")
     FText ComoLiberar;
 };

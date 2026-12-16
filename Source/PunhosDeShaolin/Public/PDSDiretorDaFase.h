@@ -231,6 +231,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|História")
     bool EstaNaHistoria() const { return bNaHistoria; }
 
+    // A luta está parada: cena que para a luta (a da transformação do chefe não para), resultado, santuário, a saída
+    // para a próxima fase ou a tela CONTINUAR?. O relógio das medalhas e as dicas some nisso (EstaNaHistoria não
+    // basta: na transformação a história roda e a luta segue).
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    bool EstaComALutaParada() const;
+
     // De 0 a 1: o círculo de "segure para pular".
     UFUNCTION(BlueprintPure, Category = "Fase|História")
     float GetFracaoDoPular() const;

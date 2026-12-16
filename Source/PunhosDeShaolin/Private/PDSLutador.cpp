@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "InputTriggers.h"
@@ -38,6 +39,7 @@ using PDS::Regras::FTeclas;
 using PDS::Regras::FTeclasDoPerfil;
 using PDS::Regras::FTeclasFixasDoPerfil;
 using PDS::Regras::NumeroDeBotoes;
+using PDS::Regras::TeclaComoBotao;
 
 APDSLutador::APDSLutador()
 {
@@ -221,7 +223,8 @@ void APDSLutador::AnotarPadroes(UPDSInstanciaDoJogo* Instancia, const UInputMapp
         {
             if (Acao && Ligacao.Action == Acao && Ligacao.Key.IsGamepadKey() == bDoControle)
             {
-                Padrao.Tecla[b] = TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString());
+                // O gatilho analógico do mapa conta como o botão do gatilho (é o que o seletor de tecla devolve).
+                Padrao.Tecla[b] = TeclaComoBotao(TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString()));
                 break;
             }
         }
@@ -243,6 +246,23 @@ void APDSLutador::AnotarPadroes(UPDSInstanciaDoJogo* Instancia, const UInputMapp
     Juntar(bWasd ? AcoesDoWasd.Mover.Get() : AcaoMover.Get(), Fixas.Mover);
     Juntar(bWasd ? nullptr : AcaoDirecional.Get(), Fixas.Direcional);
     Juntar(bWasd ? AcoesDoWasd.Provocar.Get() : AcaoProvocar.Get(), Fixas.Provocar);
+    // Toda outra ação da luta no mapa (provocar e o que vier) ocupa a tecla dela: a troca não a dá a um botão. Ficam
+    // de fora os 7 botões e as ações da pausa ("Trigger when Paused": confirmar na pausa é o pulo, voltar é outro
+    // botão; o mudo e a pausa têm teclas reservadas no núcleo). Vale também para o lutador padrão, sem controle.
+    TArray<const UInputAction*, TInlineAllocator<16>> DosBotoes;
+    for (int32 b = 0; b < NumeroDeBotoes; ++b)
+    {
+        DosBotoes.Add(AcaoDoBotao(static_cast<EBotaoDoJogo>(b), false));
+        DosBotoes.Add(AcaoDoBotao(static_cast<EBotaoDoJogo>(b), true));
+    }
+    for (const FEnhancedActionKeyMapping& Ligacao : Mapa->GetMappings())
+    {
+        const UInputAction* Acao = Ligacao.Action.Get();
+        if (Acao && !Acao->bTriggerWhenPaused && !DosBotoes.Contains(Acao) && Ligacao.Key.IsGamepadKey() == bDoControle)
+        {
+            Fixas.Ocupadas.push_back(TeclaComoBotao(TCHAR_TO_UTF8(*Ligacao.Key.GetFName().ToString())));
+        }
+    }
     Instancia->AnotarTeclasFixas(Perfil, Fixas);
 }
 
@@ -278,8 +298,10 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
     {
         return Base;
     }
-    // Cópia só deste lutador: o asset fica como está (e o "voltar ao padrão" é só ligar o asset de novo).
+    // Cópia só deste lutador: o asset fica como está (e o "voltar ao padrão" é só ligar o asset de novo). Sem as
+    // marcas do asset: uma cópia "Standalone" não seria recolhida e prenderia o mundo do Play no editor.
     UInputMappingContext* Copia = DuplicateObject<UInputMappingContext>(Base, this);
+    Copia->ClearFlags(RF_Standalone | RF_Public | RF_Transactional);
     if (bTrocarMenu)
     {
         // Junta primeiro e troca depois: confirmar e voltar trocam de tecla entre si.
@@ -313,10 +335,13 @@ UInputMappingContext* APDSLutador::MapaComTeclas(UInputMappingContext* Base, boo
             continue;
         }
         const bool bDoControle = P == EPerfilDeTeclas::Controle;
+        const FTeclasDoPerfil& DoPadrao = Instancia->GetPadroesDasTeclas().Perfis[static_cast<int32>(P)];
         for (int32 b = 0; b < NumeroDeBotoes; ++b)
         {
             UInputAction* Acao = AcaoDoBotao(static_cast<EBotaoDoJogo>(b), bWasd);
-            if (!Acao || Deste.Tecla[b].empty())
+            // O botão que ficou no padrão fica com as ligações do asset (todas: LeftShift e RightShift, o eixo do
+            // gatilho), sem passar por aqui.
+            if (!Acao || Deste.Tecla[b].empty() || Deste.Tecla[b] == DoPadrao.Tecla[b])
             {
                 continue;
             }

@@ -2,6 +2,16 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões dos desafios, Aprendiz, medalhas, elites, botões e trajes (PC-31 a 36)
+- Desafios: passos sem caixa (três nunca fechavam no empacotado); desafios 4 e 6 com o golpe que derruba no fim; o
+  boneco pode atacar (esquiva) e levantar sempre tonto (finalização); nada da sala conta para as conquistas.
+- Aprendiz: Y/Tab/L na escolha, por aparelho; quem sai e entra de novo (ou entra no meio) vem sem o modo.
+- Medalhas: `EstaComALutaParada` para o relógio do HUD; "Recorde!" só batendo um tempo de antes; meta afrouxada
+  sobe a medalha guardada. Elites: `pds.ChanceDeElite` para gravar; o Couraçado tem a armadura do Bruto.
+- Botões: a troca recusa as fixas (provocar, mudo, o outro lado) e conta o gatilho analógico como botão; a mesma
+  tecla não marca o perfil; `GetPerfilDoJogador`. Trajes: a galeria diz como liberar.
+- Próximo: revisões do PC-37 (placar) em diante.
+
 ## 16/12/2026: revisões das conquistas, dicas, cenas, resultado, Sobrevivência e acessibilidade (PC-24 a 30)
 - Conquistas: as medidas sem caixa (seis nunca saíam no empacotado); as arenas contam inimigos e partidas; o boneco
   do treino não conta combo nem dupla; "fase sem perder vida" pede nenhuma queda.

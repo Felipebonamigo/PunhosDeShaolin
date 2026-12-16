@@ -54,6 +54,9 @@ struct FFaseAnotada
 
 FFaseAnotada AnotarFase(FRecordesDasFases& Recordes, const std::vector<FMetaDaFase>& Metas, int Fase, float Tempo, long long Pontos);
 int MedalhasDe(const FRecordesDasFases& Recordes, EMedalha Medalha);   // quantas fases com esta medalha
+// Com as metas de agora (a tabela mudou): o melhor tempo de cada fase pode valer uma medalha melhor que a guardada.
+// A medalha só sobe (meta apertada não tira o que o jogador ganhou). Devolve true se alguma subiu.
+bool SubirMedalhasPelasMetas(FRecordesDasFases& Recordes, const std::vector<FMetaDaFase>& Metas);
 
 bool LerLinhaDasMedalhas(FRecordesDasFases& Recordes, const std::string& Chave, const std::string& Valor);
 std::string EscreverMedalhas(const FRecordesDasFases& Recordes);

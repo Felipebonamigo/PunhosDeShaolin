@@ -221,31 +221,38 @@ jogo. Tabela em `Data/Sobrevivencia.csv`, regras em `Nucleo/PDSSobrevivencia.*`.
 
 ## 16. Acessibilidade
 
-Modo Aprendiz por jogador, ligado na escolha ou na pausa (seção 46): quem está começando apanha menos, ganha mais chi e tem mais folga na
-esquiva e no aparar, sem mudar o jogo dos outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD
-do teclado dividido); andar, o direcional, a provocação e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para daltonismo (conferidas por simulação), clarões suaves, câmera lenta e
-vibração ajustáveis, e legendas de som (seção 45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
-`Nucleo/PDSAcessibilidade.*`.
+Modo Aprendiz por jogador, ligado na escolha (o botão de cima do controle, Tab ou L no teclado) ou na pausa (seção
+46): quem está começando apanha menos, ganha mais chi e tem mais folga na esquiva e no aparar, sem mudar o jogo dos
+outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD do teclado dividido);
+andar, o direcional, a provocação, o mudo (M) e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para
+daltonismo (conferidas por simulação), clarões suaves, câmera lenta e vibração ajustáveis, e legendas de som (seção
+45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em `Nucleo/PDSAcessibilidade.*`.
 
 ## 17. Sala de treino
 
 Além do boneco, oito desafios de combo por monge, em ordem, do soco triplo ao combo com poder e finalização: ensinam
-os golpes sem texto longo. Ficam salvos. Tabela em `Data/Desafios.csv`, regras em `Nucleo/PDSDesafios.*`.
+os golpes sem texto longo. Ficam salvos. Tabela em `Data/Desafios.csv`, regras em `Nucleo/PDSDesafios.*`. Um golpe
+que derruba ou lança só vem no fim do desafio ou antes do poder (o boneco caído não apanha a tempo), e o passo antes
+de finalizar tem mais tempo. Um boneco solta um soco lento de tempos em tempos (para a esquiva perfeita) e outro
+levanta sempre tonto (para a finalização). Nada do que se faz na sala conta para as conquistas, só os desafios.
 
 ## 18. Tempo e medalhas
 
-Cada fase tem um relógio que só anda com a luta correndo (cenas, resultado e pausa não contam). O tempo dá ouro,
-prata ou bronze pela tabela `Data/Medalhas.csv`, e cada fase guarda o melhor tempo, os melhores pontos e a melhor
-medalha. Jogar de novo uma fase vencida serve para bater o próprio tempo. Ouro nas quatro dá a conquista "Ouro em
-Tudo". As metas são um primeiro chute: o PC ajusta jogando. Regras em `Nucleo/PDSMedalhas.*`.
+Cada fase tem um relógio que só anda com a luta correndo (cenas, resultado, pausa, ninguém de pé e a câmera lenta da
+queda do chefe não contam; a cena da transformação do chefe conta, porque a luta segue). O tempo dá ouro, prata ou
+bronze pela tabela `Data/Medalhas.csv`, e cada fase guarda o melhor tempo, os melhores pontos e a melhor medalha.
+Jogar de novo uma fase vencida serve para bater o próprio tempo ("Recorde!" só quando bate um tempo de antes). Se as
+metas mudarem, a medalha guardada só sobe. Ouro nas quatro dá a conquista "Ouro em Tudo". As metas são um primeiro
+chute: o PC ajusta jogando. Regras em `Nucleo/PDSMedalhas.*`.
 
 ## 19. Inimigos de elite
 
 De vez em quando um inimigo comum vem marcado, com um brilho de cor no contorno e nos olhos e o nome da elite na
-barra: **Veterano** (dourado; aguenta muito e bate um pouco mais), **Veloz** (jade; corre), **Couraçado** (ferro; não
-cambaleia, da fase 2) e **Furioso** (vermelho; bate forte, da fase 3). Vale mais pontos. A chance cresce com a fase,
-com a onda e com a dificuldade; nunca no treino, nunca no chefe, nunca nas duas primeiras ondas do jogo, e no máximo
-duas por onda. Tabela em `Data/Elites.csv`, regras em `Nucleo/PDSElites.*`.
+barra: **Veterano** (dourado; aguenta muito e bate um pouco mais), **Veloz** (jade; corre), **Couraçado** (ferro; a
+armadura do Bruto: não cambaleia com golpe leve, não é agarrado nem voa na dupla, da fase 2) e **Furioso** (vermelho;
+bate forte, da fase 3). Vale mais pontos. A chance cresce com a fase, com a onda e com a dificuldade; nunca no treino,
+nunca no chefe, nunca nas duas primeiras ondas do jogo, e no máximo duas por onda. Tabela em `Data/Elites.csv`, regras
+em `Nucleo/PDSElites.*`.
 
 ## 20. Trajes
 

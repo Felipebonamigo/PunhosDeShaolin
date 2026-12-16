@@ -4,7 +4,9 @@
 #include "Components/CapsuleComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "PDSComponenteCombate.h"
+#include "PDSLutador.h"
 #include "TimerManager.h"
 #include "UObject/Class.h"
 
@@ -24,6 +26,7 @@ void APDSBonecoDeTreino::BeginPlay()
     Super::BeginPlay();
     Combate->AoReceber.AddDynamic(this, &APDSBonecoDeTreino::QuandoReceber);
     Combate->AoMorrer.AddDynamic(this, &APDSBonecoDeTreino::QuandoMorrer);
+    Combate->bSempreTontoAoLevantar = bTontoAoLevantar;
 }
 
 void APDSBonecoDeTreino::Tick(float DeltaSeconds)
@@ -32,6 +35,46 @@ void APDSBonecoDeTreino::Tick(float DeltaSeconds)
     if (bSempreDefendendo && Combate->GetEstado() == EPDSEstado::Livre)
     {
         Combate->DefinirDefesa(true);
+    }
+    TentarAtacar(DeltaSeconds);
+}
+
+void APDSBonecoDeTreino::TentarAtacar(float DeltaSeconds)
+{
+    if (IntervaloDoAtaque <= 0.f || !Combate->EstaVivo())
+    {
+        TempoSemAtacar = 0.f;
+        return;
+    }
+    TempoSemAtacar += DeltaSeconds;
+    if (TempoSemAtacar < IntervaloDoAtaque || Combate->GetEstado() != EPDSEstado::Livre)
+    {
+        return;
+    }
+    // O monge vivo mais perto, dentro do alcance: vira para ele e solta o soco.
+    const APDSLutador* Alvo = nullptr;
+    float MaisPerto = AlcanceDoAtaque * AlcanceDoAtaque;
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        const float Distancia = FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation());
+        if (It->Combate && It->Combate->EstaVivo() && Distancia <= MaisPerto)
+        {
+            MaisPerto = Distancia;
+            Alvo = *It;
+        }
+    }
+    if (!Alvo)
+    {
+        return;
+    }
+    const FVector Para = (Alvo->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+    if (!Para.IsNearlyZero())
+    {
+        SetActorRotation(Para.Rotation());
+    }
+    if (Combate->IniciarGolpe(TEXT("soco1")))
+    {
+        TempoSemAtacar = 0.f;
     }
 }
 

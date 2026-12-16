@@ -11,9 +11,9 @@ namespace
 const char* const NomesDosBotoes[NumeroDeBotoes] = { "soco", "chute", "especial", "defender", "pular", "agarrar", "furia" };
 const char* const NomesDosPerfis[NumeroDePerfis] = { "controle", "teclado", "setas", "wasd" };
 
-// Andar, direcional, pausa e o sistema: não trocam em nenhum perfil.
+// Andar, direcional, pausa, mudo (M) e o sistema: não trocam em nenhum perfil.
 const char* const Reservadas[] = {
-    "Escape", "Enter", "Tab", "F1", "F11", "F12", "LeftCommand", "RightCommand", "LeftWindows", "RightWindows",
+    "Escape", "Enter", "Tab", "M", "F1", "F11", "F12", "LeftCommand", "RightCommand", "LeftWindows", "RightWindows",
     "W", "A", "S", "D", "Up", "Down", "Left", "Right",
     "Gamepad_LeftX", "Gamepad_LeftY", "Gamepad_RightX", "Gamepad_RightY", "Gamepad_Left2D", "Gamepad_Right2D",
     "Gamepad_LeftStick_Up", "Gamepad_LeftStick_Down", "Gamepad_LeftStick_Left", "Gamepad_LeftStick_Right",
@@ -72,6 +72,13 @@ bool EhTeclaDeControle(const std::string& Tecla)
     return ComecaCom(Tecla, "Gamepad_");
 }
 
+std::string TeclaComoBotao(const std::string& Tecla)
+{
+    if (Tecla == "Gamepad_LeftTriggerAxis") return "Gamepad_LeftTrigger";
+    if (Tecla == "Gamepad_RightTriggerAxis") return "Gamepad_RightTrigger";
+    return Tecla;
+}
+
 bool TeclaServeNoPerfil(EPerfilDeTeclas Perfil, const std::string& Tecla)
 {
     if (Tecla.empty() || EhReservada(Tecla)) return false;
@@ -102,6 +109,8 @@ EResultadoDaTroca TrocarTecla(FTeclas& Teclas, const FTeclas& Padroes, EPerfilDe
         }
     }
     FTeclasDoPerfil& Deste = Teclas.Perfis[Indice(Perfil)];
+    // A mesma tecla: nada muda (nem o perfil passa a "mudado", o que congelaria o padrão no progresso).
+    if (TeclaEfetiva(Teclas, Padroes, Perfil, Botao) == Tecla) return EResultadoDaTroca::Igual;
     // Primeiro a tabela inteira do perfil com o que vale agora; depois a troca.
     for (int b = 0; b < NumeroDeBotoes; ++b)
     {
@@ -109,7 +118,6 @@ EResultadoDaTroca TrocarTecla(FTeclas& Teclas, const FTeclas& Padroes, EPerfilDe
     }
     Deste.Mudado = true;
     std::string& Atual = Deste.Tecla[Indice(Botao)];
-    if (Atual == Tecla) return EResultadoDaTroca::Igual;
     EResultadoDaTroca Resultado = EResultadoDaTroca::Trocou;
     for (int b = 0; b < NumeroDeBotoes; ++b)
     {
@@ -192,6 +200,7 @@ FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita
         else if (T == "Gamepad_DPad_Right") Lida.Comando = C::Direita;
         else if (T == "Gamepad_DPad_Up") Lida.Comando = C::TrajeAcima;
         else if (T == "Gamepad_DPad_Down") Lida.Comando = C::TrajeAbaixo;
+        else if (T == "Gamepad_FaceButton_Top") Lida.Comando = C::Aprendiz;
         return Lida;
     }
     if (Tecla == "Enter" || Tecla == "SpaceBar") Lida.Comando = C::Confirmar;
@@ -200,6 +209,7 @@ FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita
     else if (Tecla == "Right") Lida.Comando = C::Direita;
     else if (Tecla == "Up") Lida.Comando = C::TrajeAcima;
     else if (Tecla == "Down") Lida.Comando = C::TrajeAbaixo;
+    else if (Tecla == "Tab") Lida.Comando = C::Aprendiz;
     else
     {
         Lida.DoWasd = true;
@@ -209,6 +219,7 @@ FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita
         else if (Tecla == "D") Lida.Comando = C::Direita;
         else if (Tecla == "W") Lida.Comando = C::TrajeAcima;
         else if (Tecla == "S") Lida.Comando = C::TrajeAbaixo;
+        else if (Tecla == "L") Lida.Comando = C::Aprendiz;
         else Lida.DoWasd = false;
     }
     return Lida;
