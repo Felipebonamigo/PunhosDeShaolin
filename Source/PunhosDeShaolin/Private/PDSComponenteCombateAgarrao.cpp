@@ -103,7 +103,7 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
             continue;
         }
         const FVector Para = Outro->GetActorLocation() - Dono->GetActorLocation();
-        const float Distancia = Para.Size2D();
+        const float Distancia = static_cast<float>(Para.Size2D());
         if (Distancia > AlcanceDoAgarrao || FVector::DotProduct(Frente, Para.GetSafeNormal2D()) < FrenteDoAgarrao)
         {
             continue;

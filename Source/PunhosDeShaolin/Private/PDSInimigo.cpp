@@ -892,7 +892,7 @@ FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* Co
     Visao.PodeAgir = Combate->GetEstado() == EPDSEstado::Livre;
     if (Visao.TemAlvo)
     {
-        Visao.Distancia = FVector::Dist2D(OAlvo->GetActorLocation(), GetActorLocation());
+        Visao.Distancia = static_cast<float>(FVector::Dist2D(OAlvo->GetActorLocation(), GetActorLocation()));
     }
     // Um golpe é novo quando o alvo começa a golpear, troca de golpe (o tempo volta) ou é outro alvo. Ele só conta se
     // ainda está no comecinho: no quadro em que começou, ou na janela de reação se o quadro foi curto.

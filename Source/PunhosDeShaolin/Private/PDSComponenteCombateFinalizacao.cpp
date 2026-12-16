@@ -54,11 +54,11 @@ EComandoDeFinalizacao UPDSComponenteCombate::ComandoContra(const UPDSComponenteC
     const AActor* Dono = GetOwner();
     const AActor* AlvoAtor = Alvo ? Alvo->GetOwner() : nullptr;
     float Cosseno = 0.f;
-    const float Forca = FMath::Min(1.f, Mira.Size2D());
+    const float Forca = FMath::Min(1.f, static_cast<float>(Mira.Size2D()));
     if (Dono && AlvoAtor && Forca > 0.f)
     {
         const FVector ParaOAlvo = (AlvoAtor->GetActorLocation() - Dono->GetActorLocation()).GetSafeNormal2D();
-        Cosseno = FVector::DotProduct(Mira.GetSafeNormal2D(), ParaOAlvo);
+        Cosseno = static_cast<float>(FVector::DotProduct(Mira.GetSafeNormal2D(), ParaOAlvo));
     }
     return ComandoPelaMira(Cosseno, Forca, bEspecial);
 }

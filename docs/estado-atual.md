@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: pente-fino de compilação do que entrou na ponte desde 10/12
+- Três revisões só de compilação nas cerca de 1800 linhas novas (corpo, lutador e inimigo; combate e projéteis;
+  sangue, som, diretor e subsistema). Nenhum erro certo. Corrigido o que dependia da sorte do cabeçalho
+  pré-compilado: três includes que faltavam (o movimento do personagem no diretor, o componente primitivo e o som
+  no subsistema). Também: conversões de double para float explícitas, um local com o nome de um método do diretor
+  e o último argumento do FindFloor por extenso. O conferidor ganhou a regra do tipo do motor usado com -> sem o
+  cabeçalho que o completa (pega os dois casos no código de antes).
+
 ## 16/12/2026: revisões do Sopro com os projéteis e do Mestre Sombra com a trilha
 - Mestre Sombra e chefes: a queda (anúncio, barra, câmera lenta) sai no golpe que leva o chefe ao piso, não quando
   ele some; o grito, a cena e a fuga esperam ele tocar o chão; o teleporte só aceita ponto com chão e sem parede

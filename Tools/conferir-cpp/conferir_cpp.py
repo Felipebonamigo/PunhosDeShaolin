@@ -784,6 +784,47 @@ def conferir_malha_incluida(caminho, texto, limpo, raiz, achados):
     achados.append(('ERRO', caminho, linha_de(limpo, uso.start()), 'GetMesh()-> sem ' + alvo + ': o USkeletalMeshComponent fica incompleto'))
 
 
+# Tipos da Unreal que os cabeçalhos de ator só declaram adiantado: usar com -> (ou GetComponents<T>, que chama T::StaticClass)
+# pede um destes cabeçalhos no .cpp ou num cabeçalho do repositório que ele inclui. Sem eles, compila só se o PCH do motor trouxer
+# por acaso (o PDSDiretorDaFase.cpp e o PDSSubsistemaLuta.cpp escaparam assim, revisão de compilação de 16/12/2026).
+_TIPOS_QUE_PEDEM_CABECALHO = {
+    'UCharacterMovementComponent': (r'GetCharacterMovement\(\)\s*->',
+                                    ['GameFramework/CharacterMovementComponent.h']),
+    'UPrimitiveComponent': (r'(?:GetComponents|FindComponentByClass|Cast|CastChecked)\s*<\s*UPrimitiveComponent\s*>',
+                            ['Components/PrimitiveComponent.h', 'Components/ShapeComponent.h', 'Components/SphereComponent.h',
+                             'Components/BoxComponent.h', 'Components/CapsuleComponent.h', 'Components/MeshComponent.h',
+                             'Components/StaticMeshComponent.h', 'Components/SkinnedMeshComponent.h',
+                             'Components/SkeletalMeshComponent.h', 'NiagaraComponent.h']),
+}
+
+
+def conferir_tipos_do_motor_incluidos(caminho, texto, limpo, raiz, achados):
+    """C2027: ponteiro de um tipo do motor só declarado adiantado, usado com -> sem o cabeçalho que o completa."""
+    alcanca = None
+    for tipo, (padrao_extra, cabecalhos) in _TIPOS_QUE_PEDEM_CABECALHO.items():
+        usos = []
+        extra = re.search(padrao_extra, limpo)
+        if extra:
+            usos.append(extra.start())
+        for m in re.finditer(r'\b' + tipo + r'\s*\*\s*(?:const\s+)?(\w+)', limpo):
+            uso = re.search(r'\b' + re.escape(m.group(1)) + r'\s*->', limpo[m.end():])
+            if uso:
+                usos.append(m.end() + uso.start())
+        if not usos:
+            continue
+        if alcanca is None:
+            alcanca = [texto]
+            for arquivo in includes_fechados(os.path.abspath(caminho), raiz):
+                try:
+                    alcanca.append(open(arquivo, encoding='utf-8', errors='replace').read())
+                except OSError:
+                    continue
+        if any('#include "' + c + '"' in t for c in cabecalhos for t in alcanca):
+            continue
+        achados.append(('ERRO', caminho, linha_de(limpo, min(usos)),
+                        f'{tipo} usado com -> sem #include "{cabecalhos[0]}": o tipo fica incompleto (C2027)'))
+
+
 def conferir_lambdas(caminho, limpo, raiz, achados):
     """C3493: lambda que usa um método ou um campo do objeto sem capturar this (nem [=] ou [&]) dentro de um método da classe."""
     metodos = indice_de_metodos(raiz)
@@ -1378,6 +1419,7 @@ def main():
             conferir_lambdas(caminho, limpo, raiz, achados)
             conferir_mundo_incluido(caminho, texto, limpo, achados)
             conferir_malha_incluida(caminho, texto, limpo, raiz, achados)
+            conferir_tipos_do_motor_incluidos(caminho, texto, limpo, raiz, achados)
             conferir_acesso(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
             conferir_local_sem_declaracao(caminho, limpo, raiz, achados)

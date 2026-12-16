@@ -2,6 +2,7 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "Components/DecalComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "CoreGlobals.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
@@ -23,6 +24,7 @@
 #include "PDSInimigo.h"
 #include "PDSLutador.h"
 #include "PunhosDeShaolin.h"
+#include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
 

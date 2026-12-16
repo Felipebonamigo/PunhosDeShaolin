@@ -196,7 +196,7 @@ bool UPDSComponenteCombate::EstaNoAr() const
         return true;
     }
     FFindFloorResult Chao;
-    Movimento->FindFloor(Movimento->UpdatedComponent->GetComponentLocation(), Chao, false);
+    Movimento->FindFloor(Movimento->UpdatedComponent->GetComponentLocation(), Chao, false, nullptr);
     return !(Chao.IsWalkableFloor() && Chao.FloorDist <= AlturaParaEstarNoAr);
 }
 
@@ -430,7 +430,7 @@ void UPDSComponenteCombate::Especial()
         float OlharY = 0.f;
         OlharParaOComando(OlharDaMira, Agora.X, Agora.Y, OlharX, OlharY);
         const FVector Olhar = FVector(OlharX, OlharY, 0.f).GetSafeNormal2D();
-        const float Forca = FMath::Min(1.f, Mira.Size2D());
+        const float Forca = FMath::Min(1.f, static_cast<float>(Mira.Size2D()));
         const float Cosseno = Forca > 0.f ? FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar) : 0.f;
         const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), ComandoDoPoder(Cosseno, Forca), FaseDaPartida());
         if (!Escolhido.empty())
@@ -1442,7 +1442,7 @@ void UPDSComponenteCombate::QuicarNaParedeSePrecisar()
         ? Agora : VelocidadeDoVoo;
     VelocidadeDoVoo = Agora;
     const FVector Horizontal(Velocidade.X, Velocidade.Y, 0.f);
-    const float Rapidez = Horizontal.Size();
+    const float Rapidez = static_cast<float>(Horizontal.Size());
     if (Rapidez < VelocidadeParaQuicar)
     {
         return;

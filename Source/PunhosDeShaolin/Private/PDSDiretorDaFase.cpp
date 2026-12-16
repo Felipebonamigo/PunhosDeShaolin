@@ -12,6 +12,7 @@
 #include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
@@ -1407,11 +1408,11 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
             if (ClasseDaArma && *ClasseDaArma)
             {
                 const FTransform Lugar(Inimigo->GetActorLocation());
-                if (APDSArmaNoChao* NoChao = GetWorld()->SpawnActorDeferred<APDSArmaNoChao>(*ClasseDaArma, Lugar, nullptr, nullptr,
+                if (APDSArmaNoChao* ArmaNoChao = GetWorld()->SpawnActorDeferred<APDSArmaNoChao>(*ClasseDaArma, Lugar, nullptr, nullptr,
                     ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
                 {
-                    NoChao->IdDaArma = Id;
-                    NoChao->FinishSpawning(Lugar);
+                    ArmaNoChao->IdDaArma = Id;
+                    ArmaNoChao->FinishSpawning(Lugar);
                 }
             }
             else

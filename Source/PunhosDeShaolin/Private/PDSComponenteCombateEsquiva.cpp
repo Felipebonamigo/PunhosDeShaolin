@@ -48,8 +48,8 @@ bool UPDSComponenteCombate::Esquivar(FVector Direcao)
     // O passo certo para o lado em relação a onde o monge olha (ele não gira na esquiva).
     const FVector Frente = Personagem->GetActorForwardVector().GetSafeNormal2D();
     const FVector Direita = Personagem->GetActorRightVector().GetSafeNormal2D();
-    const float NaFrente = FVector::DotProduct(Para, Frente);
-    const float NaDireita = FVector::DotProduct(Para, Direita);
+    const float NaFrente = static_cast<float>(FVector::DotProduct(Para, Frente));
+    const float NaDireita = static_cast<float>(FVector::DotProduct(Para, Direita));
     UAnimMontage* Passo = FMath::Abs(NaFrente) >= FMath::Abs(NaDireita)
         ? (NaFrente >= 0.f ? MontagemEsquivaFrente : MontagemEsquivaTras)
         : (NaDireita >= 0.f ? MontagemEsquivaDireita : MontagemEsquivaEsquerda);

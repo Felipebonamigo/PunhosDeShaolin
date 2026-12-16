@@ -51,7 +51,7 @@ bool UPDSComponenteCombate::Provocar()
             continue;
         }
         FPuxavel P;
-        P.Distancia = FVector::Dist2D(Inimigo->GetActorLocation(), Dono->GetActorLocation());
+        P.Distancia = static_cast<float>(FVector::Dist2D(Inimigo->GetActorLocation(), Dono->GetActorLocation()));
         P.Chefe = Outro->EhChefe();
         P.PodeTrocar = PodeTrocarDeAlvo(Outro);
         Puxaveis.push_back(P);
