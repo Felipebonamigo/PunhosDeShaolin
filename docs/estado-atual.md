@@ -2,6 +2,16 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões das estatísticas, escolher fase, dupla, lista, corrida e menu (PC-43 a 48)
+- Estatísticas: a sala de treino não conta itens, quedas nem recorde; partida é só o que começa pela escolha (o "de
+  novo" e o Recomeçar não); tempo por quadro limitado a 0,25 s; "—" no que nunca se jogou.
+- Escolher fase: recomeçar uma avulsa vencida não reabre o "Continuar"; `GetTextoDoRelogio` para os tempos.
+- Dupla: o quarto golpe só lança quem está no chão (no ar, a cravada vale); `bLancou` falso na morte; `Parceiro`.
+- Lista: sem golpe direcional no teclado; botões do dono do monge; chute e golpe aéreo com texto certo.
+- Corrida: não corre parado contra o limite da arena; a pausa zera o empurrão. Menu: a Sala de Treino passa pela
+  escolha dos monges (`EPDSArena::SalaDeTreino`); `static_assert` por item.
+- Próximo: revisões do PC-49 (cerco de 360°) em diante.
+
 ## 16/12/2026: revisões do placar, desafio do dia, armas, bestiário, Quatro e créditos (PC-37 a 42)
 - Arenas: `EscolherParaArena` abre a escolha dos monges para a Sobrevivência, o desafio do dia e o dos Quatro (antes
   nada abria); a escolha nova limpa o modo de antes; o dia do desafio fica preso na escolha (meia-noite).

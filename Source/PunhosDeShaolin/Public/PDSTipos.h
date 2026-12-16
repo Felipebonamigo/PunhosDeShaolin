@@ -463,7 +463,8 @@ enum class EPDSModoDoPlacar : uint8
     Sobrevivencia,
 };
 
-// Os modos da arena L_Sobrevivencia, que a escolha dos monges abre no lugar da fase 1 (EscolherParaArena).
+// O que a escolha dos monges abre no lugar da história (EscolherParaArena): os modos da arena L_Sobrevivencia e a
+// Sala de Treino (a fase 0, com os monges escolhidos).
 UENUM(BlueprintType)
 enum class EPDSArena : uint8
 {
@@ -471,6 +472,7 @@ enum class EPDSArena : uint8
     Sobrevivencia,
     DesafioDoDia,
     DesafioDosQuatro,
+    SalaDeTreino,
 };
 
 USTRUCT(BlueprintType)

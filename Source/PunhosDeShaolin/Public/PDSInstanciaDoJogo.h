@@ -86,9 +86,10 @@ public:
     TObjectPtr<USoundClass> ClasseDosEfeitos;
 
     // ── Menu principal ──────────────────────────────────────────────────────────────────
-    // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sala de Treino, Sobrevivência, Desafio do dia, Desafio dos Quatro,
-    // Conquistas, Bestiário, Estatísticas, Opções, Créditos, Sair (só no PC). "Continuar" e "Escolher fase" só depois
-    // de passar da fase 1; o Desafio dos Quatro só depois de vencer a história.
+    // Na ordem da tela: Continuar, Novo jogo, Escolher fase, Sala de Treino, Sobrevivência, Desafio do dia, Desafio
+    // dos Quatro, Conquistas, Bestiário, Trajes, Placar, Estatísticas, Opções, Créditos, Sair (só no PC). "Continuar"
+    // só com uma volta em andamento além da fase 1 (vencida a história, a volta acaba e ele some); "Escolher fase"
+    // depois de alcançar a fase 2; o Desafio dos Quatro depois de vencer a história.
     UFUNCTION(BlueprintPure, Category = "Jogo|Menu")
     TArray<EPDSItemDoMenu> GetItensDoMenu() const;
 
@@ -219,14 +220,16 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool EscolhaPronta() const;
 
-    // Com a escolha pronta, abre a fase de onde o jogo começa (Novo jogo: 1; Continuar: a alcançada) ou a arena que
-    // abriu a escolha (EscolherParaArena).
+    // Com a escolha pronta, abre a fase de onde o jogo começa (Novo jogo: 1; Continuar: a da volta; Escolher fase:
+    // a escolhida) ou a arena que abriu a escolha (EscolherParaArena; a Sala de Treino também). Conta a partida (a
+    // sala não conta; o "de novo" e o Recomeçar não passam por aqui).
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     bool ComecarLuta();
 
     // Abre a escolha dos monges para uma arena (o item do menu chama isto e abre o WBP_Selecao): o ComecarLuta abre
-    // a Sobrevivência, o desafio do dia (com os modificadores do dia em que a escolha abriu) ou o Desafio dos Quatro.
-    // Falso se a arena não está liberada (o dos Quatro antes de vencer a história; o do dia sem a tabela).
+    // a Sobrevivência, o desafio do dia (com os modificadores do dia em que a escolha abriu), o Desafio dos Quatro
+    // ou a Sala de Treino. Falso se a arena não está liberada (o dos Quatro antes de vencer a história; o do dia sem
+    // a tabela): o item fica no menu e não faz nada.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Escolha")
     bool EscolherParaArena(EPDSArena Arena);
 
@@ -364,6 +367,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
     float GetMelhorTempoDaFase(int32 Fase) const;
 
+    // O tempo em segundos como relógio de recorde ("4:07.25"), igual ao da tela de estatísticas: o HUD, o resultado
+    // e o WBP_EscolherFase usam este (0 vira "0:00.00"; quem mostra decide pôr "—" na fase nunca vencida).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
+    static FText GetTextoDoRelogio(float Segundos);
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Medalhas")
     int64 GetMelhoresPontosDaFase(int32 Fase) const;
 
@@ -379,11 +387,13 @@ public:
     EPDSMedalha GetMedalhaDoTempo(int32 Fase, float Tempo) const;
 
     // ── Sobrevivência (Nucleo/PDSSobrevivencia.h) ───────────────────────────────────────
-    // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história.
+    // Abre a arena da Sobrevivência (a linha FaseDaSobrevivencia de Data/Fases.csv). Não mexe na história. O menu
+    // entra pela escolha (EscolherParaArena); o ComecarLuta chama isto e conta a partida.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Sobrevivência")
     bool AbrirSobrevivencia();
 
-    // Abre a Sala de Treino (linha 0 de Data/Fases.csv), com a escolha dos monges já feita. Não mexe na história.
+    // Abre a Sala de Treino (linha 0 de Data/Fases.csv), com a escolha dos monges já feita. Não mexe na história. O
+    // menu entra pela escolha: EscolherParaArena(SalaDeTreino) e o ComecarLuta do WBP_Selecao chama isto.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Treino")
     bool AbrirSalaDeTreino();
 
@@ -735,6 +745,11 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
     EPDSPerfilDeTeclas GetPerfilDoJogador(int32 Jogador = 0) const;
 
+    // O jogador tem o golpe direcional no aparelho de agora: o analógico direito do controle; o teclado (inteiro ou
+    // dividido) não tem por ora (PC-18). A lista de golpes esconde o direcional de quem não o tem.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Controles")
+    bool TemGolpeDirecional(int32 Jogador = 0) const;
+
     // O lutador lê o padrão dos mapas de controle (os assets) e passa para cá; e pega as teclas para montar os mapas.
     void AnotarPadraoDasTeclas(PDS::Regras::EPerfilDeTeclas Perfil, const PDS::Regras::FTeclasDoPerfil& Padrao);
     const PDS::Regras::FTeclas& GetTeclas() const { return Progresso.Teclas; }
@@ -783,8 +798,9 @@ public:
     // Estatísticas que só a luta vê: o tempo jogado (o diretor soma a cada quadro), os itens pegos e as vidas
     // perdidas. Só na memória; gravam com o resto na próxima passagem de fase.
     void SomarTempoJogado(float Segundos);
-    void ContarItem() { ++Progresso.Estatisticas.Itens; }
-    void ContarQueda() { ++Progresso.Estatisticas.Mortes; }
+    // O item pego e a queda do monge contam nas estatísticas, menos na sala de treino (o diretor dela tem a fase 0).
+    static void ContarItemPor(const UObject* Contexto);
+    static void ContarQuedaPor(const UObject* Contexto);
 
     // Atalhos para quem só tem um ator ou componente na mão (sem instância, não faz nada).
     static void MedirPor(const UObject* Contexto, FName Medida, int64 Quanto = 1);

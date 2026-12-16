@@ -41,9 +41,10 @@ void AvancarDupla(FDupla& Dupla, float Dt);
 // Um monge (Jogador de 0 a 3) acertou este inimigo. Jogador negativo (inimigo, armadilha) não mexe em nada.
 FAcertoEmDupla AnotarGolpeNaDupla(FDupla& Dupla, int Jogador);
 
-// O golpe com o bônus da dupla: mais dano e, no lançamento, sobe em vez de derrubar. Alvo pesado (chefe ou com
-// armadura) leva o bônus, mas não voa.
-FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla, bool AlvoPesado);
+// O golpe com o bônus da dupla: mais dano e, no lançamento, sobe em vez de derrubar. SemLancar (alvo pesado: chefe,
+// armadura, firme; o pisão; o alvo que já está no ar) leva o bônus, mas não é lançado pela dupla: o golpe segue o
+// que faria (no ar, a cravada e o malabarismo).
+FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla, bool SemLancar);
 
 } // namespace Regras
 } // namespace PDS

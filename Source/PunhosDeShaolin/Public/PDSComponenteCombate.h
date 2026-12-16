@@ -64,7 +64,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoArremessarArma, FName, Arma);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarCorrida, bool, bCorrendo);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoGolpeEmDupla, AActor*, Alvo, int32, Corrente, bool, bLancou);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoGolpeEmDupla, AActor*, Alvo, int32, Corrente, bool, bLancou,
+    int32, Parceiro);
 
 // A reação do núcleo como o Blueprint enxerga.
 EPDSReacao PDSParaReacao(PDS::Regras::EReacao Reacao);
@@ -457,7 +458,8 @@ public:
 
     // Em quem bateu: o golpe pegou o inimigo logo depois do golpe de outro monge (Nucleo/PDSDupla.h). Corrente é a
     // corrente depois do golpe (2, 3...); bLancou: a corrente completou e o inimigo foi para o alto (o brilho dos
-    // dois punhos, o som do sino).
+    // dois punhos, o som do sino); falso no chefe, na armadura, no firme, no alvo que já estava no ar e no que
+    // morreu. Parceiro: o jogador (0 a 3) do golpe anterior, para a faísca nas cores dos dois (GetCorDoJogador).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoGolpeEmDupla AoGolpeEmDupla;
 
@@ -793,6 +795,11 @@ private:
     float VelocidadeDeAndar = -1.f;
     float RazaoDeCorrida = 1.f;
     FName LutadorDaCorrida;
+    // Para não correr parado contra o limite da arena: onde o monge estava no quadro anterior e há quanto tempo ele
+    // empurra sem andar de verdade.
+    FVector PosicaoDaCorrida = FVector::ZeroVector;
+    bool bTemPosicaoDaCorrida = false;
+    float TempoSemAndar = 0.f;
     void AtualizarCorrida(float DeltaTime);
     // O golpe do botão: a investida se está correndo (e tem a investida), e a corrida para.
     FName GolpeDoBotao(bool bChute, bool bNoAr);

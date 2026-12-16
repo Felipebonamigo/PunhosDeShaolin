@@ -3887,7 +3887,8 @@ void EstatisticasDoMenu()
     };
     CONFERIR(L.size() == 17);
     CONFERIR(Valor("Conquistas") == "0 de 28" && Valor("Bestiário") == "0 de 11" && Valor("Sobrevivência") == "—");
-    CONFERIR(Valor("Desafio dos Quatro") == "—" && Valor("Desafio do dia") == "0 dias" && Valor("Tempo jogado") == "0 s");
+    // O que nunca se jogou mostra "—" (o desafio do dia também: "0 dias" parecia um recorde).
+    CONFERIR(Valor("Desafio dos Quatro") == "—" && Valor("Desafio do dia") == "—" && Valor("Tempo jogado") == "0 s");
     CONFERIR(Valor("História vencida") == "0 vezes");
     for (const FLinhaDeEstatistica& Linha : L)
         CONFERIR(Linha.Grupo == "Jornada" || Linha.Grupo == "Combate" || Linha.Grupo == "Coleção" || Linha.Grupo == "Arenas");
@@ -3913,6 +3914,12 @@ void EstatisticasDoMenu()
     P.Quatro.MelhorTempo = 431870;
     L = LinhasDasEstatisticas(P, Totais);
     CONFERIR(Valor("Desafio dos Quatro") == "7:11.87");
+    // Caiu na primeira onda, mas fez pontos: a Sobrevivência foi jogada e mostra os pontos.
+    P.Sobrevivencia.Onda = 0;
+    P.Sobrevivencia.Pontos = 1200;
+    P.DesafioDoDia.DiasJogados = 3;
+    L = LinhasDasEstatisticas(P, Totais);
+    CONFERIR(Valor("Sobrevivência") == "0 ondas, 1.200 pontos" && Valor("Desafio do dia") == "3 dias");
 }
 
 void EscolherFase()
@@ -4035,7 +4042,8 @@ void ListaDeGolpes()
 
     std::vector<std::string> Erros;
     const std::vector<FLinhaDaLista> Linhas = LerListaDeGolpes(LerArquivo("Data/ListaDeGolpes.csv"), Erros);
-    CONFERIR(Erros.empty() && Linhas.size() == 17);
+    // 18 linhas: o chute é uma por monge (o do Long empurra, a varrida do Shen pega os dois lados).
+    CONFERIR(Erros.empty() && Linhas.size() == 18);
     std::vector<FGolpe> Golpes = LerGolpes(LerArquivo("Data/Golpes.csv"), Erros);
     const std::vector<FGolpe> DosPoderes = LerGolpes(LerArquivo("Data/GolpesDosPoderes.csv"), Erros);
     Golpes.insert(Golpes.end(), DosPoderes.begin(), DosPoderes.end());

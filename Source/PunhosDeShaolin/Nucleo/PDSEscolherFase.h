@@ -15,7 +15,8 @@ namespace PDS
 namespace Regras
 {
 
-// Liberada: da 1 até a fase alcançada (a de "Continuar"), só as da história.
+// Liberada: da 1 até a fase alcançada (a mais longe de sempre, que o novo jogo não apaga; não é a do "Continuar"),
+// só as da história.
 bool PodeEscolherFase(int FaseAlcancada, int Fase);
 
 struct FFaseParaEscolher

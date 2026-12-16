@@ -70,9 +70,40 @@ EPDSDificuldade ParaDificuldade(ENivelDeDificuldade Nivel)
     return EPDSDificuldade::Normal;
 }
 
-// Os dois enums têm a mesma ordem (o teste do núcleo conta NumeroDeItensDoMenu; o static_assert confere a ponte).
+// Os dois enums têm a mesma ordem, item a item (o teste do núcleo conta NumeroDeItensDoMenu): trocar dois de lugar
+// num só trocaria o que cada botão faz.
 static_assert(static_cast<int>(EPDSItemDoMenu::Trajes) + 1 == PDS::Regras::NumeroDeItensDoMenu,
     "EPDSItemDoMenu tem de espelhar PDS::Regras::EItemDoMenu");
+static_assert(static_cast<int>(EPDSItemDoMenu::NovoJogo) == static_cast<int>(EItemDoMenu::NovoJogo),
+    "EPDSItemDoMenu::NovoJogo");
+static_assert(static_cast<int>(EPDSItemDoMenu::Continuar) == static_cast<int>(EItemDoMenu::Continuar),
+    "EPDSItemDoMenu::Continuar");
+static_assert(static_cast<int>(EPDSItemDoMenu::Opcoes) == static_cast<int>(EItemDoMenu::Opcoes),
+    "EPDSItemDoMenu::Opcoes");
+static_assert(static_cast<int>(EPDSItemDoMenu::Sair) == static_cast<int>(EItemDoMenu::Sair),
+    "EPDSItemDoMenu::Sair");
+static_assert(static_cast<int>(EPDSItemDoMenu::EscolherFase) == static_cast<int>(EItemDoMenu::EscolherFase),
+    "EPDSItemDoMenu::EscolherFase");
+static_assert(static_cast<int>(EPDSItemDoMenu::Sobrevivencia) == static_cast<int>(EItemDoMenu::Sobrevivencia),
+    "EPDSItemDoMenu::Sobrevivencia");
+static_assert(static_cast<int>(EPDSItemDoMenu::DesafioDoDia) == static_cast<int>(EItemDoMenu::DesafioDoDia),
+    "EPDSItemDoMenu::DesafioDoDia");
+static_assert(static_cast<int>(EPDSItemDoMenu::DesafioDosQuatro) == static_cast<int>(EItemDoMenu::DesafioDosQuatro),
+    "EPDSItemDoMenu::DesafioDosQuatro");
+static_assert(static_cast<int>(EPDSItemDoMenu::Conquistas) == static_cast<int>(EItemDoMenu::Conquistas),
+    "EPDSItemDoMenu::Conquistas");
+static_assert(static_cast<int>(EPDSItemDoMenu::Bestiario) == static_cast<int>(EItemDoMenu::Bestiario),
+    "EPDSItemDoMenu::Bestiario");
+static_assert(static_cast<int>(EPDSItemDoMenu::Estatisticas) == static_cast<int>(EItemDoMenu::Estatisticas),
+    "EPDSItemDoMenu::Estatisticas");
+static_assert(static_cast<int>(EPDSItemDoMenu::Creditos) == static_cast<int>(EItemDoMenu::Creditos),
+    "EPDSItemDoMenu::Creditos");
+static_assert(static_cast<int>(EPDSItemDoMenu::SalaDeTreino) == static_cast<int>(EItemDoMenu::SalaDeTreino),
+    "EPDSItemDoMenu::SalaDeTreino");
+static_assert(static_cast<int>(EPDSItemDoMenu::Placar) == static_cast<int>(EItemDoMenu::Placar),
+    "EPDSItemDoMenu::Placar");
+static_assert(static_cast<int>(EPDSItemDoMenu::Trajes) == static_cast<int>(EItemDoMenu::Trajes),
+    "EPDSItemDoMenu::Trajes");
 
 EPDSItemDoMenu ParaItem(EItemDoMenu Item)
 {
@@ -725,7 +756,7 @@ bool UPDSInstanciaDoJogo::EscolherParaArena(EPDSArena Arena)
     {
         return false;
     }
-    PrepararEscolha(FaseDaSobrevivencia, Arena);
+    PrepararEscolha(Arena == EPDSArena::SalaDeTreino ? 0 : FaseDaSobrevivencia, Arena);
     return true;
 }
 
@@ -1312,15 +1343,24 @@ bool UPDSInstanciaDoJogo::ComecarLuta()
     }
     // A escolha fecha aqui, mesmo se a fase não abrir: o ouvido das teclas não pode ficar com o Enter do menu.
     bEscolhaAberta = false;
-    // A escolha aberta para uma arena abre a arena (cada Abrir conta a partida).
+    // A escolha aberta para uma arena abre a arena. Uma partida é o que começa aqui, pela escolha dos monges: o "de
+    // novo" e o Recomeçar continuam a mesma, e a sala de treino não é partida.
     const EPDSArena Arena = ArenaDaEscolha;
     ArenaDaEscolha = EPDSArena::Nenhuma;
-    switch (Arena)
+    if (Arena == EPDSArena::SalaDeTreino)
     {
-    case EPDSArena::Sobrevivencia:    return AbrirSobrevivencia();
-    case EPDSArena::DesafioDoDia:     return AbrirDesafioDoDiaEm(DiaDaEscolha);
-    case EPDSArena::DesafioDosQuatro: return AbrirDesafioDosQuatro();
-    default: break;
+        return AbrirSalaDeTreino();
+    }
+    if (Arena != EPDSArena::Nenhuma)
+    {
+        const bool bAbriu = Arena == EPDSArena::Sobrevivencia ? AbrirSobrevivencia()
+            : Arena == EPDSArena::DesafioDoDia ? AbrirDesafioDoDiaEm(DiaDaEscolha)
+            : AbrirDesafioDosQuatro();
+        if (bAbriu)
+        {
+            ++Progresso.Estatisticas.Partidas;
+        }
+        return bAbriu;
     }
     if (bNovoJogoPendente)
     {
@@ -1373,9 +1413,11 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
     if (FaseAtual > 0 && Fase == FaseAtual && bTemCaminhoDaEntrada)
     {
         Progresso.Caminho = CaminhoDaEntrada;
-        if (Progresso.FaseDaVolta == 0 && FaseVencidaAgora == Fase)
+        if (!bFaseAvulsa && Progresso.FaseDaVolta == 0 && FaseVencidaAgora == Fase)
         {
-            Progresso.FaseDaVolta = Fase;       // a última fase, recomeçada: a volta ainda não acabou
+            // A última fase, recomeçada: a volta ainda não acabou. A avulsa não tem volta (vencê-la de novo não
+            // reabre o Continuar de uma história já vencida).
+            Progresso.FaseDaVolta = Fase;
         }
     }
     else
@@ -1947,6 +1989,12 @@ EPDSPerfilDeTeclas UPDSInstanciaDoJogo::GetPerfilDoJogador(int32 Jogador) const
     return static_cast<EPDSPerfilDeTeclas>(PerfilDoJogador(Jogador));
 }
 
+bool UPDSInstanciaDoJogo::TemGolpeDirecional(int32 Jogador) const
+{
+    // As teclas do IA_Direcional que o lutador leu do mapa do perfil (AnotarTeclasFixas, no BeginPlay de cada um).
+    return !TeclasFixas.Perfis[static_cast<int>(GetPerfilDoJogador(Jogador))].Direcional.empty();
+}
+
 EPerfilDeTeclas UPDSInstanciaDoJogo::PerfilDoJogador(int32 Jogador) const
 {
     Jogador = FMath::Clamp(Jogador, 0, PDS::Regras::MaximoDeJogadores - 1);
@@ -2073,13 +2121,8 @@ bool UPDSInstanciaDoJogo::AbrirSobrevivencia()
     bFaseAvulsa = false;
     // Ninguém traz vida nem pontos da história para a arena.
     for (bool& Tem : bTemSalvo) { Tem = false; }
-    if (!AbrirFase(FaseDaSobrevivencia))
-    {
-        return false;
-    }
-    // Uma partida nova, como a do ComecarLuta (o desafio do dia e o dos Quatro passam por aqui).
-    ++Progresso.Estatisticas.Partidas;
-    return true;
+    // A partida conta no ComecarLuta (o "de novo" da arena não é partida nova).
+    return AbrirFase(FaseDaSobrevivencia);
 }
 
 bool UPDSInstanciaDoJogo::AbrirSalaDeTreino()
@@ -2361,7 +2404,8 @@ void UPDSInstanciaDoJogo::AnotarMedidaMaxima(FName Medida, int64 Valor)
 
 void UPDSInstanciaDoJogo::SomarTempoJogado(float Segundos)
 {
-    TempoJogadoQueSobra += FMath::Max(0.f, Segundos);
+    // Um quadro só soma no máximo 0,25 s: o engasgo de carregar ou o PC que dormiu não viram horas de jogo.
+    TempoJogadoQueSobra += FMath::Clamp(Segundos, 0.f, 0.25f);
     const int64 Inteiros = static_cast<int64>(TempoJogadoQueSobra);
     Progresso.Estatisticas.TempoJogado += Inteiros;
     TempoJogadoQueSobra -= static_cast<float>(Inteiros);
@@ -2391,6 +2435,24 @@ bool ContextoNaSalaDeTreino(const UObject* Contexto)
     return Diretor && Diretor->Fase == 0;
 }
 } // namespace
+
+void UPDSInstanciaDoJogo::ContarItemPor(const UObject* Contexto)
+{
+    UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    if (Instancia && !ContextoNaSalaDeTreino(Contexto))
+    {
+        ++Instancia->Progresso.Estatisticas.Itens;
+    }
+}
+
+void UPDSInstanciaDoJogo::ContarQuedaPor(const UObject* Contexto)
+{
+    UPDSInstanciaDoJogo* Instancia = Obter(Contexto);
+    if (Instancia && !ContextoNaSalaDeTreino(Contexto))
+    {
+        ++Instancia->Progresso.Estatisticas.Mortes;
+    }
+}
 
 void UPDSInstanciaDoJogo::MedirPor(const UObject* Contexto, FName Medida, int64 Quanto)
 {
@@ -2960,6 +3022,12 @@ void UPDSInstanciaDoJogo::ComecarCreditos()
 bool UPDSInstanciaDoJogo::AvancarCreditos(float Dt, bool bSegurando, float AlturaDaTela)
 {
     return PDS::Regras::AvancarCreditos(RolagemDosCreditos, Dt, bSegurando, AlturaDosCreditos(ItensDosCreditos), AlturaDaTela);
+}
+
+FText UPDSInstanciaDoJogo::GetTextoDoRelogio(float Segundos)
+{
+    const double Ms = FMath::RoundToDouble(FMath::Max(0.0, static_cast<double>(Segundos)) * 1000.0);
+    return FText::FromString(UTF8_TO_TCHAR(TextoDoRelogio(static_cast<long long>(Ms)).c_str()));
 }
 
 TArray<FPDSLinhaDeEstatistica> UPDSInstanciaDoJogo::GetEstatisticas() const

@@ -860,7 +860,8 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         {
             Instancia->PassarTempoDasDicas(DeltaSeconds);
         }
-        // O tempo real: a câmera lenta da esquiva e da finalização não tira tempo da conta.
+        // O tempo real: a câmera lenta da esquiva e da finalização não tira tempo da conta. A sala de treino conta
+        // de propósito: é tempo jogado, como o do menu não é.
         Instancia->SomarTempoJogado(GetWorld()->DeltaRealTimeSeconds);
     }
     if (!bTabelasOk)
@@ -1265,10 +1266,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 {
                     UPDSSubsistemaLuta::LegendarPor(this, TEXT("companheiroCaido"), Jogador->GetActorLocation());
                 }
-                if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
-                {
-                    Instancia->ContarQueda();
-                }
+                UPDSInstanciaDoJogo::ContarQuedaPor(this);
                 // Três quedas na fase sem o Aprendiz: a dica lembra que a pausa o liga (uma vez por fase).
                 if (PDS::Regras::ContarQuedaParaAjuda(OfertaDoAprendiz, IndiceDoJogador(Jogador), Combate->EhAprendiz()))
                 {
@@ -1506,8 +1504,8 @@ void APDSDiretorDaFase::EncerrarJogo(const TArray<APDSLutador*>& Jogadores)
         }
         else
         {
-            // A fase avulsa não entra no recorde de pontos nem no placar.
-            if (!RegrasDaPartida(Instancia->EhFaseAvulsa()).EntraNoPlacar)
+            // A fase avulsa e a sala de treino (fase 0) não entram no recorde de pontos nem no placar.
+            if (Fase <= 0 || !RegrasDaPartida(Instancia->EhFaseAvulsa()).EntraNoPlacar)
             {
                 Melhor = 0;
             }

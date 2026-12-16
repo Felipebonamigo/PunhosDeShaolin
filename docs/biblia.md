@@ -235,6 +235,8 @@ os golpes sem texto longo. Ficam salvos. Tabela em `Data/Desafios.csv`, regras e
 que derruba ou lança só vem no fim do desafio ou antes do poder (o boneco caído não apanha a tempo), e o passo antes
 de finalizar tem mais tempo. Um boneco solta um soco lento de tempos em tempos (para a esquiva perfeita) e outro
 levanta sempre tonto (para a finalização). Nada do que se faz na sala conta para as conquistas, só os desafios.
+Entra-se pelo menu, pela escolha dos monges, como nas arenas (qualquer monge, até quatro jogadores). Na sala, os
+itens, as quedas, as partidas e o recorde de pontos também não contam; o tempo jogado conta.
 
 ## 18. Tempo e medalhas
 
@@ -315,33 +317,38 @@ segurando o confirmar acelera. Regras em `Nucleo/PDSCreditos.*`.
 
 Uma tela do menu com a jornada (tempo jogado, partidas, fases, vezes que venceu, recorde), o combate (inimigos,
 finalizações, maior combo, itens, quedas), a coleção (conquistas, bestiário, medalhas de ouro, desafios de combo) e as
-arenas (Sobrevivência, desafio do dia, Desafio dos Quatro). Regras em `Nucleo/PDSEstatisticas.*`.
+arenas (Sobrevivência, desafio do dia, Desafio dos Quatro). Uma partida é o que começa pela escolha dos monges: jogar
+de novo ou recomeçar continua a mesma. O que nunca se jogou mostra "—". Regras em `Nucleo/PDSEstatisticas.*`.
 
 ## 28. Escolher fase
 
-Do menu, qualquer fase da história já liberada pode ser jogada de novo, avulsa: vale o tempo, a medalha, as
-estatísticas e as conquistas, mas a história fica como está (não libera fase, não muda o final, não dá experiência,
-não entra no placar). No fim, volta ao menu. Regras em `Nucleo/PDSEscolherFase.*`.
+Do menu, qualquer fase da história já liberada (da 1 até a mais longe que o jogador já alcançou) pode ser jogada de
+novo, avulsa: vale o tempo, a medalha, as estatísticas e as conquistas, mas a história fica como está (não libera
+fase, não muda o final, não dá experiência, não entra no placar, não reabre o "Continuar"). No fim, volta ao menu.
+Regras em `Nucleo/PDSEscolherFase.*`.
 
 ## 29. Ataque em dupla
 
-Dois monges que batem no mesmo inimigo, um logo depois do outro (até 0,8 s), fazem golpe em dupla: 15% a mais de
-dano, e a corrente sobe a cada troca de monge. No quarto golpe alternado, o inimigo vai para o alto (chefe e armadura não voam) e os dois emendam no ar.
-Sozinho não há dupla; golpe defendido não conta. Vale estilo, o destaque "Dois Punhos" e a conquista "Irmãos de
-Templo". Regras em `Nucleo/PDSDupla.*`.
+Dois monges que batem no mesmo inimigo, um logo depois do outro (até 0,8 s), fazem golpe em dupla: 15% a mais de dano,
+e a corrente sobe a cada troca de monge. No quarto golpe alternado, o inimigo que está no chão vai para o alto e os
+dois emendam no ar; chefe e armadura não voam, e quem já está no ar segue o malabarismo (o chute aéreo crava como
+sempre). A faísca sai nas cores dos dois monges. Sozinho não há dupla; golpe defendido não conta. Vale estilo, o
+destaque "Dois Punhos" e a conquista "Irmãos de Templo". Regras em `Nucleo/PDSDupla.*`.
 
 ## 30. Lista de golpes
 
 Na pausa, cada monge tem a sua lista: básicos, agarrão, os três poderes (os trancados com o capítulo), as quatro
-finalizações e o que se faz junto, com os ícones dos botões do perfil de quem pausou. Os poderes e as finalizações
-saem das tabelas deles, para a lista nunca mentir; o resto vem de `Data/ListaDeGolpes.csv` (textos em rascunho).
-Regras em `Nucleo/PDSListaDeGolpes.*`.
+finalizações e o que se faz junto, com os botões do aparelho do jogador dono daquele monge (com as trocas dele). Quem
+joga sem o analógico direito (o teclado, por ora) não vê o golpe direcional. Os poderes e as finalizações saem das
+tabelas deles, para a lista nunca mentir; o resto vem de `Data/ListaDeGolpes.csv` (textos em rascunho, uma linha por
+monge onde o golpe muda, como o chute do Long e a varrida do Shen). Regras em `Nucleo/PDSListaDeGolpes.*`.
 
 ## 31. Correr e investida
 
 Empurrar o analógico até o fim por um instante corre (no teclado, segurar a direção); correr é o andar vezes a razão
-Corrida/Velocidade de `Data/Lutadores.csv`, e a Fúria acelera os dois. Correndo, soco ou chute é a investida do
-monge (Voo do Dragão, Estocada), que derruba. Regras em `Nucleo/PDSCorrida.*`.
+Corrida/Velocidade de `Data/Lutadores.csv`, e a Fúria acelera os dois. Empurrando contra o limite da arena ou do
+grupo, o monge não sai do lugar e não corre. Correndo, soco ou chute é a investida do monge (Voo do Dragão, Estocada),
+que derruba. Regras em `Nucleo/PDSCorrida.*`.
 
 ## 32. Cerco de 360°
 

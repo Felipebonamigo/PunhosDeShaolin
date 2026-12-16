@@ -71,11 +71,13 @@ std::vector<FLinhaDeEstatistica> LinhasDasEstatisticas(const FProgresso& P, cons
     L.push_back({"Coleção", "Bestiário", De(Totais.FichasReveladas, Totais.Fichas)});
     L.push_back({"Coleção", "Medalhas de ouro", TextoDoNumero(MedalhasDe(P.RecordesDasFases, EMedalha::Ouro))});
     L.push_back({"Coleção", "Desafios de combo", TextoDoNumero(static_cast<long long>(P.Desafios.Ids.size()))});
-    L.push_back({"Arenas", "Sobrevivência", P.Sobrevivencia.Onda == 0 ? std::string("—")
-        : TextoDoNumero(P.Sobrevivencia.Onda) + (P.Sobrevivencia.Onda == 1 ? " onda, " : " ondas, ")
-            + TextoDoNumero(P.Sobrevivencia.Pontos) + " pontos"});
-    L.push_back({"Arenas", "Desafio do dia", P.DesafioDoDia.DiasJogados == 1 ? std::string("1 dia")
-        : TextoDoNumero(P.DesafioDoDia.DiasJogados) + " dias"});
+    // "—" para o que nunca se jogou; quem caiu na primeira onda com pontos tem "0 ondas, 1.200 pontos".
+    const FRecordeDaSobrevivencia& S = P.Sobrevivencia;
+    L.push_back({"Arenas", "Sobrevivência", S.Onda == 0 && S.Pontos == 0 ? std::string("—")
+        : TextoDoNumero(S.Onda) + (S.Onda == 1 ? " onda, " : " ondas, ") + TextoDoNumero(S.Pontos) + " pontos"});
+    const long long Dias = P.DesafioDoDia.DiasJogados;
+    L.push_back({"Arenas", "Desafio do dia", Dias == 0 ? std::string("—")
+        : TextoDoNumero(Dias) + (Dias == 1 ? " dia" : " dias")});
     L.push_back({"Arenas", "Desafio dos Quatro", P.Quatro.MelhorTempo > 0 ? TextoDoRelogio(P.Quatro.MelhorTempo)
         : P.Quatro.MaisLonge > 0 ? De(P.Quatro.MaisLonge, ChefesDoDesafio) + " chefes" : std::string("—")});
     return L;

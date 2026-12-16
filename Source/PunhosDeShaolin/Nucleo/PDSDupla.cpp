@@ -50,14 +50,14 @@ FAcertoEmDupla AnotarGolpeNaDupla(FDupla& Dupla, int Jogador)
     return Saida;
 }
 
-FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla, bool AlvoPesado)
+FAcertoEntrada GolpeEmDupla(FAcertoEntrada Entrada, const FAcertoEmDupla& Dupla, bool SemLancar)
 {
     if (!Dupla.EmDupla)
     {
         return Entrada;
     }
     Entrada.Dano *= BonusDaDupla;
-    if (Dupla.Lanca && !AlvoPesado)
+    if (Dupla.Lanca && !SemLancar)
     {
         Entrada.Lanca = std::max(Entrada.Lanca, LancamentoDaDupla);
         Entrada.Derruba = false;

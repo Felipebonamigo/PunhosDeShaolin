@@ -409,7 +409,22 @@ void UPDSComponenteCombate::AtualizarCorrida(float DeltaTime)
             RazaoDeCorrida = RazaoDaCorrida(*Linha);
         }
     }
-    if (AvancarCorrida(Corrida, ForcaDoEmpurrao, PodeAndar() && !EstaNoAr(), DeltaTime))
+    // Encostado no limite da arena ou do grupo, o analógico cheio não anda: o diretor devolve o monge com
+    // SetActorLocation a cada quadro e a Velocity do movimento fica. Mais de 0,15 s empurrando sem andar de verdade
+    // (um quarto do andar) e ele não corre: sem poeira, sem ciclo de correr no lugar, sem investida saindo parada. A
+    // folga deixa a arrancada (a aceleração do movimento) começar a corrida no tempo de sempre.
+    bool bAndando = true;
+    if (const AActor* DonoDaCorrida = GetOwner())
+    {
+        const FVector Agora = DonoDaCorrida->GetActorLocation();
+        const bool bMoveu = !bTemPosicaoDaCorrida || DeltaTime <= 0.f
+            || FVector::Dist2D(Agora, PosicaoDaCorrida) >= 0.25f * VelocidadeDeAndar * DeltaTime;
+        TempoSemAndar = (bMoveu || ForcaDoEmpurrao < PDS::Regras::ForcaParaCorrer) ? 0.f : TempoSemAndar + DeltaTime;
+        PosicaoDaCorrida = Agora;
+        bTemPosicaoDaCorrida = true;
+        bAndando = TempoSemAndar <= 0.15f;
+    }
+    if (AvancarCorrida(Corrida, ForcaDoEmpurrao, PodeAndar() && !EstaNoAr() && bAndando, DeltaTime))
     {
         AoMudarCorrida.Broadcast(Corrida.Correndo);
     }
@@ -578,8 +593,25 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
     const APawn* Peao = Cast<APawn>(GetOwner());
     APlayerController* ControleDoDono = Peao ? Cast<APlayerController>(Peao->GetController()) : nullptr;
     const int32 JogadorDaLista = ControleDoDono ? FMath::Max(UGameplayStatics::GetPlayerControllerID(ControleDoDono), 0) : 0;
+    const bool bTemDirecional = !InstanciaDaLista || InstanciaDaLista->TemGolpeDirecional(JogadorDaLista);
     for (const FEntradaDaLista& Entrada : Lista)
     {
+        std::vector<std::vector<std::string>> PassosLidos;
+        PassosDoComando(Entrada.Comando, PassosLidos);
+        // O golpe direcional (a peça "mira", o analógico direito) só aparece para quem o tem no aparelho: no teclado
+        // a linha mostraria "[direcional]", um golpe que ele não consegue dar.
+        bool bPedeDirecional = false;
+        for (const std::vector<std::string>& PassoLido : PassosLidos)
+        {
+            for (const std::string& Peca : PassoLido)
+            {
+                bPedeDirecional = bPedeDirecional || Peca == "mira";
+            }
+        }
+        if (bPedeDirecional && !bTemDirecional)
+        {
+            continue;
+        }
         FPDSGolpeDaLista Novo;
         Novo.Grupo = static_cast<EPDSGrupoDaLista>(Entrada.Grupo);
         Novo.Nome = FText::FromString(UTF8_TO_TCHAR(Entrada.Nome.c_str()));
@@ -588,8 +620,6 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
         Novo.Capitulo = Entrada.Capitulo;
         const FText ComMarcas = FText::FromString(UTF8_TO_TCHAR(ComandoComMarcas(Entrada.Comando).c_str()));
         Novo.ComandoNoAparelho = InstanciaDaLista ? InstanciaDaLista->TrocarMarcasDeBotao(ComMarcas, JogadorDaLista) : ComMarcas;
-        std::vector<std::vector<std::string>> PassosLidos;
-        PassosDoComando(Entrada.Comando, PassosLidos);
         for (const std::vector<std::string>& PassoLido : PassosLidos)
         {
             FPDSPassoDoComando Passo;
@@ -1058,22 +1088,26 @@ void UPDSComponenteCombate::ProcurarAcertos()
             Entrada = GolpeNoContra(Entrada, Esquiva);
         }
 
-        // Ataque em dupla: a conta vai numa cópia e só fica se o golpe passou (defendido não conta).
+        // Ataque em dupla: a conta vai numa cópia e só fica se o golpe passou (defendido não conta). O parceiro é o
+        // monge do golpe anterior (a faísca nas cores dos dois), lido antes de a conta trocar o último.
         FDupla DuplaDepois = AlvoCombate->Dupla;
+        const int32 Parceiro = AlvoCombate->Dupla.UltimoJogador;
         FAcertoEmDupla EmDupla;
-        const bool bAlvoPesado = AlvoCombate->bChefe || AlvoCombate->bArmadura || AlvoCombate->bFirme;
+        const bool bAlvoNoAr = AlvoCombate->Estado == EPDSEstado::Lancado || AlvoCombate->EstaNoAr();
+        // O lançamento da dupla só tira do chão: o chefe, a armadura, o firme e o pisão não voam, e quem já está no
+        // ar segue o malabarismo e a cravada (senão o quarto golpe relançaria a 1300 em vez de cravar).
+        const bool bDuplaSemLancar = AlvoCombate->bChefe || AlvoCombate->bArmadura || AlvoCombate->bFirme || bPisao
+            || bAlvoNoAr;
         if (Lado == EPDSLado::Jogador)
         {
             EmDupla = AnotarGolpeNaDupla(DuplaDepois, Ficha.Jogador);
-            // O pisão não lança: conta como alvo pesado na dupla.
-            Entrada = GolpeEmDupla(Entrada, EmDupla, bAlvoPesado || bPisao);
+            Entrada = GolpeEmDupla(Entrada, EmDupla, bDuplaSemLancar);
         }
 
         Entrada.NoChao = bPisao;
         // O monge no ar que derruba um inimigo no ar o crava no chão (Nucleo/PDSQuique.h).
         if (Lado == EPDSLado::Jogador)
         {
-            const bool bAlvoNoAr = AlvoCombate->Estado == EPDSEstado::Lancado || AlvoCombate->EstaNoAr();
             Entrada.Crava = CravaNoChao(AlvoCombate->Quique, EstaNoAr(),
                 Entrada.Derruba && GolpeAtual.Id == GolpeQueCrava, bAlvoNoAr);
         }
@@ -1114,7 +1148,9 @@ void UPDSComponenteCombate::ProcurarAcertos()
                     UPDSInstanciaDoJogo::MedirPor(this, TEXT("duplas"));
                 }
                 ++Ficha.Duplas;
-                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, EmDupla.Lanca && !bAlvoPesado && !bPisao);
+                // Lançou: a corrente completou e o inimigo subiu de verdade (morto, ele voa derrubado: sem o sino).
+                const bool bLancou = EmDupla.Lanca && !bDuplaSemLancar && Resultado.Reacao == EReacao::Lancado;
+                AoGolpeEmDupla.Broadcast(AlvoAtor, EmDupla.Corrente, bLancou, Parceiro);
             }
         }
 

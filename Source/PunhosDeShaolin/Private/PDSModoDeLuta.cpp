@@ -220,7 +220,9 @@ void APDSModoDeLuta::AplicarPausa()
     {
         bOpcoesAbertas = false;
         // O botão que fechou a pausa (o A do Continuar, o Start) não vira golpe ao voltar, e o agarrar segurado
-        // antes da pausa não segue levantando ninguém: cada um aperta de novo.
+        // antes da pausa não segue levantando ninguém: cada um aperta de novo. O empurrão do analógico também zera
+        // (solto na pausa, o Completed pode não chegar e o monge ficaria "correndo" parado, com o soco virando
+        // investida); se ele continua segurado, o Triggered o repõe e a corrida recomeça.
         for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
         {
             APlayerController* Controle = It->Get();
@@ -234,6 +236,7 @@ void APDSModoDeLuta::AplicarPausa()
                 if (Monge->Combate)
                 {
                     Monge->Combate->DefinirSegurandoAgarrar(false);
+                    Monge->Combate->DefinirEmpurrao(0.f);
                 }
             }
         }
