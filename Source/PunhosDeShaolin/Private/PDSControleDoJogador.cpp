@@ -23,6 +23,13 @@ int32 APDSControleDoJogador::GetIndiceDoJogador() const
 void APDSControleDoJogador::BeginPlay()
 {
     Super::BeginPlay();
+    // O menu costuma deixar a entrada em "só interface", e a viewport passa de um mapa para o outro assim: a fase
+    // abriria sem comando nenhum. Na luta a entrada é do jogo (a pausa e as telas mudam quando abrem e devolvem ao fechar).
+    if (IsLocalController())
+    {
+        SetInputMode(FInputModeGameOnly());
+        bShowMouseCursor = false;
+    }
     LigarMapaDeQuemEstaFora(GetPawn() == nullptr);
 }
 
@@ -320,6 +327,13 @@ void APDSControleDoJogador::ApertouPausar()
 {
     // Só quem está na luta pausa (quem está fora usa o Start para entrar).
     APDSModoDeLuta* Modo = GetModo();
+    // O jogador 1 sozinho, jogando no teclado, não aperta o Start do controle 0 (que chega a ele): é quem chegou e
+    // pegou o controle, e entra como jogador 2.
+    const bool bStartDoControle = IsInputKeyDown(EKeys::Gamepad_Special_Right) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right);
+    if (Modo && GetIndiceDoJogador() == 0 && GetPawn() && !Modo->EstaPausado() && bStartDoControle && Modo->EntrarNoControleDoUm())
+    {
+        return;
+    }
     if (Modo && (GetPawn() || Modo->EstaPausado()))
     {
         Modo->ApertouPausa(GetIndiceDoJogador());

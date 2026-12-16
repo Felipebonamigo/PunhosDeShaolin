@@ -179,5 +179,40 @@ std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADi
     return Tecla;
 }
 
+FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita)
+{
+    FTeclaNaEscolha Lida;
+    using C = EComandoDaEscolha;
+    if (EhTeclaDeControle(Tecla))
+    {
+        const std::string T = TeclaDoMenuNaPlataforma(Tecla, bConfirmarADireita);
+        if (T == "Gamepad_Special_Right" || T == "Gamepad_FaceButton_Bottom") Lida.Comando = C::Confirmar;
+        else if (T == "Gamepad_FaceButton_Right") Lida.Comando = C::Voltar;
+        else if (T == "Gamepad_DPad_Left") Lida.Comando = C::Esquerda;
+        else if (T == "Gamepad_DPad_Right") Lida.Comando = C::Direita;
+        else if (T == "Gamepad_DPad_Up") Lida.Comando = C::TrajeAcima;
+        else if (T == "Gamepad_DPad_Down") Lida.Comando = C::TrajeAbaixo;
+        return Lida;
+    }
+    if (Tecla == "Enter" || Tecla == "SpaceBar") Lida.Comando = C::Confirmar;
+    else if (Tecla == "Escape" || Tecla == "BackSpace") Lida.Comando = C::Voltar;
+    else if (Tecla == "Left") Lida.Comando = C::Esquerda;
+    else if (Tecla == "Right") Lida.Comando = C::Direita;
+    else if (Tecla == "Up") Lida.Comando = C::TrajeAcima;
+    else if (Tecla == "Down") Lida.Comando = C::TrajeAbaixo;
+    else
+    {
+        Lida.DoWasd = true;
+        if (Tecla == "J") Lida.Comando = C::Confirmar;
+        else if (Tecla == "K") Lida.Comando = C::Voltar;
+        else if (Tecla == "A") Lida.Comando = C::Esquerda;
+        else if (Tecla == "D") Lida.Comando = C::Direita;
+        else if (Tecla == "W") Lida.Comando = C::TrajeAcima;
+        else if (Tecla == "S") Lida.Comando = C::TrajeAbaixo;
+        else Lida.DoWasd = false;
+    }
+    return Lida;
+}
+
 } // namespace Regras
 } // namespace PDS

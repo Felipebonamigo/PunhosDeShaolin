@@ -29,7 +29,8 @@ fase 2 com o Long mais forte, e as duas versões da cena 4.5 (pode ser o esboço
    mão para Kuro; Wu se recupera no templo) e Raiva (Long deixa Kuro cair; Long sozinho no pátio com o brilho de
    sombra nos olhos). Sem placar na tela.
 4. Conferir jogando:
-   - finalizar 3 tontos e poupar 1 dá Raiva; o contrário dá Disciplina (`Saved/Progresso.txt` mostra a conta);
+   - finalizar 3 tontos e poupar 1 dá Raiva; o contrário dá Disciplina (o `Saved/SaveGames/Progresso.sav`, em
+     texto, mostra a conta);
    - a experiência da fase aparece no santuário e o que sobra fica para a próxima;
    - Corpo de Ferro aumenta a barra de vida do Long, e não a do Shen; Punho de Pedra derruba mais rápido;
    - Novo jogo zera finalizados, poupados, experiência e melhorias; Continuar mantém.

@@ -18,14 +18,24 @@ entrando com Start no meio da luta.
     câmera recua até o mais de fora caber com 1 m de margem, e espalhados ela deixa de olhar adiante. Assim o grupo
     mais espalhado que a separação deixa cabe a 16 m, e na arena quem foi até a parede cabe. Os trechos de câmera não
     aproximam além disso. Quem renasce volta perto de onde caiu (sem passar dos limites do grupo).
-  - Escolha para até 4: cada um entra com o próprio botão, já no monge seguinte ao de quem entrou antes (Long, Shen,
-    Long, Shen); vários podem ser o mesmo monge; Voltar é de cada um.
-  - Controles: com controle para todos, controle 0 no jogador 1 (que também tem o teclado); faltando um, o teclado
-    fica só com o 1 e os controles vão a partir do 2 ("Skip Assigning Gamepad to Player 1", ligado pelo código);
-    sem nenhum controle, o teclado se divide como no protótipo (1 nas setas, 2 no WASD, J faz o 2 entrar).
+  - Escolha para até 4: cada um entra com o próprio botão, já no monge seguinte ao do jogador de número menor mais
+    próximo que está dentro (todos em ordem: Long, Shen, Long, Shen); vários podem ser o mesmo monge; Voltar é de
+    cada um. No menu, a instância ouve cada aparelho (ver o PC-09): ninguém precisa de controle de jogador lá.
+  - Controles (`ArranjoDosControles`): com o 1 sozinho, o controle 0 é dele, junto com o teclado; sem nenhum
+    controle, o teclado se divide como no protótipo (1 nas setas, 2 no WASD, J faz o 2 entrar). Com o 1 jogando no
+    teclado, quem pega o controle 0 e aperta Start entra como 2, e os controles passam a ir a partir do 2 ("Skip
+    Assigning Gamepad to Player 1", ligado pelo código). Com dois ou mais dentro, ninguém troca de aparelho até a
+    partida acabar: nem fase nova, nem controle que liga ou cai. Com os dois no teclado, controle ligado depois
+    espera a próxima partida.
   - Ondas: um inimigo a mais por jogador além do primeiro, revezando os tipos da onda.
-- `APDSModoDeLuta`: cria os 4 jogadores locais no começo da fase; só nasce lutador para quem entrou; `EntrarNaLuta`.
-- `APDSControleDoJogador` (novo controle de jogador): Start de quem está fora chama `EntrarNaLuta`.
+- `APDSModoDeLuta`: cria os 4 jogadores locais no começo da fase; só nasce lutador para quem entrou; `EntrarNaLuta`
+  (com "CONTINUAR?" aberto, quem entra traz todos de volta; os mapas dos lutadores só se refazem se a divisão do
+  teclado mudou). Cada jogador nasce no PlayerStart com Player Start Tag igual ao número dele (1 a 4), se houver.
+  Controle desconectado pausa com o dono certo (com o teclado sozinho com o 1, o controle 0 é do 2).
+- `APDSControleDoJogador` (novo controle de jogador): Start de quem está fora chama `EntrarNaLuta`; o Start do
+  controle 0 com o 1 sozinho no teclado faz entrar o 2 (`EntrarNoControleDoUm`).
+- A conta dos controles no Windows: o controle 0 pode dividir o aparelho 0 com o teclado; a instância conta ele
+  quando há controle ligado e põe a conta no log ("Controles conectados: N ...") sempre que ela muda.
 - `APDSDiretorDaFase`: câmera única (`Camera`, `InclinacaoDaCamera`, `AlturaDoOlhar`), todos os controles olham por
   ela; segura o grupo junto; põe quem entra perto do grupo.
 - `APDSLutador`: os mapas de controle entram em `NotifyControllerChanged` (antes ficavam no `BeginPlay`, que roda
@@ -47,21 +57,34 @@ entrando com Start no meio da luta.
    `AcaoEntrar`. Pôr no `BP_ModoDeLuta` como Player Controller Class.
 3. Entrada (`Content/PunhosDeShaolin/Entrada/`): `IMC_Setas` (setas, Z, X, C, V, B, Espaço) e `IMC_Wasd` (WASD, J, K,
    L, U, I, H) com as ações `IA_Wasd_*`; ligar em `BP_Long` e `BP_Shen` (`MapaDasSetas`, `MapaDoWasd`, `AcoesDoWasd`).
-   O `MapaDeControles` de sempre continua para quem joga com controle.
+   O `MapaDeControles` de sempre continua para quem joga com controle. No teclado dividido o mapa dos monges não
+   entra: pôr também no `IMC_Setas` as ações da pausa do PC-26, com Trigger when Paused (`IA_Pausar` no Esc,
+   `IA_NavegarNaPausa` nas setas para cima e para baixo, `IA_ConfirmarNaPausa` no Enter, `IA_VoltarNaPausa` no
+   Backspace, `IA_Mudo` no M). Sem isso, no teclado dividido ninguém pausa, e o alt-tab pausa sem volta.
 4. Cores: parâmetro de cor na faixa e nas vestes; o lutador pega a cor pelo índice do jogador ao ganhar controle
    (Blueprint fino, no `BP_Long`/`BP_Shen`).
 5. `WBP_Luta` para até 4: a barra de cada um num canto (vida, chi, pontos, vidas, na cor dele) e "Aperte Start" no
-   canto de quem está fora.
-6. `L_Fase1_Patio`: tirar `bMostrarArena`; ajustar no diretor `InclinacaoDaCamera` e `AlturaDoOlhar`, e em
-   `Nucleo/PDSCamera.h` as distâncias mínima e máxima e a separação máxima, até 4 monges espalhados caberem com
-   folga (anotar os valores; mudar a constante no núcleo e rodar `Tools/testar-nucleo.sh`). Mudar o campo de visão
-   pede mudar junto `MeiaLarguraPorDistancia` (a tangente da metade; o teste confere). Se o de cima ou o de baixo
-   da tela é que sai (a profundidade), é `PesoDoLado` ou a inclinação, não a largura.
+   canto de quem está fora. Criar uma vez só, no controle do jogador 1 (índice 0): o `BeginPlay` do
+   `BP_ControleDoJogador` roda nos 4, e cada um criaria a sua.
+6. `L_Fase1_Patio`: 4 PlayerStart lado a lado, com Player Start Tag 1, 2, 3 e 4; tirar `bMostrarArena`; ajustar no
+   diretor `InclinacaoDaCamera` e `AlturaDoOlhar`, e em `Nucleo/PDSCamera.h` as distâncias mínima e máxima e a
+   separação máxima, até 4 monges espalhados caberem com folga (anotar os valores; mudar a constante no núcleo e rodar
+   `Tools/testar-nucleo.sh`). Mudar o campo de visão pede mudar junto `MeiaLarguraPorDistancia` (a tangente da metade;
+   o teste confere). Se o de cima ou o de baixo da tela é que sai (a profundidade), é `PesoDoLado` ou a inclinação,
+   não a largura.
 7. Conferir jogando:
    - 1, 2, 3 e 4 jogadores escolhidos no menu nascem com o monge e a cor certos;
    - com 1 jogador a câmera fica como antes (perto); com 4 espalhados ela se afasta e ninguém sai da tela;
    - ninguém consegue correr para longe do grupo; quem renasce volta para perto;
+   - os 4 começam lado a lado, cada um no seu PlayerStart, ninguém dentro do outro;
    - Start no controle de quem está fora o faz entrar perto do grupo, piscando; sem controle, J faz o 2 entrar;
+   - a conta dos controles no log ("Controles conectados: N") bate com 0, 1 e 2 controles ligados, e o Start de
+     cada controle chega a um jogador diferente; se não, copiar as linhas do log no diário (a nuvem acerta a conta);
+   - com um controle: o 1 jogando no teclado, um amigo pega o controle, aperta Start e entra como 2; com o 1
+     jogando no controle, o Start pausa; na escolha do menu, o mesmo com o botão de confirmar;
+   - desligar o controle do 2 pausa com o 2 de dono; com "CONTINUAR?" na tela, o Start de quem está fora traz
+     todos de volta;
+   - no teclado dividido, Esc pausa e despausa, e o alt-tab volta com Esc;
    - os inimigos dividem a atenção entre os 4 (o cerco e as fichas de ataque continuam funcionando);
    - a passagem para a próxima fase leva os 4 com os seus pontos e vidas;
    - 60 fps no pior momento.

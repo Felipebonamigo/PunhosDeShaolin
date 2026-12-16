@@ -11,6 +11,7 @@
 #include "HAL/PlatformApplicationMisc.h"
 #include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSControleDoJogador.h"
 #include "PDSDiretorDaFase.h"
@@ -98,6 +99,17 @@ bool APDSModoDeLuta::PlayerCanRestart_Implementation(APlayerController* Jogador)
 
 bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
 {
+    return EntrarNaLutaCom(Jogador, false);
+}
+
+bool APDSModoDeLuta::EntrarNoControleDoUm()
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    return Instancia && Instancia->PodeEntrarNoControleDoUm() && EntrarNaLutaCom(1, true);
+}
+
+bool APDSModoDeLuta::EntrarNaLutaCom(int32 Jogador, bool bNoControleDoUm)
+{
     APlayerController* Controle = UGameplayStatics::GetPlayerControllerFromID(this, Jogador);
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (!Controle || Controle->GetPawn() || !Instancia)
@@ -112,15 +124,44 @@ bool APDSModoDeLuta::EntrarNaLuta(int32 Jogador)
             return false;
         }
     }
-    if (!Instancia->EntrarNaLuta(Jogador))
+    const bool bDivididoAntes = Instancia->TecladoDividido();
+    if (!Instancia->EntrarNaLuta(Jogador, bNoControleDoUm))
     {
         return false;
     }
+    // Com "CONTINUAR?" aberto, o Start de quem chega também é um Start: todos voltam (bíblia, seção 40).
+    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    {
+        if (It->EstaNoContinuar())
+        {
+            It->AceitarContinuar();
+        }
+    }
     // O diretor da fase põe o recém-chegado perto do grupo e intocável (APDSDiretorDaFase::ComecarJogador).
     RestartPlayer(Controle);
-    // A divisão do teclado pode ter mudado com ele dentro: todos refazem os mapas.
-    RefazerMapasDosLutadores();
+    // A divisão do teclado mudou com ele dentro: todos refazem os mapas. Sem mudança, ninguém perde a tecla que
+    // segurava (o lutador novo liga os dele ao ganhar o controle).
+    if (Instancia->TecladoDividido() != bDivididoAntes)
+    {
+        RefazerMapasDosLutadores();
+    }
     return Controle->GetPawn() != nullptr;
+}
+
+AActor* APDSModoDeLuta::ChoosePlayerStart_Implementation(AController* Jogador)
+{
+    if (APlayerController* Controle = Cast<APlayerController>(Jogador))
+    {
+        const FName Marca(*FString::FromInt(UGameplayStatics::GetPlayerControllerID(Controle) + 1));
+        for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+        {
+            if (It->PlayerStartTag == Marca)
+            {
+                return *It;
+            }
+        }
+    }
+    return Super::ChoosePlayerStart_Implementation(Jogador);
 }
 
 // ── Pausa ────────────────────────────────────────────────────────────────────────────────
@@ -374,8 +415,41 @@ void APDSModoDeLuta::QuandoForParaOFundo()
 
 void APDSModoDeLuta::QuandoAparelhoMudar(EInputDeviceConnectionState Estado, FPlatformUserId Usuario, FInputDeviceId Aparelho)
 {
+    UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (Estado == EInputDeviceConnectionState::Connected)
+    {
+        // Controle ligado com o jogador 1 sozinho: o arranjo segue os controles (o controle 0 passa a ser dele, e
+        // quem pegar esse controle com ele no teclado entra com Start). Com mais gente, nada muda até a partida acabar.
+        if (Instancia && Instancia->GetJogadoresNaEscolha() <= 1)
+        {
+            const bool bDivididoAntes = Instancia->TecladoDividido();
+            Instancia->AplicarControles();
+            if (Instancia->TecladoDividido() != bDivididoAntes)
+            {
+                RefazerMapasDosLutadores();
+            }
+        }
+        return;
+    }
     if (Estado != EInputDeviceConnectionState::Disconnected)
     {
+        return;
+    }
+    // No PC, o dono do controle sai da distribuição: com o teclado sozinho com o 1, o controle 0 é do 2, não do 1
+    // (que tem o mesmo usuário da plataforma).
+    const int32 DonoDoControle = Instancia ? Instancia->GetJogadorDoAparelhoQueCaiu(Usuario) : -1;
+    if (DonoDoControle >= 0)
+    {
+        APlayerController* Controle = UGameplayStatics::GetPlayerControllerFromID(this, DonoDoControle);
+        if (Controle && Controle->GetPawn())
+        {
+            PDS::Regras::PausarPorControle(Pausa, DonoDoControle);
+            if (Foto.Aberto && Foto.Dono != Pausa.Dono)
+            {
+                DevolverCameraDaFoto();
+            }
+            AplicarPausa();
+        }
         return;
     }
     // Só pausa se quem caiu tinha um monge na luta.

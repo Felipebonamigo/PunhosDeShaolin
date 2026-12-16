@@ -217,9 +217,12 @@ void ComecarHistoria(FProgresso& Progresso)
 
 void ApagarProgresso(FProgresso& Progresso)
 {
+    // As opções e os botões trocados são do jogador, não do progresso: ficam.
     const FOpcoes Opcoes = Progresso.Opcoes;
+    const FTeclas Teclas = Progresso.Teclas;
     Progresso = FProgresso();
     Progresso.Opcoes = Opcoes;
+    Progresso.Teclas = Teclas;
 }
 
 FDificuldade DificuldadeDoNivel(ENivelDeDificuldade Nivel)
@@ -390,22 +393,22 @@ FDistribuicao DistribuirControlesNoConsole(const std::vector<bool>& ComControle,
     return D;
 }
 
-FDistribuicao DistribuirControles(int Controles, int Jogadores)
+FDistribuicao DistribuirControles(int Controles, int Jogadores, EArranjoDosControles Arranjo)
 {
     Controles = std::max(0, Controles);
     Jogadores = std::max(1, std::min(MaximoDeJogadores, Jogadores));
     FDistribuicao D;
     D.Jogadores.resize(static_cast<size_t>(Jogadores));
-    if (Controles == 0)
+    if (Arranjo == EArranjoDosControles::Dividido)
     {
-        // Sem controle o teclado já começa dividido, mesmo sozinho: o WASD fica livre para o 2 entrar (J).
+        // O teclado dividido vale mesmo com o 1 sozinho: o WASD fica livre para o 2 entrar (J). Um controle ligado
+        // depois, com os dois no teclado, espera a próxima partida.
         D.Jogadores[0].Teclado = ETeclado::Setas;
         if (Jogadores >= 2) D.Jogadores[1].Teclado = ETeclado::Wasd;
     }
     else
     {
-        // Controle para todos: o controle 0 é do 1 (que também tem o teclado). Faltando um: o 1 fica com o teclado.
-        D.ControlesDepoisDoTeclado = Controles < Jogadores;
+        D.ControlesDepoisDoTeclado = Arranjo == EArranjoDosControles::TecladoSozinho;
         D.Jogadores[0].Teclado = ETeclado::Inteiro;
         const int Desvio = D.ControlesDepoisDoTeclado ? 1 : 0;
         for (int i = 0; i < Jogadores; ++i)
@@ -417,6 +420,13 @@ FDistribuicao DistribuirControles(int Controles, int Jogadores)
     for (FControleDoJogador& J : D.Jogadores)
         J.Pode = J.Teclado != ETeclado::Nenhum || J.Controle >= 0;
     return D;
+}
+
+EArranjoDosControles ArranjoDosControles(int Controles, int Dentro, EArranjoDosControles Antes, bool NovatoNoControleZero)
+{
+    if (Dentro >= 2) return Antes;
+    if (Controles <= 0) return EArranjoDosControles::Dividido;
+    return NovatoNoControleZero && Dentro == 1 ? EArranjoDosControles::TecladoSozinho : EArranjoDosControles::ControleNoUm;
 }
 
 int JogadoresPossiveis(int Controles)

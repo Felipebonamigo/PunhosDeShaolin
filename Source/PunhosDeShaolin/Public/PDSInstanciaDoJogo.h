@@ -1,8 +1,9 @@
 // PUNHOS DE SHAOLIN — a instância do jogo: o que vive enquanto o jogo está aberto, de um mapa para o outro.
 //
-// Guarda o progresso (Saved/Progresso.txt, texto "chave=valor" lido pelo núcleo em Nucleo/PDSProgresso.h), a
-// dificuldade escolhida, os monges escolhidos e o que cada jogador leva de uma fase para a outra. É ela que abre os
-// mapas: menu → fase 1 → fase 2 … → vitória, sempre pelo nome na coluna Mapa de Data/Fases.csv.
+// Guarda o progresso (no PC, Saved/SaveGames/Progresso.sav: texto "chave=valor" lido pelo núcleo em
+// Nucleo/PDSProgresso.h), a dificuldade escolhida, os monges escolhidos e o que cada jogador leva de uma fase para a
+// outra. É ela que abre os mapas: menu → fase 1 → fase 2 … → vitória, sempre pelo nome na coluna Mapa de
+// Data/Fases.csv.
 //
 // As telas (WBP_Menu, WBP_Selecao, WBP_Opcoes) só chamam as funções daqui: nenhuma regra mora no Blueprint.
 #pragma once
@@ -24,6 +25,9 @@
 #include "PDSInstanciaDoJogo.generated.h"
 
 class FUniqueNetId;
+class IInputProcessor;
+struct FAnalogInputEvent;
+struct FKeyEvent;
 
 class APDSLutador;
 class UNiagaraComponent;
@@ -32,6 +36,7 @@ class USoundMix;
 class UUserWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarEscolha);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoSairDaEscolha);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoMudarTeclas);
 // O jogador trocou de aparelho (do teclado para o controle, ou de controle): as dicas e as opções redesenham os botões.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarFamiliaDeBotoes, int32, Jogador, EPDSFamiliaDeBotoes, Familia);
@@ -159,7 +164,7 @@ public:
     // devolve. Todo efeito criado em C++ passa por aqui; nos Blueprints, ler GetEscalaDeEfeitos ao criar.
     static UNiagaraComponent* EscalarEfeito(UNiagaraComponent* Efeito);
     std::vector<bool> JogadoresComControle() const;
-    PDS::Regras::FDistribuicao Distribuir(int32 Jogadores) const;
+    PDS::Regras::FDistribuicao Distribuir(int32 Jogadores, PDS::Regras::EArranjoDosControles Com) const;
 
     // O aviso de "salvando" no canto da tela (WBP_AvisoDeSalvar): fica enquanto grava e no mínimo 1,5 s.
     UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
@@ -221,6 +226,13 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     FName GetMonge(int32 Jogador) const;
 
+    // Nome e título do lutador em Data/Lutadores.csv, para a tela da escolha (vazios se o id não existe).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    FText GetNomeDoLutador(FName IdDoLutador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    FText GetTituloDoLutador(FName IdDoLutador) const;
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     bool JogadorConfirmou(int32 Jogador) const;
 
@@ -258,12 +270,30 @@ public:
     TArray<FPDSTraje> GetTrajesDoMonge(FName Monge) const;
 
     // Entrar no meio da fase (Start no controle, ou o soco do WASD no teclado dividido): entra e já confirma.
-    bool EntrarNaLuta(int32 Jogador);
+    // bNoControleDoUm: é quem pegou o controle 0 com o jogador 0 sozinho no teclado (PodeEntrarNoControleDoUm).
+    bool EntrarNaLuta(int32 Jogador, bool bNoControleDoUm = false);
+
+    // O jogador 0 está sozinho na partida, jogando no teclado, e há controle conectado (só no PC): o Start do
+    // controle 0, que chega a ele, é de quem chegou e pegou o controle. Esse entra como jogador 1 no controle 0, e o
+    // teclado fica sozinho com o 0 até a partida acabar ou o 1 sair (regra do núcleo: ArranjoDosControles).
+    bool PodeEntrarNoControleDoUm() const;
+
+    // A tela da escolha ouve cada aparelho por aqui (o menu não tem um jogador da Unreal para cada controle): o
+    // ouvido das teclas chama antes da interface e do jogo. Verdadeiro: a tecla foi usada (a interface não a vê).
+    bool OuviuTecla(const FKeyEvent& Evento);
+    bool OuviuEixo(const FAnalogInputEvent& Evento);
+    // Um clique do mouse conta como o jogador 0 no teclado.
+    void OuviuClique();
+
+    // Quem caiu (o aparelho desconectado) na luta: o jogador que joga com aquele controle, pela distribuição; -1 se
+    // não se sabe (no console, quem pergunta usa o usuário do controle de cada jogador).
+    int32 GetJogadorDoAparelhoQueCaiu(FPlatformUserId Usuario) const;
 
     // ── Controles ───────────────────────────────────────────────────────────────────────
-    // Conta os controles conectados e reparte (regra do núcleo): com controle para todos, o controle 0 é do
-    // jogador 0; faltando um, o teclado é só do 0 e os controles vão a partir do 1; 2 jogadores sem controle
-    // dividem o teclado. Chamado ao abrir cada fase e quando alguém entra.
+    // Conta os controles conectados e reparte (regra do núcleo, DistribuirControles e ArranjoDosControles): com o 0
+    // sozinho, o controle 0 é dele (sem controle, o teclado se divide); quem pega o controle 0 com ele no teclado
+    // entra no controle 0, e os controles passam a ir a partir do 1. Com dois ou mais dentro, o arranjo não muda até
+    // a partida acabar. Chamado ao abrir cada fase e quando alguém entra ou sai.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Controles")
     void AplicarControles();
 
@@ -280,6 +310,10 @@ public:
 
     UPROPERTY(BlueprintAssignable, Category = "Jogo|Escolha")
     FPDSAoMudarEscolha AoMudarEscolha;
+
+    // O jogador 0 voltou na escolha sem nada a desfazer: a tela volta ao menu.
+    UPROPERTY(BlueprintAssignable, Category = "Jogo|Escolha")
+    FPDSAoSairDaEscolha AoSairDaEscolha;
 
     // ── Fases ───────────────────────────────────────────────────────────────────────────
     // Abre o mapa da fase (coluna Mapa de Data/Fases.csv). Falso se a fase ou o mapa não existem na tabela.
@@ -852,12 +886,17 @@ private:
     PDS::Regras::FRolagem RolagemDosCreditos;
     // Nome e se é chefe, de Data/Lutadores.csv (a instância vive também no menu, sem o subsistema da luta).
     std::vector<PDS::Regras::FLutador> LutadoresDoBestiario;
+    const PDS::Regras::FLutador* AcharLutadorDaTabela(FName IdDoLutador) const;
     PDS::Regras::FEfeitoDoDia EfeitoDoDia;
     bool bDesafioDoDia = false;
     bool bDesafioDosQuatro = false;
     bool bFaseAvulsa = false;
     // Novo jogo começado: a fase 1 abre com o prólogo (não vai para o salvo: continuar não repete).
     bool bPrologoPendente = false;
+    // O Novo jogo só vale ao começar a luta: quem volta da escolha para o menu não perde a volta salva nem a dificuldade.
+    bool bNovoJogoPendente = false;
+    bool bMestreDoNovoJogo = false;
+    PDS::Regras::ENivelDeDificuldade NivelDoNovoJogo = PDS::Regras::ENivelDeDificuldade::Normal;
     float TempoJogadoQueSobra = 0.f;     // fração de segundo ainda não somada
     static PDS::Regras::FData Hoje();
     // O dia em que o desafio abriu: a partida que passa da meia-noite conta no dia dos modificadores que teve.
@@ -872,7 +911,31 @@ private:
     PDS::Regras::FEscolha Escolha;
     PDS::Regras::FJogadorSalvo Salvos[PDS::Regras::MaximoDeJogadores];
     bool bTemSalvo[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };
+    // O que cada um trouxe para a fase que acabou de ser vencida: recomeçá-la pela pausa, na espera da próxima, volta
+    // a isto, e não ao que tinham na saída (senão os pontos e o recorde inflam a cada volta).
+    PDS::Regras::FJogadorSalvo SalvosDaEntrada[PDS::Regras::MaximoDeJogadores];
+    bool bTemSalvoDaEntrada[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };
+    int32 FaseVencidaAgora = 0;
     bool bTecladoDividido = false;
+    // Como o teclado e os controles se repartem nesta partida (no PC).
+    PDS::Regras::EArranjoDosControles Arranjo = PDS::Regras::EArranjoDosControles::ControleNoUm;
+    PDS::Regras::EArranjoDosControles ArranjoAgora() const;
+    bool PodeJogarCom(int32 Jogador, bool bNovatoNoControleZero) const;
+    bool EntrarJogadorCom(int32 Jogador, bool bNovatoNoControleZero);
+    mutable int32 ControlesNoLog = -1;
+    // O ouvido das teclas (FPDSOuvidoDasTeclas, um pré-processador de entrada do Slate) e o que ele anota do usuário
+    // 0, que no PC junta o teclado e o controle 0: quando o teclado e o controle 0 foram usados por último (o Start
+    // do controle não conta: é com ele que quem chega entra).
+    TSharedPtr<IInputProcessor> Ouvido;
+    double UltimaTeclaDoTeclado = 0.0;
+    double UltimoUsoDoControleZero = 0.0;
+    bool UmEstaNoTeclado() const { return UltimaTeclaDoTeclado > UltimoUsoDoControleZero; }
+    // A tela da escolha está aberta (de PrepararEscolha até ComecarLuta, IrParaMenu ou a volta do jogador 0).
+    bool bEscolhaAberta = false;
+    bool bEixoDaEscolhaInclinado[PDS::Regras::MaximoDeJogadores] = { false, false, false, false };
+    // O jogador que joga com este aparelho na escolha (-1: ninguém).
+    int32 JogadorDoAparelho(int32 Usuario, bool bDoControle, bool bDoWasd) const;
+    bool ComandarEscolha(int32 Jogador, PDS::Regras::EComandoDaEscolha Comando, bool bNovatoNoControleZero);
     int32 FaseDeInicio = 1;
     int32 FaseAtual = 0;
     int32 ProximaFase = 0;

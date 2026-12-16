@@ -73,6 +73,16 @@ APDSDiretorDaFase::APDSDiretorDaFase()
 void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
+    // Mapa aberto como outra fase (a cópia provisória do pátio sem trocar o Fase do diretor): sem o aviso, a fase não
+    // traz o que os monges levaram, usa as ondas da outra e, vencida, reabre a mesma para sempre.
+    if (const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        if (!bSobrevivencia && Instancia->GetFaseAtual() > 0 && Instancia->GetFaseAtual() != Fase)
+        {
+            UE_LOG(LogPunhos, Error, TEXT("%s: o diretor está com Fase = %d, mas o jogo abriu este mapa como a fase %d. Acertar o Fase no BP_DiretorDaFase do mapa."),
+                *GetNameSafe(this), Fase, Instancia->GetFaseAtual());
+        }
+    }
     bTabelasOk = LerTabelas();
     LerTrechosDaCamera();
     if (bTabelasOk && bSobrevivencia)
@@ -189,6 +199,11 @@ FText APDSDiretorDaFase::GetNomeDeQuemFala(FName Quem) const
 bool APDSDiretorDaFase::TocarMomento(EMomentoDaCena Momento, EDepoisDaHistoria Depois)
 {
     if (!bTocarCenas || bNaHistoria || Continuar.Aberto)
+    {
+        return false;
+    }
+    // Sem tela de falas ligada (antes do PC-27), a cena pararia os monges por 20 s sem nada na tela: segue a luta.
+    if (!AoFala.IsBound() && !AoComecarCena.IsBound())
     {
         return false;
     }

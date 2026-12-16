@@ -150,7 +150,8 @@ struct FEscolha
 
 void MudarMonge(FEscolha& Escolha, int Jogador, int Passo);     // Passo +1 ou -1, dá a volta
 void ConfirmarMonge(FEscolha& Escolha, int Jogador);
-// Entra no monge seguinte ao de quem entrou por último (com 2 monges: Long, Shen, Long, Shen).
+// Entra no monge seguinte ao do jogador de número menor mais próximo que já está dentro (com 2 monges e todos entrando
+// em ordem: Long, Shen, Long, Shen).
 void EntrarJogador(FEscolha& Escolha, int Jogador);
 // Voltar de um jogador: desfaz a confirmação dele, senão ele sai. Falso só para o jogador 1 sem nada a desfazer
 // (a tela volta ao menu).
@@ -181,6 +182,14 @@ std::string MongeDoJogador(const FEscolha& Escolha, int Jogador);
 // como no protótipo: jogador 1 nas setas, jogador 2 no WASD (e o J do WASD o faz entrar). Os controles vão em ordem.
 enum class ETeclado { Nenhum, Inteiro, Setas, Wasd };
 
+// Como o PC reparte o teclado e os controles numa partida.
+enum class EArranjoDosControles
+{
+    Dividido,           // sem controle: o 1 nas setas, o 2 no WASD; ninguém mais
+    ControleNoUm,       // o 1 com o teclado e o controle 0; o jogador N com o controle N-1
+    TecladoSozinho,     // o 1 só no teclado; o jogador N com o controle N-2 (quem pegou o controle do 1 é o 2)
+};
+
 struct FControleDoJogador
 {
     ETeclado Teclado = ETeclado::Nenhum;
@@ -195,7 +204,12 @@ struct FDistribuicao
     bool ControlesDepoisDoTeclado = false;
 };
 
-FDistribuicao DistribuirControles(int Controles, int Jogadores);
+FDistribuicao DistribuirControles(int Controles, int Jogadores, EArranjoDosControles Arranjo);
+// O arranjo com Dentro jogadores já na partida. Com o 1 sozinho, sai dos controles conectados: nenhum, dividido; algum,
+// o controle 0 com o 1. Quem chega com o controle 0 enquanto o 1 joga no teclado (NovatoNoControleZero) entra como 2,
+// e o teclado fica sozinho com o 1. Com dois ou mais dentro, fica o de Antes: uma fase nova ou um controle que liga ou
+// cai não troca ninguém de aparelho no meio da partida.
+EArranjoDosControles ArranjoDosControles(int Controles, int Dentro, EArranjoDosControles Antes, bool NovatoNoControleZero);
 // Nos consoles não há teclado, e cada controle está ligado a um usuário da plataforma, que entra e sai: o jogador i
 // joga com o controle do usuário dele, se houver (ComControle[i]); os ids não precisam ser seguidos.
 FDistribuicao DistribuirControlesNoConsole(const std::vector<bool>& ComControle, int Jogadores);

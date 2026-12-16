@@ -63,6 +63,21 @@ void VoltarAoPadrao(FTeclas& Teclas, EPerfilDeTeclas Perfil);
 bool ConfirmarFicaADireita(const std::string& TeclaDeConfirmarDaPlataforma);
 std::string TeclaDoMenuNaPlataforma(const std::string& Tecla, bool bConfirmarADireita);
 
+// A tela da escolha ouve cada aparelho por conta própria: no menu não há um jogador da Unreal para cada controle.
+// Confirmar faz entrar quem está fora e confirma o monge de quem está dentro; Voltar desfaz; os lados trocam o monge,
+// cima e baixo o traje.
+enum class EComandoDaEscolha { Nenhum, Confirmar, Voltar, Esquerda, Direita, TrajeAcima, TrajeAbaixo };
+
+struct FTeclaNaEscolha
+{
+    EComandoDaEscolha Comando = EComandoDaEscolha::Nenhum;
+    bool DoWasd = false;        // do lado do WASD (é do jogador 2 quando o teclado está dividido)
+};
+
+// Controle: Start e o de confirmar da plataforma confirmam, o de voltar volta, o direcional anda. Teclado: Enter e
+// espaço confirmam, Esc e Backspace voltam, as setas andam; do lado do WASD, J confirma, K volta, WASD anda.
+FTeclaNaEscolha TeclaNaEscolha(const std::string& Tecla, bool bConfirmarADireita);
+
 // As colunas da tela de trocar os botões: no PC, o controle e os três jeitos de teclado; no console, só o controle.
 std::vector<EPerfilDeTeclas> PerfisNasOpcoes(bool bTemTeclado);
 

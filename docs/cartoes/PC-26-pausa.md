@@ -22,7 +22,8 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
 2. Assets de entrada: `IA_Pausar` (Start, Esc), `IA_NavegarNaPausa` (eixo: analógico e direcional para cima e para
    baixo, setas), `IA_ConfirmarNaPausa` (A, Enter), `IA_VoltarNaPausa` (B, Backspace), todos com **Trigger when
    Paused** ligado, no mapa dos monges; ligar no `BP_ControleDoJogador`. Junto, `IA_Mudo` (M) em `AcaoMudo`, também
-   com Trigger when Paused, no mapa dos monges e no de quem está fora (para valer no menu também).
+   com Trigger when Paused, no mapa dos monges e no de quem está fora (para valer no menu também). No teclado
+   dividido o mapa dos monges não entra: as mesmas ações vão também no `IMC_Setas` (PC-10, passo 3).
 3. `WBP_Pausa`: fundo escurecido com a luta parada atrás, os itens (6 desde o PC-64, na ordem do `GetItemDaPausa`), o marcador no item do `GetItemDaPausa`, a
    pergunta quando `EstaPerguntando`, e "Pausado pelo jogador N" (cor do jogador). Escuta `AoMudarPausa`. No
    `AoAbrirOpcoesNaPausa`, abre o `WBP_Opcoes` por cima e, ao fechar, chama `FecharOpcoesDaPausa`.

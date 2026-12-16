@@ -39,9 +39,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Luta")
     TMap<FName, TSubclassOf<APDSLutador>> Monges;
 
-    // Entra no meio da fase (0 a 3). Falso se já está dentro ou não tem com o que jogar.
+    // Entra no meio da fase (0 a 3). Falso se já está dentro ou não tem com o que jogar. Com a tela "CONTINUAR?"
+    // aberta, quem entra traz todos de volta (o Start de qualquer um continua).
     UFUNCTION(BlueprintCallable, Category = "Luta")
     bool EntrarNaLuta(int32 Jogador);
+
+    // O Start do controle 0 chegou ao jogador 0, que está sozinho e jogando no teclado (só no PC): é quem chegou e
+    // pegou o controle, e entra como jogador 1 (UPDSInstanciaDoJogo::PodeEntrarNoControleDoUm). Falso: é a pausa.
+    bool EntrarNoControleDoUm();
 
     // ── Pausa (Nucleo/PDSPausa.h) ────────────────────────────────────────────────────────
     UPROPERTY(BlueprintAssignable, Category = "Luta|Pausa")
@@ -114,6 +119,8 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;
     virtual UClass* GetDefaultPawnClassForController_Implementation(AController* Controle) override;
     virtual bool PlayerCanRestart_Implementation(APlayerController* Jogador) override;
+    // Um PlayerStart por jogador (Player Start Tag 1 a 4): os 4 não nascem um dentro do outro. Sem eles, o de sempre.
+    virtual AActor* ChoosePlayerStart_Implementation(AController* Jogador) override;
 
     // Desligue para ensaiar com outra janela na frente.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Luta|Pausa")
@@ -123,6 +130,7 @@ private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);
     // Cada lutador com controle de jogador local religa os mapas (a divisão do teclado mudou).
     void RefazerMapasDosLutadores();
+    bool EntrarNaLutaCom(int32 Jogador, bool bNoControleDoUm);
 
     // Modo foto: a câmera do diretor da fase, solta. O que ela tinha antes volta ao fechar.
     void SoltarCameraDaFoto();

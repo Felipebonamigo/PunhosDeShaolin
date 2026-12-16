@@ -824,9 +824,12 @@ void Progresso()
     CONFERIR(P.FaseAlcancada == UltimaFase);
     CONFERIR(!RegistrarRecorde(P, 100));
     CONFERIR(RegistrarRecorde(P, 200000) && P.Recorde == 200000);
+    P.Teclas.Perfis[0].Mudado = true;
+    P.Teclas.Perfis[0].Tecla[0] = "K";
     ApagarProgresso(P);
     CONFERIR(P.FaseAlcancada == 1 && P.Recorde == 0 && P.Estatisticas.Finalizacoes == 0);
     CONFERIR(!P.Opcoes.Tremor && P.Opcoes.Qualidade == EQualidade::Media);
+    CONFERIR(P.Teclas.Perfis[0].Mudado && P.Teclas.Perfis[0].Tecla[0] == "K");     // os botões trocados ficam
 
     PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Facil).Vida, 0.7f);
     PERTO(DificuldadeDoNivel(ENivelDeDificuldade::Dificil).Dano, 1.4f);
@@ -919,28 +922,63 @@ void Escolha()
 void Controles()
 {
     CasoAtual = "controles de até 4 jogadores";
+    using A = EArranjoDosControles;
     // Sozinho: teclado e o controle 0.
-    FDistribuicao D = DistribuirControles(1, 1);
+    FDistribuicao D = DistribuirControles(1, 1, A::ControleNoUm);
     CONFERIR(D.Jogadores.size() == 1 && D.Jogadores[0].Teclado == ETeclado::Inteiro && D.Jogadores[0].Controle == 0);
     CONFERIR(!D.ControlesDepoisDoTeclado);
     // Sem controle o teclado já começa dividido, mesmo sozinho; dois sem controle: um em cada metade.
-    D = DistribuirControles(0, 1);
+    D = DistribuirControles(0, 1, A::Dividido);
     CONFERIR(D.Jogadores[0].Teclado == ETeclado::Setas && D.Jogadores[0].Pode);
-    D = DistribuirControles(0, 2);
+    D = DistribuirControles(0, 2, A::Dividido);
     CONFERIR(D.Jogadores[0].Teclado == ETeclado::Setas && D.Jogadores[1].Teclado == ETeclado::Wasd);
     CONFERIR(D.Jogadores[0].Pode && D.Jogadores[1].Pode);
-    // Dois com um controle: o 1 no teclado, o 2 no controle 0.
-    D = DistribuirControles(1, 2);
+    // Dividido, um controle ligado depois não dá lugar a um terceiro (espera a próxima partida).
+    D = DistribuirControles(2, 3, A::Dividido);
+    CONFERIR(!D.ControlesDepoisDoTeclado && D.Jogadores[1].Teclado == ETeclado::Wasd && !D.Jogadores[2].Pode);
+    // Dois com um controle e o 1 no teclado: o 2 no controle 0.
+    D = DistribuirControles(1, 2, A::TecladoSozinho);
     CONFERIR(D.ControlesDepoisDoTeclado && D.Jogadores[0].Controle == -1 && D.Jogadores[1].Controle == 0);
-    // Quatro com três controles; com quatro, cada um o seu.
-    D = DistribuirControles(3, 4);
+    CONFERIR(D.Jogadores[0].Teclado == ETeclado::Inteiro && D.Jogadores[1].Pode);
+    // Dois com um controle e o controle com o 1: o 2 não tem com o que jogar.
+    D = DistribuirControles(1, 2, A::ControleNoUm);
+    CONFERIR(D.Jogadores[0].Controle == 0 && !D.Jogadores[1].Pode);
+    // Quatro com três controles e o 1 no teclado; com quatro controles e o controle com o 1, cada um o seu.
+    D = DistribuirControles(3, 4, A::TecladoSozinho);
     CONFERIR(D.Jogadores[3].Controle == 2 && D.Jogadores[3].Pode);
-    D = DistribuirControles(4, 4);
+    D = DistribuirControles(4, 4, A::ControleNoUm);
     CONFERIR(!D.ControlesDepoisDoTeclado && D.Jogadores[0].Controle == 0 && D.Jogadores[3].Controle == 3);
     // Faltando controle, o último não pode.
-    D = DistribuirControles(1, 3);
+    D = DistribuirControles(1, 3, A::TecladoSozinho);
     CONFERIR(D.Jogadores[1].Pode && !D.Jogadores[2].Pode);
-    CONFERIR(DistribuirControles(9, 9).Jogadores.size() == 4);
+    CONFERIR(DistribuirControles(9, 9, A::ControleNoUm).Jogadores.size() == 4);
+    // O arranjo: sozinho, ele segue os controles; quem pega o controle 0 do 1 que joga no teclado vira o 2.
+    CONFERIR(ArranjoDosControles(0, 1, A::ControleNoUm, false) == A::Dividido);
+    CONFERIR(ArranjoDosControles(1, 1, A::Dividido, false) == A::ControleNoUm);
+    CONFERIR(ArranjoDosControles(2, 1, A::TecladoSozinho, false) == A::ControleNoUm);   // o 2 saiu: o 1 volta ao controle
+    CONFERIR(ArranjoDosControles(1, 1, A::ControleNoUm, true) == A::TecladoSozinho);
+    CONFERIR(ArranjoDosControles(0, 1, A::ControleNoUm, true) == A::Dividido);          // sem controle não há novato nele
+    // Com dois ou mais dentro, ninguém troca de aparelho: nem fase nova, nem controle que liga ou cai.
+    CONFERIR(ArranjoDosControles(2, 2, A::TecladoSozinho, false) == A::TecladoSozinho);
+    CONFERIR(ArranjoDosControles(1, 2, A::Dividido, false) == A::Dividido);
+    CONFERIR(ArranjoDosControles(0, 3, A::ControleNoUm, false) == A::ControleNoUm);
+    CONFERIR(ArranjoDosControles(1, 2, A::ControleNoUm, true) == A::ControleNoUm);      // novato só com o 1 sozinho
+    // A tela da escolha: cada aparelho lido por conta própria.
+    CONFERIR(TeclaNaEscolha("Gamepad_Special_Right", false).Comando == EComandoDaEscolha::Confirmar);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Bottom", false).Comando == EComandoDaEscolha::Confirmar);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Right", false).Comando == EComandoDaEscolha::Voltar);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Right", true).Comando == EComandoDaEscolha::Confirmar);  // Nintendo
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Bottom", true).Comando == EComandoDaEscolha::Voltar);
+    CONFERIR(TeclaNaEscolha("Gamepad_DPad_Left", false).Comando == EComandoDaEscolha::Esquerda);
+    CONFERIR(TeclaNaEscolha("Gamepad_DPad_Down", false).Comando == EComandoDaEscolha::TrajeAbaixo);
+    CONFERIR(TeclaNaEscolha("Gamepad_FaceButton_Top", false).Comando == EComandoDaEscolha::Nenhum);
+    CONFERIR(TeclaNaEscolha("Enter", false).Comando == EComandoDaEscolha::Confirmar && !TeclaNaEscolha("Enter", false).DoWasd);
+    CONFERIR(TeclaNaEscolha("Escape", false).Comando == EComandoDaEscolha::Voltar);
+    CONFERIR(TeclaNaEscolha("Right", false).Comando == EComandoDaEscolha::Direita);
+    CONFERIR(TeclaNaEscolha("J", false).Comando == EComandoDaEscolha::Confirmar && TeclaNaEscolha("J", false).DoWasd);
+    CONFERIR(TeclaNaEscolha("A", false).Comando == EComandoDaEscolha::Esquerda && TeclaNaEscolha("A", false).DoWasd);
+    CONFERIR(TeclaNaEscolha("K", true).Comando == EComandoDaEscolha::Voltar);
+    CONFERIR(TeclaNaEscolha("Q", false).Comando == EComandoDaEscolha::Nenhum && !TeclaNaEscolha("Q", false).DoWasd);
     // Console: sem teclado; cada jogador com o controle do usuário dele, mesmo com buraco (o 2 caiu).
     D = DistribuirControlesNoConsole({true, false, true}, 3);
     CONFERIR(!D.ControlesDepoisDoTeclado && D.Jogadores.size() == 3);

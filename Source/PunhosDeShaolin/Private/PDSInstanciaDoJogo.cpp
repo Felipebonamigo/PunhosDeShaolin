@@ -11,6 +11,8 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameMapsSettings.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "GameFramework/GameUserSettings.h"
@@ -79,9 +81,51 @@ int NoNucleo(int32 Jogador)
 }
 } // namespace
 
+namespace
+{
+// Ouve as teclas, os controles e os cliques antes da interface e do jogo, e passa à instância: a tela da escolha ouve
+// cada aparelho por aqui, e a instância anota se o jogador 0 está no teclado ou no controle 0.
+class FPDSOuvidoDasTeclas final : public IInputProcessor
+{
+public:
+    explicit FPDSOuvidoDasTeclas(UPDSInstanciaDoJogo* Dona) : Instancia(Dona) {}
+
+    virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override {}
+
+    virtual bool HandleKeyDownEvent(FSlateApplication& SlateApp, const FKeyEvent& InKeyEvent) override
+    {
+        UPDSInstanciaDoJogo* Dona = Instancia.Get();
+        return Dona && Dona->OuviuTecla(InKeyEvent);
+    }
+
+    virtual bool HandleAnalogInputEvent(FSlateApplication& SlateApp, const FAnalogInputEvent& InAnalogInputEvent) override
+    {
+        UPDSInstanciaDoJogo* Dona = Instancia.Get();
+        return Dona && Dona->OuviuEixo(InAnalogInputEvent);
+    }
+
+    virtual bool HandleMouseButtonDownEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
+    {
+        if (UPDSInstanciaDoJogo* Dona = Instancia.Get())
+        {
+            Dona->OuviuClique();
+        }
+        return false;
+    }
+
+private:
+    TWeakObjectPtr<UPDSInstanciaDoJogo> Instancia;
+};
+} // namespace
+
 void UPDSInstanciaDoJogo::Init()
 {
     Super::Init();
+    if (FSlateApplication::IsInitialized())
+    {
+        Ouvido = MakeShared<FPDSOuvidoDasTeclas>(this);
+        FSlateApplication::Get().RegisterInputPreProcessor(Ouvido);
+    }
     // Sem salvo (primeira vez) o texto fica vazio e o núcleo devolve o progresso padrão, com as opções do perfil da
     // plataforma (no portátil, texto maior). Isto também escolhe o perfil e o põe no log logo na abertura.
     Progresso = ProgressoAoAbrir(LerTextoSalvo(LeituraDoSalvo), PerfilDeDesempenho());
@@ -628,20 +672,24 @@ void UPDSInstanciaDoJogo::PrepararEscolha(int32 Inicio)
     Escolha = FEscolha();
     FaseDeInicio = Inicio;
     bPrologoPendente = false;     // só o Novo jogo liga (depois desta chamada)
+    bNovoJogoPendente = false;
+    FaseVencidaAgora = 0;
     bFaseAvulsa = false;
     for (bool& Tem : bTemSalvo) { Tem = false; }
     bVenceu = false;
+    bEscolhaAberta = true;
+    for (bool& Inclinado : bEixoDaEscolhaInclinado) { Inclinado = false; }
     AplicarControles();
     AoMudarEscolha.Broadcast();
 }
 
 void UPDSInstanciaDoJogo::NovoJogo(EPDSDificuldade Nivel, bool bCaminhoDoMestre)
 {
-    Progresso.Dificuldade = ParaNivel(Nivel);
-    ComecarVolta(Progresso, bCaminhoDoMestre);
-    ExperienciaDaUltimaFase = 0;
-    Salvar();
+    // A dificuldade e a volta nova só se gravam no ComecarLuta: voltar da escolha ao menu não apaga a volta salva.
     PrepararEscolha(1);
+    NivelDoNovoJogo = ParaNivel(Nivel);
+    bMestreDoNovoJogo = bCaminhoDoMestre;
+    bNovoJogoPendente = true;
     bPrologoPendente = true;
 }
 
@@ -758,14 +806,25 @@ void UPDSInstanciaDoJogo::ConfirmarMonge(int32 Jogador)
 
 bool UPDSInstanciaDoJogo::EntrarJogador(int32 Jogador)
 {
+    return EntrarJogadorCom(Jogador, false);
+}
+
+bool UPDSInstanciaDoJogo::EntrarJogadorCom(int32 Jogador, bool bNovatoNoControleZero)
+{
     if (JogadorEntrou(Jogador))
     {
         return true;
     }
     // Precisa haver controle (ou teclado dividido) para ele, contando com ele dentro.
-    if (!PodeJogar(Jogador))
+    if (!PodeJogarCom(Jogador, bNovatoNoControleZero))
     {
         return false;
+    }
+    // O arranjo de quem entra (com o novato no controle 0, o teclado fica sozinho com o 0); depois, com dois ou mais
+    // dentro, o AplicarControles o mantém.
+    if (TemTecladoParaJogar())
+    {
+        Arranjo = ArranjoDosControles(GetControlesConectados(), JogadoresNaEscolha(Escolha), Arranjo, bNovatoNoControleZero);
     }
     PDS::Regras::EntrarJogador(Escolha, NoNucleo(Jogador));
     AplicarControles();
@@ -778,6 +837,11 @@ bool UPDSInstanciaDoJogo::VoltarNaEscolha(int32 Jogador)
     const bool bFica = PDS::Regras::VoltarNaEscolha(Escolha, NoNucleo(Jogador));
     AplicarControles();
     AoMudarEscolha.Broadcast();
+    if (!bFica)
+    {
+        bEscolhaAberta = false;
+        AoSairDaEscolha.Broadcast();
+    }
     return bFica;
 }
 
@@ -791,9 +855,13 @@ int32 UPDSInstanciaDoJogo::GetJogadoresNaEscolha() const
     return JogadoresNaEscolha(Escolha);
 }
 
-bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador)
+bool UPDSInstanciaDoJogo::EntrarNaLuta(int32 Jogador, bool bNoControleDoUm)
 {
-    if (!EntrarJogador(Jogador))
+    if (bNoControleDoUm && (Jogador != 1 || !PodeEntrarNoControleDoUm()))
+    {
+        return false;
+    }
+    if (!EntrarJogadorCom(Jogador, bNoControleDoUm))
     {
         return false;
     }
@@ -873,9 +941,31 @@ int32 UPDSInstanciaDoJogo::GetControlesConectados() const
     Mapa.GetAllConnectedInputDevices(Aparelhos);
     const FInputDeviceId Padrao = Mapa.GetDefaultInputDevice();
     int32 Controles = 0;
+    // No Windows o controle N costuma ficar com o aparelho N e o usuário N: o controle 0 divide o aparelho 0 com o
+    // teclado e não entra na conta acima. Se todo aparelho conectado segue essa regra e há controle ligado, ele conta.
+    bool bIdsDosUsuarios = true;
     for (const FInputDeviceId& Aparelho : Aparelhos)
     {
-        Controles += Aparelho != Padrao ? 1 : 0;
+        if (Aparelho == Padrao)
+        {
+            continue;
+        }
+        ++Controles;
+        const int32 IndiceDoDono = FPlatformMisc::GetUserIndexForPlatformUser(Mapa.GetUserForInputDevice(Aparelho));
+        bIdsDosUsuarios = bIdsDosUsuarios && IndiceDoDono == Aparelho.GetId();
+    }
+    const int32 ForaOPadrao = Controles;
+    const bool bAlgumControle = FSlateApplication::IsInitialized() && FSlateApplication::Get().IsGamepadAttached();
+    if (bIdsDosUsuarios && bAlgumControle)
+    {
+        ++Controles;
+    }
+    // A conta vai ao log quando muda: no PC, conferir com 0, 1 e 2 controles (PC-10).
+    if (Controles != ControlesNoLog)
+    {
+        ControlesNoLog = Controles;
+        UE_LOG(LogPunhos, Log, TEXT("Controles conectados: %d (aparelhos fora o padrão: %d; ids iguais aos dos usuários: %s; algum controle ligado: %s)."),
+            Controles, ForaOPadrao, bIdsDosUsuarios ? TEXT("sim") : TEXT("não"), bAlgumControle ? TEXT("sim") : TEXT("não"));
     }
     return Controles;
 }
@@ -902,15 +992,25 @@ std::vector<bool> UPDSInstanciaDoJogo::JogadoresComControle() const
     return ComControle;
 }
 
-FDistribuicao UPDSInstanciaDoJogo::Distribuir(int32 Jogadores) const
+FDistribuicao UPDSInstanciaDoJogo::Distribuir(int32 Jogadores, EArranjoDosControles Com) const
 {
-    return TemTecladoParaJogar() ? DistribuirControles(GetControlesConectados(), Jogadores)
+    return TemTecladoParaJogar() ? DistribuirControles(GetControlesConectados(), Jogadores, Com)
                                  : DistribuirControlesNoConsole(JogadoresComControle(), Jogadores);
+}
+
+EArranjoDosControles UPDSInstanciaDoJogo::ArranjoAgora() const
+{
+    return ArranjoDosControles(GetControlesConectados(), JogadoresNaEscolha(Escolha), Arranjo, false);
 }
 
 void UPDSInstanciaDoJogo::AplicarControles()
 {
-    const FDistribuicao Distribuicao = Distribuir(JogadoresNaEscolha(Escolha));
+    // Com o 0 sozinho o arranjo segue os controles conectados; com mais gente, fica o da partida (regra do núcleo).
+    if (TemTecladoParaJogar())
+    {
+        Arranjo = ArranjoAgora();
+    }
+    const FDistribuicao Distribuicao = Distribuir(JogadoresNaEscolha(Escolha), Arranjo);
     bTecladoDividido = !Distribuicao.Jogadores.empty() && Distribuicao.Jogadores[0].Teclado == ETeclado::Setas;
     // "Skip Assigning Gamepad to Player 1": o controle 0 vai para o jogador 1 (o teclado fica sozinho com o 0).
     GetMutableDefault<UGameMapsSettings>()->bOffsetPlayerGamepadIds = Distribuicao.ControlesDepoisDoTeclado;
@@ -921,10 +1021,173 @@ void UPDSInstanciaDoJogo::AplicarControles()
 
 bool UPDSInstanciaDoJogo::PodeJogar(int32 Jogador) const
 {
-    const int32 Contando = JogadorEntrou(Jogador) ? JogadoresNaEscolha(Escolha) : JogadoresNaEscolha(Escolha) + 1;
-    const FDistribuicao Distribuicao = Distribuir(FMath::Max(Contando, Jogador + 1));
+    return PodeJogarCom(Jogador, false);
+}
+
+bool UPDSInstanciaDoJogo::PodeJogarCom(int32 Jogador, bool bNovatoNoControleZero) const
+{
+    const int32 Dentro = JogadoresNaEscolha(Escolha);
+    const int32 Contando = JogadorEntrou(Jogador) ? Dentro : Dentro + 1;
+    const EArranjoDosControles Com = TemTecladoParaJogar()
+        ? ArranjoDosControles(GetControlesConectados(), Dentro, Arranjo, bNovatoNoControleZero) : Arranjo;
+    const FDistribuicao Distribuicao = Distribuir(FMath::Max(Contando, Jogador + 1), Com);
     return Jogador >= 0 && static_cast<size_t>(Jogador) < Distribuicao.Jogadores.size()
         && Distribuicao.Jogadores[static_cast<size_t>(Jogador)].Pode;
+}
+
+bool UPDSInstanciaDoJogo::PodeEntrarNoControleDoUm() const
+{
+    return TemTecladoParaJogar() && UmEstaNoTeclado() && JogadoresNaEscolha(Escolha) == 1 && JogadorEntrou(0)
+        && !JogadorEntrou(1) && ArranjoAgora() == EArranjoDosControles::ControleNoUm;
+}
+
+int32 UPDSInstanciaDoJogo::GetJogadorDoAparelhoQueCaiu(FPlatformUserId Usuario) const
+{
+    if (!TemTecladoParaJogar())
+    {
+        return -1;
+    }
+    // No PC, o controle N é do usuário N; o jogador que joga com ele sai da distribuição da partida.
+    const int32 Controle = FPlatformMisc::GetUserIndexForPlatformUser(Usuario);
+    for (int32 Jogador = 0; Jogador < static_cast<int32>(DistribuicaoDosControles.Jogadores.size()); ++Jogador)
+    {
+        if (DistribuicaoDosControles.Jogadores[static_cast<size_t>(Jogador)].Controle == Controle)
+        {
+            return Jogador;
+        }
+    }
+    return -1;
+}
+
+// ── O ouvido das teclas ──────────────────────────────────────────────────────────────────
+
+int32 UPDSInstanciaDoJogo::JogadorDoAparelho(int32 Usuario, bool bDoControle, bool bDoWasd) const
+{
+    if (!TemTecladoParaJogar())
+    {
+        // No console cada controle é de um usuário, e o jogador N é o usuário N (DistribuirControlesNoConsole).
+        return Usuario >= 0 && Usuario < PDS::Regras::MaximoDeJogadores ? Usuario : -1;
+    }
+    const EArranjoDosControles Agora = ArranjoAgora();
+    if (!bDoControle)
+    {
+        return Agora == EArranjoDosControles::Dividido && bDoWasd ? 1 : 0;
+    }
+    if (Agora == EArranjoDosControles::Dividido)
+    {
+        return -1;      // os dois no teclado: controle ligado depois espera a próxima partida
+    }
+    const int32 Jogador = Usuario + (Agora == EArranjoDosControles::TecladoSozinho ? 1 : 0);
+    return Usuario >= 0 && Jogador < PDS::Regras::MaximoDeJogadores ? Jogador : -1;
+}
+
+bool UPDSInstanciaDoJogo::OuviuTecla(const FKeyEvent& Evento)
+{
+    const FKey Tecla = Evento.GetKey();
+    const bool bDoControle = Tecla.IsGamepadKey();
+    const int32 Usuario = static_cast<int32>(Evento.GetUserIndex());
+    FTeclaNaEscolha Lida;
+    if (bEscolhaAberta && !Evento.IsRepeat())
+    {
+        Lida = TeclaNaEscolha(TCHAR_TO_UTF8(*Tecla.GetFName().ToString()), TeclasFixas.ConfirmarADireita);
+    }
+    // Quem chega e confirma no controle 0, com o 0 no teclado: vale o que o 0 usava antes desta tecla.
+    const bool bNovato = bDoControle && Usuario == 0 && Lida.Comando == EComandoDaEscolha::Confirmar
+        && PodeEntrarNoControleDoUm();
+    if (Usuario == 0)
+    {
+        const double Agora = FPlatformTime::Seconds();
+        if (!bDoControle)
+        {
+            UltimaTeclaDoTeclado = Agora;
+        }
+        else if (Tecla != EKeys::Gamepad_Special_Right)
+        {
+            UltimoUsoDoControleZero = Agora;
+        }
+    }
+    if (Lida.Comando == EComandoDaEscolha::Nenhum)
+    {
+        return false;
+    }
+    return ComandarEscolha(bNovato ? 1 : JogadorDoAparelho(Usuario, bDoControle, Lida.DoWasd), Lida.Comando, bNovato);
+}
+
+bool UPDSInstanciaDoJogo::OuviuEixo(const FAnalogInputEvent& Evento)
+{
+    const FKey Tecla = Evento.GetKey();
+    const int32 Usuario = static_cast<int32>(Evento.GetUserIndex());
+    const float Valor = Evento.GetAnalogValue();
+    if (Usuario == 0 && Tecla.IsGamepadKey() && FMath::Abs(Valor) >= 0.5f)
+    {
+        UltimoUsoDoControleZero = FPlatformTime::Seconds();
+    }
+    if (!bEscolhaAberta || Tecla != EKeys::Gamepad_LeftX || Usuario < 0 || Usuario >= PDS::Regras::MaximoDeJogadores)
+    {
+        return false;
+    }
+    // O analógico troca o monge uma vez por inclinada: precisa voltar ao meio para trocar de novo.
+    bool& Inclinado = bEixoDaEscolhaInclinado[Usuario];
+    if (FMath::Abs(Valor) < 0.3f)
+    {
+        Inclinado = false;
+        return false;
+    }
+    if (Inclinado || FMath::Abs(Valor) < 0.6f)
+    {
+        return false;
+    }
+    Inclinado = true;
+    return ComandarEscolha(JogadorDoAparelho(Usuario, true, false),
+        Valor > 0.f ? EComandoDaEscolha::Direita : EComandoDaEscolha::Esquerda, false);
+}
+
+void UPDSInstanciaDoJogo::OuviuClique()
+{
+    UltimaTeclaDoTeclado = FPlatformTime::Seconds();
+}
+
+bool UPDSInstanciaDoJogo::ComandarEscolha(int32 Jogador, EComandoDaEscolha Comando, bool bNovatoNoControleZero)
+{
+    if (Jogador < 0 || Jogador >= PDS::Regras::MaximoDeJogadores)
+    {
+        return false;
+    }
+    if (Comando == EComandoDaEscolha::Confirmar)
+    {
+        // Quem está fora entra; quem está dentro confirma o monge.
+        if (!JogadorEntrou(Jogador))
+        {
+            EntrarJogadorCom(Jogador, bNovatoNoControleZero);
+        }
+        else
+        {
+            ConfirmarMonge(Jogador);
+        }
+        return true;
+    }
+    if (Comando == EComandoDaEscolha::Voltar)
+    {
+        if (JogadorEntrou(Jogador))
+        {
+            VoltarNaEscolha(Jogador);
+        }
+        return true;
+    }
+    // Trocar o monge e o traje: só quem está dentro e ainda não confirmou (as regras já ignoram o resto).
+    if (!JogadorEntrou(Jogador))
+    {
+        return true;
+    }
+    switch (Comando)
+    {
+    case EComandoDaEscolha::Esquerda:    MudarMonge(Jogador, -1); break;
+    case EComandoDaEscolha::Direita:     MudarMonge(Jogador, 1); break;
+    case EComandoDaEscolha::TrajeAcima:  MudarTraje(Jogador, -1); break;
+    case EComandoDaEscolha::TrajeAbaixo: MudarTraje(Jogador, 1); break;
+    default: break;
+    }
+    return true;
 }
 
 bool UPDSInstanciaDoJogo::EscolhaPronta() const
@@ -938,6 +1201,31 @@ FName UPDSInstanciaDoJogo::GetMonge(int32 Jogador) const
     return Monge.empty() ? NAME_None : FName(UTF8_TO_TCHAR(Monge.c_str()));
 }
 
+const FLutador* UPDSInstanciaDoJogo::AcharLutadorDaTabela(FName IdDoLutador) const
+{
+    const std::string Id(TCHAR_TO_UTF8(*IdDoLutador.ToString().ToLower()));
+    for (const FLutador& L : LutadoresDoBestiario)
+    {
+        if (L.Id == Id)
+        {
+            return &L;
+        }
+    }
+    return nullptr;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDoLutador(FName IdDoLutador) const
+{
+    const FLutador* L = AcharLutadorDaTabela(IdDoLutador);
+    return L ? FText::FromString(UTF8_TO_TCHAR(L->Nome.c_str())) : FText::GetEmpty();
+}
+
+FText UPDSInstanciaDoJogo::GetTituloDoLutador(FName IdDoLutador) const
+{
+    const FLutador* L = AcharLutadorDaTabela(IdDoLutador);
+    return L ? FText::FromString(UTF8_TO_TCHAR(L->Titulo.c_str())) : FText::GetEmpty();
+}
+
 bool UPDSInstanciaDoJogo::JogadorConfirmou(int32 Jogador) const
 {
     return JogadorEntrou(Jogador) && Escolha.Confirmou[Jogador];
@@ -948,6 +1236,15 @@ bool UPDSInstanciaDoJogo::ComecarLuta()
     if (!EscolhaPronta())
     {
         return false;
+    }
+    // A escolha fecha aqui, mesmo se a fase não abrir: o ouvido das teclas não pode ficar com o Enter do menu.
+    bEscolhaAberta = false;
+    if (bNovoJogoPendente)
+    {
+        bNovoJogoPendente = false;
+        Progresso.Dificuldade = NivelDoNovoJogo;
+        ComecarVolta(Progresso, bMestreDoNovoJogo);
+        ExperienciaDaUltimaFase = 0;
     }
     ++Progresso.Estatisticas.Partidas;
     Salvar();
@@ -977,6 +1274,17 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
         UE_LOG(LogPunhos, Error, TEXT("A fase %d não tem mapa em Data/Fases.csv."), Fase);
         return false;
     }
+    // Recomeçar a fase que acabou de ser vencida: cada um volta ao que trouxe para ela.
+    if (FaseVencidaAgora > 0 && Fase == FaseVencidaAgora && Fase == FaseAtual)
+    {
+        for (int32 i = 0; i < MaximoDeJogadores; ++i)
+        {
+            Salvos[i] = SalvosDaEntrada[i];
+            bTemSalvo[i] = bTemSalvoDaEntrada[i];
+        }
+        bVenceu = false;
+    }
+    FaseVencidaAgora = 0;
     FaseAtual = Fase;
     FecharIniciais();
     LimparMostrador(MostradorDeDicas);
@@ -989,6 +1297,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 void UPDSInstanciaDoJogo::IrParaMenu()
 {
     FaseAtual = 0;
+    bEscolhaAberta = false;
     bDesafioDoDia = false;
     bDesafioDosQuatro = false;
     bFaseAvulsa = false;
@@ -1052,6 +1361,12 @@ bool UPDSInstanciaDoJogo::RegistrarFaseConcluida(int32 Fase, const TArray<APDSLu
         SomarMedida(Progresso.Conquistas, "fasesSemMorrer", 1);
     }
 
+    for (int32 i = 0; i < MaximoDeJogadores; ++i)
+    {
+        SalvosDaEntrada[i] = Salvos[i];
+        bTemSalvoDaEntrada[i] = bTemSalvo[i];
+    }
+    FaseVencidaAgora = Fase;
     for (bool& Tem : bTemSalvo) { Tem = false; }
     for (int32 i = 0; i < Jogadores.Num() && i < MaximoDeJogadores; ++i)
     {
@@ -2039,6 +2354,8 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
 {
     FOpcoes& O = Progresso.Opcoes;
     const bool bSangueAntes = O.Sangue;
+    const bool bTelaCheiaAntes = O.TelaCheia;
+    const EQualidade QualidadeAntes = O.Qualidade;
     O.Musica = FMath::Clamp(Novas.Musica, 0.f, 1.f);
     O.Efeitos = FMath::Clamp(Novas.Efeitos, 0.f, 1.f);
     O.Tremor = Novas.bTremor;
@@ -2052,7 +2369,15 @@ void UPDSInstanciaDoJogo::DefinirOpcoes(const FPDSOpcoes& Novas)
     O.CameraLenta = Novas.bCameraLenta;
     O.Vibracao = FMath::Clamp(Novas.Vibracao, 0.f, 1.f);
     O.LegendasDeSom = Novas.bLegendasDeSom;
-    AplicarOpcoes();
+    // Arrastando a barra do volume, só o som muda: reaplicar a janela e a qualidade a cada passo engasga a tela.
+    if (O.TelaCheia != bTelaCheiaAntes || O.Qualidade != QualidadeAntes)
+    {
+        AplicarOpcoes();
+    }
+    else
+    {
+        AplicarSom();
+    }
     Salvar();
     // Desligou o sangue no meio da luta (pela pausa): o que já estava na tela some também.
     if (bSangueAntes && !O.Sangue)
@@ -2252,6 +2577,8 @@ void UPDSInstanciaDoJogo::SortearFraseDoCarregamento(int32 Fase, const FString& 
 
 void UPDSInstanciaDoJogo::QuandoComecarACarregar(const FString& Mapa)
 {
+    // Outro mapa abrindo: a tela da escolha ficou para trás (o ouvido das teclas para de comandá-la).
+    bEscolhaAberta = false;
     // No editor o MoviePlayer não roda; sem fase abrindo (o menu, o mapa recarregado à mão), sem tela.
     if (GIsEditor || !bMostrarCarregamento || !TelaDeCarregamento || !IsMoviePlayerEnabled())
     {
@@ -2281,6 +2608,11 @@ void UPDSInstanciaDoJogo::QuandoTerminarDeCarregar(UWorld* Mundo)
 
 void UPDSInstanciaDoJogo::Shutdown()
 {
+    if (Ouvido.IsValid() && FSlateApplication::IsInitialized())
+    {
+        FSlateApplication::Get().UnregisterInputPreProcessor(Ouvido);
+    }
+    Ouvido.Reset();
     FCoreUObjectDelegates::PreLoadMap.RemoveAll(this);
     FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
     PDS_AVISO_DE_IR_PARA_O_FUNDO().RemoveAll(this);

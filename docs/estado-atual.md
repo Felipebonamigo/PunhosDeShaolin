@@ -2,6 +2,17 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 16/12/2026: revisões do menu, da escolha e do jogo a quatro (PC-09 e PC-10)
+- Menu: o Novo jogo só grava ao começar a luta; recomeçar a fase recém-vencida volta ao que se trouxe; Apagar
+  progresso guarda as teclas; Opções só reaplicam tela e qualidade quando mudam; nome e título do monge para a
+  escolha; a fase abre com a entrada em "só jogo"; sem tela de falas, as cenas passam direto; log se o Fase do
+  diretor não bate com o mapa aberto.
+- Jogo a quatro: a escolha do menu ouve cada controle pela instância (antes só o jogador 1 conseguia agir lá). Novo
+  arranjo dos controles no núcleo: quem pega o controle do jogador 1, que joga no teclado, entra com Start; com dois
+  ou mais dentro, ninguém troca de aparelho até a partida acabar. Também: a conta do controle 0 no Windows, com log;
+  dono certo da pausa quando um controle cai; entrar no "CONTINUAR?" traz todos; um PlayerStart por jogador.
+- Cartões PC-09, PC-10, PC-17 e PC-26 atualizados (pausa no teclado dividido, HUD criada uma vez, conferências).
+
 ## 16/12/2026: pente-fino de compilação do que entrou na ponte desde 10/12
 - Três revisões só de compilação nas cerca de 1800 linhas novas (corpo, lutador e inimigo; combate e projéteis;
   sangue, som, diretor e subsistema). Nenhum erro certo. Corrigido o que dependia da sorte do cabeçalho

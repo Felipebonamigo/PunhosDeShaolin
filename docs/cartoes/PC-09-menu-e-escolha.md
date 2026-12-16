@@ -17,11 +17,23 @@ escolha do Shen, o começo da fase com o Shen dando a Tempestade do Bastão, e "
   entra com o próprio botão, já no outro monge; "Voltar" desfaz um passo de cada vez. Entre fases, cada jogador leva
   vidas, chi, pontos e pelo menos metade da vida.
 - `Data/Fases.csv` ganhou a coluna `Mapa` (L_Treino, L_Fase1_Patio, L_Fase2_Floresta, L_Fase3_Poco, L_Fase4_Torre).
-- `UPDSInstanciaDoJogo` (já em `Config/DefaultEngine.ini` como `GameInstanceClass`): lê e grava
-  `Saved/Progresso.txt`; `GetItensDoMenu`, `NovoJogo(dificuldade)`, `Continuar`, `Sair`, `ApagarProgresso`;
+- `UPDSInstanciaDoJogo` (já em `Config/DefaultEngine.ini` como `GameInstanceClass`): lê e grava o salvo
+  (`Saved/SaveGames/Progresso.sav`, com a cópia `ProgressoReserva.sav`); `GetItensDoMenu`, `NovoJogo(dificuldade)`,
+  `Continuar`, `Sair`, `ApagarProgresso`;
   escolha (`MudarMonge`, `ConfirmarMonge`, `EntrarJogador`, `VoltarNaEscolha`, `EscolhaPronta`, `ComecarLuta`,
-  `GetMonge`, evento `AoMudarEscolha`); `AbrirFase`, `IrParaMenu`, `IrParaProximaFase`, `ConsumirVitoria`;
-  `GetOpcoes`/`DefinirOpcoes` (aplica tela cheia, qualidade e volume, e grava). Jogador na tela: 0 e 1.
+  `GetMonge`, `GetNomeDoLutador`, `GetTituloDoLutador`, eventos `AoMudarEscolha` e `AoSairDaEscolha`); `AbrirFase`,
+  `IrParaMenu`, `IrParaProximaFase`, `ConsumirVitoria`; `GetOpcoes`/`DefinirOpcoes` (aplica tela cheia e qualidade
+  só quando mudam, o volume sempre, e grava). Jogadores 0 a 3.
+- A escolha ouve cada aparelho por conta própria (o menu não tem um jogador da Unreal para cada controle): de
+  `NovoJogo`, `Continuar` ou `EscolherFase` até `ComecarLuta`, a instância lê as teclas antes da interface. Enter,
+  espaço, Start ou o botão de confirmar fazem entrar quem está fora e confirmam quem está dentro; Esc, Backspace ou
+  o de voltar desfazem; setas, direcional e analógico trocam o monge, cima e baixo o traje; no teclado dividido, o
+  jogador 2 usa J, K e WASD. Com o jogador 1 no teclado, quem confirma no controle 0 entra como jogador 2.
+- O "Novo jogo" só vale no `ComecarLuta`: voltar da escolha ao menu não apaga a volta salva nem a dificuldade.
+  Apagar o progresso guarda as opções e as teclas trocadas.
+- Recomeçar pela pausa a fase que acabou de vencer (na espera da próxima) volta ao que se tinha ao entrar nela.
+- Sem tela de falas ligada (antes do PC-27), as cenas da fase passam direto, sem parar os monges.
+- O controle de jogador põe a entrada em "só jogo" ao abrir a fase (o menu costuma deixar em "só interface").
 - `APDSModoDeLuta`: põe em campo o monge escolhido pela tabela `Monges` (long → BP_Long, shen → BP_Shen).
 - Diretor da fase: ao concluir, guarda o que cada jogador leva e, depois de `TempoAteAProximaFase` (4 s), abre a
   próxima fase (ou, depois da 4, volta ao menu com a vitória); no fim de jogo guarda o recorde; `IrParaMenu`.
@@ -47,17 +59,24 @@ escolha do Shen, o começo da fase com o Shen dando a Tempestade do Bastão, e "
    trocar `GameInstanceClass` em `Config/DefaultEngine.ini` para ele.
 5. Mapa `L_Menu` (vira o `GameDefaultMap` no `DefaultEngine.ini`) com as telas:
    - `WBP_Titulo`: nome do jogo e "aperte qualquer botão";
-   - `WBP_Menu`: os itens de `GetItensDoMenu`; mostra o recorde; se `ConsumirVitoria`, primeiro a tela de vitória;
-   - `WBP_Dificuldade`: Fácil, Normal, Difícil → `NovoJogo`;
-   - `WBP_Selecao`: os dois monges, nome e título (de `Data/Lutadores.csv`), quem confirmou, "Jogador 2, 3, 4: aperte
-     Start"; redesenha em `AoMudarEscolha`; Voltar falso → menu; com `EscolhaPronta`, `ComecarLuta`;
-   - `WBP_Opcoes`: barras de música e efeitos, tremor, tela cheia, qualidade, sangue → `DefinirOpcoes`; e "Apagar
-     progresso" com confirmação.
+   - `WBP_Menu`: dos itens de `GetItensDoMenu`, só Novo jogo, Continuar, Opções e Sair (os outros modos entram
+     com as telas deles, no PC-48); mostra o recorde; se `ConsumirVitoria`, primeiro a tela de vitória;
+   - `WBP_Dificuldade`: Fácil, Normal, Difícil → `NovoJogo`, e logo em seguida a `WBP_Selecao`;
+   - `WBP_Selecao`: os dois monges, nome e título (`GetNomeDoLutador`, `GetTituloDoLutador`), quem confirmou,
+     "Jogador 2, 3, 4: aperte Start" no lugar de quem está fora; redesenha em `AoMudarEscolha`; em
+     `AoSairDaEscolha`, volta ao menu; com `EscolhaPronta`, `ComecarLuta`. A tela não lê teclas (a instância lê e
+     avisa); botões de mouse, se houver, chamam as mesmas funções com o jogador 0;
+   - `WBP_Opcoes`: barras de música e efeitos, tremor, tela cheia, qualidade, sangue: `GetOpcoes`, mudar o campo
+     (Set Members) e `DefinirOpcoes` com a struct inteira; e "Apagar progresso" com confirmação.
 6. Na fase: `WBP_FimDeJogo` ganha "Voltar ao menu" (`IrParaMenu` do diretor); `WBP_Luta` mostra "FASE CONCLUÍDA"
    durante os 4 s antes da próxima fase.
 7. Conferir jogando:
-   - primeira vez: sem "Continuar"; depois de vencer a fase 1 e fechar o jogo, "Continuar" aparece e abre a fase 2
-     (se ainda não houver L_Fase2_Floresta, conferir pelo log que pediu esse mapa);
+   - primeira vez: sem "Continuar" (antes, "Apagar progresso" nas Opções, ou apagar `Progresso.sav` e
+     `ProgressoReserva.sav` em `Saved/SaveGames` com o jogo fechado); depois de vencer a fase 1 e fechar o jogo,
+     "Continuar" aparece e abre a fase 2 (sem L_Fase2_Floresta ainda, conferir pelo log que pediu esse mapa; um mapa
+     provisório da fase 2 leva um `BP_DiretorDaFase` com Fase = 2, senão o log avisa e o que se trouxe não vale);
+   - na escolha, Esc ou B do jogador 1 sem nada a desfazer volta ao menu, e "Continuar" e a dificuldade de antes
+     continuam lá;
    - escolher o Shen põe o Shen na fase; o Long continua padrão sem escolha (mapa aberto direto no editor);
    - Fácil: o Sombra cai mais rápido e bate menos; Difícil: o contrário;
    - desligar o tremor tira o tremor; o volume muda na hora; tela cheia e qualidade valem no executável;
