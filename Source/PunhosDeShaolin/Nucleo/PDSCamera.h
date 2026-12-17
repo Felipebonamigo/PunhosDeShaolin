@@ -47,6 +47,7 @@ struct FTrechoDaCamera
 // distância, tan(CampoDeVisao / 2). Mudar um pede mudar o outro (o teste confere).
 constexpr float CampoDeVisaoDaCamera = 55.f;         // graus
 constexpr float MeiaLarguraPorDistancia = 0.52057f;
+constexpr float AspectoDaCamera = 16.f / 9.f;          // a tela para a qual o campo de visão foi pensado
 constexpr float MargemNaTela = 100.f;                // cm entre o lutador mais de fora e a borda da imagem
 constexpr float DistanciaMinimaDaCamera = 900.f;     // um jogador, ou todos juntos
 constexpr float DistanciaMaximaDaCamera = 1600.f;    // o grupo espalhado ao máximo
@@ -82,8 +83,13 @@ FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDa
 // Quanto um trecho vale no Eixo (0 fora, 1 dentro, entre os dois na borda).
 float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo);
 
-// Soma ao enquadramento os trechos em que o ponto olhado está (vários ao mesmo tempo: a média pelos pesos).
-FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos);
+// Soma ao enquadramento os trechos em que o ponto olhado está (vários ao mesmo tempo: a média pelos pesos). Na arena
+// trancada (NaArena), o trecho não aproxima: o recuo da arena mostra o cerco, e chegar perto cortaria os inimigos.
+FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos,
+                              bool NaArena = false);
+// O campo de visão horizontal (graus) numa tela de largura/altura Aspecto: até 16:9, o de sempre; mais larga
+// (ultrawide), abre o horizontal para a altura vista ser a mesma do 16:9 (senão a imagem corta cabeça e pé).
+float CampoDeVisaoNaTela(float Aspecto);
 // Anda do Atual para o Alvo sem tranco.
 FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento& Alvo, float Dt);
 

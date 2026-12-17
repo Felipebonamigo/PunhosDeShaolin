@@ -523,10 +523,15 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
 FVector APDSLutador::DirecaoNoChao(const FVector2D& Eixo) const
 {
     // A direção é relativa à câmera: "para cima" no analógico é "para dentro da tela".
-    // A câmera que se vê: a do grupo (diretor da fase) ou, sem diretor, a do próprio lutador.
+    // A câmera do grupo pelo giro do trilho (a volta da câmera lenta do chefe não gira os controles no meio do
+    // passo); sem diretor, a câmera que se vê, ou a do próprio lutador.
     const APlayerController* Controle = Cast<APlayerController>(GetController());
-    const float Giro = Controle && Controle->PlayerCameraManager
-        ? Controle->PlayerCameraManager->GetCameraRotation().Yaw : BracoDaCamera->GetComponentRotation().Yaw;
+    float Giro = 0.f;
+    if (!APDSDiretorDaFase::GiroDoTrilho(this, Giro))
+    {
+        Giro = Controle && Controle->PlayerCameraManager
+            ? Controle->PlayerCameraManager->GetCameraRotation().Yaw : BracoDaCamera->GetComponentRotation().Yaw;
+    }
     const FRotator GiroDaCamera(0.f, Giro, 0.f);
     const FVector ParaDentro = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::X);
     const FVector ParaDireita = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::Y);

@@ -1092,8 +1092,19 @@ void Camera()
     const FEnquadramento Espalhados = EnquadrarGrupo({ { 1000, 0 }, { 2200, 0 } }, Livre, 9000, Atual);
     CONFERIR(Espalhados.Caber > DistanciaMinimaAbsoluta);
     PERTO(AplicarTrechos(Espalhados, { Perto }).Distancia, Espalhados.Caber);
+    // Na arena trancada o trecho não aproxima (cortaria o cerco), mas afasta, inclina e leva o olhar de lado.
+    PERTO(AplicarTrechos(Base, { Perto }, true).Distancia, Base.Distancia);
+    PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Distancia, 1100.f);    // 900 + (400 × 0,5 + 0) / 1
+    PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Lado, 50.f);
     Base.Eixo = 9000;
     PERTO(AplicarTrechos(Base, { Ponte, Patio }).Distancia, 900.f);
+    // Ultrawide: abre o horizontal e mantém a altura vista do 16:9; 16:10, 4:3 e tela inválida ficam no de sempre.
+    PERTO(CampoDeVisaoNaTela(16.f / 9.f), CampoDeVisaoDaCamera);
+    PERTO(CampoDeVisaoNaTela(1.6f), CampoDeVisaoDaCamera);
+    PERTO(CampoDeVisaoNaTela(0.f), CampoDeVisaoDaCamera);
+    const float Largo = CampoDeVisaoNaTela(21.f / 9.f);
+    CONFERIR(Largo > 68.f && Largo < 69.f);
+    PERTO(std::tan(Largo * 0.5f / 57.29578f) / (21.f / 9.f), MeiaLarguraPorDistancia / (16.f / 9.f));
     FEnquadramento Inclinado; Inclinado.Inclinacao = -10;
     PERTO(SuavizarCamera(FEnquadramento(), Inclinado, 100.f).Inclinacao, -10.f);
 
@@ -4262,6 +4273,34 @@ void CercoDe360()
         PERTO(D.X * D.X + D.Y * D.Y, 1.f);
         PERTO(DistanciaAngular(AnguloEmVolta(D, Y), G), 0.f);
     }
+
+    // O contorno: vaga perto vai direto; longe, 45° por vez pelo lado mais curto, sem cortar pelo monge.
+    PERTO(AnguloAteAVaga(0.f, 30.f), 30.f);
+    PERTO(AnguloAteAVaga(350.f, 10.f), 10.f);
+    PERTO(AnguloAteAVaga(0.f, 90.f), 45.f);
+    PERTO(AnguloAteAVaga(0.f, 270.f), 315.f);
+    PERTO(AnguloAteAVaga(10.f, 200.f), 325.f);
+    PERTO(AnguloAteAVaga(0.f, 180.f), 45.f);       // empate: sempre o mesmo sentido
+    // Passo a passo, chega na vaga do outro lado em quatro passos, sempre andando 45°.
+    float Agora = 0.f;
+    int Passos = 0;
+    while (DistanciaAngular(Agora, 180.f) > 0.01f && Passos < 10)
+    {
+        const float Proximo = AnguloAteAVaga(Agora, 180.f);
+        CONFERIR(DistanciaAngular(Agora, Proximo) <= PassoNoArco + 0.01f);
+        Agora = Proximo;
+        ++Passos;
+    }
+    CONFERIR(Passos == 4);
+    // O raio: quem vem de longe fecha até a vaga + 1 m; quem está dentro abre até a vaga.
+    PERTO(RaioDoContorno(800.f, 200.f), 300.f);
+    PERTO(RaioDoContorno(150.f, 200.f), 200.f);
+    PERTO(RaioDoContorno(250.f, 200.f), 250.f);
+    // O atirador fica no lado da tela em que está.
+    PERTO(VagaDoAtirador(100.f), 180.f);
+    PERTO(VagaDoAtirador(260.f), 180.f);
+    PERTO(VagaDoAtirador(80.f), 0.f);
+    PERTO(VagaDoAtirador(300.f), 0.f);
 }
 
 void Santuario()
@@ -4596,6 +4635,12 @@ void Carregamento()
     }
     CONFERIR(EscolherFraseDeCarregamento(Poucas, 7, "b", 5)->Id == "b");      // só uma: repete
     CONFERIR(EscolherFraseDeCarregamento(std::vector<FFraseDeCarregamento>(), 1, "", 0) == nullptr);
+    // Só as de todas (prólogo pendente, desafios): a da fase não sai, nem repetindo a última.
+    for (unsigned S = 0; S < 6; ++S)
+    {
+        CONFERIR(EscolherFraseDeCarregamento(Poucas, 1, "", S, true)->Id == "b");
+        CONFERIR(EscolherFraseDeCarregamento(Poucas, 1, "b", S, true)->Id == "b");
+    }
     // Erros: tipo, fase, id repetido, texto vazio.
     Erros.clear();
     LerFrasesDeCarregamento("Id,Fase,Tipo,Texto\nx,1,lenda,A\ny,meio,conselho,B\nz,1.5,conselho,C\nw,1,conselho,D\nw,2,conselho,E\nv,1,conselho,\n", Erros);

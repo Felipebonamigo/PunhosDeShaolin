@@ -245,12 +245,18 @@ private:
     AActor* ProcurarAlvo() const;
     // O que o inimigo vê neste quadro. Cada golpe novo do alvo é avisado uma vez só (a defesa sorteia por golpe).
     PDS::Regras::FVisaoIa Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo, float DeltaSeconds);
-    // A direita da tela no chão (a câmera do primeiro jogador; sem ela, o EixoDoCerco).
+    // A direita da tela no chão (o giro do trilho da câmera do grupo; sem diretor, a câmera do primeiro jogador; sem
+    // ela, o EixoDoCerco).
     FVector DireitaDaTela() const;
-    // Onde parar em volta do alvo: a vaga do cerco de 360° dada a este inimigo entre os que miram o mesmo alvo.
+    // Para onde andar em volta do alvo: a vaga do cerco de 360° dada a este inimigo entre os corpo a corpo que miram
+    // o mesmo alvo (o atirador fica no lado da tela em que está), ou o passo do contorno até ela.
     FVector PontoNoCerco(const AActor* OAlvo, float Distancia) const;
+    // A vaga dá para ficar: sem parede entre o alvo e ela, com chão embaixo, fora da área de uma armadilha e longe de
+    // outro monge vivo.
+    bool VagaServe(const AActor* OAlvo, const FVector& Ponto) const;
     void Obedecer(const PDS::Regras::FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds);
-    void AndarAte(const FVector& Destino);
+    // Ritmo: a fração do andar (o ajeitar na vaga é devagar).
+    void AndarAte(const FVector& Destino, float Ritmo = 1.f);
     void Encarar(const AActor* OAlvo, float DeltaSeconds, bool bNaHora);
     void DevolverFichaSeAcabou();
     UPDSSubsistemaLuta* GetLuta() const;
@@ -258,6 +264,8 @@ private:
 
     PDS::Regras::FPerfilIa Perfil;
     PDS::Regras::FCerebroIa Cerebro;
+    // Neste tique ele se ajeita na vaga do cerco (anda de lado, de frente para o alvo).
+    bool bRodeando = false;
     PDS::Regras::FMemoriaDoChefe MemoriaDoChefe;
     // A linha do chefe em Data/Chefes.csv (cópia: tem std::string, fora de contêiner da Unreal) e a etapa atual.
     PDS::Regras::FChefe LutaDoChefe;

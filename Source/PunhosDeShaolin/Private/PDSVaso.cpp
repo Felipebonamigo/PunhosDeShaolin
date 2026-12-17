@@ -22,13 +22,17 @@ APDSVaso::APDSVaso()
 
     Corpo = CreateDefaultSubobject<UBoxComponent>(TEXT("Corpo"));
     Corpo->InitBoxExtent(FVector(35.f, 35.f, 50.f));
-    Corpo->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    // Só consulta, sem física, e nada bloqueia: ninguém empaca no vaso (a IA anda reto até a vaga do cerco e inimigo
+    // não quebra vaso), a câmera não é puxada, e o boneco de pano, os corpos, os membros e a poça de sangue (canal
+    // Visibility) não param em cima de uma caixa invisível quando alguém morre perto. A caixa do golpe acha o vaso
+    // pelo tipo (WorldDynamic, consulta por tipo não olha a resposta); o poder de chi (esfera WorldDynamic) pega no
+    // overlap.
+    Corpo->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Corpo->SetCollisionObjectType(ECC_WorldDynamic);
-    Corpo->SetCollisionResponseToAllChannels(ECR_Block);
-    Corpo->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);   // não puxa a câmera
-    // Ninguém empaca no vaso: a IA anda reto até a vaga do cerco, sem desvio, e inimigo não quebra vaso. A caixa
-    // do golpe acha o vaso pelo tipo (WorldDynamic), não pela resposta.
+    Corpo->SetCollisionResponseToAllChannels(ECR_Ignore);
+    Corpo->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);
     Corpo->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    Corpo->SetGenerateOverlapEvents(true);
     Corpo->SetCanEverAffectNavigation(false);
     RootComponent = Corpo;
 

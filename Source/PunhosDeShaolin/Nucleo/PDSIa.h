@@ -36,7 +36,7 @@ enum class EAcaoIa
 {
     Nada,       // não pode agir agora (apanhando, caído, golpeando): a ponte não mexe
     Esperar,    // parado, encarando o alvo
-    Aproximar,  // ir até DistanciaAlvo do alvo, pelo lado LadoDoCerco
+    Aproximar,  // ir até DistanciaAlvo do alvo (a ponte escolhe a vaga do cerco de 360°, PDSCerco.h)
     Afastar,    // recuar até DistanciaAlvo (atirador)
     Atacar,     // começar o golpe Golpe
     Defender,   // segurar a defesa
@@ -60,7 +60,9 @@ void ManterDefesaAoBloquear(FCerebroIa& Cerebro);
 struct FCerebroIa
 {
     float Pausa = 0;            // s parado antes de agir de novo
-    int LadoDoCerco = 1;        // +1 ou -1: de que lado do alvo ele chega
+    // +1 ou -1. A ponte não usa mais (o lado é a vaga do cerco de 360°); o sorteio fica para não mudar a sequência
+    // dos números aleatórios da luta.
+    int LadoDoCerco = 1;
     float DefendendoPor = 0;    // s de defesa que ainda faltam
 };
 

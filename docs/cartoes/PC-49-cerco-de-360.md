@@ -14,14 +14,27 @@ volta do Long (frente, trás e lados), e o golpe direcional (PC-18) fazendo sent
   número ímpar, a vaga de 90° fica longe da câmera (corrigido depois da revisão: caía entre a câmera e o monge).
 - `APDSInimigo::PontoNoCerco` (o Aproximar anda até a vaga) e `DireitaDaTela` (a direita da câmera do primeiro
   jogador; o `EixoDoCerco` só vale sem câmera). Os invocados do Feiticeiro nascem nesse eixo também.
+- Revisão de 17/12/2026, já no código: o cerco só guiava a chegada. Agora quem espera a ficha longe da vaga (chegou
+  pelo lado errado, alguém morreu e abriu buraco, o monge andou) se ajeita até ela a meio passo (`RitmoAoRodear` 0,5;
+  folga de 40 cm), de frente para o alvo (`bOrientRotationToMovement` desligado só enquanto rodeia), e o caminho até a
+  vaga contorna o monge 45° por vez (`AnguloAteAVaga`, `RaioDoContorno`) em vez de cortar por ele. O atirador saiu do
+  círculo (ficava com a vaga do lado da câmera, fora do quadro, e tirava vaga dos de perto): fica no lado da tela em
+  que está (`VagaDoAtirador`, 0° ou 180°). A vaga na parede, num vão sem chão, na área de uma armadilha do cenário ou
+  a menos de 70 cm de outro monge não serve (`VagaServe`): o inimigo vem pelo lado em que já está. A direita da tela e
+  os controles dos monges usam o giro do trilho da câmera do grupo (`APDSDiretorDaFase::GiroDoTrilho`): a volta da
+  câmera lenta do chefe não gira mais o cerco nem o analógico. O `LadoDoCerco` do núcleo ficou sem uso na ponte (o
+  sorteio fica, para não mudar a sequência da luta). 5545 conferências.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Ensaiar numa arena com 6 Sombras e `bMostrarDecisao` ligado: elas se espalham em volta do monge e não se
-   amontoam num lado; quando uma morre, as outras se reacomodam sem cruzar por cima do monge.
+   amontoam num lado; quando uma morre, as outras se reacomodam devagar, de frente para ele, sem cruzar por cima.
+   O `bMostrarDecisao` escreve o que a IA decidiu ("espera", "vem"), não desenha a vaga.
 3. Conferir que só dois atacam por vez (as fichas não mudaram) e que os de trás esperam na vaga, encarando.
 4. Na fase 1 de ponta a ponta: o cerco não empurra inimigo para fora da área andável nem para dentro de parede
-   (se empurrar, anotar onde; a nuvem pode pôr a vaga dentro dos limites da arena).
+   (se empurrar, anotar onde). Ensaios a mais: 1 arqueiro com 4 Sombras (ele fica no lado da tela dele, fora do
+   círculo); o monge na beira de um vão e ao lado do braseiro (ninguém espera no vão nem no fogo); 4 monges juntos
+   (a vaga de um não cai no corpo do outro); todos os inimigos chegando por um lado só (os de trás contornam).
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-49/cerco-de-360.mp4`.
 
 ## Regras

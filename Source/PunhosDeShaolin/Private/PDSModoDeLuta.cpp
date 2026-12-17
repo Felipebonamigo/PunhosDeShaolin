@@ -2,6 +2,7 @@
 #include "PDSModoDeLuta.h"
 
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -175,7 +176,6 @@ void APDSModoDeLuta::EndPlay(const EEndPlayReason::Type Motivo)
     {
         DevolverCameraDaFoto();
     }
-    AtualizarVistaPausado(false);
     if (Pausa.Pausado)
     {
         UGameplayStatics::SetGamePaused(this, false);
@@ -209,11 +209,6 @@ void APDSModoDeLuta::AplicarPausa()
     if (!Pausa.Pausado && Foto.Aberto)
     {
         DevolverCameraDaFoto();
-    }
-    // A vista volta a andar só com o jogo (a câmera devolvida já apareceu durante a pausa).
-    if (!Pausa.Pausado)
-    {
-        AtualizarVistaPausado(false);
     }
     UGameplayStatics::SetGamePaused(this, Pausa.Pausado);
     if (!Pausa.Pausado)
@@ -545,26 +540,47 @@ UCameraComponent* APDSModoDeLuta::CameraDaFase() const
     return DiretorDaFoto ? DiretorDaFoto->Camera.Get() : nullptr;
 }
 
+bool APDSModoDeLuta::PodeAbrirModoFoto() const
+{
+    TActorIterator<APDSDiretorDaFase> It(GetWorld());
+    if (!It)
+    {
+        return false;
+    }
+    const APDSDiretorDaFase* Diretor = *It;
+    const APlayerController* Primeiro = UGameplayStatics::GetPlayerController(this, 0);
+    return Diretor->bCameraDoGrupo && Diretor->Camera && Primeiro && Primeiro->GetViewTarget() == Diretor
+        && !Diretor->EstaComALutaParada() && !Diretor->JogoEncerrado();
+}
+
 void APDSModoDeLuta::SoltarCameraDaFoto()
 {
     if (Foto.Aberto || !Pausa.Pausado)
     {
         return;
     }
-    DiretorDaFoto = nullptr;
-    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    if (!PodeAbrirModoFoto())
     {
-        DiretorDaFoto = *It;
-        break;
+        // Sem diretor (um mapa de teste), com a câmera do grupo desligada, ou com a luta parada (santuário,
+        // resultado, Continuar?, história, fim de jogo): nada para soltar.
+        UE_LOG(LogPunhos, Warning, TEXT("Modo foto: a tela não está olhando pela câmera do grupo com a luta andando."));
+        return;
     }
+    DiretorDaFoto = *TActorIterator<APDSDiretorDaFase>(GetWorld());
     UCameraComponent* Camera = CameraDaFase();
-    const APlayerController* Primeiro = UGameplayStatics::GetPlayerController(this, 0);
-    if (!Camera || !Primeiro || Primeiro->GetViewTarget() != DiretorDaFoto)
+    if (!Camera)
     {
-        // Sem diretor (a sala de treino, um mapa de teste) ou com a câmera do grupo desligada: nada para soltar.
-        UE_LOG(LogPunhos, Warning, TEXT("Modo foto: a tela não está olhando pela câmera de um diretor da fase."));
         DiretorDaFoto = nullptr;
         return;
+    }
+    // O tremor que estava rodando (um golpe forte, a chegada do chefe) ficaria congelado na foto.
+    for (FConstPlayerControllerIterator Controles = GetWorld()->GetPlayerControllerIterator(); Controles; ++Controles)
+    {
+        APlayerController* Controle = Controles->Get();
+        if (Controle && Controle->PlayerCameraManager)
+        {
+            Controle->PlayerCameraManager->StopAllCameraShakes(true);
+        }
     }
     LugarAntesDaFoto = Camera->GetComponentLocation();
     GiroAntesDaFoto = Camera->GetComponentRotation();
@@ -574,7 +590,6 @@ void APDSModoDeLuta::SoltarCameraDaFoto()
     PDS::Regras::AbrirModoFoto(Foto, Pausa.Dono, NoNucleo(DiretorDaFoto->GetOlharDaCamera()), DiretorDaFoto->GetChaoDoOlhar(),
         NoNucleo(LugarAntesDaFoto), static_cast<float>(GiroAntesDaFoto.Yaw), static_cast<float>(GiroAntesDaFoto.Pitch), CampoAntesDaFoto);
     LigarMapaDaFoto(Foto.Dono, true);
-    AtualizarVistaPausado(true);
     AplicarFoto(false);
     AoMudarPausa.Broadcast();
     AoMudarModoFoto.Broadcast();
@@ -596,6 +611,8 @@ void APDSModoDeLuta::DevolverCameraDaFoto()
     }
     PDS::Regras::FecharModoFoto(Foto);
     DiretorDaFoto = nullptr;
+    // Voltando ao menu da pausa, a câmera do grupo já aparece (o jogo segue parado).
+    AtualizarVistaPausado();
     AoMudarModoFoto.Broadcast();
 }
 
@@ -635,35 +652,57 @@ void APDSModoDeLuta::AplicarFoto(bool bVarrer)
     Camera->SetWorldLocationAndRotation(Destino, FRotator(Foto.Inclinacao, Foto.Guinada, Foto.Rolagem));
     Camera->SetFieldOfView(Foto.CampoDeVisao);
 
-    // A pós-produção: parte da que a câmera tinha e soma a da foto por cima.
+    // A pós-produção: parte da que a câmera tinha e soma a da foto por cima. No filtro Natural e na vinheta de
+    // abertura, a cor e a vinheta da fase ficam como estão (o volume de pós-produção do mapa manda).
     FPostProcessSettings Pos = PosAntesDaFoto;
-    const PDS::Regras::FCorDoFiltro Cor = PDS::Regras::DadosDoFiltro(Foto.Filtro);
-    Pos.bOverride_ColorSaturation = true;
-    Pos.ColorSaturation = FVector4(1.f, 1.f, 1.f, Cor.Saturacao);
-    Pos.bOverride_ColorGain = true;
-    Pos.ColorGain = FVector4(Cor.R, Cor.G, Cor.B, 1.f);
-    Pos.bOverride_ColorContrast = true;
-    Pos.ColorContrast = FVector4(1.f, 1.f, 1.f, Cor.Contraste);
-    Pos.bOverride_VignetteIntensity = true;
-    Pos.VignetteIntensity = Foto.Vinheta;
+    if (Foto.Filtro != PDS::Regras::EFiltroDaFoto::Natural)
+    {
+        const PDS::Regras::FCorDoFiltro Cor = PDS::Regras::DadosDoFiltro(Foto.Filtro);
+        Pos.bOverride_ColorSaturation = true;
+        Pos.ColorSaturation = FVector4(1.f, 1.f, 1.f, Cor.Saturacao);
+        Pos.bOverride_ColorGain = true;
+        Pos.ColorGain = FVector4(Cor.R, Cor.G, Cor.B, 1.f);
+        Pos.bOverride_ColorContrast = true;
+        Pos.ColorContrast = FVector4(1.f, 1.f, 1.f, Cor.Contraste);
+    }
+    if (!FMath::IsNearlyEqual(Foto.Vinheta, PDS::Regras::VinhetaDaFoto))
+    {
+        Pos.bOverride_VignetteIntensity = true;
+        Pos.VignetteIntensity = Foto.Vinheta;
+    }
     if (Foto.Desfoque > 0.f)
     {
         Pos.bOverride_DepthOfFieldFstop = true;
         Pos.DepthOfFieldFstop = PDS::Regras::AberturaDaFoto(Foto.Desfoque);
         Pos.bOverride_DepthOfFieldFocalDistance = true;
-        Pos.DepthOfFieldFocalDistance = PDS::Regras::DistanciaDoFoco(Foto);
+        Pos.DepthOfFieldFocalDistance = Foto.Foco > 0.f ? Foto.Foco : FocoAutomatico(Destino, Camera->GetForwardVector());
     }
     Camera->PostProcessSettings = Pos;
     Camera->PostProcessBlendWeight = 1.f;
+    AtualizarVistaPausado();
 }
 
-void APDSModoDeLuta::AtualizarVistaPausado(bool bLigar)
+float APDSModoDeLuta::FocoAutomatico(const FVector& Lugar, const FVector& Frente) const
+{
+    // O que está bem na frente da câmera solta (girou para o cenário: o foco vai nele, não no grupo lá atrás).
+    FHitResult Batida;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(FocoDaFoto), false, DiretorDaFoto.Get());
+    const FVector Fim = Lugar + Frente.GetSafeNormal() * PDS::Regras::FocoMaximoDaFoto;
+    if (GetWorld()->LineTraceSingleByChannel(Batida, Lugar, Fim, ECC_Visibility, Parametros))
+    {
+        return FMath::Max(1.f, static_cast<float>(Batida.Distance));
+    }
+    return PDS::Regras::DistanciaDoFoco(Foto);
+}
+
+void APDSModoDeLuta::AtualizarVistaPausado()
 {
     for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
     {
-        if (APlayerController* Controle = It->Get())
+        APlayerController* Controle = It->Get();
+        if (Controle && Controle->PlayerCameraManager)
         {
-            Controle->SetShouldPerformFullTickWhenPaused(bLigar);
+            Controle->PlayerCameraManager->UpdateCamera(FApp::GetDeltaTime());
         }
     }
 }

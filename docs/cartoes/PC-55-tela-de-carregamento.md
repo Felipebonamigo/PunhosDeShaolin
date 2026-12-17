@@ -19,16 +19,24 @@ fase 1 com uma frase da história; depois Escolher fase → fase 3 duas vezes se
 - `UPDSInstanciaDoJogo`: `TelaDeCarregamento` (a classe do widget), `GetFraseDoCarregamento`,
   `FraseDoCarregamentoEDaHistoria` e `GetNomeDaFaseDoCarregamento`. Sorteia em `AbrirFase` e põe o widget no
   MoviePlayer no `PreLoadMap`. `Build.cs` ganhou MoviePlayer, UMG, Slate e SlateCore.
+- Revisão de 17/12/2026, já no código: as frases da fase 1 que contam o começo da invasão saíam antes do prólogo
+  mostrar: com o prólogo ainda por ver (Novo jogo, fora da fase avulsa), só saem as frases de todas as fases. O
+  Desafio do Dia e o dos Quatro abrem o mapa da Sobrevivência e mostravam a frase dela: a frase é sorteada de novo com
+  a bandeira do desafio ligada, só entre as de todas, e o Recomeçar do desafio também olha as bandeiras
+  (`EscolherFraseDeCarregamento` com `SoAsDeTodas`). 5545 conferências.
 
 ## Passos
-1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado). Se o MoviePlayer reclamar de
-   módulo, conferir que o `.uproject` não desliga o plugin.
+1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado). O MoviePlayer é módulo do motor
+   (está no `Build.cs`), não plugin: não há nada a ligar no `.uproject`.
 2. `WBP_Carregamento`: fundo escuro com uma imagem do cenário da fase (pode ser uma captura do próprio mapa), o
    nome da fase em cima, a frase embaixo (história em itálico, conselho com o ícone do monge), e um `Throbber` no
    canto. **Ler os getters uma vez no Event Construct** e guardar nos textos: o widget é desenhado fora da linha do
    jogo durante o carregamento, então nada de *binding* nem de animação que dependa do Tick. As marcas de botão
    ({poder}, {agarrar}...) trocam pelo desenho como na `WBP_Dica`.
-3. No `BP_InstanciaDoJogo`, `TelaDeCarregamento` = `WBP_Carregamento`.
+3. No `BP_InstanciaDoJogo`, `TelaDeCarregamento` = `WBP_Carregamento`. O widget é da instância (Get Game
+   Instance), não guarda mundo nem ator, e usa textura importada (não render target). A imagem sai de
+   `GetFaseAtual` e das bandeiras do modo; as marcas de botão usam o jogador 0. O Recomeçar da sala de treino não
+   tem tela. Todos os mapas `L_` entram na lista dos mapas empacotados.
 4. Empacotar (Development) e conferir: a tela aparece ao abrir cada fase e na Sobrevivência; não aparece ao voltar
    ao menu; a frase muda de uma vez para a outra; com o mapa já em cache, a tela ainda fica o tempo de ler.
 5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-55/carregamento.mp4`.

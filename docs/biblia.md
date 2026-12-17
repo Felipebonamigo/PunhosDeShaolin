@@ -26,7 +26,9 @@ finalizações, num visual fotorrealista.
   jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com até 4 jogadores, enquadra todos e se afasta
   quando o grupo se espalha; ninguém sai da tela. Os trechos são caixas no mapa que mudam a distância, a inclinação e
   o lado enquanto o grupo passa; na arena trancada, a câmera recua, olha mais de cima e enquadra os inimigos do
-  cerco (`Nucleo/PDSCamera.*`).
+  cerco, e nenhum trecho a aproxima. O olhar sobe e desce com o chão do grupo (escada, rampa). O monge caído sem
+  vidas fica no quadro até ser levantado. Em tela mais larga que 16:9, o campo abre e a altura vista fica a mesma
+  (`Nucleo/PDSCamera.*`).
 - **Controle (padrão Xbox):**
 
 | Botão | Ação |
@@ -225,8 +227,9 @@ Modo Aprendiz por jogador, ligado na escolha (o botão de cima do controle, Tab 
 46): quem está começando apanha menos, ganha mais chi e tem mais folga na esquiva e no aparar, sem mudar o jogo dos
 outros. Os sete botões de ação trocam de lugar em cada perfil (controle, teclado, setas e WASD do teclado dividido);
 andar, o direcional, a provocação, o mudo (M) e a pausa ficam fixos. Tamanho do texto, cores dos jogadores para
-daltonismo (conferidas por simulação), clarões suaves, câmera lenta e vibração ajustáveis, e legendas de som (seção
-45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em `Nucleo/PDSAcessibilidade.*`.
+daltonismo (conferidas por simulação), clarões desligáveis (a tela não pisca), câmera lenta e vibração ajustáveis,
+e legendas de som (seção 45). Cada jogador tem cor e forma, para a cor nunca ser a única pista. Regras em
+`Nucleo/PDSAcessibilidade.*`.
 
 ## 17. Sala de treino
 
@@ -353,9 +356,11 @@ que derruba. Regras em `Nucleo/PDSCorrida.*`.
 ## 32. Cerco de 360°
 
 Em volta de cada monge abrem-se vagas espaçadas por igual: com um ou dois inimigos, os dois lados da tela; com mais,
-o círculo inteiro. Cada inimigo fica com a vaga livre mais perto de onde está, e ninguém atravessa o monge. O lado
-da tela é o da câmera que se vê. Só dois atacam por vez (as fichas); os outros esperam na vaga. Regras em
-`Nucleo/PDSCerco.*`.
+o círculo inteiro. Cada inimigo fica com a vaga livre mais perto de onde está e chega contornando o monge, sem
+atravessá-lo. O lado da tela é o do trilho da câmera do grupo (a volta da câmera lenta não o gira). Só dois atacam
+por vez (as fichas); os outros esperam na vaga, e quem está longe dela se ajeita devagar, de frente para o monge. A
+vaga na parede, num vão, numa armadilha ou em cima de outro monge não serve. O atirador fica fora do círculo, no lado
+da tela em que está. Regras em `Nucleo/PDSCerco.*`.
 
 ## 33. Santuário entre as fases
 
@@ -368,28 +373,33 @@ Regras em `Nucleo/PDSSantuario.*`.
 ## 34. Vasos quebráveis
 
 Como no protótipo, cada fase tem 3 ou 4 vasos no caminho: um golpe do monge quebra e o vaso solta chá ou pergaminho.
-A urna grande aguenta 3 golpes e trinca antes. O poder de chi quebra o vaso no caminho e segue voando. Golpe de
-inimigo não quebra vaso: o prêmio é dos monges. Regras em `Nucleo/PDSVasos.*`.
+A urna grande aguenta 3 golpes e trinca antes; cada golpe conta uma vez, mesmo o giro que acerta várias. O poder de
+chi quebra o vaso no caminho e segue voando. Golpe de inimigo não quebra vaso: o prêmio é dos monges. O vaso não
+segura ninguém nem nada (corpo, membro, sangue). Regras em `Nucleo/PDSVasos.*`.
 
 ## 35. Anúncios e clarões
 
-Como no protótipo: o golpe com nome mostra o nome quando acerta, o especial mostra o dele, o combo anuncia a cada 5
+Como no protótipo: o golpe com nome mostra o nome quando acerta (uma vez por golpe, nunca em quem defendeu), o
+especial mostra o dele, o combo anuncia a cada 5
 acertos, o inimigo tonto pede "FINALIZE!", e há "ARREMESSO!", "FINALIZAÇÃO", "INVOCAÇÃO", "CHEFE DERROTADO" e
-"CAMINHO LIVRE". A tela clareia num instante: branco no golpe forte e na fase concluída, preto na finalização,
-vermelho na morte por finalização (a opção "clarões" suaviza). A chegada e a queda do chefe tremem a tela. Regras em
-`Nucleo/PDSAnuncios.*`.
+"CAMINHO LIVRE". A tela clareia num instante: branco no golpe forte (no máximo um a cada 0,35 s) e na fase
+concluída, preto na finalização, vermelho na morte por finalização. Com a opção "clarões" desligada, a tela não
+clareia e os efeitos ficam suaves. A chegada e a queda do chefe tremem a tela. Regras em `Nucleo/PDSAnuncios.*`.
 
 ## 36. Modo foto
 
 Na pausa, o dono dela solta a câmera: anda até 15 m em volta do grupo (sem atravessar parede nem o chão), gira,
 inclina e escolhe campo de visão, desfoque, foco, filtro (Natural, Preto e branco, Sépia, Nanquim, Entardecer,
-Inverno) e vinheta. Um botão esconde o painel para a foto. O jogo fica parado; ao sair, a câmera volta ao grupo.
-Regras em `Nucleo/PDSModoFoto.*`.
+Inverno) e vinheta. O foco automático vai no que está na frente da câmera. No filtro Natural a cor da fase fica como
+está. Um botão esconde o painel para a foto. O jogo fica parado, sem tremor e sem comandos da luta; ao sair, a
+câmera volta ao grupo. Só abre com a luta andando (não no santuário, no resultado, no Continuar?, na história nem no
+fim de jogo). Regras em `Nucleo/PDSModoFoto.*`.
 
 ## 37. Tela de carregamento
 
 Enquanto a fase carrega, o nome dela e uma frase: um pedaço da história que o jogador já viu (nunca o que vem) ou
-um conselho de jogo. Sorteada sem repetir a última, fica no mínimo o tempo de ler. O menu carrega sem ela. Frases em
+um conselho de jogo. Sorteada sem repetir a última, fica no mínimo o tempo de ler. Antes do prólogo e nos desafios
+(do Dia e dos Quatro), só as frases que valem para todas as fases. O menu carrega sem ela. Frases em
 `Data/Carregamento.csv`, regras em `Nucleo/PDSCarregamento.*`.
 
 ## 38. Provocação

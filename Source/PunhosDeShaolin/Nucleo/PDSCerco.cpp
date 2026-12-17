@@ -86,6 +86,26 @@ float AnguloEmVolta(FPlano Relativo, FPlano Direita)
     return Normalizar(std::atan2(NoDentro, NaDireita) * 180.f / Pi);
 }
 
+float AnguloAteAVaga(float Atual, float Vaga)
+{
+    // A diferença com sinal, de -180 a 180 (180 exato vai pelo sentido positivo).
+    float Diferenca = Normalizar(Vaga - Atual);
+    if (Diferenca > 180.f) Diferenca -= 360.f;
+    if (std::fabs(Diferenca) <= PassoNoArco + 1e-4f) return Normalizar(Vaga);
+    return Normalizar(Atual + (Diferenca > 0.f ? PassoNoArco : -PassoNoArco));
+}
+
+float RaioDoContorno(float DistanciaAgora, float DistanciaDaVaga)
+{
+    const float Maior = DistanciaDaVaga + ContornoMaisLonge;
+    return DistanciaAgora < DistanciaDaVaga ? DistanciaDaVaga : DistanciaAgora > Maior ? Maior : DistanciaAgora;
+}
+
+float VagaDoAtirador(float Atual)
+{
+    return DistanciaAngular(Atual, 180.f) < 90.f ? 180.f : 0.f;
+}
+
 FPlano DirecaoDaVaga(float Graus, FPlano Direita)
 {
     const FPlano D = Unitario(Direita);

@@ -35,9 +35,11 @@ std::vector<FFraseDeCarregamento> LerFrasesDeCarregamento(const std::string& Csv
 std::vector<const FFraseDeCarregamento*> FrasesDaFase(const std::vector<FFraseDeCarregamento>& Todas, int Fase);
 
 // Sorteia uma (Sorteio é um número qualquer, o resto da divisão escolhe), sem repetir a Ultima se houver outra.
-// Nenhuma para a fase: nulo.
+// SoAsDeTodas: só entre as que valem para todas (o prólogo ainda vai contar o que as da fase 1 contam; os desafios
+// abrem o mapa da Sobrevivência, mas a frase dela não é a deles). Nenhuma: nulo.
 const FFraseDeCarregamento* EscolherFraseDeCarregamento(const std::vector<FFraseDeCarregamento>& Todas, int Fase,
-                                                         const std::string& Ultima, unsigned Sorteio);
+                                                         const std::string& Ultima, unsigned Sorteio,
+                                                         bool SoAsDeTodas = false);
 
 // Quanto a tela fica no mínimo: o tempo de ler da legenda (TempoDeLeitura, PDSHistoria.h), entre os dois limites.
 float TempoDoCarregamento(const std::string& Texto);

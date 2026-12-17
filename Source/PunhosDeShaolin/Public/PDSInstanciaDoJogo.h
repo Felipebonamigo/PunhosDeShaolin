@@ -625,9 +625,14 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     float GetTamanhoDoTexto() const { return Progresso.Opcoes.TamanhoDoTexto; }
 
-    // Multiplica a força dos clarões (pós-processo, Niagara): 1 ligado, 0,35 desligado.
+    // Multiplica a força dos clarões dos efeitos (Niagara, faíscas, luz do golpe): 1 ligado, 0,35 desligado.
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     float GetIntensidadeDosClaroes() const { return Progresso.Opcoes.Claroes ? 1.f : 0.35f; }
+
+    // O clarão da tela inteira (GetOpacidadeDoClarao): desligado, nenhum. A tela inteira piscando é o que a opção
+    // existe para evitar (fotossensibilidade).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
+    float GetIntensidadeDoClaraoDeTela() const { return Progresso.Opcoes.Claroes ? 1.f : 0.f; }
 
     // Mudo (a tecla M, como no protótipo): cala música e efeitos sem mexer nos volumes guardados. Vale até fechar
     // o jogo ou apertar de novo.

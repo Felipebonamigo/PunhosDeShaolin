@@ -432,6 +432,8 @@ private:
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
+    // Vivo, ou caído sem vidas à espera de ser levantado: a câmera o enquadra e a coleira não deixa o grupo largá-lo.
+    bool FicaNoQuadro(const APDSLutador* Jogador) const;
     FVector NoMundo(float Eixo, float Lado) const;
     // O chão embaixo do ponto (procurado de BuscaAcima cm acima dele para baixo, só no cenário), mais Acima. Sem chão
     // achado, o ponto mais Acima. A arena pode ficar num degrau acima ou abaixo do diretor.
@@ -450,6 +452,10 @@ public:
     // O ponto que a câmera do grupo olha agora e o chão embaixo dele (para o modo foto).
     FVector GetOlharDaCamera() const;
     float GetChaoDoOlhar() const;
+    // O giro (yaw) da câmera do grupo no trilho, sem a volta da câmera lenta do chefe nem o modo foto: o analógico
+    // dos monges e a direita da tela do cerco seguem este, para não girar junto com a câmera de cinema. Falso sem
+    // diretor com a câmera do grupo no mapa.
+    static bool GiroDoTrilho(const UObject* Contexto, float& Yaw);
 private:
     void Desenhar() const;
     static int32 IndiceDoJogador(const APDSLutador* Jogador);
@@ -497,6 +503,11 @@ private:
     std::vector<PDS::Regras::FTrechoDaCamera> TrechosDaCamera;
     void LerTrechosDaCamera();
     bool bCameraPronta = false;
+    // A altura do chão do grupo (a média dos pés de quem está no chão, suavizada): o olhar da câmera sobe e desce com
+    // a fase. Antes de alguém pisar, a altura do diretor.
+    float ChaoDoGrupo = 0.f;
+    bool bChaoDoGrupoPronto = false;
+    float GetChaoDoGrupo() const { return bChaoDoGrupoPronto ? ChaoDoGrupo : static_cast<float>(GetActorLocation().Z); }
     float TempoNaFase = 0.f;
     float TempoDeLuta = 0.f;        // o relógio das medalhas
     bool bRelogioParado = false;    // parou na vitória

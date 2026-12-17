@@ -58,9 +58,9 @@ std::vector<const FFraseDeCarregamento*> FrasesDaFase(const std::vector<FFraseDe
 }
 
 const FFraseDeCarregamento* EscolherFraseDeCarregamento(const std::vector<FFraseDeCarregamento>& Todas, int Fase,
-                                                         const std::string& Ultima, unsigned Sorteio)
+                                                         const std::string& Ultima, unsigned Sorteio, bool SoAsDeTodas)
 {
-    std::vector<const FFraseDeCarregamento*> Candidatas = FrasesDaFase(Todas, Fase);
+    std::vector<const FFraseDeCarregamento*> Candidatas = FrasesDaFase(Todas, SoAsDeTodas ? FraseDeTodasAsFases : Fase);
     if (Candidatas.size() > 1 && !Ultima.empty())
     {
         std::vector<const FFraseDeCarregamento*> Novas;

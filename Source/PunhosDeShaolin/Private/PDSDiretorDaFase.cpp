@@ -24,6 +24,8 @@
 #include "PDSSubsistemaLuta.h"
 #include "PDSTrechoDaCamera.h"
 #include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/GameViewportClient.h"
 #include "PunhosDeShaolin.h"
 #include "TimerManager.h"
 
@@ -57,6 +59,7 @@ constexpr float BuscaDoChaoDoItem = 50.f;
 // No golpe final do chefe e no Conjunto, a câmera chega a esta fração da distância do grupo, em 1/VelocidadeDoFoco s.
 constexpr float AproximarNoFoco = 0.55f;
 constexpr float VelocidadeDoFoco = 2.5f;
+constexpr float RapidezDoChaoDoGrupo = 3.f;     // o olhar sobe a escada sem pular a cada degrau
 
 // Só para ensaio e gravação (o console não existe no jogo de loja): força a chance de elite de cada inimigo comum.
 TAutoConsoleVariable<float> CVarPDSChanceDeElite(
@@ -815,7 +818,28 @@ void APDSDiretorDaFase::TrazerDeVolta(APDSLutador* Jogador)
 
 FVector APDSDiretorDaFase::GetOlharDaCamera() const
 {
-    return NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
+    FVector Olhar = NoMundo(Enquadramento.Eixo, Enquadramento.Lado);
+    Olhar.Z = GetChaoDoGrupo() + AlturaDoOlhar;
+    return Olhar;
+}
+
+bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (!Mundo)
+    {
+        return false;
+    }
+    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    {
+        if (It->bCameraDoGrupo && It->Camera)
+        {
+            // O mesmo giro do MoverCamera, antes da volta do chefe e do foco.
+            Yaw = It->GetActorRotation().Yaw - 90.f;
+            return true;
+        }
+    }
+    return false;
 }
 
 float APDSDiretorDaFase::GetChaoDoOlhar() const
@@ -1210,7 +1234,8 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     std::vector<float> Outros;
     for (const APDSLutador* Outro : Jogadores)
     {
-        if (!bSoAArena && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+        // O caído sem vidas conta: quem pode levantá-lo não se afasta a ponto de deixá-lo fora da tela.
+        if (!bSoAArena && Outro != Jogador && FicaNoQuadro(Outro))
         {
             Outros.push_back(NoEixo(Outro->GetActorLocation()));
         }
@@ -1647,6 +1672,20 @@ void APDSDiretorDaFase::SoltarItemNoChao(EItem Item, const FVector& Onde)
     }
 }
 
+bool APDSDiretorDaFase::FicaNoQuadro(const APDSLutador* Jogador) const
+{
+    if (!Jogador || !Jogador->Combate)
+    {
+        return false;
+    }
+    if (Jogador->Combate->EstaVivo())
+    {
+        return true;
+    }
+    const FPDSRegistroDoJogador* Registro = Registros.Find(TWeakObjectPtr<APDSLutador>(const_cast<APDSLutador*>(Jogador)));
+    return Registro && Registro->bMorteContada && Registro->Vidas == 0;
+}
+
 int32 APDSDiretorDaFase::GetVidas(const APDSLutador* Jogador) const
 {
     const FPDSRegistroDoJogador* Registro = Registros.Find(TWeakObjectPtr<APDSLutador>(const_cast<APDSLutador*>(Jogador)));
@@ -1688,16 +1727,34 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     {
         return;
     }
+    // Os vivos e o caído sem vidas (à espera da mão do companheiro: fora da tela, ninguém o acharia).
     std::vector<FNoChao> Vivos;
+    float SomaDosPes = 0.f;
+    int32 PesNoChao = 0;
     for (const APDSLutador* Jogador : Jogadores)
     {
-        if (Jogador->Combate && Jogador->Combate->EstaVivo())
+        if (FicaNoQuadro(Jogador))
         {
             FNoChao Ponto;
             Ponto.Eixo = NoEixo(Jogador->GetActorLocation());
             Ponto.Lado = NoLado(Jogador->GetActorLocation());
             Vivos.push_back(Ponto);
+            // Quem pula não leva o olhar junto.
+            const UCharacterMovementComponent* Movimento = Jogador->GetCharacterMovement();
+            if (Movimento && !Movimento->IsFalling())
+            {
+                SomaDosPes += static_cast<float>(Jogador->GetActorLocation().Z)
+                    - Jogador->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+                ++PesNoChao;
+            }
         }
+    }
+    // O olhar segue o chão do grupo (escada, rampa, ponte): a altura do diretor no mapa é uma só.
+    if (PesNoChao > 0)
+    {
+        const float Meta = SomaDosPes / static_cast<float>(PesNoChao);
+        ChaoDoGrupo = bChaoDoGrupoPronto ? FMath::FInterpTo(ChaoDoGrupo, Meta, DeltaSeconds, RapidezDoChaoDoGrupo) : Meta;
+        bChaoDoGrupoPronto = true;
     }
     // Na arena trancada, o cerco entra no quadro.
     std::vector<FNoChao> InimigosNaArena;
@@ -1716,13 +1773,14 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     }
     // Ninguém vivo: a câmera fica onde está (sem somar os trechos de novo a cada quadro, o que a faria fugir).
     const FEnquadramento Alvo = Vivos.empty() ? Enquadramento
-        : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena), TrechosDaCamera);
+        : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena), TrechosDaCamera,
+                         Estado.Travado);
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();
 
     const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), GetActorRotation().Yaw - 90.f, 0.f);
-    const FVector Olhar = NoMundo(Enquadramento.Eixo, Enquadramento.Lado) + FVector(0.f, 0.f, AlturaDoOlhar);
+    const FVector Olhar = GetOlharDaCamera();
     FVector Lugar = Olhar - Giro.Vector() * Enquadramento.Distancia;
     FRotator Rumo = Giro;
     // Câmera lenta do chefe: sai do grupo para perto dele, dando a volta, e volta, misturando pelo peso.
@@ -1772,6 +1830,20 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         Lugar = FMath::Lerp(Lugar, LugarDoFoco, PesoDoFoco);
     }
     Camera->SetWorldLocationAndRotation(Lugar, Rumo);
+    // Tela mais larga que 16:9 (ultrawide): abre o horizontal para a altura vista ser a do 16:9.
+    if (const UGameViewportClient* Tela = GetWorld()->GetGameViewport())
+    {
+        FVector2D Tamanho(0.0, 0.0);
+        Tela->GetViewportSize(Tamanho);
+        if (Tamanho.Y > 0.0)
+        {
+            const float Campo = PDS::Regras::CampoDeVisaoNaTela(static_cast<float>(Tamanho.X / Tamanho.Y));
+            if (!FMath::IsNearlyEqual(Camera->FieldOfView, Campo, 0.01f))
+            {
+                Camera->SetFieldOfView(Campo);
+            }
+        }
+    }
 
     // Todos olham por ela (também os jogadores que ainda não entraram).
     for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)

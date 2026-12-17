@@ -2,6 +2,17 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 17/12/2026: revisões do cerco, vasos, câmera, anúncios, modo foto e carregamento (PC-49, 51 a 55)
+- Cerco: quem espera longe da vaga se ajeita devagar, de frente; contorna o monge até ela; o atirador fica fora do
+  círculo; vaga na parede, no vão, na armadilha ou em outro monge não serve; o cerco e os controles seguem o trilho.
+- Vasos: a caixa não segura corpo nem sangue; o giro conta uma vez na urna.
+- Câmera: o caído sem vidas fica no quadro; o olhar segue o chão do grupo; trecho não aproxima na arena; ultrawide.
+- Anúncios: "clarões" desligado não clareia a tela; acerto forte a cada 0,35 s; "LANÇOU!" uma vez e não na defesa.
+- Modo foto: sem tick completo pausado (`UpdateCamera`); para o tremor; cor da fase no Natural; foco no que está na
+  frente; `PodeAbrirModoFoto`. Carregamento: só frases gerais antes do prólogo e nos desafios.
+- Núcleo: 5545 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+- Próximo: revisões do PC-56 (provocação) em diante.
+
 ## 16/12/2026: revisões das estatísticas, escolher fase, dupla, lista, corrida e menu (PC-43 a 48)
 - Estatísticas: a sala de treino não conta itens, quedas nem recorde; partida é só o que começa pela escolha (o "de
   novo" e o Recomeçar não); tempo por quadro limitado a 0,25 s; "—" no que nunca se jogou.

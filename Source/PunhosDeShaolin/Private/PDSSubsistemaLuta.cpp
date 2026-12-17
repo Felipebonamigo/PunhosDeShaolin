@@ -164,6 +164,17 @@ void UPDSSubsistemaLuta::AnunciarFixo(EPDSAnuncio Tipo, AActor* Sobre)
 
 void UPDSSubsistemaLuta::Clarear(EPDSClarao Clarao)
 {
+    // O acerto forte no meio da briga a quatro não vira a tela piscando sem parar: um a cada tanto, em tempo real
+    // (a câmera lenta não estica o intervalo).
+    if (Clarao == EPDSClarao::AcertoForte)
+    {
+        const double Agora = FPlatformTime::Seconds();
+        if (Agora - UltimoAcertoForteEm < PDS::Regras::IntervaloDoAcertoForte)
+        {
+            return;
+        }
+        UltimoAcertoForteEm = Agora;
+    }
     const FClarao Dados = DadosDoClarao(static_cast<EClarao>(Clarao));
     AoClarear.Broadcast(FLinearColor(FColor(
         static_cast<uint8>(FMath::RoundToInt(Dados.Cor.R * 255.f)),
@@ -176,7 +187,7 @@ float UPDSSubsistemaLuta::GetOpacidadeDoClarao(float Duracao, float Tempo) const
     const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     FClarao Dados;
     Dados.Duracao = Duracao;
-    return OpacidadeDoClarao(Dados, Tempo, Instancia ? Instancia->GetIntensidadeDosClaroes() : 1.f);
+    return OpacidadeDoClarao(Dados, Tempo, Instancia ? Instancia->GetIntensidadeDoClaraoDeTela() : 1.f);
 }
 
 void UPDSSubsistemaLuta::TremerATela(float Forca)

@@ -758,6 +758,10 @@ private:
     bool bDisparouNoGolpe = false;
     float ProximoTique = 0.f;
     TArray<TWeakObjectPtr<AActor>> AtingidosNoTique;
+    // Os vasos que este golpe já acertou (zera só no começo do golpe, não a cada tique do giro).
+    TArray<TWeakObjectPtr<AActor>> VasosNoGolpe;
+    // O texto do golpe ("LANÇOU!") já saiu neste golpe: o giro que pega três numa passada escreve uma vez só.
+    bool bTextoDoGolpeDado = false;
 
     PDS::Regras::FCombo Combo;
     PDS::Regras::FAcertoEntrada UltimoAcerto;

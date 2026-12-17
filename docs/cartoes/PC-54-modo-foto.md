@@ -21,12 +21,20 @@ painel escondido; Voltar e a luta seguindo de onde parou. E 3 fotos tiradas assi
   `GetFiltroDaFoto`, `GetNomeDoAjusteDaFoto(Ajuste)` e `GetValorDoAjusteDaFoto(Ajuste)`. Ele move a câmera do
   diretor (com varredura no canal Camera contra parede), põe a pós-produção da foto por cima da que a câmera tinha e
   devolve tudo ao sair (Voltar, Continuar, Start, Recomeçar, Menu, ou um controle que cai e muda o dono da pausa).
-  Enquanto a foto está aberta, os controles fazem o tick completo pausados (senão a vista não seria relida com o
-  jogo parado). No teclado dividido, o que chega pelo jogador 1 vale para o dono da foto.
+  A vista é relida a cada mudança (`UpdateCamera` do gerente de câmera), sem o tick completo dos controles
+  pausados. No teclado dividido, o que chega pelo jogador 1 vale para o dono da foto.
 - `APDSDiretorDaFase`: `GetOlharDaCamera` e `GetChaoDoOlhar` (o chão de verdade embaixo, por um traço no
   WorldStatic).
 - `APDSControleDoJogador`: `MapaDaFoto` (ligado só no controle do dono, prioridade 10) e as ações
   `AcaoMoverNaFoto`, `AcaoGirarNaFoto`, `AcaoSubirNaFoto` e `AcaoAjustarNaFoto`.
+- Revisão de 17/12/2026, já no código: os controles faziam o tick completo pausados durante a foto, e com isso os
+  comandos da luta (soco, pulo) valiam no jogo parado; agora a vista é relida com `UpdateCamera` depois de cada
+  mudança e ao devolver a câmera. O tremor que estava rodando ao abrir é parado (ficava congelado na foto). No filtro
+  Natural, a cor da fase fica como está (antes a saturação, o ganho e o contraste eram sobrescritos com 1 por cima do
+  volume do mapa), e a vinheta só muda quando o jogador mexe nela. O foco automático vai no que está na frente da
+  câmera (traço Visibility até 50 m), não no ponto que o grupo olhava. `PodeAbrirModoFoto` (luta andando, vista no
+  diretor, fora do santuário, do resultado, do Continuar?, da história e do fim de jogo) segura a abertura. 5545
+  conferências.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -38,8 +46,12 @@ painel escondido; Voltar e a luta seguindo de onde parou. E 3 fotos tiradas assi
    cima e para baixo continua no mapa dos monges). Ligar tudo no `BP_ControleDoJogador`.
 3. Conferir que o analógico esquerdo, no modo foto, não anda pelo menu (o `IMC_Foto` tapa o mapa dos monges); se
    andar, marcar "Consume Input" nas ações da foto.
-4. `WBP_Pausa`: o item "Modo foto" entre Modo Aprendiz (PC-64) e Recomeçar; some enquanto `EstaNoModoFoto`. A interface da luta,
-   os anúncios e as setas dos jogadores também somem (escutam `AoMudarModoFoto`).
+4. `WBP_Pausa`: a ordem dos itens é Continuar, Opções, Modo Aprendiz (PC-64), Modo foto, Recomeçar, Menu; o "Modo
+   foto" fica apagado com `PodeAbrirModoFoto` falso e some enquanto `EstaNoModoFoto`. A interface da luta, os
+   anúncios, as dicas, as legendas de som e as setas dos jogadores também somem (escutam `AoMudarModoFoto`).
+   Eixos do `IMC_Foto`: Mover X = direita, Y = frente (W: Swizzle; S: Swizzle e Negate; A: Negate); Girar X =
+   guinada, Y = para cima; Subir com Q e gatilho esquerdo Negate; Ajustar no Started. Uma câmera só, a do diretor.
+   No Switch 2 o desfoque pode faltar (DOF desligado no perfil): o item fica, sem efeito.
 5. `WBP_ModoFoto`: um painel estreito à esquerda com os 7 itens (`GetNomeDoAjusteDaFoto` e
    `GetValorDoAjusteDaFoto`), o marcado em destaque, e embaixo a legenda dos botões (mover, girar, subir, esconder
    o painel, voltar). Some todo com `PainelDaFotoEscondido`.

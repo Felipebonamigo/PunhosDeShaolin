@@ -103,6 +103,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Luta|Foto")
     bool EstaNoModoFoto() const { return Foto.Aberto; }
 
+    // A tela olha pela câmera do grupo de um diretor da fase, com a luta andando (fora do santuário, do resultado,
+    // da saída, do Continuar?, da história e do fim de jogo): só aí o "Modo foto" da pausa abre. O WBP_Pausa
+    // apaga o item quando é falso.
+    UFUNCTION(BlueprintPure, Category = "Luta|Foto")
+    bool PodeAbrirModoFoto() const;
+
     // Confirmar esconde o painel (a foto limpa); de novo, mostra.
     UFUNCTION(BlueprintPure, Category = "Luta|Foto")
     bool PainelDaFotoEscondido() const { return Foto.Aberto && Foto.PainelEscondido; }
@@ -142,10 +148,13 @@ private:
     void DevolverCameraDaFoto();
     // bVarrer: a câmera anda até a parede que estiver no caminho (Recentrar pula direto).
     void AplicarFoto(bool bVarrer);
+    // Foco 0 (automático): a distância até o que está na frente da câmera; sem nada, até o ponto que o grupo olhava.
+    float FocoAutomatico(const FVector& Lugar, const FVector& Frente) const;
     void LigarMapaDaFoto(int32 Jogador, bool bLigar);
     UCameraComponent* CameraDaFase() const;
-    // Com o jogo pausado, o gerente de câmera dos controles só relê a vista se o controle faz o tick completo.
-    void AtualizarVistaPausado(bool bLigar);
+    // Com o jogo pausado, o gerente de câmera dos controles não relê a vista sozinho: relê aqui, uma vez, depois de
+    // mexer na câmera (sem o tick completo do controle pausado, que deixaria os comandos da luta valendo).
+    void AtualizarVistaPausado();
     // No teclado dividido o teclado todo chega pelo jogador 0: o que vem dele vale para o dono da foto.
     int32 QuemMexeNaFoto(int32 Jogador) const;
     PDS::Regras::FModoFoto Foto;

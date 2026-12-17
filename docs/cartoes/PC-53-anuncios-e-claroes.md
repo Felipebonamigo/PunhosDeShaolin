@@ -19,6 +19,12 @@ apertado sem chi (o som de negado). E 10 s da chegada de um chefe (o tremor).
   Duracao)` e `GetOpacidadeDoClarao(Duracao, Tempo)`. Quem chama já está ligado: o acerto, o especial, o combo, o
   arremesso, a finalização, o tonto, a invocação, o chefe, o caminho livre e a fase concluída.
 - `UPDSComponenteCombate`: `AoEspecialNegado` e o `SomDoNegado`.
+- Revisão de 17/12/2026, já no código: com a opção "clarões" desligada, o clarão da tela inteira não aparece
+  (`GetIntensidadeDoClaraoDeTela` = 0: a tela piscando é o que a opção evita, por fotossensibilidade); os efeitos
+  (Niagara, luz do golpe) continuam a 0,35 com `GetIntensidadeDosClaroes`. O acerto forte clareia no máximo uma vez a
+  cada 0,35 s em tempo real (`IntervaloDoAcertoForte`): a quatro, a tela piscava sem parar. O texto do golpe
+  ("LANÇOU!") não sai em quem defendeu, e sai uma vez por golpe (o giro que pega três escrevia três). 5545
+  conferências.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -29,8 +35,13 @@ apertado sem chi (o som de negado). E 10 s da chegada de um chefe (o tremor).
 3. No mesmo widget, uma imagem cobrindo a tela: no `AoClarear`, guarda a cor e a hora e, a cada quadro, a opacidade
    de `GetOpacidadeDoClarao`.
 4. `SomDoNegado` no `BP_Long` e no `BP_Shen` (um som curto e seco, gratuito, com linha em `docs/licencas.csv`).
-5. Conferir: com "clarões" desligado nas Opções, o clarão fica bem mais fraco; com 4 jogadores, os textos não tapam
-   o meio da tela.
+5. Conferir: com "clarões" desligado nas Opções, a tela inteira não clareia (os efeitos ficam fracos); com 4
+   jogadores, os textos não tapam o meio da tela.
+   Montagem: o texto checa `IsValid` do Sobre a cada quadro (o ator pode sumir) e sobe a partir da altura da
+   cabeça; a animação corre em tempo real (a câmera lenta não segura os textos); um clarão novo só troca o que está
+   na tela se for mais forte; o widget é criado uma vez, no `WBP_Luta` do jogador 1. O "CAMINHO LIVRE" é o mesmo do
+   PC-08 (um só desenho). O combo na cor do dono. A fonte com ×, Ç e Ã. Tremor de Blueprint pelo `TremerCamera`.
+   O "FINALIZE!" fica como o Felipe decidir (ligado ou não).
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-53/anuncios.mp4`.
 
 ## Regras

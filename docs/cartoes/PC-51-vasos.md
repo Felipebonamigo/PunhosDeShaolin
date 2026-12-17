@@ -17,12 +17,21 @@ uma urna duas vezes e quebra na terceira, e uma bola de chi quebra um vaso de lo
 - O golpe do monge (a caixa do golpe agora procura também `WorldDynamic`) e o poder de chi quebram; o inimigo não.
 - O diretor solta o item com os mesmos Blueprints do item que cai de inimigo (`ClasseDoCha`, `ClasseDoPergaminho`).
 - A conquista Oleiro Desastrado (quebre 30 vasos; medida `vasos`), a trigésima.
+- Revisão de 17/12/2026, já no código: o `Corpo` do vaso só consulta e ignora todos os canais, menos WorldDynamic e
+  Pawn (sobrepõe): antes bloqueava Visibility e o resto, e o boneco de pano, os corpos, os membros e a poça de sangue
+  paravam em cima de uma caixa invisível quando alguém morria perto. A caixa do golpe acha o vaso pelo tipo; o poder
+  de chi, pelo overlap. E o giro, que zera os atingidos a cada tique, contava três golpes na urna numa passada só:
+  agora cada vaso conta uma vez por golpe (`VasosNoGolpe`, zerado no começo e no fim do golpe). 5545 conferências.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. `BP_Vaso` (filho de `APDSVaso`, resistência 1) e `BP_Urna` (resistência 3, malha maior). Os cacos: Geometry
    Collection (Chaos) ou Niagara de cacos, disparados no `AoQuebrar`; a trinca (decal ou troca de malha) no
-   `AoTrincar`.
+   `AoTrincar`, com um som curto. O pivô da caixa (35×35×50) é o centro: a base da malha fica em Z −50. Componente
+   que o Blueprint somar (malha extra, luz) com colisão NoCollision. Os cacos somem com fade, não de uma vez;
+   `TempoDosCacos` 0 ou menos vira 0,1 s. `ClasseDoCha` e `ClasseDoPergaminho` preenchidos em todo diretor, também
+   no da sala de treino (fase 0). Decidido: acertar o vaso não emenda combo; arremesso, golpe Conjunto, armadilha e
+   joelhada não quebram; o Recomeçar devolve os vasos (o mapa abre de novo).
 3. Pôr os vasos nas fases como no protótipo (`web/js/motor.js`, os `objetos` de cada fase): 3 ou 4 por fase, um
    com pergaminho e os outros com chá, no caminho e não dentro das armadilhas. Uma urna por fase, sorteada.
 4. Conferir: golpe de inimigo não quebra; o giro (golpe dos dois lados) quebra; o item que cai é o certo mesmo com o

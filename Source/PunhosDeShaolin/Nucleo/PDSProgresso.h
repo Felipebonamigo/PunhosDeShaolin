@@ -48,7 +48,8 @@ struct FOpcoes
     // Acessibilidade (Nucleo/PDSAcessibilidade.h).
     float TamanhoDoTexto = 1.f; // escala das legendas, dicas e menus (MenorTexto a MaiorTexto)
     EPaletaDosJogadores Paleta = EPaletaDosJogadores::Padrao;
-    bool Claroes = true;        // clarões fortes na tela (finalização, poder, raio); desligado, ficam suaves
+    // Clarões na tela (finalização, poder, raio); desligado, a tela não pisca e os efeitos ficam suaves.
+    bool Claroes = true;
     bool CameraLenta = true;    // câmera lenta da esquiva perfeita e da finalização
     float Vibracao = 1.f;       // 0 a 1
     bool LegendasDeSom = false; // o som de fora da tela vira texto (Nucleo/PDSLegendasDeSom.h)

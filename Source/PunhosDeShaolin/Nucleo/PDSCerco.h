@@ -19,6 +19,11 @@ namespace Regras
 {
 
 constexpr int VagasMinimas = 2;
+constexpr float PassoNoArco = 45.f;             // graus: a vaga mais longe que isto do ângulo de agora é contornada
+constexpr float FolgaDaVaga = 40.f;             // cm: mais longe que isto da vaga, quem espera a ficha se ajeita
+constexpr float ContornoMaisLonge = 100.f;      // cm além da vaga: o raio maior do contorno
+constexpr float PertoDeOutroMonge = 70.f;       // cm: a vaga mais perto que isto de outro monge não serve
+constexpr float RitmoAoRodear = 0.5f;           // do andar: quem se ajeita na vaga anda devagar, de frente
 
 // As vagas para Quantos inimigos em volta do mesmo monge (pelo menos VagasMinimas).
 std::vector<float> VagasDoCerco(int Quantos);
@@ -36,6 +41,18 @@ float AnguloEmVolta(FPlano Relativo, FPlano Direita);
 
 // A direção (unitária, no mundo) de uma vaga.
 FPlano DirecaoDaVaga(float Graus, FPlano Direita);
+
+// Para onde andar agora até a vaga: a própria vaga, se ela está a até PassoNoArco do ângulo de agora; senão,
+// PassoNoArco adiante pelo lado mais curto. Assim o inimigo contorna o monge em vez de cortar por ele (e de parar do
+// lado errado, porque a IA para de andar quando chega perto do monge).
+float AnguloAteAVaga(float Atual, float Vaga);
+
+// O raio do passo no contorno: o de agora, entre a distância da vaga e ContornoMaisLonge além dela (quem vem de
+// longe fecha enquanto contorna; quem está dentro abre até a vaga).
+float RaioDoContorno(float DistanciaAgora, float DistanciaDaVaga);
+
+// O atirador não entra no círculo nem tira vaga de ninguém: fica longe, no lado da tela em que já está (0 ou 180).
+float VagaDoAtirador(float Atual);
 
 } // namespace Regras
 } // namespace PDS

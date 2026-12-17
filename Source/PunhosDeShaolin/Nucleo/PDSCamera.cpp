@@ -82,7 +82,7 @@ float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo)
     return std::max(0.f, std::min(1.f, std::min(Entrando, Saindo)));
 }
 
-FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos)
+FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos, bool NaArena)
 {
     float Peso = 0, Distancia = 0, Inclinacao = 0, Lado = 0;
     for (const FTrechoDaCamera& T : Trechos)
@@ -90,7 +90,7 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
         const float P = PesoDoTrecho(T, Alvo.Eixo);
         if (P <= 0.f) continue;
         Peso += P;
-        Distancia += T.DistanciaExtra * P;
+        Distancia += (NaArena ? std::max(0.f, T.DistanciaExtra) : T.DistanciaExtra) * P;
         Inclinacao += T.InclinacaoExtra * P;
         Lado += T.LadoExtra * P;
     }
@@ -102,6 +102,13 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
     Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
     Novo.Lado = Alvo.Lado + Lado / Divisor;
     return Novo;
+}
+
+float CampoDeVisaoNaTela(float Aspecto)
+{
+    if (!(Aspecto > AspectoDaCamera)) return CampoDeVisaoDaCamera;
+    const float MeiaAltura = MeiaLarguraPorDistancia / AspectoDaCamera;
+    return 2.f * std::atan(MeiaAltura * Aspecto) * 57.29578f;
 }
 
 FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento& Alvo, float Dt)

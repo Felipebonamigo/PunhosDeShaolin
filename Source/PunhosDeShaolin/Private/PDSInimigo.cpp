@@ -2,12 +2,16 @@
 #include "PDSInimigo.h"
 #include "PDSCaminhoDoMestre.h"
 #include "PDSArmadilha.h"
+#include "PDSArmadilhaDoCenario.h"
+#include "PDSDiretorDaFase.h"
+#include "PDSLutador.h"
 
 #include "AIController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+#include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "DrawDebugHelpers.h"
@@ -781,6 +785,12 @@ void APDSInimigo::Invocar()
 
 FVector APDSInimigo::DireitaDaTela() const
 {
+    // O trilho da câmera do grupo: a volta da câmera lenta do chefe não gira o cerco de quem ainda está de pé.
+    float Guinada = 0.f;
+    if (APDSDiretorDaFase::GiroDoTrilho(this, Guinada))
+    {
+        return FRotationMatrix(FRotator(0.f, Guinada, 0.f)).GetUnitAxis(EAxis::Y).GetSafeNormal2D();
+    }
     const UWorld* Mundo = GetWorld();
     const APlayerController* Controle = Mundo ? Mundo->GetFirstPlayerController() : nullptr;
     if (Controle && Controle->PlayerCameraManager)
@@ -808,27 +818,103 @@ FVector APDSInimigo::PontoNoCerco(const AActor* OAlvo, float Distancia) const
         return PDS::Regras::AnguloEmVolta(FPlano{ static_cast<float>(Relativo.X), static_cast<float>(Relativo.Y) }, DireitaNoPlano);
     };
 
-    // Os vivos que miram o mesmo alvo (este incluso), sempre na mesma ordem do iterador para a conta bater entre eles.
-    std::vector<float> Angulos;
-    int32 Eu = -1;
-    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    auto PontoEm = [&](float Graus, float Raio)
     {
-        const APDSInimigo* Outro = *It;
-        if (Outro != this && (Outro->GetAlvo() != OAlvo || !Outro->Combate || !Outro->Combate->EstaVivo()))
-        {
-            continue;
-        }
-        if (Outro == this)
-        {
-            Eu = static_cast<int32>(Angulos.size());
-        }
-        Angulos.push_back(AnguloDe(Outro));
+        const FPlano Direcao = PDS::Regras::DirecaoDaVaga(Graus, DireitaNoPlano);
+        return Centro + FVector(Direcao.X, Direcao.Y, 0.f) * Raio;
+    };
+
+    const float Atual = AnguloDe(this);
+    float Graus = Atual;
+    if (Perfil.DistanciaMax > 0)
+    {
+        // O atirador não entra no círculo (senão a vaga dele cairia do lado da câmera, fora do quadro).
+        Graus = PDS::Regras::VagaDoAtirador(Atual);
     }
-    const std::vector<float> Vagas = PDS::Regras::VagasDoCerco(static_cast<int>(Angulos.size()));
-    const std::vector<int> DeCada = PDS::Regras::DistribuirVagas(Angulos, Vagas);
-    const float Graus = (Eu >= 0 && DeCada[Eu] >= 0) ? Vagas[DeCada[Eu]] : AnguloDe(this);
-    const FPlano Direcao = PDS::Regras::DirecaoDaVaga(Graus, DireitaNoPlano);
-    return Centro + FVector(Direcao.X, Direcao.Y, 0.f) * Distancia;
+    else
+    {
+        // Os corpo a corpo vivos que miram o mesmo alvo (este incluso), sempre na mesma ordem do iterador para a conta
+        // bater entre eles. O atirador não tira vaga de ninguém.
+        std::vector<float> Angulos;
+        int32 Eu = -1;
+        for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+        {
+            const APDSInimigo* Outro = *It;
+            if (Outro != this && (Outro->GetAlvo() != OAlvo || !Outro->Combate || !Outro->Combate->EstaVivo()
+                || Outro->Perfil.DistanciaMax > 0))
+            {
+                continue;
+            }
+            if (Outro == this)
+            {
+                Eu = static_cast<int32>(Angulos.size());
+            }
+            Angulos.push_back(AnguloDe(Outro));
+        }
+        const std::vector<float> Vagas = PDS::Regras::VagasDoCerco(static_cast<int>(Angulos.size()));
+        const std::vector<int> DeCada = PDS::Regras::DistribuirVagas(Angulos, Vagas);
+        Graus = (Eu >= 0 && DeCada[Eu] >= 0) ? Vagas[DeCada[Eu]] : Atual;
+        // A vaga na parede, no vão, na armadilha ou em cima de outro monge não serve: vem pelo lado em que está.
+        if (!VagaServe(OAlvo, PontoEm(Graus, Distancia)))
+        {
+            Graus = Atual;
+        }
+    }
+    // Contorna o monge até a vaga (45° por vez), em vez de cortar por ele e parar do lado errado.
+    const float Passo = PDS::Regras::AnguloAteAVaga(Atual, Graus);
+    if (PDS::Regras::DistanciaAngular(Passo, Graus) < 0.01f)
+    {
+        return PontoEm(Graus, Distancia);
+    }
+    const float Agora = static_cast<float>(FVector::Dist2D(GetActorLocation(), Centro));
+    return PontoEm(Passo, PDS::Regras::RaioDoContorno(Agora, Distancia));
+}
+
+bool APDSInimigo::VagaServe(const AActor* OAlvo, const FVector& Ponto) const
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo || !OAlvo)
+    {
+        return true;
+    }
+    const FVector NoAlvo = OAlvo->GetActorLocation();
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSVagaDoCerco), false, this);
+    Parametros.AddIgnoredActor(OAlvo);
+    const FCollisionObjectQueryParams Cenario(ECC_WorldStatic);
+    // Nada de parede entre o alvo e a vaga (como no teleporte do chefe)...
+    FHitResult Parede;
+    if (Mundo->LineTraceSingleByObjectType(Parede, NoAlvo, FVector(Ponto.X, Ponto.Y, NoAlvo.Z), Cenario, Parametros))
+    {
+        return false;
+    }
+    // ... chão embaixo (sem chão é a beira de um vão: o inimigo cairia e morreria sem ninguém bater)...
+    const float Meia = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const FVector Alto(Ponto.X, Ponto.Y, NoAlvo.Z + Meia);
+    FHitResult Chao;
+    if (!Mundo->LineTraceSingleByObjectType(Chao, Alto, Alto - FVector(0.f, 0.f, Meia * 2.f + 300.f), Cenario, Parametros))
+    {
+        return false;
+    }
+    // ... fora da área das armadilhas (o braseiro queima quem para em cima)...
+    const float Raio = GetCapsuleComponent()->GetScaledCapsuleRadius();
+    for (TActorIterator<APDSArmadilhaDoCenario> It(Mundo); It; ++It)
+    {
+        const UBoxComponent* Area = It->Area;
+        if (Area && Area->Bounds.GetBox().ExpandBy(Raio).IsInsideXY(Ponto))
+        {
+            return false;
+        }
+    }
+    // ... e longe de outro monge (o cerco de cada um não sabe do vizinho: a vaga cairia no corpo dele).
+    for (TActorIterator<APDSLutador> It(Mundo); It; ++It)
+    {
+        if (*It != OAlvo && It->Combate && It->Combate->EstaVivo()
+            && FVector::Dist2D(It->GetActorLocation(), Ponto) < PDS::Regras::PertoDeOutroMonge)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 void APDSInimigo::Tick(float DeltaSeconds)
@@ -970,6 +1056,7 @@ FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* Co
 
 void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds)
 {
+    bRodeando = false;
     if (Decisao.Acao != EAcaoIa::Defender && Combate->GetEstado() == EPDSEstado::Defendendo)
     {
         Combate->DefinirDefesa(false);
@@ -980,6 +1067,17 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
     case EAcaoIa::Nada:
         break;
     case EAcaoIa::Esperar:
+        // O corpo a corpo que espera a ficha longe da vaga dele (chegou pelo lado errado, alguém morreu e abriu um
+        // buraco, o monge andou) se ajeita até ela, devagar e de frente para o alvo.
+        if (OAlvo && Perfil.DistanciaMax <= 0 && Combate->GetEstado() == EPDSEstado::Livre)
+        {
+            const FVector Vaga = PontoNoCerco(OAlvo, Perfil.Alcance - PDS::Regras::RecuoDoCerco);
+            if (FVector::Dist2D(Vaga, GetActorLocation()) > PDS::Regras::FolgaDaVaga)
+            {
+                bRodeando = true;
+                AndarAte(Vaga, PDS::Regras::RitmoAoRodear);
+            }
+        }
         Encarar(OAlvo, DeltaSeconds, false);
         break;
     case EAcaoIa::Defender:
@@ -1029,15 +1127,22 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
                                                     : FString::Printf(TEXT("%s %s"), Nomes[Indice], UTF8_TO_TCHAR(Decisao.Golpe.c_str()));
         DrawDebugString(GetWorld(), FVector(0.f, 0.f, 140.f), Texto, this, FColor::Cyan, 0.f, true, 1.1f);
     }
+
+    // Rodeando, anda de lado sem virar as costas para o alvo (o Encarar decide para onde olha); andando para chegar ou
+    // fugir, o corpo vira para onde vai.
+    if (UCharacterMovementComponent* Movimento = GetCharacterMovement())
+    {
+        Movimento->bOrientRotationToMovement = !bRodeando;
+    }
 }
 
-void APDSInimigo::AndarAte(const FVector& Destino)
+void APDSInimigo::AndarAte(const FVector& Destino, float Ritmo)
 {
     FVector Caminho = Destino - GetActorLocation();
     Caminho.Z = 0.f;
     if (Caminho.SizeSquared() > FMath::Square(ToleranciaDeChegada))
     {
-        AddMovementInput(Caminho.GetSafeNormal());
+        AddMovementInput(Caminho.GetSafeNormal(), Ritmo);
     }
 }
 

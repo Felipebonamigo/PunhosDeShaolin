@@ -49,6 +49,7 @@ struct FClarao
 };
 
 constexpr float OpacidadeMaximaDoClarao = 0.85f;
+constexpr float IntervaloDoAcertoForte = 0.35f;     // s em tempo real entre dois clarões de acerto forte
 
 FClarao DadosDoClarao(EClarao Clarao);
 // A opacidade aos Tempo segundos, vezes a intensidade das Opções (1 normal, menos com "clarões suaves").

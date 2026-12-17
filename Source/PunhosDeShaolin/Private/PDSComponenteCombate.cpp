@@ -733,6 +733,8 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     bDisparouNoGolpe = false;
     ProximoTique = GolpeAtual.Inicio;
     AtingidosNoTique.Reset();
+    VasosNoGolpe.Reset();
+    bTextoDoGolpeDado = false;
     MudarEstado(EPDSEstado::Atacando);
 
     const TObjectPtr<UAnimMontage>* Montagem = Montagens.Find(Golpe);
@@ -879,6 +881,7 @@ void UPDSComponenteCombate::InterromperGolpe()
     bTemGolpe = false;
     TempoNoGolpe = 0.f;
     AtingidosNoTique.Reset();
+    VasosNoGolpe.Reset();
 }
 
 void UPDSComponenteCombate::TocarMontagem(UAnimMontage* Montagem, float Duracao)
@@ -1037,11 +1040,16 @@ void UPDSComponenteCombate::ProcurarAcertos()
         {
             continue;
         }
-        // Vaso: só o golpe do monge quebra; não conta como acerto (nem congela, nem enche chi).
+        // Vaso: só o golpe do monge quebra; não conta como acerto (nem congela, nem enche chi). Um golpe conta uma vez
+        // na urna, mesmo o giro que pega em vários tiques (a urna pede três golpes, não três tiques).
         if (APDSVaso* Vaso = Cast<APDSVaso>(AlvoAtor))
         {
             AtingidosNoTique.Add(AlvoAtor);
-            Vaso->Acertar(Atacante, Lado == EPDSLado::Jogador);
+            if (!VasosNoGolpe.Contains(AlvoAtor))
+            {
+                VasosNoGolpe.Add(AlvoAtor);
+                Vaso->Acertar(Atacante, Lado == EPDSLado::Jogador);
+            }
             continue;
         }
         // Lutador: só a cápsula conta. A malha (perfil CharacterMesh, tipo Pawn) com Physics Asset também responde ao
@@ -1167,9 +1175,12 @@ void UPDSComponenteCombate::ProcurarAcertos()
                 {
                     Luta->Clarear(EPDSClarao::AcertoForte);
                 }
-                // O texto do golpe ("LANÇOU!", "VARRIDA") em cima de quem apanhou e ficou de pé para ler.
-                if (!GolpeAtual.Texto.empty() && AlvoCombate->EstaVivo())
+                // O texto do golpe ("LANÇOU!", "VARRIDA") em cima de quem apanhou e ficou de pé para ler; uma vez por
+                // golpe (o primeiro que pegou), e nunca em quem defendeu (a guarda segurou: não lançou nada).
+                if (!GolpeAtual.Texto.empty() && AlvoCombate->EstaVivo() && Resultado.Reacao != EReacao::Bloqueou
+                    && !bTextoDoGolpeDado)
                 {
+                    bTextoDoGolpeDado = true;
                     Luta->Anunciar(EPDSAnuncio::Golpe, FText::FromString(UTF8_TO_TCHAR(GolpeAtual.Texto.c_str())), AlvoAtor);
                 }
             }

@@ -2087,6 +2087,8 @@ bool UPDSInstanciaDoJogo::AbrirDesafioDoDiaEm(const FData& Dia)
     }
     bDesafioDoDia = true;
     DiaDoDesafio = Dia;
+    // O AbrirSobrevivencia sorteou com a bandeira ainda desligada: de novo, entre as frases do desafio.
+    SortearFraseDoCarregamento(FaseDaSobrevivencia, NomeDaFaseCarregando.ToString());
     return true;
 }
 
@@ -2887,8 +2889,10 @@ bool UPDSInstanciaDoJogo::AbrirDesafioDosQuatro()
     {
         return false;
     }
-    // Depois do AbrirSobrevivencia, que zera os modos da arena; o mapa só abre no tique seguinte.
+    // Depois do AbrirSobrevivencia, que zera os modos da arena; o mapa só abre no tique seguinte. A frase sai de novo
+    // com a bandeira ligada.
     bDesafioDosQuatro = true;
+    SortearFraseDoCarregamento(FaseDaSobrevivencia, NomeDaFaseCarregando.ToString());
     return true;
 }
 
@@ -2927,8 +2931,11 @@ void UPDSInstanciaDoJogo::SortearFraseDoCarregamento(int32 Fase, const FString& 
 {
     NomeDaFaseCarregando = FText::FromString(NomeDaFase);
     bMostrarCarregamento = true;
+    // O prólogo da história nova ainda vai contar o que as frases da fase 1 contam; os desafios abrem o mapa da
+    // Sobrevivência (também no Recomeçar), e a frase dela não é a deles: nesses, só as que valem para todas.
+    const bool bSoAsDeTodas = (bPrologoPendente && !bFaseAvulsa) || bDesafioDoDia || bDesafioDosQuatro;
     const FFraseDeCarregamento* Frase = EscolherFraseDeCarregamento(FrasesDeCarregamento, Fase, UltimaFraseDoCarregamento,
-        static_cast<unsigned>(FMath::Rand()));
+        static_cast<unsigned>(FMath::Rand()), bSoAsDeTodas);
     if (!Frase)
     {
         FraseDoCarregamento = FText::GetEmpty();

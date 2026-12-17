@@ -18,6 +18,13 @@ uma arena trancando (a câmera recua e sobe, os 6 inimigos do cerco visíveis, i
   mapa da fase, não num subnível carregado depois). Sem ninguém vivo, a câmera fica parada.
 - A distância conta com o campo de visão (55°): na arena, quem foi até a parede cabe porque a câmera recua, e o
   inimigo encostado na parede entra no cerco. Um trecho que aproxima não passa da distância em que todos cabem.
+- Revisão de 17/12/2026, já no código: o monge caído sem vidas, à espera de ser levantado, ficava fora do quadro e da
+  coleira: o grupo andava, ele sumia da tela e ninguém o achava. Agora ele conta no enquadramento e nos limites do
+  grupo (`FicaNoQuadro`). A altura do olhar seguia a do diretor no mapa: segue a média dos pés de quem está no chão,
+  suavizada (quem pula não leva o olhar), e a escada e a rampa não tiram mais o grupo da tela. Com a arena trancada,
+  um trecho que aproxima não aproxima (cortaria o cerco); afastar, inclinar e o lado continuam (`AplicarTrechos` com
+  `NaArena`). Em tela mais larga que 16:9 (ultrawide), o campo de visão horizontal abre para a altura vista ser a do
+  16:9 (`CampoDeVisaoNaTela`; 21:9 dá 68,7°); 16:10 e 4:3 ficam nos 55°. 5545 conferências.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -30,7 +37,12 @@ uma arena trancando (a câmera recua e sobe, os 6 inimigos do cerco visíveis, i
 4. Conferir que a câmera não atravessa parede nos trechos (se atravessar, anotar onde; o recurso é um trecho com
    distância negativa ali; com o grupo espalhado ela não aproxima além de todos caberem, e aí o recurso é a parede
    da frente sumir para a câmera, anotando onde).
-5. Vídeo (1920×1080, 60 fps) em `docs/img/pc-52/camera.mp4`.
+5. Conferir também: com 2 jogadores, o que caiu sem vidas fica na tela até ser levantado; numa escada ou rampa o
+   olhar sobe junto, sem pular a cada degrau; numa janela 2560×1080 a altura vista é a mesma da 1920×1080. O trecho
+   vale a partir de uns 4 m antes da caixa (a mistura da borda). Com World Partition, os `APDSTrechoDaCamera` com
+   "Is Spatially Loaded" desligado (o diretor os lê no BeginPlay). A câmera do diretor sem override de FOV no
+   Blueprint (a ponte põe o campo). A câmera de perto da finalização passa pelo diretor, não por outra câmera.
+6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-52/camera.mp4`.
 
 ## Regras
 - Nada pago. A sensação é aprovada olhando: o número é ponto de partida.
