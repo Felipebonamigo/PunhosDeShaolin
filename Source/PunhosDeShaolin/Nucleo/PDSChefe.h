@@ -5,7 +5,7 @@
 //   - quando muda de padrão (a fúria, aos 50% da vida): grita (intocável, joga longe quem está perto), fica mais
 //     rápido e com menos pausa, ganha golpes novos (Data/GolpesDosChefes.csv) e às vezes investida ou arremesso;
 //   - como a luta acaba (a história manda): o Mestre Sombra foge numa bomba de fumaça, a Grão-Presa morre (e pode ser
-//     finalizada), o Gigante do Poço se rende sem ser destruído, e o Feiticeiro se transforma no Feiticeiro liberto,
+//     finalizada), o Gigante da Cisterna se rende sem ser destruído, e o Feiticeiro se transforma no Feiticeiro liberto,
 //     que ergue uma proteção no fim que só o Golpe Conjunto quebra;
 //   - de que é feito o corpo (carne, pedra ou sombra; ver PDSSangue.h).
 //

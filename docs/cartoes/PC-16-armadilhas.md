@@ -2,7 +2,7 @@
 
 **Objetivo:** jogar o inimigo no cenário vale mais do que bater até ele cair (bíblia, princípio 3: estilo é
 recompensa). Cada fase tem as suas (bíblia, seção 8; 13 linhas em `Data/Armadilhas.csv`): braseiro, sino e
-escadaria no Pátio; estacas, raízes e troncos rolando na Floresta; abismo, espetos e correntes no Poço; beirada,
+escadaria no Pátio; estacas, raízes e troncos rolando na Floresta; abismo, espetos e correntes na Cisterna; beirada,
 raio, vitral e o círculo do ritual na Torre. Inimigo comum arremessado nas estacas, no abismo ou nos espetos morre
 na hora; chefe só leva o dano. O sino deixa tonto quem está em volta, pronto para a finalização. Quem jogou ganha
 pontos e chi.

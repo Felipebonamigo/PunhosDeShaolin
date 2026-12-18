@@ -1,13 +1,15 @@
-# PC-84: o Poço das Almas em blocos cinzas
+# PC-84: a Cisterna dos Selos em blocos cinzas
 
 **Objetivo:** a fase 3 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 4
-do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos
-chefes "para os cartões das fases", e eles não existiam. A planta está pronta em `docs/plantas-das-fases.md`
-(gerada das tabelas): onde cada onda tranca, quem vem nela, as cenas, as armadilhas, as relíquias e as armas.
-**O que o Felipe vê:** vídeo de 3 a 4 min jogando a fase inteira com o Long, das ondas ao Gigante do Poço, e 60 s da onda
-maior com 4 jogadores.
+do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou
+as arenas dos chefes "para os cartões das fases", e eles não existiam. A planta está pronta em
+`docs/plantas-das-fases.md` (gerada das tabelas): onde cada onda tranca, quem vem nela, as cenas, as armadilhas, as
+relíquias e as armas.
+**O que o Felipe vê:** vídeo de 3 a 4 min jogando a fase inteira com o Long, das ondas ao Gigante da Cisterna, e 60 s
+da onda maior com 4 jogadores.
 **Teto de tempo:** 4 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (o Gigante), PC-15 (a Alma Presa), PC-16 (as armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
+**Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (o Gigante), PC-15 (a Alma Presa), PC-16 (as
+armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo: o diretor da fase lê `Data/Fases.csv` e `Data/Ondas.csv`; as ondas disparam pela distância, sem
@@ -16,23 +18,25 @@ maior com 4 jogadores.
   jogadores (nenhuma onda passa de 8 em tela), as armadilhas da fase (`Data/Armadilhas.csv`, coluna `Fases`).
 
 ## Passos
-1. Mapa `L_Fase3_Poco` em blocos cinzas (BSP ou as formas básicas do editor): galeria reta e plana de caverna, com a beira do abismo de um lado nas arenas (o fundo desce só à vista); a arena do Gigante é a mais larga (12 m). Chão de 0 a 105 m no
-   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
-   diretor, enquanto o diretor não ler o caminho com curva e desnível (mudança C do `docs/plano-de-producao.md`).
-   A regra já está no núcleo (`Nucleo/PDSCaminhoDaFase.h`); a ponte, uma spline no diretor, entra antes deste
-   cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir dentro dos limites de lá
-   (curva com raio de pelo menos 6 m, rampa até 35 graus, arena quase reta: até 8 graus de inclinação e 30 de giro);
-   sem ela, montar reto e deixar o desnível no que se vê em volta. Luz simples que já diga o lugar:
-   escuro de caverna, só a luz azul das almas e umas tochas raras.
+1. Mapa `L_Fase3_Poco` em blocos cinzas (BSP ou as formas básicas do editor): galeria reta e plana de caverna, com a
+   beira do abismo de um lado nas arenas (o fundo desce só à vista); a arena do Gigante é a mais larga (12 m). Chão de
+   0 a 105 m no eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha
+   reta, na altura do diretor, enquanto o diretor não ler o caminho com curva e desnível (mudança C do
+   `docs/plano-de-producao.md`). A regra já está no núcleo (`Nucleo/PDSCaminhoDaFase.h`); a ponte, uma spline no
+   diretor, entra antes deste cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir
+   dentro dos limites de lá (curva com raio de pelo menos 6 m, rampa até 35 graus, arena quase reta: até 8 graus de
+   inclinação e 30 de giro); sem ela, montar reto e deixar o desnível no que se vê em volta. Luz simples que já diga o
+   lugar: escuro de caverna, só a luz azul das almas e umas tochas raras.
 2. `BP_DiretorDaFase` no começo, `Fase` = 3, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.
-3. Armadilhas: o Abismo e os Espetos (PC-16), cada uma dentro de uma arena, à beira do caminho (onde dá para jogar o inimigo nela).
-   Para as Correntes Penduradas (PC-70): deixar um ponto de teto alto numa arena, marcado com um bloco laranja.
+3. Armadilhas: o Abismo e os Espetos (PC-16), cada uma dentro de uma arena, à beira do caminho (onde dá para jogar o
+   inimigo nela). Para as Correntes Penduradas (PC-70): deixar um ponto de teto alto numa arena, marcado com um bloco
+   laranja.
 4. Armas no chão e os pontos das relíquias da planta (a relíquia em si é do PC-61): blocos amarelos onde vão ficar.
 5. Jogar a fase inteira e conferir:
    - o log não mostra "sem Blueprint" para nenhum inimigo da fase;
    - cada onda tranca onde a planta diz, e a arena cabe na tela com o cerco à vista;
-   - a fase conclui só depois do Gigante do Poço, no fim do caminho;
+   - a fase conclui só depois do Gigante da Cisterna, no fim do caminho;
    - 60 fps com a onda maior e 4 jogadores.
 6. Ajustar `Data/Ondas.csv` (distâncias) e `Data/Fases.csv` (comprimento) ao mapa real se precisar; depois,
    `python3 Tools/gerar-plantas-das-fases.py` (o CI falha se a planta ficar fora de dia). Anotar no diário.

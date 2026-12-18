@@ -7,8 +7,8 @@ de ambiente vêm no PC-94; aqui basta uma luz de trabalho.
 **O que o Felipe vê:** um vídeo de 3 a 4 min jogando a fase inteira com o Long e uma captura parada por trecho, mais
 uma do chefe, na câmera do jogo.
 **Teto de tempo:** 10 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-85 (a Torre em blocos cinzas, com o ritmo aprovado) e PC-92 (o Poço pronto: uma fase fecha antes de
-a próxima começar) fechados.
+**Depende de:** PC-85 (a Torre em blocos cinzas, com o ritmo aprovado) e PC-92 (a Cisterna pronta: uma fase fecha
+antes de a próxima começar) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo. A planta da fase (85 m: onde cada onda tranca, as armadilhas, as relíquias e as armas) está em

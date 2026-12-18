@@ -26,8 +26,8 @@ O jogo web (`web/index.html` + `web/js/`) passa a ser **protótipo e referência
 | `motor.js`: tabela de golpes (início, ativo, alcance, lançamento, recuo, chi) | Tabelas de dados (DataTables) com os mesmos campos |
 | 2 heróis: **Long** (punhos, Sopro do Dragão) e **Shen** (bastão, Tempestade do Bastão) | Os dois protagonistas |
 | Inimigos: Sombra, Garra, Bruto, Arqueiro | Tropas básicas |
-| Chefes: Mestre Sombra, Grão-Presa, Gigante do Poço, Feiticeiro | Chefes das fases |
-| Fases: Pátio do Templo, Floresta Viva, Poço das Almas, Torre do Feiticeiro | Os quatro primeiros capítulos |
+| Chefes: Mestre Sombra, Grão-Presa, Gigante da Cisterna, Feiticeiro | Chefes das fases |
+| Fases: Pátio do Templo, Bambuzal da Névoa, Cisterna dos Selos, Torre do Feiticeiro | Os quatro primeiros capítulos |
 | Ondas que travam a câmera, "SIGA →", chi, agarrão, finalização | Mesmo ritmo de jogo |
 | Acaso semeado e conferidor no Node | Testes automáticos de combate no motor |
 
@@ -51,11 +51,11 @@ Fotorrealismo de verdade não cabe em Canvas 2D e fica limitado no navegador. A 
 
 ## 4. História (rascunho para discutir)
 
-**Premissa.** O Templo da Montanha guarda o Selo das Almas, que mantém fechado o Poço onde o Feiticeiro foi aprisionado séculos atrás. Numa noite de festival, o Mestre Sombra, um ex-discípulo expulso do templo, invade o pátio com seu clã e rouba três das quatro pedras do Selo. Long (impulsivo, punhos e fogo) e Shen (calmo, bastão e terra) são os únicos discípulos de pé.
+**Premissa.** O Templo da Montanha guarda o Selo das Almas, que mantém fechada a Cisterna onde o Feiticeiro foi aprisionado séculos atrás. Numa noite de festival, o Mestre Sombra, um ex-discípulo expulso do templo, invade o pátio com seu clã e rouba três das quatro pedras do Selo. Long (impulsivo, punhos e fogo) e Shen (calmo, bastão e terra) são os únicos discípulos de pé.
 
 1. **Pátio do Templo:** o ataque. Tutorial integrado à invasão. O mestre dos dois cai protegendo a última pedra. Chefe: **Mestre Sombra**, que foge numa bomba de fumaça.
-2. **Floresta Viva:** a trilha do clã até o vale. A floresta foi corrompida pela energia do Poço. Chefe: **Grão-Presa**, uma fera de armadura. Revelação: o Mestre Sombra só obedece ao Feiticeiro.
-3. **Poço das Almas:** a descida. Almas presas ensinam o terceiro poder de cada herói (um por capítulo, bíblia seção 4). Chefe: **o Gigante do Poço**, o guardião. Os heróis descobrem que o mestre deles fez parte do aprisionamento, e o porquê.
+2. **Bambuzal da Névoa:** a trilha do clã até o vale. A floresta foi corrompida pela energia da Cisterna. Chefe: **Grão-Presa**, uma fera de armadura. Revelação: o Mestre Sombra só obedece ao Feiticeiro.
+3. **Cisterna dos Selos:** a descida. Almas presas ensinam o terceiro poder de cada herói (um por capítulo, bíblia seção 4). Chefe: **o Gigante da Cisterna**, o guardião. Os heróis descobrem que o mestre deles fez parte do aprisionamento, e o porquê.
 4. **Torre do Feiticeiro:** o ritual de libertação. Luta final em duas etapas. O Mestre Sombra muda de lado ou cai, conforme o desempenho no jogo (dois finais).
 
 Assunto da história: disciplina contra raiva. Long precisa aprender o controle que Shen tem, e Shen precisa da coragem de Long. Isso também aparece na mecânica: o **Golpe Conjunto** só sai quando os dois jogadores enchem o chi juntos.
@@ -65,7 +65,7 @@ Assunto da história: disciplina contra raiva. Long precisa aprender o controle 
 - Soco, chute, agarrão, defesa, esquiva e pulo. Ataque na direção do analógico direito, para cercos de 360°.
 - **Lançamento e combos no ar**, quique na parede e no chão.
 - **Chi** enche ao acertar. Cada herói tem 3 poderes, liberados ao longo da história:
-  - **Long:** Sopro do Dragão (bola de fogo), Garra Flamejante (avanço em chamas), Dragão Ascendente (gancho que lança em espiral de fogo).
+  - **Long:** Sopro do Dragão (bola de fogo), Garra Flamejante (avanço em chamas), Coluna de Brasa (gancho que lança em espiral de fogo).
   - **Shen:** Tempestade do Bastão (giro), Racha-Montanha (onda de choque no chão), Bastão Eco (arremesso que volta).
 - **Golpe Conjunto** no cooperativo e **Fúria** com o chi cheio.
 - **Finalizações** curtas e brutais, com câmera lenta, e **armadilhas do cenário**: estacas, braseiros, abismo, sinos.
@@ -82,7 +82,7 @@ Cada etapa termina com uma versão jogável no PC e um critério claro de pronto
 | **0. Pré-produção** | Bíblia do jogo, roteiro, referências visuais, lista de animações, escolha das fontes de animação, prova técnica de um MetaHuman lutando | Você aprova visual, história e orçamento |
 | **1. Fatia vertical** | Long em um trecho do Pátio, fotorrealista, com 3 tipos de inimigo, combate completo, 1 poder, 1 finalização e o Mestre Sombra | Jogar 5 minutos e "parecer jogo de verdade", a 60 fps no seu PC. **Ponto de decisão: seguir, ajustar ou mudar o rumo** |
 | **2. Dupla** | Shen, cooperativo local (tela única), Golpe Conjunto | Dois jogadores terminam o Pátio juntos |
-| **3. Capítulos** | Floresta, Poço e Torre: primeiro em blocos cinzas (ritmo), depois com arte | As 4 fases jogáveis do começo ao fim |
+| **3. Capítulos** | Floresta, Cisterna e Torre: primeiro em blocos cinzas (ritmo), depois com arte | As 4 fases jogáveis do começo ao fim |
 | **4. História** | Cinemáticas com rosto animado, vozes, dois finais | A campanha inteira com história |
 | **5. Acabamento** | Menus, opções, conquistas e troféus, salvamento, desempenho, página na Steam, certificação dos consoles | Versão de teste fechada |
 

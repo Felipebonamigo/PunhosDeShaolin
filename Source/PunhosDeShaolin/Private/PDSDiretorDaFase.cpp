@@ -1842,7 +1842,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         const FRotator GiroDaVolta(Lenta.Inclinacao, Giro.Yaw + GiroDaCameraLenta(CameraLenta), 0.f);
         const FVector Centro = CentroDaCameraLenta + FVector(0.f, 0.f, AlturaDoOlhar);
         FVector LugarDaVolta = Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar;
-        // Nos interiores (Torre, Poço) a volta entrava na parede: para antes dela, do chefe para fora.
+        // Nos interiores (Torre, Cisterna) a volta entrava na parede: para antes dela, do chefe para fora.
         FHitResult ParedeDaVolta;
         const FCollisionQueryParams ParametrosDaVolta(SCENE_QUERY_STAT(PDSVoltaDaLenta), false, this);
         if (GetWorld()->SweepSingleByChannel(ParedeDaVolta, Centro, LugarDaVolta, FQuat::Identity, ECC_Camera,

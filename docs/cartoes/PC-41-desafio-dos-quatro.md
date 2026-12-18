@@ -1,8 +1,8 @@
 # PC-41: Desafio dos Quatro
 
 **Objetivo:** um motivo para jogar de novo depois do final. Liberado ao vencer a história: os quatro chefes em
-sequência na arena (Mestre Sombra, Grão-Presa, Gigante do Poço, Feiticeiro), com um descanso curto que devolve parte
-da vida entre um e outro. Vale o tempo de luta; o melhor tempo fica no menu.
+sequência na arena (Mestre Sombra, Grão-Presa, Gigante da Cisterna, Feiticeiro), com um descanso curto que devolve
+parte da vida entre um e outro. Vale o tempo de luta; o melhor tempo fica no menu.
 **O que o Felipe vê:** vídeo de 60 s, cortado: o item "Desafio dos Quatro" aparecendo no menu depois do final; o
 anúncio "1 de 4: Mestre Sombra" e a luta; o descanso com a vida subindo; o anúncio do Gigante; a tela de fim com o
 tempo e "melhor tempo!".

@@ -1,7 +1,7 @@
 # PC-15: os inimigos novos das fases 2 a 4
 
-**Objetivo:** cada fase ganha o seu inimigo, para as fases não serem só o pátio com outra luz. Floresta Viva: o
-Lobo-Raiz, lobo tomado por raízes e musgo, que vem em bando, rápido, mordendo e saltando. Poço das Almas: a Alma
+**Objetivo:** cada fase ganha o seu inimigo, para as fases não serem só o pátio com outra luz. Bambuzal da Névoa: o
+Lobo-Raiz, lobo tomado por raízes e musgo, que vem em bando, rápido, mordendo e saltando. Cisterna dos Selos: a Alma
 Presa, de fumaça azul, que some depois de dois golpes, volta atrás e lamenta de longe. Torre do Feiticeiro: o Guarda
 da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados.
 **O que o Felipe vê:** vídeo de 60 a 90 s, 20 a 30 s de cada inimigo no `L_Treino` contra o Long e o Shen.

@@ -2,7 +2,7 @@
 
 **Objetivo:** na pausa, cada jogador vê o que o seu monge sabe fazer e com que botões: os básicos, o agarrão, os
 três poderes (os trancados com o cadeado e o capítulo), as quatro finalizações e o que se faz junto.
-**O que o Felipe vê:** vídeo de 30 s: na fase 2, pausa, "Lista de golpes"; a do Long com o Dragão Ascendente
+**O que o Felipe vê:** vídeo de 30 s: na fase 2, pausa, "Lista de golpes"; a do Long com o Coluna de Brasa
 trancado ("capítulo 3"); trocar o soco de botão (PC-35) e ver o ícone mudar na lista.
 **Teto de tempo:** 1 h 30. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-26 (pausa) e PC-35 (trocar os botões) fechados.

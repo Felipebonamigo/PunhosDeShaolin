@@ -12,7 +12,7 @@ tradução, depois que o Felipe aprovar os textos.
 | `PRIMEIRO_PASSO` | Primeiro Passo | Conclua a primeira fase. | não |
 | `O_TEMPLO_RESISTE` | O Templo Resiste | Faça o Mestre Sombra fugir. | não |
 | `COURACA_PARTIDA` | Couraça Partida | Derrote a Grão-Presa. | não |
-| `O_GUARDIAO_DESCANSA` | O Guardião Descansa | Faça o Gigante do Poço se render. | não |
+| `O_GUARDIAO_DESCANSA` | O Guardião Descansa | Faça o Gigante da Cisterna se render. | não |
 | `TREZENTOS_ANOS` | Trezentos Anos | Derrote o Feiticeiro. | não |
 | `MAO_ABERTA` | Mão Aberta | Chegue ao Final da Disciplina. | sim |
 | `PUNHO_FECHADO` | Punho Fechado | Chegue ao Final da Raiva. | sim |

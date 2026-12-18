@@ -80,7 +80,7 @@ EParteDoCorpo ParteDoGolpe(const FGolpe& Golpe)
     if (Golpe.Parte == "barriga") return EParteDoCorpo::Barriga;
     if (Golpe.Parte == "pernas") return EParteDoCorpo::Pernas;
     const std::string& Id = Golpe.Id;
-    if (Id == "soco3" || Id == "dragaoAscendente" || Id == "pancada") return EParteDoCorpo::Cabeca;
+    if (Id == "soco3" || Id == "colunaDeBrasa" || Id == "pancada") return EParteDoCorpo::Cabeca;
     if (Id == "rasteira" || Id == "pisao" || Id == "pisada" || Id == "rachaMontanha") return EParteDoCorpo::Pernas;
     if (Comeca(Id, "chute") && Id != "chuteAereo") return EParteDoCorpo::Barriga;
     if (Id == "joelhada" || Id == "investida" || Id == "garraFlamejante") return EParteDoCorpo::Barriga;

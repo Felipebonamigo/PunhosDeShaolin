@@ -149,7 +149,7 @@
             ia: { alcance: 84, agressividade: 0.85, defende: 0, pausa: [0.3, 0.8], pesos: { soco1: 3, pancada: 1 }, investe: 0.45 },
         },
         gigante: {
-            id: 'gigante', nome: 'O Gigante do Poço', vida: 560, velocidade: 135, pontos: 3500, escala: 1.75, chefe: true, armadura: true,
+            id: 'gigante', nome: 'O Gigante da Cisterna', vida: 560, velocidade: 135, pontos: 3500, escala: 1.75, chefe: true, armadura: true,
             cores: { pele: '#8d6b52', roupa: '#2c2f3a', faixa: '#3aa66a', cabelo: '#1a1a1a', detalhe: '#1f9a5a' }, arma: null,
             golpes: {
                 soco1: { dano: 20, inicio: 0.40, ativo: 0.14, total: 1.05, alcance: 110, altura: 130, recuo: 460, derruba: true, congela: 0.08, som: 'pancada' },
@@ -184,7 +184,7 @@
             objetos: [{ tipo: 'vaso', x: 820, y: 0.25, item: 'cha' }, { tipo: 'vaso', x: 1500, y: 0.85, item: 'pergaminho' }, { tipo: 'vaso', x: 2300, y: 0.4, item: 'cha' }],
         },
         {
-            numero: 2, nome: 'Floresta Viva', cenario: 'floresta', comprimento: 4000,
+            numero: 2, nome: 'Bambuzal da Névoa', cenario: 'floresta', comprimento: 4000,
             ondas: [
                 { x: 450, inimigos: [['garra', 2]] },
                 { x: 1100, inimigos: [['sombra', 2], ['arqueiro', 1]] },
@@ -195,7 +195,7 @@
             objetos: [{ tipo: 'vaso', x: 800, y: 0.6, item: 'cha' }, { tipo: 'vaso', x: 2150, y: 0.2, item: 'pergaminho' }, { tipo: 'vaso', x: 2900, y: 0.9, item: 'cha' }],
         },
         {
-            numero: 3, nome: 'Poço das Almas', cenario: 'poco', comprimento: 4200,
+            numero: 3, nome: 'Cisterna dos Selos', cenario: 'poco', comprimento: 4200,
             ondas: [
                 { x: 450, inimigos: [['sombra', 3], ['arqueiro', 1]] },
                 { x: 1150, inimigos: [['bruto', 1], ['garra', 1]] },

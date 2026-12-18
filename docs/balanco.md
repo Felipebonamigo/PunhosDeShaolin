@@ -52,7 +52,7 @@ tabelas e gere de novo. É a conta, não a sensação: o PC confirma jogando.
 |---|---|---|---|---|---|---|
 | Mestre Sombra | 224 / 320 / 416 | 336 / 480 / 624 | 448 / 640 / 832 | 560 / 800 / 1040 | 16 | 10,4 |
 | Grão-Presa | 315 / 450 / 585 | 472 / 675 / 878 | 630 / 900 / 1170 | 788 / 1125 / 1462 | 22 | 15,8 |
-| O Gigante do Poço | 392 / 560 / 728 | 588 / 840 / 1092 | 784 / 1120 / 1456 | 980 / 1400 / 1820 | 27 | 21,3 |
+| O Gigante da Cisterna | 392 / 560 / 728 | 588 / 840 / 1092 | 784 / 1120 / 1456 | 980 / 1400 / 1820 | 27 | 21,3 |
 | O Feiticeiro | 448 / 640 / 832 | 672 / 960 / 1248 | 896 / 1280 / 1664 | 1120 / 1600 / 2080 | 31 | 13,5 |
 
 Dificuldades usadas: Fácil (vida dos inimigos 0,70×, dano nos monges 0,65×); Normal (vida dos inimigos 1,00×, dano nos monges 1,00×); Difícil (vida dos inimigos 1,30×, dano nos monges 1,40×).

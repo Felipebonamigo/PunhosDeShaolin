@@ -1,7 +1,7 @@
 # PC-82: o Bruto, o Arqueiro e os projéteis que faltavam
 
 **Objetivo:** montar os dois inimigos que as ondas já chamam e nenhum cartão montava. O Bruto entra em 6 ondas
-(da terceira do Pátio em diante, PC-71) e o Arqueiro em 3 (Floresta e Poço). Sem Blueprint, o diretor da fase faz
+(da terceira do Pátio em diante, PC-71) e o Arqueiro em 3 (Floresta e Cisterna). Sem Blueprint, o diretor da fase faz
 nascer o `APDSInimigo` puro, sem malha (só um aviso no log), e a flecha e a caveira do Feiticeiro saem como o
 `APDSProjetil` puro, sem efeito. Achado pela conferência dos cartões (`Tools/conferir-cartoes.py`), que agora
 reprova inimigo ou projétil das tabelas sem Blueprint em algum cartão.

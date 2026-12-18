@@ -873,7 +873,7 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Carregamento")
     bool FraseDoCarregamentoEDaHistoria() const { return bFraseDaHistoria; }
 
-    // "Floresta Viva".
+    // "Bambuzal da Névoa".
     UFUNCTION(BlueprintPure, Category = "Jogo|Carregamento")
     FText GetNomeDaFaseDoCarregamento() const { return NomeDaFaseCarregando; }
 

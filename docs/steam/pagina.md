@@ -18,8 +18,8 @@ chi, finalizações e o cenário como arma, de um templo invadido até a torre d
 
 ### O templo caiu numa noite de festa
 No Festival das Lanternas, o Mestre Sombra invade o Templo da Montanha e rouba as pedras do selo que prende o
-Feiticeiro no Poço das Almas. Só dois discípulos ficam de pé: Long, que luta com os punhos e o fogo, e Shen, que luta
-com o bastão e a terra. Do pátio em chamas até a torre, eles vão buscar as pedras antes que o selo se abra.
+Feiticeiro na Cisterna dos Selos. Só dois discípulos ficam de pé: Long, que luta com os punhos e o fogo, e Shen, que
+luta com o bastão e a terra. Do pátio em chamas até a torre, eles vão buscar as pedras antes que o selo se abra.
 
 ### Cada golpe tem peso
 - Socos, chutes, agarrões e arremessos que se sentem: o corpo reage, a câmera treme, a poeira sobe.
@@ -30,12 +30,12 @@ com o bastão e a terra. Do pátio em chamas até a torre, eles vão buscar as p
 
 ### Juntos é melhor
 Até quatro jogadores no mesmo sofá, numa câmera só. O chefe cresce com o grupo, quem cai é levantado pelos
-companheiros e, com o chi de todos cheio, sai o Golpe Conjunto.
+companheiros e, com dois monges de chi cheio apertando juntos, sai o Golpe Conjunto.
 
 ### Para jogar de novo
-Dois finais, conforme a sua escolha na torre. Relíquias escondidas, o Caminho do Mestre depois de vencer, o
-Desafio do Dia, o Desafio dos Quatro, o modo Sobrevivência, trajes, medalhas por fase, placar local e 35
-conquistas.
+Dois finais, conforme você trata os inimigos tontos: finalizar ou poupar. Relíquias escondidas, o Caminho do Mestre
+depois de vencer, o Desafio do Dia, o Desafio dos Quatro, o modo Sobrevivência, trajes, medalhas por fase, placar
+local e 35 conquistas.
 
 ### Para todo mundo jogar
 Modo Aprendiz por jogador (liga e desliga na pausa), legendas de som, cores para daltonismo, perfis de botões e
@@ -73,11 +73,11 @@ Do PC (PC-69): as capturas e o trailer seguem a lista abaixo.
 ### Capturas (1920×1080, sem interface de depuração)
 1. O Pátio em chamas no festival, Long e Shen de costas, encarando o clã.
 2. Um malabarismo no ar, com o inimigo em câmera lenta e o rastro do chute.
-3. Quatro monges, cada um com a sua cor, cercados numa arena da Floresta Viva.
+3. Quatro monges, cada um com a sua cor, cercados numa arena do Bambuzal da Névoa.
 4. O Sopro do Dragão atravessando um grupo.
 5. Um inimigo jogado nas estacas, com o sangue ligado.
 6. A Grão-Presa de armadura, na arena dela.
-7. O Poço das Almas, com as almas presas iluminando a descida.
+7. A Cisterna dos Selos, com as almas presas iluminando a descida.
 8. O Golpe Conjunto de dois monges.
 9. O modo foto (uma captura bonita do próprio jogo).
 10. A torre do Feiticeiro no alto, com a tempestade.

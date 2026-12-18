@@ -24,7 +24,7 @@ não fica bonito, a tabela muda e isso se anota.
 | `AM_Long_Joelhada` | joelhada | 0,08 | 0,14 | 0,32 |  |
 | `AM_Long_Pisao` | pisao | 0,16 | 0,24 | 0,50 |  |
 | `AM_Long_GarraFlamejante` | garraFlamejante | 0,10 | 0,45 | 0,70 | derruba |
-| `AM_Long_DragaoAscendente` | dragaoAscendente | 0,12 | 0,32 | 0,75 |  |
+| `AM_Long_ColunaDeBrasa` | colunaDeBrasa | 0,12 | 0,32 | 0,75 |  |
 | `AM_Long_Atingido` | (MontagemAtingido) | — | — | — | reação ao apanhar (frente e costas) |
 | `AM_Long_Bloqueio` | (MontagemBloqueio) | — | — | — | o tranco na guarda |
 | `AM_Long_Agarrar` | (MontagemAgarrar) | — | — | — | agarra e segura |
@@ -175,7 +175,7 @@ não fica bonito, a tabela muda e isso se anota.
 | `AM_GraoPresa_Arremessado` | (MontagemArremessado) | — | — | — | voa do arremesso |
 | `AM_GraoPresa_Finalizado` | (MontagemFinalizado) | — | — | — | finalização genérica sofrida |
 
-## O Gigante do Poço (chefe)
+## O Gigante da Cisterna (chefe)
 
 | Montagem | Golpe | Acerto | Fim do acerto | Total | Observação |
 |---|---|---|---|---|---|
@@ -228,7 +228,7 @@ Cinemáticas com os monges apertando os botões na hora: cada passo é o instant
 |---|---|---|---|
 | Mestre Sombra | Atrás da Fumaça | 2,60 | 0,80 soco, 1,40 chute, 2,00 agarrar |
 | Grão-Presa | Quebra-Couraça | 3,40 | 0,70 agarrar, 1,30 soco, 1,90 soco, 2,70 chute |
-| O Gigante do Poço | Acalmar o Guardião | 3,20 | 0,80 defesa, 1,60 defesa, 2,40 defesa |
+| O Gigante da Cisterna | Acalmar o Guardião | 3,20 | 0,80 defesa, 1,60 defesa, 2,40 defesa |
 | O Feiticeiro | O Último Sopro | 4,60 | 1,40 soco, 2,00 chute, 2,60 soco, 3,20 chute, 4,00 poder |
 
 Montagens listadas: 144, fora locomoção (Game Animation Sample), as reações de

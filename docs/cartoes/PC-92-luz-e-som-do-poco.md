@@ -1,9 +1,9 @@
-# PC-92: a luz, o clima e o som de ambiente do Poço
+# PC-92: a luz, o clima e o som de ambiente da Cisterna
 
-**Objetivo:** dar ao Poço o clima que o define: o escuro quase total, com as almas azuis como única luz e o fogo dos
-golpes como a única luz quente. É o que mais dá "cara de filme" por hora gasta (`docs/plano-de-producao.md`, seção 5,
-item 3). Lumen, névoa, o ar cheio de coisa, o fogo dos golpes iluminando o cenário de verdade e o som de ambiente que
-faz o lugar existir mesmo sem luta.
+**Objetivo:** dar à Cisterna o clima que o define: o escuro quase total, com as almas azuis como única luz e o fogo
+dos golpes como a única luz quente. É o que mais dá "cara de filme" por hora gasta (`docs/plano-de-producao.md`, seção
+5, item 3). Lumen, névoa, o ar cheio de coisa, o fogo dos golpes iluminando o cenário de verdade e o som de ambiente
+que faz o lugar existir mesmo sem luta.
 **O que o Felipe vê:** 60 s andando pela fase sem luta (luz e som), 2 min da onda maior com 4 jogadores e 4 capturas
 paradas, do mesmo ponto das do PC-91, para comparar antes e depois.
 **Teto de tempo:** 6 h. Passou disso, para e entrega o que tiver com a lista do que faltou.

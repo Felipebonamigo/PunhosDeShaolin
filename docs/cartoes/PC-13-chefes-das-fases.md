@@ -2,8 +2,8 @@
 
 **Objetivo:** os quatro chefes lutam em etapas e cada luta termina como a história manda. Aos 50% da vida cada um
 grita (intocável, joga longe quem está perto), fica mais rápido e ganha golpes novos. O Mestre Sombra foge numa bomba
-de fumaça; a Grão-Presa morre e pode ser finalizada; o Gigante do Poço, de pedra, não sangra e se rende; o Feiticeiro
-se transforma no Feiticeiro liberto, que no fim ergue uma proteção que só o Golpe Conjunto quebra.
+de fumaça; a Grão-Presa morre e pode ser finalizada; o Gigante da Cisterna, de pedra, não sangra e se rende; o
+Feiticeiro se transforma no Feiticeiro liberto, que no fim ergue uma proteção que só o Golpe Conjunto quebra.
 **O que o Felipe vê:** vídeo de 3 a 4 min com as quatro lutas encurtadas (ensaio no `L_Treino`, vida baixa): a fúria
 de cada um, a fuga, a finalização da Grão-Presa, a rendição do Gigante, a transformação e o Golpe Conjunto com dois
 monges, e o mesmo Conjunto no solo (o outro monge entra).

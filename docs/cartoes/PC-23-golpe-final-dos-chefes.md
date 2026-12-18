@@ -6,7 +6,7 @@ Errar não trava nada: sai o pedaço de falha e a cena segue. O que muda são os
 - **Mestre Sombra, Atrás da Fumaça:** soco, chute, agarrar. Os monges quase o alcançam; ele foge do mesmo jeito.
 - **Grão-Presa, Quebra-Couraça:** agarrar, soco, soco, chute. Entra no lugar da finalização do monge quando ela fica
   tonta, e conta como finalizada para os finais.
-- **Gigante do Poço, Acalmar o Guardião:** só defesa, três vezes. Os monges seguram as pancadas até ele ajoelhar.
+- **Gigante da Cisterna, Acalmar o Guardião:** só defesa, três vezes. Os monges seguram as pancadas até ele ajoelhar.
 - **Feiticeiro liberto, O Último Sopro:** depois que o Conjunto quebra a proteção. Soco, chute, soco, chute e poder,
   com os passos alternando entre os monges.
 

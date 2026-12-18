@@ -23,12 +23,12 @@ finalizações, num visual fotorrealista.
 ## 3. Câmera e controle
 
 - **Câmera:** cinematográfica e guiada pela fase (trilhos por trecho), como nos beat-em-ups 3D do gênero: o
-  jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com até 4 jogadores, enquadra todos e se afasta
-  quando o grupo se espalha; ninguém sai da tela. Os trechos são caixas no mapa que mudam a distância, a inclinação e
-  o lado enquanto o grupo passa; na arena trancada, a câmera recua, olha mais de cima e enquadra os inimigos do
-  cerco, e nenhum trecho a aproxima. O olhar sobe e desce com o chão do grupo (escada, rampa). O monge caído sem
-  vidas fica no quadro até ser levantado. Em tela mais larga que 16:9, o campo abre e a altura vista fica a mesma
-  (`Nucleo/PDSCamera.*`).
+  jogador não gira a câmera. Nas arenas ela se afasta para mostrar o cerco. Com até 4 jogadores, enquadra todos e se
+  afasta quando o grupo se espalha; ninguém sai da tela. Os trechos são caixas no mapa que mudam a distância, a
+  inclinação e o lado enquanto o grupo passa; na arena trancada, a câmera recua, olha mais de cima e enquadra os
+  inimigos do cerco, e nenhum trecho a aproxima. O olhar sobe e desce com o chão do grupo (escada, rampa). O monge
+  caído sem vidas fica no quadro até ser levantado. Em tela mais larga que 16:9, o campo abre e a altura vista fica a
+  mesma (`Nucleo/PDSCamera.*`).
 - **Controle (padrão Xbox):**
 
 | Botão | Ação |
@@ -54,7 +54,8 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
 - **Fases do golpe:** preparo, ativo, recuperação (tabela `Data/Golpes.csv`).
 - **Sequência:** o próximo soco só entra na recuperação de um golpe que **acertou**.
 - **Cancelar em especial:** golpe que acertou pode virar poder de chi, se houver chi.
-- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero, e enche a postura (seção 49). No instante do golpe, apara (seção 47).
+- **Defesa:** segura só pela frente; leva 20% do dano, nunca zero, e enche a postura (seção 49). No instante do golpe,
+  apara (seção 47).
 - **Reações:** atingido, lançado, malabarismo (no ar, quica de novo), derrubado, aguentou (armadura), morto.
 - **Combo:** janela de 1,6 s; a cada 5 acertos o multiplicador de pontos sobe 0,5.
 - **Nota de estilo:** Noviço, Discípulo, Monge, Mestre, Dragão. Sobe variando (repetir rende cada vez menos), cai
@@ -87,7 +88,7 @@ Discípulo impulsivo, luta com punhos e pés, rápido. Vida 100. Elemento: fogo.
 |---|---|---|---|
 | Sopro do Dragão | Projétil de fogo em linha reta, derruba | 30 | Capítulo 1 |
 | Garra Flamejante | Avanço curto com os punhos em chamas, atravessa o grupo | 35 | Capítulo 2 |
-| Dragão Ascendente | Gancho em espiral de fogo que lança o inimigo alto, para malabarismo | 40 | Capítulo 3 |
+| Coluna de Brasa | Gancho em espiral de fogo que lança o inimigo alto, para malabarismo | 40 | Capítulo 3 |
 
 ### Shen, o Bastão da Montanha
 Discípulo calmo, luta com bastão, alcance maior e mais lento. Vida 120. Elemento: terra.
@@ -110,8 +111,8 @@ proteção do Feiticeiro, seção 7, que no jogo solo o solta sozinho).
 | Garra | Assassino com lâminas nos punhos | 55 | Investida de média distância |
 | Bruto | Brutamontes de armadura | 130 | Armadura: golpe leve não interrompe; pancada no chão |
 | Arqueiro | Fica longe e atira | 35 | Mantém distância |
-| Lobo-Raiz | Lobo da Floresta Viva tomado por raízes e musgo (fase 2) | 40 | Rápido, em bando; mordida e salto de meia distância |
-| Alma Presa | Alma azul do Poço, presa com os mestres (fase 3) | 35 | Corpo de fumaça; some depois de 2 golpes e volta atrás; lamento de longe |
+| Lobo-Raiz | Lobo do Bambuzal da Névoa tomado por raízes e musgo (fase 2) | 40 | Rápido, em bando; mordida e salto de meia distância |
+| Alma Presa | Alma azul da Cisterna, presa com os mestres (fase 3) | 35 | Corpo de fumaça; some depois de 2 golpes e volta atrás; lamento de longe |
 | Guarda da Torre | Guarda de lança do Feiticeiro (fase 4) | 70 | Alcance longo, defende muito, estocada e varrida dos dois lados |
 
 ## 7. Chefes
@@ -119,8 +120,8 @@ proteção do Feiticeiro, seção 7, que no jogo solo o solta sozinho).
 | Chefe | Fase | Vida | Como luta |
 |---|---|---|---|
 | Mestre Sombra | Pátio do Templo | 320 | Rápido, teleporta, arremessa estrelas; foge no fim |
-| Grão-Presa | Floresta Viva | 450 | Fera de armadura com lâminas; investidas e pancada no chão |
-| O Gigante do Poço | Poço das Almas | 560 | Enorme e lento; pancadas que tremem a arena |
+| Grão-Presa | Bambuzal da Névoa | 450 | Fera de armadura com lâminas; investidas e pancada no chão |
+| O Gigante da Cisterna | Cisterna dos Selos | 560 | Enorme e lento; pancadas que tremem a arena |
 | O Feiticeiro | Torre do Feiticeiro | 640 | Teleporta, invoca, chama das almas e caveiras de fogo; luta final em 2 etapas |
 
 Cada chefe ganha na versão 3D uma **fase de arena** com mudança de padrão aos 50% de vida: grita (joga longe quem
@@ -131,7 +132,7 @@ como a história manda:
 |---|---|---|
 | Mestre Sombra | Rasteira, mais estrelas | Foge numa bomba de fumaça com as pedras (não é finalizado) |
 | Grão-Presa | Salto com pancada, retalho de lâminas, investidas | Morre; fica tonta com 10% e pode ser finalizada |
-| O Gigante do Poço | Pisada que derruba em volta, pedras arremessadas | Corpo de pedra (lascas, não sangra, não perde parte); se rende e abre o caminho |
+| O Gigante da Cisterna | Pisada que derruba em volta, pedras arremessadas | Corpo de pedra (lascas, não sangra, não perde parte); se rende e abre o caminho |
 | O Feiticeiro | Raio | Etapa 1 com corpo de sombra; transforma-se no liberto (vida cheia, corpo de carne), que aos 15% ergue a proteção que só o Golpe Conjunto quebra |
 
 **Golpe final:** cada luta de chefe fecha com uma cena curta de botões no tempo (Atrás da Fumaça, Quebra-Couraça,
@@ -150,8 +151,8 @@ final.
 | Capítulo | Fase | Lugar e luz | Armadilhas |
 |---|---|---|---|
 | 1 | Pátio do Templo | Templo de pedra na montanha, noite de festival, lanternas e fogo | Braseiros, sino, escadaria |
-| 2 | Floresta Viva | Bambuzal e floresta antiga, névoa, luz verde da corrupção | Estacas de bambu, raízes que prendem, troncos rolando |
-| 3 | Poço das Almas | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos, correntes |
+| 2 | Bambuzal da Névoa | Bambuzal e floresta antiga, névoa, luz verde da corrupção | Estacas de bambu, raízes que prendem, troncos rolando |
+| 3 | Cisterna dos Selos | Caverna funda, ossos, almas azuis como única luz | Abismo, espetos, correntes |
 | 4 | Torre do Feiticeiro | Torre no topo da montanha, tempestade, raios | Beirada, raio da tempestade, vitrais, o círculo do ritual |
 
 As ondas de cada fase estão em `Data/Ondas.csv`. Cada uma dispara quando o grupo passa a distância dela no eixo da
@@ -176,7 +177,8 @@ uma ponta à outra dele, e joga para onde rola.
 - **Personagens:** MetaHuman, com roupas de monge feitas sob medida, faixas e marcas de batalha que aumentam ao
   longo da fase.
 - **Cenários:** Megascans e kits da Fab para pedra, madeira e vegetação, com montagem à mão.
-- **Efeitos:** Niagara, com fogo e chi brilhantes mas com fumaça e calor reais, bastante sangue e desmembramento (membros e cabeça), tudo com opção de desligar.
+- **Efeitos:** Niagara, com fogo e chi brilhantes mas com fumaça e calor reais, bastante sangue e desmembramento
+  (membros e cabeça), tudo com opção de desligar.
 
 ## 10. Som
 
@@ -189,10 +191,11 @@ uma ponta à outra dele, e joga para onde rola.
 
 ## 11. Conquistas
 
-Trinta e cinco conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar), contagens
-(inimigos, combo, finalizações, esquivas perfeitas, golpes aparados, guardas quebradas, armadilhas, levantar o companheiro, cenas perfeitas) e desafios
-(nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só
-espelha estas quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
+Trinta e cinco conquistas dentro do jogo (`Data/Conquistas.csv`): cada chefe, os dois finais (ocultos até ganhar),
+contagens (inimigos, combo, finalizações, esquivas perfeitas, golpes aparados, guardas quebradas, armadilhas, levantar
+o companheiro, cenas perfeitas) e desafios (nota Dragão, fase sem perder vida, vencer no difícil, 10 ondas na
+Sobrevivência, todos os desafios de combo). Ficam no progresso, o novo jogo não as tira. A Steam só espelha estas
+quando existir a página. Regras em `Nucleo/PDSConquistas.*`.
 
 ## 12. Dicas
 
@@ -262,11 +265,11 @@ em `Nucleo/PDSElites.*`.
 
 ## 20. Trajes
 
-Cada monge tem sete trajes: o padrão e seis que as conquistas liberam (cem inimigos, dois chefes, combinando com o lugar da luta, cada final, o ouro
-em todas as fases). Só mudam a aparência. Cada jogador escolhe o seu na tela de escolha, e a galeria mostra os que
-faltam e como ganhar; os que dependem de um final escondido ficam "???" até ele sair. Tabela em `Data/Trajes.csv`,
-regras em `Nucleo/PDSTrajes.*`. A arte de cada traje é do PC, no estilo do jogo, sem lembrar roupa de personagem de
-outro jogo.
+Cada monge tem sete trajes: o padrão e seis que as conquistas liberam (cem inimigos, dois chefes, combinando com o
+lugar da luta, cada final, o ouro em todas as fases). Só mudam a aparência. Cada jogador escolhe o seu na tela de
+escolha, e a galeria mostra os que faltam e como ganhar; os que dependem de um final escondido ficam "???" até ele
+sair. Tabela em `Data/Trajes.csv`, regras em `Nucleo/PDSTrajes.*`. A arte de cada traje é do PC, no estilo do jogo,
+sem lembrar roupa de personagem de outro jogo.
 
 ## 21. Placar local
 
@@ -306,10 +309,10 @@ em rascunho), regras em `Nucleo/PDSBestiario.*`.
 ## 25. Desafio dos Quatro
 
 Depois de vencer a história, o menu ganha o Desafio dos Quatro: na arena da Sobrevivência, o Mestre Sombra, a
-Grão-Presa, o Gigante do Poço e o Feiticeiro, um de cada vez. Entre um e outro, seis segundos de descanso devolvem 35%
-da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu ("melhor tempo!" só quando bate um
-de antes), e vencer dá a conquista "Os Quatro Mestres". Sair pela pausa com o último chefe já caído ainda é vitória.
-Regras em `Nucleo/PDSDesafioDosQuatro.*`.
+Grão-Presa, o Gigante da Cisterna e o Feiticeiro, um de cada vez. Entre um e outro, seis segundos de descanso devolvem
+35% da vida a quem está de pé. O relógio só corre lutando; o melhor tempo fica no menu ("melhor tempo!" só quando bate
+um de antes), e vencer dá a conquista "Os Quatro Mestres". Sair pela pausa com o último chefe já caído ainda é
+vitória. Regras em `Nucleo/PDSDesafioDosQuatro.*`.
 
 ## 26. Créditos
 
@@ -489,17 +492,17 @@ fecho brutal do combo, o que o gênero pede. Regras em `Nucleo/PDSPisao.*`; o go
 Cada golpe defendido enche a postura de quem defende (um pouco por golpe, mais pelo peso dele). Cheia, a guarda
 quebra: quem defendia fica aberto, cambaleando, por pouco mais de um segundo (o chefe, metade). Sem defender nada
 por um segundo, a postura esvazia; aparar zera. Vale para os dois lados: o monge que só se esconde atrás da defesa
-quebra, e o inimigo que segura um golpe insiste na defesa até cair, depois de cinco ou seis socos. O Aprendiz enche mais devagar.
-Na Fúria a postura não enche. Apanhar com a guarda aberta não encurta a abertura.
+quebra, e o inimigo que segura um golpe insiste na defesa até cair, depois de cinco ou seis socos. O Aprendiz enche
+mais devagar. Na Fúria a postura não enche. Apanhar com a guarda aberta não encurta a abertura.
 Uma barra pequena perto do lutador mostra a postura quando ela não está vazia. Conquista "Quebra-Muralha" (30
 guardas abertas). Regras em `Nucleo/PDSPostura.*`.
 
 ## 50. Quique na parede e no chão
 
 O lançado que bate numa parede rápido o bastante leva um pouco de dano e volta quicando para o meio da luta, ainda
-no ar, à altura do malabarismo: o combo continua. O monge no ar que acerta um inimigo no ar com o chute aéreo o crava no chão, e ele quica
-para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos são de quem lançou. Regras em
-`Nucleo/PDSQuique.*`.
+no ar, à altura do malabarismo: o combo continua. O monge no ar que acerta um inimigo no ar com o chute aéreo o crava
+no chão, e ele quica para o alto, pronto para mais. Cada quique uma vez por voo. O estilo e os pontos são de quem
+lançou. Regras em `Nucleo/PDSQuique.*`.
 
 ## 51. Plataformas
 

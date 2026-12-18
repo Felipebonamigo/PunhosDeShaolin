@@ -13,7 +13,7 @@ cota em reais quando o Felipe pedir, e nada é pago sem ele aprovar item e preç
 | Inimigos comuns humanos (Sombra, Garra, Bruto, Arqueiro, Guarda da Torre) | 5 | Dá para partir de uma base humana e variar roupa, armadura e arma |
 | Inimigos que não são humanos (Lobo-Raiz, Alma Presa) | 2 | Lobo com raízes e musgo; alma de fumaça azul (mais efeito do que malha) |
 | Variações de elite (`Data/Elites.csv`) | 4 | Troca de material e brilho, não malha nova |
-| Chefes (Mestre Sombra, Grão-Presa, Gigante do Poço, Feiticeiro) | 4 | Grão-Presa é fera de armadura; o Gigante é enorme; o Feiticeiro se transforma (2 formas) |
+| Chefes (Mestre Sombra, Grão-Presa, Gigante da Cisterna, Feiticeiro) | 4 | Grão-Presa é fera de armadura; o Gigante é enorme; o Feiticeiro se transforma (2 formas) |
 | Personagens das cenas (Mestre Wu, as almas dos mestres) | 2 | Só nas cenas (`Data/QuemFala.csv`); o Kuro é o próprio Mestre Sombra (o mesmo modelo, de máscara e sem) |
 | Corpo desmembrável | todos os que sangram | Cada personagem precisa das partes que caem (cabeça, braços, pernas) e dos tocos |
 
@@ -40,8 +40,8 @@ que fazem o jogo "parecer filme" e não saem bem do Mixamo.
 |---|---|
 | Sala de Treino | bonecos de treino |
 | Pátio do Templo | braseiro, sino, estacas de bambu, escadaria, vasos, lanternas do festival |
-| Floresta Viva | raízes que prendem, troncos rolando, abismo |
-| Poço das Almas | espetos, correntes penduradas |
+| Bambuzal da Névoa | raízes que prendem, troncos rolando, abismo |
+| Cisterna dos Selos | espetos, correntes penduradas |
 | Torre do Feiticeiro | beirada, raio da tempestade, vitral, círculo do ritual |
 | Sobrevivência | uma arena (pode reaproveitar o Pátio) |
 

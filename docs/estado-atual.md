@@ -229,7 +229,7 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   rampa e escada em espiral.
 
 ## 12/12/2026: as fases 2 a 4 em blocos cinzas (PC-83 a PC-85)
-- Nenhum cartão montava os mapas da Floresta, do Poço e da Torre (o PC-13 deixou as arenas "para os cartões das
+- Nenhum cartão montava os mapas da Floresta, da Cisterna e da Torre (o PC-13 deixou as arenas "para os cartões das
   fases", que não existiam). `Tools/gerar-plantas-das-fases.py` (no CI) gera `docs/plantas-das-fases.md` das tabelas:
   onde cada onda tranca, quem vem com 1 e 4 jogadores (nenhuma passa de 8), cenas, armadilhas, relíquias e armas.
 - `Data/Armadilhas.csv` ganhou a coluna `Fases` (lida e testada no núcleo: 5027 conferências). Cartões PC-83 a

@@ -7,7 +7,7 @@
 // estilo e a beleza da cena. Tudo em Data/GolpesFinais.csv:
 //   - Mestre Sombra (foge): Atrás da Fumaça, os monges alcançam o Mestre antes da bomba;
 //   - Grão-Presa (morre): Quebra-Couraça, no lugar da finalização do monge quando ela está tonta;
-//   - Gigante do Poço (se rende): Acalmar o Guardião, só defesas: segurar as pancadas até ele ajoelhar;
+//   - Gigante da Cisterna (se rende): Acalmar o Guardião, só defesas: segurar as pancadas até ele ajoelhar;
 //   - Feiticeiro liberto (o Conjunto quebrou a proteção): Dragão e Montanha, os passos alternam entre os monges.
 //
 // No cooperativo, qualquer monge pode acertar um passo, a não ser que a linha alterne (passo i do monge i % monges).

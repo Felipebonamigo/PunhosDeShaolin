@@ -23,7 +23,7 @@
         { id: 'veterano', nome: 'Veterano', descricao: 'Derrote 100 inimigos ao longo das partidas.' },
         { id: 'mestre_sombra', nome: 'A Sombra Cai', descricao: 'Derrote o Mestre Sombra.' },
         { id: 'grao_presa', nome: 'Sem Presas', descricao: 'Derrote o Grão-Presa.' },
-        { id: 'gigante', nome: 'Quanto Maior', descricao: 'Derrote o Gigante do Poço.' },
+        { id: 'gigante', nome: 'Quanto Maior', descricao: 'Derrote o Gigante da Cisterna.' },
         { id: 'feiticeiro', nome: 'O Feitiço Quebrado', descricao: 'Derrote o Feiticeiro.' },
         { id: 'monge_de_ferro', nome: 'Monge de Ferro', descricao: 'Derrote um chefe sem morrer durante a luta.' },
         { id: 'intocavel', nome: 'Intocável', descricao: 'Termine uma fase sem levar dano.' },

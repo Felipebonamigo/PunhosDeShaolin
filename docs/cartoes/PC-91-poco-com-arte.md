@@ -1,4 +1,4 @@
-# PC-91: o cenário do Poço com arte
+# PC-91: o cenário da Cisterna com arte
 
 **Objetivo:** trocar os blocos cinzas do PC-84 pelo cenário de verdade, na qualidade que o canto bonito (PC-86)
 aprovou, sem mudar o ritmo: as ondas trancam nos mesmos pontos, o caminho continua claro e a câmera nunca perde um
@@ -7,8 +7,8 @@ luz final, o clima e o som de ambiente vêm no PC-92; aqui basta uma luz de trab
 **O que o Felipe vê:** um vídeo de 3 a 4 min jogando a fase inteira com o Long e uma captura parada por trecho, mais
 uma do chefe, na câmera do jogo.
 **Teto de tempo:** 10 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-84 (o Poço em blocos cinzas, com o ritmo aprovado) e PC-90 (a Floresta pronta: uma fase fecha antes
-de a próxima começar) fechados.
+**Depende de:** PC-84 (a Cisterna em blocos cinzas, com o ritmo aprovado) e PC-90 (a Floresta pronta: uma fase fecha
+antes de a próxima começar) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo. A planta da fase (105 m: onde cada onda tranca, as armadilhas, as relíquias e as armas) está em
@@ -38,7 +38,7 @@ A tabela é uma proposta do cenário; quem manda nas distâncias é a planta.
    quebrada, nada de corrimão), os espetos enferrujados, as correntes penduradas na altura do corpo. O cenário em
    volta conversa com elas, e elas não tapam a entrada das ondas.
 5. **Fora do caminho:** os cantos das relíquias (Placa dos Doze Mestres e Elo Gasto), cada um pedindo um desvio curto,
-   e os lugares das armas no chão (Lança Quebrada, Jarro de Barro e Corrente do Poço). Se a mudança C do plano
+   e os lugares das armas no chão (Lança Quebrada, Jarro de Barro e Corrente da Cisterna). Se a mudança C do plano
    (caminho com curva e desnível) já estiver no diretor da fase, o cenário segue as curvas dos blocos cinzas.
 6. **Câmera:** a câmera lateral alta vê o grupo inteiro em todos os trechos. Objeto entre a câmera e os monges some ou
    fica transparente (material com esmaecimento pela distância da câmera), e nenhuma coluna tapa a luta.

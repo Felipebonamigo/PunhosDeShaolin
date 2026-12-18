@@ -6,7 +6,7 @@ Sequencer (`L_Cena_1_1`, por exemplo).
 ## O mundo
 
 No alto da montanha fica o **Templo da Montanha**. Há trezentos anos, os mestres do templo prenderam o
-**Feiticeiro** no fundo do **Poço das Almas**. Ele queria viver para sempre roubando a alma dos outros. O
+**Feiticeiro** no fundo da **Cisterna dos Selos**. Ele queria viver para sempre roubando a alma dos outros. O
 **Selo das Almas** mantém o poço fechado. São quatro pedras, guardadas no templo.
 
 Quem guarda o templo hoje é o **Mestre Wu**, velho e sereno. Ele criou dois órfãos como discípulos:
@@ -37,12 +37,12 @@ sino.)
 
 **Chefe: Mestre Sombra.** No fim, ele joga uma bomba de fumaça e some com as três pedras.
 
-**1.3** Wu, ferido, entrega a última pedra a Shen: "Não deixem a raiva escolher por vocês". Conta do Poço e do
+**1.3** Wu, ferido, entrega a última pedra a Shen: "Não deixem a raiva escolher por vocês". Conta da Cisterna e do
 Feiticeiro. Os dois partem. Long, furioso; Shen, calado.
 
 *Poderes do capítulo 1:* Sopro do Dragão (Long) e Tempestade do Bastão (Shen), desde o começo do Pátio.
 
-## Capítulo 2: Floresta Viva
+## Capítulo 2: Bambuzal da Névoa
 
 **2.1** A trilha do clã entra na floresta antiga. A energia que vaza do poço já corrompe as plantas e os
 bichos. Árvores se mexem, a névoa tem luz verde. (Jogo: bambuzal, estacas, raízes.)
@@ -58,7 +58,7 @@ frente e cai numa emboscada. Shen chega a tempo.
 
 *Poderes do capítulo 2:* Garra Flamejante e Racha-Montanha, desde o começo da Floresta.
 
-## Capítulo 3: Poço das Almas
+## Capítulo 3: Cisterna dos Selos
 
 **3.1** A descida pela garganta da montanha. A única luz são almas azuis presas nas paredes. (Jogo: abismos,
 espetos e correntes penduradas que enroscam.)
@@ -70,10 +70,10 @@ ensinam aos dois os poderes antigos do templo.
 Wu, ainda jovem, ajudou a selar o poço com eles dentro. Long se revolta: "Ele sabia e nunca contou". Shen
 entende: Wu carregou isso sozinho.
 
-**Chefe: O Gigante do Poço**, o guardião de pedra e osso que os mestres deixaram para que ninguém descesse.
+**Chefe: O Gigante da Cisterna**, o guardião de pedra e osso que os mestres deixaram para que ninguém descesse.
 Ele não é mau: só cumpre o dever. Os dois o vencem sem destruí-lo; ele abre o caminho.
 
-*Poderes do capítulo 3:* Dragão Ascendente e Bastão Eco, desde o começo do Poço (as almas que falam, 3.2).
+*Poderes do capítulo 3:* Coluna de Brasa e Bastão Eco, desde o começo da Cisterna (as almas que falam, 3.2).
 
 ## Capítulo 4: Torre do Feiticeiro
 

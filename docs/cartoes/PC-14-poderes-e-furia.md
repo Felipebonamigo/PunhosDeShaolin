@@ -4,7 +4,7 @@
 liberam capítulo a capítulo. E a Fúria (LT + RT com o chi cheio): por 8 s o monge bate 1,5× mais forte, anda mais
 rápido e aguenta golpe sem parar o seu.
 **O que o Felipe vê:** vídeo de 60 a 90 s no `L_Treino`: o Long soltando Sopro do Dragão, Garra Flamejante
-(atravessando três Sombras) e Dragão Ascendente (lançando para o malabarismo); o Shen com Tempestade do Bastão,
+(atravessando três Sombras) e Coluna de Brasa (lançando para o malabarismo); o Shen com Tempestade do Bastão,
 Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta para a mão); e a Fúria de cada um.
 **Teto de tempo:** 6 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-04 (Sopro do Dragão) fechado.
@@ -13,7 +13,7 @@ Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta p
 - `Data/Poderes.csv`: qual golpe sai em cada direção (parado, frente, trás) e em que capítulo libera (1, 2, 3; na
   sala de treino, fase 0, todos valem).
 - `Data/GolpesDosPoderes.csv` (mesmas colunas da `Golpes.csv`, mais `Atravessa` e `Volta`): Garra Flamejante,
-  Dragão Ascendente, Racha-Montanha, Bastão Eco.
+  Coluna de Brasa, Racha-Montanha, Bastão Eco.
 - Núcleo `Nucleo/PDSPoderes.*`, testado (565 conferências): leitura, comando pela direção em relação a para onde o
   monge olha, liberação por capítulo (trancado sai o primeiro), Fúria (chi cheio, 8 s, dano 1,5×, rapidez 1,15×,
   armadura, chi não enche). Projétil que atravessa (acerta cada um uma vez) e que volta na metade do alcance.
@@ -33,7 +33,7 @@ Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta p
 2. Controles: `IA_Furia` (booleano, segurar, sem gatilho Pressed) no `IMC_Luta` com LT e U (o Shift é a defesa,
    PC-03); no `IMC_Setas` do teclado dividido (PC-10), N; no mapa do WASD, Q. Ligar em `AcaoFuria` do `BP_Long` e do
    `BP_Shen` e em `AcoesDoWasd.Furia`. Sem o N, o jogador das setas fica sem Fúria e a dica `{furia}` sai vazia.
-3. Montagens pela coluna Golpe em `Montagens`: `garraFlamejante`, `dragaoAscendente` (Long), `rachaMontanha`,
+3. Montagens pela coluna Golpe em `Montagens`: `garraFlamejante`, `colunaDeBrasa` (Long), `rachaMontanha`,
    `bastaoEco` (Shen). A Garra avança 14 m/s por 0,35 s (uns 4,9 m, atravessando o grupo) com os punhos em chamas;
    o Dragão sobe em espiral.
 4. Projéteis: `Projeteis["ondaDePedra"]` → `BP_OndaDePedra` (lascas rasgando o chão, sem luz própria:

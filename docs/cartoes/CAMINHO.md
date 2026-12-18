@@ -131,15 +131,15 @@ da fatia vertical, depois o de menor número.
 | 80 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 254 h 45 | nuvem pronta (C++ escrito, não compilado) |
 | 81 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 255 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 82 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 256 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | a Floresta Viva em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | a fazer (só mapa, sem C++ novo) |
-| 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | o Poço das Almas em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | a fazer (só mapa, sem C++ novo) |
+| 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | o Bambuzal da Névoa em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | a fazer (só mapa, sem C++ novo) |
+| 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | a Cisterna dos Selos em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | a fazer (só mapa, sem C++ novo) |
 | 85 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 268 h 15 | a fazer (só mapa, sem C++ novo) |
 | 86 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 271 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 87 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-08, PC-83, PC-84, PC-85, PC-68 | 3 h | 274 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 88 | [PC-89](PC-89-floresta-com-arte.md) | o cenário da Floresta com arte | PC-83, PC-88 | 10 h | 284 h 15 | a fazer (só arte, sem C++ novo) |
 | 89 | [PC-90](PC-90-luz-e-som-da-floresta.md) | a luz, o clima e o som de ambiente da Floresta | PC-89 | 6 h | 290 h 15 | a fazer (só arte, sem C++ novo) |
-| 90 | [PC-91](PC-91-poco-com-arte.md) | o cenário do Poço com arte | PC-84, PC-90 | 10 h | 300 h 15 | a fazer (só arte, sem C++ novo) |
-| 91 | [PC-92](PC-92-luz-e-som-do-poco.md) | a luz, o clima e o som de ambiente do Poço | PC-91 | 6 h | 306 h 15 | a fazer (só arte, sem C++ novo) |
+| 90 | [PC-91](PC-91-poco-com-arte.md) | o cenário da Cisterna com arte | PC-84, PC-90 | 10 h | 300 h 15 | a fazer (só arte, sem C++ novo) |
+| 91 | [PC-92](PC-92-luz-e-som-do-poco.md) | a luz, o clima e o som de ambiente da Cisterna | PC-91 | 6 h | 306 h 15 | a fazer (só arte, sem C++ novo) |
 | 92 | [PC-93](PC-93-torre-com-arte.md) | o cenário da Torre com arte | PC-85, PC-92 | 10 h | 316 h 15 | a fazer (só arte, sem C++ novo) |
 | 93 | [PC-94](PC-94-luz-e-som-da-torre.md) | a luz, o clima e o som de ambiente da Torre | PC-93 | 6 h | 322 h 15 | a fazer (só arte, sem C++ novo) |
 | 94 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68, PC-88, PC-90, PC-92, PC-94 | 4 h | 326 h 15 | nuvem pronta (textos em rascunho) |

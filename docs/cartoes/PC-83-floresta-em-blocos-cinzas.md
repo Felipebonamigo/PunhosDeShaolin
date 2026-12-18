@@ -1,4 +1,4 @@
-# PC-83: a Floresta Viva em blocos cinzas
+# PC-83: o Bambuzal da Névoa em blocos cinzas
 
 **Objetivo:** a fase 2 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 4
 do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos

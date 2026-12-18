@@ -13,7 +13,7 @@ Pontos de troféu pelos valores públicos (bronze 15, prata 30, ouro 90), sem a 
 | `primeiroPasso` | Primeiro Passo | Conclua a primeira fase. | 10 | bronze | não |
 | `oTemploResiste` | O Templo Resiste | Faça o Mestre Sombra fugir. | 15 | bronze | não |
 | `couracaPartida` | Couraça Partida | Derrote a Grão-Presa. | 20 | bronze | não |
-| `oGuardiaoDescansa` | O Guardião Descansa | Faça o Gigante do Poço se render. | 20 | bronze | não |
+| `oGuardiaoDescansa` | O Guardião Descansa | Faça o Gigante da Cisterna se render. | 20 | bronze | não |
 | `trezentosAnos` | Trezentos Anos | Derrote o Feiticeiro. | 40 | ouro | não |
 | `maoAberta` | Mão Aberta | Chegue ao Final da Disciplina. | 40 | ouro | sim |
 | `punhoFechado` | Punho Fechado | Chegue ao Final da Raiva. | 40 | ouro | sim |

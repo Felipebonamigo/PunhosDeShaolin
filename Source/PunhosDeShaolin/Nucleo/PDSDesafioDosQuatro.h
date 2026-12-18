@@ -1,5 +1,5 @@
 // PUNHOS DE SHAOLIN — Desafio dos Quatro: liberado depois de vencer a história, os quatro chefes em sequência na
-// arena da Sobrevivência (Mestre Sombra, Grão-Presa, Gigante do Poço, Feiticeiro). Entre um e outro, um descanso
+// arena da Sobrevivência (Mestre Sombra, Grão-Presa, Gigante da Cisterna, Feiticeiro). Entre um e outro, um descanso
 // curto que devolve parte da vida. Vale o tempo total de luta (o descanso não conta); o melhor tempo fica guardado.
 // Regras puras, sem Unreal (ver PDSRegras.h).
 #pragma once

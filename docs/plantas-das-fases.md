@@ -35,7 +35,7 @@ Lanterna do Festival, Faixa de Discípulo.
 
 **Armas no chão:** Bastão de Treino, Lança Quebrada, Jarro de Barro.
 
-## Fase 2: Floresta Viva
+## Fase 2: Bambuzal da Névoa
 
 - Mapa `L_Fase2_Floresta`, cenário `floresta`, **100 m** de comprimento.
 - Cenas: 2.1 "A floresta corrompida" no começo; 2.2 "O caminho curto" no começo; 2.3 "A voz do poço" na chegada do chefe; 2.4 "O curativo" no fim.
@@ -59,7 +59,7 @@ Diário do Batedor, Semente que Brilha.
 
 **Armas no chão:** Bastão de Treino, Jarro de Barro, Galho Nodoso.
 
-## Fase 3: Poço das Almas
+## Fase 3: Cisterna dos Selos
 
 - Mapa `L_Fase3_Poco`, cenário `poco`, **105 m** de comprimento.
 - Cenas: 3.1 "A descida" no começo; 3.2 "As almas falam" no começo; 3.3 "O segredo de Wu" na chegada do chefe.
@@ -70,7 +70,7 @@ Diário do Batedor, Semente que Brilha.
 | 2 | 28,75 m | 16,75 a 40,75 m | 1 Bruto, 1 Garra | 3 Bruto, 2 Garra (5 em tela) | — |
 | 3 | 47,5 m | 35,5 a 59,5 m | 2 Alma Presa, 1 Garra, 1 Arqueiro | 3 Alma Presa, 2 Garra, 2 Arqueiro (7 em tela) | — |
 | 4 | 66,25 m | 54,25 a 78,25 m | 2 Bruto | 5 Bruto (5 em tela) | — |
-| 5 | 85 m | 73 a 97 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante do Poço |
+| 5 | 85 m | 73 a 97 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante da Cisterna |
 | fim | 103 m | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
@@ -81,7 +81,7 @@ Diário do Batedor, Semente que Brilha.
 **Relíquias** (fora do caminho, num canto que pede um desvio):  
 Placa dos Doze Mestres, Elo Gasto.
 
-**Armas no chão:** Lança Quebrada, Jarro de Barro, Corrente do Poço.
+**Armas no chão:** Lança Quebrada, Jarro de Barro, Corrente da Cisterna.
 
 ## Fase 4: Torre do Feiticeiro
 
