@@ -323,8 +323,13 @@ void APDSModoDeLuta::ConfirmouNaPausa(int32 Jogador)
         }
         return;
     }
-    Executar(PDS::Regras::ConfirmarNaPausa(Pausa, Jogador));
-    AoMudarPausa.Broadcast();
+    const PDS::Regras::EAcaoDaPausa Confirmada = PDS::Regras::ConfirmarNaPausa(Pausa, Jogador);
+    Executar(Confirmada);
+    // O Aprendiz já avisa a pausa no Executar (um som ou animação no AoMudarPausa tocava duas vezes).
+    if (Confirmada != PDS::Regras::EAcaoDaPausa::AlternarAprendiz)
+    {
+        AoMudarPausa.Broadcast();
+    }
 }
 
 void APDSModoDeLuta::VoltouNaPausa(int32 Jogador)

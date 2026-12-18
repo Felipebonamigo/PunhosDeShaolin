@@ -19,15 +19,21 @@ e o contra; aparar o chefe da fase 1; e uma defesa comum para comparar.
 - Ponte: `UPDSComponenteCombate` abre a janela ao começar a defender (só monge), apara no `ReceberGolpe` antes do
   acerto, prende quem bateu (`Prender`), chama a câmera lenta curta da esquiva e avisa `AoAparar(QuemBateu)`; o
   controle vibra como na esquiva perfeita; `FPDSFichaDaFase::Aparos`.
+- Revisão de 18/12/2026, já no código: a montagem de atingido de quem foi aparado dura o desequilíbrio (0,9 s; o
+  chefe, 0,35 s), não o comprimento dela, e só toca em quem ficou preso de fato (não num morto).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. No `BP_` do monge, ligar `AoAparar`: faísca (`NS_`) entre o punho e quem bateu, som de impacto seco (`SW_`), o
-   mesmo brilho do contra da esquiva. Quem bateu já toca a `MontagemAtingido`; conferir se ela lê como desequilíbrio.
+   mesmo brilho do contra da esquiva. Quem bateu já toca a `MontagemAtingido`; conferir se ela lê como desequilíbrio
+   (sem ela no `BP_` do inimigo, ele só congela: conferir no Bruto e no chefe da fase 1). Contra projétil,
+   `QuemBateu` é o próprio projétil, destruído logo depois: a faísca nasce na hora, sem Delay e sem prender ao ator.
+   O C++ não passa o punho: a faísca lê o socket do punho no próprio `BP_` do monge.
 3. Sentir a janela: 0,15 s é o começo. Se ficar difícil demais ou fácil demais jogando o Bruto e o chefe da fase 1,
    mudar `JanelaDoAparar` em `Nucleo/PDSAparar.h` (e o teste) e anotar aqui o valor e o porquê.
 4. Conferir: apertar e segurar a defesa antes do golpe vira defesa comum (20% do dano); apertar sem parar não apara;
-   pelas costas não apara; o agarrão passa.
+   pelas costas não apara; a armadilha e o Golpe Conjunto passam (nenhum inimigo agarra o monge, então o agarrão
+   não se confere). Se mudar `JanelaDoAparar`, a bíblia (§4 e §47) cita 0,15 s.
 5. Vídeo em `docs/img/pc-65/aparar.mp4`.
 
 ## Regras

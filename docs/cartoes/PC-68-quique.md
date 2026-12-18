@@ -19,16 +19,23 @@ Pátio, ele quica e volta para o combo; Shen pula, crava um inimigo no ar e o pe
   lançou (estilo de malabarismo e a medida `quiquesNaParede` para ele) e a volta é um `LaunchCharacter`. Só o
   inimigo quica. O chute do monge no ar num inimigo no ar crava (`Entrada.Crava`); ao tocar o chão, o cravado leva
   `AcertoDoQuiqueNoChao` e sobe. `AoQuicar(bParede)` para os efeitos; os quiques zeram ao cair, levantar ou morrer.
+- Revisão de 18/12/2026, já no código: o `AoQuicar` passa onde bateu e para que lado a superfície está virada (`Onde`,
+  `Normal`), para o decalque da rachadura; o baque na parede joga o sangue e o corpo para fora dela, não para dentro;
+  um malabarismo que rebate o inimigo para longe da parede não o faz quicar com a velocidade do voo de antes.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. `AoQuicar(bParede)` no `BP_` do inimigo: poeira e rachadura na parede (decalque que some), baque surdo; no chão,
-   poeira em anel. Anotar aqui os `NS_`/`SW_` usados.
+2. `AoQuicar(bParede, Onde, Normal)`, no componente de combate do `BP_` do inimigo (não no ator): poeira e
+   rachadura na parede (decalque que some, em `Onde`, virado para `Normal`), baque surdo; no chão, poeira em anel.
+   Anotar aqui os `NS_`/`SW_` usados.
 3. Conferir que a parede é achada: o traço vai na direção do voo, no canal `WorldStatic`; paredes de malha que não
-   são `WorldStatic` (portões que se mexem) não quicam. Anotar quais paredes de cada fase quicam.
+   são `WorldStatic` (portões que se mexem) não quicam. Anotar quais paredes de cada fase quicam. Os limites da arena
+   não são paredes (só seguram os monges): o inimigo só quica em parede de verdade. Um `BlockingVolume` na beira de
+   um vão faz quicar em vez de cair no vão: evitar.
 4. Sentir: 3 m/s contra a parede é o começo (o terceiro soco lança a 3,5 m/s com Long e 4 com Shen). Se quicar demais ou de menos,
    mudar `VelocidadeParaQuicar` em `Nucleo/PDSQuique.h` (e o teste) e anotar.
 5. Conferir: uma vez por voo em cada; quem morre na parede cai ali; o chefe com `PisoDeVida` não morre na parede.
+   Depois da parede ele volta só uns 60 a 70 cm: ver se quem bateu consegue emendar (passo 4).
 6. Vídeo em `docs/img/pc-68/quique.mp4`.
 
 ## Regras

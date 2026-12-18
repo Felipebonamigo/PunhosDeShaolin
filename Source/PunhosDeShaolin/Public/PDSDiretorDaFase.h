@@ -429,6 +429,9 @@ private:
     static constexpr double JanelaDoStartDoContinuar = 0.75;
     // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
     PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
+    // A dica das quedas seguidas de cada jogador (bit = índice), à espera de a luta seguir: a queda que encerra o jogo
+    // abre o "Continuar?", que esvazia a fila das dicas, e no solo a dica sumia sem aparecer.
+    uint8 DicaDasQuedasPendente = 0;
     bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
     // O chefe vencido que ainda está na arena (a cena e a fuga, a rendição): não conta como "outro inimigo".
     TWeakObjectPtr<APDSInimigo> ChefeQueCaiu;

@@ -17,16 +17,22 @@ normal; depois um pisão que mata, com o sangue (se ligado).
 - Ponte: `UPDSComponenteCombate::GolpeDoBotao` troca o chute pelo pisão (`CaidosPerto`, uma esfera de 1,7 m);
   `ProcurarAcertos` deixa o pisão pegar só o caído e conta os pisões; `ReceberGolpe` resolve com `ResolverPisao`,
   mantém o caído no chão e não joga o corpo de quem morre.
+- Revisão de 18/12/2026, já no código: o pisão que pega o caído o segura no chão ao menos mais 0,35 s
+  (`ChaoDepoisDoPisao`): o segundo pisão de um monge sozinho chega uns 0,4 s depois do primeiro e caía no Levantando,
+  saindo no vazio.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. Animação do pisão para Long e Shen (`AM_Long_Pisao`, `AM_Shen_Pisao`): da biblioteca que já usamos (Mixamo é
+2. Animação do pisão para Long e Shen (`AM_Long_Pisao`, `AM_Shen_Pisao`), no mapa `Montagens` do componente com a
+   chave `pisao` (a coluna Golpe, não `long.pisao`): da biblioteca que já usamos (Mixamo é
    grátis; uma linha em `docs/licencas.csv`). O pé desce no tempo do `Inicio` da tabela (0,16 s Long, 0,18 s Shen):
    se a animação pedir outro tempo, mudar a tabela e anotar aqui.
-3. Conferir que a caixa do acerto pega o caído (ele está deitado: se a `Altura` ou o `Alcance` da tabela não
-   alcançarem, ajustar e anotar).
-4. Conferir: 2 pisões por queda; o terceiro chute sai normal; quem levanta não leva pisão; o pisão que mata deixa o
-   corpo no chão; o chefe caído também leva.
+3. Conferir que o pé desce sobre o corpo: o acerto conta contra a cápsula, que segue em pé no lugar do ator (a
+   malha deitada não muda `Altura` nem `Alcance`). Se o pé cair fora do corpo, ajustar a pose, não a tabela.
+4. Conferir: 2 pisões por queda; o terceiro chute, apertado depois de o segundo pisão acabar, sai normal (na
+   recuperação dele é engolido: gravar o vídeo assim); andando também pisa (só a corrida não); quem levanta não
+   leva pisão; o pisão que mata deixa o corpo no chão; o chefe caído também leva. Na sala de treino o boneco caído
+   leva pisão: conferir que um pisão não cumpre por engano um passo "chute" dos desafios.
 5. O sangue no pisão: é golpe do pé (`ComOPe`), então o pisão que mata pode arrancar perna, como o chute. Conferir que
    fica bonito com o corpo no chão.
 6. Vídeo em `docs/img/pc-66/pisao.mp4`.

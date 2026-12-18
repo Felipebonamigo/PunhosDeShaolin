@@ -58,7 +58,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarGuarda, AActor*, QuemQuebrou);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuicar, bool, bParede);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoQuicar, bool, bParede, FVector, Onde, FVector, Normal);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarNota, EPDSNotaDeEstilo, Nota);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoMudarArma, FName, Arma, int32, Usos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoQuebrarArma, FName, Arma);
@@ -451,7 +451,9 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoQuebrarGuarda AoQuebrarGuarda;
 
-    // Quicou (Nucleo/PDSQuique.h): na parede (poeira, rachadura) ou no chão depois de cravado (poeira em anel).
+    // Quicou (Nucleo/PDSQuique.h): na parede (poeira, rachadura) ou no chão depois de cravado (poeira em anel). Onde é o
+    // ponto da batida (na parede) ou o pé do lutador (no chão); Normal, para onde a superfície está virada (o decalque
+    // da rachadura).
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoQuicar AoQuicar;
 
@@ -662,6 +664,8 @@ public:
     // O último golpe recebido (natureza, pé, especial) e de onde veio, para o sangue.
     const PDS::Regras::FAcertoEntrada& GetUltimoAcerto() const { return UltimoAcerto; }
     FVector GetDirecaoDoUltimoAcerto() const { return DirecaoDoUltimoAcerto; }
+    // O acerto que está chegando é o baque na parede: o sangue e o corpo vão para longe dela, não de quem lançou.
+    bool NoBaqueDaParede() const { return !DirecaoDoBaque.IsNearlyZero(); }
 
     // Liga o congelamento de acerto neste lutador por `Segundos` de tempo real.
     void Congelar(float Segundos);
@@ -839,6 +843,7 @@ private:
     // Quiques deste voo (parede e chão), e o cravado que quica ao tocar o chão.
     PDS::Regras::FQuique Quique;
     FVector VelocidadeDoVoo = FVector::ZeroVector;     // a do quadro anterior, no voo
+    FVector DirecaoDoBaque = FVector::ZeroVector;      // a normal da parede, só durante o ReceberGolpe do baque
     void QuicarNaParedeSePrecisar();
     void CreditarQuique(UPDSComponenteCombate* Lancador, float Dano);
     // Pisões levados nesta queda (Nucleo/PDSPisao.h); zera a cada vez que cai.

@@ -39,6 +39,9 @@ namespace
 // Tempos das reações (s), os mesmos do protótipo.
 constexpr float DuracaoAtingido = 0.3f;
 constexpr float DuracaoCaido = 0.7f;
+// O pisão que pega o caído o segura no chão ao menos isto (s): o segundo pisão de um monge só chega uns 0,4 s depois
+// do primeiro, e sem isso caía no Levantando (saía no vazio).
+constexpr float ChaoDepoisDoPisao = 0.35f;
 constexpr float DuracaoLevantando = 0.45f;
 // Golpe do cenário em quem voa a mais que isto (cm/s, no plano): empurra no rumo do voo (ReceberGolpe).
 constexpr float VooQueSegueNoCenario = 100.f;
@@ -344,7 +347,7 @@ FName UPDSComponenteCombate::GolpeDoBotao(bool bChute, bool bNoAr)
         AoMudarCorrida.Broadcast(false);
     }
     // O chute do monge parado com um caído à frente vira pisão (se este lutador tem o golpe na tabela).
-    // Também saindo de um golpe (o chute que cancela, o segundo pisão): o IniciarGolpe decide se pode.
+    // Também saindo de um golpe (o segundo pisão, na recuperação do primeiro): o IniciarGolpe decide se pode.
     const bool bPodePisar = bChute && Lado == EPDSLado::Jogador
         && (Estado == EPDSEstado::Livre || Estado == EPDSEstado::Atacando)
         && AcharGolpe(FName(UTF8_TO_TCHAR(IdDoPisao)));
@@ -1123,6 +1126,10 @@ void UPDSComponenteCombate::ProcurarAcertos()
         if (bPisao)
         {
             ++AlvoCombate->PisoesNestaQueda;
+            if (AlvoCombate->Estado == EPDSEstado::Caido)
+            {
+                AlvoCombate->TempoNoEstado = FMath::Min(AlvoCombate->TempoNoEstado, DuracaoCaido - ChaoDepoisDoPisao);
+            }
         }
         // Aparado: este golpe acabou (quem bateu cambaleia) e não pega mais ninguém.
         if (Resultado.Aparado)
@@ -1382,11 +1389,13 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             // O chefe protegido (só o Conjunto o quebra) ou intocável não perde o golpe.
             if (QuemBateu && QuemBateu->Lado != Lado && !QuemBateu->bProtegido && QuemBateu->Intocavel <= 0.f)
             {
-                QuemBateu->Prender(DesequilibrioDeQuemBateu(QuemBateu->bChefe));
-                // O Prender para o golpe e o movimento; a montagem de atingido mostra o desequilíbrio.
-                if (QuemBateu->MontagemAtingido)
+                const float Desequilibrio = DesequilibrioDeQuemBateu(QuemBateu->bChefe);
+                QuemBateu->Prender(Desequilibrio);
+                // O Prender para o golpe e o movimento; a montagem de atingido mostra o desequilíbrio, no tempo dele (não
+                // fica parado em pé depois de uma montagem curta). Só em quem ficou preso de fato (não num morto).
+                if (QuemBateu->MontagemAtingido && QuemBateu->EstaVivo() && QuemBateu->Estado == EPDSEstado::Atingido)
                 {
-                    QuemBateu->TocarMontagem(QuemBateu->MontagemAtingido, QuemBateu->MontagemAtingido->GetPlayLength());
+                    QuemBateu->TocarMontagem(QuemBateu->MontagemAtingido, Desequilibrio);
                 }
             }
             CameraLentaDaEsquiva();
@@ -1405,7 +1414,8 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         : ResolverAcerto(Entrada, RetratoComoAlvo(Origem), DificuldadeDasRegras());
     // Cada golpe defendido enche a postura; cheia, a guarda quebra (o efeito vem no switch, no lugar do bloqueio).
     // Vale o dano do golpe como sai de quem bate (elite, Fúria), sem a dificuldade: ela muda a vida, não a guarda.
-    const bool bQuebrouGuarda = Resultado.Reacao == EReacao::Bloqueou
+    // Na Fúria nada interrompe (bíblia §3): a postura nem enche.
+    const bool bQuebrouGuarda = Resultado.Reacao == EReacao::Bloqueou && !PDS::Regras::EstaNaFuria(Furia)
         && DefenderNaPostura(Postura, Entrada.Dano, Lado == EPDSLado::Jogador && bAprendiz ? PosturaNoAprendiz : 1.f);
     if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Bloqueou && !bQuebrouGuarda)
     {
@@ -1451,6 +1461,12 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         {
             DirecaoDoUltimoAcerto = Voo.GetSafeNormal2D();
         }
+    }
+    // O baque na parede vem "de quem lançou", mas empurra para fora dela (o sangue espirrava na parede e o morto no
+    // baque era jogado contra ela).
+    if (NoBaqueDaParede())
+    {
+        DirecaoDoUltimoAcerto = DirecaoDoBaque;
     }
     // Quem me empurrou (o lutador, ou quem disparou o projétil; o cenário não tem combate e não conta): se uma
     // armadilha me matar logo depois, os pontos são dele.
@@ -1521,11 +1537,17 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         }
         break;
     case EReacao::Atingido:
+    {
+        // Já preso (guarda quebrada, sino): o golpe novo não encurta o que falta (o MudarEstado zera o tempo forçado,
+        // e 1,2 s de guarda quebrada viravam 0,3 s no primeiro soco).
+        const float FaltavaPreso = Estado == EPDSEstado::Atingido ? DuracaoForcada - TempoNoEstado : 0.f;
         InterromperGolpe();
         MudarEstado(EPDSEstado::Atingido);
+        DuracaoForcada = FMath::Max(0.f, FaltavaPreso);
         if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
         if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
         break;
+    }
     case EReacao::Lancado:
     case EReacao::Malabarismo:
     case EReacao::Derrubado:
@@ -1538,6 +1560,8 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             break;
         }
         MudarEstado(Resultado.Reacao == EReacao::Morto ? EPDSEstado::Morto : EPDSEstado::Lancado);
+        // Voo novo (um malabarismo o rebate para outro lado): a velocidade do voo de antes não vale para a parede.
+        VelocidadeDoVoo = FVector::ZeroVector;
         // Lembra quem me lançou: se eu cair numa armadilha, o estilo é dele.
         // O projétil nasce com o atirador de Instigator: o lançamento é de quem atirou.
         {
@@ -1629,7 +1653,9 @@ void UPDSComponenteCombate::QuicarNaParedeSePrecisar()
     const FPlano Volta = VelocidadeDepoisDaParede(NoPlano, Normal);
     // O baque é de quem lançou: estilo, pontos e a morte contam para ele.
     UPDSComponenteCombate* Lancador = QuemMeLancou.Get();
+    DirecaoDoBaque = FVector(Batida.ImpactNormal.X, Batida.ImpactNormal.Y, 0.f).GetSafeNormal();
     const FAcertoResultado Baque = ReceberGolpe(AcertoDaParede(Quique), Lancador ? Lancador->GetOwner() : nullptr);
+    DirecaoDoBaque = FVector::ZeroVector;
     CreditarQuique(Lancador, Baque.DanoAplicado);
     if (Lancador && Lancador->Lado == EPDSLado::Jogador)
     {
@@ -1640,7 +1666,7 @@ void UPDSComponenteCombate::QuicarNaParedeSePrecisar()
     {
         Personagem->LaunchCharacter(FVector(Volta.X, Volta.Y, SubidaDaParede), true, true);
     }
-    AoQuicar.Broadcast(true);
+    AoQuicar.Broadcast(true, FVector(Batida.ImpactPoint), FVector(Batida.ImpactNormal));
 }
 
 void UPDSComponenteCombate::AtualizarCorpo()
@@ -1660,7 +1686,11 @@ void UPDSComponenteCombate::AtualizarCorpo()
             if (Baque.DanoAplicado > 0.f)
             {
                 CreditarQuique(Lancador, Baque.DanoAplicado);
-                AoQuicar.Broadcast(false);
+                const ACharacter* Quicou = GetPersonagem();
+                const FVector Pe = Quicou
+                    ? Quicou->GetActorLocation() - FVector(0.f, 0.f, Quicou->GetSimpleCollisionHalfHeight())
+                    : GetOwner()->GetActorLocation();
+                AoQuicar.Broadcast(false, Pe, FVector::UpVector);
                 break;
             }
         }

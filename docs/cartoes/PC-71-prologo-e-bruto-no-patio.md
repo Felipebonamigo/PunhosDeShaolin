@@ -17,15 +17,24 @@ Bruto.
 - Núcleo `CenasParaTocar` em `Nucleo/PDSHistoria.*` (o prólogo antes da 1.1; nada na fase 0). 4462 conferências.
 - Ponte: `UPDSInstanciaDoJogo::NovoJogo` deixa `bPrologoPendente`; `ConsumirPrologo` o apaga; o diretor da fase 1 o
   consome no começo. `Data/Ondas.csv`: `fase1.onda3` com `brutox1`.
+- Revisão de 18/12/2026, já no código: nenhuma mudança no código; o cartão corrigido: a linha do Bruto no mapa
+  `Inimigos`, o passo 3 (o Continuar do menu nunca abre a fase 1) e a conta da onda com 4 jogadores (7, com 2 Brutos).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. Novo jogo: conferir 0.1, 0.2 e 1.1 em seguida. Pular a 0.1 pula as três (é o mesmo momento): anotar se incomoda.
-3. Continuar uma partida salva na fase 1 e abrir a fase 1 avulsa: só a 1.1. Sala de Treino: nenhuma cena.
+2. Novo jogo: conferir 0.1, 0.2 e 1.1 em seguida (sequências `L_Cena_0_1` e `L_Cena_0_2`; sem elas, só
+   legendas). Pular a 0.1 pula as três (é o mesmo momento): anotar se incomoda. Sem a tela de falas ligada, o
+   prólogo fica pendente e toca no Recomeçar seguinte.
+3. O Continuar do menu só aparece da fase 2 em diante: continuar uma volta na fase 2 não toca o prólogo. A fase 1
+   avulsa (Escolher fase, com a fase 2 alcançada): só a 1.1. Sala de Treino: nenhuma cena. O Caminho do Mestre
+   também toca o prólogo (dá para pular).
 4. O cenário do prólogo é o próprio Pátio em festa: se a cena precisar de outro lugar (lanternas subindo, Wu no
    pátio), montar no `L_Fase1_Patio` antes da invasão e anotar aqui.
-5. Terceira onda do Pátio com o Bruto: conferir que a onda não fica pesada demais para um monge só no Normal
-   (o Bruto pede 7 sequências) e que cabem 8 em tela com 4 jogadores (2 sombras, 1 garra, 1 Bruto e mais 3).
+5. Antes: no `BP_Diretor` do `L_Fase1_Patio`, a linha `bruto` → `BP_Bruto` no mapa `Inimigos` (sem ela o Bruto
+   nasce com o corpo do Sombra; o log avisa). Terceira onda do Pátio com o Bruto: conferir que a onda não fica
+   pesada demais para um monge só no Normal (o Bruto pede 7 sequências) e que cabem 7 em tela com 4 jogadores (os 3
+   a mais revezam os tipos: 3 sombras, 2 garras e 2 Brutos). O Ouro da fase 1 (240 s) foi medido sem o Bruto:
+   reavaliar.
 6. Vídeo em `docs/img/pc-71/prologo.mp4`.
 
 ## Regras

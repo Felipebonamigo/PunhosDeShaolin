@@ -19,12 +19,18 @@ depois o Bruto quebra a guarda de Shen, que fica aberto; a barra de postura ench
 - Ponte: `UPDSComponenteCombate` enche a postura em todo golpe defendido (monge e inimigo), quebra a guarda no lugar
   do bloqueio (`Prender` + montagem de atingido + `AoQuebrarGuarda(QuemQuebrou)`), zera ao aparar e ao renascer;
   `GetFracaoDaPostura` (0 a 1) para a barra; a medida `guardasQuebradas` conta para o monge que abriu a guarda.
+- Revisão de 18/12/2026, já no código: um golpe em quem já está com a guarda quebrada não encurta a abertura (o tempo
+  forçado zerava e 1,2 s viravam 0,3 s no primeiro soco); na Fúria a postura nem enche, porque nada interrompe o monge
+  nela (bíblia §3).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. A barra de postura: um `WBP_` pequeno acima da cabeça (ou junto da vida do inimigo), só visível com
-   `GetFracaoDaPostura() > 0`; amarela, vermelha perto de cheia.
-3. `AoQuebrarGuarda` no `BP_` do lutador: estalo seco (`SW_`), faísca larga (`NS_`), um tremor curto de câmera.
+   `GetFracaoDaPostura() > 0` e o lutador vivo (a postura não zera na morte); amarela, vermelha perto de cheia.
+3. `AoQuebrarGuarda`: estalo seco (`SW_`), faísca larga (`NS_`), um tremor curto de câmera. São três classes
+   (`APDSLutador`, `APDSInimigo`, `APDSBonecoDeTreino`): ligar no `BP_` do monge e nos de inimigo (no boneco é
+   opcional). O `AoReceber` da quebra ainda chega como `Bloqueou` (som e vibração de bloqueio tocam junto): o peso
+   vem do `AoQuebrarGuarda`.
 4. Sentir: 6 socos para abrir um inimigo comum é o começo (o giro do especial de Shen, com 4 tiques, quase
    quebra sozinho: aceitável, custa chi). Se ficar rápido ou lento demais jogando, mudar
    `PosturaPorGolpe`/`PosturaPorDano` em `Nucleo/PDSPostura.h` (e o teste) e anotar aqui o porquê.

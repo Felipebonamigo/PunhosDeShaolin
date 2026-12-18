@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 18/12/2026: revisões do Aprendiz na pausa, aparar, pisão, guarda quebrada, quique e prólogo (PC-64 a 68, 71)
+- Aprendiz: a dica da terceira queda sai depois do "Continuar?" (no solo sumia); sala de treino e WASD fora dela.
+- Aparar: a montagem de quem cambaleia dura o desequilíbrio. Pisão: segura o caído 0,35 s para caber o segundo.
+- Guarda quebrada: apanhar não encurta a abertura; na Fúria a postura não enche.
+- Quique: `AoQuicar` com `Onde` e `Normal`; sangue e corpo do baque para fora da parede; sem velocidade velha.
+- PC-71 só no cartão: a linha do Bruto no `BP_Diretor`, o passo 3 e a onda com 4 jogadores (7, com 2 Brutos).
+- Núcleo: 5557 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+- Próximo: revisões do PC-61 e do PC-72 em diante.
+
 ## 18/12/2026: revisões da provocação, câmera lenta, Continuar, vibração, aviso e legendas (PC-56 a 60, 63)
 - Provocação: só no chão; o grito do chefe corta o gesto. Câmera lenta: o mundo volta a ficar lento quando a de um
   lutador acaba antes; monges presos à arena durante a volta; a volta para antes da parede; centro no chão do chefe.

@@ -1287,10 +1287,16 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                     UPDSSubsistemaLuta::LegendarPor(this, TEXT("companheiroCaido"), Jogador->GetActorLocation());
                 }
                 UPDSInstanciaDoJogo::ContarQuedaPor(this);
-                // Três quedas na fase sem o Aprendiz: a dica lembra que a pausa o liga (uma vez por fase).
-                if (PDS::Regras::ContarQuedaParaAjuda(OfertaDoAprendiz, IndiceDoJogador(Jogador), Combate->EhAprendiz()))
+                // Três quedas na fase sem o Aprendiz: a dica lembra que a pausa o liga (uma vez por fase). Fora da sala de
+                // treino (as quedas lá não contam). No teclado dividido, o jogador do WASD não tem pausa própria (o Esc é
+                // do jogador 1): a dica o levaria a ligar o Aprendiz do outro.
+                const int32 QuemCaiu = IndiceDoJogador(Jogador);
+                const UPDSInstanciaDoJogo* DaDica = UPDSInstanciaDoJogo::Obter(this);
+                const bool bNoWasd = DaDica && DaDica->TecladoDividido() && QuemCaiu == 1;
+                if (Fase > 0 && !bNoWasd && QuemCaiu >= 0 && QuemCaiu < 8
+                    && PDS::Regras::ContarQuedaParaAjuda(OfertaDoAprendiz, QuemCaiu, Combate->EhAprendiz()))
                 {
-                    UPDSInstanciaDoJogo::AvisarDicaPor(Jogador, TEXT("quedasSeguidas"));
+                    DicaDasQuedasPendente |= static_cast<uint8>(1u << QuemCaiu);
                 }
             }
             Registro.TempoMorto += DeltaSeconds;
@@ -1378,6 +1384,23 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
         {
             EncerrarJogo(Jogadores);
         }
+    }
+    // A dica das quedas seguidas sai com a luta correndo (depois do "Continuar?", se a queda encerrou o jogo), para quem
+    // ainda não ligou o Aprendiz.
+    if (DicaDasQuedasPendente != 0 && !bFimDeJogo)
+    {
+        for (APDSLutador* Jogador : Jogadores)
+        {
+            const int32 Quem = Jogador ? IndiceDoJogador(Jogador) : -1;
+            if (Quem >= 0 && Quem < 8 && (DicaDasQuedasPendente & (1u << Quem)) != 0)
+            {
+                if (Jogador->Combate && !Jogador->Combate->EhAprendiz())
+                {
+                    UPDSInstanciaDoJogo::AvisarDicaPor(Jogador, TEXT("quedasSeguidas"));
+                }
+            }
+        }
+        DicaDasQuedasPendente = 0;
     }
     // Alguém entrou na luta de pé durante a contagem (o Start de quem estava fora): a luta segue, sem continuar.
     if (Continuar.Aberto && !FimDeJogo(Situacoes))

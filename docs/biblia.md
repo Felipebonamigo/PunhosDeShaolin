@@ -461,7 +461,8 @@ legendado quando há alguém de pé para levantá-lo. Regras em `Nucleo/PDSLegen
 
 A pausa tem o item "Modo Aprendiz": quem abriu a pausa liga ou desliga o próprio Aprendiz no meio da fase, sem sair
 dela, e a escolha vale para as fases seguintes. Quem cai 3 vezes na mesma fase sem ele recebe uma dica lembrando
-disso (uma vez por fase). Ninguém é empurrado: o jogo só oferece. Regras em `Nucleo/PDSPausa.*` e
+disso (uma vez por fase; no solo, logo depois do "Continuar?"). As quedas da sala de treino não contam. Ninguém é
+empurrado: o jogo só oferece. Regras em `Nucleo/PDSPausa.*` e
 `Nucleo/PDSProgresso.*`.
 
 ## 47. Aparar
@@ -476,7 +477,8 @@ Aprendiz ganha 0,1 s de folga. Conquista "Mão de Seda" (25 aparos). Regras em `
 
 Caído no chão ninguém apanha, menos do pisão: de pé, parado e com um inimigo caído à frente, o chute vira um pisão
 seco. Só pega quem ainda está no chão (não quem já levanta), não levanta nem empurra, e quem morre assim fica no
-chão. Duas vezes por queda, somando os monges: o caído não vira saco de pancada, e quem quer mais lança de novo. É o
+chão; o pisão segura o caído no chão um instante a mais, para caber o segundo. Duas vezes por queda, somando os
+monges: o caído não vira saco de pancada, e quem quer mais lança de novo. É o
 fecho brutal do combo, o que o gênero pede. Regras em `Nucleo/PDSPisao.*`; o golpe é `<monge>.pisao` em
 `Data/Golpes.csv`.
 
@@ -486,6 +488,7 @@ Cada golpe defendido enche a postura de quem defende (um pouco por golpe, mais p
 quebra: quem defendia fica aberto, cambaleando, por pouco mais de um segundo (o chefe, metade). Sem defender nada
 por um segundo, a postura esvazia; aparar zera. Vale para os dois lados: o monge que só se esconde atrás da defesa
 quebra, e o inimigo que segura um golpe insiste na defesa até cair, depois de cinco ou seis socos. O Aprendiz enche mais devagar.
+Na Fúria a postura não enche. Apanhar com a guarda aberta não encurta a abertura.
 Uma barra pequena perto do lutador mostra a postura quando ela não está vazia. Conquista "Quebra-Muralha" (30
 guardas abertas). Regras em `Nucleo/PDSPostura.*`.
 

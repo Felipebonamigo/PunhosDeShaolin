@@ -163,7 +163,8 @@ void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao R
     // De onde veio: de quem bateu (o projétil está onde acertou); sem origem, ou do cenário (a armadilha empurra no
     // rumo do voo, ver ReceberGolpe), ao contrário do último acerto.
     const FVector Aqui = Dono->GetActorLocation();
-    const bool bDoCenario = Origem && !Quem && !Origem->GetInstigator();
+    // O baque na parede também: vem de quem lançou, mas o corpo vai para longe da parede.
+    const bool bDoCenario = (Origem && !Quem && !Origem->GetInstigator()) || Combate->NoBaqueDaParede();
     const FVector DeOnde = Origem && !bDoCenario ? (Origem->GetActorLocation() - Aqui)
                                                  : -Combate->GetDirecaoDoUltimoAcerto() * 100.f;
     Pancada.DeOnde = FPlano{ static_cast<float>(DeOnde.X), static_cast<float>(DeOnde.Y) };
