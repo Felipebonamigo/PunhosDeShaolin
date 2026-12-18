@@ -1,6 +1,6 @@
 // PUNHOS DE SHAOLIN — o motor de combate. Lógica pura: nada de canvas, som ou teclado aqui.
 //
-// É um beat-em-up de "cinto" (belt-scroll) no estilo Mortal Kombat: Shaolin Monks — o mundo é
+// É um beat-em-up de "cinto" (belt-scroll) — o mundo é
 // uma faixa de chão com profundidade (y de 0 a 1), altura (z, pra pulo e lançamento) e um eixo
 // x que rola com a câmera. Ondas de inimigos travam a câmera; limpar a onda libera o "SIGA →".
 //
