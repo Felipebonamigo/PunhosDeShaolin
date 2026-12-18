@@ -426,7 +426,6 @@ private:
     void EncerrarJogo(const TArray<APDSLutador*>& Jogadores);
     PDS::Regras::FContinuar Continuar;
     double ContinuouEm = -1.0;          // o tempo real (GetRealTimeSeconds) do último AceitarContinuar
-    static constexpr double JanelaDoStartDoContinuar = 0.75;
     // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
     PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
     // A dica das quedas seguidas de cada jogador (bit = índice), à espera de a luta seguir: a queda que encerra o jogo

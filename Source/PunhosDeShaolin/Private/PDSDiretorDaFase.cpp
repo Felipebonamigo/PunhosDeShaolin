@@ -35,6 +35,9 @@ using namespace PDS::Regras;
 
 namespace
 {
+// Depois do aceite do Continuar, o Start de outro jogador nesta janela (tempo real, s) não pausa.
+constexpr double JanelaDoStartDoContinuar = 0.75;
+
 bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
 {
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Nome);
