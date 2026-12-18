@@ -166,7 +166,8 @@ param. O sino, quando alguém bate nele, deixa tontos os inimigos em volta (pron
 tempos em tempos onde a marca acende. Quem jogou ganha pontos e chi de estilo. Quem é jogado na escadaria rola até o
 pé, levando um pouco a cada degrau; nas correntes, fica enroscado (pronto para a finalização); no vitral, leva um
 corte e o vidro se vai. Os troncos da encosta roncam e depois rolam de ponta a ponta, e o círculo do ritual pulsa e
-queima quem estiver dentro, monge ou inimigo, no mesmo relógio do raio.
+queima quem estiver dentro, monge ou inimigo, no mesmo relógio do raio. O tronco pega quem estiver no caminho de
+uma ponta à outra dele, e joga para onde rola.
 
 ## 9. Visual
 
@@ -440,7 +441,8 @@ em `Nucleo/PDSAvisoDeGolpe.*`.
 
 Duas em cada fase da história, fora do caminho: uma lanterna, uma faixa, um diário, uma carta, cada uma com um
 pedaço da história do templo que as cenas não contam. Quem passa por cima guarda para o grupo; ficam no progresso e
-se leem no bestiário, na aba "Relíquias". Achar as 8 dá a conquista "Guardião da Memória". Regras em
+se leem no bestiário, na aba "Relíquias". A já achada continua no lugar, apagada e parada.
+Achar as 8 dá a conquista "Guardião da Memória". Regras em
 `Nucleo/PDSReliquias.*`; a tabela é `Data/Reliquias.csv`.
 
 ## 44. Caminho do Mestre

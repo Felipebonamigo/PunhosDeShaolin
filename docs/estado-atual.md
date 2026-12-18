@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 18/12/2026: revisões de relíquias, armadilhas, console, conquistas, botões e salvando (PC-61, 70, 72 a 75)
+- Relíquias: a já achada não gira mais; quem revive em cima pega. Tronco: caixa do tamanho dele, giro no sentido.
+- Armadilhas: morto no tronco voa para onde rola; `MontagemEnroscado`; `SubidaNaEscada` no BP; som só no 1º degrau.
+- Salvo: linha `fim=1` (`ProgressoInteiro`); o pedaço cortado não passa no lugar da reserva. Gravação: 10 s de limite.
+- Conquistas: o `AutoLogin` que não começa não trava mais; pausa do fundo e do foco não abrem depois da vitória.
+- Botões: a dica do direcional não sai para quem não tem o botão (WASD). `SalvarNaHora` atende o `FTSTicker`.
+- Núcleo: 5560 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+- Próximo: revisões do PC-76 em diante.
+
 ## 18/12/2026: revisões do Aprendiz na pausa, aparar, pisão, guarda quebrada, quique e prólogo (PC-64 a 68, 71)
 - Aprendiz: a dica da terceira queda sai depois do "Continuar?" (no solo sumia); sala de treino e WASD fora dela.
 - Aparar: a montagem de quem cambaleia dura o desequilíbrio. Pisão: segura o caído 0,35 s para caber o segundo.

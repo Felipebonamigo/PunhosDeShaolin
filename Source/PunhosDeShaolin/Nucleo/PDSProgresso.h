@@ -101,6 +101,8 @@ std::vector<std::string> ConferirConquistasDoProgresso(const std::vector<FConqui
 // Aceita QUALQUER texto e devolve um progresso válido (é também a migração de versões velhas).
 FProgresso LerProgresso(const std::string& Texto);
 std::string EscreverProgresso(const FProgresso& Progresso);
+// O texto termina com a linha "fim=1": sem ela, a gravação foi cortada no meio (o jogo caiu) e a reserva vale mais.
+bool ProgressoInteiro(const std::string& Texto);
 
 // Passou de fase: a próxima fica liberada para "Continuar" e "Escolher fase" (nunca volta para trás).
 void RegistrarFaseAlcancada(FProgresso& Progresso, int Fase);

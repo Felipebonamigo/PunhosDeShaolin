@@ -4,7 +4,7 @@
 fase da história, fora do caminho (atrás de um biombo, no alto de um telhado, no fundo de um beco): uma lanterna, uma
 faixa, um diário, uma carta. Quem passa por cima guarda para o grupo; o HUD avisa o nome; fica no progresso (o novo
 jogo não zera) e se lê no bestiário, numa aba "Relíquias", com "???" até achar. Achar as 8 dá a conquista "Guardião
-da Memória" (agora são 32).
+da Memória" (agora são 35).
 **O que o Felipe vê:** captura da aba "Relíquias" com 3 achadas e o resto "???"; vídeo de 15 s achando uma na fase 1.
 **Teto de tempo:** 3 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-40 (bestiário), PC-08 (o Pátio) e PC-83, PC-84 e PC-85 (os mapas das outras fases, mesmo em blocos cinzas) fechados.
@@ -22,6 +22,9 @@ da Memória" (agora são 32).
   o `Id` não diferencia maiúsculas, e um `Id` fora da tabela dá um Error no log e deixa a relíquia parada
   (`ReliquiaExiste`); um id que saiu da tabela sai do progresso. O "Elo Partido" virou "Elo Gasto" (não adianta
   a fuga do Feiticeiro).
+- Revisão de 18/12/2026, já no código: a relíquia já achada (ou de Id fora da tabela) não gira mais (o tique era
+  religado pelo BeginPlay do ator); quem reviveu ou levantou em cima dela pega (o tique tenta de novo a cada 0,25 s
+  com quem está dentro).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -42,6 +45,14 @@ da Memória" (agora são 32).
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - As 8 no lugar e a conferência do passo 5 passa.
 - Captura, vídeo e diário.
+
+## Notas da montagem (revisão de 18/12/2026)
+- Ids: `lanternaDoFestival`, `faixaDeKuro` (fase 1); `diarioDoBatedor`, `sementeVerde` (2); `placaDosMestres`,
+  `correnteQuebrada` (3); `pincelDoFeiticeiro`, `cartaDeKuro` (4).
+- Onde não pôr: depois da distância "fim" da fase (88, 98, 103 e 83 m: a fase conclui antes), fora das paredes das
+  arenas e só dentro da arena do chefe (ela tranca na luta).
+- Na tela de resultado, `GetReliquiasAchadas(GetFaseAtual())` conta as de sempre, não as desta partida: escrever
+  "Relíquias 1 de 2 (no total)".
 
 ## Diário
 (o PC escreve aqui)

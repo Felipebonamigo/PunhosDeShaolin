@@ -18,6 +18,8 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
   `AoMudarFamiliaDeBotoes(Jogador, Familia)` (também quando a distribuição dos controles muda). A família no PC sai
   da distribuição dos controles (só teclado, só controle, os dois) e do `UInputDeviceSubsystem` (o último aparelho do
   usuário da plataforma do controle do jogador; o teclado é do usuário 0). O lutador anota as teclas de andar, do golpe direcional e de provocar dos mapas.
+- Revisão de 18/12/2026, já no código: a dica do golpe direcional (gatilho `cercado`) não sai para quem não tem o
+  botão (o WASD do teclado dividido): antes saía "[direcional]".
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -35,12 +37,13 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
    preciso ligar). Anotar no diário o `HardwareDeviceIdentifier` do teclado, de um controle de Xbox e de um DualSense,
    se houver: o núcleo reconhece "DualSense", "DualShock", "Switch", "Nintendo" e trata o resto como Xbox.
 5. Conferir jogando, com o progresso apagado:
-   - a primeira dica com o teclado mostra as teclas (W A S D, J...);
+   - a primeira dica com o teclado mostra as teclas: as setas sem controle ligado (sozinho, sem controle, o jogador
+     fica no perfil Setas), W A S D com um controle ligado;
    - apertar um botão do controle e esperar a próxima dica: desenho do controle;
    - com o `-SimularConsole` ainda vale o aparelho (a família só é imposta pelo nome da plataforma do console);
    - trocar o soco nas opções: a dica seguinte já mostra a tecla nova;
    - teclado dividido: a dica do jogador 1 (índice 0) mostra as setas (o WASD do jogador 2 não tem golpe direcional:
-     se um dia a dica for para ele, a marca `{direcional}` sai como "[direcional]");
+     a dica do direcional não sai para ele);
    - dois jogadores, teclado e um controle ("controles depois do teclado"): apertar o controle do jogador 2 não muda
      as dicas do jogador 1 para o desenho de controle. O núcleo supõe que o controle N da distribuição é o usuário N
      da plataforma: anotar no diário se não for.
@@ -62,5 +65,12 @@ controle no meio da fase, a dica seguinte já vem com o desenho do controle.
 - A WinGDK (PC pela loja da Microsoft) segue o aparelho, como qualquer PC.
 - O texto rico sai com `&`, `<`, `>` e `"` escapados; os botões do mouse têm nome escrito.
 - A conferir no PC: `GetMostRecentlyUsedHardwareDevice` ser `const` e `HardwareDeviceIdentifier` ser `FName`.
+
+## Notas da montagem (revisão de 18/12/2026)
+- O `WBP_Dica` ouve também o `AoMudarTeclas` e refaz a dica pelo jogador dela (−1 vira o jogador 0).
+- Perfis com 8 teclas e nomes crus das teclas: conferir que cabem na caixa da dica.
+- A Steam (Steam Input) mostra o DualSense como controle de Xbox: anotar no diário. Conferir a "Platform Input Device
+  Mapping Policy" (como os aparelhos são distribuídos entre os usuários).
+- Desligar e religar um controle no meio da fase: a dica seguinte segue o aparelho certo.
 
 ## Diário

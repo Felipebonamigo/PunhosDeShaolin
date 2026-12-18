@@ -813,6 +813,11 @@ void Progresso()
     P.Opcoes.Musica = 0.3f; P.Opcoes.Tremor = false; P.Opcoes.Sangue = false; P.Opcoes.Qualidade = EQualidade::Media;
     P.Estatisticas.Finalizacoes = 42; P.Estatisticas.TempoJogado = 3600;
     const FProgresso Volta = LerProgresso(EscreverProgresso(P));
+    // Inteiro só com a última linha "fim=1": um pedaço do começo (gravação cortada) não vale como salvo.
+    const std::string Inteiro = EscreverProgresso(P);
+    CONFERIR(ProgressoInteiro(Inteiro) && ProgressoInteiro(Inteiro + "\r\n"));
+    CONFERIR(!ProgressoInteiro(Inteiro.substr(0, Inteiro.size() / 2)) && !ProgressoInteiro("") && !ProgressoInteiro("fim=10"));
+    CONFERIR(!ProgressoInteiro("versao=5\nfase=3\n") && ProgressoInteiro("fim=1"));
     CONFERIR(Volta.FaseAlcancada == 3 && Volta.Recorde == 123456 && Volta.Dificuldade == ENivelDeDificuldade::Dificil);
     PERTO(Volta.Opcoes.Musica, 0.3f);
     CONFERIR(!Volta.Opcoes.Tremor && !Volta.Opcoes.Sangue && Volta.Opcoes.Qualidade == EQualidade::Media);

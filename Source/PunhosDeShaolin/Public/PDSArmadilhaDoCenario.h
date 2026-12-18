@@ -65,6 +65,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (ClampMin = "10"))
     float RaioDoTronco = 90.f;
 
+    // Troncos: metade do comprimento do tronco, atravessado no caminho (quem está nas pontas também é atropelado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (ClampMin = "10"))
+    float LarguraDoTronco = 200.f;
+
+    // Escadaria: o pulinho de cada degrau (cm/s para cima), para o corpo seguir rolando até o pé da escada.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Escadaria", meta = (ClampMin = "0"))
+    float SubidaNaEscada = 250.f;
+
     // Legendas (Data/LegendasDeSom.csv) do relógio: quando o aviso acende e quando o golpe vem. None: sem legenda.
     // Raio: nada no aviso, "trovao" no golpe. Troncos: "tronco" no aviso. Ritual: "ritual" no aviso.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
@@ -139,6 +147,8 @@ private:
     void Rolar(AActor* Ator, float Desce);
     void SoltarTronco();
     void AvancarTronco(float DeltaSeconds);
+    FVector SentidoDoTronco() const;    // de Início a Fim, no plano e no mundo
+    FVector EixoDoTronco() const;       // atravessado no caminho (o eixo do giro)
     void PararTronco();
 
     // Cópia da linha da tabela (membro simples, fora de TArray: tem std::string).

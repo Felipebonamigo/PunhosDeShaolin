@@ -24,6 +24,11 @@ inimigo enroscado nas correntes e finalizado, o vitral estourando, e o ritual pu
   é o componente `Tronco` que anda de `InicioDoTronco` a `FimDoTronco` (esfera `RaioDoTronco`, um golpe por passada).
   O aviso do relógio toca `SomDoAviso` e a legenda `LegendaDoAviso`; o golpe, `SomDoRaio` e `LegendaDoGolpe`.
 - Legendas novas em `Data/LegendasDeSom.csv`: `tronco`, `vidro`, `ritual`.
+- Revisão de 18/12/2026, já no código: o tronco atropela numa caixa do tamanho dele, atravessada no caminho
+  (`LarguraDoTronco`, meia-largura, 200 cm), e não mais num círculo de 1,8 m; quem morre no tronco também voa no
+  sentido em que ele rola; a malha deita atravessada no caminho e gira no sentido certo, seja qual for o sentido de
+  Início a Fim; `MontagemEnroscado` no combate (vazia: a de atingido); o pulinho da escada é `SubidaNaEscada`,
+  ajustável no BP; som, legenda e `AoCairNaArmadilha` da escadaria só no primeiro degrau da queda.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -60,6 +65,23 @@ inimigo enroscado nas correntes e finalizado, o vitral estourando, e o ritual pu
 - O tronco joga no sentido em que rola e não pega atrás de parede; a correntes tem recarga de 3 s (maior que os 2 s
   preso: ninguém fica enroscado para sempre); o vitral quebrado apaga o efeito parado; legendas do relógio só com
   som, como o raio já fazia.
+
+## Notas da montagem (revisão de 18/12/2026)
+- Reaproveitar os `BP_Armadilha_<id>` do PC-16 (passo 2), se já existirem; a coluna `Fases` tem 0, então as cinco
+  também vão na `L_Treino`.
+- Escadaria: o ator não tem seta; pôr um `ArrowComponent` só de editor no BP. Cada "degrau" é um toque a cada 0,35 s:
+  uma escada curta dá 2 ou 3 (10 a 15 de dano), não 8. Não pôr parede logo no pé (o corpo quica e volta escada acima).
+  Qualquer derrubada em cima dela faz rolar, até a do soco comum.
+- Troncos: aumentar a caixa pela `BoxExtent`, não pela escala do ator (a escala estica a malha e os pontos); caminho
+  numa encosta plana, uns 60 cm acima do chão (um calombo `WorldStatic` protege quem está atrás dele). O
+  `EfeitoDaMarca` nasce no centro da caixa: vazio, ou um efeito do tamanho do caminho. Sem `SomDoRaio`, sem legenda.
+- Ritual: a área é uma caixa (os cantos queimam): a marca cobre a caixa. Pela escala do ator o Niagara acompanha, pela
+  `BoxExtent` não. Pôr dentro da arena do chefe (50,5 a 74,5 m), depois de 58,25 m (fim da onda 3).
+- Vitral: só a `Malha` some (ela é o vidro; a moldura é outro componente). Parede `WorldStatic` atrás: o inimigo quica
+  e leva o baque; um vão: ele atravessa. `SomDoToque` vazio (o som é o de vidro).
+- Caixas a uns 150 cm do chão (regra do PC-16). As correntes também dão 10 de dano (`DanoNoVoo`).
+- Sentir e anotar: o tronco e o ritual lançam o Feiticeiro a cada 10 s; o tronco não se pula (só a esquiva salva); a
+  finalização pega o enroscado ainda no ar?; o monge em Fúria também fica preso 2 s nas correntes.
 
 ## Diário
 (o PC escreve aqui)

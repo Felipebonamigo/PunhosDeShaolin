@@ -182,7 +182,17 @@ std::string EscreverProgresso(const FProgresso& P)
     T += EscreverBestiario(P.Bestiario);
     T += EscreverReliquias(P.Reliquias);
     T += EscreverDesafioDosQuatro(P.Quatro);
+    T += "fim=1\n";
     return T;
+}
+
+bool ProgressoInteiro(const std::string& Texto)
+{
+    size_t Fim = Texto.find_last_not_of("\r\n");
+    if (Fim == std::string::npos) return false;
+    const size_t Inicio = Texto.find_last_of('\n', Fim);
+    const size_t Comeco = Inicio == std::string::npos ? 0 : Inicio + 1;
+    return Texto.compare(Comeco, Fim + 1 - Comeco, "fim=1") == 0;
 }
 
 FMedidasFixas MedidasDoProgresso(const FProgresso& Progresso)

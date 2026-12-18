@@ -902,6 +902,9 @@ private:
     bool GravarBytesNaHora(const std::string& Texto) const;
     void TirarOArquivoAntigo() const;
     mutable PDS::Regras::FGravacao Gravacao;
+    // O começo (relógio real) da gravação em segundo plano em curso: a resposta de outra (uma que passou do tempo
+    // limite e já foi dada por falha) é ignorada.
+    mutable double InicioDaGravacaoEmCurso = -1.0;
     void AplicarOpcoes();
     void AplicarSom();
     void PrepararEscolha(int32 Inicio, EPDSArena Arena = EPDSArena::Nenhuma);

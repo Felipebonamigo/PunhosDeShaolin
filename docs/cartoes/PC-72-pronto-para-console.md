@@ -17,6 +17,8 @@ antes aparecendo.
   `ConferirConquistasParaConsoles` e `PontosDeTrofeuDoPlayStation` em `PDSConquistas.*`. 4473 conferências.
 - Ponte: `UPDSInstanciaDoJogo::Salvar`/`LerTextoSalvo` (salvo `Progresso`, usuário 0), `Sair` só no PC, o menu pela
   plataforma (`PLATFORM_DESKTOP`). `Build.cs`: os CSVs nas `RuntimeDependencies` (UFS).
+- Revisão de 18/12/2026, já no código: o salvo termina com a linha `fim=1` e só vale inteiro (`ProgressoInteiro`, com
+  teste): o pedaço de uma gravação cortada no meio não passa mais no lugar da reserva.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado; o `Build.cs` mudou).
@@ -46,6 +48,17 @@ antes aparecendo.
 - CSV novo em `Data/` pede tocar o `Build.cs` antes de empacotar (a lista fica guardada pelo UBT).
 - Textos de `docs/consoles.md` que eram hipótese viraram "a medir" ou "a conferir" (Lumen a 60 fps, cadastro com
   CNPJ, IARC fora da PlayStation Store, platina).
+
+## Notas da montagem (revisão de 18/12/2026)
+- O progresso de antes está no `Saved/` do projeto (editor); o empacotado lê de
+  `%LOCALAPPDATA%\PunhosDeShaolin\Saved`, e o passo 2 feito no editor já renomeia o `.txt` para `.migrado`: para o
+  teste no pacote, copiar o `Progresso.txt` antigo para lá antes de abrir.
+- Passo 3: procurar no log sem diferenciar maiúsculas ("não consegui ler"); a mensagem mostra `Data/X.csv`, não o
+  caminho inteiro.
+- Passo 4: com `-SimularConsole` as opções somem, mas a tela cheia e a qualidade gravadas continuam valendo (certo no
+  PC). No Standalone pelo binário do editor as opções não se aplicam.
+- A conferir no kit: o aviso de ir para o fundo chega na thread do jogo?; troca do usuário principal no console (o
+  salvo e as conquistas seguem o primeiro); com 4 jogadores as conquistas vão para a conta de um usuário só.
 
 ## Diário
 (o PC escreve aqui)

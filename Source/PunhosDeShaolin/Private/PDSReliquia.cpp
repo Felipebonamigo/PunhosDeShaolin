@@ -40,13 +40,14 @@ void APDSReliquia::BeginPlay()
     const bool bQuieta = bJaAchada || bSemTabela;
     if (bQuieta)
     {
-        // Fica de enfeite: não gira nem conta.
-        SetActorTickEnabled(false);
+        // Fica de enfeite: não conta.
         Area->SetGenerateOverlapEvents(false);
     }
     Super::BeginPlay();
     if (bQuieta)
     {
+        // Nem gira. Depois do Super: o BeginPlay do ator registra o tique de novo e o ligaria outra vez.
+        SetActorTickEnabled(false);
         return;
     }
     Area->OnComponentBeginOverlap.AddDynamic(this, &APDSReliquia::QuandoEncostar);
@@ -69,6 +70,23 @@ void APDSReliquia::Tick(float DeltaSeconds)
     if (Malha)
     {
         Malha->AddLocalRotation(FRotator(0.f, Giro * DeltaSeconds, 0.f));
+    }
+    // Quem já estava dentro e só agora pode pegar (reviveu ou levantou em cima dela) não gera nova sobreposição:
+    // de tempos em tempos, tenta de novo com os que estão dentro.
+    DesdeQueConferiuDentro += DeltaSeconds;
+    if (DesdeQueConferiuDentro >= 0.25f && Area)
+    {
+        DesdeQueConferiuDentro = 0.f;
+        TArray<AActor*> Dentro;
+        Area->GetOverlappingActors(Dentro);
+        for (AActor* Outro : Dentro)
+        {
+            TentarAchar(Outro);
+            if (bJaAchada)
+            {
+                break;
+            }
+        }
     }
 }
 

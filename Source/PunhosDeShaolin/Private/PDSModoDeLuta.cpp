@@ -436,13 +436,37 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
     }
 }
 
+namespace
+{
+// O dono da pausa automática: o primeiro que ainda tem monge na luta (o jogador 1 pode ter saído; só o dono despausa).
+int32 PrimeiroComMonge(UWorld* Mundo)
+{
+    for (FConstPlayerControllerIterator It = Mundo->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* Controle = It->Get();
+        if (Controle && Controle->GetPawn())
+        {
+            return UGameplayStatics::GetPlayerControllerID(Controle);
+        }
+    }
+    return 0;
+}
+
+// Depois de vencer a história, nenhuma pausa (a do Start já não abre): "Recomeçar fase" contaria a vitória duas vezes.
+bool VenceuHaPouco(const UObject* Contexto)
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(Contexto);
+    return Instancia && Instancia->VenceuAHistoriaAgora();
+}
+} // namespace
+
 void APDSModoDeLuta::ConferirFoco()
 {
     const bool bTemFoco = FPlatformApplicationMisc::IsThisApplicationForeground();
     // Só na hora que perde (voltar à janela não despausa: o jogador volta quando quiser).
-    if (bTinhaFoco && !bTemFoco && !Pausa.Pausado)
+    if (bTinhaFoco && !bTemFoco && !Pausa.Pausado && !VenceuHaPouco(this))
     {
-        PDS::Regras::PausarPorFoco(Pausa);
+        PDS::Regras::PausarPorFoco(Pausa, PrimeiroComMonge(GetWorld()));
         AplicarPausa();
     }
     bTinhaFoco = bTemFoco;
@@ -450,22 +474,11 @@ void APDSModoDeLuta::ConferirFoco()
 
 void APDSModoDeLuta::QuandoForParaOFundo()
 {
-    if (Pausa.Pausado)
+    if (Pausa.Pausado || VenceuHaPouco(this))
     {
-        return;
+        return;     // a instância grava o salvo na hora por conta própria
     }
-    // O dono é o primeiro que ainda tem monge na luta (o jogador 1 pode ter saído; só o dono despausa).
-    int32 Dono = 0;
-    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-    {
-        APlayerController* Controle = It->Get();
-        if (Controle && Controle->GetPawn())
-        {
-            Dono = UGameplayStatics::GetPlayerControllerID(Controle);
-            break;
-        }
-    }
-    PDS::Regras::PausarPorFoco(Pausa, Dono);
+    PDS::Regras::PausarPorFoco(Pausa, PrimeiroComMonge(GetWorld()));
     AplicarPausa();
 }
 

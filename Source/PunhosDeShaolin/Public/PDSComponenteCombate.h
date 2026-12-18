@@ -137,6 +137,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemBloqueio = nullptr;
 
+    // Enroscado nas correntes (vazio: toca a MontagemAtingido).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemEnroscado = nullptr;
+
     // Agarrão. A joelhada usa Montagens["joelhada"]; as outras tocam uma vez, sem a tabela mandar no tempo.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Agarrão")
     TObjectPtr<UAnimMontage> MontagemAgarrar = nullptr;

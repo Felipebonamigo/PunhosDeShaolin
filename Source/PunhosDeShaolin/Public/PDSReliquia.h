@@ -53,5 +53,6 @@ private:
     void QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro, UPrimitiveComponent* OutroComponente,
                         int32 Indice, bool bVarredura, const FHitResult& Batida);
     void TentarAchar(AActor* Outro);
+    float DesdeQueConferiuDentro = 0.f;     // o tique tenta de novo com quem já está dentro (reviveu em cima)
     bool bSemTabela = false;    // Id fora de Data/Reliquias.csv: fica parada e avisa uma vez
 };

@@ -115,6 +115,11 @@ int NoNucleo(int32 Jogador)
 {
     return static_cast<int>(Jogador) + 1;
 }
+
+// A gravação em segundo plano sem resposta por mais que isto (s) conta como falha.
+constexpr double TempoLimiteDaGravacao = 10.0;
+// A espera da gravação na hora já está atendendo o relógio central (não o atende de dentro dele).
+bool bAtendendoORelogio = false;
 } // namespace
 
 namespace
@@ -436,10 +441,12 @@ FString UPDSInstanciaDoJogo::CaminhoDoProgresso() const
 
 namespace
 {
-// O texto do progresso tem linhas "chave=valor": vazio ou sem nenhuma (gravação cortada) não serve.
+// Só vale o texto que chegou ao fim (a última linha "fim=1"): o pedaço de uma gravação cortada no meio também tem
+// "chave=valor", mas perderia as conquistas e as estatísticas do fim do texto; aí vale a reserva.
 bool PareceProgresso(const TArray<uint8>& Bytes)
 {
-    return Bytes.Num() > 0 && Bytes.Contains(static_cast<uint8>('='));
+    return Bytes.Num() > 0
+        && ProgressoInteiro(std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num())));
 }
 } // namespace
 
@@ -552,6 +559,13 @@ void UPDSInstanciaDoJogo::SalvarNaHora(bool bReabrir) const
     while (Gravacao.Gravando && FPlatformTime::Seconds() < Limite)
     {
         FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+        // No PC, a resposta do SaveGameAsync genérico volta pelo relógio central (FTSTicker), não pela fila da thread do
+        // jogo: sem atendê-lo aqui, a espera sempre gastava 1 s e não gravava. Nunca de dentro dele mesmo.
+        if (!bAtendendoORelogio)
+        {
+            TGuardValue<bool> Atendendo(bAtendendoORelogio, true);
+            FTSTicker::GetCoreTicker().Tick(0.f);
+        }
         if (Gravacao.Gravando)
         {
             FPlatformProcess::Sleep(0.005f);
@@ -611,14 +625,18 @@ void UPDSInstanciaDoJogo::GravarEmSegundoPlano(const std::string& Texto) const
     const TWeakObjectPtr<const UPDSInstanciaDoJogo> Fraco(this);
     const FString Reserva = NomeDaReserva;
     const double Inicio = FPlatformTime::Seconds();
+    InicioDaGravacaoEmCurso = Inicio;
     const auto Responder = [Fraco, Inicio](bool bDeuCerto)
     {
         const auto NaThreadDoJogo = [Fraco, Inicio, bDeuCerto]()
         {
             UE_LOG(LogPunhos, Log, TEXT("Progresso gravado em segundo plano em %.0f ms (%s)."),
                 (FPlatformTime::Seconds() - Inicio) * 1000.0, bDeuCerto ? TEXT("certo") : TEXT("falhou"));
-            if (const UPDSInstanciaDoJogo* Instancia = Fraco.Get())
+            // A que passou do tempo limite já foi dada por falha: a resposta atrasada não termina a gravação seguinte.
+            const UPDSInstanciaDoJogo* Instancia = Fraco.Get();
+            if (Instancia && Instancia->InicioDaGravacaoEmCurso == Inicio)
             {
+                Instancia->InicioDaGravacaoEmCurso = -1.0;
                 Instancia->QuandoGravou(bDeuCerto);
             }
         };
@@ -652,6 +670,16 @@ bool UPDSInstanciaDoJogo::PassarTempoDoSalvo(float DeltaSeconds)
 {
     // O respiro antes de tentar de novo uma gravação que falhou.
     std::string Proximo;
+    // A plataforma que não responde não deixa o aviso de "salvando" na tela para sempre, nem a fila parada: passou do
+    // tempo limite, vale como falha (a nova tentativa vem depois do respiro).
+    if (Gravacao.Gravando && InicioDaGravacaoEmCurso >= 0.0
+        && FPlatformTime::Seconds() - InicioDaGravacaoEmCurso > TempoLimiteDaGravacao)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("A gravação em segundo plano passou de %.0f s sem resposta: conta como falha."),
+            TempoLimiteDaGravacao);
+        InicioDaGravacaoEmCurso = -1.0;
+        QuandoGravou(false);
+    }
     if (!bDesligando && PassarTempoDaGravacao(Gravacao, FPlatformTime::Seconds(), Proximo))
     {
         GravarEmSegundoPlano(Proximo);
@@ -2277,7 +2305,13 @@ void UPDSInstanciaDoJogo::PrepararConquistasDaPlataforma()
     // Ainda sem usuário (o subsistema Null, ou o console antes de escolher o perfil): entra e continua depois.
     AvisoDeEntrada = Identidade->AddOnLoginCompleteDelegate_Handle(UsuarioDaPlataforma,
         FOnLoginCompleteDelegate::CreateUObject(this, &UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma));
-    Identidade->AutoLogin(UsuarioDaPlataforma);
+    if (!Identidade->AutoLogin(UsuarioDaPlataforma))
+    {
+        // Não começou (o Null sem -AUTH_LOGIN=, por exemplo): sem limpar, o aviso velho barraria toda nova tentativa.
+        Identidade->ClearOnLoginCompleteDelegate_Handle(UsuarioDaPlataforma, AvisoDeEntrada);
+        AvisoDeEntrada.Reset();
+        UE_LOG(LogPunhos, Log, TEXT("Não entrei na plataforma (a entrada nem começou): tento de novo na próxima conquista."));
+    }
 }
 
 void UPDSInstanciaDoJogo::QuandoEntrouNaPlataforma(int32 Usuario, bool bOk, const FUniqueNetId& Id, const FString& Erro)
@@ -2526,6 +2560,11 @@ void UPDSInstanciaDoJogo::AvisarDica(FName Gatilho, int32 Jogador, bool bUrgente
     if (Progresso.Opcoes.Dicas)
     {
         const int Quem = (Jogador >= 0 && Jogador < MaximoDeJogadores) ? Jogador : -1;
+        // A dica do golpe direcional só para quem tem o botão (no teclado ainda não há: sairia "[direcional]").
+        if (Gatilho == FName(TEXT("cercado")) && !TemGolpeDirecional(Quem >= 0 ? Quem : 0))
+        {
+            return;
+        }
         AvisarGatilho(TabelaDeDicas, Progresso.DicasVistas, MostradorDeDicas, NomeDaMedida(Gatilho), Quem, bUrgente);
     }
 }

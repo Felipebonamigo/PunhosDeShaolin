@@ -14,6 +14,9 @@ do cadastro), e o jogo que o console suspende volta pausado e com o progresso gr
   as ganhas (`WriteAchievements`, 100%); ao ficar pronta, regrava todas as ganhas. `QuandoForParaOFundo` grava; o
   `APDSModoDeLuta` pausa a luta. Plugins `OnlineSubsystem`, `OnlineSubsystemNull` e `OnlineSubsystemUtils` no
   `.uproject`; `DefaultPlatformService=Null` no `DefaultEngine.ini`.
+- Revisão de 18/12/2026, já no código: o `AutoLogin` que nem começa limpa o aviso de entrada e avisa no log (antes,
+  barrava toda nova tentativa); a pausa de ir para o fundo e a de perder o foco não abrem depois de vencer a história
+  ("Recomeçar fase" contaria a vitória duas vezes); a de perder o foco também tem como dono o primeiro com monge.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado; o `.uproject` e o `Build.cs`
@@ -44,6 +47,16 @@ do cadastro), e o jogo que o console suspende volta pausado e com o progresso gr
   gravação tem resposta (falhou, volta para a fila); entrada ou consulta que falham tentam de novo na próxima
   conquista; respostas depois do `Shutdown` não fazem nada.
 - A pausa do fundo é de quem ainda tem monge na luta (o jogador 1 pode ter saído, e só o dono despausa).
+
+## Notas da montagem (revisão de 18/12/2026)
+- Steam (passo 3): cadastrar as conquistas no ini, em `[OnlineSubsystemSteam]`, `Achievement_0_Id=PRIMEIRO_PASSO`,
+  `Achievement_1_Id=...`, as 35 na ordem de `docs/steam/conquistas.csv`; sem isso a consulta falha e o aviso da Steam
+  não aparece (conferir no motor).
+- Null (passo 2): para exercitar o caminho inteiro, em teste local sem commit, `[OnlineSubsystemNull]` com
+  `Achievement_0_Id=PRIMEIRO_PASSO`. A linha "Não entrei na plataforma" no log é a entrada que nem começou.
+- As conquistas na fila (sem rede, ou falha da plataforma) só sobem com a próxima conquista nova ou na próxima sessão.
+- No PIE o mundo pode ainda não existir no `Init`: a fila pode ficar parada; conferir no empacotado. Confirmar no
+  aviso da Steam que 100 no `SetFloatStat` é "destravada".
 
 ## Diário
 (o PC escreve aqui)

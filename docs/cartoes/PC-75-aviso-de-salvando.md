@@ -19,6 +19,9 @@ nenhum tranco na imagem nessa hora.
   fila, espera a em curso por até 1 s atendendo as tarefas da thread do jogo (`ProcessThreadUntilIdle`) e grava na
   hora; se ela não terminou, não grava por cima. `MostrandoAvisoDeSalvando()` e `MostrandoErroAoSalvar()` para o
   HUD (os dois nunca juntos).
+- Revisão de 18/12/2026, já no código: o `SalvarNaHora` atende também o relógio central (`FTSTicker`), por onde volta
+  a resposta do `SaveGameAsync` no PC; a gravação que não responde em 10 s é dada como falha (o aviso não fica para
+  sempre na tela).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -51,5 +54,10 @@ nenhum tranco na imagem nessa hora.
   implementam, e o usuário é resolvido na thread do jogo.
 - No fechamento nada novo começa (a fila fica fechada); a na hora não grava por cima de uma em curso.
 - A nova tentativa espera um respiro; uma boa depois do erro apaga o erro; o aviso de erro toma o lugar do outro.
+
+## Notas da montagem (revisão de 18/12/2026)
+- Criar o `WBP_AvisoDeSalvar` em cada mapa (ou no HUD comum). O mínimo de 1,5 s na tela pode se gastar durante o
+  carregamento: conferir que se vê o ícone.
+- Conferir que o `OnAsyncComplete` da 5.8 responde pelo `FTSTicker` (se não, anotar por onde).
 
 ## Diário

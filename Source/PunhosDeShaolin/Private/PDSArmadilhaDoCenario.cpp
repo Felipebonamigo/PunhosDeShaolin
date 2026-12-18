@@ -28,8 +28,6 @@ namespace
 {
 // Dano que mata qualquer inimigo comum (o piso de vida do chefe segura, e o núcleo só manda matar inimigo comum).
 constexpr float DanoQueMata = 100000.f;
-// Escadaria: o pulinho de cada degrau (cm/s para cima), para o corpo seguir rolando até o pé da escada.
-constexpr float SubidaNaEscada = 250.f;
 // Troncos: quantas voltas o tronco dá por segundo (só a imagem).
 constexpr float GirosDoTroncoPorSegundo = 1.5f;
 // Escadaria: sem tocar os degraus por mais que isto, a próxima vez é outra queda (zera a conta de degraus).
@@ -265,12 +263,17 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         {
             UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDeSangueDoToque, Onde));
         }
-        if (SomDoToque)
+        // Escadaria: o som e o aviso só no primeiro degrau da queda (não oito vezes por queda).
+        const bool bDegrauSeguinte = Efeito.Desce > 0.f && Contato.Degraus > 0;
+        if (SomDoToque && !bDegrauSeguinte)
         {
             UGameplayStatics::PlaySoundAtLocation(this, SomDoToque, Onde);
             UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
         }
-        AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata && !Combate->EstaVivo());
+        if (!bDegrauSeguinte)
+        {
+            AoCairNaArmadilha.Broadcast(Ator, Efeito.Mata && !Combate->EstaVivo());
+        }
     }
     if (Efeito.Quebrou)
     {
@@ -455,6 +458,9 @@ void APDSArmadilhaDoCenario::SoltarTronco()
     DesdeQueSoltou = 0.f;
     AtropeladosNestaPassada.Reset();
     Tronco->SetRelativeLocation(InicioDoTronco);
+    // Deitado atravessado no caminho (o eixo Y da malha), seja qual for o sentido de Início a Fim: o giro do avanço
+    // (em volta do Y da malha) fica então sempre no sentido em que rola.
+    Tronco->SetWorldRotation(FRotationMatrix::MakeFromYZ(EixoDoTronco(), FVector::UpVector).Rotator());
     Tronco->SetVisibility(true);
     if (SomDoRaio && PertoDaCamera(GetActorTransform().TransformPosition(InicioDoTronco)))
     {
@@ -464,6 +470,17 @@ void APDSArmadilhaDoCenario::SoltarTronco()
             UPDSSubsistemaLuta::LegendarPor(this, LegendaDoGolpe, GetActorTransform().TransformPosition(InicioDoTronco));
         }
     }
+}
+
+FVector APDSArmadilhaDoCenario::SentidoDoTronco() const
+{
+    const FVector Sentido = GetActorTransform().TransformVector(FimDoTronco - InicioDoTronco).GetSafeNormal2D();
+    return Sentido.IsNearlyZero() ? GetActorForwardVector().GetSafeNormal2D() : Sentido;
+}
+
+FVector APDSArmadilhaDoCenario::EixoDoTronco() const
+{
+    return FVector::CrossProduct(FVector::UpVector, SentidoDoTronco()).GetSafeNormal();
 }
 
 void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
@@ -483,8 +500,11 @@ void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
 
     TArray<FOverlapResult> Sobrepostos;
     FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSTronco), false, this);
-    Mundo->OverlapMultiByObjectType(Sobrepostos, Onde, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
-        FCollisionShape::MakeSphere(RaioDoTronco), Parametros);
+    // Uma caixa do tamanho do tronco, atravessada no caminho: pega também quem está nas pontas.
+    const FVector Sentido = SentidoDoTronco();
+    Mundo->OverlapMultiByObjectType(Sobrepostos, Onde, FRotationMatrix::MakeFromXZ(Sentido, FVector::UpVector).ToQuat(),
+        FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeBox(FVector(RaioDoTronco, LarguraDoTronco, RaioDoTronco)),
+        Parametros);
     const FAcertoEntrada Pancada = AcertoDoRaio(Dados);
     for (const FOverlapResult& Sobreposto : Sobrepostos)
     {
@@ -514,11 +534,10 @@ void APDSArmadilhaDoCenario::AvancarTronco(float DeltaSeconds)
         }
         AtropeladosNestaPassada.Add(Ator);
         const FAcertoResultado Resultado = Combate->ReceberGolpe(Pancada, this);
-        // O tronco joga para onde rola, não para longe do centro da encosta.
+        // O tronco joga para onde rola, não para longe do centro da encosta (também quem morreu nele).
         ACharacter* Personagem = Cast<ACharacter>(Ator);
-        if (Personagem && Combate->EstaVivo() && Resultado.VelocidadeVertical > 0.f)
+        if (Personagem && Resultado.VelocidadeVertical > 0.f)
         {
-            const FVector Sentido = GetActorTransform().TransformVector(FimDoTronco - InicioDoTronco).GetSafeNormal2D();
             Personagem->LaunchCharacter(Sentido * FMath::Max(Resultado.VelocidadeHorizontal, RecuoDoTronco)
                 + FVector(0.f, 0.f, Resultado.VelocidadeVertical), true, true);
         }

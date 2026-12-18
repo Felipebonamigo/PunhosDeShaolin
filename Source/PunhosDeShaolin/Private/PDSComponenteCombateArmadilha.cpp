@@ -129,9 +129,10 @@ void UPDSComponenteCombate::Enroscar(float Segundos)
         Movimento->ClearAccumulatedForces();
         Movimento->StopMovementImmediately();
     }
-    if (MontagemAtingido)
+    // A de enroscado, se o Blueprint pôs; senão, a de atingido.
+    if (UAnimMontage* Montagem = MontagemEnroscado ? MontagemEnroscado.Get() : MontagemAtingido.Get())
     {
-        TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength());
+        TocarMontagem(Montagem, Montagem->GetPlayLength());
     }
 }
 
