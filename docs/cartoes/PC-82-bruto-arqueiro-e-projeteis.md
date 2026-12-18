@@ -1,8 +1,9 @@
 # PC-82: o Bruto, o Arqueiro e os projéteis que faltavam
 
 **Objetivo:** montar os dois inimigos que as ondas já chamam e nenhum cartão montava. O Bruto entra em 6 ondas
-(da terceira do Pátio em diante, PC-71) e o Arqueiro em 3 (Floresta e Cisterna). Sem Blueprint, o diretor da fase faz
-nascer o `APDSInimigo` puro, sem malha (só um aviso no log), e a flecha e a caveira do Feiticeiro saem como o
+(da terceira do Pátio em diante, PC-71) e o Arqueiro em 4 (duas no Bambuzal, uma na Cisterna e uma na Torre, com 2);
+a Sobrevivência também os chama. Sem Blueprint, o diretor da fase faz nascer o corpo do Sombra (só um aviso no log), e
+a flecha e a caveira do Feiticeiro saem como o
 `APDSProjetil` puro, sem efeito. Achado pela conferência dos cartões (`Tools/conferir-cartoes.py`), que agora
 reprova inimigo ou projétil das tabelas sem Blueprint em algum cartão.
 - **Bruto:** grandalhão lento (escala 1,38), de armadura: golpe leve machuca mas não interrompe o ataque dele
@@ -18,13 +19,19 @@ lançando a caveira.
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo: `bruto` e `arqueiro` já estão em `Data/Lutadores.csv`, com golpes em `Data/Golpes.csv`
   (`bruto.soco1`, `bruto.pancada`, `arqueiro.flecha`, `arqueiro.soco1`); `feiticeiro.caveira` também.
-- A IA do arqueiro (distância mínima e máxima, coluna `Arma` = `arco`) e a armadura do Bruto já são do núcleo.
+- A IA do arqueiro (pelas distâncias mínima e máxima; a coluna `Arma` = `arco` é só anotação) e a armadura do Bruto já
+  são do núcleo.
 - As montagens estão em `docs/animacoes-do-jogo.md` (`AM_Bruto_*`, `AM_Arqueiro_*`), com os tempos de acerto.
+- Revisão de 18/12/2026, já no código: os golpes de frente crescem com o tamanho do lutador (`EscalaDoAlcance`, posta
+  pelo inimigo a partir da coluna `Escala`), como a distância em que a IA ataca: antes, o soco do Bruto (1,38) e os da
+  Grão-Presa (1,5) não chegavam ao monge. A pancada e a pisada (em volta) ficam com o raio da tabela.
 
 ## Passos
 1. `BP_Bruto` (filho de `APDSInimigo`, `bruto`): sem arte própria ainda, a malha do Sombra maior e mais pesada
    (escala da tabela), com outra cor, como o `BP_Garra` do PC-08. Montagens `soco1` e `pancada` (lenta, com o
-   peso do corpo), atingido sem cambalear (a armadura), queda.
+   peso do corpo). A `MontagemAtingido` é uma reação normal, com cambalear: a armadura só segura no meio do golpe
+   dele, e aí não toca montagem; a reação de armadura vai no `AoReceber` com `Reacao == Aguentou`, num slot da
+   parte de cima ou aditivo (sem cortar o golpe). A queda vem do ABP pelo `GetEstado`, como no PC-03.
 2. `BP_Arqueiro` (`arqueiro`): malha do Sombra com arco nas costas e capuz claro. Montagens `flecha` (puxar e
    soltar), `soco1`, atingido; `OssoDoProjetil` na mão da corda.
 3. `BP_Flecha` (filho de `APDSProjetil`): flecha de madeira com rastro curto; `IntensidadeDaLuz` 0 (a flecha não
@@ -37,7 +44,7 @@ lançando a caveira.
    (e do `L_Treino`).
 6. Conferir jogando:
    - o log não mostra mais "sem Blueprint para 'bruto'", "'arqueiro'", "'flecha'" nem "'caveira'";
-   - os socos leves do Long não interrompem o Bruto; a pancada derruba;
+   - os socos leves do Long não interrompem o Bruto no meio do golpe dele (fora dele, interrompem); a pancada derruba;
    - o Arqueiro mantém a distância e atira; correndo até ele, ele recua;
    - esquivando no meio do voo, a flecha passa pelo Long e segue (não estoura nele);
    - um portão que se mexe, fechado entre os dois, segura a flecha; se o Arqueiro ficar atirando no portão (a IA
@@ -55,6 +62,17 @@ lançando a caveira.
 - As conferências do passo 6 passam, jogando.
 - Vídeo e diário.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
+
+## Notas da montagem (revisão de 18/12/2026)
+- A `Escala` da tabela não muda o ator: pôr 1,38 à mão no `BP_Bruto`.
+- O Bruto não pode ser agarrado (armadura) e o Bruto e o Arqueiro não defendem: `AM_Bruto_Agarrado`,
+  `AM_Bruto_Arremessado` e os `*_Bloqueio` dos dois nunca tocariam; não gastar tempo com eles.
+- A flecha que erra some no ar depois de 2,5 s (35 m) com o `EfeitoDeImpacto`: um efeito discreto. `SomDeDisparo` e
+  `SomDeImpacto` ficam no `BP_Flecha`. A luz da caveira: cor no componente `Luz` do `BP_Caveira`, e baixar a
+  intensidade padrão (20000) para ficar fraca.
+- Não existe ator de portão: montar no `L_Treino` um bloco que se mexe (WorldStatic ou WorldDynamic segura a flecha).
+- O passo 5 vale também para o `L_Sobrevivencia` (PC-29). Se o mapa `Inimigos` estiver no padrão do
+  `BP_DiretorDaFase`, basta uma vez.
 
 ## Diário
 (o PC escreve aqui)

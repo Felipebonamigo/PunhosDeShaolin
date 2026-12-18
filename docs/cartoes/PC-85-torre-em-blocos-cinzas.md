@@ -49,5 +49,27 @@ maior com 4 jogadores.
 - Vídeo e diário com os valores ajustados.
 - Em uma linha no diário: o ritmo da fase está bom? Onde cansa, onde falta luta.
 
+## Notas da montagem (revisão de 18/12/2026)
+- A câmera fica à direita da seta (8 a 15 m de lado, 4 a 12 m acima) e não tem colisão: desse lado, só muro baixo (até
+  uns 2 m) e nada de teto sobre o caminho. A parede alta, o teto alto das correntes (PC-70) e o vitral vão no lado
+  esquerdo.
+- Sem teto sobre o caminho abaixo de 4 m acima do diretor: o chão é procurado de 4 m para baixo, e o inimigo (e o chá,
+  e quem renasce) nasceria em cima do teto.
+- Toda a beira com parede (ou bloqueio invisível), menos na abertura da armadilha; nela, um vão de verdade, com a
+  caixa inteira dentro, `PontoDeVolta` em terra firme e `KillZ` logo abaixo (PC-16, passo 2). Sem isso, quem cai não
+  volta, o chefe que passa do KillZ some sem cena e o inimigo morre sem dar pontos.
+- Os 9 m da arena são centrados no eixo do diretor: os inimigos nascem a até 4,5 m dele, e a beira do vão fica além
+  disso (senão o vão engole o inimigo na entrada e a onda acaba sozinha).
+- Armas: preencher o mapa `Armas` do diretor com os `BP_Arma_*` (PC-39); sem isso o log diz "não tem Blueprint em
+  Armas".
+- As arenas se sobrepõem e se centram na média do grupo: armadilha "dentro de uma arena" fica no trecho só dela, longe
+  das pontas (±12 m), por onde os inimigos entram.
+- A spline do caminho ainda não existe no diretor (nenhum cartão a cria): montar reto, com o desnível só à vista.
+- Na Torre, a beirada fica à direita (o lado da câmera) e a parede da torre à esquerda. Sem a spline, tudo fica a ±4 m
+  da altura do diretor: a subida é só cenário.
+- Clarões da tempestade na fase toda: uma luz de clima à parte (o `BP_Armadilha_raio` só mostra a até 40 m da câmera,
+  para nas cenas e avisa dano). Os invocados do Feiticeiro vêm de `ClasseDosInvocados` (PC-13), não do mapa
+  `Inimigos`; na onda 4 com 4 jogadores podem passar de 8 se ninguém os matar: anotar o fps.
+
 ## Diário
 (o PC escreve aqui)

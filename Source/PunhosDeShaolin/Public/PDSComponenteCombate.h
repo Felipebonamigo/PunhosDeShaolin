@@ -208,6 +208,11 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Acerto", meta = (ClampMin = "10"))
     float LarguraDoAcerto = 120.f;
 
+    // O alcance dos golpes de frente cresce com o tamanho do lutador (a coluna Escala de Data/Lutadores.csv), como a distância
+    // em que a IA ataca: sem isso, o soco do Bruto (1,38) e da Grão-Presa (1,5) não chegava ao monge. O inimigo põe.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combate|Acerto")
+    float EscalaDoAlcance = 1.f;
+
     // Teste: o especial não gasta chi (para ensaiar o poder sem encher o chi antes).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combate|Teste")
     bool bChiInfinito = false;

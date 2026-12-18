@@ -156,6 +156,8 @@ void APDSInimigo::AplicarTabela()
         return;
     }
     Perfil = Linha->Ia;
+    // A IA ataca da distância escalada pelo tamanho; a caixa do golpe cresce junto (senão o soco não chega).
+    Combate->EscalaDoAlcance = Linha->Escala;
     NomeNaTela = FText::FromString(UTF8_TO_TCHAR(Linha->Nome.c_str()));
     if (bUsarTabela)
     {

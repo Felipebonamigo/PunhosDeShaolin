@@ -2,6 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 18/12/2026: revisões da página da Steam, Bruto e Arqueiro e das fases em blocos cinzas (PC-69, 82 a 85)
+- Nomes próprios: Bambuzal da Névoa, Cisterna dos Selos, Gigante da Cisterna e Coluna de Brasa (lembravam outro jogo).
+- Golpes de frente crescem com a escala do lutador: o soco do Bruto e da Grão-Presa agora chega ao monge.
+- Página: os finais vêm do que se faz com os tontos; o Golpe Conjunto com dois de chi cheio.
+- Mapas: câmera à direita (sem parede alta nem teto desse lado), 9 m livres, vão com `PontoDeVolta` e `KillZ`.
+- Com isso, todos os cartões foram revisados; a nuvem fica de plantão para os erros de compilação do PC.
+- Núcleo: 5560 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+
 ## 18/12/2026: revisões da lista de golpes, Switch 2, portátil, opções e salvo ilegível (PC-76 a 81)
 - `{voltar}` no teclado é o Backspace (o Esc fecharia a pausa inteira).
 - Portátil: a marca do aviso, a onda do sino e o fogo parado não encolhem (mostram onde a armadilha pega).

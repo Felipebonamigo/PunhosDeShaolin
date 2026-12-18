@@ -1,13 +1,15 @@
 # PC-83: o Bambuzal da Névoa em blocos cinzas
 
 **Objetivo:** a fase 2 jogável do começo ao fim, em blocos cinzas, para acertar o ritmo antes da arte (etapa 4
-do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou as arenas dos
+do plano de produção: "primeiro em blocos cinzas, depois com arte"). Hoje só o Pátio tem mapa (PC-08): o PC-13 deixou
+as arenas dos
 chefes "para os cartões das fases", e eles não existiam. A planta está pronta em `docs/plantas-das-fases.md`
 (gerada das tabelas): onde cada onda tranca, quem vem nela, as cenas, as armadilhas, as relíquias e as armas.
 **O que o Felipe vê:** vídeo de 3 a 4 min jogando a fase inteira com o Long, das ondas à Grão-Presa, e 60 s da onda
 maior com 4 jogadores.
 **Teto de tempo:** 4 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
-**Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (a Grão-Presa), PC-15 (o Lobo-Raiz), PC-16 (as armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
+**Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (a Grão-Presa), PC-15 (o Lobo-Raiz), PC-16 (as
+armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo: o diretor da fase lê `Data/Fases.csv` e `Data/Ondas.csv`; as ondas disparam pela distância, sem
@@ -16,8 +18,12 @@ maior com 4 jogadores.
   jogadores (nenhuma onda passa de 8 em tela), as armadilhas da fase (`Data/Armadilhas.csv`, coluna `Fases`).
 
 ## Passos
-1. Mapa `L_Fase2_Floresta` em blocos cinzas (BSP ou as formas básicas do editor): trilha de bambuzal que se abre em clareiras: cada arena numa clareira, a trilha entre elas mais estreita (6 a 8 m). Chão de 0 a 100 m no
-   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na altura do
+1. Mapa `L_Fase2_Floresta` em blocos cinzas (BSP ou as formas básicas do editor): trilha de bambuzal que se abre em
+   clareiras: cada arena numa clareira; a trilha entre elas só parece mais estreita
+   (o que se vê em volta), mas o chão livre tem pelo menos 9 m em todo o trecho de 0 a 98 m (as arenas se sobrepõem e
+   os inimigos nascem entre as clareiras, a até 4,5 m do eixo). Chão de 0 a 100 m no
+   eixo da fase, com pelo menos 9 m de largura nas arenas e paredes dos lados. O eixo da fase é uma linha reta, na
+   altura do
    diretor, enquanto o diretor não ler o caminho com curva e desnível (mudança C do `docs/plano-de-producao.md`).
    A regra já está no núcleo (`Nucleo/PDSCaminhoDaFase.h`); a ponte, uma spline no diretor, entra antes deste
    cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir dentro dos limites de lá
@@ -26,7 +32,8 @@ maior com 4 jogadores.
    névoa baixa e uma luz verde, fraca, da corrupção, vindo do fundo.
 2. `BP_DiretorDaFase` no começo, `Fase` = 2, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.
-3. Armadilhas: as Estacas de Bambu e as Raízes que Prendem (PC-16), cada uma dentro de uma arena, à beira do caminho (onde dá para jogar o inimigo nela).
+3. Armadilhas: as Estacas de Bambu e as Raízes que Prendem (PC-16), cada uma dentro de uma arena, à beira do caminho
+   (onde dá para jogar o inimigo nela).
    Para os Troncos Rolando (PC-70): deixar uma encosta livre ao lado de uma arena, marcada com um bloco laranja.
 4. Armas no chão e os pontos das relíquias da planta (a relíquia em si é do PC-61): blocos amarelos onde vão ficar.
 5. Jogar a fase inteira e conferir:
@@ -48,6 +55,14 @@ maior com 4 jogadores.
 - As conferências do passo 5 passam, jogando; a planta em dia com as tabelas.
 - Vídeo e diário com os valores ajustados.
 - Em uma linha no diário: o ritmo da fase está bom? Onde cansa, onde falta luta.
+
+## Notas da montagem (revisão de 18/12/2026)
+- Chão e paredes WorldStatic (BSP ou formas básicas sem "Movable"): o chão dos inimigos e da arma caída só procura
+  WorldStatic. A câmera fica à direita da seta: desse lado, nada de bambuzal alto nem teto sobre o caminho (abaixo de
+  4 m acima do diretor, o inimigo nasceria em cima).
+- Passo 2: preencher também o mapa `Armas` (sem ele nenhuma arma cai) e o `ClasseDoCha`/`ClasseDoPergaminho`.
+- Se já existir um `L_Fase2_Floresta` provisório (PC-09), refazer este por cima dele.
+- A spline do caminho ainda não existe no diretor: montar reto, com o desnível só à vista.
 
 ## Diário
 (o PC escreve aqui)

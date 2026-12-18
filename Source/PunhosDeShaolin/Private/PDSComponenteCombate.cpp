@@ -1021,7 +1021,9 @@ void UPDSComponenteCombate::ProcurarAcertos()
     const float Fundo = Pe - 30.f;
     const float Topo = Pe + GolpeAtual.Altura;
     const bool bComArma = BateComArma();
-    const float Alcance = GolpeAtual.Alcance + (bComArma ? ArmaSegurada.Alcance : 0.f);
+    // Os golpes de frente crescem com o tamanho do lutador; os de em volta (a pisada) ficam com o raio da tabela.
+    const float Tamanho = GolpeAtual.DosDoisLados ? 1.f : FMath::Max(1.f, EscalaDoAlcance);
+    const float Alcance = GolpeAtual.Alcance * Tamanho + (bComArma ? ArmaSegurada.Alcance : 0.f);
     const float MeioComprimento = GolpeAtual.DosDoisLados ? Alcance : Alcance * 0.5f;
     FVector Centro = Atacante->GetActorLocation() + (GolpeAtual.DosDoisLados ? FVector::ZeroVector : Frente * MeioComprimento);
     Centro.Z = (Fundo + Topo) * 0.5f;

@@ -26,7 +26,7 @@ armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
    diretor, entra antes deste cartão, quando o PC estiver compilando. Com ela, o caminho pode fazer curva e subir
    dentro dos limites de lá (curva com raio de pelo menos 6 m, rampa até 35 graus, arena quase reta: até 8 graus de
    inclinação e 30 de giro); sem ela, montar reto e deixar o desnível no que se vê em volta. Luz simples que já diga o
-   lugar: escuro de caverna, só a luz azul das almas e umas tochas raras.
+   lugar: escuro de caverna, só a luz azul das almas (a bíblia, seção 8: nada de tochas).
 2. `BP_DiretorDaFase` no começo, `Fase` = 3, seta para o fim, `bMostrarArena` ligado no ensaio. No mapa
    `Inimigos`, todos os inimigos das ondas desta fase (a planta lista) e o chefe.
 3. Armadilhas: o Abismo e os Espetos (PC-16), cada uma dentro de uma arena, à beira do caminho (onde dá para jogar o
@@ -52,6 +52,25 @@ armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
 - As conferências do passo 5 passam, jogando; a planta em dia com as tabelas.
 - Vídeo e diário com os valores ajustados.
 - Em uma linha no diário: o ritmo da fase está bom? Onde cansa, onde falta luta.
+
+## Notas da montagem (revisão de 18/12/2026)
+- A câmera fica à direita da seta (8 a 15 m de lado, 4 a 12 m acima) e não tem colisão: desse lado, só muro baixo (até
+  uns 2 m) e nada de teto sobre o caminho. A parede alta, o teto alto das correntes (PC-70) e o vitral vão no lado
+  esquerdo.
+- Sem teto sobre o caminho abaixo de 4 m acima do diretor: o chão é procurado de 4 m para baixo, e o inimigo (e o chá,
+  e quem renasce) nasceria em cima do teto.
+- Toda a beira com parede (ou bloqueio invisível), menos na abertura da armadilha; nela, um vão de verdade, com a
+  caixa inteira dentro, `PontoDeVolta` em terra firme e `KillZ` logo abaixo (PC-16, passo 2). Sem isso, quem cai não
+  volta, o chefe que passa do KillZ some sem cena e o inimigo morre sem dar pontos.
+- Os 9 m da arena são centrados no eixo do diretor: os inimigos nascem a até 4,5 m dele, e a beira do vão fica além
+  disso (senão o vão engole o inimigo na entrada e a onda acaba sozinha).
+- Armas: preencher o mapa `Armas` do diretor com os `BP_Arma_*` (PC-39); sem isso o log diz "não tem Blueprint em
+  Armas".
+- As arenas se sobrepõem e se centram na média do grupo: armadilha "dentro de uma arena" fica no trecho só dela, longe
+  das pontas (±12 m), por onde os inimigos entram.
+- A spline do caminho ainda não existe no diretor (nenhum cartão a cria): montar reto, com o desnível só à vista.
+- A arena do Gigante com 12 m é só cenário: o diretor tem uma largura de arena só. O teleporte da Alma Presa procura
+  chão até uns 3 m abaixo: um fundo à vista raso vira lugar de teleporte.
 
 ## Diário
 (o PC escreve aqui)
