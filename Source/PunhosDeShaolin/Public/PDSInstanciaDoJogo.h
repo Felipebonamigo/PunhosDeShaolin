@@ -187,6 +187,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Progresso")
     bool SalvoEstavaEstragado() const;
 
+    // O menu chama ao mostrar o aviso do estragado: a próxima volta ao menu não o mostra de novo.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Progresso")
+    void AvisoDeEstragadoVisto();
+
     // Apaga fase alcançada, recorde e estatísticas; as opções ficam.
     UFUNCTION(BlueprintCallable, Category = "Jogo|Menu")
     void ApagarProgresso();
@@ -914,9 +918,11 @@ private:
     // usuário. Do usuário que abriu o jogo, com uma cópia de reserva.
     // Diz também o que deu (Nucleo/PDSGravacao.h): se a plataforma não entregou um salvo que existe, tenta de novo
     // (até 3 vezes) e, falhando, o jogo não grava por cima nesta vez; se veio estragado, guarda uma cópia (NomeDoSalvo
-    // + "_Estragado") e começa do padrão.
+    // + "_Estragado", ou "_Estragado2" e assim por diante, sem apagar a anterior) e começa do padrão; se a cópia não
+    // grava, é como se não tivesse lido (não grava por cima).
     std::string LerTextoSalvo(PDS::Regras::EResultadoDaLeitura& Resultado) const;
     PDS::Regras::EResultadoDaLeitura LeituraDoSalvo = PDS::Regras::EResultadoDaLeitura::Novo;
+    bool bAvisoDeEstragadoVisto = false;
     static const FString NomeDoSalvo;
     static const FString NomeDaReserva;
     static int32 UsuarioDoSalvo();

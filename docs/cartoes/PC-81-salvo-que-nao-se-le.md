@@ -13,9 +13,12 @@ do início; a cópia fica guardada.
 - Núcleo `Nucleo/PDSGravacao.*`: `AvaliarLeitura` (novo, lido, estragado, falhou), `LerDeNovo` e
   `PodeGravarPorCima`. 4945 conferências.
 - Ponte: `LerTextoSalvo` diz o que deu, tenta 3 vezes (0,2 s entre elas) quando a plataforma não entrega, e guarda
-  a cópia do estragado em `PunhosDeShaolin_Estragado` (o nome do salvo mais `_Estragado`). `Salvar` e
+  a cópia do estragado em `Progresso_Estragado` (o nome do salvo mais `_Estragado`). `Salvar` e
   `SalvarNaHora` não gravam depois de uma leitura que falhou. `SalvoNaoFoiLido()` e `SalvoEstavaEstragado()` para o
   menu. O arquivo de texto antigo do PC só é lido quando não há salvo nenhum.
+- Revisão de 18/12/2026, já no código: a cópia guarda o primeiro arquivo que veio com bytes (o principal, senão a
+  reserva) e não apaga a de um estrago anterior (`Progresso_Estragado2` e assim por diante, até 9); se a cópia não
+  grava, é como "não foi lido" (nada se grava por cima); `AvisoDeEstragadoVisto()` para o aviso sair uma vez só.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -23,10 +26,12 @@ do início; a cópia fica guardada.
    gravado até o jogo ser aberto de novo."; com `SalvoEstavaEstragado()`, um aviso de uma vez "O progresso salvo
    estava danificado e o jogo começou do início." (rascunhos de texto; o Felipe aprova).
 3. No PC, com uma cópia do salvo guardada fora da pasta: trocar o conteúdo dos dois arquivos de
-   `Saved/SaveGames` (principal e reserva) por um texto sem "=" (por exemplo "xxx"), abrir: o aviso de estragado
-   aparece, o jogo começa do padrão e `PunhosDeShaolin_Estragado.sav` existe. Devolver a cópia no fim.
-4. O caso "não foi lido" não dá para provocar no PC sem mexer no código; ele fica para conferir no kit do console
-   (anotar no `docs/consoles.md`).
+   `Saved/SaveGames` (`Progresso.sav` e `ProgressoReserva.sav`) por um texto sem a última linha `fim=1` (por exemplo
+   "xxx"), abrir: o aviso de estragado aparece, o jogo começa do padrão e `Progresso_Estragado.sav` existe. O menu
+   chama `AvisoDeEstragadoVisto()` ao mostrar o aviso: voltar ao menu não o mostra de novo. Devolver a cópia no fim.
+4. O caso "não foi lido": tentar provocar no PC negando a leitura dos dois `.sav` (por exemplo
+   `icacls Progresso.sav /deny %USERNAME%:R`, e devolver depois). Se der, aparece a faixa e a data dos arquivos não
+   muda (nada gravado por cima). Se não der, fica para o kit do console (anotar no `docs/consoles.md`).
 
 ## Regras
 - Nunca apagar um salvo do jogador; a cópia do estragado não é apagada pelo jogo.
@@ -35,5 +40,10 @@ do início; a cópia fica guardada.
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
 - O passo 3 dá o esperado; capturas dos dois avisos em `docs/img/pc-81/`.
+
+## Notas da montagem (revisão de 18/12/2026)
+- No jogo empacotado os arquivos ficam em `%LOCALAPPDATA%\PunhosDeShaolin\Saved\SaveGames`.
+- Um `.sav` de teste gravado antes da linha `fim=1` conta como estragado (aparece o aviso na primeira abertura).
+- A conferir no kit: a cópia do estragado é gravada no `Init` (cota de salvos, usuário já pronto).
 
 ## Diário

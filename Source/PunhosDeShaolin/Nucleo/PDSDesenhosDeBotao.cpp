@@ -184,7 +184,8 @@ std::vector<std::string> TeclasDaMarca(const FMarca& Marca, EPerfilDeTeclas Perf
     case ETipoDeMarca::Voltar:
     {
         const bool bConfirmar = Marca.Tipo == ETipoDeMarca::Confirmar;
-        if (Perfil != EPerfilDeTeclas::Controle) return {bConfirmar ? "Enter" : "Escape"};
+        // No teclado, voltar um nível é o Backspace (IA_VoltarNaPausa): o Esc é a pausa e a fecharia inteira.
+        if (Perfil != EPerfilDeTeclas::Controle) return {bConfirmar ? "Enter" : "BackSpace"};
         return {TeclaDoMenuNaPlataforma(bConfirmar ? "Gamepad_FaceButton_Bottom" : "Gamepad_FaceButton_Right", Fixas.ConfirmarADireita)};
     }
     case ETipoDeMarca::Botao: break;

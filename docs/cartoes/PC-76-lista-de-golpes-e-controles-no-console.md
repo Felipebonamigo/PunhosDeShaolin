@@ -45,4 +45,14 @@ com o controle do usuário da plataforma dele (ver `docs/consoles.md`).
   controles (ids com buraco são comuns lá); saiu o `bComTeclado` de `DistribuirControles` e de `JogadoresPossiveis`.
 - A lista usa o `ControllerId` do jogador, como o resto do jogo.
 
+## Notas da montagem (revisão de 18/12/2026)
+- Passo 2: refazer a lista (`GetListaDeGolpes`) em `AoMudarFamiliaDeBotoes`, quando o jogador do evento for o dono da
+  pausa, e em `AoMudarTeclas`: o comando e a linha do golpe direcional mudam com o aparelho.
+- Passo 2: `Pausa.Dono` é o `ControllerId`: achar o monge por "Get Player Controller from ID" → Pawn → Combate, não
+  por "Get Player Pawn(índice)". Conferir o que a lista mostra se o dono ficou sem monge (pausa por foco).
+- Passo 3: no teclado, `{mover} para a frente` mostra as quatro teclas coladas, como nas dicas: conferir na captura. O
+  "Ataque em dupla" tem o comando vazio.
+- A conferir no kit: se quem abriu o jogo não for o usuário de índice 0, `JogadoresComControle` e `JogadorDoAparelho`
+  podem discordar.
+
 ## Diário

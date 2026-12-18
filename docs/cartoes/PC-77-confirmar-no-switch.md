@@ -10,12 +10,14 @@ botão certo nos textos de ajuda dos menus.
 
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo: `ConfirmarFicaADireita` e `TeclaDoMenuNaPlataforma` (`Nucleo/PDSControles.*`); as marcas `{confirmar}` e
-  `{voltar}` (`Nucleo/PDSDesenhosDeBotao.*`; no teclado, Enter e Esc). 4883 conferências.
+  `{voltar}` (`Nucleo/PDSDesenhosDeBotao.*`; no teclado, Enter e Backspace). 4883 conferências.
 - Ponte: `UPDSInstanciaDoJogo::ConfirmarADireitaNaPlataforma()` (a tecla de confirmar da plataforma,
   `FPlatformInput::GetGamepadAcceptKey()`, é o botão da direita; ou `-ConfirmarADireita` na linha de comando, para
   testar no PC). `APDSLutador::MapaComTeclas` troca, na cópia do mapa do monge, as teclas de controle das ações de
   confirmar e voltar da pausa (as do `APDSControleDoJogador`), copiando a ligação inteira. A instância anota isso em
   `TeclasFixas.ConfirmarADireita` para as marcas.
+- Revisão de 18/12/2026, já no código: `{voltar}` no teclado é o Backspace (`IA_VoltarNaPausa`), não o Esc: o Esc é a
+  pausa e a fecharia inteira.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -23,9 +25,10 @@ botão certo nos textos de ajuda dos menus.
 3. No PC com `-ConfirmarADireita`: na pausa, o botão da direita confirma e o de baixo volta; na luta, o pulo continua
    no de baixo; o texto de ajuda mostra o desenho da direita para `{confirmar}`.
 4. Os textos de ajuda da pausa e da foto (`WBP_Pausa`, `WBP_Foto`): onde houver "confirmar" e "voltar", usar
-   `{confirmar}` e `{voltar}` passando por `TrocarMarcasDeBotao`. Só nestas telas: a escolha dos monges e o
-   santuário confirmam com os botões de golpe (soco ou pulo; agarrar segue ou volta, PC-50), e lá a ajuda usa as
-   marcas desses botões. Conferir como a escolha dos monges recebe o confirmar e anotar no diário.
+   `{confirmar}` e `{voltar}` passando por `TrocarMarcasDeBotao`. Também no `WBP_Selecao` (a escolha dos monges) e
+   na tela das iniciais do placar: lá o confirmar e o voltar trocam com `ConfirmarADireita` (`TeclaNaEscolha`), então
+   a ajuda usa `{confirmar}` e `{voltar}`, nunca um desenho fixo. Só o santuário confirma com os botões de golpe
+   (soco ou pulo; agarrar segue ou volta, PC-50), e lá a ajuda usa as marcas desses botões.
 5. Conferir que o `IMC_Foto` não liga as ações de confirmar e voltar da pausa nem botões frontais (se ligar, elas
    escapam da troca).
 6. A conferir no Switch 2, com o kit (depois do cadastro): se os menus em UMG com foco (menu principal, opções)
@@ -43,7 +46,13 @@ botão certo nos textos de ajuda dos menus.
 
 ## Notas da revisão (09/12/2026)
 - `-ConfirmarADireita` exercita no PC o caminho do Switch 2; o lutador e as marcas leem a mesma função.
-- A troca copia a ligação inteira. O santuário e a escolha dos monges não usam as ações da pausa: fora do passo das
-  marcas de confirmar.
+- A troca copia a ligação inteira. O santuário e a escolha dos monges não usam as ações da pausa (a escolha troca
+  pelo `TeclaNaEscolha`; ver o passo 4).
+
+## Notas da montagem (revisão de 18/12/2026)
+- Fazer o passo 4 antes de conferir o desenho do `{confirmar}` do passo 3 (a ajuda é feita no passo 4).
+- Com `-ConfirmarADireita` no PC, os menus UMG com foco (opções, fim de jogo) seguem confirmando com o de baixo (o
+  Slate usa a tecla da plataforma): não é erro; conferir só a pausa, a foto e a escolha.
+- Teclado dividido: a pausa e a lista são do jogador 1 (o Esc é do controle 0).
 
 ## Diário

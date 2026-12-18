@@ -14,6 +14,9 @@ golpe com a mesma força.
   completo: 7) e metade das partículas. 4899 conferências.
 - Ponte: `UPDSInstanciaDoJogo::LimitesDeEfeitos()` e `GetEscalaDeEfeitos()`; o sangue e o subsistema da luta usam
   os limites; o jato recebe o parâmetro `EscalaDeEfeitos`. O log diz o perfil escolhido.
+- Revisão de 18/12/2026, já no código: a marca do aviso das armadilhas, a onda da badalada e o efeito parado (o fogo
+  do braseiro) não passam mais pela escala do perfil: mostram onde e até onde a armadilha pega, e a jogabilidade não
+  muda entre os perfis.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
@@ -42,5 +45,17 @@ golpe com a mesma força.
 - O log do perfil sai na abertura do jogo (`Init`); `-Perfil=` com nome errado avisa no log.
 - O nome da plataforma do Switch 2 é um palpite ("switch" no nome): conferir com o kit.
 - Os limites padrão do núcleo vêm das constantes do sangue (não repetem os números). 4920 conferências.
+
+## Notas da montagem (revisão de 18/12/2026)
+- O portátil também baixa os mortos na tela de 8 para 4 (o mais velho se desfaz): mostrar na captura do passo 4. O
+  teste do PC-86 com "mais de 8 mortos" é sem `-Perfil=portatil`.
+- Passo 2: criar o parâmetro não basta: ligar `User.EscalaDeEfeitos` à taxa ou à quantidade de cada emissor; numa
+  rajada de 1 a 3 partículas, arredondar para no mínimo 1. Os efeitos tocados por notify de animação e os Niagara
+  postos nos BPs e mapas não recebem o parâmetro: se forem muitos, um Niagara Parameter Collection. A faísca de aparar
+  (PC-65) é aviso de jogo: sem escala.
+- Partes do corpo: no portátil vivem 20 s; o BP que afunda a parte conta a partir de `GetLifeSpan`, não de um tempo
+  fixo.
+- O perfil é escolhido uma vez por processo: para comparar com e sem `-Perfil=portatil`, fechar e abrir o editor (ou o
+  Standalone, com "Additional Launch Parameters"). No PC a qualidade continua épica: a medida compara só os efeitos.
 
 ## Diário

@@ -5578,7 +5578,7 @@ void ConfirmarNaPlataforma()
     CONFERIR(TrocarMarcas("{confirmar}", EFamiliaDeBotoes::Nintendo, EPerfilDeTeclas::Controle, Teclas, Padroes, Fixas)
         == "<img id=\"Nintendo_Direita\"/>");
     CONFERIR(TrocarMarcasPorNomes("{confirmar} {voltar}", EFamiliaDeBotoes::Teclado, EPerfilDeTeclas::Teclado, Teclas, Padroes, Fixas)
-        == "Enter Esc");
+        == "Enter Backspace");
 }
 
 void PerfilDeDesempenho()

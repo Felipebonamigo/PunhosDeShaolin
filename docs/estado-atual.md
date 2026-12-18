@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 18/12/2026: revisões da lista de golpes, Switch 2, portátil, opções e salvo ilegível (PC-76 a 81)
+- `{voltar}` no teclado é o Backspace (o Esc fecharia a pausa inteira).
+- Portátil: a marca do aviso, a onda do sino e o fogo parado não encolhem (mostram onde a armadilha pega).
+- Salvo estragado: a cópia vem do principal ou da reserva, não apaga a anterior; sem cópia, nada grava por cima.
+- `AvisoDeEstragadoVisto()`: o aviso do menu sai uma vez só.
+- Cartões: refazer a lista de golpes ao trocar de aparelho; escolha dos monges com `{confirmar}`/`{voltar}`.
+- Núcleo: 5560 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+- Próximo: revisões do PC-82 em diante.
+
 ## 18/12/2026: revisões de relíquias, armadilhas, console, conquistas, botões e salvando (PC-61, 70, 72 a 75)
 - Relíquias: a já achada não gira mais; quem revive em cima pega. Tronco: caixa do tamanho dele, giro no sentido.
 - Armadilhas: morto no tronco voa para onde rola; `MontagemEnroscado`; `SubidaNaEscada` no BP; som só no 1º degrau.

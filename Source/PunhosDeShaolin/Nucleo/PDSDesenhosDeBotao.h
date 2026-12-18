@@ -76,7 +76,7 @@ struct FTeclasFixas
 {
     FTeclasFixasDoPerfil Perfis[NumeroDePerfis];
     // Confirmar e voltar dos menus ({confirmar}, {voltar}): no controle, o botão de baixo e o da direita, trocados
-    // onde a plataforma confirma com o da direita (ver ConfirmarFicaADireita); no teclado, Enter e Esc.
+    // onde a plataforma confirma com o da direita (ver ConfirmarFicaADireita); no teclado, Enter e Backspace (o Esc é a pausa).
     bool ConfirmarADireita = false;
 };
 

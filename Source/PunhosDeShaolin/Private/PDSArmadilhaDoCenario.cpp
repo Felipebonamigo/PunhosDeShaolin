@@ -87,8 +87,9 @@ void APDSArmadilhaDoCenario::BeginPlay()
     }
     if (EfeitoParado)
     {
-        Parado = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
-            EAttachLocation::KeepRelativeOffset, false));
+        // Sem a escala do perfil (o portátil): o efeito parado mostra a área que pega (o fogo do braseiro).
+        Parado = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoParado, Area, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator,
+            EAttachLocation::KeepRelativeOffset, false);
     }
 }
 
@@ -329,7 +330,8 @@ void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)
     }
     if (EfeitoDaBadalada)
     {
-        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaBadalada, GetActorLocation()));
+        // Sem a escala do perfil: a onda mostra o alcance do tonto.
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDaBadalada, GetActorLocation());
     }
     if (SomDaBadalada)
     {
@@ -395,8 +397,9 @@ void APDSArmadilhaDoCenario::AcenderAviso()
     // A marca se destrói sozinha quando apaga (bAutoDestroy): uma por ciclo, sem acumular componentes no ator.
     if (EfeitoDaMarca && !IsValid(Marca))
     {
-        Marca = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
-            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true));
+        // Sem a escala do perfil (o portátil): a marca é o aviso de onde o golpe vem e não pode ficar mais fraca.
+        Marca = UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaMarca, Area, NAME_None, FVector::ZeroVector,
+            FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true);
     }
     // O aviso dos troncos vem de onde o tronco sai.
     const FVector Onde = Dados.Rola > 0.f ? GetActorTransform().TransformPosition(InicioDoTronco) : GetActorLocation();

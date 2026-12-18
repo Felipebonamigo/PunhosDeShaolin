@@ -40,4 +40,11 @@ por `GetTamanhoDoTexto`; sem isso o texto não muda na tela).
 - `GetOpcoesPadrao()` para um "Restaurar padrão". Fica para outro cartão: um salvo que existe mas não se deixa ler
   (erro passageiro do console) hoje vale como primeira vez, e o primeiro `Salvar` grava o padrão por cima.
 
+## Notas da montagem (revisão de 18/12/2026)
+- A tela de carregamento não aparece no editor: a captura do passo 4 é no jogo empacotado ou com `-game`. O WBP da
+  tela de carregamento (PC-55) multiplica a fonte por `GetTamanhoDoTexto`, senão a captura sai igual.
+- O perfil fica fixo até fechar o editor: o passo 3 pede reiniciar. Conferir que o controle do tamanho do texto
+  (PC-30) mostra 1,3 sem encaixar em outro passo.
+- O Switch 2 na TV também abre em 1,3 (o perfil não distingue): o Felipe decide.
+
 ## Diário

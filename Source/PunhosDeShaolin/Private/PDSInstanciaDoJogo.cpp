@@ -464,7 +464,7 @@ std::string UPDSInstanciaDoJogo::LerTextoSalvo(EResultadoDaLeitura& Resultado) c
     // principal estiver vazio ou cortado (o jogo caiu no meio da gravação), a reserva, gravada logo depois dele.
     const int32 Usuario = UsuarioDoSalvo();
     const FString Nomes[] = {NomeDoSalvo, NomeDaReserva};
-    TArray<uint8> PrimeiroVeio;     // o que veio do principal, se veio, para a cópia do estragado
+    TArray<uint8> PrimeiroVeio;     // o primeiro que veio com bytes (o principal, senão a reserva), para a cópia
     Resultado = EResultadoDaLeitura::Novo;
     for (int32 Tentativa = 0; Tentativa < 3; ++Tentativa)
     {
@@ -485,7 +485,7 @@ std::string UPDSInstanciaDoJogo::LerTextoSalvo(EResultadoDaLeitura& Resultado) c
                 Resultado = EResultadoDaLeitura::Lido;
                 return std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()));
             }
-            if (Arquivo.Leu && Nome == NomeDoSalvo)
+            if (Arquivo.Leu && Bytes.Num() > 0 && PrimeiroVeio.Num() == 0)
             {
                 PrimeiroVeio = Bytes;
             }
@@ -504,12 +504,31 @@ std::string UPDSInstanciaDoJogo::LerTextoSalvo(EResultadoDaLeitura& Resultado) c
     }
     if (Resultado == EResultadoDaLeitura::Estragado)
     {
-        // Uma cópia do que veio, para não perder de vez (e para entender o que houve); depois, do padrão.
+        // Uma cópia do que veio, para não perder de vez (e para entender o que houve); depois, do padrão. A cópia de
+        // um estrago anterior não é apagada: vai para o primeiro nome livre. Sem a cópia, nada se grava por cima.
         if (PrimeiroVeio.Num() > 0)
         {
-            UGameplayStatics::SaveDataToSlot(PrimeiroVeio, NomeDoSalvo + TEXT("_Estragado"), Usuario);
+            FString NomeDaCopia;
+            for (int32 Numero = 1; Numero <= 9 && NomeDaCopia.IsEmpty(); ++Numero)
+            {
+                const FString Tentado = NomeDoSalvo + TEXT("_Estragado") + (Numero > 1 ? FString::FromInt(Numero) : FString());
+                if (!UGameplayStatics::DoesSaveGameExist(Tentado, Usuario))
+                {
+                    NomeDaCopia = Tentado;
+                }
+            }
+            if (NomeDaCopia.IsEmpty() || !UGameplayStatics::SaveDataToSlot(PrimeiroVeio, NomeDaCopia, Usuario))
+            {
+                UE_LOG(LogPunhos, Error, TEXT("O salvo veio estragado e a cópia não foi gravada: o jogo segue com o padrão e não grava por cima."));
+                Resultado = EResultadoDaLeitura::Falhou;
+                return std::string();
+            }
+            UE_LOG(LogPunhos, Warning, TEXT("O salvo e a reserva vieram estragados: o jogo começa do padrão (cópia em %s)."), *NomeDaCopia);
         }
-        UE_LOG(LogPunhos, Warning, TEXT("O salvo e a reserva vieram estragados: o jogo começa do padrão (cópia em %s_Estragado)."), *NomeDoSalvo);
+        else
+        {
+            UE_LOG(LogPunhos, Warning, TEXT("O salvo e a reserva vieram vazios: o jogo começa do padrão."));
+        }
         return std::string();
     }
 #if PLATFORM_DESKTOP
@@ -530,7 +549,12 @@ bool UPDSInstanciaDoJogo::SalvoNaoFoiLido() const
 
 bool UPDSInstanciaDoJogo::SalvoEstavaEstragado() const
 {
-    return LeituraDoSalvo == EResultadoDaLeitura::Estragado;
+    return LeituraDoSalvo == EResultadoDaLeitura::Estragado && !bAvisoDeEstragadoVisto;
+}
+
+void UPDSInstanciaDoJogo::AvisoDeEstragadoVisto()
+{
+    bAvisoDeEstragadoVisto = true;
 }
 
 void UPDSInstanciaDoJogo::Salvar() const

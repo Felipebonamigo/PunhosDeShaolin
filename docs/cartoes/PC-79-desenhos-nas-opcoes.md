@@ -45,4 +45,12 @@ o nome que cada controle dá no PC).
   sem nenhum, usa o de outro jogador. 4924 conferências.
 - `static_assert` da ordem dos perfis e dos botões entre a ponte e o núcleo.
 
+## Notas da montagem (revisão de 18/12/2026)
+- Na pausa, `Jogador` é o `GetIndiceDoJogador()` do `APDSControleDoJogador` dono do widget (não o
+  `GetPlayerControllerID`); no menu principal, 0.
+- Ouvir o `AoMudarFamiliaDeBotoes` de qualquer jogador (a coluna do controle pode seguir o controle de outro): não
+  copiar o filtro do jogador 1 do PC-74.
+- Com `-SimularConsole` o desenho segue o aparelho do PC; o do console só se confere no kit. Com dois controles no
+  menu, conferir a coluna do controle.
+
 ## Diário
