@@ -17,8 +17,9 @@ quieto.
   dois motores por `PlayDynamicForceFeedback` (a versão C++ com o puxador: `Start`, `Update`, `Stop`, duração
   negativa até o `Stop`).
 - Revisão: o `EndPlay` e a pausa calam os motores na hora (`CalarVibracao`); o golpe aguentado sem dano não vibra.
-  Na primeira compilação, um log no `MandarMotor` para conferir que o `Update` devolve o mesmo puxador (se devolver
-  0, os efeitos se acumulam: trocar para guardar o puxador do `Start`).
+  O puxador vem só do `Start`: o `MandarMotor` o guarda, seja qual for o retorno do `Update`.
+- Revisão de 18/12/2026, já no código: o `MandarMotor` não depende mais do retorno do `Update` (um zero ali abria
+  outro motor a cada quadro); o comentário do `GetVibracao` agora diz que o C++ já aplica a força da opção.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado). Se a versão do
@@ -27,7 +28,9 @@ quieto.
 2. Jogar com um controle: o leve quase não se sente, o forte e o levado se sentem, a queda é a mais forte. Se algum
    cansar a mão, ajustar os números em `DadosDaVibracao` e anotar aqui.
 3. Conferir: dois jogadores, cada controle só sente o seu monge; pausar para o tremor na hora; vibração 0 não vibra
-   nada; a câmera lenta não deixa o controle tremendo mais tempo.
+   nada; a câmera lenta não deixa o controle tremendo mais tempo. Não ligar o `GetVibracao` no Force Feedback Scale
+   (o C++ já aplica: 30% viraria 9%). Conferir também no arranjo TecladoSozinho com `bOffsetPlayerGamepadIds`: o
+   controle do jogador 2 vibra com o monge dele, não com o do teclado.
 4. Diário com os números finais.
 
 ## Regras

@@ -21,19 +21,27 @@ barra de chi sobe; provoca de novo e é cortado por um soco.
 - `APDSLutador::AcaoProvocar`, e `Provocar` nas `AcoesDoWasd` do teclado dividido.
 - A medida `provocacoes` e a conquista "Isca de Sombras" (25 provocações que puxaram alguém): agora são 31; a dica
   `provocar` aparece junto com a de levantar o companheiro (marca `{provocar}`), e uma frase de carregamento.
+- Revisão de 18/12/2026, já no código: só provoca no chão (o pulo também é Livre, e o gesto parava o monge no ar: por
+  cima do vão, caía reto no abismo); o grito do chefe, que joga o monge longe sem passar pelo golpe, corta o gesto
+  (`CortarProvocacao`: seguia no ar e pagava o chi).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
-2. `IA_Provocar` (botão), no `IMC_Monge`: direcional para baixo e T. No teclado dividido, T fica com as setas e G com
-   o WASD (`AcoesDoWasd.Provocar`). Conferir que o direcional para baixo não faz mais nada na luta.
+2. `IA_Provocar` (botão), no `IMC_Luta`: direcional para baixo e T; no `IMC_Setas`, T. O WASD do teclado dividido
+   tem ação própria, `IA_Wasd_Provocar`, com G no `IMC_Wasd`, ligada em `AcoesDoWasd.Provocar` (com a mesma
+   `IA_Provocar` nos dois, as duas ligações disparam e um T faz os dois jogadores provocarem). Conferir que o
+   direcional para baixo não está no `IA_Mover` nem faz mais nada na luta.
 3. `AM_Long_Provocar` e `AM_Shen_Provocar`: um gesto de 1,2 s parado, chamando com a mão (Long) e girando o bastão e
    batendo no chão (Shen). Mixamo tem gestos de "taunt" gratuitos; anotar em `docs/licencas.csv`. Nada de gesto de
    outro jogo.
 4. No `ABP` dos monges, `Provocando` toca só a montagem (sem andar).
 5. HUD: um ícone pequeno da provocação ao lado do chi, apagado enquanto `GetRecargaDaProvocacao` > 0. A interface
    das dicas troca `{provocar}` pelo desenho do botão (PC-25).
-6. Conferir: o chefe não vira; um Arremessado não muda de alvo; quem segura o agarrar para levantar e aperta
-   Provocar larga o levantar (é escolha: um provoca, o outro levanta); com a recarga, o botão não faz nada.
+6. Conferir na fase 1, não na sala de treino (lá o boneco não é inimigo: não vira nem rende chi): o chefe não
+   vira; um Arremessado não muda de alvo; quem segura o agarrar para levantar e aperta Provocar larga o levantar
+   (é escolha: um provoca, o outro levanta); com a recarga, ou no meio do pulo, o botão não faz nada; o grito do
+   chefe corta o gesto. Por escolha: logo depois de renascer (intocável) o gesto sempre paga, e o raio não olha
+   parede (as arenas são abertas).
 7. Vídeo (1920×1080, 60 fps) em `docs/img/pc-56/provocacao.mp4`.
 
 ## Regras

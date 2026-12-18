@@ -17,6 +17,7 @@ namespace Regras
 constexpr float ConeDaFrenteDoAviso = 100.f;    // graus para cada lado da frente: dentro dele, o monge vê
 constexpr float FolgaDoAviso = 150.f;           // cm além do alcance do golpe
 constexpr int MaximoDeAvisos = 3;
+constexpr float RaioDoMongeNoAviso = 40.f;      // cm: a cápsula do monge, somada à largura do golpe
 
 // No plano do chão, nos eixos do mundo da Unreal (olhando para +X, a direita é +Y).
 struct FPontoNoChao
@@ -40,6 +41,18 @@ struct FAvisoDeGolpe
     float Angulo = 0;           // graus na tela: 0 para cima, 90 para a direita, -90 para a esquerda, 180 para baixo
     float Urgencia = 0;         // 0 começou a preparar, 1 é a hora do acerto
 };
+
+// O monge está onde o golpe pega: na faixa à frente do inimigo (do corpo até o Alcance mais a folga, na Largura do
+// acerto mais o raio do monge) ou, no golpe dos dois lados, também na de trás. Vale para quem não é o alvo (dois
+// monges colados, a pancada larga do Bruto); quem saiu de lado no preparo não recebe aviso de um golpe que erra, e
+// a provocação no meio do preparo não muda para onde o golpe já está virado.
+bool MongeNaFaixaDoGolpe(FPontoNoChao Inimigo, FPontoNoChao FrenteDoInimigo, FPontoNoChao Monge, float Alcance,
+    float Largura, bool DosDoisLados);
+
+// Um projétil em voo na Posicao com a Velocidade (cm/s, no chão): se mais adiante ele passa a menos de RaioDoAcerto
+// do monge, Tempo recebe os segundos até o ponto mais perto e devolve verdadeiro (já passou, parado ou longe: falso).
+bool ProjetilVemNoMonge(FPontoNoChao Posicao, FPontoNoChao Velocidade, FPontoNoChao Monge, float RaioDoAcerto,
+    float& Tempo);
 
 // O monge na Posicao, olhando para Frente (não precisa estar normalizada); a câmera olhando para FrenteDaCamera no
 // chão (o "para cima" da tela). Devolve os avisos, do mais urgente ao menos.

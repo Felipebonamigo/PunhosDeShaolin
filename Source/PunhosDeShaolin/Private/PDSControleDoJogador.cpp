@@ -13,6 +13,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSProjetil.h"
 #include "PDSModoDeLuta.h"
 
 int32 APDSControleDoJogador::GetIndiceDoJogador() const
@@ -220,9 +221,14 @@ uint64 APDSControleDoJogador::MandarMotor(uint64 Puxador, float Forca, bool bGra
         }
         return 0;
     }
-    // Duração negativa: toca até o Stop; o pulso é medido pelo núcleo.
-    return PlayDynamicForceFeedback(Forca, -1.f, bGrande, !bGrande, bGrande, !bGrande,
-        Puxador != 0 ? EDynamicForceFeedbackAction::Update : EDynamicForceFeedbackAction::Start, Puxador);
+    // Duração negativa: toca até o Stop; o pulso é medido pelo núcleo. O puxador vem só do Start: no Update ele
+    // fica o mesmo, seja qual for o retorno (um zero ali abriria outro motor a cada quadro, sem parar o primeiro).
+    if (Puxador != 0)
+    {
+        PlayDynamicForceFeedback(Forca, -1.f, bGrande, !bGrande, bGrande, !bGrande, EDynamicForceFeedbackAction::Update, Puxador);
+        return Puxador;
+    }
+    return PlayDynamicForceFeedback(Forca, -1.f, bGrande, !bGrande, bGrande, !bGrande, EDynamicForceFeedbackAction::Start, 0);
 }
 
 void APDSControleDoJogador::CalarVibracao()
@@ -275,16 +281,51 @@ void APDSControleDoJogador::OlharAsCostas()
     const FVector Frente = Meu->GetActorForwardVector();
     std::vector<PDS::Regras::FAmeaca> Ameacas;
     TArray<FVector, TInlineAllocator<8>> OndeEstao;
+    const PDS::Regras::FPontoNoChao NoChao{static_cast<float>(Lugar.X), static_cast<float>(Lugar.Y)};
     for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
     {
         const UPDSComponenteCombate* Dele = It->Combate;
         PDS::Regras::FAmeaca Ameaca;
-        if (!Dele || It->GetAlvo() != Meu || !Dele->LerPreparo(Ameaca.PreparoRestante, Ameaca.PreparoTotal, Ameaca.Alcance))
+        if (!Dele || !Dele->LerPreparo(Ameaca.PreparoRestante, Ameaca.PreparoTotal, Ameaca.Alcance))
+        {
+            continue;
+        }
+        const FVector Onde = It->GetActorLocation();
+        const FVector FrenteDele = It->GetActorForwardVector();
+        const PDS::Regras::FGolpe& Golpe = Dele->GetGolpeAtual();
+        // Quem está na faixa do golpe, alvo ou não: a pancada larga pega o monge colado no alvo, quem saiu de lado
+        // no preparo não apanha, e a provocação no meio do preparo não muda para onde o golpe já está virado.
+        Ameaca.Posicao = {static_cast<float>(Onde.X), static_cast<float>(Onde.Y)};
+        Ameaca.ContraEsteMonge = PDS::Regras::MongeNaFaixaDoGolpe(Ameaca.Posicao,
+            {static_cast<float>(FrenteDele.X), static_cast<float>(FrenteDele.Y)}, NoChao, Ameaca.Alcance,
+            Dele->LarguraDoAcerto, Golpe.DosDoisLados);
+        if (!Ameaca.ContraEsteMonge)
+        {
+            continue;
+        }
+        // O tiro: a marca enche até a flecha chegar, não até ela sair (o voo entra no preparo; depois do disparo,
+        // o projétil em voo segue o aviso abaixo).
+        if (Golpe.Tipo == PDS::Regras::ETipoGolpe::Projetil && Golpe.Velocidade > 0.f)
+        {
+            const float Voo = static_cast<float>(FVector::Dist2D(Onde, Lugar)) / Golpe.Velocidade;
+            Ameaca.PreparoRestante += Voo;
+            Ameaca.PreparoTotal += Voo;
+        }
+        Ameacas.push_back(Ameaca);
+        OndeEstao.Add(Onde);
+    }
+    // Os tiros de inimigo ainda voando na direção do meu monge.
+    for (TActorIterator<APDSProjetil> It(GetWorld()); It; ++It)
+    {
+        PDS::Regras::FAmeaca Ameaca;
+        if (!It->LerAmeaca(Lugar, Ameaca.PreparoRestante, Ameaca.PreparoTotal))
         {
             continue;
         }
         const FVector Onde = It->GetActorLocation();
         Ameaca.Posicao = {static_cast<float>(Onde.X), static_cast<float>(Onde.Y)};
+        // Já vem no monge: a distância de agora cabe no alcance.
+        Ameaca.Alcance = static_cast<float>(FVector::Dist2D(Onde, Lugar));
         Ameaca.ContraEsteMonge = true;
         Ameacas.push_back(Ameaca);
         OndeEstao.Add(Onde);

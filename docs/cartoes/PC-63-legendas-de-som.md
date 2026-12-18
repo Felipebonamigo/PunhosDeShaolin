@@ -12,20 +12,27 @@ sino e a chegada do chefe legendados.
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Núcleo `Nucleo/PDSLegendasDeSom.*`: a tabela, o lado pela posição na tela, as 3 linhas com prioridade, renovar e
   contar "×2", o texto com as setas; a opção `legendasDeSom` no progresso. 4322 conferências.
-- `Data/LegendasDeSom.csv`: 11 sons (chefe entra, companheiro caído, inimigos chegando, projétil, armadilha, chefe
-  chamando reforços, chefe sumindo, sino, trovão, fogo, madeira rangendo). **Textos são rascunho à espera do Felipe.**
+- `Data/LegendasDeSom.csv`: 15 sons (chefe entra, companheiro caído, inimigos chegando, projétil, armadilha, chefe
+  chamando reforços, chefe sumindo, inimigo sumindo, sino, trovão, fogo, madeira rangendo, troncos rolando, vidro
+  quebrando, cântico do ritual). **Textos são rascunho à espera do Felipe.**
 - `FPDSOpcoes::bLegendasDeSom`; `UPDSSubsistemaLuta::Legendar` (BlueprintCallable, com "só fora da tela"),
   `LegendarPor` e `GetLegendas`. Já legendam: a chegada do chefe, o inimigo que nasce fora da tela, o projétil de
   inimigo disparado de fora da tela, a armadilha tocada fora da tela, o sino, o raio, o monge que cai sem vidas com
   companheiros, o chefe que invoca e o que some.
+- Revisão de 18/12/2026, já no código: as legendas contam o tempo do som (`GetAudioTimeSeconds`): não se gastam na
+  pausa; atrás da câmera a seta segue o lado de verdade (antes ia sempre ao canto); a legenda do companheiro caído só
+  sai com outro monge de pé.
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Opções: a caixa "Legendas de som" na aba de acessibilidade.
-3. HUD: um `WBP_` no canto inferior esquerdo com `GetLegendas` (lido a cada quadro ou a cada 0,1 s), fundo escuro
-   translúcido, o tamanho do texto da opção (PC-30), prioridade 3 em amarelo.
+3. HUD: um `WBP_` no canto inferior esquerdo com `GetLegendas` (lido a cada quadro, numa variável antes de
+   desenhar), fundo escuro translúcido, o tamanho do texto da opção (PC-30), prioridade 3 em amarelo. A fonte
+   precisa ter ◀, ▶ e ×. Escondido no modo foto.
 4. Sons do cenário que avisam algo (fogo, madeira, sino no Blueprint de cada mapa): chamar `Legendar` com o id da
-   tabela (anotar aqui quais ficaram).
+   tabela (anotar aqui quais ficaram). Nas armadilhas, a legenda só sai com o som ligado no Blueprint e perto da
+   câmera (raio, tronco e aviso). A `LegendaDoGolpe` vem "trovao": nos troncos e no ritual, trocar (None ou outro
+   id; o log avisa).
 5. Conferir com o som do PC desligado: dá para jogar a fase 1 sabendo de onde vem cada ameaça.
 6. Vídeo em `docs/img/pc-63/legendas.mp4`.
 

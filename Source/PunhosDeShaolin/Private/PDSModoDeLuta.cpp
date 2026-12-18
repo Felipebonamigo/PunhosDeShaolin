@@ -236,7 +236,7 @@ void APDSModoDeLuta::AplicarPausa()
             }
         }
     }
-    // A pausa cala a vibração de todos (o PlayerTick não roda pausado).
+    // A pausa cala a vibração de todos e apaga as marcas de golpe pelas costas (o PlayerTick não roda pausado).
     if (Pausa.Pausado)
     {
         for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
@@ -244,6 +244,7 @@ void APDSModoDeLuta::AplicarPausa()
             if (APDSControleDoJogador* Controle = Cast<APDSControleDoJogador>(It->Get()))
             {
                 Controle->CalarVibracao();
+                Controle->LimparAvisosDeGolpe();
             }
         }
     }
@@ -263,7 +264,8 @@ void APDSModoDeLuta::ApertouPausa(int32 Jogador)
     {
         return;
     }
-    // Com a tela "CONTINUAR?" aberta, o Start de qualquer um continua em vez de pausar.
+    // Com a tela "CONTINUAR?" aberta, o Start de qualquer um continua em vez de pausar. Logo depois do aceite, o
+    // Start de quem apertou junto não pausa (dois jogadores apertando ao mesmo tempo).
     if (!Pausa.Pausado)
     {
         for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
@@ -271,6 +273,10 @@ void APDSModoDeLuta::ApertouPausa(int32 Jogador)
             if (It->EstaNoContinuar())
             {
                 It->AceitarContinuar();
+                return;
+            }
+            if (It->ContinuouHaPouco())
+            {
                 return;
             }
         }

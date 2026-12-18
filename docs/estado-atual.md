@@ -2,6 +2,15 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 18/12/2026: revisões da provocação, câmera lenta, Continuar, vibração, aviso e legendas (PC-56 a 60, 63)
+- Provocação: só no chão; o grito do chefe corta o gesto. Câmera lenta: o mundo volta a ficar lento quando a de um
+  lutador acaba antes; monges presos à arena durante a volta; a volta para antes da parede; centro no chão do chefe.
+- Continuar: o Start de quem apertou junto não pausa (0,75 s); a dica do caído só com alguém de pé para levantá-lo.
+- Vibração: o puxador do motor vem só do `Start`. Aviso pelas costas: segue a faixa do golpe, não o alvo; o projétil
+  em voo avisa até chegar; some na pausa. Legendas: não se gastam na pausa; a seta atrás da câmera segue o lado.
+- Núcleo: 5557 conferências, 0 falhas; estrito e conferidor da ponte limpos.
+- Próximo: revisões do PC-64 (Aprendiz na pausa) em diante.
+
 ## 17/12/2026: revisões do cerco, vasos, câmera, anúncios, modo foto e carregamento (PC-49, 51 a 55)
 - Cerco: quem espera longe da vaga se ajeita devagar, de frente; contorna o monge até ela; o atirador fica fora do
   círculo; vaga na parede, no vão, na armadilha ou em outro monge não serve; o cerco e os controles seguem o trilho.

@@ -35,7 +35,8 @@ bool PodeTrocarDeAlvo(const UPDSComponenteCombate* Combate)
 bool UPDSComponenteCombate::Provocar()
 {
     AActor* Dono = GetOwner();
-    if (!Dono || Lado != EPDSLado::Jogador || !PodeProvocar(Provocacao, Estado == EPDSEstado::Livre))
+    // Só no chão: o pulo também é Livre, e o gesto parava o monge no ar (por cima do vão, caía reto no abismo).
+    if (!Dono || Lado != EPDSLado::Jogador || !PodeProvocar(Provocacao, Estado == EPDSEstado::Livre && !EstaNoAr()))
     {
         return false;
     }
@@ -79,6 +80,14 @@ bool UPDSComponenteCombate::Provocar()
         TocarMontagem(MontagemDaProvocacao, DuracaoDaProvocacao);
     }
     return true;
+}
+
+void UPDSComponenteCombate::CortarProvocacao()
+{
+    if (Estado == EPDSEstado::Provocando)
+    {
+        MudarEstado(EPDSEstado::Livre);
+    }
 }
 
 void UPDSComponenteCombate::AtualizarProvocacao(float DeltaTime)

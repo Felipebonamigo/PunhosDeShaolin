@@ -69,6 +69,11 @@ public:
     // Arma arremessada que não quebra: onde o projétil parar, ela volta ao chão com os usos que tinha.
     void DeixarArma(TSubclassOf<APDSArmaNoChao> Classe, FName Id, int32 Usos);
 
+    // O aviso de golpe pelas costas (PC-60): se este tiro de inimigo, ainda voando, vem no monge que está em Monge,
+    // Restante recebe o que falta para chegar e Total o tempo do começo do preparo do tiro até lá (a marca segue
+    // enchendo de onde o preparo a deixou, até a flecha chegar).
+    bool LerAmeaca(const FVector& Monge, float& Restante, float& Total) const;
+
 protected:
     virtual void Tick(float DeltaSeconds) override;
 
@@ -90,6 +95,8 @@ private:
     TWeakObjectPtr<UPDSComponenteCombate> Dono;
     // Qual golpe de quem disparou soltou este tiro: só ele conta como "acertou no golpe" (para emendar).
     int32 GolpeDeOrigem = INDEX_NONE;
+    // O preparo (Inicio) do golpe que disparou: o aviso pelas costas conta o voo a partir dele.
+    float PreparoDoDisparo = 0.f;
     bool bIniciado = false;
     bool bAcabou = false;
     UPROPERTY(Transient)

@@ -293,6 +293,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Combate")
     bool Provocar();
 
+    // Jogado longe sem passar pelo golpe (o grito do chefe): o gesto acaba ali, sem chi.
+    void CortarProvocacao();
+
     // Segundos até poder provocar de novo (0 = pronto), para o ícone do HUD.
     UFUNCTION(BlueprintPure, Category = "Combate")
     float GetRecargaDaProvocacao() const { return Provocacao.Recarga; }

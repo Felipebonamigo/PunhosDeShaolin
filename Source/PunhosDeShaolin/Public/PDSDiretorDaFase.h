@@ -181,6 +181,10 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
     bool AceitarContinuar();
 
+    // O Continuar foi aceito há menos de JanelaDoStartDoContinuar (tempo real): o Start de outro jogador, apertado
+    // junto, não abre a pausa logo depois que a luta volta (o modo de luta ignora o Start nessa janela).
+    bool ContinuouHaPouco() const;
+
     // Saindo da fase (pela pausa) com a contagem aberta: o fim de jogo vale na hora (recordes e placar).
     UFUNCTION(BlueprintCallable, Category = "Fase|Continuar")
     void DesistirDoContinuar();
@@ -421,6 +425,8 @@ private:
     // O fim de jogo de verdade: recordes, placar e o AoFimDeJogo (direto, ou quando a contagem do Continuar zera).
     void EncerrarJogo(const TArray<APDSLutador*>& Jogadores);
     PDS::Regras::FContinuar Continuar;
+    double ContinuouEm = -1.0;          // o tempo real (GetRealTimeSeconds) do último AceitarContinuar
+    static constexpr double JanelaDoStartDoContinuar = 0.75;
     // Quedas de cada jogador nesta fase, para oferecer o Modo Aprendiz (Nucleo/PDSProgresso.h).
     PDS::Regras::FOfertaDoAprendiz OfertaDoAprendiz;
     bool bChefeCaiuNaArena = false;     // a câmera lenta curta não vem logo depois da do chefe
@@ -429,6 +435,8 @@ private:
     void LentaDoUltimoDaArena();
     // bSoAArena: só as paredes da arena (o caído), sem o limite do grupo.
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores, bool bSoAArena = false) const;
+    // Todos os monges, a cada quadro: os vivos na arena e no grupo, o caído só na arena.
+    void SegurarNaArena(const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
@@ -459,6 +467,8 @@ public:
 private:
     void Desenhar() const;
     static int32 IndiceDoJogador(const APDSLutador* Jogador);
+    // Algum outro monge de pé: o caído sem vidas só pede ajuda (legenda e dica) a quem pode levantá-lo.
+    static bool TemOutroDePe(const APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores);
     void ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const;
     void ConcluirFase(const TArray<APDSLutador*>& Jogadores);
 

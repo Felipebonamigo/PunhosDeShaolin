@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — projétil. Ver PDSProjetil.h.
 #include "PDSProjetil.h"
+#include "PDSAvisoDeGolpe.h"
 #include "PDSSubsistemaLuta.h"
 
 #include "PunhosDeShaolin.h"
@@ -54,11 +55,33 @@ APDSProjetil::APDSProjetil()
     Luz->SetCastShadows(false);
 }
 
+bool APDSProjetil::LerAmeaca(const FVector& Monge, float& Restante, float& Total) const
+{
+    if (!bIniciado || bAcabou || Dados.Lado != ELado::Inimigo || !Movimento || !Esfera)
+    {
+        return false;
+    }
+    const FVector Aqui = GetActorLocation();
+    const FVector Velocidade = Movimento->Velocity;
+    const float RaioDoAcerto = Esfera->GetScaledSphereRadius() + PDS::Regras::RaioDoMongeNoAviso;
+    float Tempo = 0.f;
+    if (!PDS::Regras::ProjetilVemNoMonge({static_cast<float>(Aqui.X), static_cast<float>(Aqui.Y)},
+            {static_cast<float>(Velocidade.X), static_cast<float>(Velocidade.Y)},
+            {static_cast<float>(Monge.X), static_cast<float>(Monge.Y)}, RaioDoAcerto, Tempo))
+    {
+        return false;
+    }
+    Restante = Tempo;
+    Total = PreparoDoDisparo + static_cast<float>(GetGameTimeSinceCreation()) + Tempo;
+    return true;
+}
+
 void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDono, const FVector& Direcao)
 {
     Dados = InDados;
     Dono = InDono;
     GolpeDeOrigem = InDono ? InDono->GetNumeroDoGolpe() : INDEX_NONE;
+    PreparoDoDisparo = InDono ? FMath::Max(0.f, InDono->GetGolpeAtual().Inicio) : 0.f;
     bIniciado = true;
     if (Luz)
     {

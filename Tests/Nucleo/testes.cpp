@@ -4879,6 +4879,23 @@ void AvisoDeGolpe()
         {Ameaca(-150, 0, 0.35f), Ameaca(-150, 20, 0.05f), Ameaca(-150, -20, 0.2f), Ameaca(-140, 0, 0.3f)});
     CONFERIR(V.size() == 3 && V[0].Ameaca == 1 && V[1].Ameaca == 2 && V[2].Ameaca == 3);
     CONFERIR(V[0].Urgencia > V[1].Urgencia && V[1].Urgencia > V[2].Urgencia);
+    // A faixa do golpe (o inimigo na origem olhando para +X, alcance 200, largura 120): na frente pega, até 350 de
+    // comprimento e 100 de lado; atrás só no golpe dos dois lados; sem frente, nada.
+    CONFERIR(MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{150, 0}, 200.f, 120.f, false));
+    CONFERIR(MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{340, 90}, 200.f, 120.f, false));
+    CONFERIR(!MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{360, 0}, 200.f, 120.f, false));
+    CONFERIR(!MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{150, 110}, 200.f, 120.f, false));
+    CONFERIR(!MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{-150, 0}, 200.f, 120.f, false));
+    CONFERIR(MongeNaFaixaDoGolpe(Zero, ParaX, FPontoNoChao{-150, 0}, 200.f, 120.f, true));
+    CONFERIR(!MongeNaFaixaDoGolpe(Zero, Zero, FPontoNoChao{150, 0}, 200.f, 120.f, false));
+    // O projétil em voo: vindo pelo eixo X a 1000 cm/s, chega ao monge a 500 cm em 0,5 s; passando a 50 de lado
+    // (raio 60) também; a 80, não; já passou ou parado, não.
+    float Tempo = 0.f;
+    CONFERIR(ProjetilVemNoMonge(Zero, FPontoNoChao{1000, 0}, FPontoNoChao{500, 0}, 60.f, Tempo) && Perto(Tempo, 0.5f));
+    CONFERIR(ProjetilVemNoMonge(Zero, FPontoNoChao{1000, 0}, FPontoNoChao{500, 50}, 60.f, Tempo));
+    CONFERIR(!ProjetilVemNoMonge(Zero, FPontoNoChao{1000, 0}, FPontoNoChao{500, 80}, 60.f, Tempo));
+    CONFERIR(!ProjetilVemNoMonge(Zero, FPontoNoChao{1000, 0}, FPontoNoChao{-500, 0}, 60.f, Tempo));
+    CONFERIR(!ProjetilVemNoMonge(Zero, Zero, FPontoNoChao{500, 0}, 60.f, Tempo));
 }
 
 void Reliquias()

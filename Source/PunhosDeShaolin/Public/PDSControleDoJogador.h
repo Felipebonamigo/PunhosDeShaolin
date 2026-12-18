@@ -83,6 +83,10 @@ public:
     // A pausa cala o controle na hora e o resto do pulso não volta depois (o modo de luta chama).
     void CalarVibracao();
 
+    // A pausa apaga as marcas de golpe pelas costas: o PlayerTick não roda pausado, e a última ficaria acesa na
+    // pausa e no modo foto (o modo de luta chama).
+    void LimparAvisosDeGolpe() { AvisosDeGolpe.Reset(); }
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupInputComponent() override;

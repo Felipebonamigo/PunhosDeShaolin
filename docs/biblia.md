@@ -406,20 +406,22 @@ um conselho de jogo. Sorteada sem repetir a última, fica no mínimo o tempo de 
 
 Um botão (direcional para baixo) faz o monge parar e chamar a luta: os até 4 inimigos mais perto largam quem
 caçavam e vêm nele, o que tira o cerco de cima do companheiro caído enquanto outro o levanta. Os chefes não caem
-nisso. Aguentar o gesto até o fim sem apanhar, tendo puxado alguém, rende chi; há uma recarga de 8 s. Regras em
-`Nucleo/PDSProvocacao.*`.
+nisso. Aguentar o gesto até o fim sem apanhar, tendo puxado alguém, rende chi; há uma recarga de 8 s. Só se
+provoca no chão, e apanhar ou ser jogado longe no meio corta o gesto. Regras em `Nucleo/PDSProvocacao.*`.
 
 ## 39. Câmera lenta do fim
 
 O chefe que cai deixa o mundo lento, e a câmera chega perto e dá uma volta em torno dele antes de a fase seguir. O
 último inimigo de cada arena cai numa câmera lenta curta. A opção "câmera lenta" desligada deixa só a volta da
-câmera. Regras em `Nucleo/PDSCameraLenta.*`.
+câmera. A volta para antes da parede, e os monges seguem presos à arena enquanto ela dura. Regras em
+`Nucleo/PDSCameraLenta.*`.
 
 ## 40. Continuar
 
 Como nos fliperamas do gênero: quando o grupo todo cai sem vidas na história, a tela pergunta "CONTINUAR?" com uma
 contagem de 10. O Start de qualquer monge traz todos de volta ali mesmo, de vida cheia e com as vidas do começo,
 mas os pontos voltam a zero. A contagem no zero é o fim de jogo. Sobrevivência e Desafio dos Quatro não continuam.
+Dois Starts apertados juntos continuam sem abrir a pausa; recomeçar a fase no meio da contagem é desistir.
 
 ## 41. Vibração do controle
 
@@ -429,9 +431,10 @@ vibração escala tudo; pausado, o controle fica quieto.
 
 ## 42. Aviso de golpe pelas costas
 
-No cerco de 360°, o inimigo de trás não pega ninguém de surpresa: enquanto prepara um golpe contra um monge, fora
-da vista dele, uma marca no chão em volta do monge, na cor do jogador, aponta para o inimigo e enche até a hora do
-acerto. Até 3 marcas por monge. Regras em `Nucleo/PDSAvisoDeGolpe.*`.
+No cerco de 360°, o inimigo de trás não pega ninguém de surpresa: enquanto prepara um golpe que vai pegar um monge,
+fora da vista dele, uma marca no chão em volta do monge, na cor do jogador, aponta para o inimigo e enche até a hora
+do acerto. Vale também para a flecha que já voa na direção dele. Até 3 marcas por monge; pausado, nenhuma. Regras
+em `Nucleo/PDSAvisoDeGolpe.*`.
 
 ## 43. Relíquias escondidas
 
@@ -450,7 +453,8 @@ elites. O final recomeça do zero. Vencer dá a conquista "Mestre do Templo". Re
 
 Opção de acessibilidade, desligada por padrão: o som que avisa de algo que a tela não mostra (passos chegando, o
 rugido do chefe, o companheiro caído, a flecha vindo, o sino) vira uma linha no canto, entre colchetes, com o lado
-de onde veio. Até 3 linhas; o perigo tem prioridade. Regras em `Nucleo/PDSLegendasDeSom.*`; a tabela é
+de onde veio. Até 3 linhas; o perigo tem prioridade; pausado, elas não se gastam. O companheiro caído só é
+legendado quando há alguém de pé para levantá-lo. Regras em `Nucleo/PDSLegendasDeSom.*`; a tabela é
 `Data/LegendasDeSom.csv`.
 
 ## 46. Ajuda quando está difícil

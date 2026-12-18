@@ -300,7 +300,7 @@ void APDSInimigo::Gritar()
     for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
     {
         ACharacter* Perto = *It;
-        const UPDSComponenteCombate* Outro = Perto ? Perto->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+        UPDSComponenteCombate* Outro = Perto ? Perto->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
         // Quem está finalizando fica: voar no meio separava o par.
         if (!Outro || Outro->Lado != EPDSLado::Jogador || !Outro->EstaVivo() || Outro->GetEstado() == EPDSEstado::Finalizando)
         {
@@ -309,6 +309,8 @@ void APDSInimigo::Gritar()
         const FVector Afastar = (Perto->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
         if (FVector::Dist2D(Perto->GetActorLocation(), GetActorLocation()) <= Raio)
         {
+            // Voando, o gesto da provocação não segue (seguia no ar e pagava o chi no fim).
+            Outro->CortarProvocacao();
             Perto->LaunchCharacter(Afastar * LutaDoChefe.EmpurraoDoGrito + FVector(0.f, 0.f, 300.f), true, true);
         }
     }

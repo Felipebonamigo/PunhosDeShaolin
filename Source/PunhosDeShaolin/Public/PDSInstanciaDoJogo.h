@@ -645,7 +645,8 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     bool QuerCameraLenta() const { return Progresso.Opcoes.CameraLenta; }
 
-    // Multiplica a vibração do controle (o Blueprint passa como escala do Force Feedback).
+    // A força da vibração nas Opções (0 a 1). O controle do jogador já a aplica a cada pulso: o Blueprint só a mostra,
+    // e não a liga no Force Feedback Scale (aplicada duas vezes, 30% viraria 9%).
     UFUNCTION(BlueprintPure, Category = "Jogo|Acessibilidade")
     float GetVibracao() const { return Progresso.Opcoes.Vibracao; }
 

@@ -23,6 +23,34 @@ bool Normalizar(FPontoNoChao& P)
 }
 }
 
+bool MongeNaFaixaDoGolpe(FPontoNoChao Inimigo, FPontoNoChao FrenteDoInimigo, FPontoNoChao Monge, float Alcance,
+    float Largura, bool DosDoisLados)
+{
+    if (!Normalizar(FrenteDoInimigo)) return false;
+    const FPontoNoChao Relativo{Monge.X - Inimigo.X, Monge.Y - Inimigo.Y};
+    const float AoLongo = Relativo.X * FrenteDoInimigo.X + Relativo.Y * FrenteDoInimigo.Y;
+    // A direita de (x, y) é (-y, x), como na Unreal.
+    const float DeLado = std::fabs(-Relativo.X * FrenteDoInimigo.Y + Relativo.Y * FrenteDoInimigo.X);
+    const float Comprimento = Alcance + FolgaDoAviso;
+    const float Atras = DosDoisLados ? Comprimento : RaioDoMongeNoAviso;
+    return AoLongo >= -Atras && AoLongo <= Comprimento && DeLado <= Largura * 0.5f + RaioDoMongeNoAviso;
+}
+
+bool ProjetilVemNoMonge(FPontoNoChao Posicao, FPontoNoChao Velocidade, FPontoNoChao Monge, float RaioDoAcerto,
+    float& Tempo)
+{
+    const float Rapidez2 = Velocidade.X * Velocidade.X + Velocidade.Y * Velocidade.Y;
+    if (Rapidez2 < 1.f) return false;
+    const FPontoNoChao Relativo{Monge.X - Posicao.X, Monge.Y - Posicao.Y};
+    const float T = (Relativo.X * Velocidade.X + Relativo.Y * Velocidade.Y) / Rapidez2;
+    if (T <= 0.f) return false;
+    const float DX = Relativo.X - Velocidade.X * T;
+    const float DY = Relativo.Y - Velocidade.Y * T;
+    if (DX * DX + DY * DY > RaioDoAcerto * RaioDoAcerto) return false;
+    Tempo = T;
+    return true;
+}
+
 std::vector<FAvisoDeGolpe> AvisosDeGolpe(FPontoNoChao Posicao, FPontoNoChao Frente, FPontoNoChao FrenteDaCamera,
     const std::vector<FAmeaca>& Ameacas)
 {

@@ -984,9 +984,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
-    // A câmera lenta do chefe segura a fase: o resultado e a cena esperam a volta da câmera acabar.
+    // A câmera lenta do chefe segura a fase: o resultado e a cena esperam a volta da câmera acabar. Os monges
+    // continuam presos à arena e ao grupo (sem a lenta nas Opções, 2,4 s em ritmo normal: saíam dela e voltavam
+    // num tranco).
     if (CameraLenta.Ativa && CameraLenta.Tipo == ECameraLenta::Chefe)
     {
+        SegurarNaArena(Jogadores);
         MoverCamera(DeltaSeconds, Jogadores);
         return;
     }
@@ -1088,15 +1091,7 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         }
     }
 
-    for (APDSLutador* Jogador : Jogadores)
-    {
-        // O caído também fica na arena (o voo da morte não o joga além da parede, onde ninguém o levanta), mas não é
-        // arrastado com o grupo.
-        if (Jogador->Combate)
-        {
-            ManterNaArena(Jogador, Jogadores, !Jogador->Combate->EstaVivo());
-        }
-    }
+    SegurarNaArena(Jogadores);
     CuidarDosJogadores(DeltaSeconds, Jogadores);
     MoverCamera(DeltaSeconds, Jogadores);
 
@@ -1287,7 +1282,7 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
                 Registro.Vidas = FMath::Max(0, Registro.Vidas - 1);
                 ++Combate->Ficha.Quedas;
                 // Caiu sem vidas com companheiros na luta: ele precisa ser levantado.
-                if (Registro.Vidas == 0 && Jogadores.Num() > 1)
+                if (Registro.Vidas == 0 && TemOutroDePe(Jogador, Jogadores))
                 {
                     UPDSSubsistemaLuta::LegendarPor(this, TEXT("companheiroCaido"), Jogador->GetActorLocation());
                 }
@@ -1313,7 +1308,9 @@ void APDSDiretorDaFase::CuidarDosJogadores(float DeltaSeconds, const TArray<APDS
             else if (DepoisDaMorte(Registro.TempoMorto, Registro.Vidas) == EDepoisDaMorte::Fora)
             {
                 // Uma vez por queda (a cada quadro, a dica voltava à fila assim que sumia e se gastava no mesmo caído).
-                if (Jogadores.Num() > 1 && !Registro.bDicaDoCaidoDada)
+                // Só com alguém de pé para levantá-lo: com todos caídos vem o "Continuar?", e a dica ficava na fila
+                // para depois dele.
+                if (!Registro.bDicaDoCaidoDada && TemOutroDePe(Jogador, Jogadores))
                 {
                     Registro.bDicaDoCaidoDada = true;
                     UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("companheiroCaido"));
@@ -1404,6 +1401,7 @@ bool APDSDiretorDaFase::AceitarContinuar()
         return false;
     }
     bFimDeJogo = false;
+    ContinuouEm = GetWorld()->GetRealTimeSeconds();
     float Minimo = 0.f, Maximo = 0.f;
     LimitesDoJogador(Estado, Comprimento, Minimo, Maximo);
     for (TPair<TWeakObjectPtr<APDSLutador>, FPDSRegistroDoJogador>& Par : Registros)
@@ -1428,6 +1426,11 @@ bool APDSDiretorDaFase::AceitarContinuar()
     UPDSInstanciaDoJogo::MedirPor(this, TEXT("continuou"));
     AoContinuar.Broadcast();
     return true;
+}
+
+bool APDSDiretorDaFase::ContinuouHaPouco() const
+{
+    return ContinuouEm >= 0.0 && GetWorld()->GetRealTimeSeconds() - ContinuouEm < JanelaDoStartDoContinuar;
 }
 
 void APDSDiretorDaFase::DesistirDoContinuar()
@@ -1721,6 +1724,31 @@ int32 APDSDiretorDaFase::IndiceDoJogador(const APDSLutador* Jogador)
     return Controle ? UGameplayStatics::GetPlayerControllerID(Controle) : 0;
 }
 
+void APDSDiretorDaFase::SegurarNaArena(const TArray<APDSLutador*>& Jogadores) const
+{
+    for (APDSLutador* Jogador : Jogadores)
+    {
+        // O caído também fica na arena (o voo da morte não o joga além da parede, onde ninguém o levanta), mas não é
+        // arrastado com o grupo.
+        if (Jogador && Jogador->Combate)
+        {
+            ManterNaArena(Jogador, Jogadores, !Jogador->Combate->EstaVivo());
+        }
+    }
+}
+
+bool APDSDiretorDaFase::TemOutroDePe(const APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores)
+{
+    for (const APDSLutador* Outro : Jogadores)
+    {
+        if (Outro && Outro != Jogador && Outro->Combate && Outro->Combate->EstaVivo())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores)
 {
     if (!bCameraDoGrupo || !Camera)
@@ -1790,7 +1818,16 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     {
         const FRotator GiroDaVolta(Lenta.Inclinacao, Giro.Yaw + GiroDaCameraLenta(CameraLenta), 0.f);
         const FVector Centro = CentroDaCameraLenta + FVector(0.f, 0.f, AlturaDoOlhar);
-        const FVector LugarDaVolta = Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar;
+        FVector LugarDaVolta = Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar;
+        // Nos interiores (Torre, Poço) a volta entrava na parede: para antes dela, do chefe para fora.
+        FHitResult ParedeDaVolta;
+        const FCollisionQueryParams ParametrosDaVolta(SCENE_QUERY_STAT(PDSVoltaDaLenta), false, this);
+        if (GetWorld()->SweepSingleByChannel(ParedeDaVolta, Centro, LugarDaVolta, FQuat::Identity, ECC_Camera,
+                FCollisionShape::MakeSphere(12.f), ParametrosDaVolta)
+            && !ParedeDaVolta.bStartPenetrating)
+        {
+            LugarDaVolta = ParedeDaVolta.Location;
+        }
         Lugar = FMath::Lerp(Lugar, LugarDaVolta, PesoDaLenta);
         Rumo = FQuat::Slerp(Giro.Quaternion(), GiroDaVolta.Quaternion(), PesoDaLenta).Rotator();
     }
@@ -1860,10 +1897,10 @@ void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)
 {
     if (Chefe)
     {
-        // O centro é o pé do chefe (a altura do olhar entra na câmera).
-        FVector Pe = Chefe->GetActorLocation();
-        Pe.Z = GetChaoDoOlhar();
-        ComecarCameraLentaDoFim(ECameraLenta::Chefe, Pe);
+        // O centro é o pé do chefe (a altura do olhar entra na câmera): o chão embaixo dele, não o do grupo (num
+        // degrau ou plataforma, a volta mirava acima ou abaixo dele). A busca sai do meio da cápsula dele, para baixo:
+        // de mais alto, num interior, acharia o telhado.
+        ComecarCameraLentaDoFim(ECameraLenta::Chefe, NoChao(Chefe->GetActorLocation(), 0.f, 0.f));
         bChefeCaiuNaArena = true;
         ChefeQueCaiu = Chefe;
     }
@@ -1913,9 +1950,17 @@ void APDSDiretorDaFase::RodarCameraLenta()
     const bool bAcabou = AvancarCameraLenta(CameraLenta, static_cast<float>(FApp::GetDeltaTime()));
     // Uma finalização ou uma esquiva ligou a lenta dela no meio da nossa: ela manda no mundo e o devolve ao ritmo
     // quando acabar. Daqui em diante, só a câmera anda.
-    if (bDilatandoOMundo && UPDSComponenteCombate::AlgumaCameraLentaDeLutador(GetWorld()))
+    const bool bLentaDeLutador = UPDSComponenteCombate::AlgumaCameraLentaDeLutador(GetWorld());
+    if (bDilatandoOMundo && bLentaDeLutador)
     {
         bDilatandoOMundo = false;
+    }
+    // A dela acabou e devolveu o ritmo antes da nossa: o resto da volta segue lento (o aparo ou a Sombra finalizada
+    // no golpe que derrubou o chefe deixavam o resto dos 2,4 s em ritmo normal).
+    else if (!bDilatandoOMundo && !bAcabou && !bLentaDeLutador && UPDSInstanciaDoJogo::CameraLentaPermitida(this)
+        && UGameplayStatics::GetGlobalTimeDilation(this) >= 0.99f)
+    {
+        bDilatandoOMundo = true;
     }
     if (bDilatandoOMundo)
     {

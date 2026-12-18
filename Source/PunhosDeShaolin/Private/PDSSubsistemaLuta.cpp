@@ -618,9 +618,10 @@ bool UPDSSubsistemaLuta::PosicaoNaTela(const FVector& Onde, float& X, bool& bNaT
         bNaTela = FMath::Abs(X) <= 1.f && FMath::Abs(Y) <= 1.f;
         return true;
     }
-    // Atrás da câmera: o lado pela direita dela.
-    const FVector Direita = FRotationMatrix(Olhar).GetUnitAxis(EAxis::Y);
-    X = FVector::DotProduct(Onde - Camera, Direita) >= 0.f ? 2.f : -2.f;
+    // Atrás da câmera: o lado pela direita dela, na proporção (bem atrás, no meio, fica no centro; o LadoNaTela
+    // decide).
+    const FVector Direita = FRotationMatrix(Olhar).GetUnitAxis(EAxis::Y).GetSafeNormal2D();
+    X = FMath::Clamp(static_cast<float>(FVector::DotProduct((Onde - Camera).GetSafeNormal2D(), Direita)) * 2.f, -2.f, 2.f);
     bNaTela = false;
     return true;
 }
@@ -666,9 +667,10 @@ void UPDSSubsistemaLuta::Legendar(FName Id, FVector Onde, bool bSoForaDaTela)
     {
         return;
     }
-    // O relógio de verdade: a câmera lenta não segura a legenda na tela.
+    // O relógio do áudio: para na pausa (a legenda não se gasta com o jogo parado) e não é esticado pela câmera
+    // lenta (ela não segura a legenda na tela).
     MostrarLegenda(Legendas, *Legenda, bTemCamera ? LadoNaTela(X) : ELadoDoSom::Centro,
-        static_cast<float>(GetWorld()->GetRealTimeSeconds()));
+        static_cast<float>(GetWorld()->GetAudioTimeSeconds()));
 }
 
 void UPDSSubsistemaLuta::LegendarPor(const UObject* Contexto, FName Id, const FVector& Onde, bool bSoForaDaTela)
@@ -693,7 +695,7 @@ TArray<FPDSLinhaDeLegenda> UPDSSubsistemaLuta::GetLegendas()
         Legendas = FLegendas();
         return Saida;
     }
-    for (const FLinhaDeLegenda& Linha : LinhasDaLegenda(Legendas, static_cast<float>(GetWorld()->GetRealTimeSeconds())))
+    for (const FLinhaDeLegenda& Linha : LinhasDaLegenda(Legendas, static_cast<float>(GetWorld()->GetAudioTimeSeconds())))
     {
         FPDSLinhaDeLegenda& Nova = Saida.AddDefaulted_GetRef();
         Nova.Texto = FText::FromString(UTF8_TO_TCHAR(TextoDaLegenda(Linha).c_str()));

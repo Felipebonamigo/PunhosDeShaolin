@@ -25,15 +25,22 @@ volta lutando com os pontos em zero; depois, a contagem indo até o fim e a tela
   de estilo de antes do Continuar se perde.
 - **Para o Felipe decidir:** o "Recomeçar fase" da pausa volta os pontos e as vidas guardados na entrada da fase,
   então quem continuou recupera os pontos de antes recomeçando. Padrão até ele decidir: fica assim (recomeçar
-  também refaz a fase inteira).
+  também refaz a fase inteira). Recomeçar no meio da contagem é desistir: o fim de jogo vale e a fase recomeça do
+  zero, sem os pontos guardados.
+- Revisão de 18/12/2026, já no código: o Start de um segundo jogador apertado junto não abre a pausa logo depois do
+  aceite (`ContinuouHaPouco`, 0,75 s em tempo real); a legenda e a dica do companheiro caído só saem com outro monge
+  de pé (com todos caídos, a dica ficava na fila e aparecia depois do Continuar).
 
 ## Passos
 1. Compilar com o editor fechado (o conferidor deu 0 erros, mas não foi compilado).
 2. Montar a tela no `WBP_` da luta: "CONTINUAR?" e o número grande (`GetNumeroDoContinuar`), aberta no
    `AoAbrirContinuar` e fechada no `AoContinuar` e no `AoFimDeJogo`. Um som curto a cada número, se houver um livre
-   na biblioteca (linha em `docs/licencas.csv`).
-3. Conferir: os inimigos continuam de pé durante a contagem e ninguém apanha caído; depois do Start, os monges
-   ficam intocáveis o tempo do renascer de sempre; os pontos aparecem zerados na tela.
+   na biblioteca (linha em `docs/licencas.csv`). A tela não toma a entrada (nada de "Input Mode UI Only": o Start
+   chega pelo modo de luta); no teclado dividido, o Start do lado WASD também aceita.
+3. Conferir: os inimigos continuam de pé durante a contagem e ninguém apanha caído (a música e as armadilhas seguem);
+   dois jogadores apertando Start juntos continuam sem abrir a pausa; depois do Start, os monges ficam intocáveis o
+   tempo do renascer de sempre; os pontos aparecem zerados na tela. Nos mapas com vão, deixar o KillZ logo abaixo
+   dele.
 4. Conferir que a fase seguinte não traz pontos velhos e que o placar da história conta só o que veio depois.
 5. Conferir na Sobrevivência que a tela não abre (o fim vem direto).
 6. Vídeo (1920×1080, 60 fps) em `docs/img/pc-58/continuar.mp4`.
