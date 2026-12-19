@@ -5,6 +5,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/ArrowComponent.h"
+#include "Components/SplineComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -88,6 +89,8 @@ APDSDiretorDaFase::APDSDiretorDaFase()
 
     Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
     Trilha = CreateDefaultSubobject<UPDSComponenteTrilha>(TEXT("Trilha"));
+    Caminho = CreateDefaultSubobject<USplineComponent>(TEXT("Caminho"));
+    Caminho->SetupAttachment(Seta);
     Camera->SetupAttachment(Seta);
     // Posição e giro no mundo, refeitos a cada quadro: a câmera não anda com o diretor.
     Camera->SetUsingAbsoluteLocation(true);
@@ -118,6 +121,8 @@ void APDSDiretorDaFase::BeginPlay()
         }
     }
     bTabelasOk = LerTabelas();
+    // Antes dos trechos da câmera, que são medidos no eixo do caminho.
+    LerCaminhoDoMapa();
     LerTrechosDaCamera();
     if (bTabelasOk && bSobrevivencia)
     {
@@ -738,18 +743,89 @@ float APDSDiretorDaFase::GetDescansoQueFalta() const
         ? FMath::Max(0.f, DescansoEntreOndas - EstadoDaSobrevivencia.Tempo) : 0.f;
 }
 
+FTransform APDSDiretorDaFase::EspacoDoCaminho() const
+{
+    // Só o giro no plano: o eixo e o lado são medidos no chão, como na reta.
+    return FTransform(FRotator(0.f, GetActorRotation().Yaw, 0.f), GetActorLocation());
+}
+
+void APDSDiretorDaFase::LerCaminhoDoMapa()
+{
+    CaminhoDaFase.Definir({});
+    if (!bCaminhoComCurva || !Caminho || Caminho->GetNumberOfSplinePoints() < 2)
+    {
+        if (bCaminhoComCurva)
+        {
+            UE_LOG(LogPunhos, Warning, TEXT("%s: bCaminhoComCurva ligado sem pontos no Caminho; fica a reta."), *GetName());
+        }
+        return;
+    }
+    // Amostrada fino (a regra pede no máximo 15 graus de giro por ponto), no espaço do diretor.
+    constexpr float PassoDaAmostra = 50.f;
+    const float Total = Caminho->GetSplineLength();
+    const int32 Amostras = FMath::Max(2, FMath::CeilToInt(Total / PassoDaAmostra) + 1);
+    const FTransform Espaco = EspacoDoCaminho();
+    std::vector<PDS::Regras::FPonto3> Pontos;
+    Pontos.reserve(static_cast<size_t>(Amostras));
+    for (int32 Indice = 0; Indice < Amostras; ++Indice)
+    {
+        const float Distancia = Total * static_cast<float>(Indice) / static_cast<float>(Amostras - 1);
+        const FVector NoMapa = Caminho->GetLocationAtDistanceAlongSpline(Distancia, ESplineCoordinateSpace::World);
+        const FVector Local = Espaco.InverseTransformPosition(NoMapa);
+        PDS::Regras::FPonto3 Ponto;
+        Ponto.X = static_cast<float>(Local.X);
+        Ponto.Y = static_cast<float>(Local.Y);
+        Ponto.Z = static_cast<float>(Local.Z);
+        Pontos.push_back(Ponto);
+    }
+    CaminhoDaFase.Definir(Pontos);
+    std::vector<float> Trancas;
+    for (const FOnda& Onda : Ondas)
+    {
+        Trancas.push_back(Onda.Distancia);
+    }
+    for (const FProblemaDoCaminho& Problema : ConferirCaminho(CaminhoDaFase, Comprimento, Trancas))
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: caminho em %.0f cm: %s (%.0f)."), *GetName(), Problema.Eixo,
+            UTF8_TO_TCHAR(DescreverProblemaDoCaminho(Problema.Tipo)), Problema.Valor);
+    }
+    UE_LOG(LogPunhos, Log, TEXT("%s: caminho com curva, %.0f cm em %d pontos."), *GetName(), CaminhoDaFase.Comprimento(),
+        static_cast<int32>(CaminhoDaFase.GetPontos().size()));
+}
+
 float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
 {
+    if (CaminhoDaFase.TemCaminho())
+    {
+        const FVector Local = EspacoDoCaminho().InverseTransformPosition(Lugar);
+        return CaminhoDaFase.Projetar({static_cast<float>(Local.X), static_cast<float>(Local.Y), static_cast<float>(Local.Z)}).Eixo;
+    }
     return static_cast<float>(FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D()));
 }
 
 float APDSDiretorDaFase::NoLado(const FVector& Lugar) const
 {
+    if (CaminhoDaFase.TemCaminho())
+    {
+        const FVector Local = EspacoDoCaminho().InverseTransformPosition(Lugar);
+        return CaminhoDaFase.Projetar({static_cast<float>(Local.X), static_cast<float>(Local.Y), static_cast<float>(Local.Z)}).Lado;
+    }
     return static_cast<float>(FVector::DotProduct(Lugar - GetActorLocation(), GetActorRightVector().GetSafeNormal2D()));
+}
+
+float APDSDiretorDaFase::RumoNoEixo(float Eixo) const
+{
+    const float DaSeta = static_cast<float>(GetActorRotation().Yaw);
+    return CaminhoDaFase.TemCaminho() ? DaSeta + CaminhoDaFase.Rumo(Eixo) : DaSeta;
 }
 
 FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
 {
+    if (CaminhoDaFase.TemCaminho())
+    {
+        const PDS::Regras::FPonto3 Ponto = CaminhoDaFase.Ponto(Eixo, Lado);
+        return EspacoDoCaminho().TransformPosition(FVector(Ponto.X, Ponto.Y, Ponto.Z));
+    }
     return GetActorLocation() + GetActorForwardVector().GetSafeNormal2D() * Eixo + GetActorRightVector().GetSafeNormal2D() * Lado;
 }
 
@@ -839,7 +915,7 @@ bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
         if (It->bCameraDoGrupo && It->Camera)
         {
             // O mesmo giro do MoverCamera, antes da volta do chefe e do foco.
-            Yaw = static_cast<float>(It->GetActorRotation().Yaw) - 90.f;
+            Yaw = It->RumoNoEixo(It->Enquadramento.Eixo) - 90.f;
             return true;
         }
     }
@@ -1194,7 +1270,7 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     const FVector Onde = NoChao(NoMundo(NaFase, AoLado), AlturaDeNascimento, AlturaDaBuscaDoChao);
     // Olhando para dentro da arena.
     const float Sentido = NaFase > Estado.CentroDaArena ? -1.f : 1.f;
-    const FRotator Giro(0.f, (GetActorForwardVector() * Sentido).Rotation().Yaw, 0.f);
+    const FRotator Giro(0.f, RumoNoEixo(NaFase) + (Sentido < 0.f ? 180.f : 0.f), 0.f);
     const FTransform Transformada(Giro, Onde);
     // Adiado para pôr o IdDoLutador antes do BeginPlay (que lê a tabela).
     APDSInimigo* Novo = Mundo->SpawnActorDeferred<APDSInimigo>(Classe, Transformada, nullptr, nullptr,
@@ -1244,7 +1320,10 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     const float Corrigido = FMath::Clamp(Onde, Minimo, Maximo);
     if (!FMath::IsNearlyEqual(Onde, Corrigido))
     {
-        const FVector Ajuste = GetActorForwardVector().GetSafeNormal2D() * (Corrigido - Onde);
+        // Ao longo do caminho, no mesmo lado (na curva, a reta da seta tiraria o monge do caminho).
+        const float Lado = NoLado(Jogador->GetActorLocation());
+        FVector Ajuste = NoMundo(Corrigido, Lado) - NoMundo(Onde, Lado);
+        Ajuste.Z = 0.f;
         Jogador->SetActorLocation(Jogador->GetActorLocation() + Ajuste, true);
     }
 }
@@ -1834,7 +1913,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();
 
-    const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), GetActorRotation().Yaw - 90.f, 0.f);
+    const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), RumoNoEixo(Enquadramento.Eixo) - 90.f, 0.f);
     const FVector Olhar = GetOlharDaCamera();
     FVector Lugar = Olhar - Giro.Vector() * Enquadramento.Distancia;
     FRotator Rumo = Giro;
@@ -2077,7 +2156,7 @@ void APDSDiretorDaFase::ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogad
     {
         // Sem ninguém de pé (todos caídos, arena aberta): onde a câmera olha, não o começo do mapa.
         const float Onde = EixoParaVoltar(Jogador, false);
-        Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), GetActorRotation());
+        Jogador->TeleportTo(NoChao(NoMundo(Onde, 0.f), AlturaDeNascimento, AlturaDaBuscaDoChao), FRotator(0.f, RumoNoEixo(Onde), 0.f));
         Jogador->Combate->FicarIntocavel(IntocavelAoEntrar);
     }
 

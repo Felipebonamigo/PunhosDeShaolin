@@ -15,6 +15,7 @@
 #include "GameFramework/Actor.h"
 #include "PDSCamera.h"
 #include "PDSCameraLenta.h"
+#include "PDSCaminhoDaFase.h"
 #include "PDSContinuar.h"
 #include "PDSDesafioDoDia.h"
 #include "PDSElites.h"
@@ -36,6 +37,7 @@ class APDSLutador;
 class UPDSComponenteTrilha;
 class UArrowComponent;
 class UCameraComponent;
+class USplineComponent;
 
 // Vidas e morte de cada jogador nesta fase (C++ puro, fora da classe: a UHT não precisa vê-lo).
 struct FPDSRegistroDoJogador
@@ -83,6 +85,16 @@ public:
     // A trilha que acompanha a luta (as 5 camadas ligadas no Blueprint).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Som")
     TObjectPtr<UPDSComponenteTrilha> Trilha;
+
+    // O caminho da fase com curva e desnível (Nucleo/PDSCaminhoDaFase.h, mudança C do plano de produção). Os pontos
+    // se editam no mapa, da entrada ao fim, a partir do diretor. Só vale com bCaminhoComCurva; desligado, a fase é a
+    // reta de sempre, na seta do diretor.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Fase")
+    TObjectPtr<USplineComponent> Caminho;
+
+    // Liga o Caminho. O log do Play avisa o que o caminho não pode ter (quina, curva fechada, ladeira, arena torta).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
+    bool bCaminhoComCurva = false;
 
     // Desligada, cada lutador usa a própria câmera (só para ensaio com um jogador).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
@@ -445,6 +457,12 @@ private:
     // Vivo, ou caído sem vidas à espera de ser levantado: a câmera o enquadra e a coleira não deixa o grupo largá-lo.
     bool FicaNoQuadro(const APDSLutador* Jogador) const;
     FVector NoMundo(float Eixo, float Lado) const;
+    // O giro (yaw, graus no mundo) do caminho nesse Eixo: a seta do diretor na reta.
+    float RumoNoEixo(float Eixo) const;
+    // A spline amostrada no espaço do diretor (X para a frente, Y para a direita, Z para cima, só o giro da seta).
+    PDS::Regras::FCaminhoDaFase CaminhoDaFase;
+    void LerCaminhoDoMapa();
+    FTransform EspacoDoCaminho() const;
     // O chão embaixo do ponto (procurado de BuscaAcima cm acima dele para baixo, só no cenário), mais Acima. Sem chão
     // achado, o ponto mais Acima. A arena pode ficar num degrau acima ou abaixo do diretor.
     FVector NoChao(const FVector& Ponto, float Acima, float BuscaAcima) const;

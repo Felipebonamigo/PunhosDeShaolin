@@ -68,7 +68,8 @@ armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
   Armas".
 - As arenas se sobrepõem e se centram na média do grupo: armadilha "dentro de uma arena" fica no trecho só dela, longe
   das pontas (±12 m), por onde os inimigos entram.
-- A spline do caminho ainda não existe no diretor (nenhum cartão a cria): montar reto, com o desnível só à vista.
+- A spline já está no diretor (o componente `Caminho`, ligado com `bCaminhoComCurva`, não compilado): editar os pontos
+  da entrada ao fim e ler no log do Play o que o caminho não pode ter. Se ela falhar, montar reto.
 - A arena do Gigante com 12 m é só cenário: o diretor tem uma largura de arena só. O teleporte da Alma Presa procura
   chão até uns 3 m abaixo: um fundo à vista raso vira lugar de teleporte.
 

@@ -7,6 +7,8 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - O idioma segue o do sistema; `-Idioma=en`/`-Idioma=pt` passa por cima. A CI confere que nada falta.
 - Glossário dos nomes em inglês: `docs/glossario-ingles.md`. O PC faz os textos dos WBP por String Table (PC-95).
 - Passada de compilação em toda a ponte (4 revisões): nenhum erro certo; casts double→float e includes de reforço.
+- O caminho com curva e desnível chegou à ponte: o componente `Caminho` (spline) do diretor, ligado com
+  `bCaminhoComCurva`; eixo, lado, câmera e nascimento seguem a curva. Desligado, a reta de sempre.
 - Núcleo: 5585 conferências, 0 falhas; estrito e conferidor da ponte limpos.
 
 ## 18/12/2026: revisões da página da Steam, Bruto e Arqueiro e das fases em blocos cinzas (PC-69, 82 a 85)

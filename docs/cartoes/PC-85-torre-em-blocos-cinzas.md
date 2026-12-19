@@ -64,9 +64,10 @@ maior com 4 jogadores.
   Armas".
 - As arenas se sobrepõem e se centram na média do grupo: armadilha "dentro de uma arena" fica no trecho só dela, longe
   das pontas (±12 m), por onde os inimigos entram.
-- A spline do caminho ainda não existe no diretor (nenhum cartão a cria): montar reto, com o desnível só à vista.
-- Na Torre, a beirada fica à direita (o lado da câmera) e a parede da torre à esquerda. Sem a spline, tudo fica a ±4 m
-  da altura do diretor: a subida é só cenário.
+- A spline já está no diretor (o componente `Caminho`, ligado com `bCaminhoComCurva`, não compilado): editar os pontos
+  da entrada ao fim e ler no log do Play o que o caminho não pode ter. Se ela falhar, montar reto.
+- Na Torre, a beirada fica à direita (o lado da câmera) e a parede da torre à esquerda. Com a spline, o caminho
+  sobe com a torre (rampa até 35 graus); sem ela, tudo fica a ±4 m da altura do diretor.
 - Clarões da tempestade na fase toda: uma luz de clima à parte (o `BP_Armadilha_raio` só mostra a até 40 m da câmera,
   para nas cenas e avisa dano). Os invocados do Feiticeiro vêm de `ClasseDosInvocados` (PC-13), não do mapa
   `Inimigos`; na onda 4 com 4 jogadores podem passar de 8 se ninguém os matar: anotar o fps.

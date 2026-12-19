@@ -62,7 +62,8 @@ armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
   4 m acima do diretor, o inimigo nasceria em cima).
 - Passo 2: preencher também o mapa `Armas` (sem ele nenhuma arma cai) e o `ClasseDoCha`/`ClasseDoPergaminho`.
 - Se já existir um `L_Fase2_Floresta` provisório (PC-09), refazer este por cima dele.
-- A spline do caminho ainda não existe no diretor: montar reto, com o desnível só à vista.
+- A spline já está no diretor (o componente `Caminho`, ligado com `bCaminhoComCurva`, não compilado): editar os pontos
+  da entrada ao fim e ler no log do Play o que o caminho não pode ter. Se ela falhar, montar reto.
 
 ## Diário
 (o PC escreve aqui)
