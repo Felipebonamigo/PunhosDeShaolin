@@ -64,6 +64,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSPostura.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSQuique.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDaFase.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSTraducao.h"
 
 #include <algorithm>
 #include <cmath>
@@ -6190,8 +6191,45 @@ void IdsSemCaixa()
     CONFERIR(Erros.empty());
 }
 
+static void Traducao()
+{
+    // O idioma do sistema: português fica em português; o resto vai para o inglês.
+    CONFERIR(IdiomaDaCultura("pt-BR") == EIdioma::Portugues && IdiomaDaCultura("PT_pt") == EIdioma::Portugues);
+    CONFERIR(IdiomaDaCultura("pt") == EIdioma::Portugues && IdiomaDaCultura("en-US") == EIdioma::Ingles);
+    CONFERIR(IdiomaDaCultura("ja") == EIdioma::Ingles && IdiomaDaCultura("") == EIdioma::Ingles);
+    CONFERIR(IdiomaDaCultura("ptx") == EIdioma::Ingles);
+    EIdioma Lido = EIdioma::Portugues;
+    CONFERIR(LerIdioma("EN", Lido) && Lido == EIdioma::Ingles && !LerIdioma("fr", Lido) && Lido == EIdioma::Ingles);
+    CONFERIR(std::string(PastaDoIdioma(EIdioma::Ingles)) == "en" && std::string(PastaDoIdioma(EIdioma::Portugues)).empty());
+
+    // A tradução troca pelo texto, só nas colunas que ela traz; o que falta fica em português e volta na lista.
+    std::vector<std::string> Erros;
+    const FTraducao T = LerTraducao("Coluna,Portugues,Traducao\n"
+                                    "Texto,\"Long, o chute.\",\"Long, the kick.\"\n"
+                                    "Nome,Mestre Wu,Master Wu\n"
+                                    "Nome,Sem tradução,\n"
+                                    "Nome,Mestre Wu,Outro\n", Erros);
+    CONFERIR(Erros.size() == 1 && T.PorColuna.size() == 2);
+    std::vector<std::string> Faltas;
+    const std::string Tabela = "Cena,Quem,Nome,Texto\n0.1,wu,Mestre Wu,\"Long, o chute.\"\n0.2,wu,Mestre Wu,Outra fala\n";
+    const std::string Mesclada = MesclarTraducao(Tabela, T, Faltas);
+    std::vector<std::string> Cabecalho;
+    std::vector<std::string> ErrosDaLeitura;
+    const std::vector<FLinhaCsv> Linhas = LerCsv(Mesclada, Cabecalho, ErrosDaLeitura);
+    CONFERIR(ErrosDaLeitura.empty() && Linhas.size() == 2 && Cabecalho.size() == 4);
+    CONFERIR(Linhas[0].Campos[2] == "Master Wu" && Linhas[0].Campos[3] == "Long, the kick." && Linhas[0].Campos[1] == "wu");
+    CONFERIR(Linhas[1].Campos[3] == "Outra fala" && Faltas.size() == 1 && Faltas[0] == "Texto: Outra fala");
+    // Aspas e vírgulas sobrevivem à volta; sem tradução, a tabela passa inteira; tabela com erro passa inteira.
+    CONFERIR(CampoDoCsv("a \"b\", c") == "\"a \"\"b\"\", c\"" && CampoDoCsv("simples") == "simples");
+    CONFERIR(MesclarTraducao(Tabela, FTraducao{}, Faltas) == Tabela);
+    const std::string Torta = "A,Nome\n1,Mestre Wu,extra\n";
+    CONFERIR(MesclarTraducao(Torta, T, Faltas) == Torta);
+    CONFERIR(LerTraducao("", Erros).PorColuna.empty());
+}
+
 int main()
 {
+    Traducao();
     IdsSemCaixa();
     FasesDoGolpe();
     SequenciaSoEmendaQuemAcertou();

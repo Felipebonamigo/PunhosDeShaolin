@@ -1,0 +1,37 @@
+Coluna,Portugues,Traducao
+Nome,Sequência de socos,Punch Combo
+Nome,Chute,Kick
+Nome,Varrida,Sweep
+Nome,Investida,Charge
+Nome,Golpe aéreo,Air Attack
+Nome,Golpe direcional,Directional Strike
+Nome,Defesa,Block
+Nome,Esquiva,Dodge
+Nome,Pisão,Stomp
+Nome,Aparar,Parry
+Nome,Fúria,Fury
+Nome,Agarrar,Grab
+Nome,Joelhada,Knee Strike
+Nome,Arremesso,Throw
+Nome,Pegar arma,Pick Up Weapon
+Nome,Levantar o companheiro,Revive Partner
+Nome,Ataque em dupla,Team Attack
+Nome,Golpe Conjunto,Joint Strike
+Descricao,Três socos; o terceiro joga o inimigo para o alto.,Three punches; the third sends the enemy into the air.
+Descricao,Derruba o inimigo à frente e o empurra para longe.,Knocks down the enemy in front and pushes him away.
+Descricao,O bastão varre os dois lados: derruba quem estiver na frente e atrás.,The staff sweeps both sides: knocks down anyone in front and behind.
+Descricao,"Correndo, soco ou chute: o monge se joga no inimigo e o derruba.","While running, punch or kick: the monk hurls himself at the enemy and knocks him down."
+Descricao,"No ar, soco ou chute: derruba quem está no chão; quem está no alto é cravado no chão e quica de volta, pronto para mais.","In the air, punch or kick: knocks down enemies on the ground; enemies up high are slammed into the ground and bounce back, ready for more."
+Descricao,Um toque no analógico direito gira o monge e golpeia para aquele lado.,A flick of the right stick turns the monk and strikes that way.
+Descricao,Segura só o que vem pela frente; o golpe tira bem menos.,Stops only what comes from the front; the hit does much less damage.
+Descricao,Invulnerável no meio do passo; escapar de um golpe ali é a esquiva perfeita.,Invulnerable mid-step; escaping a hit right then is the perfect dodge.
+Descricao,"Parado, com um inimigo caído à frente, o chute vira pisão: só pega quem está no chão, duas vezes por queda.","Standing still, with a downed enemy in front, the kick becomes a stomp: it only hits enemies on the ground, twice per knockdown."
+Descricao,"Defender no instante em que o golpe chega: não perde nada, ganha chi e quem bateu fica aberto para o contra.","Block just as the hit lands: you lose nothing, gain chi, and the attacker is open for a counter."
+Descricao,"Com o chi cheio: mais dano, mais rapidez e ninguém interrompe.","With full chi: more damage, more speed, and nothing interrupts you."
+Descricao,Segura o inimigo à frente.,Grabs the enemy in front.
+Descricao,"Segurando, joelhadas seguidas; depois da terceira, ele voa.","While holding, repeated knee strikes; after the third, he flies."
+Descricao,"Joga o inimigo para a frente: nas estacas, no braseiro, no abismo.","Throws the enemy forward: onto the spikes, into the brazier, into the abyss."
+Descricao,"Perto de uma arma no chão (sem inimigo para segurar), pega; agarrar de novo arremessa.","Near a weapon on the ground (with no enemy to grab), pick it up; grab again to throw it."
+Descricao,Perto de um monge caído sem vidas: segurar até ele levantar.,Near a downed monk with no lives left: hold until he gets up.
+Descricao,"Dois monges batendo no mesmo inimigo, alternando: mais dano, e o quarto golpe o joga para o alto (chefes e inimigos de armadura não voam).","Two monks hitting the same enemy, taking turns: more damage, and the fourth hit launches him (bosses and armored enemies don't fly)."
+Descricao,Dois monges com o chi cheio apertando juntos.,Two monks with full chi pressing together.

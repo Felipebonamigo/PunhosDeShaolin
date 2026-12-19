@@ -31,3 +31,5 @@ jobs:
         run: python3 Tools/gerar-plantas-das-fases.py --conferir
       - name: Cartões do PC (dependências, Blueprints de inimigos e projéteis, caminho em dia)
         run: python3 Tools/conferir-cartoes.py --conferir
+      - name: Traduções em dia com as tabelas
+        run: python3 Tools/gerar-traducao.py --conferir
