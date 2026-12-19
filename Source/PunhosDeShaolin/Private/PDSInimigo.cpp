@@ -1017,7 +1017,7 @@ AActor* APDSInimigo::ProcurarAlvo() const
         {
             continue;
         }
-        const float Distancia = FVector::DistSquared2D(Candidato->GetActorLocation(), GetActorLocation());
+        const float Distancia = static_cast<float>(FVector::DistSquared2D(Candidato->GetActorLocation(), GetActorLocation()));
         if (Distancia < MelhorDistancia)
         {
             MelhorDistancia = Distancia;

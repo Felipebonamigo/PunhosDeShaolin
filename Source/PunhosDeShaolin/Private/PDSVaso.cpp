@@ -10,6 +10,7 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
+#include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
 

@@ -31,7 +31,8 @@ enum class EAnuncio
     CaminhoLivre,       // no meio da tela: a última onda caiu
 };
 
-// O texto fixo do anúncio ("ARREMESSO!"). Golpe e Especial vêm das tabelas; Combo usa TextoDoCombo.
+// O texto fixo do anúncio ("ARREMESSO!"), em português: a ponte traduz (PDSTextosDaTela.h). Golpe e Especial vêm das
+// tabelas; Combo usa TextoDoCombo, que já sai no idioma do jogo.
 std::string TextoDoAnuncio(EAnuncio Anuncio);
 
 constexpr int PassoDoMarcoDoCombo = 5;

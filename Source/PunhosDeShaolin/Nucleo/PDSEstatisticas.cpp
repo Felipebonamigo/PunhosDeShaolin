@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — estatísticas (ver PDSEstatisticas.h).
 #include "PDSEstatisticas.h"
 
+#include "PDSTextosDaTela.h"
+
 #include <algorithm>
 
 namespace PDS
@@ -19,10 +21,11 @@ std::string DoisDigitos(long long N)
 std::string TextoDoTempo(long long Segundos)
 {
     Segundos = std::max(0LL, Segundos);
-    if (Segundos < 60) return std::to_string(Segundos) + " s";
+    // Montado: já sai no idioma do jogo (ver PDSTextosDaTela.h).
+    if (Segundos < 60) return TrocarNumero(TextoDaTela(PDS_TX("{n} s")), Segundos);
     const long long Minutos = Segundos / 60;
-    if (Minutos < 60) return std::to_string(Minutos) + " min";
-    return std::to_string(Minutos / 60) + " h " + DoisDigitos(Minutos % 60) + " min";
+    if (Minutos < 60) return TrocarNumero(TextoDaTela(PDS_TX("{n} min")), Minutos);
+    return TrocarMarca(TrocarNumero(TextoDaTela(PDS_TX("{n} h {m} min")), Minutos / 60), "{m}", DoisDigitos(Minutos % 60));
 }
 
 std::string TextoDoRelogio(long long Milissegundos)
@@ -55,31 +58,45 @@ std::string TextoDoNumero(long long Numero)
 std::vector<FLinhaDeEstatistica> LinhasDasEstatisticas(const FProgresso& P, const FTotaisDasTabelas& Totais)
 {
     const FEstatisticas& E = P.Estatisticas;
-    auto De = [](long long Parte, long long Todo) { return std::to_string(Parte) + " de " + std::to_string(Todo); };
+    // Os rótulos e os grupos são textos inteiros: a ponte os traduz (PDSTextoDaTela). Os valores são montados aqui e
+    // já saem no idioma do jogo (ver PDSTextosDaTela.h).
+    auto ComNumero = [](const char* Modelo, long long Numero)
+    {
+        return TrocarMarca(TextoDaTela(Modelo), "{n}", TextoDoNumero(Numero));
+    };
+    auto De = [](const char* Modelo, long long Parte, long long Todo)
+    {
+        return TrocarMarca(TrocarNumero(TextoDaTela(Modelo), Parte), "{total}", std::to_string(Todo));
+    };
     std::vector<FLinhaDeEstatistica> L;
-    L.push_back({"Jornada", "Tempo jogado", TextoDoTempo(E.TempoJogado)});
-    L.push_back({"Jornada", "Partidas", TextoDoNumero(E.Partidas)});
-    L.push_back({"Jornada", "Fases concluídas", TextoDoNumero(E.FasesConcluidas)});
-    L.push_back({"Jornada", "História vencida", TextoDoNumero(E.Vitorias) + (E.Vitorias == 1 ? " vez" : " vezes")});
-    L.push_back({"Jornada", "Recorde de pontos", TextoDoNumero(P.Recorde)});
-    L.push_back({"Combate", "Inimigos derrotados", TextoDoNumero(E.Inimigos)});
-    L.push_back({"Combate", "Finalizações", TextoDoNumero(E.Finalizacoes)});
-    L.push_back({"Combate", "Maior combo", TextoDoNumero(E.MaiorCombo)});
-    L.push_back({"Combate", "Itens pegos", TextoDoNumero(E.Itens)});
-    L.push_back({"Combate", "Quedas", TextoDoNumero(E.Mortes)});
-    L.push_back({"Coleção", "Conquistas", De(static_cast<long long>(P.Conquistas.Ganhas.size()), Totais.Conquistas)});
-    L.push_back({"Coleção", "Bestiário", De(Totais.FichasReveladas, Totais.Fichas)});
-    L.push_back({"Coleção", "Medalhas de ouro", TextoDoNumero(MedalhasDe(P.RecordesDasFases, EMedalha::Ouro))});
-    L.push_back({"Coleção", "Desafios de combo", TextoDoNumero(static_cast<long long>(P.Desafios.Ids.size()))});
+    L.push_back({PDS_TX("Jornada"), PDS_TX("Tempo jogado"), TextoDoTempo(E.TempoJogado)});
+    L.push_back({PDS_TX("Jornada"), PDS_TX("Partidas"), TextoDoNumero(E.Partidas)});
+    L.push_back({PDS_TX("Jornada"), PDS_TX("Fases concluídas"), TextoDoNumero(E.FasesConcluidas)});
+    L.push_back({PDS_TX("Jornada"), PDS_TX("História vencida"),
+                 ComNumero(E.Vitorias == 1 ? PDS_TX("{n} vez") : PDS_TX("{n} vezes"), E.Vitorias)});
+    L.push_back({PDS_TX("Jornada"), PDS_TX("Recorde de pontos"), TextoDoNumero(P.Recorde)});
+    L.push_back({PDS_TX("Combate"), PDS_TX("Inimigos derrotados"), TextoDoNumero(E.Inimigos)});
+    L.push_back({PDS_TX("Combate"), PDS_TX("Finalizações"), TextoDoNumero(E.Finalizacoes)});
+    L.push_back({PDS_TX("Combate"), PDS_TX("Maior combo"), TextoDoNumero(E.MaiorCombo)});
+    L.push_back({PDS_TX("Combate"), PDS_TX("Itens pegos"), TextoDoNumero(E.Itens)});
+    L.push_back({PDS_TX("Combate"), PDS_TX("Quedas"), TextoDoNumero(E.Mortes)});
+    L.push_back({PDS_TX("Coleção"), PDS_TX("Conquistas"),
+                 De(PDS_TX("{n} de {total}"), static_cast<long long>(P.Conquistas.Ganhas.size()), Totais.Conquistas)});
+    L.push_back({PDS_TX("Coleção"), PDS_TX("Bestiário"), De(PDS_TX("{n} de {total}"), Totais.FichasReveladas, Totais.Fichas)});
+    L.push_back({PDS_TX("Coleção"), PDS_TX("Medalhas de ouro"),
+                 TextoDoNumero(MedalhasDe(P.RecordesDasFases, EMedalha::Ouro))});
+    L.push_back({PDS_TX("Coleção"), PDS_TX("Desafios de combo"),
+                 TextoDoNumero(static_cast<long long>(P.Desafios.Ids.size()))});
     // "—" para o que nunca se jogou; quem caiu na primeira onda com pontos tem "0 ondas, 1.200 pontos".
     const FRecordeDaSobrevivencia& S = P.Sobrevivencia;
-    L.push_back({"Arenas", "Sobrevivência", S.Onda == 0 && S.Pontos == 0 ? std::string("—")
-        : TextoDoNumero(S.Onda) + (S.Onda == 1 ? " onda, " : " ondas, ") + TextoDoNumero(S.Pontos) + " pontos"});
+    L.push_back({PDS_TX("Arenas"), PDS_TX("Sobrevivência"), S.Onda == 0 && S.Pontos == 0 ? std::string("—")
+        : TrocarMarca(ComNumero(S.Onda == 1 ? PDS_TX("{n} onda, {pontos} pontos") : PDS_TX("{n} ondas, {pontos} pontos"), S.Onda),
+                      "{pontos}", TextoDoNumero(S.Pontos))});
     const long long Dias = P.DesafioDoDia.DiasJogados;
-    L.push_back({"Arenas", "Desafio do dia", Dias == 0 ? std::string("—")
-        : TextoDoNumero(Dias) + (Dias == 1 ? " dia" : " dias")});
-    L.push_back({"Arenas", "Desafio dos Quatro", P.Quatro.MelhorTempo > 0 ? TextoDoRelogio(P.Quatro.MelhorTempo)
-        : P.Quatro.MaisLonge > 0 ? De(P.Quatro.MaisLonge, ChefesDoDesafio) + " chefes" : std::string("—")});
+    L.push_back({PDS_TX("Arenas"), PDS_TX("Desafio do dia"), Dias == 0 ? std::string("—")
+        : ComNumero(Dias == 1 ? PDS_TX("{n} dia") : PDS_TX("{n} dias"), Dias)});
+    L.push_back({PDS_TX("Arenas"), PDS_TX("Desafio dos Quatro"), P.Quatro.MelhorTempo > 0 ? TextoDoRelogio(P.Quatro.MelhorTempo)
+        : P.Quatro.MaisLonge > 0 ? De(PDS_TX("{n} de {total} chefes"), P.Quatro.MaisLonge, ChefesDoDesafio) : std::string("—")});
     return L;
 }
 

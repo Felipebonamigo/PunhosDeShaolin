@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — o desenho de cada botão por aparelho (ver PDSDesenhosDeBotao.h).
 #include "PDSDesenhosDeBotao.h"
 
+#include "PDSTextosDaTela.h"
+
 #include <cctype>
 
 namespace PDS
@@ -71,15 +73,15 @@ const FPosicao Posicoes[] = {
 };
 
 // O nome escrito de cada posição, por família (na ordem de PosicoesComDesenho()).
-const char* const NomesDoXbox[] = {"A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS", "Analógico esquerdo",
-    "Analógico direito", "Direcional para cima", "Direcional para baixo", "Direcional para a esquerda",
-    "Direcional para a direita", "Exibir", "Menu"};
-const char* const NomesDoPlayStation[] = {"Cruz", "Círculo", "Quadrado", "Triângulo", "L1", "R1", "L2", "R2", "L3", "R3",
-    "Analógico esquerdo", "Analógico direito", "Direcional para cima", "Direcional para baixo",
-    "Direcional para a esquerda", "Direcional para a direita", "Criar", "Options"};
-const char* const NomesDaNintendo[] = {"B", "A", "Y", "X", "L", "R", "ZL", "ZR", "Analógico esquerdo (apertar)",
-    "Analógico direito (apertar)", "Analógico esquerdo", "Analógico direito", "Direcional para cima",
-    "Direcional para baixo", "Direcional para a esquerda", "Direcional para a direita", "-", "+"};
+const char* const NomesDoXbox[] = {"A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS", PDS_TX("Analógico esquerdo"),
+    PDS_TX("Analógico direito"), PDS_TX("Direcional para cima"), PDS_TX("Direcional para baixo"), PDS_TX("Direcional para a esquerda"),
+    PDS_TX("Direcional para a direita"), PDS_TX("Exibir"), "Menu"};
+const char* const NomesDoPlayStation[] = {PDS_TX("Cruz"), PDS_TX("Círculo"), PDS_TX("Quadrado"), PDS_TX("Triângulo"), "L1", "R1", "L2", "R2", "L3", "R3",
+    PDS_TX("Analógico esquerdo"), PDS_TX("Analógico direito"), PDS_TX("Direcional para cima"), PDS_TX("Direcional para baixo"),
+    PDS_TX("Direcional para a esquerda"), PDS_TX("Direcional para a direita"), PDS_TX("Criar"), "Options"};
+const char* const NomesDaNintendo[] = {"B", "A", "Y", "X", "L", "R", "ZL", "ZR", PDS_TX("Analógico esquerdo (apertar)"),
+    PDS_TX("Analógico direito (apertar)"), PDS_TX("Analógico esquerdo"), PDS_TX("Analógico direito"), PDS_TX("Direcional para cima"),
+    PDS_TX("Direcional para baixo"), PDS_TX("Direcional para a esquerda"), PDS_TX("Direcional para a direita"), "-", "+"};
 
 static_assert(sizeof(NomesDoXbox) / sizeof(NomesDoXbox[0]) == 18, "um nome por posição");
 static_assert(sizeof(NomesDoPlayStation) / sizeof(NomesDoPlayStation[0]) == 18, "um nome por posição");
@@ -92,8 +94,8 @@ struct FNomeDeTecla
 };
 
 const FNomeDeTecla NomesDoTeclado[] = {
-    {"SpaceBar", "Espaço"}, {"Enter", "Enter"}, {"Escape", "Esc"}, {"Tab", "Tab"}, {"BackSpace", "Backspace"},
-    {"LeftShift", "Shift"}, {"RightShift", "Shift direito"}, {"LeftControl", "Ctrl"}, {"RightControl", "Ctrl direito"},
+    {"SpaceBar", PDS_TX("Espaço")}, {"Enter", "Enter"}, {"Escape", "Esc"}, {"Tab", "Tab"}, {"BackSpace", "Backspace"},
+    {"LeftShift", "Shift"}, {"RightShift", PDS_TX("Shift direito")}, {"LeftControl", "Ctrl"}, {"RightControl", PDS_TX("Ctrl direito")},
     {"LeftAlt", "Alt"}, {"RightAlt", "Alt Gr"}, {"CapsLock", "Caps Lock"},
     {"Up", "↑"}, {"Down", "↓"}, {"Left", "←"}, {"Right", "→"},
     {"Zero", "0"}, {"One", "1"}, {"Two", "2"}, {"Three", "3"}, {"Four", "4"}, {"Five", "5"}, {"Six", "6"},
@@ -105,8 +107,8 @@ const FNomeDeTecla NomesDoTeclado[] = {
     {"Equals", "="}, {"LeftBracket", "["}, {"RightBracket", "]"}, {"Apostrophe", "'"}, {"Tilde", "~"},
     {"Insert", "Insert"}, {"Delete", "Delete"}, {"Home", "Home"}, {"End", "End"}, {"PageUp", "Page Up"},
     {"PageDown", "Page Down"},
-    {"LeftMouseButton", "Botão esquerdo do mouse"}, {"RightMouseButton", "Botão direito do mouse"},
-    {"MiddleMouseButton", "Botão do meio do mouse"}, {"Quote", "'"},
+    {"LeftMouseButton", PDS_TX("Botão esquerdo do mouse")}, {"RightMouseButton", PDS_TX("Botão direito do mouse")},
+    {"MiddleMouseButton", PDS_TX("Botão do meio do mouse")}, {"Quote", "'"},
 };
 
 const char* PrefixoDaFamilia(EFamiliaDeBotoes Familia)
@@ -387,6 +389,8 @@ std::string LinhaDoDesenho(EFamiliaDeBotoes Familia, const std::string& Tecla)
     return std::string(PrefixoDaFamilia(Familia)) + "_" + Posicao;
 }
 
+// Os nomes em palavras (PDS_TX nas listas acima) saem no idioma do jogo; os outros ("LB", "F5", "Enter") não estão
+// na lista de traduções e ficam como são, sem aviso de falta (ver PDSTextosDaTela.h).
 std::string NomeEscritoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla)
 {
     const int Indice = IndiceDaPosicao(PosicaoDaTecla(Tecla));
@@ -394,15 +398,15 @@ std::string NomeEscritoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecl
     {
         switch (Familia)
         {
-        case EFamiliaDeBotoes::Xbox: return NomesDoXbox[Indice];
-        case EFamiliaDeBotoes::PlayStation: return NomesDoPlayStation[Indice];
-        case EFamiliaDeBotoes::Nintendo: return NomesDaNintendo[Indice];
+        case EFamiliaDeBotoes::Xbox: return TextoDaTela(NomesDoXbox[Indice], false);
+        case EFamiliaDeBotoes::PlayStation: return TextoDaTela(NomesDoPlayStation[Indice], false);
+        case EFamiliaDeBotoes::Nintendo: return TextoDaTela(NomesDaNintendo[Indice], false);
         case EFamiliaDeBotoes::Teclado: break;
         }
     }
     for (const FNomeDeTecla& N : NomesDoTeclado)
     {
-        if (Tecla == N.Tecla) return N.Nome;
+        if (Tecla == N.Tecla) return TextoDaTela(N.Nome, false);
     }
     return Tecla;
 }

@@ -7,6 +7,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSFase.h"
 #include "PDSInstanciaDoJogo.h"
+#include "Sound/SoundBase.h"
 
 APDSItem::APDSItem()
 {

@@ -2,6 +2,7 @@
 #include "PDSProgresso.h"
 
 #include "PDSDesafioDosQuatro.h"
+#include "PDSTextosDaTela.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -293,21 +294,21 @@ std::string NomeDoItemDoMenu(EItemDoMenu Item)
 {
     switch (Item)
     {
-    case EItemDoMenu::NovoJogo: return "Novo jogo";
-    case EItemDoMenu::Continuar: return "Continuar";
-    case EItemDoMenu::Opcoes: return "Opções";
-    case EItemDoMenu::Sair: return "Sair";
-    case EItemDoMenu::EscolherFase: return "Escolher fase";
-    case EItemDoMenu::Sobrevivencia: return "Sobrevivência";
-    case EItemDoMenu::DesafioDoDia: return "Desafio do dia";
-    case EItemDoMenu::DesafioDosQuatro: return "Desafio dos Quatro";
-    case EItemDoMenu::Conquistas: return "Conquistas";
-    case EItemDoMenu::Bestiario: return "Bestiário";
-    case EItemDoMenu::Estatisticas: return "Estatísticas";
-    case EItemDoMenu::Creditos: return "Créditos";
-    case EItemDoMenu::SalaDeTreino: return "Sala de Treino";
-    case EItemDoMenu::Placar: return "Placar";
-    case EItemDoMenu::Trajes: return "Trajes";
+    case EItemDoMenu::NovoJogo: return PDS_TX("Novo jogo");
+    case EItemDoMenu::Continuar: return PDS_TX("Continuar");
+    case EItemDoMenu::Opcoes: return PDS_TX("Opções");
+    case EItemDoMenu::Sair: return PDS_TX("Sair");
+    case EItemDoMenu::EscolherFase: return PDS_TX("Escolher fase");
+    case EItemDoMenu::Sobrevivencia: return PDS_TX("Sobrevivência");
+    case EItemDoMenu::DesafioDoDia: return PDS_TX("Desafio do dia");
+    case EItemDoMenu::DesafioDosQuatro: return PDS_TX("Desafio dos Quatro");
+    case EItemDoMenu::Conquistas: return PDS_TX("Conquistas");
+    case EItemDoMenu::Bestiario: return PDS_TX("Bestiário");
+    case EItemDoMenu::Estatisticas: return PDS_TX("Estatísticas");
+    case EItemDoMenu::Creditos: return PDS_TX("Créditos");
+    case EItemDoMenu::SalaDeTreino: return PDS_TX("Sala de Treino");
+    case EItemDoMenu::Placar: return PDS_TX("Placar");
+    case EItemDoMenu::Trajes: return PDS_TX("Trajes");
     }
     return "";
 }

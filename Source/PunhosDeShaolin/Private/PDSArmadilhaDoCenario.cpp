@@ -21,6 +21,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
+#include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
 

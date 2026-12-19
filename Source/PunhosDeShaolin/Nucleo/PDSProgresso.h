@@ -138,7 +138,7 @@ constexpr int NumeroDeItensDoMenu = 15;
 enum class EPlataforma { PC, Console };
 std::vector<EItemDoMenu> ItensDoMenu(const FProgresso& Progresso, EPlataforma Plataforma = EPlataforma::PC);
 
-// O texto do item ("Novo jogo", "Desafio dos Quatro"...).
+// O texto do item ("Novo jogo", "Desafio dos Quatro"...), em português: a ponte traduz (PDSTextosDaTela.h).
 std::string NomeDoItemDoMenu(EItemDoMenu Item);
 
 // ── Escolha dos monges ───────────────────────────────────────────────────────────────────

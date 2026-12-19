@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — a lista de golpes da pausa (ver PDSListaDeGolpes.h).
 #include "PDSListaDeGolpes.h"
+
 #include "PDSIds.h"
+#include "PDSTextosDaTela.h"
 
 #include <algorithm>
 
@@ -104,6 +106,8 @@ std::vector<FLinhaDaLista> LerListaDeGolpes(const std::string& Csv, std::vector<
     return Todas;
 }
 
+// Montado de pedaços: cada pedaço marcado já sai no idioma do jogo (ver PDSTextosDaTela.h). As marcas de botão
+// ({mover}...) ficam iguais e são trocadas depois pelo desenho do aparelho.
 std::string ComandoComMarcas(const std::string& Comando)
 {
     std::vector<std::vector<std::string>> Passos;
@@ -120,15 +124,19 @@ std::string ComandoComMarcas(const std::string& Comando)
             if (Peca == "soco" || Peca == "chute" || Peca == "pular" || Peca == "agarrar" || Peca == "furia") Texto = "{" + Peca + "}";
             else if (Peca == "especial") Texto = "{poder}";
             else if (Peca == "defender") Texto = "{defesa}";
-            else if (Peca == "frente") Texto = "{mover} para a frente";
-            else if (Peca == "tras") Texto = "{mover} para trás";
+            else if (Peca == "frente") Texto = TextoDaTela(PDS_TX("{mover} para a frente"));
+            else if (Peca == "tras") Texto = TextoDaTela(PDS_TX("{mover} para trás"));
             else if (Peca == "direcao") Texto = "{mover}";
             else if (Peca == "mira") Texto = "{direcional}";
-            else if (Peca == "correr") Texto = "correndo";
+            else if (Peca == "correr") Texto = TextoDaTela(PDS_TX("correndo"));
             if (!Juntas.empty()) Juntas += " + ";
             Juntas += Texto;
         }
-        if (bSegurar) Juntas = Juntas.empty() ? "segure" : "segure " + Juntas;
+        if (bSegurar)
+        {
+            const std::string Segure = TextoDaTela(PDS_TX("segure"));
+            Juntas = Juntas.empty() ? Segure : Segure + " " + Juntas;
+        }
         if (!Saida.empty()) Saida += ", ";
         Saida += Juntas;
     }
@@ -191,7 +199,7 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
         E.Liberado = PoderLiberado(P, Fase);
         const FGolpe* Golpe = AcharGolpe(Golpes, P.Chave);
         E.Nome = Golpe && !Golpe->Nome.empty() ? Golpe->Nome : P.Golpe;
-        if (Golpe && Golpe->Chi > 0) E.Descricao = "Custa " + std::to_string(static_cast<int>(Golpe->Chi)) + " de chi.";
+        if (Golpe && Golpe->Chi > 0) E.Descricao = TrocarNumero(TextoDaTela(PDS_TX("Custa {n} de chi.")), static_cast<int>(Golpe->Chi));
         Lista.push_back(E);
     }
 
@@ -202,9 +210,10 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
         E.Grupo = EGrupoDaLista::Finalizacoes;
         E.Nome = F.Nome;
         E.Comando = TextoDoComandoDaFinalizacao(F.Comando);
-        E.Descricao = "No inimigo tonto. " + F.Descricao;
-        if (F.Chi > 0) E.Descricao += " Custa " + std::to_string(F.Chi) + " de chi.";
-        if (F.NoChefe) E.Descricao += " Vale também no chefe.";
+        // As frases montadas aqui já saem no idioma do jogo; a descrição vem da tabela, já traduzida.
+        E.Descricao = TextoDaTela(PDS_TX("No inimigo tonto.")) + " " + F.Descricao;
+        if (F.Chi > 0) E.Descricao += " " + TrocarNumero(TextoDaTela(PDS_TX("Custa {n} de chi.")), F.Chi);
+        if (F.NoChefe) E.Descricao += " " + TextoDaTela(PDS_TX("Vale também no chefe."));
         Lista.push_back(E);
     }
 

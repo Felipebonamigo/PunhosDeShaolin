@@ -7,6 +7,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PunhosDeShaolin.h"
+#include "Sound/SoundBase.h"
 
 APDSReliquia::APDSReliquia()
 {

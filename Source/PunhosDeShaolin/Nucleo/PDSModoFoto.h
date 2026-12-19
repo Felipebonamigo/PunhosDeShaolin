@@ -114,7 +114,8 @@ float AberturaDaFoto(float Desfoque);
 float DistanciaDoFoco(const FModoFoto& Foto);
 FCorDoFiltro DadosDoFiltro(EFiltroDaFoto Filtro);
 
-// Os textos do painel ("Campo de visão", "55°", "Automático", "Sépia").
+// Os textos do painel ("Campo de visão", "55°", "Automático", "Sépia"). Os nomes saem em português (a ponte traduz);
+// o valor é montado e já sai no idioma do jogo (PDSTextosDaTela.h).
 std::string NomeDoAjusteDaFoto(EAjusteDaFoto Ajuste);
 std::string NomeDoFiltroDaFoto(EFiltroDaFoto Filtro);
 std::string ValorDoAjusteDaFoto(const FModoFoto& Foto, EAjusteDaFoto Ajuste);

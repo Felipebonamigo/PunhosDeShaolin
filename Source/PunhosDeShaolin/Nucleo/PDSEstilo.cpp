@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — a nota de estilo. Ver PDSEstilo.h.
 #include "PDSEstilo.h"
 
+#include "PDSTextosDaTela.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -46,11 +48,11 @@ const char* NomeDaNota(ENotaDeEstilo Nota)
 {
     switch (Nota)
     {
-    case ENotaDeEstilo::Novico: return "Noviço";
-    case ENotaDeEstilo::Discipulo: return "Discípulo";
-    case ENotaDeEstilo::Monge: return "Monge";
-    case ENotaDeEstilo::Mestre: return "Mestre";
-    case ENotaDeEstilo::Dragao: return "Dragão";
+    case ENotaDeEstilo::Novico: return PDS_TX("Noviço");
+    case ENotaDeEstilo::Discipulo: return PDS_TX("Discípulo");
+    case ENotaDeEstilo::Monge: return PDS_TX("Monge");
+    case ENotaDeEstilo::Mestre: return PDS_TX("Mestre");
+    case ENotaDeEstilo::Dragao: return PDS_TX("Dragão");
     }
     return "";
 }

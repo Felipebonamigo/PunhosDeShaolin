@@ -13,7 +13,7 @@ namespace PDS
 namespace Regras
 {
 
-// "45 s", "12 min", "3 h 05 min".
+// "45 s", "12 min", "3 h 05 min" (já no idioma do jogo, ver PDSTextosDaTela.h).
 std::string TextoDoTempo(long long Segundos);
 // Relógio de recorde: "4:07.25" (minutos:segundos.centésimos); "1:02:03.00" acima de uma hora.
 std::string TextoDoRelogio(long long Milissegundos);
@@ -22,9 +22,9 @@ std::string TextoDoNumero(long long Numero);
 
 struct FLinhaDeEstatistica
 {
-    std::string Grupo;      // Jornada, Combate, Coleção, Arenas
-    std::string Rotulo;
-    std::string Valor;
+    std::string Grupo;      // Jornada, Combate, Coleção, Arenas (em português: a ponte traduz)
+    std::string Rotulo;     // em português: a ponte traduz
+    std::string Valor;      // montado: já no idioma do jogo (PDSTextosDaTela.h)
 };
 
 // Os totais que o progresso não sabe (vêm das tabelas): conquistas e fichas do bestiário.

@@ -11,6 +11,7 @@
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"

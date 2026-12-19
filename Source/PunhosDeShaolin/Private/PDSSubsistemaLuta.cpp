@@ -160,7 +160,7 @@ void UPDSSubsistemaLuta::Anunciar(EPDSAnuncio Tipo, const FText& Texto, AActor* 
 void UPDSSubsistemaLuta::AnunciarFixo(EPDSAnuncio Tipo, AActor* Sobre)
 {
     const std::string Texto = TextoDoAnuncio(static_cast<EAnuncio>(Tipo));
-    Anunciar(Tipo, FText::FromString(UTF8_TO_TCHAR(Texto.c_str())), Sobre);
+    Anunciar(Tipo, FText::FromString(PDSTextoDaTela(Texto)), Sobre);
 }
 
 void UPDSSubsistemaLuta::Clarear(EPDSClarao Clarao)

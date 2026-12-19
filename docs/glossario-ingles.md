@@ -95,3 +95,15 @@ Já estão em `Data/en/`. Mudar um deles pede trocar em todos os arquivos de `Da
 - Destaques: O Melhor da Fase = Best of the Stage.
 - Elites: Veteran, Swift, Armored, Furious.
 - Gênero: Grão-Presa, Gigante da Cisterna e Alma Presa são "it"; os inimigos humanos são "he".
+
+## Textos de tela do código (19/12/2026)
+
+Os textos que nascem no código (anúncios, menu, estatísticas, modo foto, lista de golpes, nomes de botões e teclas)
+são marcados com `PDS_TX` (`Nucleo/PDSTextosDaTela.h`) e traduzidos em `Data/en/Textos.csv` (coluna `Tela`), gerado e
+conferido pelo mesmo `Tools/gerar-traducao.py`. As marcas `{n}`, `{total}`, `{pontos}`, `{m}` são números trocados
+depois e ficam iguais na tradução.
+
+- Anúncios: ARREMESSO! = THROW!; FINALIZE! = FINISH! (nunca uma frase de anúncio de outro jogo); INVOCAÇÃO =
+  SUMMONING; CAMINHO LIVRE = PATH CLEAR.
+- Menu: Escolher fase = Select Stage; Placar = Scoreboard; Trajes = Outfits; Sair = Quit.
+- Botões: nomes genéricos (Left Stick, D-Pad Up, Cross, Circle, Square, Triangle, Create, View, Space).

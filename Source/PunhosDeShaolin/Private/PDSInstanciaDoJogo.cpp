@@ -172,6 +172,8 @@ private:
 void UPDSInstanciaDoJogo::Init()
 {
     Super::Init();
+    // O idioma dos textos de tela montados no núcleo (combo, lista de golpes, nomes das teclas...), antes de tudo.
+    PDSPrepararTextosDaTela();
     if (FSlateApplication::IsInitialized())
     {
         Ouvido = MakeShared<FPDSOuvidoDasTeclas>(this);
@@ -762,7 +764,7 @@ TArray<EPDSItemDoMenu> UPDSInstanciaDoJogo::GetItensDoMenu() const
 
 FText UPDSInstanciaDoJogo::GetNomeDoItemDoMenu(EPDSItemDoMenu Item)
 {
-    return FText::FromString(UTF8_TO_TCHAR(NomeDoItemDoMenu(static_cast<EItemDoMenu>(static_cast<uint8>(Item))).c_str()));
+    return FText::FromString(PDSTextoDaTela(NomeDoItemDoMenu(static_cast<EItemDoMenu>(static_cast<uint8>(Item)))));
 }
 
 EPDSDificuldade UPDSInstanciaDoJogo::GetDificuldade() const
@@ -3111,8 +3113,9 @@ TArray<FPDSLinhaDeEstatistica> UPDSInstanciaDoJogo::GetEstatisticas() const
     for (const FLinhaDeEstatistica& Linha : LinhasDasEstatisticas(Progresso, Totais))
     {
         FPDSLinhaDeEstatistica Nova;
-        Nova.Grupo = FText::FromString(UTF8_TO_TCHAR(Linha.Grupo.c_str()));
-        Nova.Rotulo = FText::FromString(UTF8_TO_TCHAR(Linha.Rotulo.c_str()));
+        // O grupo e o rótulo são textos inteiros do núcleo; o valor é montado lá e já vem no idioma do jogo.
+        Nova.Grupo = FText::FromString(PDSTextoDaTela(Linha.Grupo));
+        Nova.Rotulo = FText::FromString(PDSTextoDaTela(Linha.Rotulo));
         Nova.Valor = FText::FromString(UTF8_TO_TCHAR(Linha.Valor.c_str()));
         Saida.Add(Nova);
     }

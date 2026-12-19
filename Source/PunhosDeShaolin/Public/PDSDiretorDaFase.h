@@ -418,7 +418,7 @@ private:
     bool LerTabelas();
     void ComecarOnda();
     // bLegendar: o chefe não leva a legenda de "passos", porque o anúncio dele já legenda a chegada.
-    APDSInimigo* FazerNascer(const FString& Tipo, float NoEixo, float AoLado, float MultiplicadorDeVida = 1.f,
+    APDSInimigo* FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida = 1.f,
         const PDS::Regras::FElite* Elite = nullptr, bool bLegendar = true);
     int32 DificuldadeEmNumero() const;
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);

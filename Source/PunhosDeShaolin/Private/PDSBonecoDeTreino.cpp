@@ -56,7 +56,7 @@ void APDSBonecoDeTreino::TentarAtacar(float DeltaSeconds)
     float MaisPerto = AlcanceDoAtaque * AlcanceDoAtaque;
     for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
     {
-        const float Distancia = FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation());
+        const float Distancia = static_cast<float>(FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation()));
         if (It->Combate && It->Combate->EstaVivo() && Distancia <= MaisPerto)
         {
             MaisPerto = Distancia;

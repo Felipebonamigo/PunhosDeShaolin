@@ -3,6 +3,7 @@
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
 #include "Engine/World.h"
 
 #include "Animation/AnimMontage.h"
@@ -156,7 +157,7 @@ EPDSNotaDeEstilo UPDSComponenteCombate::GetNotaDeEstilo() const
 
 FText UPDSComponenteCombate::GetNomeDaNotaDeEstilo() const
 {
-    return FText::FromString(UTF8_TO_TCHAR(NomeDaNota(NotaDoMedidor(Estilo))));
+    return FText::FromString(PDSTextoDaTela(NomeDaNota(NotaDoMedidor(Estilo))));
 }
 
 void UPDSComponenteCombate::RegistrarEstilo(EAcaoDeEstilo Acao)
@@ -238,6 +239,7 @@ void UPDSComponenteCombate::SomarAcerto(float DanoAplicado, bool bEncheChi)
         {
             if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
             {
+                // Montado no núcleo: já vem no idioma do jogo (não passa por PDSTextoDaTela).
                 const std::string Texto = TextoDoCombo(Combo.Contagem);
                 Luta->Anunciar(EPDSAnuncio::Combo, FText::FromString(UTF8_TO_TCHAR(Texto.c_str())), GetOwner());
             }

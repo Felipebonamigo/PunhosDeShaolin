@@ -20,6 +20,7 @@
 #include "PDSFase.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
+#include "PDSTabelas.h"
 #include "Misc/CoreDelegates.h"
 #include "PunhosDeShaolin.h"
 
@@ -726,7 +727,7 @@ void APDSModoDeLuta::AtualizarVistaPausado()
         APlayerController* Controle = It->Get();
         if (Controle && Controle->PlayerCameraManager)
         {
-            Controle->PlayerCameraManager->UpdateCamera(FApp::GetDeltaTime());
+            Controle->PlayerCameraManager->UpdateCamera(static_cast<float>(FApp::GetDeltaTime()));
         }
     }
 }
@@ -767,7 +768,7 @@ void APDSModoDeLuta::LigarMapaDaFoto(int32 Jogador, bool bLigar)
 void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 {
     // O jogo está pausado: o tempo que conta é o do quadro de verdade, não o do mundo.
-    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.Y, Analogico.X, 0.f, static_cast<float>(FApp::GetDeltaTime())))
+    if (PDS::Regras::MoverFoto(Foto, QuemMexeNaFoto(Jogador), static_cast<float>(Analogico.Y), static_cast<float>(Analogico.X), 0.f, static_cast<float>(FApp::GetDeltaTime())))
     {
         AplicarFoto(true);
     }
@@ -775,7 +776,7 @@ void APDSModoDeLuta::MoverNaFoto(int32 Jogador, FVector2D Analogico)
 
 void APDSModoDeLuta::GirarNaFoto(int32 Jogador, FVector2D Analogico)
 {
-    if (PDS::Regras::GirarFoto(Foto, QuemMexeNaFoto(Jogador), Analogico.X, Analogico.Y, static_cast<float>(FApp::GetDeltaTime())))
+    if (PDS::Regras::GirarFoto(Foto, QuemMexeNaFoto(Jogador), static_cast<float>(Analogico.X), static_cast<float>(Analogico.Y), static_cast<float>(FApp::GetDeltaTime())))
     {
         AplicarFoto(true);
     }
@@ -811,11 +812,12 @@ EPDSFiltroDaFoto APDSModoDeLuta::GetFiltroDaFoto() const
 FText APDSModoDeLuta::GetNomeDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const
 {
     const std::string Nome = PDS::Regras::NomeDoAjusteDaFoto(static_cast<PDS::Regras::EAjusteDaFoto>(static_cast<uint8>(Ajuste)));
-    return FText::FromString(UTF8_TO_TCHAR(Nome.c_str()));
+    return FText::FromString(PDSTextoDaTela(Nome));
 }
 
 FText APDSModoDeLuta::GetValorDoAjusteDaFoto(EPDSAjusteDaFoto Ajuste) const
 {
+    // Montado no núcleo (número, "Automático", nome do filtro): já vem no idioma do jogo.
     const std::string Valor = PDS::Regras::ValorDoAjusteDaFoto(Foto, static_cast<PDS::Regras::EAjusteDaFoto>(static_cast<uint8>(Ajuste)));
     return FText::FromString(UTF8_TO_TCHAR(Valor.c_str()));
 }

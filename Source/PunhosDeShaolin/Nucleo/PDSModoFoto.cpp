@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — o modo foto (ver PDSModoFoto.h).
 #include "PDSModoFoto.h"
 
+#include "PDSTextosDaTela.h"
+
 #include <cmath>
 #include <cstdio>
 
@@ -220,13 +222,13 @@ std::string NomeDoAjusteDaFoto(EAjusteDaFoto Ajuste)
 {
     switch (Ajuste)
     {
-    case EAjusteDaFoto::CampoDeVisao: return "Campo de visão";
-    case EAjusteDaFoto::Desfoque: return "Desfoque";
-    case EAjusteDaFoto::Foco: return "Foco";
-    case EAjusteDaFoto::Filtro: return "Filtro";
-    case EAjusteDaFoto::Vinheta: return "Vinheta";
-    case EAjusteDaFoto::Rolagem: return "Inclinar";
-    case EAjusteDaFoto::Recentrar: return "Recentrar a câmera";
+    case EAjusteDaFoto::CampoDeVisao: return PDS_TX("Campo de visão");
+    case EAjusteDaFoto::Desfoque: return PDS_TX("Desfoque");
+    case EAjusteDaFoto::Foco: return PDS_TX("Foco");
+    case EAjusteDaFoto::Filtro: return PDS_TX("Filtro");
+    case EAjusteDaFoto::Vinheta: return PDS_TX("Vinheta");
+    case EAjusteDaFoto::Rolagem: return PDS_TX("Inclinar");
+    case EAjusteDaFoto::Recentrar: return PDS_TX("Recentrar a câmera");
     }
     return "";
 }
@@ -235,12 +237,12 @@ std::string NomeDoFiltroDaFoto(EFiltroDaFoto Filtro)
 {
     switch (Filtro)
     {
-    case EFiltroDaFoto::Natural: return "Natural";
-    case EFiltroDaFoto::PretoEBranco: return "Preto e branco";
-    case EFiltroDaFoto::Sepia: return "Sépia";
-    case EFiltroDaFoto::Nanquim: return "Nanquim";
-    case EFiltroDaFoto::Entardecer: return "Entardecer";
-    case EFiltroDaFoto::Inverno: return "Inverno";
+    case EFiltroDaFoto::Natural: return PDS_TX("Natural");
+    case EFiltroDaFoto::PretoEBranco: return PDS_TX("Preto e branco");
+    case EFiltroDaFoto::Sepia: return PDS_TX("Sépia");
+    case EFiltroDaFoto::Nanquim: return PDS_TX("Nanquim");
+    case EFiltroDaFoto::Entardecer: return PDS_TX("Entardecer");
+    case EFiltroDaFoto::Inverno: return PDS_TX("Inverno");
     }
     return "";
 }
@@ -251,8 +253,8 @@ std::string ValorDoAjusteDaFoto(const FModoFoto& Foto, EAjusteDaFoto Ajuste)
     {
     case EAjusteDaFoto::CampoDeVisao: return Formatar("%.0f°", Foto.CampoDeVisao);
     case EAjusteDaFoto::Desfoque: return Formatar("%.0f%%", Foto.Desfoque * 100.f);
-    case EAjusteDaFoto::Foco: return Foto.Foco > 0 ? Formatar("%.1f m", Foto.Foco / 100.f) : std::string("Automático");
-    case EAjusteDaFoto::Filtro: return NomeDoFiltroDaFoto(Foto.Filtro);
+    case EAjusteDaFoto::Foco: return Foto.Foco > 0 ? Formatar("%.1f m", Foto.Foco / 100.f) : TextoDaTela(PDS_TX("Automático"));
+    case EAjusteDaFoto::Filtro: return TextoDaTela(NomeDoFiltroDaFoto(Foto.Filtro));
     case EAjusteDaFoto::Vinheta: return Formatar("%.0f%%", Foto.Vinheta * 100.f);
     case EAjusteDaFoto::Rolagem: return Formatar("%.0f°", Foto.Rolagem);
     case EAjusteDaFoto::Recentrar: return "";

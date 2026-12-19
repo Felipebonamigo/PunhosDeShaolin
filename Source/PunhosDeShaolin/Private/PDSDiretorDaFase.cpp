@@ -740,12 +740,12 @@ float APDSDiretorDaFase::GetDescansoQueFalta() const
 
 float APDSDiretorDaFase::NoEixo(const FVector& Lugar) const
 {
-    return FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D());
+    return static_cast<float>(FVector::DotProduct(Lugar - GetActorLocation(), GetActorForwardVector().GetSafeNormal2D()));
 }
 
 float APDSDiretorDaFase::NoLado(const FVector& Lugar) const
 {
-    return FVector::DotProduct(Lugar - GetActorLocation(), GetActorRightVector().GetSafeNormal2D());
+    return static_cast<float>(FVector::DotProduct(Lugar - GetActorLocation(), GetActorRightVector().GetSafeNormal2D()));
 }
 
 FVector APDSDiretorDaFase::NoMundo(float Eixo, float Lado) const
@@ -839,7 +839,7 @@ bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
         if (It->bCameraDoGrupo && It->Camera)
         {
             // O mesmo giro do MoverCamera, antes da volta do chefe e do foco.
-            Yaw = It->GetActorRotation().Yaw - 90.f;
+            Yaw = static_cast<float>(It->GetActorRotation().Yaw) - 90.f;
             return true;
         }
     }
@@ -854,9 +854,9 @@ float APDSDiretorDaFase::GetChaoDoOlhar() const
     FCollisionObjectQueryParams Objetos(ECC_WorldStatic);
     if (GetWorld()->LineTraceSingleByObjectType(Chao, Olhar, Olhar - FVector(0.f, 0.f, 2000.f), Objetos))
     {
-        return Chao.ImpactPoint.Z;
+        return static_cast<float>(Chao.ImpactPoint.Z);
     }
-    return GetActorLocation().Z;
+    return static_cast<float>(GetActorLocation().Z);
 }
 
 namespace

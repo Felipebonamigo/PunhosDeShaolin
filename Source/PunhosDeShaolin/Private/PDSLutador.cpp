@@ -512,12 +512,12 @@ void APDSLutador::Mover(const FInputActionValue& Valor)
     // A mira vale mesmo parado (segurando alguém, o analógico escolhe para onde arremessar).
     Combate->DefinirMira(NoChao);
     // Até o fim, corre (o componente decide quando pode).
-    Combate->DefinirEmpurrao(Eixo.Size());
+    Combate->DefinirEmpurrao(static_cast<float>(Eixo.Size()));
     if (!Combate->PodeAndar())
     {
         return;
     }
-    AddMovementInput(NoChao.GetSafeNormal(), NoChao.Size());
+    AddMovementInput(NoChao.GetSafeNormal(), static_cast<float>(NoChao.Size()));
 }
 
 FVector APDSLutador::DirecaoNoChao(const FVector2D& Eixo) const
@@ -529,8 +529,8 @@ FVector APDSLutador::DirecaoNoChao(const FVector2D& Eixo) const
     float Giro = 0.f;
     if (!APDSDiretorDaFase::GiroDoTrilho(this, Giro))
     {
-        Giro = Controle && Controle->PlayerCameraManager
-            ? Controle->PlayerCameraManager->GetCameraRotation().Yaw : BracoDaCamera->GetComponentRotation().Yaw;
+        Giro = static_cast<float>(Controle && Controle->PlayerCameraManager
+            ? Controle->PlayerCameraManager->GetCameraRotation().Yaw : BracoDaCamera->GetComponentRotation().Yaw);
     }
     const FRotator GiroDaCamera(0.f, Giro, 0.f);
     const FVector ParaDentro = FRotationMatrix(GiroDaCamera).GetUnitAxis(EAxis::X);

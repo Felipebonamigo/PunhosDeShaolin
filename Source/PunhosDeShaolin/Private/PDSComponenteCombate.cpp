@@ -464,10 +464,10 @@ void UPDSComponenteCombate::Especial()
         const FVector Agora = GetOwner()->GetActorForwardVector();
         float OlharX = 0.f;
         float OlharY = 0.f;
-        OlharParaOComando(OlharDaMira, Agora.X, Agora.Y, OlharX, OlharY);
+        OlharParaOComando(OlharDaMira, static_cast<float>(Agora.X), static_cast<float>(Agora.Y), OlharX, OlharY);
         const FVector Olhar = FVector(OlharX, OlharY, 0.f).GetSafeNormal2D();
         const float Forca = FMath::Min(1.f, static_cast<float>(Mira.Size2D()));
-        const float Cosseno = Forca > 0.f ? FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar) : 0.f;
+        const float Cosseno = Forca > 0.f ? static_cast<float>(FVector::DotProduct(Mira.GetSafeNormal2D(), Olhar)) : 0.f;
         const EComandoDoPoder Comando = ComandoDoPoder(Cosseno, Forca);
         const std::string Escolhido = EscolherPoder(Poderes, TCHAR_TO_UTF8(*Lutador.ToString()), Comando, FaseDaPartida());
         if (!Escolhido.empty())
@@ -619,6 +619,7 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
         FPDSGolpeDaLista Novo;
         Novo.Grupo = static_cast<EPDSGrupoDaLista>(Entrada.Grupo);
         Novo.Nome = FText::FromString(UTF8_TO_TCHAR(Entrada.Nome.c_str()));
+        // A descrição e o comando vêm da tabela (já traduzida) ou são montados no núcleo (já no idioma do jogo).
         Novo.Descricao = FText::FromString(UTF8_TO_TCHAR(Entrada.Descricao.c_str()));
         Novo.bLiberado = Entrada.Liberado;
         Novo.Capitulo = Entrada.Capitulo;
@@ -930,7 +931,8 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     if (Lado == EPDSLado::Jogador && GetOwner())
     {
         const FVector Olhar = GetOwner()->GetActorForwardVector();
-        AnotarOlharDaMira(OlharDaMira, Mira.X, Mira.Y, Olhar.X, Olhar.Y, DeltaTime);
+        AnotarOlharDaMira(OlharDaMira, static_cast<float>(Mira.X), static_cast<float>(Mira.Y), static_cast<float>(Olhar.X),
+                          static_cast<float>(Olhar.Y), DeltaTime);
     }
     // O estilo para nas cenas da história e na cena final do chefe: nem cai parado nem junta bônus sem luta.
     if (Lado == EPDSLado::Jogador)
@@ -1018,7 +1020,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
     // (ou dos dois lados). O centro do ator é o meio da cápsula.
     const float MeiaAlturaDaCapsula = Atacante->GetCapsuleComponent() ? Atacante->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
     const FVector Frente = Atacante->GetActorForwardVector().GetSafeNormal2D();
-    const float Pe = Atacante->GetActorLocation().Z - MeiaAlturaDaCapsula;
+    const float Pe = static_cast<float>(Atacante->GetActorLocation().Z) - MeiaAlturaDaCapsula;
     const float Fundo = Pe - 30.f;
     const float Topo = Pe + GolpeAtual.Altura;
     const bool bComArma = BateComArma();

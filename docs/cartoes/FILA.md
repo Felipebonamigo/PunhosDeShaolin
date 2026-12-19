@@ -101,5 +101,6 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-92](PC-92-luz-e-som-do-poco.md) | 60 s da Cisterna sem luta e 2 min da onda maior: o escuro com as almas azuis como única luz, o eco e as correntes | a fazer (só arte, sem C++ novo) |
 | [PC-93](PC-93-torre-com-arte.md) | Vídeo de 3 a 4 min: a Torre inteira com o cenário de verdade, do caminho na beirada ao círculo do ritual | a fazer (só arte, sem C++ novo) |
 | [PC-94](PC-94-luz-e-som-da-torre.md) | 60 s da Torre sem luta e 2 min da onda maior: a tempestade, os relâmpagos e o ritual acendendo | a fazer (só arte, sem C++ novo) |
+| [PC-95](PC-95-textos-em-ingles.md) | Vídeo de 3 min com o jogo inteiro em inglês (menu, fase, pausa, resultado e créditos) e 30 s em português | nuvem pronta |
 
 Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.

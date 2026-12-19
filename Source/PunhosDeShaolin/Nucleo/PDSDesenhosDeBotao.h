@@ -58,7 +58,8 @@ std::string PosicaoDaTecla(const std::string& Tecla);
 const std::vector<std::string>& PosicoesComDesenho();
 // O nome da linha da tabela de desenhos ("Xbox_Baixo"); vazio no teclado ou sem posição.
 std::string LinhaDoDesenho(EFamiliaDeBotoes Familia, const std::string& Tecla);
-// O nome do botão em texto, para leitor de tela e para quando falta o desenho ("A", "Cruz", "B", "Z", "Espaço").
+// O nome do botão em texto, para leitor de tela e para quando falta o desenho ("A", "Cruz", "B", "Z", "Espaço"), já no
+// idioma do jogo (PDSTextosDaTela.h).
 std::string NomeEscritoDaTecla(EFamiliaDeBotoes Familia, const std::string& Tecla);
 
 // As teclas que não trocam (andar, golpe direcional, provocar): a ponte as lê dos mapas de controle de cada perfil.

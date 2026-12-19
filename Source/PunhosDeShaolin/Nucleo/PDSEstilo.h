@@ -41,6 +41,7 @@ struct FMedidorDeEstilo
 float ValorDaAcao(EAcaoDeEstilo Acao);
 ENotaDeEstilo NotaDoValor(float Valor);
 ENotaDeEstilo NotaDoMedidor(const FMedidorDeEstilo& Medidor);
+// Em português ("Noviço"...): a ponte traduz (PDSTextosDaTela.h).
 const char* NomeDaNota(ENotaDeEstilo Nota);
 // Pontos de estilo por segundo em cada nota (Noviço não junta).
 float PontosPorSegundoNaNota(ENotaDeEstilo Nota);

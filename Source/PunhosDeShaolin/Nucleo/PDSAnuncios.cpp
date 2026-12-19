@@ -1,6 +1,8 @@
 // PUNHOS DE SHAOLIN — anúncios, clarões e tremores. Ver PDSAnuncios.h.
 #include "PDSAnuncios.h"
 
+#include "PDSTextosDaTela.h"
+
 #include <algorithm>
 
 namespace PDS
@@ -12,12 +14,12 @@ std::string TextoDoAnuncio(EAnuncio Anuncio)
 {
     switch (Anuncio)
     {
-    case EAnuncio::Arremesso: return "ARREMESSO!";
-    case EAnuncio::Finalizacao: return "FINALIZAÇÃO";
-    case EAnuncio::Finalize: return "FINALIZE!";
-    case EAnuncio::Invocacao: return "INVOCAÇÃO";
-    case EAnuncio::ChefeDerrotado: return "CHEFE DERROTADO";
-    case EAnuncio::CaminhoLivre: return "CAMINHO LIVRE";
+    case EAnuncio::Arremesso: return PDS_TX("ARREMESSO!");
+    case EAnuncio::Finalizacao: return PDS_TX("FINALIZAÇÃO");
+    case EAnuncio::Finalize: return PDS_TX("FINALIZE!");
+    case EAnuncio::Invocacao: return PDS_TX("INVOCAÇÃO");
+    case EAnuncio::ChefeDerrotado: return PDS_TX("CHEFE DERROTADO");
+    case EAnuncio::CaminhoLivre: return PDS_TX("CAMINHO LIVRE");
     case EAnuncio::Golpe:
     case EAnuncio::Especial:
     case EAnuncio::Combo:
@@ -34,7 +36,8 @@ bool PassouMarcoDoCombo(int Antes, int Depois)
 
 std::string TextoDoCombo(int Contagem)
 {
-    return "COMBO ×" + std::to_string(Contagem);
+    // Montado: já sai no idioma do jogo (ver PDSTextosDaTela.h).
+    return TrocarNumero(TextoDaTela(PDS_TX("COMBO ×{n}")), Contagem);
 }
 
 FClarao DadosDoClarao(EClarao Clarao)

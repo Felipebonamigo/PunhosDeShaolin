@@ -65,6 +65,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSQuique.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCaminhoDaFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSTraducao.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSTextosDaTela.h"
 
 #include <algorithm>
 #include <cmath>
@@ -6227,9 +6228,42 @@ static void Traducao()
     CONFERIR(LerTraducao("", Erros).PorColuna.empty());
 }
 
+// Um tradutor de mentira para os testes: troca três textos e deixa o resto; conta as faltas avisadas.
+static int FaltasAvisadasNoTeste = 0;
+static std::string TradutorDeTeste(const std::string& Portugues, bool bAvisarSeFaltar)
+{
+    if (Portugues == "COMBO ×{n}") return "{n}-HIT COMBO";
+    if (Portugues == "{n} h {m} min") return "{n} hr {m} min";
+    if (Portugues == "Espaço") return "Space";
+    if (bAvisarSeFaltar) ++FaltasAvisadasNoTeste;
+    return Portugues;
+}
+
+static void TextosDaTela()
+{
+    // Sem tradutor, o núcleo fica em português; a marca não muda nada.
+    CONFERIR(std::string(PDS_TX("FINALIZAÇÃO")) == "FINALIZAÇÃO");
+    CONFERIR(TextoDaTela("Foco") == "Foco");
+    CONFERIR(TrocarNumero("Custa {n} de chi, {n}.", 30) == "Custa 30 de chi, 30.");
+    CONFERIR(TrocarMarca("{n} de {total}", "{total}", "9") == "{n} de 9");
+    // Com tradutor, os textos montados no núcleo já saem traduzidos, com o número no lugar que a tradução quiser.
+    DefinirTradutorDaTela(&TradutorDeTeste);
+    CONFERIR(TextoDoCombo(15) == "15-HIT COMBO");
+    CONFERIR(TextoDoTempo(3 * 3600 + 5 * 60) == "3 hr 05 min");
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Teclado, "SpaceBar") == "Space");
+    // O nome que não é palavra ("LB") passa sem aviso de falta; o texto marcado que faltar avisa.
+    const int FaltasAntes = FaltasAvisadasNoTeste;
+    CONFERIR(NomeEscritoDaTecla(EFamiliaDeBotoes::Xbox, "Gamepad_LeftShoulder") == "LB");
+    CONFERIR(FaltasAvisadasNoTeste == FaltasAntes);
+    CONFERIR(TextoDaTela("Foco") == "Foco" && FaltasAvisadasNoTeste == FaltasAntes + 1);
+    DefinirTradutorDaTela(nullptr);
+    CONFERIR(TextoDoCombo(15) == "COMBO ×15");
+}
+
 int main()
 {
     Traducao();
+    TextosDaTela();
     IdsSemCaixa();
     FasesDoGolpe();
     SequenciaSoEmendaQuemAcertou();
