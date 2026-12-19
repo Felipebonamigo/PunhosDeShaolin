@@ -63,9 +63,53 @@ Fotorrealista, Para jogar com amigos, Combate, Cooperativo, Terceira pessoa, Ric
 O que o jogador vê ou ouve e foi gerado por IA é marcado `gerado_por_ia` em `docs/licencas.csv`. A declaração da
 página sai dessa tabela na hora de publicar. Hoje a tabela está vazia: a arte ainda não entrou.
 
+Rascunho da declaração, para o Felipe aprovar (a Steam separa o que foi feito antes do lançamento do que o jogo gera
+enquanto roda):
+- **Feito antes do lançamento:** "Ferramentas de IA ajudaram a escrever o código, os textos do jogo (falas,
+  descrições, dicas) e estes textos da loja; tudo foi revisado por pessoas. Os recursos visuais e sonoros feitos com
+  IA estão listados nos créditos." A última frase só entra se `docs/licencas.csv` tiver alguma linha `gerado_por_ia`.
+- **Gerado enquanto o jogo roda:** nada. O jogo não gera conteúdo com IA durante a partida.
+
+## Idiomas
+| Idioma | Interface | Áudio completo | Legendas |
+|---|---|---|---|
+| Português do Brasil | sim | sim (as poucas falas e os sons) | sim |
+| Inglês | depois (etapa 6 do plano) | a decidir | depois |
+
+Marcar só o que já estiver pronto no dia de publicar: a Steam mostra esta tabela na página.
+
 ## Requisitos de sistema
 A medir no PC (PC-69). O alvo é 60 fps no PC do Felipe, com SM6 e Lumen, até 8 inimigos em tela. Requisitos mínimos
 e recomendados saem da medição, com placa de vídeo, processador, memória e espaço em disco.
+
+O que já se sabe pela configuração do projeto (vale para o mínimo e o recomendado):
+- **Sistema:** Windows 10 ou 11, 64 bits.
+- **Gráficos:** placa com DirectX 12 e Shader Model 6 (o projeto só roda assim).
+- **Armazenamento:** SSD recomendado (o tamanho sai do jogo empacotado).
+- **Controle:** recomendado; o teclado joga sozinho ou dividido entre dois.
+
+## Imagens da loja (cápsulas)
+A Steam exige estas imagens antes de publicar. Os tamanhos são os da documentação da Steam conhecida hoje e devem ser
+conferidos lá na hora de criar a página. Todas com o nome do jogo legível, sem texto de promoção nem nota de review.
+Quem faz: a decidir pelo Felipe (nada é pago sem ele aprovar o item e o preço, em reais).
+
+| Imagem | Tamanho (px) | Ideia |
+|---|---|---|
+| Cápsula do cabeçalho | 920×430 | Long e Shen de costas, o Pátio em chamas atrás, o nome em cima |
+| Cápsula pequena | 462×174 | Só o nome e os dois punhos; precisa ler em tamanho mínimo |
+| Cápsula principal | 1232×706 | A mesma cena do cabeçalho, mais aberta |
+| Cápsula vertical | 748×896 | Os dois monges de frente, o nome embaixo |
+| Cápsula da biblioteca | 600×900 | Como a vertical |
+| Fundo da biblioteca (hero) | 3840×1240 | O templo à noite, sem texto e sem personagem no centro |
+| Logo da biblioteca | 1280×720, fundo transparente | Só o nome |
+| Ícone da comunidade | 184×184 | O símbolo do jogo |
+
+Nenhuma imagem mostra arte sem linha em `docs/licencas.csv`, e nenhuma lembra capa ou símbolo de outro jogo.
+
+## Plataformas
+Esta página é só da Steam (PC). O jogo também está planejado para PlayStation 5, Xbox Series X|S e Nintendo Switch 2,
+cada um na loja da plataforma, com as regras e o kit de cada fabricante (ver `docs/consoles.md`). A página da Steam
+não promete os consoles; o anúncio deles espera o kit e a aprovação de cada fabricante.
 
 ## Capturas e trailer
 Do PC (PC-69): as capturas e o trailer seguem a lista abaixo.
@@ -92,6 +136,8 @@ Do PC (PC-69): as capturas e o trailer seguem a lista abaixo.
 6. Fim: o nome do jogo e "Até 4 jogadores no mesmo sofá".
 
 ## Pendências do Felipe
-- Aprovar os textos.
+- Aprovar os textos, a declaração de IA e a tabela de idiomas.
+- Quem faz as cápsulas (e o preço, em reais, se for pago).
+- A classificação indicativa para vender no Brasil (a Steam pede o questionário; conferir se vale para a loja).
 - Preço, em reais.
 - A taxa do Steam Direct, em reais, antes de criar a página.
