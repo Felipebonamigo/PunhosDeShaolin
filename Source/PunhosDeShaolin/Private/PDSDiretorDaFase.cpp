@@ -779,12 +779,28 @@ void APDSDiretorDaFase::LerCaminhoDoMapa()
         Pontos.push_back(Ponto);
     }
     CaminhoDaFase.Definir(Pontos);
+    if (!CaminhoDaFase.TemCaminho())
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: o Caminho tem comprimento zero; fica a reta."), *GetName());
+        return;
+    }
+    // O eixo 0 é o primeiro ponto: longe do diretor, as ondas e os trechos da câmera andam junto, sem aviso.
+    if (FVector2D(Pontos.front().X, Pontos.front().Y).Size() > 50.f)
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: o primeiro ponto do Caminho está a %.0f cm do diretor; o começo da fase vai com ele."),
+            *GetName(), FVector2D(Pontos.front().X, Pontos.front().Y).Size());
+    }
+    if (Caminho->IsClosedLoop())
+    {
+        UE_LOG(LogPunhos, Warning, TEXT("%s: o Caminho está fechado em laço; a volta ao começo conta como parte da fase."), *GetName());
+    }
     std::vector<float> Trancas;
     for (const FOnda& Onda : Ondas)
     {
         Trancas.push_back(Onda.Distancia);
     }
-    for (const FProblemaDoCaminho& Problema : ConferirCaminho(CaminhoDaFase, Comprimento, Trancas))
+    for (const FProblemaDoCaminho& Problema : ConferirCaminho(CaminhoDaFase, Comprimento, Trancas,
+                                                                  FMath::Max(MeiaLarguraDoCaminho, ProfundidadeDaArena * 0.5f)))
     {
         UE_LOG(LogPunhos, Warning, TEXT("%s: caminho em %.0f cm: %s (%.0f)."), *GetName(), Problema.Eixo,
             UTF8_TO_TCHAR(DescreverProblemaDoCaminho(Problema.Tipo)), Problema.Valor);
@@ -932,7 +948,7 @@ float APDSDiretorDaFase::GetChaoDoOlhar() const
     {
         return static_cast<float>(Chao.ImpactPoint.Z);
     }
-    return static_cast<float>(GetActorLocation().Z);
+    return static_cast<float>(NoMundo(Enquadramento.Eixo, 0.f).Z);
 }
 
 namespace
@@ -1322,8 +1338,9 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     {
         // Ao longo do caminho, no mesmo lado (na curva, a reta da seta tiraria o monge do caminho).
         const float Lado = NoLado(Jogador->GetActorLocation());
+        // Na subida, o empurrão acompanha a rampa (na horizontal, a varredura pararia nela); na descida, a gravidade.
         FVector Ajuste = NoMundo(Corrigido, Lado) - NoMundo(Onde, Lado);
-        Ajuste.Z = 0.f;
+        Ajuste.Z = FMath::Max(0.0, Ajuste.Z);
         Jogador->SetActorLocation(Jogador->GetActorLocation() + Ajuste, true);
     }
 }

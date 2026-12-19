@@ -537,7 +537,8 @@ private:
     // a fase. Antes de alguém pisar, a altura do diretor.
     float ChaoDoGrupo = 0.f;
     bool bChaoDoGrupoPronto = false;
-    float GetChaoDoGrupo() const { return bChaoDoGrupoPronto ? ChaoDoGrupo : static_cast<float>(GetActorLocation().Z); }
+    // Antes de alguém pisar: a altura do caminho onde a câmera olha (a do diretor, na reta).
+    float GetChaoDoGrupo() const { return bChaoDoGrupoPronto ? ChaoDoGrupo : static_cast<float>(NoMundo(Enquadramento.Eixo, 0.f).Z); }
     float TempoNaFase = 0.f;
     float TempoDeLuta = 0.f;        // o relógio das medalhas
     bool bRelogioParado = false;    // parou na vitória
