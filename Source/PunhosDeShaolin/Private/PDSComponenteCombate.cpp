@@ -26,6 +26,7 @@
 #include "PDSComponenteSangue.h"
 #include "PDSSubsistemaLuta.h"
 #include "Kismet/GameplayStatics.h"
+#include "PDSTabelas.h"
 #include "PDSVaso.h"
 #include "TimerManager.h"
 
@@ -113,7 +114,7 @@ bool UPDSComponenteCombate::RecarregarGolpes()
 {
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Golpes.csv"));
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (!PDSCarregarTabela(Texto, Caminho))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s: %s fica sem golpes."), *Caminho, *GetNameSafe(GetOwner()));
         return false;
@@ -130,7 +131,7 @@ bool UPDSComponenteCombate::RecarregarGolpes()
     for (const TCHAR* Tabela : { TEXT("GolpesDosChefes.csv"), TEXT("GolpesDosPoderes.csv") })
     {
         FString TextoExtra;
-        if (!FFileHelper::LoadFileToString(TextoExtra, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Tabela)))
+        if (!PDSCarregarTabela(TextoExtra, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Tabela)))
         {
             UE_LOG(LogPunhos, Error, TEXT("Não consegui ler Data/%s."), Tabela);
             continue;
@@ -147,7 +148,7 @@ bool UPDSComponenteCombate::RecarregarGolpes()
     // Os três poderes de cada monge (qual sai em cada direção, e em que capítulo libera).
     Poderes.clear();
     FString TextoDosPoderes;
-    if (FFileHelper::LoadFileToString(TextoDosPoderes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Poderes.csv"))))
+    if (PDSCarregarTabela(TextoDosPoderes, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Poderes.csv"))))
     {
         std::vector<std::string> ErrosDosPoderes;
         Poderes = LerPoderes(std::string(TCHAR_TO_UTF8(*TextoDosPoderes)), ErrosDosPoderes);
@@ -578,7 +579,7 @@ TArray<FPDSGolpeDaLista> UPDSComponenteCombate::GetListaDeGolpes() const
 {
     TArray<FPDSGolpeDaLista> Saida;
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("ListaDeGolpes.csv"))))
+    if (!PDSCarregarTabela(Texto, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("ListaDeGolpes.csv"))))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler Data/ListaDeGolpes.csv: a lista sai só com poderes e finalizações."));
     }

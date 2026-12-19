@@ -23,6 +23,7 @@
 #include "PDSDiretorDaFase.h"
 #include "PDSInimigo.h"
 #include "PDSLutador.h"
+#include "PDSTabelas.h"
 #include "PunhosDeShaolin.h"
 #include "Sound/SoundBase.h"
 
@@ -39,7 +40,7 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
 {
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Lutadores.csv"));
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (!PDSCarregarTabela(Texto, Caminho))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s: os inimigos ficam sem IA."), *Caminho);
         return false;
@@ -54,7 +55,7 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     // Como cada chefe luta (fúria, fim, corpo).
     FString TextoDosChefes;
     std::vector<std::string> ErrosDosChefes;
-    if (FFileHelper::LoadFileToString(TextoDosChefes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Chefes.csv"))))
+    if (PDSCarregarTabela(TextoDosChefes, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Chefes.csv"))))
     {
         Chefes = LerChefes(std::string(TCHAR_TO_UTF8(*TextoDosChefes)), ErrosDosChefes);
     }
@@ -71,7 +72,7 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     // As armadilhas do cenário (braseiro, estacas, sino, raio...).
     FString TextoDasArmadilhas;
     std::vector<std::string> ErrosDasArmadilhas;
-    if (FFileHelper::LoadFileToString(TextoDasArmadilhas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armadilhas.csv"))))
+    if (PDSCarregarTabela(TextoDasArmadilhas, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armadilhas.csv"))))
     {
         Armadilhas = LerArmadilhas(std::string(TCHAR_TO_UTF8(*TextoDasArmadilhas)), ErrosDasArmadilhas);
     }
@@ -88,7 +89,7 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     // A cena final de cada chefe.
     FString TextoDosFinais;
     std::vector<std::string> ErrosDosFinais;
-    if (FFileHelper::LoadFileToString(TextoDosFinais, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("GolpesFinais.csv"))))
+    if (PDSCarregarTabela(TextoDosFinais, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("GolpesFinais.csv"))))
     {
         GolpesFinais = LerGolpesFinais(std::string(TCHAR_TO_UTF8(*TextoDosFinais)), ErrosDosFinais);
     }
@@ -105,7 +106,7 @@ bool UPDSSubsistemaLuta::RecarregarLutadores()
     // As armas do cenário (bastão, lança, jarro...).
     FString TextoDasArmas;
     std::vector<std::string> ErrosDasArmas;
-    if (FFileHelper::LoadFileToString(TextoDasArmas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armas.csv"))))
+    if (PDSCarregarTabela(TextoDasArmas, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Armas.csv"))))
     {
         Armas = LerArmas(std::string(TCHAR_TO_UTF8(*TextoDasArmas)), ErrosDasArmas);
     }
@@ -637,7 +638,7 @@ void UPDSSubsistemaLuta::Legendar(FName Id, FVector Onde, bool bSoForaDaTela)
         bLegendasLidas = true;
         FString Texto;
         std::vector<std::string> Erros;
-        if (FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("LegendasDeSom.csv"))))
+        if (PDSCarregarTabela(Texto, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("LegendasDeSom.csv"))))
         {
             TabelaDeLegendas = LerLegendasDeSom(std::string(TCHAR_TO_UTF8(*Texto)), Erros);
         }

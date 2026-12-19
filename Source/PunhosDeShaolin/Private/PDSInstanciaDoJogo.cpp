@@ -41,6 +41,7 @@
 #include "PDSIds.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
 #include "PunhosDeShaolin.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
@@ -206,7 +207,7 @@ void UPDSInstanciaDoJogo::Init()
     // As melhorias que a experiência compra.
     FString TextoDasMelhorias;
     std::vector<std::string> Erros;
-    if (FFileHelper::LoadFileToString(TextoDasMelhorias, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Melhorias.csv"))))
+    if (PDSCarregarTabela(TextoDasMelhorias, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Melhorias.csv"))))
     {
         Melhorias = LerMelhorias(std::string(TCHAR_TO_UTF8(*TextoDasMelhorias)), Erros);
     }
@@ -222,7 +223,7 @@ void UPDSInstanciaDoJogo::Init()
     // As conquistas.
     FString TextoDasConquistas;
     std::vector<std::string> ErrosDasConquistas;
-    if (FFileHelper::LoadFileToString(TextoDasConquistas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Conquistas.csv"))))
+    if (PDSCarregarTabela(TextoDasConquistas, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Conquistas.csv"))))
     {
         TabelaDeConquistas = LerConquistas(std::string(TCHAR_TO_UTF8(*TextoDasConquistas)), ErrosDasConquistas);
     }
@@ -238,7 +239,7 @@ void UPDSInstanciaDoJogo::Init()
     // As dicas que ensinam jogando.
     FString TextoDasDicas;
     std::vector<std::string> ErrosDasDicas;
-    if (FFileHelper::LoadFileToString(TextoDasDicas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Dicas.csv"))))
+    if (PDSCarregarTabela(TextoDasDicas, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Dicas.csv"))))
     {
         TabelaDeDicas = LerDicas(std::string(TCHAR_TO_UTF8(*TextoDasDicas)), ErrosDasDicas);
     }
@@ -254,7 +255,7 @@ void UPDSInstanciaDoJogo::Init()
     // As frases da tela de carregamento, e os avisos de quando um mapa começa e acaba de carregar.
     FString TextoDoCarregamento;
     std::vector<std::string> ErrosDoCarregamento;
-    if (FFileHelper::LoadFileToString(TextoDoCarregamento, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Carregamento.csv"))))
+    if (PDSCarregarTabela(TextoDoCarregamento, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Carregamento.csv"))))
     {
         FrasesDeCarregamento = LerFrasesDeCarregamento(std::string(TCHAR_TO_UTF8(*TextoDoCarregamento)), ErrosDoCarregamento);
     }
@@ -272,7 +273,7 @@ void UPDSInstanciaDoJogo::Init()
     // Os trajes dos monges. Sem a tabela, todo mundo joga com o traje do Blueprint.
     FString TextoDosTrajes;
     std::vector<std::string> ErrosDosTrajes;
-    if (FFileHelper::LoadFileToString(TextoDosTrajes, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Trajes.csv"))))
+    if (PDSCarregarTabela(TextoDosTrajes, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Trajes.csv"))))
     {
         TabelaDeTrajes = LerTrajes(std::string(TCHAR_TO_UTF8(*TextoDosTrajes)), ErrosDosTrajes);
     }
@@ -288,7 +289,7 @@ void UPDSInstanciaDoJogo::Init()
     // Os modificadores do desafio do dia. Sem a tabela, o desafio do dia não abre.
     FString TextoDosModificadores;
     std::vector<std::string> ErrosDosModificadores;
-    if (FFileHelper::LoadFileToString(TextoDosModificadores, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Modificadores.csv"))))
+    if (PDSCarregarTabela(TextoDosModificadores, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Modificadores.csv"))))
     {
         TabelaDeModificadores = LerModificadores(std::string(TCHAR_TO_UTF8(*TextoDosModificadores)), ErrosDosModificadores);
     }
@@ -307,7 +308,7 @@ void UPDSInstanciaDoJogo::Init()
     {
         FString TextoDosCreditos;
         std::vector<std::string> ErrosDosCreditos;
-        if (FFileHelper::LoadFileToString(TextoDosCreditos, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Arquivo)))
+        if (PDSCarregarTabela(TextoDosCreditos, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Arquivo)))
         {
             ListasDosCreditos.push_back(LerCreditos(std::string(TCHAR_TO_UTF8(*TextoDosCreditos)), ErrosDosCreditos));
         }
@@ -325,7 +326,7 @@ void UPDSInstanciaDoJogo::Init()
     // O bestiário: as fichas e, de Data/Lutadores.csv, o nome e se é chefe.
     FString TextoDosLutadores;
     std::vector<std::string> ErrosDoBestiario;
-    if (FFileHelper::LoadFileToString(TextoDosLutadores, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Lutadores.csv"))))
+    if (PDSCarregarTabela(TextoDosLutadores, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Lutadores.csv"))))
     {
         std::vector<std::string> ErrosDosLutadores;     // já aparecem no log pelo subsistema da luta
         LutadoresDoBestiario = LerLutadores(std::string(TCHAR_TO_UTF8(*TextoDosLutadores)), ErrosDosLutadores);
@@ -336,7 +337,7 @@ void UPDSInstanciaDoJogo::Init()
         IdsDosLutadores.push_back(L.Id);
     }
     FString TextoDoBestiario;
-    if (FFileHelper::LoadFileToString(TextoDoBestiario, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Bestiario.csv"))))
+    if (PDSCarregarTabela(TextoDoBestiario, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Bestiario.csv"))))
     {
         TabelaDoBestiario = LerBestiario(std::string(TCHAR_TO_UTF8(*TextoDoBestiario)), IdsDosLutadores, ErrosDoBestiario);
     }
@@ -352,7 +353,7 @@ void UPDSInstanciaDoJogo::Init()
     // As relíquias escondidas. Sem a tabela, nenhuma relíquia guarda.
     std::vector<std::string> ErrosDasReliquias;
     FString TextoDasReliquias;
-    if (FFileHelper::LoadFileToString(TextoDasReliquias, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Reliquias.csv"))))
+    if (PDSCarregarTabela(TextoDasReliquias, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Reliquias.csv"))))
     {
         TabelaDeReliquias = LerReliquias(std::string(TCHAR_TO_UTF8(*TextoDasReliquias)), ErrosDasReliquias);
     }
@@ -373,7 +374,7 @@ void UPDSInstanciaDoJogo::Init()
     // As metas de tempo das medalhas. Sem a tabela, o tempo ainda vira recorde, só sem medalha.
     FString TextoDasMedalhas;
     std::vector<std::string> ErrosDasMedalhas;
-    if (FFileHelper::LoadFileToString(TextoDasMedalhas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Medalhas.csv"))))
+    if (PDSCarregarTabela(TextoDasMedalhas, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Medalhas.csv"))))
     {
         MetasDasFases = LerMedalhas(std::string(TCHAR_TO_UTF8(*TextoDasMedalhas)), ErrosDasMedalhas);
     }
@@ -1432,7 +1433,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 {
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Fases.csv"));
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (!PDSCarregarTabela(Texto, Caminho))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s."), *Caminho);
         return false;
@@ -3133,7 +3134,7 @@ TArray<FPDSFaseParaEscolher> UPDSInstanciaDoJogo::GetFasesParaEscolher() const
 {
     TArray<FPDSFaseParaEscolher> Saida;
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Fases.csv"))))
+    if (!PDSCarregarTabela(Texto, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Fases.csv"))))
     {
         return Saida;
     }

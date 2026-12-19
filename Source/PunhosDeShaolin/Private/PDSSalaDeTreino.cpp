@@ -13,6 +13,7 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -107,7 +108,7 @@ void APDSSalaDeTreino::BeginPlay()
     Super::BeginPlay();
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Desafios.csv"));
     FString Texto;
-    if (FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (PDSCarregarTabela(Texto, Caminho))
     {
         std::vector<std::string> Erros;
         TodosOsDesafios = LerDesafios(std::string(TCHAR_TO_UTF8(*Texto)), Erros);

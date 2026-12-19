@@ -18,6 +18,7 @@
 #include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
 #include "PunhosDeShaolin.h"
 
 using namespace PDS::Regras;
@@ -33,7 +34,7 @@ bool UPDSComponenteCombate::RecarregarFinalizacoes()
     Finalizacoes.clear();
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Finalizacoes.csv"));
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (!PDSCarregarTabela(Texto, Caminho))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s: as finalizações ficam a simples."), *Caminho);
         return false;

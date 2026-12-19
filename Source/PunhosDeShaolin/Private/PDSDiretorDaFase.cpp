@@ -22,6 +22,7 @@
 #include "PDSItem.h"
 #include "PDSLutador.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
 #include "PDSTrechoDaCamera.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -42,7 +43,7 @@ bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
 {
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), Nome);
     FString Texto;
-    if (!FFileHelper::LoadFileToString(Texto, *Caminho))
+    if (!PDSCarregarTabela(Texto, Caminho))
     {
         UE_LOG(LogPunhos, Error, TEXT("Não consegui ler %s."), *Caminho);
         return false;
