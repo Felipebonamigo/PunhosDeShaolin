@@ -142,8 +142,8 @@ bool LerLinhaDasTeclas(FTeclas& Teclas, const std::string& Chave, const std::str
     if (Chave.compare(0, Prefixo.size(), Prefixo) != 0) return false;
     const std::string Resto = Chave.substr(Prefixo.size());
     const size_t Ponto = Resto.find('.');
-    EPerfilDeTeclas Perfil;
-    EBotaoDoJogo Botao;
+    EPerfilDeTeclas Perfil{};
+    EBotaoDoJogo Botao{};
     if (Ponto == std::string::npos || !LerPerfil(Resto.substr(0, Ponto), Perfil) || !LerBotao(Resto.substr(Ponto + 1), Botao)) return true;
     if (!TeclaServeNoPerfil(Perfil, Valor)) return true;
     FTeclasDoPerfil& Deste = Teclas.Perfis[Indice(Perfil)];

@@ -142,7 +142,9 @@ bool LerLinhaDasMedalhas(FRecordesDasFases& Recordes, const std::string& Chave, 
     const size_t Ponto = Resto.find('.');
     if (Ponto == std::string::npos || Ponto == 0) return true;
     char* Fim = nullptr;
-    const long Fase = std::strtol(Resto.substr(0, Ponto).c_str(), &Fim, 10);
+    // Em variável: o Fim aponta para dentro do texto, que não pode ser um temporário já destruído.
+    const std::string TextoDaFase = Resto.substr(0, Ponto);
+    const long Fase = std::strtol(TextoDaFase.c_str(), &Fim, 10);
     if (!Fim || *Fim != '\0' || Fase < 0 || Fase > 1000) return true;
     const std::string Campo = Resto.substr(Ponto + 1);
     FRecordeDaFase& R = RecordeParaMudar(Recordes, static_cast<int>(Fase));

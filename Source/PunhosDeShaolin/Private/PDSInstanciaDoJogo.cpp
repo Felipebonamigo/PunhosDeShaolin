@@ -2422,7 +2422,7 @@ void UPDSInstanciaDoJogo::EnviarConquistasDaPlataforma()
     FOnlineAchievementsWriteRef Escrita = MakeShared<FOnlineAchievementsWrite, ESPMode::ThreadSafe>();
     for (const FString& Nome : ConquistasParaAPlataforma)
     {
-        Escrita->SetFloatStat(FName(*Nome), 100.f);     // 100% = destravada
+        Escrita->SetFloatStat(Nome, 100.f);     // 100% = destravada
     }
     const TArray<FString> Enviadas = MoveTemp(ConquistasParaAPlataforma);
     ConquistasParaAPlataforma.Reset();
