@@ -45,7 +45,8 @@ enum class EPDSReacao : uint8
     Morto,
 };
 
-UENUM(BlueprintType)
+// ScriptName: no Python, EPDSItem e APDSItem viravam os dois "PDSItem" (aviso visto no PC-01).
+UENUM(BlueprintType, meta = (ScriptName = "PDSTipoDeItem"))
 enum class EPDSItem : uint8
 {
     Cha,            // cura 35

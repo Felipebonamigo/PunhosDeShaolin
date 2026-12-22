@@ -46,6 +46,13 @@
 			]
 		},
 		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
 			"Name": "OnlineSubsystem",
 			"Enabled": true
 		},
