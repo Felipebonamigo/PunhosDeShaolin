@@ -9,7 +9,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 |---|---|---|
 | [PC-01](PC-01-abrir-o-projeto.md) | O projeto abre na Unreal 5.8 e os testes do núcleo passam no PC | compilou (falta a captura do editor) |
 | [PC-02](PC-02-prova-do-monge.md) | Vídeo de 20 s: Long, um MetaHuman monge, andando e correndo num pátio de pedra fotorrealista à noite | a fazer |
-| [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | nuvem pronta (C++ escrito, não compilado) |
+| [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | fazendo (assets montados; falta jogar e gravar) |
 | [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | nuvem pronta (C++ escrito, não compilado) |
 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | nuvem pronta (C++ escrito, não compilado) |
 | [PC-06](PC-06-agarrao.md) | Vídeo de 40 s: agarrão com joelhadas, arremesso que derruba dois Sombras e finalização de um tonto | nuvem pronta (C++ escrito, não compilado) |

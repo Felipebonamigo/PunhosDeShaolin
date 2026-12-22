@@ -80,4 +80,29 @@ se quiser, o executável de teste para jogar.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+### 22/12/2026 (o Claude no PC do Felipe, pelo Remote Control)
+- Passo 1: a ponte já compilava desde o PC-01 (Succeeded).
+- Mixamo pede conta da Adobe, que o PC não tem. Mas a Unreal 5.8 traz no modelo de terceira pessoa o Manny com três
+  ataques desarmados (`MM_Attack_01` a `03`), um ataque carregado, a investida (`MM_Dash`), reações de atingido e
+  de morte, o `ABP_Unarmed` e o Physics Asset. Copiado para `Content/Characters/Mannequins` (linha em
+  `docs/licencas.csv`). Provisório até o monge.
+- `Tools/montar-pc03.py` (editor sem janela) montou tudo e foi conferido lendo os assets de volta:
+  - passo 2: `IMC_Luta` e `IA_Mover` (2D), `IA_Soco`, `IA_Chute`, `IA_Especial`, `IA_Defender` (sem gatilho),
+    `IA_Pular`, no controle (X, Y, RT, RB, A, analógico com zona morta) e no teclado (WASD, J, K, L, Shift, espaço);
+  - passo 3: `AM_Long_Soco1..3` (os três ataques), `AM_Long_Chute` (ataque carregado, também no chute aéreo e no
+    pisão), `AM_Long_Investida` (Dash) e `AM_Atingido` (reação leve de frente);
+  - passos 4 e 5: `BP_Long` (Manny, `ABP_Unarmed`, controles, montagens, `bMostrarAcerto`) e `BP_Boneco` (Quinn,
+    atingido); `L_Treino` com o Long no Jogador 0 e 3 bonecos, o do meio com `bSempreDefendendo`.
+- O jogo abre no `L_Treino` sem erro do projeto: "BP_Long_C_0: 11 golpes de 'long'", os bonecos com os do Sombra.
+  Os erros do log são dos toolsets experimentais da engine (Python no modo jogo) e um ensure do
+  `LocalizableMessage` ao fechar à força; nenhum é do projeto.
+- Achado: o log dizia "Idioma dos textos: en (sistema: en)" com o Windows em português. A Unreal só aceita como
+  idioma atual uma cultura que o projeto tenha traduzida; corrigido na nuvem (bb3bffd) lendo o idioma do sistema.
+- No Git Bash, um caminho `/Game/...` na linha de comando vira caminho do Windows: usar `MSYS_NO_PATHCONV=1`.
+- **Falta:**
+  - as poses do ABP pelo `GetEstado` (no ar, deitado, levantando, tonto, guarda): o `ABP_Unarmed` não tem; precisa
+    de um ABP nosso, filho dele, com o grafo de estados, feito no editor com janela;
+  - conferir que o `ABP_Unarmed` tem o slot `DefaultSlot` (sem ele as montagens não aparecem);
+  - o `BP_TremorAcerto`;
+  - os passos 6 a 8: jogar no controle, ajustar os valores e gravar o vídeo. Isso pede o Felipe no PC (a tela
+    estava bloqueada) ou uma gravação automática.
