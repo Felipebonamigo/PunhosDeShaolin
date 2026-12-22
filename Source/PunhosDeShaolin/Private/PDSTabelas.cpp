@@ -1,8 +1,7 @@
 // PUNHOS DE SHAOLIN — leitura das tabelas no idioma do jogo (ver PDSTabelas.h).
 #include "PDSTabelas.h"
 
-#include "Internationalization/Culture.h"
-#include "Internationalization/Internationalization.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -27,7 +26,9 @@ PDS::Regras::EIdioma IdiomaEscolhidoDasTabelas()
         return Escolhido;
     }
     bEscolhido = true;
-    const FString Cultura = FInternationalization::Get().GetCurrentLanguage()->GetName();
+    // O idioma do sistema operacional, não o "idioma atual" da Unreal: sem os arquivos de localização da Unreal em
+    // português, ela cai para o inglês (visto no PC-03: Windows em português, "sistema: en").
+    const FString Cultura = FPlatformMisc::GetDefaultLanguage();
     Escolhido = PDS::Regras::IdiomaDaCultura(std::string(TCHAR_TO_UTF8(*Cultura)));
     FString Pedido;
     if (FParse::Value(FCommandLine::Get(), TEXT("Idioma="), Pedido))
