@@ -7,7 +7,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 
 | Cartão | O que o Felipe vê no fim | Estado |
 |---|---|---|
-| [PC-01](PC-01-abrir-o-projeto.md) | O projeto abre na Unreal 5.8 e os testes do núcleo passam no PC | a fazer |
+| [PC-01](PC-01-abrir-o-projeto.md) | O projeto abre na Unreal 5.8 e os testes do núcleo passam no PC | compilou (falta a captura do editor) |
 | [PC-02](PC-02-prova-do-monge.md) | Vídeo de 20 s: Long, um MetaHuman monge, andando e correndo num pátio de pedra fotorrealista à noite | a fazer |
 | [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | nuvem pronta (C++ escrito, não compilado) |
 | [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | nuvem pronta (C++ escrito, não compilado) |

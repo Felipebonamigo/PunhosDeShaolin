@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 22/12/2026: PC-01 no PC, a ponte compila na Unreal 5.8
+- Primeira compilação de verdade: o Claude rodou o PC-01 no PC do Felipe. Núcleo no `cl`: 5585, 0 falhas.
+- 4 defeitos que só o PC via, corrigidos: 2 do `cl` no núcleo (um ponteiro para texto já destruído nas medalhas),
+  2 da UE 5.8 na ponte. `PunhosDeShaolinEditor`: Succeeded (com até 6 compilações em paralelo, por memória).
+- Repositório de arte privado criado e clonado como `Content/`; mapa `L_Teste` é o inicial; editor abre sem erro.
+- Falta a captura do editor (a tela estava bloqueada). Próximo: PC-03, o primeiro soco. Diário no cartão.
+
 ## 19/12/2026: o jogo em inglês e a passada de compilação em toda a ponte (PC-95)
 - Inglês: `Data/en/` traduz todas as tabelas; `Data/en/Textos.csv`, os textos escritos no C++ (`PDS_TX`).
 - O idioma segue o do sistema; `-Idioma=en`/`-Idioma=pt` passa por cima. A CI confere que nada falta.

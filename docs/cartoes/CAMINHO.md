@@ -49,7 +49,7 @@ da fatia vertical, depois o de menor número.
 
 | # | Cartão | O que é | Depende de | Teto | Acumulado | Estado |
 |---|---|---|---|---|---|---|
-| 1 | [PC-01](PC-01-abrir-o-projeto.md) | abrir o projeto | — | 1 h 30 | 1 h 30 | a fazer |
+| 1 | [PC-01](PC-01-abrir-o-projeto.md) | abrir o projeto | — | 1 h 30 | 1 h 30 | compilou (falta a captura do editor) |
 | 2 | [PC-02](PC-02-prova-do-monge.md) | prova do monge | PC-01 | 4 h | 5 h 30 | a fazer |
 | 3 | [PC-03](PC-03-primeiro-soco.md) | o primeiro soco | PC-01 | 4 h | 9 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 4 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | o Sombra luta de volta | PC-03 | 4 h | 13 h 30 | nuvem pronta (C++ escrito, não compilado) |
