@@ -130,6 +130,15 @@ void SequenciaSoEmendaQuemAcertou()
     CONFERIR(!PodeEmendar(G, 0.10f, true));    // ainda no ativo
     FGolpe Fim = G; Fim.Proximo.clear();
     CONFERIR(!PodeEmendar(Fim, 0.20f, true));  // último da sequência
+
+    // O soco apertado cedo fica guardado só no fim do preparo e no ativo.
+    const float Recupera = G.Inicio + G.Ativo;
+    CONFERIR(GuardaOSoco(G, Recupera - 0.01f));
+    CONFERIR(!GuardaOSoco(G, Recupera + 0.01f));   // já emenda direto
+    CONFERIR(!GuardaOSoco(Fim, Recupera - 0.01f)); // não há próximo
+    FGolpe Lento = G; Lento.Inicio = 0.5f; Lento.Total = 1.f;
+    CONFERIR(!GuardaOSoco(Lento, 0.1f));           // cedo demais
+    CONFERIR(GuardaOSoco(Lento, Lento.Inicio + Lento.Ativo - 0.14f));
 }
 
 void CancelarEmEspecial()

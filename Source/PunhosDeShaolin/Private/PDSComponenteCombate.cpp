@@ -306,6 +306,10 @@ void UPDSComponenteCombate::Soco()
         {
             IniciarGolpe(IdDaChave(GolpeAtual.Proximo));
         }
+        else if (Lado == EPDSLado::Jogador && GuardaOSoco(GolpeAtual, TempoNoGolpe))
+        {
+            bSocoGuardado = true;     // um pouco cedo: AtualizarGolpe emenda na recuperação, se acertar
+        }
         return;
     }
     IniciarGolpe(GolpeDoBotao(false, EstaNoAr()));
@@ -733,6 +737,7 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     bTemGolpe = true;
     TempoNoGolpe = 0.f;
     bAcertouNoGolpe = false;
+    bSocoGuardado = false;
     ++NumeroDoGolpe;
     bArmaGastaNoGolpe = false;
     bDisparouNoGolpe = false;
@@ -884,6 +889,7 @@ void UPDSComponenteCombate::InterromperGolpe()
         }
     }
     bTemGolpe = false;
+    bSocoGuardado = false;
     TempoNoGolpe = 0.f;
     AtingidosNoTique.Reset();
     VasosNoGolpe.Reset();
@@ -999,6 +1005,10 @@ void UPDSComponenteCombate::AtualizarGolpe(float DeltaTime)
         {
             ProcurarAcertos();
         }
+    }
+    else if (bSocoGuardado && PodeEmendar(GolpeAtual, TempoNoGolpe, bAcertouNoGolpe))
+    {
+        IniciarGolpe(IdDaChave(GolpeAtual.Proximo));
     }
     else if (Fase == EFaseDoGolpe::Terminado)
     {

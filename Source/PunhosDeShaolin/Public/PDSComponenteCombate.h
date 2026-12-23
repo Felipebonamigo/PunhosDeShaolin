@@ -770,6 +770,7 @@ private:
     bool bTemGolpe = false;
     float TempoNoGolpe = 0.f;
     bool bAcertouNoGolpe = false;
+    bool bSocoGuardado = false;      // soco apertado cedo, à espera da recuperação (GuardaOSoco)
     int32 NumeroDoGolpe = 0;
     bool bDisparouNoGolpe = false;
     float ProximoTique = 0.f;

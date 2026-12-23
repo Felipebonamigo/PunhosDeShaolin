@@ -70,8 +70,8 @@ se quiser, o executável de teste para jogar.
 - A caixa do acerto conta só a cápsula de quem apanha (a malha com Physics Asset também respondia).
 - Dois congelamentos juntos: vale o que acaba depois. A caixa de `bMostrarAcerto` fica vermelha o golpe todo que
   acertou.
-- Se incomodar no controle, anotar no diário e a nuvem faz: guardar o soco apertado no congelamento por uns 0,15 s;
-  virar o monge para o analógico no começo do golpe.
+- O soco apertado até 0,15 s antes da recuperação fica guardado e emenda se o golpe acertar (`GuardaOSoco`, 23/12/2026).
+- Se incomodar no controle, anotar no diário e a nuvem faz: virar o monge para o analógico no começo do golpe.
 
 ## Critério de pronto
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas.
@@ -106,3 +106,16 @@ se quiser, o executável de teste para jogar.
   - o `BP_TremorAcerto`;
   - os passos 6 a 8: jogar no controle, ajustar os valores e gravar o vídeo. Isso pede o Felipe no PC (a tela
     estava bloqueada) ou uma gravação automática.
+
+### 22 e 23/12/2026: a sequência jogada por script (`Tools/testar-pc03-no-play.py`, ainda só na cópia do PC)
+- O script dá Play no `L_Treino`, em câmera lenta, chama as funções do combate e anota estado e vida. Confere:
+  - soco 1, 2 e 3 tiram 5, 6 e 10; só o soco 3 lança; o soco no vazio não emenda;
+  - o boneco que defende leva 1 de 5 pela frente (20%) e 5 pelas costas;
+  - o chute aéreo **não** alcança o boneco lançado pelo soco 3: ele fica uns 0,66 s no ar e o Long só se solta uns
+    0,25 s antes da queda. Falhou com o pulo de fábrica (700 e gravidade 1), com o do protótipo (1600 e 5) e com o
+    `Recuo` do soco 3 em 150 (a tabela voltou a 350).
+- O soco apertado no congelamento ou na fase ativa se perdia. Corrigido na nuvem (`GuardaOSoco`); falta compilar e
+  repetir o teste no PC.
+- Em aberto: baixar o `GravidadeNoAr` do `BP_Boneco` de 5 para 3. O comando foi interrompido no meio e o PC não
+  reconectou: conferir o valor gravado no `BP_Boneco` e no `BP_Long` (pulo 1600 e gravidade 5) antes de seguir.
+- As fotos ainda não provam que as montagens aparecem (o `DefaultSlot` do ABP): olhar de perto.

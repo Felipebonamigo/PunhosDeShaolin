@@ -62,6 +62,11 @@ EFaseDoGolpe FaseNoTempo(const FGolpe& Golpe, float Tempo);
 // é o que faz o combo ser recompensa, não botão apertado.
 bool PodeEmendar(const FGolpe& Golpe, float Tempo, bool Acertou);
 
+// O soco apertado um pouco cedo fica guardado e emenda quando a recuperação chega, se o golpe acertou. O tempo é o do
+// golpe, que quase para no congelamento de acerto: é ali que o jogador aperta, e o aperto se perdia (PC-03).
+constexpr float TempoDoSocoGuardado = 0.15f;   // s antes da recuperação
+bool GuardaOSoco(const FGolpe& Golpe, float Tempo);
+
 // Cancelar a recuperação de um golpe que acertou num especial, se houver chi.
 // Projétil e giro não se cancelam em especial.
 bool PodeCancelarEmEspecial(const FGolpe& Atual, float Tempo, bool Acertou, int ChiDisponivel, const FGolpe& Especial);

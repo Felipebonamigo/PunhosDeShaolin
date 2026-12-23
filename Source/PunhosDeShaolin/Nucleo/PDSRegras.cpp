@@ -27,6 +27,13 @@ bool PodeEmendar(const FGolpe& Golpe, float Tempo, bool Acertou)
     return !Golpe.Proximo.empty() && Acertou && FaseNoTempo(Golpe, Tempo) == EFaseDoGolpe::Recuperacao;
 }
 
+bool GuardaOSoco(const FGolpe& Golpe, float Tempo)
+{
+    const EFaseDoGolpe Fase = FaseNoTempo(Golpe, Tempo);
+    if (Golpe.Proximo.empty() || (Fase != EFaseDoGolpe::Preparo && Fase != EFaseDoGolpe::Ativo)) return false;
+    return Golpe.Inicio + Golpe.Ativo - Tempo <= TempoDoSocoGuardado;
+}
+
 bool PodeCancelarEmEspecial(const FGolpe& Atual, float Tempo, bool Acertou, int ChiDisponivel, const FGolpe& Especial)
 {
     if (Atual.Tipo != ETipoGolpe::Normal) return false;
