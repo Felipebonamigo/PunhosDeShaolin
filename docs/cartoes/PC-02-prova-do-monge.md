@@ -58,4 +58,15 @@ a variedade do cenário, não a luz. Nenhum sistema de luta novo passa na frente
   animação, luz) vira a proposta do que comprar, com preço em reais.
 
 ## Diário
-(o PC escreve aqui)
+### 23/12/2026: a luz e o pátio (o Claude no PC)
+- `Tools/montar-pc02-patio.py` rodou. Corrigido: pinos do ruído; texturas virtuais; lua de 1,5 para 5 lux; lanternas de
+  900 para 320 lm, varanda de 350 para 90, braseiro de 2600 para 750; papel e brasa bem menos brilhantes.
+- Pedra escaneada do City Sample da Epic, que já estava no PC, no acervo do Detonauto: chão de laje rachada com
+  poças e calcário nas paredes, medida pelo mundo (os blocos esticados não esticam a textura).
+- O templo ganhou forma por script: degraus em pedras soltas, fiadas, porta de almofadas com cravos, janelas de
+  treliça acesas, colunas com base, lanternas de papel e muros dos lados. A labareda é um material próprio.
+- Tempo de quadro a 1920×1080 na RTX 4070 Ti, com o Manny: média 5,9 ms, 1% pior 8,0 ms (meta 16,6).
+- `Tools/gravar-pc02.py` mede e joga o roteiro. Vídeo da etapa: `docs/img/pc-02/patio-noite.mp4` (ainda com o Manny).
+- Duas sessões não abrem a Unreal ao mesmo tempo que uma compila: o editor espera calado no começo do log.
+- **Falta:** o Long em MetaHuman. O PC não tem o "MetaHuman Creator Core Data" (opção da UE 5.8 no Epic Games
+  Launcher), sem o qual não há textura de pele nem roupa. Depois: guarda de verdade e o vídeo final `long-patio.mp4`.
