@@ -150,3 +150,11 @@ se quiser, o executável de teste para jogar.
 - **Falta para fechar:** o Felipe jogar no controle e dizer se o congelamento, o tremor e o pulo estão gostosos (o
   script não sente isso). Se aprovar a gravidade 3, levar o valor aos inimigos: o padrão do C++ ainda é 5, e com ele o
   chute aéreo não alcança.
+
+### 23/12/2026: aprovado pelo Felipe
+- O Felipe aprovou o peso do golpe e o pulo.
+- `GravidadeNoAr` 5 → 3 em `APDSInimigo` e `APDSBonecoDeTreino` (no construtor); o monge lançado continua com 5.
+  O teste no Play ganhou essa conferência: 2 falhas antes da mudança, 0 depois, em 20 conferências.
+- Fica para as animações do monge: o movimento de raiz dos ataques e o IK dos pés; as poses são provisórias.
+
+FECHADO

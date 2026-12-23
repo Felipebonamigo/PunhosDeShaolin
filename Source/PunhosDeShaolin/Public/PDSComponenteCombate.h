@@ -225,6 +225,7 @@ public:
 
     // Multiplicador da gravidade enquanto o lutador voa depois de um golpe. O protótipo usava gravidade de ~5 g:
     // é o que faz o lançamento subir rápido e cair rápido, e o malabarismo caber na tela.
+    // Os inimigos e o boneco de treino usam 3 (no construtor deles).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso", meta = (ClampMin = "0.5"))
     float GravidadeNoAr = 5.f;
 

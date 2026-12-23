@@ -58,6 +58,9 @@ um agarrão que se solta sozinho e uma finalização (provisória) num Sombra to
 - Vídeo, linhas em `docs/licencas.csv` e diário com os valores ajustados.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
+## Nota (23/12/2026)
+- Os inimigos agora voam com gravidade 3, não 5 (PC-03): o arremesso vai mais longe. Conferir a distância jogando.
+
 ## Fica para depois
 - A finalização de verdade (câmera, câmera lenta, golpe próprio de cada monge, opção de desligar o sangue).
 - O inimigo agarrando o jogador (no protótipo não existe).

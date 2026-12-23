@@ -2,10 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
-## 23/12/2026: PC-03 no PC, o primeiro soco se vê (falta o Felipe jogar)
+## 23/12/2026: PC-03 FECHADO, o primeiro soco aprovado pelo Felipe
 - Vídeo em `docs/img/pc-03/primeiro-soco.mp4`. Teste no Play por script: 17 conferências, 0 falhas. Núcleo: 5600.
 - Poses por estado e punho no tempo do acerto no componente de combate; tremor de acerto; chute aéreo alcança o
-  lançado com `GravidadeNoAr` 3 e o analógico para a frente. Próximo: o Felipe no controle. Diário no cartão.
+  lançado com `GravidadeNoAr` 3 e o analógico para a frente. Diário no cartão.
+- O Felipe aprovou o peso do golpe e o pulo. A gravidade 3 no voo foi para os inimigos (`APDSInimigo`); o monge
+  segue com 5. Próximo na ordem do `CAMINHO.md`: PC-02, a prova do monge.
 
 ## 22/12/2026: PC-01 no PC, a ponte compila na Unreal 5.8
 - Primeira compilação de verdade: o Claude rodou o PC-01 no PC do Felipe. Núcleo no `cl`: 5585, 0 falhas.

@@ -47,6 +47,7 @@ Pátio, ele quica e volta para o combo; Shen pula, crava um inimigo no ar e o pe
 - Vídeo e diário.
 
 ## Notas da revisão (09/12/2026)
+- 23/12/2026: os inimigos agora voam com gravidade 3, não 5 (PC-03). O quique sobe mais e dura mais: conferir a altura.
 - O terceiro soco não chegava aos 4,5 m/s: o limite caiu para 3 m/s; a volta subia só 15 cm (gravidade do voo é 5
   g) e virava Caído na hora: agora sobe 750 cm/s, como o malabarismo, e volta com 60%.
 - A parede é achada por uma esfera do tamanho do lutador (pega a batida de lado) e com a velocidade do quadro

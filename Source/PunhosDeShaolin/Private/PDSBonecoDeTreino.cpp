@@ -19,6 +19,8 @@ APDSBonecoDeTreino::APDSBonecoDeTreino()
     Combate->Lutador = TEXT("sombra");
     Combate->Lado = EPDSLado::Inimigo;
     Combate->VidaMaxima = 100.f;
+    // Voa mais devagar que o monge (5): é o que deixa o chute aéreo alcançar o lançado (PC-03, aprovado em 23/12/2026).
+    Combate->GravidadeNoAr = 3.f;
 }
 
 void APDSBonecoDeTreino::BeginPlay()

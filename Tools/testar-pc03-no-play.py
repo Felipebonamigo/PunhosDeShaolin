@@ -128,6 +128,10 @@ def vereditos():
         perto = [a for q, a in estado["punho"].items() if abs(q - quando) < 0.035]
         conferir("no acerto do soco %d o punho está esticado (60 cm ou mais)" % (i + 1), max(perto) >= 60,
                  "%.0f cm" % max(perto))
+    # O chute aéreo só alcança o lançado com a gravidade 3 (aprovada em 23/12/2026); o monge continua com 5.
+    for classe, certa in ((unreal.PDSInimigo, 3.0), (unreal.PDSBonecoDeTreino, 3.0), (unreal.PDSLutador, 5.0)):
+        g = unreal.get_default_object(classe).get_editor_property("combate").get_editor_property("gravidade_no_ar")
+        conferir("a gravidade no voo de %s é %.0f" % (classe.__name__, certa), g == certa, g)
     conferir("a câmera treme no acerto", estado["tremor"] > 0.05, "%.2f graus" % estado["tremor"])
     log("RESULTADO: %d falha(s)" % estado["falhas"])
 
