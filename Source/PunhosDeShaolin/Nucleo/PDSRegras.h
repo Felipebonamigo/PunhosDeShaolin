@@ -67,6 +67,11 @@ bool PodeEmendar(const FGolpe& Golpe, float Tempo, bool Acertou);
 constexpr float TempoDoSocoGuardado = 0.15f;   // s antes da recuperação
 bool GuardaOSoco(const FGolpe& Golpe, float Tempo);
 
+// O ritmo da montagem do golpe, para o punho chegar quando o dano entra. `InstanteDoAcerto` é a fração (0 a 1) da
+// montagem em que o punho está esticado: até ali ela cabe no Inicio da tabela; dali em diante, no resto do Total.
+// Fora de (0, 1), ou num golpe sem preparo, o ritmo é um só. `Duracao` é a da montagem, em segundos.
+float RitmoDaMontagem(const FGolpe& Golpe, float Duracao, float InstanteDoAcerto, bool AntesDoAcerto);
+
 // Cancelar a recuperação de um golpe que acertou num especial, se houver chi.
 // Projétil e giro não se cancelam em especial.
 bool PodeCancelarEmEspecial(const FGolpe& Atual, float Tempo, bool Acertou, int ChiDisponivel, const FGolpe& Especial);

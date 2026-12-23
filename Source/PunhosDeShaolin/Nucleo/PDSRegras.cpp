@@ -34,6 +34,15 @@ bool GuardaOSoco(const FGolpe& Golpe, float Tempo)
     return Golpe.Inicio + Golpe.Ativo - Tempo <= TempoDoSocoGuardado;
 }
 
+float RitmoDaMontagem(const FGolpe& Golpe, float Duracao, float InstanteDoAcerto, bool AntesDoAcerto)
+{
+    if (Duracao <= 0.f || Golpe.Total <= 0.f) return 1.f;
+    const bool TemInstante = InstanteDoAcerto > 0.f && InstanteDoAcerto < 1.f;
+    if (!TemInstante || Golpe.Inicio <= 0.f || Golpe.Total <= Golpe.Inicio) return Duracao / Golpe.Total;
+    return AntesDoAcerto ? Duracao * InstanteDoAcerto / Golpe.Inicio
+                         : Duracao * (1.f - InstanteDoAcerto) / (Golpe.Total - Golpe.Inicio);
+}
+
 bool PodeCancelarEmEspecial(const FGolpe& Atual, float Tempo, bool Acertou, int ChiDisponivel, const FGolpe& Especial)
 {
     if (Atual.Tipo != ETipoGolpe::Normal) return false;

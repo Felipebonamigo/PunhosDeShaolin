@@ -3,6 +3,7 @@
 #include "PDSCaminhoDoMestre.h"
 
 #include "PunhosDeShaolin.h"
+#include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Camera/CameraShakeBase.h"
 #include "CollisionQueryParams.h"
@@ -269,6 +270,7 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
     bFicouTonto = bFicouTonto || Novo == EPDSEstado::Tonto;
+    TocarPose();
     // Levantar o companheiro é de quem segura o agarrar parado: golpear, apanhar ou defender larga o botão.
     if (Novo != EPDSEstado::Livre)
     {
@@ -751,6 +753,10 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     if (Montagem && *Montagem)
     {
         TocarMontagem(*Montagem, GolpeAtual.Total);
+        MontagemDoGolpe = *Montagem;
+        InstanteDoGolpe = InstanteDoAcerto.FindRef(Golpe);
+        bRitmoDoPreparo = InstanteDoGolpe > 0.f;
+        if (bRitmoDoPreparo) { AjustarRitmoDoGolpe(true); }
     }
     else
     {
@@ -890,6 +896,7 @@ void UPDSComponenteCombate::InterromperGolpe()
     }
     bTemGolpe = false;
     bSocoGuardado = false;
+    bRitmoDoPreparo = false;
     TempoNoGolpe = 0.f;
     AtingidosNoTique.Reset();
     VasosNoGolpe.Reset();
@@ -906,6 +913,40 @@ void UPDSComponenteCombate::TocarMontagem(UAnimMontage* Montagem, float Duracao)
     const float Comprimento = Montagem->GetPlayLength();
     const float Velocidade = (Duracao > UE_KINDA_SMALL_NUMBER && Comprimento > UE_KINDA_SMALL_NUMBER) ? Comprimento / Duracao : 1.f;
     Personagem->PlayAnimMontage(Montagem, Velocidade);
+}
+
+void UPDSComponenteCombate::AjustarRitmoDoGolpe(bool bAntesDoAcerto)
+{
+    const ACharacter* Personagem = GetPersonagem();
+    UAnimInstance* Animacao = Personagem && Personagem->GetMesh() ? Personagem->GetMesh()->GetAnimInstance() : nullptr;
+    if (Animacao && MontagemDoGolpe)
+    {
+        Animacao->Montage_SetPlayRate(MontagemDoGolpe,
+            RitmoDaMontagem(GolpeAtual, MontagemDoGolpe->GetPlayLength(), InstanteDoGolpe, bAntesDoAcerto));
+    }
+}
+
+void UPDSComponenteCombate::TocarPose()
+{
+    const FPDSPose* Pose = Poses.Find(Estado);
+    if (!PoseAtual && !(Pose && Pose->Montagem))
+    {
+        return;
+    }
+    const ACharacter* Personagem = GetPersonagem();
+    UAnimInstance* Animacao = Personagem && Personagem->GetMesh() ? Personagem->GetMesh()->GetAnimInstance() : nullptr;
+    if (!Animacao)
+    {
+        return;
+    }
+    if (Pose && Pose->Montagem)
+    {
+        PoseAtual = Pose->Montagem;
+        Animacao->Montage_Play(PoseAtual, Pose->Ritmo);
+        return;
+    }
+    Animacao->Montage_Stop(PoseAtual->BlendOut.GetBlendTime(), PoseAtual);
+    PoseAtual = nullptr;
 }
 
 // ── Tique ────────────────────────────────────────────────────────────────────────────────
@@ -975,6 +1016,11 @@ void UPDSComponenteCombate::AtualizarGolpe(float DeltaTime)
     }
     TempoNoGolpe += DeltaTime;
     const EFaseDoGolpe Fase = FaseNoTempo(GolpeAtual, TempoNoGolpe);
+    if (bRitmoDoPreparo && Fase != EFaseDoGolpe::Preparo)
+    {
+        bRitmoDoPreparo = false;
+        AjustarRitmoDoGolpe(false);
+    }
 
     // Projétil: sai uma vez, na hora do "Inicio". O projétil não tem fase ativa (Ativo = 0 na tabela).
     if (GolpeAtual.Tipo == ETipoGolpe::Projetil && !bDisparouNoGolpe && TempoNoGolpe >= GolpeAtual.Inicio)

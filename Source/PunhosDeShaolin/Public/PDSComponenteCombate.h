@@ -44,6 +44,20 @@ class UCameraShakeBase;
 class USoundBase;
 class UCharacterMovementComponent;
 
+// A pose de um estado do combate (no ar, caído, levantando, tonto, em guarda): a montagem e como tocá-la.
+USTRUCT(BlueprintType)
+struct FPDSPose
+{
+    GENERATED_BODY()
+
+    // Desligue o "Enable Auto Blend Out" nela para segurar o último quadro enquanto o estado durar.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
+    TObjectPtr<UAnimMontage> Montagem = nullptr;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose", meta = (ClampMin = "0.01"))
+    float Ritmo = 1.f;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoAcertar, AActor*, Alvo, float, Dano, EPDSReacao, Reacao, FVector, Local);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FPDSAoReceber, AActor*, Origem, float, Dano, EPDSReacao, Reacao, float, VidaRestante);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoIniciarGolpe, FName, Golpe, bool, Especial);
@@ -129,6 +143,16 @@ public:
     // Golpe sem montagem funciona do mesmo jeito (o acerto sai na hora da tabela), só não se vê.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TMap<FName, TObjectPtr<UAnimMontage>> Montagens;
+
+    // Em que fração (0 a 1) da montagem do golpe o punho está esticado: o ritmo muda ali para ele chegar quando o dano
+    // entra (o "Inicio" da tabela). Golpe fora da lista toca num ritmo só.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TMap<FName, float> InstanteDoAcerto;
+
+    // A pose de cada estado, tocada ao entrar nele e tirada ao sair. Estado fora da lista fica com o ABP. É o lugar das
+    // poses do PC-03, em vez de um grafo de estados no ABP: vale para qualquer ABP que tenha o DefaultSlot.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TMap<EPDSEstado, FPDSPose> Poses;
 
     // Reações: montagens tocadas ao apanhar (sem montagem, só o corpo é empurrado).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
@@ -713,6 +737,8 @@ private:
     void AtualizarCorpo();
     void InterromperGolpe();
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
+    void AjustarRitmoDoGolpe(bool bAntesDoAcerto);
+    void TocarPose();
 
     // Agarrão e finalização (PDSComponenteCombateAgarrao.cpp).
     // s até a joelhada em curso acabar: martelar o chute não encavala joelhadas (no tempo do lutador, congelamento junto).
@@ -770,6 +796,13 @@ private:
     bool bTemGolpe = false;
     float TempoNoGolpe = 0.f;
     bool bAcertouNoGolpe = false;
+    // A montagem do golpe em curso (só com InstanteDoAcerto) e se ela ainda está no ritmo do preparo.
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimMontage> MontagemDoGolpe = nullptr;
+    float InstanteDoGolpe = 0.f;
+    bool bRitmoDoPreparo = false;
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimMontage> PoseAtual = nullptr;
     bool bSocoGuardado = false;      // soco apertado cedo, à espera da recuperação (GuardaOSoco)
     int32 NumeroDoGolpe = 0;
     bool bDisparouNoGolpe = false;

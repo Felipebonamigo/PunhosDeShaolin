@@ -141,6 +141,25 @@ void SequenciaSoEmendaQuemAcertou()
     CONFERIR(GuardaOSoco(Lento, Lento.Inicio + Lento.Ativo - 0.14f));
 }
 
+void RitmoDaMontagemNoAcerto()
+{
+    CasoAtual = "ritmo da montagem";
+    auto Perto = [](float A, float B) { return std::fabs(A - B) < 1e-3f; };
+    FGolpe G; G.Inicio = 0.1f; G.Ativo = 0.1f; G.Total = 0.5f;
+    // Montagem de 1 s em que o punho chega aos 40%: 0,4 s cabem no preparo e 0,6 s no resto.
+    const float Antes = RitmoDaMontagem(G, 1.f, 0.4f, true);
+    const float Depois = RitmoDaMontagem(G, 1.f, 0.4f, false);
+    CONFERIR(Perto(Antes * G.Inicio, 0.4f));
+    CONFERIR(Perto(Depois * (G.Total - G.Inicio), 0.6f));
+    // Sem o instante do acerto, o ritmo é um só e a montagem dura o Total.
+    CONFERIR(Perto(RitmoDaMontagem(G, 1.f, 0.f, true), 2.f) && Perto(RitmoDaMontagem(G, 1.f, 0.f, false), 2.f));
+    CONFERIR(Perto(RitmoDaMontagem(G, 1.f, 1.f, true), 2.f));
+    // Golpe sem preparo ou tabela vazia: nunca divide por zero.
+    FGolpe SemPreparo = G; SemPreparo.Inicio = 0.f;
+    CONFERIR(Perto(RitmoDaMontagem(SemPreparo, 1.f, 0.4f, true), 2.f));
+    CONFERIR(Perto(RitmoDaMontagem(FGolpe(), 1.f, 0.4f, true), 1.f));
+}
+
 void CancelarEmEspecial()
 {
     CasoAtual = "cancelar em especial";
@@ -6276,6 +6295,7 @@ int main()
     IdsSemCaixa();
     FasesDoGolpe();
     SequenciaSoEmendaQuemAcertou();
+    RitmoDaMontagemNoAcerto();
     CancelarEmEspecial();
     Defesa();
     DificuldadeSoMexeNoDanoDoInimigo();
