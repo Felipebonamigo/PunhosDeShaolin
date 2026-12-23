@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 23/12/2026: PC-02 preparado na nuvem, com prioridade para o visual
+- O Felipe aprovou fazer o PC-02 antes de qualquer outro sistema de luta: luz, névoa e pedra molhada primeiro.
+- `Tools/montar-pc02-patio.py` monta o pátio noturno em blocos, com a luz final. Falta a primeira rodada no PC.
+- O MetaHuman do Long precisa da conta da Epic aberta no editor (só o Felipe entra).
+
 ## 23/12/2026: PC-03 FECHADO, o primeiro soco aprovado pelo Felipe
 - Vídeo em `docs/img/pc-03/primeiro-soco.mp4`. Teste no Play por script: 17 conferências, 0 falhas. Núcleo: 5600.
 - Poses por estado e punho no tempo do acerto no componente de combate; tremor de acerto; chute aéreo alcança o

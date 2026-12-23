@@ -12,6 +12,32 @@ pedaço de pátio de templo à noite, com luz de lanterna e fogo.
 - Nada licenciado no Git; migrar para `Content/` só o que a cena usa, nunca o pacote inteiro.
 - Imagem no alvo do projeto: SM6, Lumen, sombras virtuais. Sem truque que não vá para o jogo.
 
+## Prioridade (23/12/2026, aprovada pelo Felipe)
+Luz, névoa e pedra molhada primeiro: é o que mais muda a imagem, e é grátis. Se o tempo apertar, o que se corta é
+a variedade do cenário, não a luz. Nenhum sistema de luta novo passa na frente deste cartão.
+
+## O que a nuvem já escreveu (rodar e ajustar, não refazer)
+- `Tools/montar-pc02-patio.py` monta o `L_PatioNoite`: lua em contraluz, névoa volumétrica, duas lanternas na escada,
+  quatro na varanda, braseiro, exposição quase travada, chão de lajes com poças, escadaria e templo em blocos, e o
+  `BP_Long` com a câmera mais baixa. **Nunca rodou na Unreal:** foi escrito sem ela. Cada propriedade que a 5.8
+  recusar vira um aviso `[PC-02]` no log; corrigir no script.
+- Os blocos (etiqueta `PC02_Trocar`) só dão escala e composição, e saem quando entrar o kit. As luzes (`PC02_Luz`)
+  ficam.
+- **Ordem sugerida:** rodar o script e acertar a luz com os blocos e o Manny (1 h); kit escaneado no lugar dos
+  blocos (1 h); Long em MetaHuman (1 h 30); vídeo e medida (30 min).
+- **Fotografar a cada etapa** com a câmera do jogo e comparar com a anterior. O que olhar:
+  - o corpo se separa do fundo pela contraluz, mesmo parado no escuro;
+  - o fogo aparece refletido nas poças, e só nelas (chão todo espelhado parece plástico);
+  - há preto de verdade na imagem, e a chama não vira mancha branca;
+  - a névoa mostra o facho das lanternas sem lavar o templo.
+- **MetaHuman por script:** a 5.8 traz exemplos em
+  `Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples/` (`example_create_asset.py`,
+  `example_auto_rig.py`, `example_download_textures.py`, `example_add_clothing.py`, `example_assembly.py`). O rig e as
+  texturas saem da nuvem da Epic: o editor precisa estar com a conta da Epic aberta, e só o Felipe pode entrar nela.
+  Pedir isso no começo e seguir na luz enquanto espera.
+- As texturas do kit chegam secas: nas pedras do chão, repetir a ideia do `M_PC02_PedraMolhada` (nas poças,
+  escurecer a cor e baixar a aspereza para perto de 0,06).
+
 ## Passos
 1. **Long:** criar no MetaHuman Creator um homem jovem do leste asiático, magro e atlético, cabeça raspada, rosto
    marcado de treino (ver `docs/biblia.md`, seção 5). Roupa provisória de monge: a mais próxima do kit de roupas
