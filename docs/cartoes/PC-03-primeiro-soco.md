@@ -119,3 +119,34 @@ se quiser, o executável de teste para jogar.
 - Em aberto: baixar o `GravidadeNoAr` do `BP_Boneco` de 5 para 3. O comando foi interrompido no meio e o PC não
   reconectou: conferir o valor gravado no `BP_Boneco` e no `BP_Long` (pulo 1600 e gravidade 5) antes de seguir.
 - As fotos ainda não provam que as montagens aparecem (o `DefaultSlot` do ABP): olhar de perto.
+
+### 23/12/2026: poses, tempo do punho, tremor e vídeo (o Claude no PC, sessão local)
+- Nenhum editor tinha sobrado aberto. Valores salvos: `BP_Long` com pulo 1600 e gravidade 5; `BP_Boneco` com
+  `GravidadeNoAr` 3 (o comando interrompido tinha gravado).
+- `GuardaOSoco` compilado e conferido: a sequência emenda com o aperto cedo.
+- `Tools/testar-pc03-no-play.py` agora aperta as ações do `IMC_Luta` (o caminho do controle), roda em passo fixo de
+  60 fps e dá o veredito sozinho: 17 conferências, 0 falhas, uns 40 s. As medidas de 22/12 saíram com o editor a 3
+  quadros por segundo e sem o analógico.
+- Chute aéreo depois do soco 3, medido com o Long pulando 0,05, 0,15 e 0,25 s depois de ficar livre:
+  - `GravidadeNoAr` 5: não pega. Com 3 e o analógico para o boneco: pega nos três atrasos, e ainda crava no chão;
+  - com 3 e sem o analógico: não pega;
+  - `Recuo` do soco 3 em 250 pegava até sem o analógico, mas ficaria abaixo dos 300 cm/s do quique na parede
+    (`VelocidadeParaQuicar`) e o soco 3 deixaria de quicar. Ficou em 350: `Data/Golpes.csv` não mudou.
+- Valores mudados (antes → depois): `BP_Long` pulo 700 → 1600 e gravidade 1 → 5; `BP_Boneco` `GravidadeNoAr` 5 → 3;
+  entrada das montagens dos golpes 0,25 → 0,03 s e saída 0,25 → 0,12 s.
+- O soco não aparecia: a mistura de entrada era quase o golpe inteiro, e o punho estava a 21 cm do corpo quando o
+  dano entrava. O ritmo da montagem agora muda no acerto (`InstanteDoAcerto` no combate, `RitmoDaMontagem` no núcleo):
+  89, 63 e 120 cm nos três socos.
+- Poses por estado: em vez do grafo no ABP, o mapa `Poses` do combate toca uma montagem por estado (serve a qualquer
+  ABP com o `DefaultSlot`, que o `ABP_Unarmed` tem). O modelo da Unreal não tem ninguém deitado, então
+  `Tools/montar-pc03-poses.py` gera no ar, caído, levantando e tonto; a guarda é a mira do fuzil. Tudo provisório.
+- `BP_TremorAcerto`: onda de 0,15 s. Na engine o multiplicador de rotação nasce em 0; precisa ligar.
+- Os ataques do modelo têm movimento de raiz: o Long anda no soco mesmo com `Avanco` 0 na tabela. Rever com as
+  animações do monge. O IK dos pés do ABP também segura no chão qualquer chute dado em pé.
+- Núcleo no `cl` (o PC não tem `g++`): 5600 conferências, 0 falhas. Conferidor da ponte: 0 erros.
+- Vídeo: `docs/img/pc-03/primeiro-soco.mp4` (28 s, 1920×1080, 60 fps), gravado com `Tools/gravar-pc03.py`; o fim é em
+  câmera lenta.
+- Na diversão e no visual: o soco agora se vê acertar, e quem cai fica no chão em vez de em pé.
+- **Falta para fechar:** o Felipe jogar no controle e dizer se o congelamento, o tremor e o pulo estão gostosos (o
+  script não sente isso). Se aprovar a gravidade 3, levar o valor aos inimigos: o padrão do C++ ainda é 5, e com ele o
+  chute aéreo não alcança.
