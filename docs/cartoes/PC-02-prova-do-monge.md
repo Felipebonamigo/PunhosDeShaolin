@@ -70,3 +70,5 @@ a variedade do cenário, não a luz. Nenhum sistema de luta novo passa na frente
 - Duas sessões não abrem a Unreal ao mesmo tempo que uma compila: o editor espera calado no começo do log.
 - **Falta:** o Long em MetaHuman. O PC não tem o "MetaHuman Creator Core Data" (opção da UE 5.8 no Epic Games
   Launcher), sem o qual não há textura de pele nem roupa. Depois: guarda de verdade e o vídeo final `long-patio.mp4`.
+- O Launcher só instala o Core Data (4,967 GB) junto com a Unreal 5.8.4. O Felipe aprovou; está pausado em 4% até a
+  sessão do Detonauto fechar a Unreal. Depois: recompilar, `Tools/testar-pc03-no-play.py` de novo e o Long.
