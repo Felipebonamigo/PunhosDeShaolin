@@ -5,9 +5,9 @@ name: Núcleo
 
 on:
   push:
-    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', '.github/workflows/nucleo.yml']
+    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', 'docs/licencas.csv', '.github/workflows/nucleo.yml']
   pull_request:
-    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', '.github/workflows/nucleo.yml']
+    paths: ['Source/**', 'Tests/Nucleo/**', 'Data/**', 'Tools/**', 'docs/cartoes/**', 'docs/licencas.csv', '.github/workflows/nucleo.yml']
 
 jobs:
   testes:
