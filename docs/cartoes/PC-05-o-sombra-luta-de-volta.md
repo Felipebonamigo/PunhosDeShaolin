@@ -82,6 +82,9 @@ se quiser, o executável de teste para jogar.
 - O golpe do Long sai para onde o corpo está virado: quem só toca no analógico soca para o lado errado. Ver, com o
   Felipe no controle, se o golpe deve virar sozinho para o inimigo mais perto.
 - Na diversão e no visual: agora há perigo pelas costas, e o vulto escuro contra o fogo já parece o jogo.
-- **Falta para fechar:** o Sopro não aparece no vídeo (o robô não chegou a soltá-lo) e o quadro com ele não foi medido:
-  as duas coisas vão no PC-04, com a chama de verdade. E o Felipe jogar, para dizer se está tensa e justa (passo 5) e
-  se o andar combina com a velocidade (passo 4).
+- O Sopro na luta e o quadro com ele foram vistos e medidos no PC-04 (6,6 ms por quadro com 3 Sopros no ar).
+- **Aprovado pelo Felipe em 24/12/2026, pelo vídeo.** Ele ainda não jogou: ver, com o controle na mão, se a luta está
+  tensa e justa (passo 5), se o andar combina com a velocidade (passo 4) e se o golpe deve virar para o inimigo.
+- Fica para depois, sem segurar o cartão: o corpo da Sombra com capuz e faixa, no lugar do Manny.
+
+FECHADO

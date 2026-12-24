@@ -7,9 +7,9 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - 6,6 ms por quadro com 3 Sopros no ar (um quadro lento no disparo). Falta ouvir os sons.
 - Próximo: PC-06, o agarrão (montagem e teste escritos, ainda não rodados na Unreal).
 
-## 24/12/2026: PC-05 no PC, três Sombras cercam o Long
+## 24/12/2026: PC-05 FECHADO, três Sombras cercam o Long, aprovado pelo Felipe
 - Vídeo em `docs/img/pc-05/sombra-luta-de-volta.mp4`, jogado por um robô. Teste no Play por script: 0 falhas.
-- 9 ms por quadro com 3 Sombras. Falta o Felipe aprovar. Diário no cartão.
+- 9 ms por quadro com 3 Sombras. Falta o Felipe jogar no controle. Diário no cartão.
 
 ## 24/12/2026: cooperativo só local, com a porta aberta para o online
 - Decisão do Felipe. Regras para o código novo e o que mudaria no dia: `docs/online-depois.md`. Nenhum código mudou.
