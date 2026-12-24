@@ -16,6 +16,7 @@
 #include "PDSDesempenho.h"
 #include "PDSDesenhosDeBotao.h"
 #include "PDSGravacao.h"
+#include "PDSHabilidades.h"
 #include "PDSCreditos.h"
 #include "PDSEscolherFase.h"
 #include "PDSEstatisticas.h"
@@ -585,6 +586,37 @@ public:
     // O que as melhorias compradas dão a um monge (o diretor aplica ao nascer).
     PDS::Regras::FBonusDoMonge BonusDoMonge(FName Monge) const;
 
+    // ── A árvore de habilidades (Nucleo/PDSHabilidades.h): no santuário, cada jogador escolhe uma de duas ──────
+    // Jogador conta de 0, como no resto desta classe. As opções dele num santuário (1 a 3), na ordem da tabela.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    TArray<FName> GetHabilidadesDoSantuario(int32 Jogador, int32 Santuario) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    FText GetNomeDaHabilidade(FName Habilidade) const;
+
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    FText GetDescricaoDaHabilidade(FName Habilidade) const;
+
+    // brasa, punhos, montanha ou vento: a coluna e a cor na tela.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    FName GetLadoDaHabilidade(FName Habilidade) const;
+
+    // Vazio se ainda não escolheu.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    FName GetHabilidadeEscolhida(int32 Jogador, int32 Santuario) const;
+
+    // Quantos santuários já abriram: no santuário depois da fase N, N; durante a fase N, N - 1.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    int32 GetSantuariosAbertos() const;
+
+    // Escolhe (ou troca) e grava. Falso se a habilidade é de outro monge ou de um santuário que não abriu.
+    UFUNCTION(BlueprintCallable, Category = "Jogo|Habilidades")
+    bool EscolherHabilidade(int32 Jogador, FName Habilidade);
+
+    // Vale agora, para este jogador, nesta fase? Nas arenas e nos desafios, nunca: o recorde mede a mão.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
+    bool TemHabilidade(int32 Jogador, FName Habilidade) const;
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Fases")
     int32 GetFaseAtual() const { return FaseAtual; }
 
@@ -952,6 +984,7 @@ private:
     bool bMudo = false;
     // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
     std::vector<PDS::Regras::FMelhoria> Melhorias;
+    std::vector<PDS::Regras::FHabilidade> Habilidades;
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;

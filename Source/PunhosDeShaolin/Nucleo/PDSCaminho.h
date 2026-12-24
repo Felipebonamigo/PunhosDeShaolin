@@ -53,13 +53,28 @@ struct FNivelComprado
     int Nivel = 0;
 };
 
+constexpr int NumeroDeSantuarios = 3;       // um depois de cada fase, menos a última
+
+// O que um jogador escolheu num santuário (a árvore: PDSHabilidades.h).
+struct FHabilidadeEscolhida
+{
+    int Jogador = 0;                // 1 a MaximoDeJogadores
+    std::string Monge;
+    int Santuario = 0;              // 1 a NumeroDeSantuarios
+    std::string Habilidade;
+};
+
 struct FCaminho
 {
     long long Finalizados = 0;
     long long Poupados = 0;
     long long Experiencia = 0;      // o caixa do grupo, ainda não gasto
     std::vector<FNivelComprado> Niveis;
+    std::vector<FHabilidadeEscolhida> Habilidades;
 };
+
+// Guarda a escolha por cima da que este jogador tinha, com este monge, neste santuário.
+void GuardarHabilidade(FCaminho& Caminho, const FHabilidadeEscolhida& Escolha);
 
 void RegistrarDestino(FCaminho& Caminho, EDestino Destino);
 EFinal FinalDaHistoria(const FCaminho& Caminho);
@@ -84,7 +99,7 @@ struct FBonusDoMonge
 FBonusDoMonge BonusDoMonge(const FCaminho& Caminho, const std::vector<FMelhoria>& Todas, const std::string& Monge);
 
 // Lê e escreve as linhas do caminho no progresso ("finalizados=", "poupados=", "experiencia=",
-// "melhoria.<monge>.<id>=<nível>"). Falso se a chave não é do caminho.
+// "melhoria.<monge>.<id>=<nível>", "habilidade.<jogador>.<monge>.<santuario>=<id>"). Falso se a chave não é do caminho.
 bool LerLinhaDoCaminho(FCaminho& Caminho, const std::string& Chave, const std::string& Valor);
 std::string EscreverCaminho(const FCaminho& Caminho);
 

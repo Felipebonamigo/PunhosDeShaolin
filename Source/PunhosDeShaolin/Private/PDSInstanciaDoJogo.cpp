@@ -222,6 +222,22 @@ void UPDSInstanciaDoJogo::Init()
         UE_LOG(LogPunhos, Error, TEXT("Melhorias.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
 
+    // A árvore de habilidades.
+    FString TextoDasHabilidades;
+    Erros.clear();
+    if (PDSCarregarTabela(TextoDasHabilidades, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Habilidades.csv"))))
+    {
+        Habilidades = LerHabilidades(std::string(TCHAR_TO_UTF8(*TextoDasHabilidades)), Erros);
+    }
+    else
+    {
+        Erros.push_back("não consegui ler Data/Habilidades.csv: o santuário fica sem habilidades");
+    }
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Habilidades.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
+
     // As conquistas.
     FString TextoDasConquistas;
     std::vector<std::string> ErrosDasConquistas;
@@ -2725,6 +2741,69 @@ bool UPDSInstanciaDoJogo::ComprarMelhoria(FName Monge, FName Melhoria)
 FBonusDoMonge UPDSInstanciaDoJogo::BonusDoMonge(FName Monge) const
 {
     return PDS::Regras::BonusDoMonge(Progresso.Caminho, Melhorias, ParaTexto(Monge));
+}
+
+TArray<FName> UPDSInstanciaDoJogo::GetHabilidadesDoSantuario(int32 Jogador, int32 Santuario) const
+{
+    TArray<FName> Ids;
+    for (const FHabilidade* H : HabilidadesDoSantuario(Habilidades, MongeDoJogador(Escolha, NoNucleo(Jogador)), Santuario))
+    {
+        Ids.Add(FName(UTF8_TO_TCHAR(H->Id.c_str())));
+    }
+    return Ids;
+}
+
+FText UPDSInstanciaDoJogo::GetNomeDaHabilidade(FName Habilidade) const
+{
+    const FHabilidade* H = AcharHabilidade(Habilidades, ParaTexto(Habilidade));
+    return H ? FText::FromString(UTF8_TO_TCHAR(H->Nome.c_str())) : FText::GetEmpty();
+}
+
+FText UPDSInstanciaDoJogo::GetDescricaoDaHabilidade(FName Habilidade) const
+{
+    const FHabilidade* H = AcharHabilidade(Habilidades, ParaTexto(Habilidade));
+    return H ? FText::FromString(UTF8_TO_TCHAR(H->Descricao.c_str())) : FText::GetEmpty();
+}
+
+FName UPDSInstanciaDoJogo::GetLadoDaHabilidade(FName Habilidade) const
+{
+    const FHabilidade* H = AcharHabilidade(Habilidades, ParaTexto(Habilidade));
+    return H ? FName(UTF8_TO_TCHAR(H->Lado.c_str())) : NAME_None;
+}
+
+FName UPDSInstanciaDoJogo::GetHabilidadeEscolhida(int32 Jogador, int32 Santuario) const
+{
+    const FHabilidade* H = HabilidadeEscolhida(Progresso.Caminho, Habilidades, NoNucleo(Jogador),
+        MongeDoJogador(Escolha, NoNucleo(Jogador)), Santuario);
+    return H ? FName(UTF8_TO_TCHAR(H->Id.c_str())) : NAME_None;
+}
+
+int32 UPDSInstanciaDoJogo::GetSantuariosAbertos() const
+{
+    if (FaseAtual > UltimaFase)
+    {
+        return 0;   // as arenas não têm santuário (a Sobrevivência é a fase 10 da tabela)
+    }
+    return FMath::Clamp(FaseVencidaAgora > 0 ? FaseVencidaAgora : FaseAtual - 1, 0, NumeroDeSantuarios);
+}
+
+bool UPDSInstanciaDoJogo::EscolherHabilidade(int32 Jogador, FName Habilidade)
+{
+    const FHabilidade* H = AcharHabilidade(Habilidades, ParaTexto(Habilidade));
+    if (!H || !MesmoId(H->Lutador, MongeDoJogador(Escolha, NoNucleo(Jogador)))
+        || !PDS::Regras::EscolherHabilidade(Progresso.Caminho, Habilidades, NoNucleo(Jogador), H->Id, GetSantuariosAbertos()))
+    {
+        return false;
+    }
+    Salvar();
+    return true;
+}
+
+bool UPDSInstanciaDoJogo::TemHabilidade(int32 Jogador, FName Habilidade) const
+{
+    // A Sobrevivência fica de fora pelo número da fase (no núcleo); os dois desafios, também por aqui.
+    return !bDesafioDoDia && !bDesafioDosQuatro && PDS::Regras::TemHabilidade(Progresso.Caminho, Habilidades,
+        NoNucleo(Jogador), MongeDoJogador(Escolha, NoNucleo(Jogador)), ParaTexto(Habilidade), FaseAtual);
 }
 
 bool UPDSInstanciaDoJogo::ConsumirVitoria()

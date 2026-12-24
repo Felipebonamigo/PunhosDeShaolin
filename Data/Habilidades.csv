@@ -1,0 +1,13 @@
+Name,Lutador,Santuario,Lado,Nome,Descricao
+rastroDeBrasa,long,1,brasa,Rastro de Brasa,O Sopro do Dragão deixa um corredor em chamas no chão.
+passoDeCinza,long,1,punhos,Passo de Cinza,"Na esquiva perfeita, some em cinzas e reaparece atrás do inimigo."
+redemoinho,long,2,brasa,Redemoinho,A Garra Flamejante termina num vórtice que puxa todos para perto.
+chuvaDePalmas,long,2,punhos,Chuva de Palmas,"Depois do terceiro soco, segurar o soco solta uma rajada de palmas."
+coroaDeBrasas,long,3,brasa,Coroa de Brasas,A Coluna de Brasa vira um anel de colunas em volta do Long.
+palmaDoSilencio,long,3,punhos,Palma do Silêncio,"Segurar o poder e soltar: o som some, e a onda atravessa a fila inteira."
+raizDePedra,shen,1,montanha,Raiz de Pedra,Aparar no tempo certo prende os pés do inimigo na pedra.
+tempestadeViva,shen,1,vento,Tempestade Viva,O Shen anda durante a Tempestade do Bastão e devolve o que atiram nele.
+muralha,shen,2,montanha,Muralha,"O Racha-Montanha ergue um muro de pedra, e o inimigo quica nele."
+ecoTriplo,shen,2,vento,Eco Triplo,Dois bastões de vento acompanham o Bastão Eco.
+peleDeJade,shen,3,montanha,Pele de Jade,"Segurar o poder cobre o Shen de jade: aguenta três golpes e estoura em volta."
+quedaDoCeu,shen,3,vento,Queda do Céu,"Com o poder no ar, some no alto e desce de bastão, abrindo uma cratera."

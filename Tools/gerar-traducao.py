@@ -49,6 +49,7 @@ COLUNAS = {
     'GolpesDosChefes.csv': ['Nome', 'Texto'],
     'GolpesDosPoderes.csv': ['Nome', 'Texto'],
     'GolpesFinais.csv': ['Nome', 'Descricao'],
+    'Habilidades.csv': ['Nome', 'Descricao'],
     'LegendasDeSom.csv': ['Texto'],
     'ListaDeGolpes.csv': ['Nome', 'Descricao'],
     'Lutadores.csv': ['Nome', 'Titulo'],

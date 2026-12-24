@@ -3,7 +3,7 @@
 Gerado por `Tools/conferir-cartoes.py` a partir da linha "Depende de" e do teto de tempo de cada cartão.
 Não editar à mão: mude os cartões e gere de novo (o CI confere que está em dia).
 
-- 95 cartões; somando os tetos, **330 h 15** de PC. O teto é o máximo, não a previsão.
+- 98 cartões; somando os tetos, **356 h 15** de PC. O teto é o máximo, não a previsão.
 - Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.
 
 ## Até o canto bonito (etapa 1 do plano de produção)
@@ -144,3 +144,6 @@ da fatia vertical, depois o de menor número.
 | 93 | [PC-94](PC-94-luz-e-som-da-torre.md) | a luz, o clima e o som de ambiente da Torre | PC-93 | 6 h | 322 h 15 | a fazer (só arte, sem C++ novo) |
 | 94 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68, PC-88, PC-90, PC-92, PC-94 | 4 h | 326 h 15 | nuvem pronta (textos em rascunho) |
 | 95 | [PC-95](PC-95-textos-em-ingles.md) | o jogo inteiro em inglês | PC-48, PC-81 | 4 h | 330 h 15 | nuvem pronta |
+| 96 | [PC-96](PC-96-tela-da-arvore.md) | a tela da árvore de habilidades no santuário | PC-50 | 2 h | 332 h 15 | nuvem pronta (C++ escrito, não compilado) |
+| 97 | [PC-97](PC-97-habilidades-do-long.md) | as seis habilidades do Long | PC-96, PC-14 | 12 h | 344 h 15 | a fazer |
+| 98 | [PC-98](PC-98-habilidades-do-shen.md) | as seis habilidades do Shen | PC-96, PC-14 | 12 h | 356 h 15 | a fazer |

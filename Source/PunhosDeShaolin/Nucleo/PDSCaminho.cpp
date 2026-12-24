@@ -1,5 +1,6 @@
 // PUNHOS DE SHAOLIN — o caminho do monge. Ver PDSCaminho.h.
 #include "PDSCaminho.h"
+#include "PDSFase.h"
 #include "PDSIds.h"
 
 #include <algorithm>
@@ -159,12 +160,44 @@ FBonusDoMonge BonusDoMonge(const FCaminho& Caminho, const std::vector<FMelhoria>
     return B;
 }
 
+void GuardarHabilidade(FCaminho& Caminho, const FHabilidadeEscolhida& Escolha)
+{
+    for (FHabilidadeEscolhida& E : Caminho.Habilidades)
+    {
+        if (E.Jogador == Escolha.Jogador && E.Santuario == Escolha.Santuario && MesmoId(E.Monge, Escolha.Monge))
+        {
+            E.Habilidade = Escolha.Habilidade;
+            return;
+        }
+    }
+    Caminho.Habilidades.push_back(Escolha);
+}
+
 bool LerLinhaDoCaminho(FCaminho& Caminho, const std::string& Chave, const std::string& Valor)
 {
     long long Numero = 0;
     if (Chave == "finalizados") { if (LerContagem(Valor, Numero)) Caminho.Finalizados = Numero; return true; }
     if (Chave == "poupados") { if (LerContagem(Valor, Numero)) Caminho.Poupados = Numero; return true; }
     if (Chave == "experiencia") { if (LerContagem(Valor, Numero)) Caminho.Experiencia = Numero; return true; }
+    const std::string DaHabilidade = "habilidade.";
+    if (Chave.compare(0, DaHabilidade.size(), DaHabilidade) == 0)
+    {
+        // Torta (jogador ou santuário que não existe, sem monge, sem id): é do caminho, mas fica de fora.
+        const size_t Primeiro = Chave.find('.', DaHabilidade.size());
+        const size_t Ultimo = Chave.rfind('.');
+        if (Primeiro == std::string::npos || Ultimo <= Primeiro + 1 || Valor.empty()) return true;
+        long long Jogador = 0, Santuario = 0;
+        if (!LerContagem(Chave.substr(DaHabilidade.size(), Primeiro - DaHabilidade.size()), Jogador)
+            || !LerContagem(Chave.substr(Ultimo + 1), Santuario)) return true;
+        if (Jogador < 1 || Jogador > MaximoDeJogadores || Santuario < 1 || Santuario > NumeroDeSantuarios) return true;
+        FHabilidadeEscolhida E;
+        E.Jogador = static_cast<int>(Jogador);
+        E.Monge = Chave.substr(Primeiro + 1, Ultimo - Primeiro - 1);
+        E.Santuario = static_cast<int>(Santuario);
+        E.Habilidade = Valor;
+        GuardarHabilidade(Caminho, E);
+        return true;
+    }
     const std::string Prefixo = "melhoria.";
     if (Chave.compare(0, Prefixo.size(), Prefixo) != 0) return false;
     const std::string Resto = Chave.substr(Prefixo.size());
@@ -196,6 +229,10 @@ std::string EscreverCaminho(const FCaminho& Caminho)
     for (const FNivelComprado& N : Caminho.Niveis)
     {
         if (N.Nivel > 0) T += "melhoria." + N.Monge + "." + N.Melhoria + "=" + std::to_string(N.Nivel) + "\n";
+    }
+    for (const FHabilidadeEscolhida& E : Caminho.Habilidades)
+    {
+        T += "habilidade." + std::to_string(E.Jogador) + "." + E.Monge + "." + std::to_string(E.Santuario) + "=" + E.Habilidade + "\n";
     }
     return T;
 }

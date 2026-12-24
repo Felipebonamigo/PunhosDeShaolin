@@ -45,6 +45,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSHabilidades.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSAnuncios.h"
@@ -1996,6 +1997,85 @@ void CaminhoDoMonge()
                                                       "ok,chi,1,1,100\n", Erros); // repetido
     CONFERIR(Ruins.size() == 1);
     CONFERIR(Erros.size() == 4);
+}
+
+void ArvoreDeHabilidades()
+{
+    CasoAtual = "Data/Habilidades.csv";
+    std::vector<std::string> Erros;
+    const std::vector<FHabilidade> Todas = LerHabilidades(LerArquivo("Data/Habilidades.csv"), Erros);
+    for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
+    CONFERIR(Erros.empty());
+    CONFERIR(Todas.size() == 12);
+    for (const char* Monge : {"long", "shen"})
+    {
+        for (int Santuario = 1; Santuario <= NumeroDeSantuarios; ++Santuario)
+        {
+            const std::vector<const FHabilidade*> Lados = HabilidadesDoSantuario(Todas, Monge, Santuario);
+            CONFERIR(Lados.size() == 2);
+            if (Lados.size() == 2) CONFERIR(Lados[0]->Lado != Lados[1]->Lado);
+        }
+    }
+    CONFERIR(HabilidadesDoSantuario(Todas, "long", 4).empty());
+    CONFERIR(HabilidadesDoSantuario(Todas, "garra", 1).empty());
+
+    CasoAtual = "escolher habilidade";
+    FCaminho C;
+    CONFERIR(!HabilidadeEscolhida(C, Todas, 1, "long", 1));
+    CONFERIR(EscolherHabilidade(C, Todas, 1, "rastroDeBrasa", 1));
+    CONFERIR(TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 2));
+    CONFERIR(TemHabilidade(C, Todas, 1, "Long", "RastroDeBrasa", 4));      // a maiúscula que a Unreal troca
+    CONFERIR(!TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 1));     // a fase 1 vem antes do primeiro santuário
+    CONFERIR(!TemHabilidade(C, Todas, 1, "shen", "rastroDeBrasa", 2));
+    CONFERIR(!TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 10));    // a Sobrevivência é a "fase" 10 de Data/Fases.csv
+    CONFERIR(TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 0));      // a sala de treino, como nos poderes
+    CONFERIR(C.Experiencia == 0);                                          // é de graça
+    // Santuário fechado, jogador de fora e id que não existe.
+    CONFERIR(!EscolherHabilidade(C, Todas, 1, "redemoinho", 1));
+    CONFERIR(!EscolherHabilidade(C, Todas, 0, "passoDeCinza", 3));
+    CONFERIR(!EscolherHabilidade(C, Todas, 5, "passoDeCinza", 3));
+    CONFERIR(!EscolherHabilidade(C, Todas, 1, "nada", 3));
+    // Dois Longs lutam diferente.
+    CONFERIR(EscolherHabilidade(C, Todas, 2, "passoDeCinza", 1));
+    CONFERIR(TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 2) && !TemHabilidade(C, Todas, 1, "long", "passoDeCinza", 2));
+    CONFERIR(TemHabilidade(C, Todas, 2, "long", "passoDeCinza", 2) && !TemHabilidade(C, Todas, 2, "long", "rastroDeBrasa", 2));
+    // No santuário seguinte dá para trocar a antiga e misturar os lados; trocar tira a de antes.
+    CONFERIR(EscolherHabilidade(C, Todas, 1, "passoDeCinza", 2));
+    CONFERIR(EscolherHabilidade(C, Todas, 1, "redemoinho", 2));
+    CONFERIR(!TemHabilidade(C, Todas, 1, "long", "rastroDeBrasa", 3) && TemHabilidade(C, Todas, 1, "long", "passoDeCinza", 3));
+    CONFERIR(TemHabilidade(C, Todas, 1, "long", "redemoinho", 3) && !TemHabilidade(C, Todas, 1, "long", "redemoinho", 2));
+    // Trocar de monge não apaga as do outro.
+    CONFERIR(EscolherHabilidade(C, Todas, 1, "raizDePedra", 2));
+    CONFERIR(TemHabilidade(C, Todas, 1, "shen", "raizDePedra", 2) && TemHabilidade(C, Todas, 1, "long", "passoDeCinza", 2));
+    CONFERIR(C.Habilidades.size() == 4);
+
+    CasoAtual = "habilidade no progresso";
+    FProgresso P;
+    P.Caminho = C;
+    const FProgresso Volta = LerProgresso(EscreverProgresso(P));
+    CONFERIR(Volta.Caminho.Habilidades.size() == 4);
+    CONFERIR(TemHabilidade(Volta.Caminho, Todas, 2, "long", "passoDeCinza", 2));
+    const FProgresso Torto = LerProgresso("habilidade.1.long=x\nhabilidade.9.long.1=x\nhabilidade.1.long.7=x\n"
+                                          "habilidade.1..1=x\nhabilidade.a.long.1=x\nhabilidade.1.long.1=\n");
+    CONFERIR(Torto.Caminho.Habilidades.empty());
+    // Habilidade que saiu da tabela, ou que é de outro santuário: não vale, e dá para escolher de novo por cima.
+    FProgresso Velho = LerProgresso("habilidade.1.long.1=aposentada\nhabilidade.2.long.1=redemoinho\n");
+    CONFERIR(!HabilidadeEscolhida(Velho.Caminho, Todas, 1, "long", 1));
+    CONFERIR(!HabilidadeEscolhida(Velho.Caminho, Todas, 2, "long", 1));
+    CONFERIR(EscolherHabilidade(Velho.Caminho, Todas, 1, "rastroDeBrasa", 1) && Velho.Caminho.Habilidades.size() == 2);
+    ComecarHistoria(P);
+    CONFERIR(P.Caminho.Habilidades.empty());
+
+    CasoAtual = "Habilidades.csv com linhas ruins";
+    const std::vector<FHabilidade> Ruins = LerHabilidades("Name,Lutador,Santuario,Lado,Nome,Descricao\n"
+                                                          "ok,long,1,brasa,Ok,Texto\n"
+                                                          "a,long,4,brasa,A,Texto\n"       // santuário que não existe
+                                                          "b,long,x,brasa,B,Texto\n"       // número ilegível
+                                                          "c,,1,brasa,C,Texto\n"           // sem monge
+                                                          "ok,long,2,brasa,Ok,Texto\n"     // id repetido
+                                                          "d,long,1,brasa,D,Texto\n", Erros); // o lado já tem dono
+    CONFERIR(Ruins.size() == 1);
+    CONFERIR(Erros.size() == 5);
 }
 
 void EsquivaEDirecional()
@@ -6356,6 +6436,7 @@ int main()
     PassoDaEsquiva();
     CercoDe360();
     Santuario();
+    ArvoreDeHabilidades();
     ParaTrasDoPoder();
     Vasos();
     Anuncios();

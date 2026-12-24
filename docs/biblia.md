@@ -78,6 +78,8 @@ Novidades da versão 3D, ainda a desenhar em detalhe:
 - **Progressão:** os pontos feitos numa fase viram experiência do grupo (1 a cada 10 pontos). Entre as fases, no
   santuário, ela compra melhorias por monge (`Data/Melhorias.csv`): mais vida, mais chi por acerto, Fúria mais longa
   e mais força. Os golpes novos chegam pelo capítulo (`Data/Poderes.csv`). Regras em `Nucleo/PDSCaminho.*`.
+- **Árvore de habilidades:** em cada santuário, cada jogador escolhe de graça uma de duas habilidades do seu monge
+  (`docs/arvore-de-habilidades.md`, `Data/Habilidades.csv`). Regras em `Nucleo/PDSHabilidades.*`.
 
 ## 5. Os heróis
 

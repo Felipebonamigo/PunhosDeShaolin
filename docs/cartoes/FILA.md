@@ -102,5 +102,8 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-93](PC-93-torre-com-arte.md) | Vídeo de 3 a 4 min: a Torre inteira com o cenário de verdade, do caminho na beirada ao círculo do ritual | a fazer (só arte, sem C++ novo) |
 | [PC-94](PC-94-luz-e-som-da-torre.md) | 60 s da Torre sem luta e 2 min da onda maior: a tempestade, os relâmpagos e o ritual acendendo | a fazer (só arte, sem C++ novo) |
 | [PC-95](PC-95-textos-em-ingles.md) | Vídeo de 3 min com o jogo inteiro em inglês (menu, fase, pausa, resultado e créditos) e 30 s em português | nuvem pronta |
+| [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | nuvem pronta (C++ escrito, não compilado) |
+| [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
+| [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
 
 Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.

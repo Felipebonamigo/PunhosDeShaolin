@@ -1,7 +1,7 @@
-# Árvore de habilidades (PROPOSTA, espera o Felipe aprovar)
+# Árvore de habilidades (aprovada pelo Felipe em 24/12/2026)
 
 Pedido do Felipe em 24/12/2026: uma árvore pequena, com ideias na linha de Mortal Kombat e efeitos atuais e bonitos.
-Nada disto está no jogo. Imagem: `docs/img/arvore/proposta.png`.
+A escolha por jogador está no núcleo e em `Data/Habilidades.csv`; tela e efeitos são os cartões PC-96, PC-97 e PC-98. Imagem: `docs/img/arvore/proposta.png`.
 
 ## Como funciona
 - O jogo tem 4 fases e 3 santuários. Em cada santuário, **cada jogador escolhe uma de duas habilidades** do seu monge.
@@ -47,7 +47,7 @@ câmera de raio X. O Long já é um monge de fogo, perto do Liu Kang; por isso o
 2. **Comprar com a experiência:** usa a loja de hoje, mas o caixa é do grupo e os 4 disputariam o dinheiro.
 3. **Árvore grande com pontos:** mais fundo, mas são 40 a 60 minutos de jogo, pouco para tantos pontos.
 
-## O que muda no código, se aprovar
+## O que muda no código
 Regra nova no núcleo com teste, tabela `Data/Habilidades.csv`, escolha guardada por jogador (hoje as melhorias são por
 monge) e tela do santuário. Depois, um cartão do PC por monge para animação e efeito. Os números (dano, chi, tempo) são
 ponto de partida e se acertam jogando.
