@@ -90,4 +90,8 @@ o boneco cai. Um trecho em câmera lenta no disparo e outro no impacto.
 - Vídeo: `docs/img/pc-04/sopro-do-dragao.mp4` (18 s, `Tools/gravar-pc04.py`): um Sopro na velocidade do jogo, um com o
   disparo e o impacto a 0,25 e a luta. Na luta, o Sopro passa entre as Sombras que vêm correndo e não pega nenhuma.
 - Na diversão e no visual: agora o golpe forte acende o pátio inteiro, e dá vontade de guardar o chi para ele.
-- **Falta para fechar:** o Felipe aprovar o fogo e o ritmo, jogando, e ouvir os sons.
+- **Aprovado pelo Felipe em 24/12/2026, pelo vídeo.** Ele ainda não jogou nem ouviu os sons (o vídeo é mudo).
+- Fica para depois, sem segurar o cartão: ouvir os dois sons, achar o som de respiração da carga e trocar o gesto
+  provisório quando o Long definitivo entrar (PC-02).
+
+FECHADO

@@ -10,7 +10,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-01](PC-01-abrir-o-projeto.md) | O projeto abre na Unreal 5.8 e os testes do núcleo passam no PC | compilou (falta a captura do editor) |
 | [PC-02](PC-02-prova-do-monge.md) | Vídeo de 20 s: Long, um MetaHuman monge, andando e correndo num pátio de pedra fotorrealista à noite | fazendo (pátio e rosto do Long prontos; falta o login da Epic para montar o Long) |
 | [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | FECHADO |
-| [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | visto (vídeo pronto; falta o Felipe aprovar) |
+| [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | FECHADO |
 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | visto (vídeo pronto; falta o Felipe aprovar) |
 | [PC-06](PC-06-agarrao.md) | Vídeo de 40 s: agarrão com joelhadas, arremesso que derruba dois Sombras e finalização de um tonto | nuvem pronta (C++ escrito, não compilado) |
 | [PC-07](PC-07-mestre-sombra.md) | Vídeo de 60 s: a luta contra o Mestre Sombra, que some e reaparece atrás, com a barra de vida do chefe | nuvem pronta (C++ escrito, não compilado) |
