@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 24/12/2026: PC-04 no PC, o Sopro do Dragão com fogo
+- Vídeo em `docs/img/pc-04/sopro-do-dragao.mp4`. Teste no Play por script: 0 falhas; o raspão foi corrigido.
+- 6,6 ms por quadro com 3 Sopros no ar (um quadro lento no disparo). Falta o Felipe aprovar e ouvir os sons.
+- Próximo: PC-06, o agarrão (montagem e teste escritos, ainda não rodados na Unreal).
+
 ## 24/12/2026: PC-05 no PC, três Sombras cercam o Long
 - Vídeo em `docs/img/pc-05/sombra-luta-de-volta.mp4`, jogado por um robô. Teste no Play por script: 0 falhas.
 - 9 ms por quadro com 3 Sombras. Falta o Sopro na luta (vai no PC-04) e o Felipe aprovar. Diário no cartão.

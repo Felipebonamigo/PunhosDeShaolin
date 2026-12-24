@@ -64,4 +64,30 @@ o boneco cai. Um trecho em câmera lenta no disparo e outro no impacto.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+### 24/12/2026: o Sopro com fogo de verdade (o Claude no PC, sem o Felipe)
+- Passo 1: compila sem erro na 5.8.4.
+- Passos 2 a 6, por script (`Tools/montar-pc04.py`, que pode rodar de novo). O fogo é todo nosso, feito de contas no
+  material, sem textura de fora: miolo claro, cauda laranja, duas línguas que se enrolam em volta dele como bigodes de
+  dragão, fumaça, brasas e ar que treme. No impacto: clarão, bola que se rasga, fumaça e brasas que caem.
+- Os sons são dois do conteúdo da Epic (plugin NetworkPredictionExtras). Falta o som de respiração na carga: o campo
+  existe (`SomDaCarga`), mas não achei um grátis que servisse. Os sons não foram ouvidos por ninguém: só ligados.
+- Na ponte: `MarcaNoChao` e `RaioDaMarca` (queimado que some em 5 s), `CargaDoGolpe` e `SomDaCarga`, e o rastro que
+  termina de apagar depois do impacto (antes sumia de uma vez com o projétil).
+- O fogo sai do osso `hand_r`, e não de um soquete na palma. O gesto (junta na cintura e empurra as duas mãos) é de
+  contas sobre o Manny, provisório, no lugar do Mixamo.
+- Passo 7: `Tools/testar-pc04-no-play.py`, jogado por script, 0 falhas (4 antes da montagem, uma delas erro do próprio
+  teste):
+  - com 29 de chi não sai; saindo, vai de 30 para 0; dispara aos 0,23 s, a 136 cm do chão;
+  - tira 22 e derruba; caída, a Sombra não leva o segundo; não enche o chi e conta 1 no combo;
+  - defendendo de frente leva 4; de costas, 22; cancela o fim do soco que acertou;
+  - **o raspão falhava** (10 cm para trás e 23 para o lado). Corrigido: o tiro empurra no rumo em que voa
+    (`APDSProjetil::GetRumo`). Agora, 25 para trás e 0 para o lado.
+- Os testes do PC-03 e do PC-05 foram repetidos depois das mudanças: 0 falhas.
+- Medida com 3 Sopros no ar, 1920×1080, luz com sombra: 6,6 ms por quadro, 1% pior 9,2 ms (o alvo é 16,7). O quadro do
+  disparo é mais lento: 18 ms com um Sopro e perto de 30 ms com três criados de uma vez pelo teste. É um quadro só;
+  se aparecer jogando, criar o efeito antes e guardar.
+- Passo 8: nenhum valor das tabelas mudou.
+- Vídeo: `docs/img/pc-04/sopro-do-dragao.mp4` (18 s, `Tools/gravar-pc04.py`): um Sopro na velocidade do jogo, um com o
+  disparo e o impacto a 0,25 e a luta. Na luta, o Sopro passa entre as Sombras que vêm correndo e não pega nenhuma.
+- Na diversão e no visual: agora o golpe forte acende o pátio inteiro, e dá vontade de guardar o chi para ele.
+- **Falta para fechar:** o Felipe aprovar o fogo e o ritmo, jogando, e ouvir os sons.

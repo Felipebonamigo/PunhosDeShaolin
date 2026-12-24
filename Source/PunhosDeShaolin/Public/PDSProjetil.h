@@ -12,6 +12,7 @@
 #include "PDSProjetil.generated.h"
 
 class APDSArmaNoChao;
+class UMaterialInterface;
 class UNiagaraComponent;
 class UNiagaraSystem;
 class UPDSComponenteCombate;
@@ -51,6 +52,14 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
     TObjectPtr<USoundBase> SomDeImpacto;
 
+    // Marca que o estouro deixa no chão logo abaixo (queimado): some sozinha em 5 s. Vazia, não marca.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
+    TObjectPtr<UMaterialInterface> MarcaNoChao;
+
+    // Raio da marca, em cm.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil", meta = (ClampMin = "1"))
+    float RaioDaMarca = 90.f;
+
     // Intensidade média da luz em voo (a luz tremeluz em volta dela). 0 apaga a luz (flecha, faca, arma jogada).
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil", meta = (ClampMin = "0"))
     float IntensidadeDaLuz = 20000.f;
@@ -68,6 +77,9 @@ public:
 
     // Arma arremessada que não quebra: onde o projétil parar, ela volta ao chão com os usos que tinha.
     void DeixarArma(TSubclassOf<APDSArmaNoChao> Classe, FName Id, int32 Usos);
+
+    // Para onde ele voa no plano: quem é pego de raspão vai no rumo do tiro, não para o lado.
+    FVector GetRumo() const;
 
     // O aviso de golpe pelas costas (PC-60): se este tiro de inimigo, ainda voando, vem no monge que está em Monge,
     // Restante recebe o que falta para chegar e Total o tempo do começo do preparo do tiro até lá (a marca segue
@@ -87,6 +99,9 @@ private:
 
     bool TentarAcertar(AActor* Outro);
     void Explodir(const FVector& Local);
+    void MarcarOChao(const FVector& Local) const;
+    // Some da luta na hora (sem acerto nem luz), mas espera o rastro que já saiu apagar antes de sair do mapa.
+    void Apagar();
 
     PDS::Regras::FProjetil Dados;
     // Quem já levou nesta ida (projétil que atravessa: cada um uma vez; na volta, de novo).

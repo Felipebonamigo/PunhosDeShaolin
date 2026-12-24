@@ -41,6 +41,7 @@ class APDSArmaNoChao;
 class APDSProjetil;
 class UAnimMontage;
 class UCameraShakeBase;
+class UNiagaraSystem;
 class USoundBase;
 class UCharacterMovementComponent;
 
@@ -210,6 +211,14 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
     FVector SaidaDoProjetil = FVector(70.f, 0.f, 20.f);
+
+    // Efeito que nasce preso ao OssoDoProjetil quando o golpe começa (o brilho do chi nas mãos antes do Sopro). Chave =
+    // coluna Golpe. O efeito acaba sozinho; o som toca junto.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
+    TMap<FName, TObjectPtr<UNiagaraSystem>> CargaDoGolpe;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Projétil")
+    TMap<FName, TObjectPtr<USoundBase>> SomDaCarga;
 
     // Tremor de câmera no acerto forte; a força vem da coluna "Tremor" (mínimo 1).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Peso")

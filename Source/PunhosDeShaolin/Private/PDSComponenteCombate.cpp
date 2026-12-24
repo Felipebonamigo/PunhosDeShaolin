@@ -27,6 +27,9 @@
 #include "PDSComponenteSangue.h"
 #include "PDSSubsistemaLuta.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "PDSTabelas.h"
 #include "PDSVaso.h"
 #include "TimerManager.h"
@@ -761,6 +764,16 @@ bool UPDSComponenteCombate::IniciarGolpe(FName Golpe)
     else
     {
         UE_LOG(LogPunhos, Verbose, TEXT("%s: golpe '%s' sem montagem."), *GetNameSafe(GetOwner()), *Golpe.ToString());
+    }
+    const ACharacter* Corpo = Cast<ACharacter>(GetOwner());
+    if (const TObjectPtr<UNiagaraSystem>* Carga = CargaDoGolpe.Find(Golpe); Carga && *Carga && Corpo && Corpo->GetMesh())
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(*Carga, Corpo->GetMesh(), OssoDoProjetil,
+            FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, true));
+    }
+    if (const TObjectPtr<USoundBase>* Som = SomDaCarga.Find(Golpe); Som && *Som && Corpo)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, *Som, Corpo->GetActorLocation());
     }
     AoIniciarGolpe.Broadcast(Golpe, GolpeAtual.Chi > 0);
     // O especial do monge anuncia o nome (o "Sopro do Dragão" salta em cima dele).
@@ -1512,6 +1525,11 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
     UltimoAcerto = Entrada;
     DirecaoDoUltimoAcerto = Origem && GetOwner()
         ? (GetOwner()->GetActorLocation() - Origem->GetActorLocation()).GetSafeNormal2D() : FVector::ZeroVector;
+    // O tiro empurra no rumo em que voa: de raspão, o centro dele passa ao lado e jogava o alvo de lado.
+    if (const APDSProjetil* Tiro = Cast<APDSProjetil>(Origem); Tiro && !Tiro->GetRumo().IsNearlyZero())
+    {
+        DirecaoDoUltimoAcerto = Tiro->GetRumo();
+    }
     // O golpe do cenário (armadilha, raio, tronco: sem combate nem atirador) em quem chega voando segue o voo, em vez
     // de jogar para longe do centro da caixa: quem morre no abismo cai no vão, não volta voando para a beirada.
     if (Origem && GetOwner() && !Origem->GetInstigator() && !Origem->FindComponentByClass<UPDSComponenteCombate>()

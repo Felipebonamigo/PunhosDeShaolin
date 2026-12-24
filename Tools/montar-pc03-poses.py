@@ -120,7 +120,8 @@ def gravar(nome, segundos, quadro):
     esqueleto = carregar(MANNY + "/Unarmed/MM_Idle").get_editor_property("skeleton")
     fabrica.set_editor_property("target_skeleton", esqueleto)
     seq = criar(nome, ANIMS, unreal.AnimSequence, fabrica)
-    n = max(1, round(segundos * QPS))
+    # Sempre um número inteiro de quadros a 30: a compressão da Unreal amostra nesse passo e cai no meio quadro.
+    n = max(1, round(segundos * 30)) * (QPS // 30)
     poses = [prender_os_pes(quadro(i / n)) for i in range(n + 1)]
     c = seq.controller
     c.open_bracket("pose do PC-03", False)

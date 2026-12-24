@@ -4,11 +4,13 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "PunhosDeShaolin.h"
+#include "Components/DecalComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SphereComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "PDSInstanciaDoJogo.h"
@@ -53,6 +55,11 @@ APDSProjetil::APDSProjetil()
     Luz->SetIntensity(20000.f);
     Luz->SetAttenuationRadius(700.f);
     Luz->SetCastShadows(false);
+}
+
+FVector APDSProjetil::GetRumo() const
+{
+    return Movimento ? Movimento->Velocity.GetSafeNormal2D() : FVector::ZeroVector;
 }
 
 bool APDSProjetil::LerAmeaca(const FVector& Monge, float& Restante, float& Total) const
@@ -294,6 +301,7 @@ void APDSProjetil::Explodir(const FVector& Local)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDeImpacto, Local);
     }
+    MarcarOChao(Local);
     UWorld* Mundo = GetWorld();
     if (ArmaQueSobra && Mundo)
     {
@@ -309,7 +317,47 @@ void APDSProjetil::Explodir(const FVector& Local)
             NoChao->FinishSpawning(Lugar);
         }
     }
-    Destroy();
+    Apagar();
+}
+
+void APDSProjetil::MarcarOChao(const FVector& Local) const
+{
+    UWorld* Mundo = GetWorld();
+    if (!MarcaNoChao || !Mundo)
+    {
+        return;
+    }
+    // Só o chão perto: um estouro no alto não queima nada.
+    FHitResult Chao;
+    FCollisionQueryParams Consulta;
+    Consulta.AddIgnoredActor(this);
+    if (!Mundo->LineTraceSingleByObjectType(Chao, Local + FVector(0.f, 0.f, 20.f), Local - FVector(0.f, 0.f, 250.f),
+            FCollisionObjectQueryParams(ECC_WorldStatic), Consulta))
+    {
+        return;
+    }
+    const FRotator ParaBaixo(-90.f, FMath::FRandRange(0.f, 360.f), 0.f);
+    if (UDecalComponent* Marca = UGameplayStatics::SpawnDecalAtLocation(Mundo, MarcaNoChao,
+            FVector(20.f, RaioDaMarca, RaioDaMarca), Chao.ImpactPoint, ParaBaixo))
+    {
+        Marca->SetFadeScreenSize(0.f);
+        Marca->SetFadeOut(3.f, 2.f);
+    }
+}
+
+void APDSProjetil::Apagar()
+{
+    if (!Efeito || !Efeito->GetAsset())
+    {
+        Destroy();
+        return;
+    }
+    Esfera->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Movimento->StopMovementImmediately();
+    Movimento->SetComponentTickEnabled(false);
+    Luz->SetVisibility(false);
+    Efeito->Deactivate();
+    SetLifeSpan(1.5f);
 }
 
 void APDSProjetil::DeixarArma(TSubclassOf<APDSArmaNoChao> Classe, FName Id, int32 Usos)

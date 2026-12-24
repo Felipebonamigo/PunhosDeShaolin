@@ -52,11 +52,11 @@ da fatia vertical, depois o de menor número.
 | 1 | [PC-01](PC-01-abrir-o-projeto.md) | abrir o projeto | — | 1 h 30 | 1 h 30 | compilou (falta a captura do editor) |
 | 2 | [PC-02](PC-02-prova-do-monge.md) | prova do monge | PC-01 | 4 h | 5 h 30 | fazendo (pátio e rosto do Long prontos; falta o login da Epic para montar o Long) |
 | 3 | [PC-03](PC-03-primeiro-soco.md) | o primeiro soco | PC-01 | 4 h | 9 h 30 | FECHADO |
-| 4 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | o Sombra luta de volta | PC-03 | 4 h | 13 h 30 | visto (vídeo pronto; falta o Sopro na luta e o Felipe aprovar) |
+| 4 | [PC-05](PC-05-o-sombra-luta-de-volta.md) | o Sombra luta de volta | PC-03 | 4 h | 13 h 30 | visto (vídeo pronto; falta o Felipe aprovar) |
 | 5 | [PC-06](PC-06-agarrao.md) | o agarrão | PC-05 | 4 h | 17 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 6 | [PC-22](PC-22-fontes-de-animacao.md) | as fontes de animação lado a lado | PC-02, PC-03 | 4 h | 21 h 30 | a fazer (só animação, sem C++ novo) |
 | 7 | [PC-86](PC-86-canto-bonito.md) | o canto bonito | PC-02, PC-06, PC-22 | 8 h | 29 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 8 | [PC-04](PC-04-sopro-do-dragao.md) | o Sopro do Dragão | PC-03 | 4 h | 33 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 8 | [PC-04](PC-04-sopro-do-dragao.md) | o Sopro do Dragão | PC-03 | 4 h | 33 h 30 | visto (vídeo pronto; falta o Felipe aprovar) |
 | 9 | [PC-07](PC-07-mestre-sombra.md) | o Mestre Sombra | PC-05 | 5 h | 38 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | nuvem pronta (C++ escrito, não compilado) |
