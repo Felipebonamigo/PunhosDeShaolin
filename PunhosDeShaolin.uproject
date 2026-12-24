@@ -12,6 +12,13 @@
 	],
 	"Plugins": [
 		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
 			"Name": "PoseSearch",
 			"Enabled": true
 		},

@@ -72,3 +72,12 @@ a variedade do cenário, não a luz. Nenhum sistema de luta novo passa na frente
   Launcher), sem o qual não há textura de pele nem roupa. Depois: guarda de verdade e o vídeo final `long-patio.mp4`.
 - O Launcher só instala o Core Data (4,967 GB) junto com a Unreal 5.8.4. O Felipe aprovou; está pausado em 4% até a
   sessão do Detonauto fechar a Unreal. Depois: recompilar, `Tools/testar-pc03-no-play.py` de novo e o Long.
+- **Unreal 5.8.4 e o pacote do MetaHuman instalados** (23/12, 22:10). Recompilado do zero (`Succeeded`);
+  `Tools/testar-pc03-no-play.py` de novo: 20 conferências, 0 falhas. O Launcher atualizou junto o plugin Fab.
+- `Tools/montar-pc02-long.py` cria o `MHC_Long`: parte do modelo pronto Kelvin, com corpo magro e atlético, cabeça
+  raspada, sem barba, roupa vermelha com costura amarela. Retrato: `docs/img/pc-02/long-retrato.jpg`.
+- O pacote grátis só tem **uma roupa** (camiseta e bermuda). Serve para a prova; o traje de monge é outro trabalho.
+  Na prévia há furinhos de pele na barriga e no ombro da camisa: ver se a montagem final os esconde.
+- **Parado aqui:** o esqueleto do rosto, as texturas altas e a montagem vêm da nuvem da Epic. O editor abre a página de
+  login no navegador do PC e espera (o log repete `authorization_pending`). Só o Felipe entra na conta. Com ele no
+  PC, rodar o mesmo script com `-NuvemDaEpic`. Depois: ligar ao `BP_Long`, guarda de verdade, vídeo e medida.

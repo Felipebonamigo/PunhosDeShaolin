@@ -2,6 +2,11 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 23/12/2026: PC-02 no PC, o pátio à noite e o rosto do Long
+- Pátio com pedra escaneada, lanternas, fogo e poças: `docs/img/pc-02/patio-noite.mp4`. 5,9 ms por quadro (com o Manny).
+- Unreal atualizada para a 5.8.4 (o Detonauto usa a mesma). Long em MetaHuman: `docs/img/pc-02/long-retrato.jpg`.
+- Falta o Felipe entrar na conta da Epic no PC, para sair o esqueleto e a montagem do Long. Diário no cartão.
+
 ## 23/12/2026: PC-02 preparado na nuvem, com prioridade para o visual
 - O Felipe aprovou fazer o PC-02 antes de qualquer outro sistema de luta: luz, névoa e pedra molhada primeiro.
 - `Tools/montar-pc02-patio.py` monta o pátio noturno em blocos, com a luz final. Falta a primeira rodada no PC.
