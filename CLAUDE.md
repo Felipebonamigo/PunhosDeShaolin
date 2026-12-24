@@ -28,8 +28,10 @@ como no protótipo.
 - **Muito realismo visual e muito efeito**, jogo bonito de ver e de jogar.
 - **Violência forte:** bastante sangue e desmembramento (membros e cabeça), com opção de desligar no menu (padrão
   ligado). Isto resolve a pendência de violência.
-- Ainda sem resposta, com o padrão adotado até ele decidir: orçamento (zero; nada pago sem aprovação),
-  cooperativo (só local).
+- **Cooperativo só local, sem online próprio** (decisão do Felipe, 24/12/2026). No PC, jogar pela internet fica para o
+  Remote Play Together da Steam (a confirmar quando houver página). O código fica **preparado para um online futuro**:
+  seguir as regras de `docs/online-depois.md`, sem escrever rede nem replicação agora.
+- Ainda sem resposta, com o padrão adotado até ele decidir: orçamento (zero; nada pago sem aprovação).
 - Calendário (14/12/2026, o Felipe deixou a escolha com o Claude): premissa de 8 h de PC por semana para este jogo,
   sem tirar do Detonauto; refazer com as horas medidas no canto bonito (PC-86). Isso não muda a regra de compras.
 

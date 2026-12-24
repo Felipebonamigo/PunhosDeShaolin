@@ -112,7 +112,9 @@ Tomadas em 08/12/2026: Unreal Engine 5.8; só PC (mudou em 09/12/2026: PC, PlayS
 
 Pendentes, com o padrão adotado até o Felipe decidir:
 1. Orçamento para animação, pacotes e captura: zero até ele aprovar item e preço.
-2. Cooperativo: só local.
+
+Decidida em 24/12/2026: cooperativo só local, sem online próprio; no PC, a internet fica para o Remote Play Together da
+Steam (a confirmar quando houver página). O código fica preparado para um online futuro (`docs/online-depois.md`).
 
 Decididas em 08/12/2026, depois: até 4 jogadores na mesma tela; violência forte, com bastante sangue e
 desmembramento, desligável no menu; muito realismo visual e muito efeito.

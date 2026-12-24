@@ -514,4 +514,4 @@ cadastro em cada plataforma em `docs/consoles.md`.
 
 ## 52. Fora do escopo por ora
 
-Online, outros heróis, modo versus, celular e a geração anterior de consoles (PS4, Xbox One, Switch 1).
+Online próprio (decisão do Felipe em 24/12/2026: cooperativo só local, com o código preparado para depois), outros heróis, modo versus, celular e a geração anterior de consoles (PS4, Xbox One, Switch 1).

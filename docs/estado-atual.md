@@ -2,6 +2,9 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 24/12/2026: cooperativo só local, com a porta aberta para o online
+- Decisão do Felipe. Regras para o código novo e o que mudaria no dia: `docs/online-depois.md`. Nenhum código mudou.
+
 ## 23/12/2026: PC-02 no PC, o pátio à noite e o rosto do Long
 - Pátio com pedra escaneada, lanternas, fogo e poças: `docs/img/pc-02/patio-noite.mp4`. 5,9 ms por quadro (com o Manny).
 - Unreal atualizada para a 5.8.4 (o Detonauto usa a mesma). Long em MetaHuman: `docs/img/pc-02/long-retrato.jpg`.
