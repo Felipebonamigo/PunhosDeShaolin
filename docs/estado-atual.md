@@ -2,10 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 24/12/2026: PC-05 no PC, três Sombras cercam o Long
+- Vídeo em `docs/img/pc-05/sombra-luta-de-volta.mp4`, jogado por um robô. Teste no Play por script: 0 falhas.
+- 9 ms por quadro com 3 Sombras. Falta o Sopro na luta (vai no PC-04) e o Felipe aprovar. Diário no cartão.
+
 ## 24/12/2026: cooperativo só local, com a porta aberta para o online
 - Decisão do Felipe. Regras para o código novo e o que mudaria no dia: `docs/online-depois.md`. Nenhum código mudou.
 - Árvore de habilidades aprovada: 2 lados por monge, 12 habilidades, escolha por jogador em cada santuário. Regras,
-  tabela e ponte escritas (a ponte não foi compilada na Unreal). Tela e efeitos: PC-96, PC-97 e PC-98.
+  tabela e ponte escritas e compiladas na Unreal (ainda não chamadas em jogo). Tela e efeitos: PC-96, PC-97 e PC-98.
 
 ## 23/12/2026: PC-02 no PC, o pátio à noite e o rosto do Long
 - Pátio com pedra escaneada, lanternas, fogo e poças: `docs/img/pc-02/patio-noite.mp4`. 5,9 ms por quadro (com o Manny).

@@ -11,7 +11,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-02](PC-02-prova-do-monge.md) | Vídeo de 20 s: Long, um MetaHuman monge, andando e correndo num pátio de pedra fotorrealista à noite | fazendo (pátio e rosto do Long prontos; falta o login da Epic para montar o Long) |
 | [PC-03](PC-03-primeiro-soco.md) | Vídeo de 30 s: a sequência de 3 socos e o chute num boneco de treino, com o peso do golpe | FECHADO |
 | [PC-04](PC-04-sopro-do-dragao.md) | Vídeo de 20 a 30 s: o Long solta o Sopro do Dragão, a luz do fogo corre pelo pátio e o boneco cai | nuvem pronta (C++ escrito, não compilado) |
-| [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | nuvem pronta (C++ escrito, não compilado) |
+| [PC-05](PC-05-o-sombra-luta-de-volta.md) | Vídeo de 40 s: o Long contra 3 Sombras que cercam, revezam o ataque e defendem | visto (vídeo pronto; falta o Sopro na luta e o Felipe aprovar) |
 | [PC-06](PC-06-agarrao.md) | Vídeo de 40 s: agarrão com joelhadas, arremesso que derruba dois Sombras e finalização de um tonto | nuvem pronta (C++ escrito, não compilado) |
 | [PC-07](PC-07-mestre-sombra.md) | Vídeo de 60 s: a luta contra o Mestre Sombra, que some e reaparece atrás, com a barra de vida do chefe | nuvem pronta (C++ escrito, não compilado) |
 | [PC-08](PC-08-patio-do-templo.md) | Executável e vídeo de 2 a 3 min: a fase 1 inteira, com ondas, itens, vidas, fim de jogo e o Mestre Sombra | nuvem pronta (C++ escrito, não compilado) |
@@ -102,7 +102,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-93](PC-93-torre-com-arte.md) | Vídeo de 3 a 4 min: a Torre inteira com o cenário de verdade, do caminho na beirada ao círculo do ritual | a fazer (só arte, sem C++ novo) |
 | [PC-94](PC-94-luz-e-som-da-torre.md) | 60 s da Torre sem luta e 2 min da onda maior: a tempestade, os relâmpagos e o ritual acendendo | a fazer (só arte, sem C++ novo) |
 | [PC-95](PC-95-textos-em-ingles.md) | Vídeo de 3 min com o jogo inteiro em inglês (menu, fase, pausa, resultado e créditos) e 30 s em português | nuvem pronta |
-| [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | nuvem pronta (C++ escrito, não compilado) |
+| [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | compilou (falta a tela) |
 | [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
 

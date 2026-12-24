@@ -61,4 +61,27 @@ se quiser, o executável de teste para jogar.
 - Desvio de obstáculos (NavMesh): hoje o inimigo anda reto até o ponto; arena aberta basta para o PC-05.
 
 ## Diário
-(o PC escreve aqui)
+### 24/12/2026: três Sombras no pátio (o Claude no PC, sem o Felipe)
+- Passo 1: compila sem erro na 5.8.4 (junto com a ponte da árvore de habilidades).
+- `Tools/montar-pc05.py`: `M_Sombra` (pano quase preto, contorno roxo), `AM_Bloqueio`, `BP_Sombra` e `L_PatioSombras`
+  (cópia do pátio do PC-02 com três Sombras). O corpo é o Manny, provisório: falta o capuz e a faixa. O `L_Treino`
+  ficou como estava, porque o teste do PC-03 usa os bonecos dele.
+- Passo 3: `Tools/testar-pc05-no-play.py`, jogado por script, 0 falhas:
+  - no máximo 2 fichas e 2 batendo ao mesmo tempo, os três revezam, chegam pelos dois lados, quem espera encara;
+  - o soco tira 6 e o chute 9; defender de frente deixa passar 1 de 6;
+  - a Sombra defendeu 15 de 40 socos (37,5%; a regra dá 39%); pelas costas de quem defende passa inteiro (5);
+  - o Sopro tira 22 e derruba; caída, ela não gira nem ataca; com o Long morto, param.
+- O teste do PC-03 foi repetido (o `BP_Long` ganhou a montagem de bloqueio): 0 falhas. Núcleo: 5652, 0 falhas.
+- Medidas: 8,7 a 9,1 ms por quadro na luta, 1% pior 12,9 a 14,0 ms (o alvo é 16,7), 1920×1080, sem o Sopro na tela.
+  Parado, o Long leva 15 golpes em 14 s; o primeiro chega em 0,7 s. A Sombra anda a 438 cm/s.
+- Nenhum valor das tabelas mudou.
+- Vídeo: `docs/img/pc-05/sombra-luta-de-volta.mp4` (41 s), com o Long jogado por um robô (`Tools/gravar-pc05.py`) que
+  só usa os botões do controle. A cada queda entra outra Sombra. O Long vence com 42 de vida.
+- Visto jogando: sem limite, a luta subia a varanda e se enroscava atrás dos postes. O mapa ganhou duas paredes
+  invisíveis (fundo e frente). Dentro da arena, sem desvio de obstáculos, uma Sombra ainda pode parar atrás do braseiro.
+- O golpe do Long sai para onde o corpo está virado: quem só toca no analógico soca para o lado errado. Ver, com o
+  Felipe no controle, se o golpe deve virar sozinho para o inimigo mais perto.
+- Na diversão e no visual: agora há perigo pelas costas, e o vulto escuro contra o fogo já parece o jogo.
+- **Falta para fechar:** o Sopro não aparece no vídeo (o robô não chegou a soltá-lo) e o quadro com ele não foi medido:
+  as duas coisas vão no PC-04, com a chama de verdade. E o Felipe jogar, para dizer se está tensa e justa (passo 5) e
+  se o andar combina com a velocidade (passo 4).

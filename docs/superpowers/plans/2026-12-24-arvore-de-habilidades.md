@@ -36,7 +36,7 @@ Arquivos: criar `Nucleo/PDSHabilidades.{h,cpp}` e `Data/Habilidades.csv`; mudar 
 Arquivos: `PDSInstanciaDoJogo.{h,cpp}`, `PunhosDeShaolin.Build.cs` (CSV novo).
 - [x] Ler a tabela; expor ao Blueprint as habilidades de um santuário, nome, texto, lado, escolhida e escolher.
 - [x] `TemHabilidade(Jogador, Habilidade)` para o combate: falso nas arenas e nos desafios.
-- [ ] Conferidor (feito) e compilação na Unreal sem erro (espera o PC livre).
+- [x] Conferidor e compilação na Unreal sem erro (24/12/2026).
 
 ## Tarefa 3: cartões do PC
 - [x] Um cartão para a tela, um para as 6 do Long, um para as 6 do Shen. Os números de cada efeito entram na tabela

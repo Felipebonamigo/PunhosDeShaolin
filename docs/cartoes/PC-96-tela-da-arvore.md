@@ -12,7 +12,7 @@ fase 1, um troca de ideia, e os dois seguem.
   monge, fica no progresso e volta ao da entrada quando a fase recomeça.
 - `UPDSInstanciaDoJogo`: `GetHabilidadesDoSantuario`, `GetNomeDaHabilidade`, `GetDescricaoDaHabilidade`,
   `GetLadoDaHabilidade`, `GetHabilidadeEscolhida`, `GetSantuariosAbertos`, `EscolherHabilidade`, `TemHabilidade`.
-  Escrito sem compilar na Unreal em 24/12/2026: o PC estava com o Detonauto.
+  Compilado na Unreal 5.8.4 em 24/12/2026, sem erro; ainda não foi chamado em jogo.
 
 ## Passos
 1. Compilar com o editor fechado.
