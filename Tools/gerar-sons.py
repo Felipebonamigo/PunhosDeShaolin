@@ -10,10 +10,15 @@
 #   S_Tempestade        a Tempestade do Bastão: três voltas, com o vento crescendo
 #   S_Menu_Passar       trocar de linha no menu: o peixe de madeira do templo
 #   S_Menu_Escolher     confirmar no menu: o sininho de bronze
+#   S_Pancada_1 a _4    o punho ou o pé no corpo: baque, tapa e um nó surdo no meio
+#   S_Pano_1 a _3       a roupa que estala com o tranco
+#   S_Defesa_1 e _2     braço contra braço: seco e curto
 #   S_Corte_1 e _2      a lâmina na carne: o fio passa e o corpo molhado responde
 #   S_Osso_1            osso que cede, dentro do golpe
 #   S_Arrancar          a parte que sai: o osso estala, a carne rasga e o sangue solta
 #   S_Parte_Cai         a parte no chão: baque mole
+#   S_Noite             a noite do pátio, em laço: vento que vai e vem e grilos ao longe
+#   S_Fogo              o braseiro, em laço: o sopro da chama e a lenha que estala
 # Uso, da raiz:  python Tools/gerar-sons.py [nome de um som, para fazer só ele]
 # Escreve WAV (48 kHz, 16 bits, mono) em Art/Sons/ (fora do Git); quem importa é o script de montagem do cartão.
 # O sorteio tem semente fixa: rodar de novo dá o mesmo arquivo.
@@ -110,17 +115,22 @@ def graos(quantos, semente, cai, espera, alto):
     return forca
 
 
-def gravar(nome, conta, pico=0.7, fundo=22.0):
-    """fundo: abaixo desta altura (Hz) nada fica; os sons sem baque usam mais alto."""
+def gravar(nome, conta, pico=0.7, fundo=22.0, emenda=0.0):
+    """fundo: abaixo desta altura (Hz) nada fica; os sons sem baque usam mais alto. emenda: os segundos do fim que se
+    misturam com o começo, para o som girar em laço sem se ouvir onde."""
     if len(sys.argv) > 1 and nome not in sys.argv[1:]:
         return
     x = conta()
     x = [math.tanh(1.3 * v) for v in x]               # aperta de leve: o ataque não estoura
     for _ in range(3):                                # apertar notas quase afinadas cria um ronco de 5 a 60 Hz: sai fora
         x = [v - g for v, g in zip(x, grave(x, lambda t: fundo))]
+    k = int(emenda * TAXA)
+    if k:
+        n = len(x) - k
+        x = [x[i] * math.sqrt(i / k) + x[n + i] * math.sqrt(1 - i / k) for i in range(k)] + x[k:n]
     maior = max(abs(v) for v in x)
     n, fim = len(x), int(0.02 * TAXA)
-    dados = array.array("h", (int(32767 * pico * v / maior * min(1.0, (n - 1 - i) / fim)) for i, v in enumerate(x)))
+    dados = array.array("h", (int(32767 * pico * v / maior * (1.0 if k else min(1.0, (n - 1 - i) / fim))) for i, v in enumerate(x)))
     with wave.open(os.path.join(SAIDA, nome + ".wav"), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -242,6 +252,30 @@ def osso(semente, ganho=1.0):
     return junta(*partes)
 
 
+def pancada(semente):
+    """Curta e cheia: em celular quem aparece é o tapa e o nó; em caixa boa, o baque."""
+    a = random.Random(semente).uniform(0.90, 1.12)
+    baque = tom(0.26, lambda t: a * (64 + 130 * math.exp(-t / 0.011)), batida(0.0012, 0.045))
+    no = tom(0.11, lambda t: a * (190 + 170 * math.exp(-t / 0.006)), batida(0.0008, 0.017))
+    tapa = vezes(faixa(ruido(0.09, semente), lambda t: a * (950 + 2300 * math.exp(-t / 0.007)), 1.9), batida(0.0005, 0.011), 2.3)
+    pele = vezes(faixa(ruido(0.05, semente + 1), lambda t: 3700 * a, 1.2), batida(0.0003, 0.0045), 1.0)
+    patio = vezes(grave(ruido(0.26, semente + 2), lambda t: 1300), batida(0.006, 0.050), 0.30)
+    return junta((baque, 0), (vezes(no, lambda t: 1, 0.8), 0), (tapa, 0.001), (pele, 0), (patio, 0.012))
+
+
+def pano(semente):
+    x = ruido(0.20, semente)
+    forca = graos(len(x), semente + 1, (0.002, 0.009), (0.003, 0.014), lambda p: math.sin(math.pi * p) ** 0.8)
+    return faixa([v * f for v, f in zip(x, forca)], lambda t: 2500 - 4500 * t, 1.6)
+
+
+def defesa(semente):
+    a = random.Random(semente).uniform(0.94, 1.08)
+    osso_ = sino(0.12, ((228 * a, 1.0, 0.017), (412 * a, 0.6, 0.011), (790 * a, 0.35, 0.006)))
+    manga = vezes(faixa(ruido(0.08, semente), lambda t: 1250 * a, 1.7), batida(0.0006, 0.010), 1.7)
+    return junta((osso_, 0), (vezes(osso_, lambda t: 1, 0.45), 0.007), (manga, 0.001), (vezes(pano(semente + 3), lambda t: 1, 0.5), 0.012))
+
+
 def corte(semente):
     fio = vezes(faixa(ruido(0.11, semente), lambda t: 1900 + 4600 * math.exp(-t / 0.022), 0.9), lambda t: math.sin(math.pi * min(1, t / 0.11)) ** 1.3, 1.5)
     baque = tom(0.16, lambda t: 74 + 70 * math.exp(-t / 0.014), batida(0.0015, 0.035))
@@ -262,6 +296,37 @@ def parte_cai():
     return junta((baque, 0), (carne, 0), (molhado(0.26, 51, 9, 0.6), 0.012))
 
 
+def noite():
+    dura, r = 21.0, random.Random(110)
+    ondas = [(r.uniform(0.04, 0.17), r.uniform(0, 6.28)) for _ in range(4)]
+    rajada = lambda t: 0.45 + 0.55 * max(0.0, sum(math.sin(2 * math.pi * f * t + p) for f, p in ondas) / 3.0 + 0.35)
+    vento = faixa(ruido(dura, 111), lambda t: 210 + 260 * rajada(t), 1.8)
+    folhas = faixa(ruido(dura, 112), lambda t: 2300 + 900 * rajada(t), 1.4)
+    y = [2.2 * v * rajada(i / TAXA) + 0.20 * f * rajada(i / TAXA) ** 3 for i, (v, f) in enumerate(zip(vento, folhas))]
+    for voz in range(3):                              # cada grilo tem a sua altura e o seu passo
+        altura, passo, forca, t = r.uniform(3900, 4700), r.uniform(0.62, 0.95), r.uniform(0.035, 0.060), r.uniform(0, 0.6)
+        while t < dura - 0.3:
+            for pulso in range(3):
+                c = int((t + pulso * 0.042) * TAXA)
+                for i in range(int(0.026 * TAXA)):
+                    y[c + i] += forca * math.sin(2 * math.pi * altura * i / TAXA) * math.sin(math.pi * i / (0.026 * TAXA))
+            t += passo * r.uniform(0.9, 1.25)
+    return y
+
+
+def fogo():
+    dura, r = 9.5, random.Random(120)
+    chama = grave(faixa(ruido(dura, 121), lambda t: 190 + 60 * math.sin(2 * math.pi * 0.7 * t) + 40 * math.sin(2 * math.pi * 1.9 * t + 1), 2.2), lambda t: 900)
+    y, t = [1.1 * v for v in chama], 0.05
+    while t < dura - 0.1:                             # estalos: quase todos miúdos, um ou outro forte
+        forca, alto = 0.05 + 0.75 * r.random() ** 5, r.uniform(900, 3800)
+        for i in range(int(0.03 * TAXA)):
+            s = i / TAXA
+            y[int(t * TAXA) + i] += forca * r.uniform(-1, 1) * math.exp(-s / 0.0016) + 0.5 * forca * math.sin(2 * math.pi * alto * s) * math.exp(-s / 0.0035)
+        t += r.expovariate(11.0)
+    return y
+
+
 os.makedirs(SAIDA, exist_ok=True)
 gravar("S_Fumaca", fumaca)
 gravar("S_Estrela_Lancar", estrela_lancar, 0.55, 300.0)
@@ -274,8 +339,16 @@ gravar("S_Bastao_Chao", bastao_chao)
 gravar("S_Tempestade", tempestade, 0.7, 60.0)
 gravar("S_Menu_Passar", menu_passar, 0.45, 160.0)
 gravar("S_Menu_Escolher", menu_escolher, 0.5, 160.0)
+for n in (1, 2, 3, 4):
+    gravar("S_Pancada_%d" % n, lambda: pancada(60 + 5 * n), 0.85)
+for n in (1, 2, 3):
+    gravar("S_Pano_%d" % n, lambda: pano(80 + 5 * n), 0.35, 200.0)
+for n in (1, 2):
+    gravar("S_Defesa_%d" % n, lambda: defesa(96 + 5 * n), 0.7, 60.0)
 gravar("S_Corte_1", lambda: corte(30))
 gravar("S_Corte_2", lambda: corte(36))
 gravar("S_Osso_1", lambda: osso(40), 0.6, 120.0)
 gravar("S_Arrancar", arrancar, 0.8)
 gravar("S_Parte_Cai", parte_cai, 0.65)
+gravar("S_Noite", noite, 0.35, 60.0, 1.0)
+gravar("S_Fogo", fogo, 0.5, 60.0, 0.5)

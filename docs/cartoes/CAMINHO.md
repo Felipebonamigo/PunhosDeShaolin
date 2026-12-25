@@ -58,14 +58,14 @@ da fatia vertical, depois o de menor número.
 | 7 | [PC-86](PC-86-canto-bonito.md) | o canto bonito | PC-02, PC-06, PC-22 | 8 h | 29 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 8 | [PC-04](PC-04-sopro-do-dragao.md) | o Sopro do Dragão | PC-03 | 4 h | 33 h 30 | FECHADO |
 | 9 | [PC-07](PC-07-mestre-sombra.md) | o Mestre Sombra | PC-05 | 5 h | 38 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
-| 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
+| 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 12 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | PC-08 | 8 h | 58 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 13 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | PC-05, PC-08 | 3 h | 61 h 30 | a fazer (só Blueprint e arte, sem C++ novo) |
 | 14 | [PC-87](PC-87-patio-com-arte.md) | o cenário do Pátio com arte | PC-08, PC-86 | 10 h | 71 h 30 | a fazer (só arte, sem C++ novo) |
 | 15 | [PC-88](PC-88-luz-e-som-do-patio.md) | a luz, o clima e o som de ambiente do Pátio | PC-87 | 6 h | 77 h 30 | a fazer (só arte, sem C++ novo) |
-| 16 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 82 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 17 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 87 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 16 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 82 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
+| 17 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 87 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 19 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 105 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | nuvem pronta (C++ escrito, não compilado) |

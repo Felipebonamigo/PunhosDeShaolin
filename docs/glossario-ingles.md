@@ -105,5 +105,7 @@ depois e ficam iguais na tradução.
 
 - Anúncios: ARREMESSO! = THROW!; FINALIZE! = FINISH! (nunca uma frase de anúncio de outro jogo); INVOCAÇÃO =
   SUMMONING; CAMINHO LIVRE = PATH CLEAR.
+- Avisos da fase (PC-08): ONDA {n}/{total} = WAVE {n}/{total}; SIGA = GO; PAUSA = PAUSED;
+  FASE CONCLUÍDA = STAGE CLEAR; FIM DE JOGO = GAME OVER; Tentar de novo = Try again.
 - Menu: Escolher fase = Select Stage; Placar = Scoreboard; Trajes = Outfits; Sair = Quit.
 - Botões: nomes genéricos (Left Stick, D-Pad Up, Cross, Circle, Square, Triangle, Create, View, Space).

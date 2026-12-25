@@ -346,6 +346,11 @@ void APDSProjetil::MarcarOChao(const FVector& Local) const
     {
         return;
     }
+    // Estourou na parede: a busca começa dentro dela, e a marca, que é projetada para baixo, sairia nela como uma faixa.
+    if (Chao.bStartPenetrating || Chao.ImpactNormal.Z < 0.7f)
+    {
+        return;
+    }
     const FRotator ParaBaixo(-90.f, FMath::FRandRange(0.f, 360.f), 0.f);
     if (UDecalComponent* Marca = UGameplayStatics::SpawnDecalAtLocation(Mundo, MarcaNoChao,
             FVector(20.f, RaioDaMarca, RaioDaMarca), Chao.ImpactPoint, ParaBaixo))

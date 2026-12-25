@@ -1,0 +1,75 @@
+// PUNHOS DE SHAOLIN — a tela da luta: o canto de cada jogador e os avisos da fase ("ONDA 2/4", "SIGA", "FASE CONCLUÍDA").
+// O desenho é do WBP_Luta (filho desta classe, com peças destes nomes). Ela escuta o diretor da fase e nunca decide nada;
+// num mapa sem diretor, só os painéis andam.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "PDSTelaDaLuta.generated.h"
+
+class APDSDiretorDaFase;
+class UPDSPainelDoJogador;
+class UTextBlock;
+
+UCLASS(Abstract)
+class PUNHOSDESHAOLIN_API UPDSTelaDaLuta : public UUserWidget
+{
+    GENERATED_BODY()
+
+public:
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidget))
+    TObjectPtr<UPDSPainelDoJogador> Painel1;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UPDSPainelDoJogador> Painel2;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UPDSPainelDoJogador> Painel3;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UPDSPainelDoJogador> Painel4;
+
+    // O texto grande no alto da tela: o nome da fase, a onda, o caminho livre, o fim.
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidget))
+    TObjectPtr<UTextBlock> Aviso;
+
+    // A seta com o "SIGA", do lado para onde a fase anda: pulsa entre uma onda e outra.
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidget))
+    TObjectPtr<UWidget> Siga;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidget))
+    TObjectPtr<UTextBlock> TextoDoSiga;
+
+protected:
+    virtual void NativeConstruct() override;
+    virtual void NativeDestruct() override;
+    virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+private:
+    UFUNCTION()
+    void QuandoOndaComecar(int32 Onda, int32 Total);
+
+    UFUNCTION()
+    void QuandoOndaVencida(int32 Onda, int32 Total);
+
+    UFUNCTION()
+    void QuandoCaminhoLivre();
+
+    UFUNCTION()
+    void QuandoFaseConcluida();
+
+    UFUNCTION()
+    void QuandoFimDeJogo();
+
+    // Tempo do mundo sem a câmera lenta: a queda do último inimigo deixa a luta devagar, e o aviso não.
+    double Agora() const;
+    void Avisar(const FString& Texto, float Segundos);
+
+    TWeakObjectPtr<APDSDiretorDaFase> Diretor;
+    double UltimoQuadroEm = 0.0;
+    double AvisoEntrouEm = 0.0;
+    double AvisoSaiEm = 0.0;
+    bool bDisseAFase = false;
+    bool bSeguir = false;
+    bool bEstavaParada = false;
+};

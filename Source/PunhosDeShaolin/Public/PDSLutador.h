@@ -147,6 +147,7 @@ public:
     FPDSAcoes AcoesDoWasd;
 
 protected:
+    virtual void BeginPlay() override;
     virtual void NotifyControllerChanged() override;
     virtual void UnPossessed() override;
     // Caiu abaixo do KillZ (um buraco no cenário): o diretor da fase o traz de volta perto do grupo, em vez de a
@@ -161,6 +162,12 @@ public:
 
     // Passa à instância as teclas padrão dos mapas (serve no objeto padrão da classe, sem mundo).
     void AnotarPadroesEm(UPDSInstanciaDoJogo* Instancia) const;
+
+    // Pinta o monge com a cor do jogador que o controla: toda peça cujo material tem o parâmetro "CorDoJogador" lido do
+    // dado da peça (Custom Primitive Data). Trocar o material depois (o traje) não apaga a cor. Também quando a paleta muda.
+    // O alfa é quanto da cor vale: zero para quem joga sozinho.
+    UFUNCTION()
+    void PintarNaCorDoJogador();
 
     // ── Traje (Data/Trajes.csv; regras em Nucleo/PDSTrajes.h) ────────────────────────────
     // O diretor veste no começo da fase o traje que o jogador escolheu. Só aparência: o Blueprint troca as malhas e

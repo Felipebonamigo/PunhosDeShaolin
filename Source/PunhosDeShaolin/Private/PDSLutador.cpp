@@ -3,6 +3,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
@@ -83,11 +84,53 @@ APDSLutador::APDSLutador()
     AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
 }
 
+void APDSLutador::BeginPlay()
+{
+    Super::BeginPlay();
+    // A luz dos lutadores do mapa (canal 1) pega só no corpo e no que ele carrega: de noite, o vulto se lê contra o pátio sem
+    // clarear o pátio junto.
+    ForEachComponent<UPrimitiveComponent>(false, [](UPrimitiveComponent* Peca)
+    {
+        Peca->SetLightingChannels(Peca->LightingChannels.bChannel0, true, Peca->LightingChannels.bChannel2);
+    });
+}
+
 void APDSLutador::NotifyControllerChanged()
 {
     Super::NotifyControllerChanged();
     // Aqui e não no BeginPlay: o lutador que o modo de jogo faz nascer só ganha o controle depois do BeginPlay.
     LigarMapas();
+    // Todos, e não só este: quando chega o segundo, o primeiro também passa a usar a cor dele.
+    for (APDSLutador* Monge : TActorRange<APDSLutador>(GetWorld()))
+    {
+        Monge->PintarNaCorDoJogador();
+    }
+    if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))
+    {
+        Instancia->AoMudarOpcoes.AddUniqueDynamic(this, &APDSLutador::PintarNaCorDoJogador);
+    }
+}
+
+void APDSLutador::PintarNaCorDoJogador()
+{
+    APlayerController* Controle = Cast<APlayerController>(GetController());
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (!Controle || !Instancia)
+    {
+        return;
+    }
+    // Quem joga sozinho fica com as cores do traje: a do jogador só serve para cada um se achar entre os outros.
+    int32 Monges = 0;
+    for (const APDSLutador* Monge : TActorRange<APDSLutador>(GetWorld()))
+    {
+        Monges += Monge->IsPlayerControlled() ? 1 : 0;
+    }
+    FLinearColor Cor = Instancia->GetCorDoJogador(UGameplayStatics::GetPlayerControllerID(Controle));
+    Cor.A = Monges > 1 ? 1.f : 0.f;
+    ForEachComponent<UPrimitiveComponent>(false, [&Cor](UPrimitiveComponent* Peca)
+    {
+        Peca->SetVectorParameterForCustomPrimitiveData(TEXT("CorDoJogador"), FVector4(Cor));
+    });
 }
 
 void APDSLutador::FellOutOfWorld(const UDamageType& TipoDoDano)

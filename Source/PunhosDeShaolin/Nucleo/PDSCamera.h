@@ -55,14 +55,16 @@ constexpr float EspalhamentoSemAfastar = 600.f;      // até aqui a câmera não
 constexpr float AfastamentoPorCm = 0.7f;             // cm de distância por cm de espalhamento além disso
 constexpr float PesoDoLado = 1.6f;                   // a profundidade aparece menos: pesa mais no espalhamento
 constexpr float OlharAdiante = 200.f;                // a câmera olha um pouco para onde a fase anda
-constexpr float FolgaNaArena = 400.f;                // arena trancada: o meio pode andar isso para cada lado
+// Arena trancada: o meio pode andar isso para cada lado. Era 400: a luta na parede ficava colada na borda da imagem, e a
+// câmera recuava tanto para caber que os monges encolhiam (visto no vídeo do Pátio).
+constexpr float FolgaNaArena = 600.f;
 // No eixo, entre o jogador e o mais distante do grupo: o máximo que cabe na tela com a câmera no mais longe dela
 // (DistanciaMaximaDaCamera × MeiaLarguraPorDistancia × 2, menos as margens).
 constexpr float SeparacaoMaxima = 1400.f;
 constexpr float DistanciaMinimaNaArena = 1250.f;     // arena trancada: recua para mostrar o cerco
 constexpr float DistanciaMaximaNaArena = 1900.f;
 constexpr float InclinacaoNaArena = -10.f;           // e olha mais de cima
-constexpr float InimigoAlemDaArena = 800.f;          // inimigo até aqui além da folga da arena (a parede) entra no quadro
+constexpr float InimigoAlemDaArena = 600.f;          // inimigo até aqui além da folga da arena (a parede) entra no quadro
 constexpr float PesoDosInimigos = 0.6f;              // o espalhamento dos inimigos afasta menos que o do grupo
 constexpr float TransicaoDoTrecho = 400.f;           // cm de mistura na borda de um trecho
 constexpr float DistanciaMinimaAbsoluta = 400.f;     // nenhum trecho chega mais perto que isto
@@ -75,8 +77,9 @@ constexpr float IntocavelAoEntrar = 2.f;             // quem entra no meio da fa
 constexpr float EntradaAtrasDoGrupo = 150.f;         // e nasce um pouco atrás do meio do grupo
 
 // Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada. A
-// distância cresce até todos caberem na largura da imagem (com MargemNaTela), sem passar do máximo; espalhados, o
-// olhar adiante encolhe para o de trás não sair.
+// distância cresce até todos caberem na largura da imagem (com MargemNaTela), sem passar do máximo, e mais o tanto que
+// alguém está à frente do ponto olhado (perto da câmera cabe menos); espalhados, o olhar adiante encolhe para o de trás
+// não sair.
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
                               const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {});
 

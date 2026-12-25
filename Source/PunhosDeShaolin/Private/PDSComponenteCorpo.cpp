@@ -376,7 +376,10 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
     Malha->SetAllBodiesPhysicsBlendWeight(1.f);
     Malha->WakeAllRigidBodies();
     const FVector Impulso = FVector(Reacao.Impulso.X, Reacao.Impulso.Y, Reacao.Subida) * MultiplicadorDoImpulso;
-    Malha->SetAllPhysicsLinearVelocity(Personagem->GetVelocity() + Impulso);
+    // A velocidade do lutador é para a gravidade dele no ar, várias vezes a do mundo; o corpo solto cai com a do mundo.
+    // Dividida pela raiz, ele faz o mesmo arco (sem isto, o morto subia a 4 m e saía pelo alto da tela).
+    const float NaGravidadeDoMundo = 1.f / FMath::Sqrt(FMath::Max(1.f, Combate ? Combate->GravidadeNoAr : 1.f));
+    Malha->SetAllPhysicsLinearVelocity(Personagem->GetVelocity() * NaGravidadeDoMundo + Impulso);
     // A cápsula fica onde morreu, longe do corpo que voa: sem colisão nenhuma, não segura lutador, parte arrancada
     // nem câmera. Nada procura o morto pela cápsula (as buscas filtram por EstaVivo).
     if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())

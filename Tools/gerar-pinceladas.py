@@ -1,0 +1,134 @@
+# PUNHOS DE SHAOLIN — desenha as pinceladas da interface (barras, seta do "SIGA", círculo do jogador e o fundo dos
+# avisos): tinta de nanquim com as cerdas secando no fim do traço. São brancas com transparência; quem dá a cor é a tela.
+#   python Tools/gerar-pinceladas.py [pasta da prova]
+# Escreve em Art/Interface/ (fora do Git; este script refaz igual). Só usa a biblioteca Pillow.
+import math
+import os
+import random
+import sys
+
+from PIL import Image
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAIDA = os.path.join(RAIZ, "Art", "Interface")
+
+
+def ruido(semente):
+    """Ruído de valor em duas dimensões, de 0 a 1, liso."""
+    sorte = random.Random(semente)
+    tabela = [[sorte.random() for _ in range(256)] for _ in range(256)]
+
+    def valor(x, y):
+        i, j = math.floor(x), math.floor(y)
+        fx, fy = x - i, y - j
+        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        a, b = tabela[j & 255], tabela[(j + 1) & 255]
+        i &= 255
+        k = (i + 1) & 255
+        return (a[i] + (a[k] - a[i]) * fx) * (1 - fy) + (b[i] + (b[k] - b[i]) * fx) * fy
+    return valor
+
+
+def degrau(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def tinta(ao_longo, de_lado, comprido, cerdas, borda, seco_no_fim, semente_do_traco):
+    """Quanta tinta há num ponto do traço. ao_longo: 0 no começo a 1 no fim; de_lado: -1 a 1 na largura;
+    comprido: o traço em larguras (é o que estica as cerdas)."""
+    u = ao_longo * comprido
+    beira = 0.80 + 0.13 * (borda(u * 1.7, semente_do_traco) - 0.5) + 0.10 * (borda(u * 7.0, semente_do_traco + 9.5) - 0.5)
+    pressao = degrau(0.0, 0.35, u) ** 0.5 * (1 - 0.35 * degrau(comprido - 1.4, comprido, u))
+    corpo = 1 - degrau(beira * pressao - 0.10, beira * pressao + 0.02, abs(de_lado))
+    # Cerdas: riscos finos ao longo do traço, que abrem conforme a tinta acaba e nas beiras.
+    riscos = 0.6 * cerdas(u * 0.55, de_lado * 17 + 40) + 0.4 * cerdas(u * 1.9 + 70, de_lado * 34 + 90)
+    seca = 0.02 + seco_no_fim * ao_longo ** 2.2 + 0.20 * abs(de_lado) ** 3
+    return corpo * degrau(seca - 0.13, seca + 0.13, riscos)
+
+
+def desenhar(nome, largura, altura, ponto):
+    """ponto(x, y) → 0 a 1, com x e y no centro de cada pixel. Duas amostras por eixo tiram o serrilhado."""
+    alfa = Image.new("L", (largura, altura))
+    dados = []
+    for y in range(altura):
+        for x in range(largura):
+            soma = sum(ponto(x + a, y + b) for a in (0.25, 0.75) for b in (0.25, 0.75))
+            dados.append(int(255 * min(1.0, soma / 4)))
+    alfa.putdata(dados)
+    imagem = Image.new("RGBA", (largura, altura), (255, 255, 255, 0))
+    imagem.putalpha(alfa)
+    os.makedirs(SAIDA, exist_ok=True)
+    imagem.save(os.path.join(SAIDA, nome + ".png"))
+    print("[PINCEL] %-14s %dx%d, tinta em %.0f%% da área" % (nome, largura, altura, 100.0 * sum(dados) / 255 / len(dados)))
+    return imagem
+
+
+def barra(nome, largura, altura, semente, seco):
+    cerdas, borda = ruido(semente), ruido(semente + 1)
+    return desenhar(nome, largura, altura, lambda x, y: tinta(x / largura, 2 * y / altura - 1, largura / altura, cerdas, borda, seco, semente))
+
+
+def circulo():
+    """O círculo do zen, aberto embaixo: um traço só, que começa cheio e termina seco."""
+    lado, cerdas, borda = 256, ruido(31), ruido(32)
+
+    def ponto(x, y):
+        dx, dy = x - lado / 2, y - lado / 2
+        volta = ((math.atan2(dy, dx) - math.radians(118)) / (2 * math.pi)) % 1.0
+        if volta > 0.94:
+            return 0.0
+        raio = 96 + 5 * math.sin(volta * 5.1)
+        return tinta(volta / 0.94, (math.hypot(dx, dy) - raio) / 15.0, 19.0, cerdas, borda, 0.62, 3)
+    return desenhar("T_Circulo", lado, lado, ponto)
+
+
+def seta():
+    """Dois traços que se encontram: a ponta do "SIGA"."""
+    lado, cerdas, borda = 256, ruido(41), ruido(42)
+
+    def traco(x, y, de, para, meia, semente):
+        vx, vy = para[0] - de[0], para[1] - de[1]
+        tamanho = math.hypot(vx, vy)
+        ao_longo = ((x - de[0]) * vx + (y - de[1]) * vy) / (tamanho * tamanho)
+        if not 0 <= ao_longo <= 1:
+            return 0.0
+        de_lado = ((x - de[0]) * -vy + (y - de[1]) * vx) / tamanho / meia
+        return tinta(ao_longo, de_lado, tamanho / (2 * meia), cerdas, borda, 0.45, semente) if abs(de_lado) < 1 else 0.0
+
+    return desenhar("T_Seta", lado, lado, lambda x, y: max(traco(x, y, (62, 26), (206, 138), 25, 5), traco(x, y, (208, 118), (66, 232), 25, 8)))
+
+
+def mancha():
+    """Tinta espalhada, macia nas beiras: vai atrás dos avisos, para o texto se ler por cima do fogo."""
+    largura, altura, borda = 512, 160, ruido(51)
+
+    def ponto(x, y):
+        u, v = 2 * x / largura - 1, 2 * y / altura - 1
+        n = 0.6 * borda(x / 60, y / 26) + 0.4 * borda(x / 21 + 50, y / 9)
+        return 0.9 * (1 - degrau(0.30, 1.0, math.sqrt(u * u * 0.95 + v * v) + 0.45 * (n - 0.5)))
+    return desenhar("T_Mancha", largura, altura, ponto)
+
+
+feitas = {"T_Pincelada": barra("T_Pincelada", 1024, 64, 11, 0.55), "T_PinceladaFina": barra("T_PinceladaFina", 768, 32, 21, 0.50),
+          "T_Circulo": circulo(), "T_Seta": seta(), "T_Mancha": mancha()}
+
+if len(sys.argv) > 1:   # prova: como fica na tela, sobre um cinza de noite
+    prova = Image.new("RGBA", (1100, 620), (38, 34, 44, 255))
+
+    def por(nome, x, y, cor, corte=1.0, escala=1.0):
+        im = feitas[nome]
+        if escala != 1.0:
+            im = im.resize((int(im.width * escala), int(im.height * escala)), Image.LANCZOS)
+        im = im.crop((0, 0, int(im.width * corte), im.height))
+        prova.paste(Image.new("RGBA", im.size, cor), (x, y), im.getchannel("A"))
+
+    por("T_Pincelada", 30, 30, (10, 8, 10, 235))
+    por("T_Pincelada", 30, 30, (216, 117, 26, 255), 0.72)
+    por("T_Pincelada", 30, 30, (150, 18, 20, 255), 0.55)
+    por("T_PinceladaFina", 30, 110, (10, 8, 10, 235))
+    por("T_PinceladaFina", 30, 110, (226, 178, 74, 255), 0.6)
+    por("T_Circulo", 30, 180, (226, 178, 74, 255))
+    por("T_Seta", 320, 180, (224, 204, 163, 255))
+    por("T_Mancha", 560, 200, (6, 5, 7, 255))
+    prova.save(os.path.join(sys.argv[1], "pinceladas.png"))

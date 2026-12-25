@@ -66,4 +66,66 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
   menu e escolha de monge, o segundo jogador.
 
 ## Diário
-(o PC escreve aqui)
+**24/12/2026, adiantado sem a Unreal** (o PC estava com o Detonauto). Nada disto foi compilado nem visto no jogo.
+- Interface em C++, só passada no conferidor: `UPDSTelaDaLuta` (até 4 painéis, "ONDA 2/4", "SIGA", "CAMINHO LIVRE", "FASE
+  CONCLUÍDA"), `UPDSPainelDoJogador`, `UPDSFimDeJogo` ("Tentar de novo") e `FPDSBarraQueEspera`, que a barra do chefe do
+  PC-07 passou a usar. As peças com `BindWidget` dizem os nomes que o `WBP_Luta`, o `WBP_PainelDoJogador` e o
+  `WBP_FimDeJogo` precisam ter. Textos já traduzidos em `Data/en/Textos.csv`.
+- Pinceladas da interface: `Tools/gerar-pinceladas.py` (escreve em `Art/Interface/`).
+- Cenário: 30 peças feitas por `Tools/blender/modelar-templo.py` (escreve em `Art/Templo/`), conferidas em foto do Blender.
+  As funções comuns às peças pequenas foram para `Tools/blender/oficina.py`.
+- Câmera, por conta feita no papel, a provar na tela: com os -28 graus de sempre, só aparecem uns 2,2 m de uma parede a
+  6,5 m atrás do caminho, e o templo some. Usar `InclinacaoDaCamera` = -14 no mapa (a arena soma -10) e quatro
+  `APDSTrechoDaCamera` com +6 graus e +400 cm: antes da onda 1, entre a 1 e a 2, antes do chefe e no fim.
+- Planta pensada: portão arrombado (0 a 23 m), pátio do sino com a serra e a lua ao fundo (23 a 42 m), pátio de treino
+  (42 a 55 m), templo com a escadaria de frente (55 a 81 m) e a subida final ao terraço (degraus em 81,5 m, fim em 88 m).
+- Planta em `Tools/planta_do_patio.py` (só dados), vista pela câmera do jogo com `Tools/blender/ver-patio.py`; a montagem
+  (`Tools/montar-pc08.py`) lê a mesma planta. Teste jogado em `Tools/testar-pc08-no-play.py`. Os dois ainda não rodaram.
+- O teste cobre começo, vidas, "FIM DE JOGO", "Tentar de novo", as 4 ondas, itens e o fim da fase. Os 60 fps na onda 3 saem do
+  `Tools/gravar-pc08.py`, o robô do vídeo. O executável se confere à parte.
+- Falta: rodar tudo isto na Unreal e os passos deste cartão.
+
+**25/12/2026, ainda sem a Unreal.**
+- **Pausa sem volta, achada antes de rodar.** O modo de luta pausa sozinho quando a janela perde o foco ou um controle
+  desliga, mas nada no jogo desfazia a pausa: no executável, um alt-tab congelaria a luta. O `montar-pc08.py` agora cria o
+  `IA_Pausar` (Esc e Start), o `BP_ControleDoJogador` e o liga no `BP_ModoDeLuta`; a `UPDSTelaDaLuta` escreve "PAUSA"
+  enquanto o jogo está parado. A tela de verdade da pausa é o PC-26. O teste ganhou a cena `pausa`.
+- **Empacotar:** o `Config/DefaultGame.ini` diz o mapa que entra no pacote (`MapsToCook`). Mapa novo do jogo entra ali. O
+  mapa de abertura é o `GameDefaultMap`, no `Config/DefaultEngine.ini`: era o `L_Teste`, agora é o `L_Fase1_Patio`.
+
+**25/12/2026, montado, vestido e jogado na Unreal.**
+- Passo 1: compila sem erro na 5.8.4. Passos 2 a 4: `Tools/montar-pc08.py` monta o mapa `L_Fase1_Patio` (303 peças, 33 luzes), os
+  itens, a interface, os sons e o fundo.
+- **Cada um com o seu corpo.** A regra lá de cima, da Garra e do Bruto com a malha do Sombra em outra cor, caducou: o Long é o
+  MetaHuman de monge, e a Sombra, a Garra, o Bruto e o Mestre têm corpo e traje próprios, costurados por script no Blender
+  (diário no PC-02). O elenco, no ensaio do Blender: `docs/img/pc-08/elenco-ensaio.jpg`. O Mestre veste a faixa vinho do clã
+  com debruns de bronze velho; preto com dourado lembraria personagem de outro jogo.
+- Passo 5: `Tools/testar-pc08-no-play.py`, a fase inteira jogada por script: 112 conferências, 0 falhas. Cobre a lista do passo,
+  menos os 60 fps (abaixo) e o buraco no cenário, que o Pátio não tem.
+- Defeitos achados jogando e corrigidos (os da câmera, do voo do morto, da marca de fogo, dos sons e do fundo, com o teste
+  visto falhar antes):
+  - o monge sumia pela metade na beira da frente da arena: a conta da câmera não via que perto dela cabe menos largura. E a engine
+    segurava a altura vista, não a largura: em tela 16:10 a imagem mostrava 10% menos dos lados, e em ultrawide abriria duas
+    vezes. O meio da câmera também anda mais na arena (6 m para cada lado, antes 4): a luta na parede não fica colada na borda;
+  - o inimigo morto subia quase 4 m e saía pelo alto da tela: levava para a gravidade do mundo a velocidade da gravidade de luta;
+  - o Sopro na parede deixava nela uma faixa escura: a marca de queimado agora só fica no chão;
+  - quem era jogado por cima da balaustrada não voltava, e o Long se prendia atrás do pilar: duas paredes invisíveis seguram os
+    lutadores a 4,8 m do meio (a estrela, os corpos soltos e as partes passam);
+  - o clã era um vulto preto na noite: panos mais claros, um contorno leve na cor de cada um e uma luz que só pega em quem luta;
+  - as serras de malha sumiam na névoa: agora são seis pinturas em camadas (`Tools/gerar-fundo.py`);
+  - a caixa de acerto do ensaio aparecia na tela, o milhar saía à inglesa, "PáTIO" saía com o "á" minúsculo (virou regra no
+    conferidor), e o fogo de fora do portão ardia sem lenha.
+- **A placa travava ao abrir o mapa** (`DXGI_ERROR_DEVICE_HUNG` no primeiro quadro, 2 vezes em umas 17 aberturas), sempre no corte do
+  Nanite para as sombras, com a luz do Lumen na fila paralela. É da engine 5.8.4 com placa NVIDIA; há relato igual no fórum da
+  Epic. `r.Lumen.DiffuseIndirect.AsyncCompute=0` no `Config/DefaultEngine.ini` tira a luz da fila paralela.
+- 60 fps: na onda 3 (2 Sombras, Garra e Bruto) com o Sopro, sem teto, em janela 1920×1080: média de 8,0 ms, o 1% mais lento em
+  11,6 ms. **As medidas de antes, inclusive a do PC-07 (9 a 10 ms), estavam infladas:** 8 a 10 ms eram do roteiro em Python, que
+  procurava o jogador entre todos os objetos a cada quadro. O roteiro agora guarda o que achou.
+- Passo 6: nenhum valor das tabelas mudou. O mapa foi feito para as distâncias da `Data/Ondas.csv`.
+- Sons: os lutadores e o pátio estavam mudos. Os de golpe e de ambiente são feitos por script (`Tools/gerar-sons.py`) e estão
+  marcados como gerados por IA nas licenças. Falta voz.
+- Passo 8: `docs/img/pc-08/patio-do-templo.mp4` (2 min 22 s, com som). Quem joga é o robô do `Tools/gravar-pc08.py`. Ele passou as 3
+  primeiras ondas com um chá e sem morrer; na do Mestre precisou de 2 socorros de vida, o primeiro 6 s depois de ela começar:
+  duas Sombras e o Mestre juntos apertam muito. Fica para o Felipe dizer se a dificuldade está certa.
+- **Diversão e visual:** agora há um lugar para atravessar e não uma arena de teste. Cada onda pede uma luta diferente (duas
+  Sombras, três, o Bruto com a Garra, o Mestre), e a noite com fogo, templo e serra ao fundo dá tamanho ao monge.

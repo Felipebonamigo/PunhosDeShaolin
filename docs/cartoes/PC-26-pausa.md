@@ -43,7 +43,7 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
    - desligar o controle de um monge pausa; o de quem está fora não pausa;
    - M cala a música e os efeitos e devolve no mesmo volume das Opções;
    - no jogo empacotado (ou em Standalone), um alt-tab no meio da luta pausa com o jogador 1 de dono (no editor não
-     pausa, de propósito; `bPausarSemFoco` desliga); a suspensão do console pausa com o primeiro monge na luta de
+     pausa, de propósito; `pds.PausarSemFoco 0` no console desliga, para ensaio e gravação); a suspensão do console pausa com o primeiro monge na luta de
      dono (se isso confundir, anotar no diário);
    - com as Opções abertas, o B fecha as Opções e não a pausa de trás; o direcional não mexe no menu de trás;
    - despausar com o A não solta soco; despausar segurando B não agarra;
@@ -61,4 +61,7 @@ opções, desiste de voltar ao menu, recomeça a fase; depois um controle deslig
 - Vídeo e diário.
 
 ## Diário
-(o PC escreve aqui)
+**25/12/2026.** Já existem, do PC-08: o `IA_Pausar` (Esc e Start, com Trigger when Paused) no `IMC_Luta`, o
+`BP_ControleDoJogador` com a ação ligada e a palavra "PAUSA", que a `UPDSTelaDaLuta` escreve enquanto o jogo está parado.
+A tela deste cartão substitui a palavra; navegar, confirmar e voltar ainda não têm ação nem tecla. No teclado dividido
+(PC-10), o Esc está no `IMC_Setas`: as outras ações da pausa entram lá também.

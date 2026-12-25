@@ -1078,14 +1078,30 @@ void Camera()
     PERTO(EnquadrarGrupo({ { 8990, 0 } }, Livre, 9000, Atual).Eixo, 9000.f);
     FEstadoDaFase Travado; Travado.Travado = true; Travado.CentroDaArena = 3000;
     PERTO(EnquadrarGrupo({ { 4000, 0 } }, Travado, 9000, Atual).Eixo, 3000 + FolgaNaArena);
-    // Arena: quem foi até a parede cabe (a câmera recua), sozinho ou com o grupo no máximo de separação.
+    // Arena: quem foi até a parede cabe, sozinho (o meio anda com ele, sem recuar) ou com o grupo no máximo de separação.
     float ParedeMin = 0, ParedeMax = 0;
     LimitesDoJogador(Travado, 9000, ParedeMin, ParedeMax);
     A = EnquadrarGrupo({ { ParedeMax, 0 } }, Travado, 9000, Atual);
-    CONFERIR(Cabem(A, ParedeMax, ParedeMax) && A.Distancia > DistanciaMinimaNaArena);
-    CONFERIR(A.Distancia <= DistanciaMaximaNaArena);
+    CONFERIR(Cabem(A, ParedeMax, ParedeMax));
+    PERTO(A.Distancia, DistanciaMinimaNaArena);
     A = EnquadrarGrupo({ { ParedeMin, 0 }, { ParedeMin + SeparacaoMaxima, 0 } }, Travado, 9000, Atual);
     CONFERIR(Cabem(A, ParedeMin, ParedeMin + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaNaArena);
+    // A profundidade conta: quem luta mais perto da câmera cabe em menos largura. Nos cantos da arena e do grupo
+    // espalhado, o corpo inteiro (60 cm para cada lado, com o braço) fica na imagem.
+    const auto CorpoInteiro = [](const FEnquadramento& E, const FNoChao& P)
+    {
+        return std::fabs(P.Eixo - E.Eixo) + 60.f <= (E.Distancia - (P.Lado - E.Lado)) * MeiaLarguraPorDistancia;
+    };
+    for (const float DeLado : { -460.f, 460.f })
+    {
+        for (const FNoChao& Canto : { FNoChao{ ParedeMin, DeLado }, FNoChao{ ParedeMax, DeLado } })
+        {
+            CONFERIR(CorpoInteiro(EnquadrarGrupo({ Canto }, Travado, 9000, Atual), Canto));
+        }
+        const FNoChao Perto{ 1000, DeLado }, Longe{ 1000 + SeparacaoMaxima, -DeLado };
+        A = EnquadrarGrupo({ Perto, Longe }, Livre, 9000, Atual);
+        CONFERIR(CorpoInteiro(A, Perto) && CorpoInteiro(A, Longe));
+    }
     // O inimigo encostado na parede entra no cerco.
     CONFERIR(EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual, { { ParedeMax, 0 } }).Distancia >
              DistanciaMinimaNaArena);

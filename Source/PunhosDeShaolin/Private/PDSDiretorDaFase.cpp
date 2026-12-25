@@ -95,8 +95,11 @@ APDSDiretorDaFase::APDSDiretorDaFase()
     // Posição e giro no mundo, refeitos a cada quadro: a câmera não anda com o diretor.
     Camera->SetUsingAbsoluteLocation(true);
     Camera->SetUsingAbsoluteRotation(true);
-    // O núcleo enquadra o grupo contando com este campo de visão (PDSCamera.h).
+    // O núcleo enquadra o grupo contando com este campo de visão (PDSCamera.h), que é o da largura. A engine, por padrão,
+    // segura o da altura: em 16:10 a imagem mostraria 10% menos dos lados, e em ultrawide abriria duas vezes.
     Camera->SetFieldOfView(PDS::Regras::CampoDeVisaoDaCamera);
+    Camera->bOverrideAspectRatioAxisConstraint = true;
+    Camera->SetAspectRatioAxisConstraint(AspectRatio_MaintainXFOV);
 }
 
 void APDSDiretorDaFase::BeginPlay()

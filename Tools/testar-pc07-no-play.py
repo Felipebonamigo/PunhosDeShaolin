@@ -21,11 +21,16 @@ def foto(nome):
     unreal.AutomationLibrary.take_high_res_screenshot(1920, 1080, "pc07_%02d_%s.png" % (e["fotos"], nome))
 
 
+ENTRADAS = []
+
+
 def apertar_de(jogador, nome, x=1.0, y=0.0):
-    """O botão de um jogador (0 a 3). Com o modo de luta, os quatro existem desde o começo, na ordem em que nasceram."""
-    entradas = [s for s in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem) if not s.get_name().startswith("Default__")]
-    entradas.sort(key=lambda s: int(re.sub(r"\D", "", s.get_outer().get_name()) or 0))
-    entradas[jogador].inject_input_vector_for_action(ACOES[nome], unreal.Vector(x, y, 0), [], [])
+    """O botão de um jogador (0 a 3). Com o modo de luta, os quatro existem desde o começo, na ordem em que nasceram.
+    A lista fica guardada: procurá-la entre todos os objetos a cada quadro custava 10 ms, e a medida da luta saía com o peso do robô."""
+    if len(ENTRADAS) <= jogador or not unreal.SystemLibrary.is_valid(ENTRADAS[jogador]):
+        ENTRADAS[:] = [s for s in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem) if not s.get_name().startswith("Default__")]
+        ENTRADAS.sort(key=lambda s: int(re.sub(r"\D", "", s.get_outer().get_name()) or 0))
+    ENTRADAS[jogador].inject_input_vector_for_action(ACOES[nome], unreal.Vector(x, y, 0), [], [])
 
 
 def apertar(nome, x=1.0, y=0.0):

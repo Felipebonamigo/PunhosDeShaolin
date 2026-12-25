@@ -18,6 +18,10 @@ medida = []
 
 
 def mundo_do_jogo():
+    # Com a luta em curso, o Long já achado diz o mundo: procurar entre todos os objetos, várias vezes por quadro, pesava 8 ms
+    # por quadro na medida, e parecia ser do jogo.
+    if e["fase"] == "jogando" and e["long"] and unreal.SystemLibrary.is_valid(e["long"]):
+        return e["long"].get_world()
     for lutador in unreal.ObjectIterator(unreal.PDSLutador):
         if "Default__" not in lutador.get_name() and lutador.get_world():
             return lutador.get_world()

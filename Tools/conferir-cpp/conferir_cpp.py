@@ -1200,11 +1200,14 @@ def conferir_chaves(caminho, limpo, achados):
         achados.append(('ERRO', caminho, linha_de(limpo, len(limpo) - 1), f'{nivel} chave(s) "{{" sem fechar no fim do arquivo'))
 
 
-# API que não existe na Unreal 5.8: o PC para no build (DNCountdown.spec.cpp, 10/11/2026: TNumericLimits<float>::QuietNaN)
+# API que não existe na Unreal 5.8: o PC para no build (DNCountdown.spec.cpp, 10/11/2026: TNumericLimits<float>::QuietNaN),
+# ou que compila e escreve errado na tela (PDSTelaDaLuta.cpp, 25/12/2026: "PáTIO DO TEMPLO")
 APIS_INEXISTENTES = [
     (re.compile(r'\bTNumericLimits\s*<[^;>]*>\s*::\s*(QuietNaN|SignalingNaN|Infinity|NaN)\b'),
      'TNumericLimits::{0} não existe na Unreal 5.8 (só Min, Max e Lowest); use std::numeric_limits<float>::quiet_NaN() ou '
      'infinity() com #include <limits>'),
+    (re.compile(r'\bToString\s*\(\s*\)\s*\.\s*(ToUpper)\b'),
+     'FString::{0} não muda letra com acento ("Pátio" vira "PáTIO" na tela); use FText::{0} antes do ToString()'),
 ]
 
 

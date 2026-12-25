@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 25/12/2026: PC-08 no PC, o Pátio do Templo do começo ao fim
+- Vídeo com som em `docs/img/pc-08/patio-do-templo.mp4`, jogado por um robô: as 4 ondas até o Mestre, com 2 socorros de vida na
+  luta final. Teste no Play por script: 112 conferências, 0 falhas. 8,0 ms por quadro na onda maior. Falta a aprovação.
+- O Long, a Sombra, a Garra, o Bruto e o Mestre já têm corpo e traje próprios. O Shen está vestido só no Blender.
+- A placa travava ao abrir o mapa (defeito da engine 5.8.4 com NVIDIA): contornado no `Config/DefaultEngine.ini`.
+
 ## 25/12/2026: PC-07 no PC, a luta contra o Mestre Sombra
 - Vídeo em `docs/img/pc-07/mestre-sombra.mp4`, jogado por um robô: nome na entrada, barra, sumiço na fumaça, fúria e
   fuga. Teste no Play por script: 39 conferências, 0 falhas. Falta a aprovação.
