@@ -2,10 +2,14 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 24/12/2026: PC-06 no PC, o agarrão joga
+- Vídeo em `docs/img/pc-06/agarrao.mp4`, jogado por um robô. Teste no Play por script: 27 conferências, 0 falhas.
+- Dois defeitos corrigidos: a pose que sumia depois da joelhada e o B/I que não estavam gravados. Falta a aprovação.
+- O arremesso cai a 9,3 m, fora do quadro de quem fica parado: decidir com o Felipe. Próximo: PC-07, o Mestre Sombra.
+
 ## 24/12/2026: PC-04 FECHADO, o Sopro do Dragão aprovado pelo Felipe
 - Vídeo em `docs/img/pc-04/sopro-do-dragao.mp4`. Teste no Play por script: 0 falhas; o raspão foi corrigido.
 - 6,6 ms por quadro com 3 Sopros no ar (um quadro lento no disparo). Falta ouvir os sons.
-- Próximo: PC-06, o agarrão (montagem e teste escritos, ainda não rodados na Unreal).
 
 ## 24/12/2026: PC-05 FECHADO, três Sombras cercam o Long, aprovado pelo Felipe
 - Vídeo em `docs/img/pc-05/sombra-luta-de-volta.mp4`, jogado por um robô. Teste no Play por script: 0 falhas.

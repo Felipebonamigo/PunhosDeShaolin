@@ -66,4 +66,21 @@ um agarrão que se solta sozinho e uma finalização (provisória) num Sombra to
 - O inimigo agarrando o jogador (no protótipo não existe).
 
 ## Diário
-(o PC escreve aqui)
+### 24/12/2026: o agarrão jogado (o Claude no PC, sem o Felipe)
+- Passo 1: compila sem erro na 5.8.4.
+- `Tools/montar-pc06.py`: `IA_Agarrar` no `IMC_Luta` (B no controle, I no teclado) e as poses e gestos provisórios,
+  feitos por conta sobre o Manny, sem Mixamo. As poses de segurar e de preso entram pelo estado (`Poses`), não pelo ABP.
+- Passo 5: `Tools/testar-pc06-no-play.py`, jogado por script no `L_PatioSombras`: 27 conferências, 0 falhas. Todas as do
+  passo 5 estão lá, e mais: a presa não entra na parede e as teclas estão ligadas.
+- Dois defeitos achados pelo teste e corrigidos:
+  - depois da joelhada, quem segura e quem está preso ficavam parados em pé; agora as duas poses voltam;
+  - o B e o I não chegavam ao disco (o `map_key` não marca o asset como mudado); a montagem agora força a gravação.
+- Repetidos: PC-03, PC-04 e PC-05, 0 falhas. Núcleo: 5656 conferências, 0 falhas.
+- Nenhum valor das tabelas nem do núcleo mudou (85 cm entre os dois, 135 cm de alcance).
+- Medida: o arremessado cai a 9,3 m de onde saiu. A câmera mostra uns 4,7 m para cada lado do Long: quem fica parado
+  depois de arremessar vê a queda fora do quadro. Decidir com o Felipe entre jogar mais perto e abrir a câmera.
+- Vídeo: `docs/img/pc-06/agarrao.mp4` (34 s), com o Long jogado por um robô (`Tools/gravar-pc06.py`) que só usa os botões.
+  Na última finalização o roteiro acerta a vida da Sombra, para ela levantar tonta.
+- Não medido: o tempo de quadro com o agarrão.
+- Na diversão e no visual: a presa virou arma contra o grupo, e a finalização dá um ponto final à briga.
+- Falta o Felipe ver o vídeo e aprovar.

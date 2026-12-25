@@ -204,7 +204,16 @@ void UPDSComponenteCombate::AtualizarAgarrao(float DeltaTime)
         MudarEstado(EPDSEstado::Livre);
         return;
     }
-    JoelhadaRestante = FMath::Max(0.f, JoelhadaRestante - DeltaTime);
+    if (JoelhadaRestante > 0.f)
+    {
+        JoelhadaRestante = FMath::Max(0.f, JoelhadaRestante - DeltaTime);
+        if (JoelhadaRestante <= 0.f)
+        {
+            // A joelhada e o susto dela tomaram o lugar das poses, e o estado não mudou para trazê-las de volta.
+            TocarPose();
+            Preso->TocarPose();
+        }
+    }
     if (!AvancarAgarrao(Agarrao, DeltaTime))
     {
         // Ninguém fez nada: o preso se solta sozinho.
