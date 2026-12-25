@@ -21,6 +21,7 @@ class USkeletalMeshComponent;
 class UStaticMesh;
 class UNiagaraComponent;
 class USceneComponent;
+class USoundBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoArrancar, EPDSParte, Parte, AActor*, ParteNoChao);
 
@@ -38,7 +39,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
     TObjectPtr<UNiagaraSystem> EfeitoDoJato;
 
-    // Jorro preso no toco por alguns segundos depois de arrancar.
+    // Jorro preso no toco por alguns segundos depois de arrancar. Lê a Direcao (vetor, nos eixos do osso cortado): para onde o
+    // membro seguia.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue")
     TObjectPtr<UNiagaraSystem> EfeitoDoToco;
 
@@ -89,11 +91,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, FName> Ossos;
 
-    // A parte que voa: um Blueprint com a malha da parte, física ligada na raiz e a tampa do corte.
+    // A parte que voa: um Blueprint de APDSParteArrancada com a malha da parte, já com a tampa do corte.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, TSubclassOf<AActor>> Partes;
 
-    // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado, onde a parte começava.
+    // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado, onde a parte começava. A malha dela
+    // tem o zero na junta e os eixos do osso cortado, na pose de referência.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, TObjectPtr<UStaticMesh>> Tampas;
 
@@ -115,7 +118,11 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo", meta = (ClampMin = "0"))
     float TempoDoJorro = 3.f;
 
-    // Arrancou: som de carne e osso (Blueprint). A câmera lenta da finalização já vem do roteiro, em C++: não pôr
+    // Carne rasgando e osso quebrando, no lugar do corte.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    TObjectPtr<USoundBase> SomDoCorte;
+
+    // Arrancou (para o que mais a cena quiser: a voz, a plateia). A câmera lenta da finalização já vem do roteiro, em C++: não pôr
     // outra aqui. Com o sangue desligado ou no corpo de pedra, não há corte e este evento não sai.
     UPROPERTY(BlueprintAssignable, Category = "Sangue")
     FPDSAoArrancar AoArrancar;
@@ -134,6 +141,10 @@ public:
     // nem jorro; as partes escondidas voltam a aparecer).
     void LimparDoCorpo();
 
+    // Pinta o chão embaixo de um ponto. A mancha aponta para a Direcao (o respingo estica para lá; zero: para qualquer lado),
+    // cresce em Cresce segundos e some sozinha, sem piscar.
+    static void PintarChao(AActor& Quem, UMaterialInterface& Material, const FVector& De, float Tamanho, const FVector& Direcao, float Cresce);
+
 protected:
     virtual void BeginPlay() override;
 
@@ -144,8 +155,10 @@ private:
     // Osso: onde sai o jato (o da parte cortada); sem ele, o do peito.
     void Sangrar(const PDS::Regras::FSangue& Sangue, const FVector& Direcao, FName Osso = NAME_None);
     FVector PontoDoJato(const FVector& Direcao, FName Osso) const;
-    // EsperasPeloCorpo: quantas vezes a mancha ainda espera o corpo parar de voar antes de pintar (a poça).
-    void Manchar(UMaterialInterface* Material, float Tamanho, float Atraso, int32 EsperasPeloCorpo = 0);
+    // O sangue do jato cai adiante, no sentido do golpe, um instante depois.
+    void Respingar(const FVector& Ponto, const FVector& Direcao, float Intensidade);
+    // A poça nasce embaixo do corpo. Esperas: quantas vezes ela ainda espera ele parar de voar.
+    void FazerPoca(float Atraso, int32 Esperas);
     void Queimar();
     void SujarCorpo(FName Parametro, float Valor) const;
     bool FazerCorte(const PDS::Regras::FCorte& Corte, const FVector& Direcao);
@@ -159,6 +172,9 @@ private:
     float Queimado = 0.f;
     TWeakObjectPtr<UNiagaraComponent> Queima;
     FTimerHandle RelogioDaQueima;
+    FTimerHandle RelogioDaPoca;
     // As tampas e os jorros presos nos tocos (somem no LimparDoCorpo).
     TArray<TWeakObjectPtr<USceneComponent>> NoToco;
+    // O que estava preso no osso cortado (o capuz na cabeça): sumiu do corpo e foi com a parte. Volta no LimparDoCorpo.
+    TArray<TWeakObjectPtr<USceneComponent>> PecasEscondidas;
 };

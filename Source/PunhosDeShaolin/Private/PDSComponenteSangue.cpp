@@ -4,6 +4,7 @@
 #include "Components/DecalComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -14,8 +15,10 @@
 #include "NiagaraSystem.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
+#include "PDSParteArrancada.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
+#include "Sound/SoundBase.h"
 #include "TimerManager.h"
 
 using namespace PDS::Regras;
@@ -80,8 +83,35 @@ EParte NoNucleo(EPDSParte Parte)
 constexpr float VelocidadeDoCorpoParado = 60.f;   // cm/s
 constexpr float IntervaloDaEsperaDaPoca = 0.3f;   // s
 constexpr int32 EsperasDaPoca = 10;               // até 3 s a mais
+constexpr float CrescimentoDaPoca = 2.f;          // s
+// O sangue do jato cai adiante, no sentido do golpe: mais longe quanto mais forte.
+constexpr float AtrasoDoRespingo = 0.2f;          // s
+constexpr float CrescimentoDoRespingo = 0.12f;    // s
+constexpr float RespingoPerto = 50.f;             // cm
+constexpr float RespingoAMais = 110.f;            // cm, na intensidade 1
 // O jato sai um pouco para fora do osso, do lado de onde veio o golpe.
 constexpr float AfastarDoOsso = 12.f;             // cm
+
+// Para onde o membro segue, nos eixos do osso cortado (os dois lados do esqueleto são espelhados: ora é o +X, ora o -X). Vai até
+// o filho mais longe; sem filho (a cabeça), segue reto de onde vem o pai.
+FVector RumoDoMembro(const USkeletalMeshComponent& Malha, FName Osso, const FTransform& NoPai)
+{
+    FVector Rumo = FVector::ZeroVector;
+    if (const USkeletalMesh* Modelo = Malha.GetSkeletalMeshAsset())
+    {
+        const FReferenceSkeleton& Esqueleto = Modelo->GetRefSkeleton();
+        const int32 Cortado = Esqueleto.FindBoneIndex(Osso);
+        for (int32 i = Cortado + 1; i < Esqueleto.GetNum(); ++i)
+        {
+            const FVector AteEle = Esqueleto.GetRefBonePose()[i].GetTranslation();
+            if (Esqueleto.GetParentIndex(i) == Cortado && AteEle.SizeSquared() > Rumo.SizeSquared())
+            {
+                Rumo = AteEle;
+            }
+        }
+    }
+    return (Rumo.IsNearlyZero() ? NoPai.GetRotation().UnrotateVector(NoPai.GetLocation()) : Rumo).GetSafeNormal();
+}
 } // namespace
 
 UPDSComponenteSangue::UPDSComponenteSangue()
@@ -105,6 +135,13 @@ void UPDSComponenteSangue::BeginPlay()
         return;
     }
     Combate->AoReceber.AddDynamic(this, &UPDSComponenteSangue::QuandoReceber);
+    // A mancha é do chão: não sobe pelas pernas de quem passa por cima dela.
+    TArray<UMeshComponent*> Malhas;
+    GetOwner()->GetComponents<UMeshComponent>(Malhas);
+    for (UMeshComponent* Malha : Malhas)
+    {
+        Malha->SetReceivesDecals(false);
+    }
 }
 
 bool UPDSComponenteSangue::SangueLigado() const
@@ -210,12 +247,12 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
     }
     if (Sangue.Respingo)
     {
-        Manchar(MaterialDoRespingo, TamanhoDoRespingo * FMath::Max(0.4f, Sangue.Intensidade), 0.f);
+        Respingar(Ponto, Direcao, Sangue.Intensidade);
     }
     if (Sangue.Poca)
     {
         // A poça vem depois que o corpo cai e para.
-        Manchar(MaterialDaPoca, TamanhoDaPoca, 0.8f, EsperasDaPoca);
+        FazerPoca(0.8f, EsperasDaPoca);
     }
     Sujeira = FMath::Min(1.f, Sujeira + Sangue.SujarCorpo);
     SujarCorpo(ParametroDeSangue, Sujeira);
@@ -269,6 +306,7 @@ void UPDSComponenteSangue::LimparDoCorpo()
     SujarCorpo(ParametroDeSangue, 0.f);
     SujarCorpo(ParametroDeQueimado, 0.f);
     Dono->GetWorldTimerManager().ClearTimer(RelogioDaQueima);
+    Dono->GetWorldTimerManager().ClearTimer(RelogioDaPoca);
     if (Queima.IsValid())
     {
         Queima->DestroyComponent();
@@ -282,6 +320,14 @@ void UPDSComponenteSangue::LimparDoCorpo()
         }
     }
     NoToco.Reset();
+    for (const TWeakObjectPtr<USceneComponent>& Cada : PecasEscondidas)
+    {
+        if (USceneComponent* Peca = Cada.Get())
+        {
+            Peca->SetVisibility(true, true);
+        }
+    }
+    PecasEscondidas.Reset();
     // As partes escondidas voltam (a que voou já sumiu com o LimparSangue do subsistema).
     TArray<USkeletalMeshComponent*> Malhas;
     Dono->GetComponents<USkeletalMeshComponent>(Malhas);
@@ -316,61 +362,84 @@ void UPDSComponenteSangue::LimparDoCorpo()
     Corpo = FCorpo();
 }
 
-void UPDSComponenteSangue::Manchar(UMaterialInterface* Material, float Tamanho, float Atraso, int32 EsperasPeloCorpo)
+void UPDSComponenteSangue::Respingar(const FVector& Ponto, const FVector& Direcao, float Intensidade)
 {
-    AActor* Dono = GetOwner();
-    if (!Material || !Dono)
+    UWorld* Mundo = GetWorld();
+    if (!MaterialDoRespingo || !Mundo)
     {
         return;
     }
-    TWeakObjectPtr<UPDSComponenteSangue> Eu(this);
-    TWeakObjectPtr<UMaterialInterface> Mat(Material);
-    auto Pintar = [Eu, Mat, Tamanho, EsperasPeloCorpo]()
+    const FVector Sentido = Direcao.GetSafeNormal2D();
+    FVector Cai = Ponto + Sentido * (RespingoPerto + RespingoAMais * Intensidade);
+    // Parede no caminho: cai ao pé dela, não do outro lado.
+    FHitResult Parede;
+    const FCollisionQueryParams Parametros(TEXT("ParedeDoRespingo"), false, GetOwner());
+    if (Mundo->LineTraceSingleByChannel(Parede, Ponto, Cai, ECC_Visibility, Parametros))
     {
-        UPDSComponenteSangue* Este = Eu.Get();
-        AActor* Ator = Este ? Este->GetOwner() : nullptr;
-        if (!Ator || !Mat.IsValid())
-        {
-            return;
-        }
-        // Procura o chão embaixo do lutador (ele pode estar voando). Solto (boneco de pano, PDSComponenteCorpo), o
-        // corpo já não está na cápsula, que ficou onde ele morreu: procura embaixo do corpo.
-        FHitResult Chao;
-        USkeletalMeshComponent* MalhaSolta = Este->GetCorpo();
-        const bool bSolto = MalhaSolta && MalhaSolta->IsSimulatingPhysics();
-        // Ainda voando (o último golpe o jogou longe): espera ele parar, senão a poça nasce no meio do caminho.
-        const FVector Velocidade = bSolto ? MalhaSolta->GetPhysicsLinearVelocity() : Ator->GetVelocity();
-        if (EsperasPeloCorpo > 0 && Velocidade.SizeSquared() > FMath::Square(VelocidadeDoCorpoParado))
-        {
-            Este->Manchar(Mat.Get(), Tamanho, IntervaloDaEsperaDaPoca, EsperasPeloCorpo - 1);
-            return;
-        }
-        const FVector De = bSolto ? MalhaSolta->Bounds.Origin : Ator->GetActorLocation();
-        FCollisionQueryParams Parametros(TEXT("ChaoDoSangue"), false, Ator);
-        if (!Ator->GetWorld()->LineTraceSingleByChannel(Chao, De, De - FVector(0.f, 0.f, 600.f), ECC_Visibility, Parametros))
-        {
-            return;
-        }
-        const FRotator Giro(-90.f, 0.f, FMath::FRandRange(0.f, 360.f));
-        UDecalComponent* Mancha = UGameplayStatics::SpawnDecalAtLocation(Ator, Mat.Get(), FVector(40.f, Tamanho, Tamanho),
-                                                                          Chao.ImpactPoint, Giro, UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas);
-        if (Mancha)
-        {
-            Mancha->SetFadeOut(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas - 5.f, 5.f, false);
-            // false: o dono do decal criado assim não é a mancha (é o mundo ou o ator); o tempo de vida já a apaga.
-            if (UPDSSubsistemaLuta* Luta = Ator->GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
-            {
-                Luta->RegistrarMancha(Mancha);
-            }
-        }
-    };
-    if (Atraso <= 0.f)
-    {
-        Pintar();
-        return;
+        Cai = Parede.ImpactPoint + Parede.ImpactNormal * 10.f;
     }
     FTimerHandle Timer;
-    Dono->GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, Pintar), Atraso, false);
+    Mundo->GetTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, Cai, Sentido, Intensidade]()
+    {
+        if (GetOwner() && MaterialDoRespingo && SangueLigado())
+        {
+            PintarChao(*GetOwner(), *MaterialDoRespingo, Cai, TamanhoDoRespingo * FMath::Max(0.4f, Intensidade), Sentido, CrescimentoDoRespingo);
+        }
+    }), AtrasoDoRespingo, false);
+}
+
+void UPDSComponenteSangue::FazerPoca(float Atraso, int32 Esperas)
+{
+    if (!MaterialDaPoca || !GetOwner())
+    {
+        return;
+    }
+    GetOwner()->GetWorldTimerManager().SetTimer(RelogioDaPoca, FTimerDelegate::CreateWeakLambda(this, [this, Esperas]()
+    {
+        AActor* Dono = GetOwner();
+        if (!Dono || !MaterialDaPoca)
+        {
+            return;
+        }
+        // Solto (boneco de pano, PDSComponenteCorpo), o corpo já não está na cápsula, que ficou onde ele morreu:
+        // procura o chão embaixo do corpo.
+        const USkeletalMeshComponent* Malha = GetCorpo();
+        const bool bSolto = Malha && Malha->IsSimulatingPhysics();
+        // Ainda voando (o último golpe o jogou longe): espera ele parar, senão a poça nasce no meio do caminho.
+        const FVector Velocidade = bSolto ? Malha->GetPhysicsLinearVelocity() : Dono->GetVelocity();
+        if (Esperas > 0 && Velocidade.SizeSquared() > FMath::Square(VelocidadeDoCorpoParado))
+        {
+            FazerPoca(IntervaloDaEsperaDaPoca, Esperas - 1);
+            return;
+        }
+        PintarChao(*Dono, *MaterialDaPoca, bSolto ? Malha->Bounds.Origin : Dono->GetActorLocation(), TamanhoDaPoca, FVector::ZeroVector, CrescimentoDaPoca);
+    }), Atraso, false);
+}
+
+void UPDSComponenteSangue::PintarChao(AActor& Quem, UMaterialInterface& Material, const FVector& De, float Tamanho, const FVector& Direcao, float Cresce)
+{
+    FHitResult Chao;
+    const FCollisionQueryParams Parametros(TEXT("ChaoDoSangue"), false, &Quem);
+    if (!Quem.GetWorld()->LineTraceSingleByChannel(Chao, De, De - FVector(0.f, 0.f, 600.f), ECC_Visibility, Parametros))
+    {
+        return;
+    }
+    // O decal pinta no sentido do X dele; o Z é o "para cima" do desenho, que aponta para onde o sangue ia.
+    const FVector Sentido = Direcao.IsNearlyZero() ? FMath::VRand() : Direcao;
+    const FRotator Giro = FRotationMatrix::MakeFromXZ(-Chao.ImpactNormal, Sentido).Rotator();
+    const float Vida = UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasManchas;
+    if (UDecalComponent* Mancha = UGameplayStatics::SpawnDecalAtLocation(&Quem, &Material, FVector(40.f, Tamanho, Tamanho), Chao.ImpactPoint, Giro, Vida))
+    {
+        // O material lê aqui o sorteio do desenho (nenhuma mancha igual à outra) e o tamanho, em metros.
+        Mancha->SetDecalColor(FLinearColor(FMath::FRand(), Tamanho / 100.f, 0.f, 1.f));
+        Mancha->SetFadeIn(0.f, Cresce);
+        // false: o dono do decal criado assim não é a mancha (é o mundo); o tempo de vida já a apaga.
+        Mancha->SetFadeOut(Vida - 5.f, 5.f, false);
+        if (UPDSSubsistemaLuta* Luta = Quem.GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+        {
+            Luta->RegistrarMancha(Mancha);
+        }
+    }
 }
 
 void UPDSComponenteSangue::SujarCorpo(FName Parametro, float Valor) const
@@ -379,9 +448,10 @@ void UPDSComponenteSangue::SujarCorpo(FName Parametro, float Valor) const
     {
         return;
     }
-    TArray<USkeletalMeshComponent*> Malhas;
-    GetOwner()->GetComponents<USkeletalMeshComponent>(Malhas);
-    for (USkeletalMeshComponent* Malha : Malhas)
+    // O corpo e o que ele veste (o capuz e o manto são malhas à parte).
+    TArray<UMeshComponent*> Malhas;
+    GetOwner()->GetComponents<UMeshComponent>(Malhas);
+    for (UMeshComponent* Malha : Malhas)
     {
         Malha->SetScalarParameterValueOnMaterials(Parametro, Valor);
     }
@@ -465,6 +535,25 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
         }
     }
 
+    // O que estava preso nela (o capuz na cabeça, a garra na mão) some do corpo e vai junto.
+    TArray<UStaticMeshComponent*> Pecas;
+    GetOwner()->GetComponents<UStaticMeshComponent>(Pecas);
+    Pecas.RemoveAll([Osso](const UStaticMeshComponent* Peca)
+    {
+        const USkeletalMeshComponent* Onde = Cast<USkeletalMeshComponent>(Peca->GetAttachParent());
+        const FName Preso = Onde ? Onde->GetSocketBoneName(Peca->GetAttachSocketName()) : NAME_None;
+        return Preso.IsNone() || !Peca->IsVisible() || (Preso != *Osso && !Onde->BoneIsChildOf(Preso, *Osso));
+    });
+    for (UStaticMeshComponent* Peca : Pecas)
+    {
+        Peca->SetVisibility(false, true);
+        PecasEscondidas.Add(Peca);
+    }
+    if (SomDoCorte)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDoCorte, NoOsso.GetLocation());
+    }
+
     // A tampa do corte no toco.
     if (const TObjectPtr<UStaticMesh>* Tampa = Tampas.Find(Parte))
     {
@@ -472,7 +561,10 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
         {
             UStaticMeshComponent* TampaNoToco = NewObject<UStaticMeshComponent>(GetOwner());
             TampaNoToco->SetStaticMesh(*Tampa);
+            // A manga que sobra em volta do corte é da roupa e da pele do corpo; só a carne e o osso são da tampa.
+            APDSParteArrancada::CopiarPele(*TampaNoToco, *Malha);
             TampaNoToco->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            TampaNoToco->bReceivesDecals = false;
             TampaNoToco->SetupAttachment(Malha, Pai);
             // Na junta do corte (no ombro, no quadril, no pescoço), não na origem do osso pai.
             TampaNoToco->SetRelativeTransform(NoPai);
@@ -488,6 +580,7 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
                                                                                     NoPai.Rotator(), EAttachLocation::KeepRelativeOffset, true))
         {
             UPDSInstanciaDoJogo::EscalarEfeito(Jorro);
+            Jorro->SetVariableVec3(TEXT("Direcao"), RumoDoMembro(*Malha, *Osso, NoPai));
             NoToco.Add(Jorro);
             TWeakObjectPtr<UNiagaraComponent> Fraco(Jorro);
             FTimerHandle Timer;
@@ -512,11 +605,15 @@ bool UPDSComponenteSangue::FazerCorte(const FCorte& Corte, const FVector& Direca
     if (NoChao)
     {
         NoChao->SetLifeSpan(UPDSInstanciaDoJogo::LimitesDeEfeitos().TempoDasPartes);
+        if (APDSParteArrancada* Arrancada = Cast<APDSParteArrancada>(NoChao))
+        {
+            Arrancada->Vestir(*Malha, *Osso, Pecas);
+        }
         // A parte nasce dentro da cápsula de quem a perdeu (de pé, mesmo morto): sem isto ela é cuspida para fora
         // ou ricocheteia num lugar invisível. Não bate em cápsula nenhuma; o chão, as paredes e os corpos seguem.
-        TArray<UPrimitiveComponent*> Pecas;
-        NoChao->GetComponents<UPrimitiveComponent>(Pecas);
-        for (UPrimitiveComponent* Peca : Pecas)
+        TArray<UPrimitiveComponent*> DaParte;
+        NoChao->GetComponents<UPrimitiveComponent>(DaParte);
+        for (UPrimitiveComponent* Peca : DaParte)
         {
             Peca->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
         }
