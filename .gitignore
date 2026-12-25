@@ -15,6 +15,7 @@ Binaries/
 Intermediate/
 Saved/
 DerivedDataCache/
+Build/Windows/FileOpenOrder/
 Plugins/**/Binaries/
 Plugins/**/Intermediate/
 *_BuiltData.uasset

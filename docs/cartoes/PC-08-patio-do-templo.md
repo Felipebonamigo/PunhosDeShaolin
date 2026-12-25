@@ -117,15 +117,20 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
     conferidor), e o fogo de fora do portão ardia sem lenha.
 - **A placa travava ao abrir o mapa** (`DXGI_ERROR_DEVICE_HUNG` no primeiro quadro, 2 vezes em umas 17 aberturas), sempre no corte do
   Nanite para as sombras, com a luz do Lumen na fila paralela. É da engine 5.8.4 com placa NVIDIA; há relato igual no fórum da
-  Epic. `r.Lumen.DiffuseIndirect.AsyncCompute=0` no `Config/DefaultEngine.ini` tira a luz da fila paralela.
+  Epic. `r.Lumen.DiffuseIndirect.AsyncCompute=0` no `Config/DefaultEngine.ini` tira a luz da fila paralela. Depois dele, 24 aberturas
+  seguidas do executável sem travar nenhuma.
 - 60 fps: na onda 3 (2 Sombras, Garra e Bruto) com o Sopro, sem teto, em janela 1920×1080: média de 8,0 ms, o 1% mais lento em
   11,6 ms. **As medidas de antes, inclusive a do PC-07 (9 a 10 ms), estavam infladas:** 8 a 10 ms eram do roteiro em Python, que
   procurava o jogador entre todos os objetos a cada quadro. O roteiro agora guarda o que achou.
 - Passo 6: nenhum valor das tabelas mudou. O mapa foi feito para as distâncias da `Data/Ondas.csv`.
 - Sons: os lutadores e o pátio estavam mudos. Os de golpe e de ambiente são feitos por script (`Tools/gerar-sons.py`) e estão
   marcados como gerados por IA nas licenças. Falta voz.
+- Passo 7: executável Development Win64 em `Saved/Pacote` (1,7 GB, 7 min 42 s para fazer, 0 erros), com as 62 tabelas de `Data/`
+  dentro. Abre na fase em 4 s e joga fora do editor: andar, onda 1, socos, combo, pontos, pausa, volta e vida perdida, com teclas
+  mandadas à janela. O `Data/` vai pelo `PunhosDeShaolin.Build.cs`, sem a opção de diretório que o passo cita. As teclas de hoje são
+  WASD com J, K, L; as setas e o Z, X, C entram no PC-10. Na primeira abertura a imagem engasga uns 5 s: anotado no PC-55.
 - Passo 8: `docs/img/pc-08/patio-do-templo.mp4` (2 min 22 s, com som). Quem joga é o robô do `Tools/gravar-pc08.py`. Ele passou as 3
-  primeiras ondas com um chá e sem morrer; na do Mestre precisou de 2 socorros de vida, o primeiro 6 s depois de ela começar:
+  primeiras ondas com dois chás e sem morrer; na do Mestre precisou de 2 socorros de vida, o primeiro 6 s depois de ela começar:
   duas Sombras e o Mestre juntos apertam muito. Fica para o Felipe dizer se a dificuldade está certa.
 - **Diversão e visual:** agora há um lugar para atravessar e não uma arena de teste. Cada onda pede uma luta diferente (duas
   Sombras, três, o Bruto com a Garra, o Mestre), e a noite com fogo, templo e serra ao fundo dá tamanho ao monge.

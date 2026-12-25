@@ -50,4 +50,7 @@ fase 1 com uma frase da história; depois Escolher fase → fase 3 duas vezes se
 - Vídeo e diário.
 
 ## Diário
-(o PC escreve aqui)
+**25/12/2026, visto no executável do PC-08.** Na primeira abertura num PC, a placa prepara os shaders no meio do jogo: 250 nos 8
+primeiros quadros, que levaram uns 5 s. A tela de carregamento é o lugar de esconder isso. Experimentar
+`r.PSOPrecache.GlobalShaders=1` (prepara antes os de cálculo, que eram 211 dos 250) e só abrir a fase quando acabarem. Para medir
+de novo como primeira vez: apagar o cache de shaders da placa, ou outro PC.
