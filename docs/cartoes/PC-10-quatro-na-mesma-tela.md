@@ -108,4 +108,22 @@ entrando com Start no meio da luta.
 - Pausa (Start de quem já está dentro).
 
 ## Diário
-(o PC escreve aqui)
+**25/12/2026, adiantado sem a Unreal** (o PC estava com o Detonauto). Nada disto foi compilado nem visto no jogo.
+- **Cor de cada jogador:** o lutador põe a cor do jogador no dado de cada peça do corpo (`CorDoJogador`, Custom Primitive
+  Data) quando ganha controle, e de novo se a paleta de daltonismo muda. O `M_Pano` mistura essa cor ao pano o tanto que
+  a tinta pedir (`DoJogador`: a faixa toda, a túnica 35%). Quem não é de jogador fica como era, sem material novo. Quem
+  joga sozinho também: o monge usa as cores do traje, e passa à cor do jogador quando o segundo entra.
+- **"Aperte Start para entrar":** pulsa no canto de quem está fora e tem um controle livre (`Convite`, no
+  `UPDSPainelDoJogador`). No teclado dividido não aparece: quem joga sozinho veria o convite a partida inteira.
+- **`pds.Controles N`** (console, fora da versão final): finge N controles ligados, para testar e filmar os 4 jogadores.
+- **`Tools/montar-pc10.py`:** `IA_Entrar` no `IMC_DeFora` (Start e Enter), `IMC_Setas` e `IMC_Wasd` com as teclas do
+  protótipo (U agarra e I defende no WASD; no teclado inteiro, o I agarra), a túnica e a faixa do Long, e o convite no
+  `WBP_PainelDoJogador`. O Esc pausa no `IMC_Setas`. Rodar depois do 07, do 08 e do 09, sempre que um deles rodar de novo.
+- **`Tools/testar-pc10-no-play.py`**, em três partes: `grupo` (quatro escolhidos no menu, onda maior, câmera, separação,
+  quem cai), `entrada` (o convite e quem chega com Start, com a arena trancada) e `teclado` (dois no mesmo teclado, com
+  teclas de verdade).
+- **`Tools/gravar-pc10.py`:** quatro robôs, um por jogador, na onda maior; mede os quadros nela.
+- Mudou para quem joga: sem controle ligado, o jogador 1 passa das letras para as setas (Z, X, C, V, B, espaço), porque o
+  WASD fica para o segundo. Com um controle ligado, o teclado inteiro é dele, como antes.
+- Sem os aparelhos não dá para conferir: a conta dos controles no Windows, o Start de cada um e o controle desligado que
+  pausa. Fica para quem tiver os controles na mão.

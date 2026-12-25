@@ -50,6 +50,12 @@ using namespace PDS::Regras;
 
 namespace
 {
+// Só para ensaio e gravação (o console não existe no jogo de loja): até 4 jogadores sem os aparelhos na mão.
+TAutoConsoleVariable<int32> CVarPDSControles(
+    TEXT("pds.Controles"), -1,
+    TEXT("Ensaio: finge este número de controles ligados (0 = só o teclado); -1 conta os de verdade."),
+    ECVF_Cheat);
+
 ENivelDeDificuldade ParaNivel(EPDSDificuldade Dificuldade)
 {
     switch (Dificuldade)
@@ -1079,6 +1085,10 @@ bool UPDSInstanciaDoJogo::TemTecladoParaJogar()
 
 int32 UPDSInstanciaDoJogo::GetControlesConectados() const
 {
+    if (const int32 Fingidos = CVarPDSControles.GetValueOnGameThread(); Fingidos >= 0)
+    {
+        return Fingidos;
+    }
     // No PC, todo aparelho conectado menos o padrão (teclado e mouse). No console a distribuição não usa esta conta
     // (ver JogadoresComControle).
     IPlatformInputDeviceMapper& Mapa = IPlatformInputDeviceMapper::Get();
