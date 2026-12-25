@@ -242,6 +242,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     EPDSArena GetArenaDaEscolha() const { return ArenaDaEscolha; }
 
+    // A tela da escolha está aberta (a câmera do menu chega perto dos monges).
+    UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
+    bool EscolhaAberta() const { return bEscolhaAberta; }
+
     // Id do monge do jogador ("long", "shen"); vazio para quem não entrou.
     UFUNCTION(BlueprintPure, Category = "Jogo|Escolha")
     FName GetMonge(int32 Jogador) const;

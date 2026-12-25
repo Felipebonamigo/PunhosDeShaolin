@@ -96,4 +96,32 @@ escolha do Shen, o começo da fase com o Shen dando a Tempestade do Bastão, e "
 - Estatísticas na tela, vasos que quebram e soltam item.
 
 ## Diário
-(o PC escreve aqui)
+### 24/12/2026: a tela do menu escrita, sem a Unreal (o PC estava com o Detonauto)
+- `UPDSTelaDoMenu` e `UPDSLinhaDoMenu`: uma tela só com título, menu, dificuldade, escolha, opções, apagar e vitória, em vez
+  dos cinco WBP do passo 5. O desenho fica no `WBP_Menu` e no `WBP_LinhaDoMenu`, com as peças de `BindWidget`.
+- Cima e baixo são a navegação da própria Unreal; esquerda e direita mudam a opção. Entre o último "PRONTO" e a luta há
+  0,8 s, para ver e para desistir. Em "Apagar o progresso?", o foco nasce no "Não".
+- Textos traduzidos em `Data/en/Textos.csv`.
+- Falta: compilar, montar os WBP, o `L_Menu`, o `BP_InstanciaDoJogo` e o `BP_Shen` com o bastão, e testar jogando.
+
+### 25/12/2026, madrugada: o Shen, o palco do menu e os roteiros, ainda sem a Unreal
+Nada disto foi compilado nem visto no jogo: sintaxe do C++ conferida arquivo por arquivo, poses olhadas num boneco de cápsulas com
+o esqueleto do Manny e os scripts ensaiados contra os cabeçalhos da engine.
+- `Tools/montar-pc09.py` monta tudo: bastão, golpes e passos do Shen, efeitos, telas, `L_Menu` e `BP_InstanciaDoJogo`. Roda depois do
+  `montar-pc08.py`. Quem rodar de novo o 07 ou o 08 roda este em seguida: eles refazem o `BP_ModoDeLuta` só com o Long e o
+  `WBP_FimDeJogo` sem o "Voltar ao menu".
+- **Shen:** o corpo ainda é o Manny, com a Túnica da Montanha por cor. Bastão (`SM_Bastao`, 181 cm) feito no Blender; porte, oito golpes,
+  defesa, agarrão, finalização, quedas, andar, correr e pular com ele na mão, com as mãos medidas em cima da madeira. O alcance de cada
+  golpe na pose bate com o de `Data/Golpes.csv`.
+- **Tempestade do Bastão:** três voltas em 0,58 s, com fitas de vento na ponta, poeira e lascas. A cor do Shen é terra clara, porque o
+  fogo é do Long.
+- **Menu:** os dois monges em pedestais no pátio do PC-02, à noite. No menu a câmera os põe à direita, e as palavras ficam à esquerda; na
+  escolha, eles vão para o meio, a luz de quem foi escolhido cresce e quem é confirmado saúda. A escolha pinta cada vaga com a cor do
+  jogador.
+- **Sons** do menu e do bastão em `Tools/gerar-sons.py`: provisórios, ninguém os ouviu.
+- **Teste** em `Tools/testar-pc09-no-play.py`: joga pelo teclado de verdade, na janela do jogo, com o progresso numa pasta à parte
+  (`-UserDir=.../Saved/Teste`), para não tocar no de quem joga. Vídeo em `Tools/gravar-pc09.py`, em dois trechos.
+- `Config/DefaultEngine.ini`: `RenderFocusRule=Never`, para a Unreal não desenhar o contorno tracejado em volta da linha com foco (a
+  pincelada já mostra). Falta trocar `GameInstanceClass` e `GameDefaultMap`, depois de o `BP_InstanciaDoJogo` e o `L_Menu` existirem.
+- Sem a fase 2, vencer a fase 1 deve cair no menu, já com o "Continuar": o teste confere.
+- Falta: rodar na Unreal, o controle de verdade na mão (o teste só aperta o teclado), a tela cheia no executável e ouvir o volume.
