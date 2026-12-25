@@ -151,7 +151,11 @@ float3 iris = lerp(float3(0.075, 0.032, 0.012), float3(0.014, 0.006, 0.003), smo
 return lerp(iris, branco, smoothstep(0.155, 0.178, r)) * smoothstep(0.042, 0.056, r);
 """, TRES, {"UV": (canto, "")}, 0)
     aspero = conta(m, "return lerp(0.05, 0.22, smoothstep(0.17, 0.26, length(UV - 0.5)));", UM, {"UV": (canto, "")}, 200)
-    ligar_saidas(m, BASE_COLOR=base, ROUGHNESS=aspero)
+    # Na Fúria (dado 6 da peça, UPDSComponenteRastro) a íris acende como brasa.
+    furia = no(m, unreal.MaterialExpressionScalarParameter, -900, 400, parameter_name="Furia", default_value=0.0, use_custom_primitive_data=True, primitive_data_index=6)
+    acesa = conta(m, "float r = length(UV - 0.5); return lerp(float3(1, 0.45, 0.08), float3(1, 0.10, 0.01), smoothstep(0.03, 0.16, r)) * smoothstep(0.19, 0.14, r) * 9 * Furia;",
+                  TRES, {"UV": (canto, ""), "Furia": (furia, "")}, 400)
+    ligar_saidas(m, BASE_COLOR=base, ROUGHNESS=aspero, EMISSIVE_COLOR=acesa)
 
 
 def instancia(quem, nome, pai, numeros=(), cores=(), texturas=()):

@@ -68,7 +68,7 @@ da fatia vertical, depois o de menor número.
 | 17 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 87 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 19 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 105 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | adiantado em 25/12 (C++ compilado, montagem, teste e gravação escritos); falta montar na Unreal |
 | 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | nuvem pronta (tabelas prontas, sem C++ novo) |
 | 22 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 127 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | nuvem pronta (C++ escrito, não compilado) |

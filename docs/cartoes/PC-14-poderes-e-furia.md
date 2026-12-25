@@ -74,3 +74,15 @@ Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta p
 
 ## Diário
 (o PC escreve aqui)
+- **25/12/2026, sem a Unreal (o PC estava com o Detonauto).** O C++ compilou no pacote das 17:26, menos o giro do bastão, que é de depois.
+  Nada foi montado nem jogado ainda.
+  - C++ novo: a onda corre rente ao chão, sobe rampa e degrau e deixa a pedra rachada no caminho; o bastão da mão some enquanto o outro
+    voa, e o que voa roda em volta do meio dele; aura, brilho no corpo, olhos acesos e coração na Fúria; os três desenhos e a barra dela
+    no canto do jogador.
+  - `Data/GolpesDosPoderes.csv`: o Bastão Eco vai a 7 m e volta (1600 cm/s, golpe de 1,1 s).
+  - Quatro animações feitas por conta e vistas no Blender com os corpos vestidos; 11 sons que ninguém ouviu; seis desenhos.
+  - `Tools/montar-pc14.py` ensaiado fora da Unreal até o fim; `Tools/testar-pc14-no-play.py` (partes `poderesDoLong`, `poderesDoShen`,
+    `furia` e `fase1`) e `Tools/gravar-pc14.py` escritos, nunca rodados no jogo.
+  - O teste joga no Pátio com tudo liberado, e não no `L_Treino`, que tem o Long posto no mapa e não recebe o Shen.
+  - **Falta:** montar depois do PC-12, do PC-82 e do PC-18; refazer os olhos (`montar-trajes.py -SoTinta -Quem=Long,Shen`); testar, gravar,
+    e a linha sobre diversão e visual.

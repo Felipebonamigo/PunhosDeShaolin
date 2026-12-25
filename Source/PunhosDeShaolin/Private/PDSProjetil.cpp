@@ -8,6 +8,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -190,6 +191,12 @@ void APDSProjetil::Tick(float DeltaSeconds)
     if (!GiroDaMalha.IsZero())
     {
         Malha->AddLocalRotation(GiroDaMalha * DeltaSeconds);
+        // Roda em volta do meio dela, não do zero: o zero do bastão é onde a mão pega.
+        if (const UStaticMesh* const Peca = Malha->GetStaticMesh())
+        {
+            const FTransform Lugar = Malha->GetRelativeTransform();
+            Malha->SetRelativeLocation(-Lugar.TransformVector(Peca->GetBounds().Origin));
+        }
     }
     if (Luz && Tremeluzir > 0.f && IntensidadeDaLuz > 0.f)
     {
