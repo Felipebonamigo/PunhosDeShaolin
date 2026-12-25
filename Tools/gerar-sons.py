@@ -17,6 +17,28 @@
 #   S_Osso_1            osso que cede, dentro do golpe
 #   S_Arrancar          a parte que sai: o osso estala, a carne rasga e o sangue solta
 #   S_Parte_Cai         a parte no chão: baque mole
+#   S_Perna_Vento       a perna cortando o ar, com o pano da calça atrás
+#   S_Folego_Puxa       o ar entrando pelo nariz antes do golpe
+#   S_Folego_Solta      o ar que sai de uma vez no golpe, sem voz
+#   S_Corpo_Cai         o corpo inteiro no chão: o tronco e, logo atrás, os braços
+#   S_Brasa_Por_Dentro  o fogo crescendo dentro do peito: abafado, estala e sobe até o estouro
+#   S_Arco_Puxa         o arco vergando: a madeira e a corda rangem cada vez mais depressa
+#   S_Arco_Solta        a corda solta: o tapa dela, a nota curta e o ar que a flecha leva
+#   S_Flecha_Acerto     a flecha entrando: o estalo, o baque e a vara que treme
+#   S_Caveira_Lancar    a caveira do Feiticeiro saindo: o fogo e o vento que passa pelo osso oco
+#   S_Caveira_Estoura   ela se partindo: o estouro, o osso que trinca e os cacos caindo
+#   S_Passo_1 e _2      a esquiva: o pé raspa a pedra, o corpo corta o ar e o outro pé assenta
+#   S_Tempo_Para        a esquiva perfeita: o ar some e um gongo perde a força, como se o tempo parasse
+#   S_Garra_1 e _2      a Garra Flamejante: quatro fios que rasgam o ar, com a chama logo atrás
+#   S_Coluna            a Coluna de Brasa: a chama pega e sobe girando
+#   S_Racha_Chao        o bastão que parte a pedra: o golpe, a trinca que corre e os pedaços de volta no chão
+#   S_Pedra_Corre       a onda de pedra correndo, laje por laje
+#   S_Pedra_Bate        a onda de pedra em quem está no caminho
+#   S_Bastao_Voa        o Bastão Eco girando, na ida e na volta
+#   S_Bastao_Pega       o bastão de volta na mão
+#   S_Furia_Long        a Fúria do Long: o gongo e o fogo que acende
+#   S_Furia_Shen        a Fúria do Shen: o gongo e as pedras que levantam
+#   S_Coracao           o coração na Fúria, em laço
 #   S_Noite             a noite do pátio, em laço: vento que vai e vem e grilos ao longe
 #   S_Fogo              o braseiro, em laço: o sopro da chama e a lenha que estala
 # Uso, da raiz:  python Tools/gerar-sons.py [nome de um som, para fazer só ele]
@@ -296,6 +318,211 @@ def parte_cai():
     return junta((baque, 0), (carne, 0), (molhado(0.26, 51, 9, 0.6), 0.012))
 
 
+def perna_vento():
+    ar = vezes(faixa(ruido(0.24, 52), lambda t: 330 + 560 * math.sin(math.pi * min(1, t / 0.24)), 1.5), lambda t: math.sin(math.pi * min(1, t / 0.24)) ** 2.4, 2.0)
+    return junta((ar, 0), (vezes(pano(53), lambda t: 1, 0.55), 0.07))
+
+
+def sopro_de_gente(segundos, semente, forca, bocas):
+    """Ar passando pela garganta: o mesmo chiado em várias alturas, uma para cada parte da boca (Hz, largura, força)."""
+    ar = ruido(segundos, semente)
+    return junta(*((vezes(faixa(ar, lambda t, h=h: h, larga), forca, g), 0) for h, larga, g in bocas))
+
+
+def folego_puxa():
+    return sopro_de_gente(0.55, 54, lambda t: math.sin(math.pi * min(1, t / 0.55)) ** 1.4, ((1150, 0.8, 0.7), (2700, 0.7, 1.0), (5200, 0.9, 0.35)))
+
+
+def folego_solta():
+    # Curto e aberto, como quem firma a barriga; o fim escapa entre os dentes.
+    boca = sopro_de_gente(0.34, 55, batida(0.008, 0.055), ((620, 0.5, 1.5), (1180, 0.5, 1.2), (2500, 0.7, 0.5)))
+    return junta((boca, 0), (vezes(faixa(ruido(0.3, 56), lambda t: 4200, 0.9), batida(0.05, 0.07), 0.35), 0.03))
+
+
+def corpo_cai():
+    def tombo(semente, fundo_, forca):
+        baque = tom(0.4, lambda t: fundo_ + 70 * math.exp(-t / 0.018), batida(0.003, 0.085))
+        chao = vezes(grave(ruido(0.3, semente), lambda t: 900), batida(0.003, 0.040), 2.0)
+        return vezes(junta((baque, 0), (chao, 0)), lambda t: 1, forca)
+    return junta((tombo(57, 44, 1.0), 0), (vezes(pano(58), lambda t: 1, 0.7), 0.004), (tombo(59, 62, 0.45), 0.085), (vezes(pano(60), lambda t: 1, 0.4), 0.10))
+
+
+def brasa_por_dentro():
+    dura = 0.72
+    sobe = lambda t: min(1, t / dura) ** 1.7
+    fogo_ = grave(ruido(dura, 61), lambda t: 160 + 1900 * sobe(t))
+    x = ruido(dura, 62)
+    estalos = faixa([v * f for v, f in zip(x, graos(len(x), 63, (0.001, 0.004), (0.010, 0.050), lambda p: p))], lambda t: 1500 + 2600 * sobe(t), 1.4)
+    ronco = tom(dura, lambda t: 46 + 58 * sobe(t), lambda t: 0.8 * sobe(t))
+    fecha = lambda t: 1 if t < dura - 0.05 else (dura - t) / 0.05
+    return vezes(junta((vezes(fogo_, sobe, 3.4), 0), (vezes(estalos, lambda t: 1, 1.4), 0), (ronco, 0)), fecha)
+
+
+def arco_puxa():
+    dura, r = 0.42, random.Random(130)
+    presos, t = [0.0] * int(dura * TAXA), 0.015
+    while t < dura - 0.08:                            # range como porta: prende e solta, cada vez mais depressa
+        presos[int(t * TAXA)] = r.uniform(0.35, 1.0) * (0.45 + t / dura)
+        t += r.uniform(0.65, 1.35) / (50 + 250 * t)
+    partes = [(vezes(faixa(presos, lambda t, h=h: h * (1 + 0.55 * t), larga), lambda t: 1, g), 0) for h, larga, g in ((430, 0.22, 60.0), (1140, 0.25, 26.0), (2380, 0.4, 8.0))]
+    couro = ruido(dura, 131)
+    forca = graos(len(couro), 132, (0.002, 0.007), (0.004, 0.018), lambda p: math.sin(math.pi * p) ** 0.7)
+    return junta(*partes, (vezes(faixa([v * f for v, f in zip(couro, forca)], lambda t: 1700, 1.5), lambda t: 1, 0.35), 0))
+
+
+def arco_solta():
+    tapa = vezes(faixa(ruido(0.05, 133), lambda t: 2100, 1.7), batida(0.0004, 0.006), 2.0)
+    corda = junta(*((tom(0.36, lambda t, k=k: k * (124 + 40 * math.exp(-t / 0.018)), batida(0.0008, 0.085 / k ** 0.6)), 0) for k in (1, 2, 3)),
+                  (vezes(tom(0.2, lambda t: 5 * (124 + 40 * math.exp(-t / 0.018)), batida(0.0008, 0.030)), lambda t: 1, 0.5), 0))
+    ar = vezes(faixa(ruido(0.36, 134), lambda t: 5400 - 9500 * t, 1.1), lambda t: math.sin(math.pi * min(1, t / 0.36)) ** 1.2 * math.exp(-t / 0.18), 2.4)
+    madeira = tom(0.12, lambda t: 88 + 60 * math.exp(-t / 0.01), batida(0.001, 0.028))
+    return junta((tapa, 0), (vezes(corda, lambda t: 1, 0.42), 0.001), (ar, 0.006), (vezes(madeira, lambda t: 1, 0.8), 0))
+
+
+def flecha_acerto():
+    estalo = vezes(faixa(ruido(0.05, 135), lambda t: 2900, 1.8), batida(0.0004, 0.006), 1.9)
+    baque = tom(0.22, lambda t: 86 + 130 * math.exp(-t / 0.012), batida(0.001, 0.042))
+    vara = som(0.36, lambda t: (math.sin(2 * math.pi * 236 * t) + 0.5 * math.sin(2 * math.pi * 640 * t)) * (0.5 + 0.5 * math.cos(2 * math.pi * 31 * t))
+               * math.exp(-t / 0.080) * min(1.0, t / 0.002))
+    x = ruido(0.16, 136)
+    lascas = faixa([v * f for v, f in zip(x, graos(len(x), 137, (0.001, 0.003), (0.004, 0.020), lambda p: 1 - p))], lambda t: 3900, 1.3)
+    return junta((estalo, 0), (baque, 0), (vezes(vara, lambda t: 1, 0.45), 0.004), (lascas, 0.006))
+
+
+def caveira_lancar():
+    dura = 0.95
+    chama = vezes(grave(ruido(dura, 138), lambda t: 500 + 2800 * math.exp(-t / 0.16)), batida(0.012, 0.24), 2.6)
+    baque = tom(0.4, lambda t: 40 + 74 * math.exp(-t / 0.05), batida(0.004, 0.11))
+    # O vento no osso oco: três alturas que descem juntas e tremem. Não é voz (a do Feiticeiro é do dublador), mas geme.
+    oco = [(vezes(faixa(ruido(dura, 139 + n), lambda t, h=h: h * (1 - 0.40 * t) * (1 + 0.035 * math.sin(2 * math.pi * 6.5 * t)), 0.07),
+                  lambda t: math.sin(math.pi * min(1, t / dura)) ** 1.2, g), 0) for n, (h, g) in enumerate(((392, 6.5), (588, 5.0), (930, 3.4)))]
+    return junta((chama, 0), (baque, 0), *oco)
+
+
+def caveira_estoura():
+    baque = tom(0.6, lambda t: 42 + 92 * math.exp(-t / 0.03), batida(0.002, 0.14))
+    chama = vezes(faixa(ruido(0.95, 142), lambda t: 420 + 2700 * math.exp(-t / 0.06), 2.1), batida(0.003, 0.18), 2.0)
+    r, cacos = random.Random(143), []
+    for _ in range(18):                               # os cacos quicam no chão: cada um com a sua altura, ralos no fim
+        alto, onde = r.uniform(1100, 3300), r.random() ** 1.4
+        cacos.append((vezes(sino(0.06, ((alto, 0.8, 0.009), (alto * 2.3, 0.4, 0.005))), lambda t: 1, r.uniform(0.25, 0.7) * (1.1 - onde)), 0.07 + 0.72 * onde))
+    return junta((baque, 0), (chama, 0), (osso(144, 1.2), 0), (osso(145, 0.7), 0.045), *cacos)
+
+
+def passo(semente):
+    a = random.Random(semente).uniform(0.92, 1.09)
+    x = ruido(0.11, semente)                          # a sola que empurra o chão: grãos de areia na pedra
+    raspa = faixa([v * f for v, f in zip(x, graos(len(x), semente + 1, (0.002, 0.006), (0.002, 0.007), lambda p: (1 - p) ** 1.2))], lambda t: a * (2100 - 7000 * t), 1.5)
+    ar = vezes(faixa(ruido(0.34, semente + 2), lambda t: a * (260 + 640 * math.sin(math.pi * min(1, t / 0.30))), 1.4), lambda t: math.sin(math.pi * min(1, t / 0.34)) ** 1.8, 1.9)
+    pe = tom(0.14, lambda t: a * (62 + 58 * math.exp(-t / 0.012)), batida(0.002, 0.026))
+    freia = vezes(faixa(ruido(0.10, semente + 3), lambda t: a * 1500, 1.7), batida(0.004, 0.022), 0.5)
+    return junta((vezes(raspa, lambda t: 1, 1.1), 0), (ar, 0.01), (vezes(pano(semente + 4), lambda t: 1, 0.7), 0.03), (vezes(pe, lambda t: 1, 0.6), 0.28), (freia, 0.285))
+
+
+def tempo_para():
+    # A fita perde a força: a altura de tudo escorrega para menos da metade, e o ar do pátio some junto.
+    cansa = lambda t: 0.46 + 0.54 * math.exp(-t / 0.20)
+    gongo = junta(*((tom(1.25, lambda t, h=h: h * cansa(t), lambda t, f=f, d=d: f * min(1.0, t / 0.004) * math.exp(-t / d)), 0)
+                    for h, f, d in ((104, 1.0, 0.42), (157, 0.55, 0.34), (213, 0.40, 0.26), (322, 0.20, 0.16), (467, 0.11, 0.10))))
+    ar = vezes(grave(ruido(0.6, 140), lambda t: 90 + 5200 * math.exp(-t / 0.055)), batida(0.012, 0.11), 1.6)
+    peito = tom(0.9, lambda t: 40 + 26 * math.exp(-t / 0.10), batida(0.010, 0.22))
+    return junta((gongo, 0), (ar, 0), (vezes(peito, lambda t: 1, 0.7), 0.02))
+
+
+def garra(semente):
+    a = random.Random(semente).uniform(0.9, 1.12)
+    arco = lambda t: math.sin(math.pi * min(1, t / 0.2))
+    fios = [(vezes(faixa(ruido(0.21, semente + n), lambda t, n=n: a * (900 + 430 * n) * (0.55 + 1.1 * arco(t)), 0.5), lambda t: arco(t) ** 2.4, 1.4),
+             0.012 * n) for n in range(4)]
+    chama = vezes(grave(ruido(0.5, semente + 5), lambda t: a * (380 + 3000 * math.exp(-t / 0.07))), batida(0.03, 0.12), 2.4)
+    baque = tom(0.25, lambda t: 52 + 70 * math.exp(-t / 0.03), batida(0.004, 0.06))
+    return junta((chama, 0.02), (vezes(baque, lambda t: 1, 0.6), 0.02), *fios)
+
+
+def coluna():
+    dura = 1.15
+    sobe = lambda t: min(1.0, t / 0.14) if t < 0.30 else math.exp(-(t - 0.30) / 0.24)
+    ronco = vezes(grave(ruido(dura, 150), lambda t: 240 + 2600 * sobe(t)), sobe, 2.6)
+    gira = vezes(faixa(ruido(dura, 151), lambda t: (420 + 900 * min(1, t / 0.4)) * (1 + 0.45 * math.sin(2 * math.pi * 7.5 * t)), 1.0), sobe, 1.5)
+    baque = tom(0.7, lambda t: 44 + 80 * math.exp(-t / 0.04), batida(0.004, 0.17))
+    x = ruido(dura, 152)
+    estalos = faixa([v * f for v, f in zip(x, graos(len(x), 153, (0.001, 0.004), (0.012, 0.05), lambda p: sobe(p * dura)))], lambda t: 2600, 1.4)
+    return junta((ronco, 0), (gira, 0), (baque, 0), (vezes(estalos, lambda t: 1, 1.1), 0))
+
+
+def pedrinhas(quantas, semente, de, ate_, forca):
+    r, y = random.Random(semente), []
+    for _ in range(quantas):
+        alto, onde = r.uniform(420, 1500), r.random() ** 1.3
+        y.append((vezes(sino(0.07, ((alto, 0.8, 0.008), (alto * 1.7, 0.5, 0.005), (alto * 2.9, 0.3, 0.003))), lambda t: 1, r.uniform(0.4, 1.0) * forca),
+                  de + (ate_ - de) * onde))
+    return y
+
+
+def racha_chao():
+    funda = tom(1.0, lambda t: 34 + 96 * math.exp(-t / 0.045), batida(0.003, 0.26))
+    x = ruido(0.8, 160)
+    trinca = faixa([v * f for v, f in zip(x, graos(len(x), 161, (0.003, 0.014), (0.006, 0.035), lambda p: (1 - p) ** 1.4))],
+                   lambda t: 900 + 1500 * math.exp(-t / 0.10), 1.8)
+    return junta((vezes(bastao_chao(), lambda t: 1, 0.9), 0), (funda, 0), (vezes(trinca, lambda t: 1, 2.0), 0.01), *pedrinhas(14, 162, 0.18, 0.88, 0.5))
+
+
+def pedra_corre():
+    # A onda anda 12 m por segundo e levanta uma laje a cada 1,2 m: dez por segundo, até ela sumir.
+    dura, r = 1.9, random.Random(171)
+    some = lambda t: min(1, t / 0.05) * (1 if t < 1.1 else math.exp(-(t - 1.1) / 0.25))
+    treme = lambda t: 0.7 + 0.3 * math.sin(2 * math.pi * 10 * t)
+    y = [(vezes(grave(ruido(dura, 170), lambda t: 180 * treme(t)), lambda t: some(t) * treme(t), 5.0), 0)]
+    for n in range(16):
+        t0 = 0.02 + n * 0.10 + r.uniform(0, 0.03)
+        alto = r.uniform(380, 1000)
+        y.append((vezes(faixa(ruido(0.16, 172 + n), lambda t: alto * (1 + 1.2 * math.exp(-t / 0.015)), 1.7), batida(0.002, 0.035), 1.5 * some(t0)), t0))
+        y.append((vezes(tom(0.16, lambda t: 50 + 60 * math.exp(-t / 0.02), batida(0.003, 0.045)), lambda t: some(t0), 0.8), t0))
+    return junta(*y)
+
+
+def pedra_bate():
+    return junta((pancada(190), 0), (vezes(bastao_chao(), lambda t: 1, 0.45), 0), (osso(191, 0.7), 0.004), *pedrinhas(5, 192, 0.05, 0.28, 0.35))
+
+
+def bastao_voa():
+    # Oito meias voltas em 0,9 s: a altura cai enquanto ele se afasta e sobe quando ele volta.
+    return junta(*((vezes(volta_do_bastao(0.17, 200 + n, 760 + 60 * abs(n - 3.5)), lambda t: 1, 0.55 + 0.13 * abs(n - 3.5)), 0.11 * n) for n in range(8)))
+
+
+def bastao_pega():
+    madeira = vezes(sino(0.16, ((430, 0.8, 0.030), (760, 0.6, 0.020), (1290, 0.35, 0.012))), lambda t: 1, 0.9)
+    palma = vezes(faixa(ruido(0.09, 210), lambda t: 1300 + 1500 * math.exp(-t / 0.01), 1.6), batida(0.0008, 0.016), 1.4)
+    return junta((madeira, 0), (palma, 0), (tom(0.16, lambda t: 88 + 60 * math.exp(-t / 0.015), batida(0.002, 0.035)), 0))
+
+
+def gongo(altura, dura):
+    # As parciais altas chegam depois da batida, como no bronze grande.
+    partes = ((1.0, 1.0, 0.9, 0.004), (1.51, 0.55, 0.7, 0.010), (2.05, 0.42, 0.55, 0.03), (2.74, 0.26, 0.42, 0.06), (3.76, 0.16, 0.30, 0.09), (5.10, 0.09, 0.2, 0.12))
+    return som(dura, lambda t: sum(f * math.sin(2 * math.pi * altura * h * t) * min(1.0, t / s) * math.exp(-t / d) for h, f, d, s in partes))
+
+
+def furia_long():
+    chama = vezes(grave(ruido(1.5, 220), lambda t: 420 + 3600 * math.exp(-t / 0.13)), lambda t: batida(0.05, 0.30)(t), 2.8)
+    puxa = vezes(faixa(ruido(0.12, 221), lambda t: 500 + 9000 * t, 1.3), lambda t: (t / 0.12) ** 2, 1.0)
+    x = ruido(1.4, 222)
+    estalos = faixa([v * f for v, f in zip(x, graos(len(x), 223, (0.001, 0.004), (0.015, 0.07), lambda p: (1 - p) ** 1.5))], lambda t: 2400, 1.4)
+    baque = tom(0.9, lambda t: 36 + 96 * math.exp(-t / 0.05), batida(0.004, 0.24))
+    return junta((puxa, 0), (chama, 0.10), (baque, 0.11), (vezes(gongo(92, 1.7), lambda t: 1, 0.8), 0.11), (vezes(estalos, lambda t: 1, 1.0), 0.14))
+
+
+def furia_shen():
+    ronco = vezes(grave(ruido(1.6, 230), lambda t: 110 + 260 * math.exp(-t / 0.2)), batida(0.05, 0.45), 6.0)
+    baque = tom(1.1, lambda t: 30 + 84 * math.exp(-t / 0.06), batida(0.004, 0.30))
+    return junta((vezes(bastao_chao(), lambda t: 1, 0.7), 0), (baque, 0), (ronco, 0.01), (vezes(gongo(69, 1.8), lambda t: 1, 0.9), 0.01), *pedrinhas(22, 231, 0.10, 1.35, 0.32))
+
+
+def coracao():
+    bate = lambda f: vezes(tom(0.24, lambda t: 44 + 42 * math.exp(-t / 0.022), batida(0.007, 0.050)), lambda t: 1, f)
+    fundo = [0.0] * int(1.2 * TAXA)                   # duas batidas em 1,2 s: cem por minuto
+    return junta((fundo, 0), (bate(1.0), 0.01), (bate(0.62), 0.19), (bate(0.94), 0.61), (bate(0.58), 0.79))
+
+
 def noite():
     dura, r = 21.0, random.Random(110)
     ondas = [(r.uniform(0.04, 0.17), r.uniform(0, 6.28)) for _ in range(4)]
@@ -350,5 +577,29 @@ gravar("S_Corte_2", lambda: corte(36))
 gravar("S_Osso_1", lambda: osso(40), 0.6, 120.0)
 gravar("S_Arrancar", arrancar, 0.8)
 gravar("S_Parte_Cai", parte_cai, 0.65)
+gravar("S_Perna_Vento", perna_vento, 0.55, 60.0)
+gravar("S_Folego_Puxa", folego_puxa, 0.35, 200.0)
+gravar("S_Folego_Solta", folego_solta, 0.5, 120.0)
+gravar("S_Corpo_Cai", corpo_cai, 0.75)
+gravar("S_Brasa_Por_Dentro", brasa_por_dentro, 0.7, 30.0)
+gravar("S_Arco_Puxa", arco_puxa, 0.4, 160.0)
+gravar("S_Arco_Solta", arco_solta, 0.65, 50.0)
+gravar("S_Flecha_Acerto", flecha_acerto, 0.65, 40.0)
+gravar("S_Caveira_Lancar", caveira_lancar, 0.7)
+gravar("S_Caveira_Estoura", caveira_estoura, 0.85)
+for n in (1, 2):
+    gravar("S_Passo_%d" % n, lambda: passo(140 + 10 * n), 0.5, 50.0)
+gravar("S_Tempo_Para", tempo_para, 0.7, 30.0)
+for n in (1, 2):
+    gravar("S_Garra_%d" % n, lambda: garra(240 + 10 * n), 0.65, 40.0)
+gravar("S_Coluna", coluna, 0.8)
+gravar("S_Racha_Chao", racha_chao, 0.85)
+gravar("S_Pedra_Corre", pedra_corre, 0.7)
+gravar("S_Pedra_Bate", pedra_bate, 0.75)
+gravar("S_Bastao_Voa", bastao_voa, 0.55, 60.0)
+gravar("S_Bastao_Pega", bastao_pega, 0.5, 60.0)
+gravar("S_Furia_Long", furia_long, 0.85)
+gravar("S_Furia_Shen", furia_shen, 0.85)
+gravar("S_Coracao", coracao, 0.6)
 gravar("S_Noite", noite, 0.35, 60.0, 1.0)
 gravar("S_Fogo", fogo, 0.5, 60.0, 0.5)

@@ -17,10 +17,19 @@
 #include "PDSInstanciaDoJogo.h"
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
+#include "PDSComponenteSangue.h"
 #include "PDSVaso.h"
 #include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
+
+namespace
+{
+// O tiro rente ao chão sobe e desce este tanto (cm) de um quadro para o outro; no disparo, desce da mão até o chão.
+constexpr double DegrauDoTiro = 45.0;
+constexpr double DescidaDoDisparo = 300.0;
+constexpr float AbrirDaMarcaNoCaminho = 0.08f;      // s
+} // namespace
 
 APDSProjetil::APDSProjetil()
 {
@@ -111,6 +120,11 @@ void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDo
     Movimento->Velocity = Direcao.GetSafeNormal() * Dados.Velocidade;
     Esfera->OnComponentBeginOverlap.AddDynamic(this, &APDSProjetil::QuandoEncostar);
     Movimento->OnProjectileStop.AddDynamic(this, &APDSProjetil::QuandoParar);
+    if (bRenteAoChao)
+    {
+        UltimaMarca = GetActorLocation();       // onde o golpe bateu já há marca: a primeira do caminho vem adiante
+        SeguirOChao(DescidaDoDisparo);
+    }
 
     if (SomDeDisparo)
     {
@@ -165,6 +179,14 @@ void APDSProjetil::Tick(float DeltaSeconds)
             return;
         }
     }
+    if (bRenteAoChao && !SeguirOChao(DegrauDoTiro) && !bAcabou)
+    {
+        Explodir(GetActorLocation());
+    }
+    if (bAcabou)
+    {
+        return;
+    }
     if (!GiroDaMalha.IsZero())
     {
         Malha->AddLocalRotation(GiroDaMalha * DeltaSeconds);
@@ -175,6 +197,25 @@ void APDSProjetil::Tick(float DeltaSeconds)
         const float Ruido = FMath::PerlinNoise1D(Relogio * 12.f);   // -1 a 1
         Luz->SetIntensity(IntensidadeDaLuz * (1.f + Ruido * Tremeluzir));
     }
+}
+
+bool APDSProjetil::SeguirOChao(double Descida)
+{
+    const FVector Aqui = GetActorLocation();
+    FHitResult Chao;
+    const FCollisionQueryParams Consulta(TEXT("ChaoDoTiro"), false, this);
+    if (!GetWorld()->LineTraceSingleByObjectType(Chao, Aqui + FVector(0.0, 0.0, DegrauDoTiro),
+            Aqui - FVector(0.0, 0.0, AlturaDoChao + Descida), FCollisionObjectQueryParams(ECC_WorldStatic), Consulta))
+    {
+        return false;
+    }
+    SetActorLocation(FVector(Aqui.X, Aqui.Y, Chao.ImpactPoint.Z + AlturaDoChao));
+    if (MarcaNoCaminho && FVector::DistSquared2D(Aqui, UltimaMarca) >= FMath::Square(EntreAsMarcas))
+    {
+        UltimaMarca = Aqui;
+        UPDSComponenteSangue::PintarChao(*this, *MarcaNoCaminho, GetActorLocation(), RaioDaMarcaNoCaminho, GetRumo(), AbrirDaMarcaNoCaminho);
+    }
+    return true;
 }
 
 void APDSProjetil::QuandoEncostar(UPrimitiveComponent* Componente, AActor* Outro, UPrimitiveComponent* OutroComponente,

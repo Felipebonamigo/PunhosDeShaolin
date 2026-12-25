@@ -74,6 +74,11 @@ bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita, float Folga)
     return true;
 }
 
+float FracaoDoContra(const FEsquiva& E)
+{
+    return std::min(1.f, E.Contra / JanelaDoContra);
+}
+
 bool EmContra(const FEsquiva& E)
 {
     return E.Contra > 0.f;

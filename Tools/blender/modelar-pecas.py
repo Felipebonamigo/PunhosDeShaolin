@@ -7,6 +7,8 @@
 #   SM_Pergaminho  o pergaminho enrolado (chi)
 #   SM_Bastao      o bastão do Shen, de 180 cm (o zero é onde a mão direita pega, a 50 cm do pé)
 #   SM_Pedestal    o pedestal de pedra com pétalas de lótus, onde os monges ficam no menu
+#   SM_Flecha      a flecha do Arqueiro, de 80 cm, mais grossa do que uma de verdade (o zero é onde ela cruza o arco baixo)
+#   SM_Caveira     a caveira do Feiticeiro, de boca aberta e com brasa nos olhos e na garganta (o rosto olha para +X)
 # Uso, da raiz:  blender -b --factory-startup -P Tools/blender/modelar-pecas.py -- [pasta das fotos [só estas peças]]
 # Escreve os FBX em Art/Pecas/ (fora do Git); quem importa é o script de montagem do cartão. Com a pasta das fotos,
 # renderiza cada peça na CPU, com poucos fios, para conferir sem pesar na máquina.
@@ -356,4 +358,106 @@ def petala(bm, angulo, meia, r0, r1, z0, z1, vira, colunas=10, linhas=9):
             bm.faces.new(quina).material_index = 0
 
 
-entregar(list(zip([estrela(), capuz(), mantelete(), faixa(), bule(), pergaminho(), bastao(), pedestal()], (((25, 40, 2.6),), ((0, 4, 2.6), (35, 12, 2.6), (150, 18, 2.6)), ((25, 15, 2.2),), ((25, 10, 2.2),), ((-35, 22, 2.8),), ((-40, 32, 2.6),), ((30, 12, 2.0),), ((20, 24, 2.3),)))), "Pecas")
+# ── 7. A flecha: haste escura, três penas claras e a ponta de aço em folha ─────────────────────────────────
+def flecha():
+    """Voa para +X, com o entalhe em -34 e a ponta em 46. De longe uma flecha de verdade some: esta tem o dobro da grossura."""
+    bm = bmesh.new()
+    tubo(bm, [(-34, 0, 0), (-33.2, 0, 0), (-32, 0, 0), (0, 0, 0), (38.5, 0, 0), (40.5, 0, 0)], [0.55, 0.8, 0.62, 0.62, 0.62, 0.5], 10)
+    for x0, x1 in ((-32.4, -31.0), (-18.6, -17.0), (35.6, 39.0)):       # os amarrados: atrás e na frente das penas, e na base da ponta
+        tubo(bm, [(x0, 0, 0), (x0 + 0.2, 0, 0), (x1 - 0.2, 0, 0), (x1, 0, 0)], [0.6, 0.82, 0.82, 0.6], 10, 1)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 2
+        fora, lado = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
+        contorno = ((-18.2, 0.4), (-20.5, 1.7), (-24.0, 2.9), (-28.0, 3.7), (-32.2, 4.3), (-30.6, 0.4))
+        faces = [[bm.verts.new((Vector((x, 0, 0)) + fora * r + lado * (s * 0.09 + 0.10 * r * (x + 25) / 25)) * CM) for x, r in contorno] for s in (1, -1)]
+        for f, volta in zip(faces, (1, -1)):
+            bm.faces.new(f[::volta]).material_index = 2
+        for i in range(len(contorno)):
+            j = (i + 1) % len(contorno)
+            bm.faces.new([faces[0][i], faces[1][i], faces[1][j], faces[0][j]]).material_index = 2
+    # a ponta: uma folha de quatro faces, com o fio nas duas bordas
+    meio, fio = ((38.6, 0.75), (40.2, 0.62), (46.0, 0.0)), ((38.8, 0.9), (39.9, 1.85), (41.6, 1.55), (46.0, 0.0))
+    for s in (1, -1):
+        for w in (1, -1):
+            borda = [Vector((x, w * r, 0)) for x, r in fio]
+            alto = [Vector((x, 0, s * h)) for x, h in meio]
+            for quina in ((alto[0], borda[0], borda[1]), (alto[0], borda[1], alto[1]), (alto[1], borda[1], borda[2]), (alto[1], borda[2], borda[3])):
+                bm.faces.new([bm.verts.new(q * CM) for q in quina]).material_index = 3
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005)
+    return objeto("SM_Flecha", bm, [material("Haste", (0.10, 0.035, 0.018), 0.0, 0.4), material("Fio", (0.42, 0.012, 0.012), 0.0, 0.5),
+                                    material("Pena", (0.62, 0.56, 0.46), 0.0, 0.8), material("Metal", (0.55, 0.56, 0.60), 1.0, 0.25)], 25.0)
+
+
+# ── 8. A caveira do Feiticeiro: osso rachado, sobrancelha brava, a boca aberta num grito ───────────────────
+def caveira():
+    def bola(bm, centro, raios, giro=0.0, mat=0, partes=3):
+        """Uma elipse no lugar; `giro` a inclina em volta do X, em graus."""
+        tb = bmesh.new()
+        bmesh.ops.create_icosphere(tb, subdivisions=partes, radius=1.0)
+        juntar(bm, tb, Matrix.Translation(Vector(centro) * CM) @ Matrix.Rotation(math.radians(giro), 4, "X") @ Matrix.Diagonal((*(r * CM for r in raios), 1)), mat)
+
+    def solto(nome, bm):
+        malha = bpy.data.meshes.new(nome)
+        bm.to_mesh(malha)
+        bm.free()
+        o = bpy.data.objects.new(nome, malha)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+    cheio, vazio = bmesh.new(), bmesh.new()
+    for centro, raios in (((-2.5, 0, 5), (12.5, 9.8, 10.5)), ((5, 0, 6), (6.5, 8.2, 7)), ((9.8, 0, 1.4), (2.4, 2.2, 1.8)), ((7.2, 0, -6.2), (5.2, 4.6, 4.6)),
+                          ((8.0, 0, -9.2), (4.3, 4.3, 1.9)), ((11.4, 0, -0.8), (1.5, 1.4, 2.6)), ((-3, 0, -3), (8.5, 7.4, 4.5))):
+        bola(cheio, centro, raios)
+    for y in (1, -1):
+        bola(cheio, (8.9, y * 4.4, 2.6), (2.6, 4.1, 1.25), y * 18)          # a sobrancelha desce para o nariz: brava
+        bola(cheio, (7.4, y * 6.0, -3.7), (2.9, 2.4, 1.5), y * -16)
+        for k in range(9):                                                  # o arco da face: uma lâmina de pé, rente ao crânio
+            u = k / 8
+            bola(cheio, (7.4 - 11.6 * u, y * (7.3 + 5.6 * u * (1 - u) + 0.9 * u), -3.7 + 1.9 * u), (1.5, 0.6, 1.0), 0.0, 0, 2)
+        # a queixada, caída: o ramo largo desce de trás do rosto e o corpo dela fecha no queixo
+        passos = ((-3.4, 8.1, -3.2, 2.0, 0.8, 1.8), (-3.2, 8.0, -7.0, 3.0, 0.8, 2.6), (-2.6, 7.6, -11.0, 3.4, 0.9, 2.6), (-0.6, 6.9, -14.0, 3.2, 1.1, 2.4),
+                  (3.0, 5.6, -15.9, 2.8, 1.2, 2.1), (6.4, 4.0, -17.2, 2.4, 1.4, 2.0), (8.8, 2.0, -18.0, 1.8, 1.8, 2.1))
+        for a, b in zip(passos, passos[1:]):
+            for k in range(4):
+                x, l, z, rx, ry, rz = (p + (q - p) * k / 4 for p, q in zip(a, b))
+                bola(cheio, (x, y * l, z), (rx, ry, rz), 0.0, 0, 2)
+        bola(cheio, (9.3, 0, -18.2), (1.6, 2.6, 2.2))
+        bola(vazio, (10.6, y * 4.4, -0.9), (5.4, 3.1, 2.7), y * 15)         # os olhos, as duas metades do nariz, a têmpora e a bochecha funda
+        bola(vazio, (12.6, y * 0.95, -4.4), (3.0, 1.05, 2.1), y * -14)
+        bola(vazio, (4.6, y * 11.6, 1.8), (4.8, 2.7, 4.2))
+        bola(vazio, (6.6, y * 7.0, -8.4), (3.6, 2.3, 2.5))
+    sorte = __import__("random").Random(7)                                 # rachaduras: riscos finos que descem do alto
+    for de, ate in (((6, -3, 13.5), (11.6, -5.6, 5.0)), ((-3, 5, 15.2), (2.5, 9.6, 7.4)), ((-6, -4, 15), (-8, -9.6, 5.5)), ((9.5, 1.4, 11.4), (11.8, 2.9, 5.2))):
+        risco = [Vector(de).lerp(Vector(ate), k / 6) + Vector([sorte.uniform(-0.8, 0.8) for _ in range(3)]) for k in range(7)]
+        risco = [q + (q - Vector((-1, 0, 4))).normalized() * 0.2 for q in risco]
+        tubo(vazio, risco, [0.5, 0.75, 0.85, 0.7, 0.6, 0.45, 0.2], 6)
+    osso, tira = solto("Osso", cheio), solto("Tira", vazio)
+    bpy.context.view_layer.objects.active = osso
+    for nome, tipo, ajustes in (("Funde", "REMESH", dict(mode="VOXEL", voxel_size=0.32 * CM)), ("Amacia", "SMOOTH", dict(factor=0.5, iterations=5)),
+                                ("Fura", "BOOLEAN", dict(operation="DIFFERENCE", solver="EXACT", use_self=True, object=tira)),
+                                ("Fecha", "REMESH", dict(mode="VOXEL", voxel_size=0.27 * CM)), ("Gasta", "SMOOTH", dict(factor=0.5, iterations=2)),
+                                ("Enxuga", "DECIMATE", dict(ratio=0.09))):
+        m = osso.modifiers.new(nome, tipo)
+        for campo, valor in ajustes.items():
+            setattr(m, campo, valor)
+        bpy.ops.object.modifier_apply(modifier=nome)
+    bm = bmesh.new()
+    bm.from_mesh(osso.data)
+    for velho in (osso, tira):
+        bpy.data.objects.remove(velho)
+    for f in bm.faces:
+        f.material_index = 0
+    for x0, rx, ry, z, sobe, comprida in ((7.9, 3.7, 3.7, -10.6, -1, 2.0), (6.9, 2.6, 2.9, -16.6, 1, 1.8)):          # os dentes, com os caninos compridos
+        for k in range(8):
+            a = math.radians(-66 + 132 * k / 7)
+            alto = comprida * (1.55 if k in (2, 5) else 1.0)
+            tb = bmesh.new()
+            torno(tb, [(0, 0), (0.62, 0), (0.60, alto * 0.45), (0.34, alto * 0.88), (0, alto)], 7)
+            juntar(bm, tb, Matrix.Translation(Vector((x0 + rx * math.cos(a), ry * math.sin(a), z)) * CM) @ Matrix.Rotation(0 if sobe > 0 else math.pi, 4, "X"), 0)
+    for y in (1, -1):
+        bola(bm, (6.9, y * 4.1, -0.9), (1.2, 1.15, 1.05), 0.0, 1, 2)
+    bola(bm, (0.5, 0, -8.4), (3.4, 3.2, 2.4), 0.0, 1, 2)
+    return objeto("SM_Caveira", bm, [material("Osso", (0.10, 0.13, 0.085), 0.0, 0.55), material("Brasa", (1.0, 0.25, 0.03), 0.0, 0.5)], 50.0)
+
+
+entregar(list(zip([estrela(), capuz(), mantelete(), faixa(), bule(), pergaminho(), bastao(), pedestal(), flecha(), caveira()], (((25, 40, 2.6),), ((0, 4, 2.6), (35, 12, 2.6), (150, 18, 2.6)), ((25, 15, 2.2),), ((25, 10, 2.2),), ((-35, 22, 2.8),), ((-40, 32, 2.6),), ((30, 12, 2.0),), ((20, 24, 2.3),), ((-30, 25, 1.3),), ((60, 10, 2.4), (20, 8, 2.4), (90, 5, 2.4))))), "Pecas")

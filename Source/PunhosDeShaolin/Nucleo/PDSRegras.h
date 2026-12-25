@@ -225,6 +225,12 @@ constexpr float TempoDevolvidoPelaJoelhada = 0.4f;
 constexpr int MaximoDeJoelhadas = 3;
 constexpr float DistanciaDoAgarrao = 85.f;      // cm entre os dois (34 px)
 constexpr float AlcanceDoAgarrao = 135.f;       // cm até onde a mão chega (54 px)
+constexpr float FrenteDoAgarrao = 0.5f;         // e o cosseno até onde ela vai para os lados (60°)
+
+// Se a mão acha quem está num rumo: `Agora` e `Antes` são os cossenos entre ele e o olhar de agora e o de antes de o
+// monge virar para onde o jogador puxa (FOlharAntesDaMira). O de antes só vale para o tonto: a finalização de trás se
+// pede puxando para longe dele, e o monge vira de costas antes de o botão descer.
+bool AMaoAcha(float Agora, float Antes, EAgarrar Decisao);
 
 // Passa o tempo do agarrão. Falso quando o preso se soltou sozinho.
 bool AvancarAgarrao(FAgarrao& Agarrao, float Dt);

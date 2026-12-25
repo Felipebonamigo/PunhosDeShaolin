@@ -69,6 +69,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoFinalizar, AActor*, Alvo, int
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FPDSAoComecarFinalizacao, AActor*, Alvo, FName, Finalizacao, FText, Nome);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FPDSAoTerminarFinalizacao);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoCameraLentaDaFinalizacao, bool, bLigada);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoGolpeDaFinalizacao, bool, bFinal);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoMudarFuria, bool, bNaFuria);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoEsquivar, bool, bPerfeita);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoAparar, AActor*, QuemBateu);
@@ -305,6 +306,10 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Combate")
     FPDSAoCameraLentaDaFinalizacao AoCameraLentaDaFinalizacao;
 
+    // Um golpe do roteiro da finalização pegou; bFinal é o que mata. O controle de quem finaliza vibra (PC-12).
+    UPROPERTY(BlueprintAssignable, Category = "Combate")
+    FPDSAoGolpeDaFinalizacao AoGolpeDaFinalizacao;
+
     // ── Comandos ─────────────────────────────────────────────────────────────────────────
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void Soco();
@@ -358,6 +363,10 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Combate")
     bool EstaNoContra() const { return PDS::Regras::EmContra(Esquiva); }
+
+    // Quanto resta da janela do contra-ataque, de 1 a 0 (o brilho no corpo do monge).
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    float GetFracaoDoContra() const { return PDS::Regras::FracaoDoContra(Esquiva); }
 
     // ── Nota de estilo (Nucleo/PDSEstilo.h) ──────────────────────────────────────────────
     UFUNCTION(BlueprintPure, Category = "Combate|Estilo")
@@ -548,6 +557,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Combate")
     TArray<FName> GetPoderesLiberados() const;
 
+    // Tem o chi deste poder e, no Bastão Eco, o bastão na mão. É o que acende o desenho dele na tela.
+    UFUNCTION(BlueprintPure, Category = "Combate")
+    bool TemOQuePrecisa(FName Poder) const;
+
     // A lista de golpes da pausa para este monge: básicos, agarrão, poderes (com o cadeado dos trancados nesta
     // fase), finalizações e o que se faz junto (Nucleo/PDSListaDeGolpes.h). Lê Data/ListaDeGolpes.csv do disco:
     // chamar ao abrir a tela e guardar (por isso não é Pure).
@@ -702,6 +715,9 @@ public:
 
     // Foi finalizado por uma finalização com roteiro (as partes saem pelo roteiro, não pelo sorteio do sangue).
     bool FinalizadoComRoteiro() const { return bMorteNoRoteiro; }
+    // Quem está sendo finalizado por este lutador agora (nulo fora da finalização com roteiro).
+    UFUNCTION(BlueprintPure, Category = "Combate|Finalização")
+    AActor* GetAlvoDaFinalizacao() const;
     PDS::Regras::ENatureza GetNaturezaDaFinalizacao() const { return NaturezaDaFinalizacao; }
 
     // O último golpe recebido (natureza, pé, especial) e de onde veio, para o sangue.

@@ -118,6 +118,7 @@ void APDSControleDoJogador::OuvirCombate(APawn* Peao)
         Antigo->AoAcertar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuAcerto);
         Antigo->AoReceber.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuGolpeRecebido);
         Antigo->AoFinalizar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMinhaFinalizacao);
+        Antigo->AoGolpeDaFinalizacao.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuGolpeDaFinalizacao);
         Antigo->AoAgarrar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuAgarrao);
         Antigo->AoArremessar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMeuArremesso);
         Antigo->AoEsquivar.RemoveDynamic(this, &APDSControleDoJogador::QuandoMinhaEsquiva);
@@ -135,6 +136,7 @@ void APDSControleDoJogador::OuvirCombate(APawn* Peao)
     Novo->AoAcertar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuAcerto);
     Novo->AoReceber.AddDynamic(this, &APDSControleDoJogador::QuandoMeuGolpeRecebido);
     Novo->AoFinalizar.AddDynamic(this, &APDSControleDoJogador::QuandoMinhaFinalizacao);
+    Novo->AoGolpeDaFinalizacao.AddDynamic(this, &APDSControleDoJogador::QuandoMeuGolpeDaFinalizacao);
     Novo->AoAgarrar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuAgarrao);
     Novo->AoArremessar.AddDynamic(this, &APDSControleDoJogador::QuandoMeuArremesso);
     Novo->AoEsquivar.AddDynamic(this, &APDSControleDoJogador::QuandoMinhaEsquiva);
@@ -176,7 +178,17 @@ void APDSControleDoJogador::QuandoMeuGolpeRecebido(AActor* Origem, float Dano, E
 
 void APDSControleDoJogador::QuandoMinhaFinalizacao(AActor* Alvo, int32 Pontos)
 {
-    TocarVibracao(PDS::Regras::EVibracao::Finalizacao);
+    // A que tem roteiro vibra a cada golpe (abaixo), e não ao começar.
+    const UPDSComponenteCombate* Combate = CombateOuvido.Get();
+    if (!Combate || !Combate->GetAlvoDaFinalizacao())
+    {
+        TocarVibracao(PDS::Regras::EVibracao::Finalizacao);
+    }
+}
+
+void APDSControleDoJogador::QuandoMeuGolpeDaFinalizacao(bool bFinal)
+{
+    TocarVibracao(bFinal ? PDS::Regras::EVibracao::Finalizacao : PDS::Regras::EVibracao::AcertouForte);
 }
 
 void APDSControleDoJogador::QuandoMeuAgarrao(AActor* Preso)

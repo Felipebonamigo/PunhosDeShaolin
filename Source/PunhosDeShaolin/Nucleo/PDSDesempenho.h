@@ -31,6 +31,7 @@ struct FLimitesDeEfeitos
     int Jatos = PDS::Regras::JatosNoMaximo;                 // jatos de sangue por acerto, no máximo
     float EscalaDeEfeitos = 1.f;        // multiplica a quantidade de partículas
     int MortosNoChao = PDS::Regras::MortosNoChaoNoMaximo;  // mortos na tela (PDSCorpo.h)
+    int SombrasDaEsquiva = 4;           // quantas vezes o corpo fica para trás em cada passo de esquiva
 };
 
 const char* NomeDoPerfilDeDesempenho(EPerfilDeDesempenho Perfil);   // "completo", "portatil"

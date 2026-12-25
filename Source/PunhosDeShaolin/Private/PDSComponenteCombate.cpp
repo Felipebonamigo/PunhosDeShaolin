@@ -658,6 +658,12 @@ TArray<FName> UPDSComponenteCombate::GetPoderesLiberados() const
     return Saida;
 }
 
+bool UPDSComponenteCombate::TemOQuePrecisa(FName Poder) const
+{
+    const FGolpe* Golpe = AcharGolpe(Poder);
+    return Golpe && (bChiInfinito || GetChi() >= Golpe->Chi) && !(Golpe->Volta && EstaComOBastaoNoAr());
+}
+
 void UPDSComponenteCombate::AtualizarFuria(float DeltaTime)
 {
     // O chi não enche na Fúria, venha de onde vier (esquiva, aparar, finalização, pergaminho, armadilha).

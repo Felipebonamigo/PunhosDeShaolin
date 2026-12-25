@@ -4,6 +4,7 @@
 #include "Components/Image.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSAnuncios.h"
@@ -24,6 +25,7 @@ constexpr float PuloDoCombo = 0.15f;
 constexpr float SumidaDoCombo = 0.35f;
 constexpr float PulsoDoConvite = 1.6f;
 constexpr double EntreConferenciasDoConvite = 0.5;
+constexpr float PoderApagado = 0.3f;
 } // namespace
 
 void UPDSPainelDoJogador::Trocar(APDSLutador* Novo, int32 Jogador)
@@ -39,6 +41,45 @@ void UPDSPainelDoJogador::Trocar(APDSLutador* Novo, int32 Jogador)
     if (Marca)
     {
         Marca->SetColorAndOpacity(Instancia->GetCorDoJogador(Jogador));
+    }
+    // Um poder novo só chega de uma fase para a outra, e aí o painel é outro.
+    Poderes = Novo->Combate->GetPoderesLiberados();
+    UImage* const Lugares[] = { Poder1, Poder2, Poder3 };
+    for (int32 I = 0; I < UE_ARRAY_COUNT(Lugares); ++I)
+    {
+        if (!Lugares[I])
+        {
+            continue;
+        }
+        const TObjectPtr<UTexture2D>* Desenho = !Poderes.IsValidIndex(I) ? nullptr
+            : DesenhosDosPoderes.Find(FName(FString::Printf(TEXT("%s.%s"), *Novo->Combate->Lutador.ToString(), *Poderes[I].ToString())));
+        if (Desenho && *Desenho)
+        {
+            Lugares[I]->SetBrushFromTexture(*Desenho);
+        }
+        Lugares[I]->SetVisibility(Desenho && *Desenho ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    }
+}
+
+void UPDSPainelDoJogador::MostrarPoderes()
+{
+    const UPDSComponenteCombate* Combate = Lutador.IsValid() ? Lutador->Combate.Get() : nullptr;
+    if (!Combate)
+    {
+        return;
+    }
+    if (Furia)
+    {
+        Furia->SetPercent(Combate->GetFracaoDaFuria());
+        Furia->SetVisibility(Combate->EstaNaFuria() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    }
+    UImage* const Lugares[] = { Poder1, Poder2, Poder3 };
+    for (int32 I = 0; I < FMath::Min<int32>(UE_ARRAY_COUNT(Lugares), Poderes.Num()); ++I)
+    {
+        if (Lugares[I])
+        {
+            Lugares[I]->SetRenderOpacity(Combate->TemOQuePrecisa(Poderes[I]) ? 1.f : PoderApagado);
+        }
     }
 }
 
@@ -79,6 +120,7 @@ void UPDSPainelDoJogador::Atualizar(int32 Jogador, const APDSDiretorDaFase* Dire
     }
     Barra.Andar(FMath::Clamp(Combate->GetVida() / FMath::Max(1.f, Combate->VidaMaxima), 0.f, 1.f), Hora, Passou, Vida, Perdida);
     Chi->SetPercent(static_cast<float>(Combate->GetChi()) / PDS::Regras::ChiMaximo);
+    MostrarPoderes();
     if (Combate->GetPontos() != PontosEscritos)
     {
         PontosEscritos = Combate->GetPontos();

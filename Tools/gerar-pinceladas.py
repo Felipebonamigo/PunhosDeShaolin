@@ -1,5 +1,6 @@
-# PUNHOS DE SHAOLIN — desenha as pinceladas da interface (barras, seta do "SIGA", círculo do jogador e o fundo dos
-# avisos): tinta de nanquim com as cerdas secando no fim do traço. São brancas com transparência; quem dá a cor é a tela.
+# PUNHOS DE SHAOLIN — desenha as pinceladas da interface (barras, seta do "SIGA", círculo do jogador, o fundo dos avisos e
+# os seis poderes): tinta de nanquim com as cerdas secando no fim do traço. São brancas com transparência; quem dá a cor é
+# a tela.
 #   python Tools/gerar-pinceladas.py [pasta da prova]
 # Escreve em Art/Interface/ (fora do Git; este script refaz igual). Só usa a biblioteca Pillow.
 import math
@@ -110,8 +111,57 @@ def mancha():
     return desenhar("T_Mancha", largura, altura, ponto)
 
 
+def caminho(pontos, meia, seco, semente):
+    """Um traço por uma linha de pontos, com meia largura `meia`: devolve quanta tinta há em (x, y)."""
+    cerdas, borda, trechos, andado = ruido(semente), ruido(semente + 1), [], 0.0
+    for a, b in zip(pontos, pontos[1:]):
+        t = math.dist(a, b)
+        trechos.append((a, b, t, andado))
+        andado += t
+
+    def ponto(x, y):
+        perto = (meia, 0.0, 0.0)
+        for (ax, ay), (bx, by), t, antes in trechos:
+            vx, vy = (bx - ax) / t, (by - ay) / t
+            s = min(t, max(0.0, (x - ax) * vx + (y - ay) * vy))
+            dx, dy = x - ax - vx * s, y - ay - vy * s
+            d = math.hypot(dx, dy)
+            if d < perto[0]:
+                perto = (d, (antes + s) / andado, math.copysign(d, dy * vx - dx * vy))
+        return tinta(perto[1], perto[2] / meia, andado / (2 * meia), cerdas, borda, seco, semente) if perto[0] < meia else 0.0
+    return ponto
+
+
+def curva(conta, passos=22):
+    return [conta(i / passos) for i in range(passos + 1)]
+
+
+def poder(nome, *tracos):
+    return desenhar("T_Poder_" + nome, 128, 128, lambda x, y: max(t(x, y) for t in tracos))
+
+
+def poderes():
+    """Os três de cada monge: do Long, o sopro que se abre, as garras e a coluna que gira; do Shen, o bastão na volta dele, a
+    montanha rachada e o bastão que retorna."""
+    onda = lambda de, ate_, alto, vezes_: curva(lambda t: (de[0] + (ate_[0] - de[0]) * t, de[1] + (ate_[1] - de[1]) * t + alto * math.sin(math.pi * vezes_ * t)))
+    volta = lambda raio, de, ate_, cx=64, cy=64, achata=1.0: curva(
+        lambda t: (cx + raio * math.cos(math.radians(de + (ate_ - de) * t)), cy + achata * raio * math.sin(math.radians(de + (ate_ - de) * t))))
+    return {
+        "T_Poder_Sopro": poder("Sopro", caminho(onda((10, 76), (118, 58), -20, 1.6), 15, 0.75, 60), caminho(onda((30, 60), (104, 24), 12, 1.3), 9, 0.85, 63),
+                               caminho(onda((34, 90), (110, 98), 12, 1.4), 9, 0.85, 66)),
+        "T_Poder_Garra": poder("Garra", *(caminho(curva(lambda t, d=d: (100 + d - 72 * t - 16 * math.sin(math.pi * t), 12 + 0.35 * abs(d) + 100 * t)), 9.5, 0.80, 70 + d)
+                                          for d in (-26, 0, 26))),
+        "T_Poder_Coluna": poder("Coluna", caminho(curva(lambda t: (64 + (46 - 32 * t) * math.cos(2 * math.pi * 2.5 * t), 112 - 98 * t + 7 * math.sin(2 * math.pi * 2.5 * t)), 60),
+                                                  8, 0.45, 80)),
+        "T_Poder_Tempestade": poder("Tempestade", caminho(volta(48, 150, 455), 9, 0.70, 90), caminho([(20, 108), (108, 20)], 6.5, 0.10, 93)),
+        "T_Poder_Racha": poder("Racha", caminho([(8, 100), (48, 24), (64, 50), (78, 34), (120, 100)], 9, 0.35, 100),
+                               caminho([(62, 62), (54, 78), (70, 90), (58, 104), (68, 122)], 6, 0.30, 103)),
+        "T_Poder_Eco": poder("Eco", caminho([(30, 66), (112, 26)], 7, 0.10, 110), caminho(volta(46, 20, 172, 66, 62, 0.95), 8, 0.40, 113),
+                             caminho([(6, 82), (20, 66), (40, 78)], 6.5, 0.15, 116))}
+
+
 feitas = {"T_Pincelada": barra("T_Pincelada", 1024, 64, 11, 0.55), "T_PinceladaFina": barra("T_PinceladaFina", 768, 32, 21, 0.50),
-          "T_Circulo": circulo(), "T_Seta": seta(), "T_Mancha": mancha()}
+          "T_Circulo": circulo(), "T_Seta": seta(), "T_Mancha": mancha(), **poderes()}
 
 if len(sys.argv) > 1:   # prova: como fica na tela, sobre um cinza de noite
     prova = Image.new("RGBA", (1100, 620), (38, 34, 44, 255))
@@ -131,4 +181,7 @@ if len(sys.argv) > 1:   # prova: como fica na tela, sobre um cinza de noite
     por("T_Circulo", 30, 180, (226, 178, 74, 255))
     por("T_Seta", 320, 180, (224, 204, 163, 255))
     por("T_Mancha", 560, 200, (6, 5, 7, 255))
+    for n, nome in enumerate(n for n in feitas if n.startswith("T_Poder_")):    # grandes e do tamanho em que aparecem
+        por(nome, 30 + 170 * n, 440, (226, 178, 74, 255))
+        por(nome, 90 + 170 * n, 580, (226, 178, 74, 255), 1.0, 0.27)
     prova.save(os.path.join(sys.argv[1], "pinceladas.png"))

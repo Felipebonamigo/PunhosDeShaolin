@@ -7,7 +7,8 @@
 #                 pano no fundo de um capuz com mantelete em farrapos;
 #   quem=garra    o assassino do clã, magro: mais curto, mais rasgado e com lâminas nos punhos;
 #   quem=bruto    o pesado: couraça e ombreiras de lamelas de ferro;
-#   quem=mestre   o Mestre Sombra, alto: barra inteira com debrum, ombreiras e a luz dos olhos na fresta.
+#   quem=mestre   o Mestre Sombra, alto: barra inteira com debrum, ombreiras e a luz dos olhos na fresta;
+#   quem=arqueiro o que atira de longe: capuz claro, aljava nas costas, braçadeira e o arco na mão esquerda.
 #   blender -b --factory-startup -t 5 -P Tools/blender/vestir.py -- [etapas] [chave=valor ...]
 # Etapas, nesta ordem, separadas por vírgula (sem nada, todas):
 #   calca, tunica, acessorios   as peças;
@@ -29,7 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from alfaiate import *
 
 sys.path.insert(0, os.path.join(RAIZ, "Tools"))
-from tintas_dos_trajes import FIO, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
+from mathutils import Quaternion
+from tintas_dos_trajes import FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
 
 TODAS = ["calca", "tunica", "acessorios", "malha", "ossos", "fotos", "saida"]
 PEDIDO = dict(quem="long", corpo="", tamanho="2048", poses="repouso,guarda,chute", lados="frente,quina,costas", amostras="24")
@@ -52,6 +54,7 @@ QUEM = {
     "garra": dict(pasta="Garra", traje="garra", corpo="m_med_unw", barra=0.72, manto=1.330, atras=0.030, rasga=1.35, solto=0.6, a_mais=["laminas"]),
     "bruto": dict(pasta="Bruto", traje="bruto", corpo="m_med_ovw", barra=0.62, manto=1.400, atras=0.010, rasga=1.0, a_mais=["couraca", "ombreiras"]),
     "mestre": dict(pasta="MestreSombra", traje="mestreSombra", corpo="m_tal_nrw", barra=0.52, manto=1.300, atras=0.110, rasga=0.0, a_mais=["ombreiras", "olhos"]),
+    "arqueiro": dict(pasta="Arqueiro", traje="arqueiro", corpo="m_med_unw", barra=0.66, manto=1.350, atras=0.010, rasga=0.7, solto=0.8, a_mais=["arco"]),
 }
 MOLDE = QUEM[PEDIDO["quem"]]
 DO_CLA, NOME, TRAJE, A_MAIS = PEDIDO["quem"] not in ("long", "shen"), "SK_" + MOLDE["pasta"], MOLDE["traje"], MOLDE["a_mais"]
@@ -804,6 +807,152 @@ def olhos():
     return [nova("Brilho", v, f)]
 
 
+# ── 4c. O Arqueiro: o arco, a flecha, a aljava e a braçadeira ──────────────────────────────────────────────
+# O arco e a flecha são da malha dele: o arco anda com a mão esquerda; a corda, onde a flecha encaixa, com o osso weapon_l, que
+# a animação puxa para trás (as pontas do arco vergam um tanto junto); e a flecha é do weapon_r: o entalhe fica no osso e a ponta,
+# para o -X dele. Os dois ossos têm de estar à mesma distância da mão que no esqueleto do Manny: é por ela que a Unreal ajusta o
+# lugar que vem da animação.
+VERGA, MEIO_ARCO, FLECHA = 0.22, 0.68, 0.80     # quanto a ponta do arco segue a corda; metade do arco e a flecha, em metros
+ENCAIXE, FOLGA = 0.05, 0.146                    # onde a flecha encaixa na corda, acima do meio do punho; do punho à corda solta
+NO_MANNY = {"weapon_l": ("hand_l", (1.16338, -1.31706, 0.51952), (0.08981, -0.14388, -0.05929, 0.98373)),
+            "weapon_r": ("hand_r", (-1.16338, 1.31705, -0.51952), (-0.08981, 0.14388, 0.05929, -0.98373))}
+
+
+def giro(q):
+    return Quaternion((q[3], *q[:3]))
+
+
+def ossos_das_armas():
+    """Os corpos da Epic não têm os ossos das armas: ficam onde o Manny os tem, contados da mão."""
+    for n, (mao, p, r) in NO_MANNY.items():
+        dela = CORPO.esqueleto[mao]
+        lugar, gira = np.array(dela["p"]) + np.array(giro(dela["r"]) @ Vector(p)), giro(dela["r"]) @ giro(r)
+        CORPO.esqueleto[n] = {"pai": mao, "p": lugar.tolist(), "r": [gira.x, gira.y, gira.z, gira.w]}
+        J[n] = lugar * [0.01, -0.01, 0.01]
+
+
+def na_mao(l):
+    """Onde a mão fechada segura uma vara e, dali, para onde vão o polegar, os dedos e a palma: as medidas do bastão no
+    Tools/montar-pc09.py, que servem às duas mãos."""
+    conta, texto = {"math": math}, open(RAIZ + "/Tools/montar-pc09.py", encoding="utf-8").read()
+    exec("DEDOS, NOS, PALMA = " + texto.split("DEDOS, NOS, PALMA = ")[1].split("\n\n\ndef dot")[0], conta)
+    dela, sinal = CORPO.esqueleto["hand_" + l], 1 if l == "r" else -1
+
+    def leva(v):
+        return np.array(giro(dela["r"]) @ Vector([sinal * x for x in v])) * [1, -1, 1]
+    return J["hand_" + l] + leva(conta["NO_PUNHO"]) / 100, leva(conta["NA_MAO"]), leva(conta["ATRAVES"]), leva(conta["PALMA"])
+
+
+def vara(nome, meios, para_o_lado, larguras, grossuras, voltas=10, boca=0.0):
+    """Uma vara de seção oval ao longo dos pontos, fechada nas pontas; com `boca`, a de cima é oca até essa fundura."""
+    meios = np.asarray(meios, float)
+    larguras, grossuras = (np.broadcast_to(a, len(meios)).astype(float) for a in (larguras, grossuras))
+    segue = unidade(np.gradient(meios, axis=0))
+    lado = unidade(para_o_lado - segue * (segue @ para_o_lado)[:, None])
+    fora = np.cross(segue, lado)
+    if boca:
+        dentro = np.array([[0, 0.92], [boca, 0.90]])
+        meios = np.concatenate([meios, meios[-1] - segue[-1] * dentro[:, :1]])
+        larguras, grossuras = (np.concatenate([a, a[-1] * dentro[:, 1]]) for a in (larguras, grossuras))
+        lado, fora = (np.concatenate([a, a[-1:], a[-1:]]) for a in (lado, fora))
+    # as pontas: um anel quase fechado no mesmo lugar
+    meios, lado, fora = (np.concatenate([a[:1], a, a[-1:]]) for a in (meios, lado, fora))
+    larguras, grossuras = (np.concatenate([a[:1] * 0.02, a, a[-1:] * 0.02]) for a in (larguras, grossuras))
+    ang = np.linspace(0, 2 * np.pi, voltas, endpoint=False)
+    p = meios[:, None] + (np.cos(ang)[None, :, None] * (lado * larguras[:, None])[:, None] + np.sin(ang)[None, :, None] * (fora * grossuras[:, None])[:, None]) / 2
+    return para_fora(nova(nome, p.reshape(-1, 3), aneis(p)))
+
+
+def flecha(nome, onde, para, inteira=True):
+    """A flecha de madeira com três penas: `onde` é o entalhe e `para`, a direção da ponta. Sem ser inteira, é só o que sai da
+    aljava (a ponta fica lá dentro)."""
+    feitas, comprida = [], FLECHA if inteira else 0.26
+    um = unidade(np.cross(para, CIMA if abs(para[2]) < 0.9 else LADO))
+    outro = np.cross(para, um)
+    feitas.append(vara("Haste_" + nome, onde + para * np.linspace(0, comprida, 3)[:, None], um, 0.0085, 0.0085, 6))
+    v, f = [], []
+    for k in range(3):
+        d = math.cos(k * 2 * math.pi / 3) * um + math.sin(k * 2 * math.pi / 3) * outro
+        reto = np.cross(para, d)
+        for s in (1, -1):               # as duas faces da pena
+            n = len(v)
+            v += [onde + para * a + d * b + reto * s * 0.0006 for a, b in ((0.020, 0.003), (0.012, 0.020), (0.030, 0.024), (0.085, 0.017), (0.120, 0.003))]
+            f.append(tuple(range(n, n + 5)) if s > 0 else tuple(range(n + 4, n - 1, -1)))
+    feitas.append(nova("Pena_" + nome, v, f, liso=False))
+    if inteira:                         # a ponta: uma folha de quatro faces
+        b = onde + para * (comprida - 0.004)
+        v = [b, b + para * 0.022 + um * 0.013, b + para * 0.022 + outro * 0.004, b + para * 0.022 - um * 0.013, b + para * 0.022 - outro * 0.004, b + para * 0.066]
+        feitas.append(para_fora(nova("Ponta_" + nome, v, [(0, i, i % 4 + 1) for i in range(1, 5)] + [(5, i % 4 + 1, i) for i in range(1, 5)], liso=False)))
+    return feitas
+
+
+def arco():
+    """Um arco curto de pontas viradas, já com a corda, na mão esquerda; e a flecha na direita, no lugar do osso dela."""
+    meio, sobe, frente, palma = na_mao("l")
+    u = np.linspace(-MEIO_ARCO, MEIO_ARCO, 69)
+    curva = suave(np.interp(np.abs(u), [0, 0.06, 0.16, 0.30, 0.44, 0.54, 0.60, 0.68], [0, 0.004, 0.012, -0.012, -0.066, -0.118, -0.132, -0.112])[:, None], 3)[:, 0]
+
+    def lugar(u_, w_):
+        return meio + np.multiply.outer(u_, sobe) + np.multiply.outer(w_, frente)
+    corpo = lugar(u, curva)
+    larga = np.interp(np.abs(u), [0, 0.06, 0.11, 0.30, 0.50, 0.60, 0.68], [0.028, 0.028, 0.042, 0.042, 0.031, 0.018, 0.013])
+    grossa = np.interp(np.abs(u), [0, 0.06, 0.11, 0.30, 0.50, 0.60, 0.68], [0.032, 0.030, 0.019, 0.016, 0.015, 0.018, 0.011])
+    feitos = [vara("Arco", corpo, palma, larga, grossa, 10)]
+    for k, (a, b, folga) in enumerate(((-0.058, 0.058, 0.0045), (0.285, 0.315, 0.004), (-0.315, -0.285, 0.004), (0.555, 0.585, 0.004), (-0.585, -0.555, 0.004))):
+        h = np.linspace(a, b, 9 if k == 0 else 3)       # o couro do punho e os amarrados dos braços do arco
+        feitos.append(vara("Punho" if k == 0 else "Amarra_%d" % k, np.stack([np.interp(h, u, corpo[:, j]) for j in range(3)], 1), palma,
+                           np.interp(h, u, larga) + folga, np.interp(h, u, grossa) + folga, 12))
+    h = np.concatenate([np.linspace(-0.600, ENCAIXE, 8), np.linspace(ENCAIXE, 0.600, 8)[1:]])
+    feitos.append(vara("Corda", lugar(h, 0.010 * np.abs(h) / 0.6 - FOLGA), palma, 0.0048, 0.0048, 6))
+    return feitos + flecha("mao", J["weapon_r"], np.array(giro(CORPO.esqueleto["weapon_r"]["r"]) @ Vector((-1, 0, 0))) * [1, -1, 1])
+
+
+def aljava(por_baixo):
+    """A aljava de couro atravessada nas costas, com a boca atrás do ombro direito, e a tira que a prende, por cima do mantelete."""
+    pano = np.concatenate([pontos(o) for o in por_baixo])
+    a, b = np.array([X(0.060), 0.0, Z(1.090)]), np.array([X(-0.150), 0.0, Z(1.500)])       # o fundo e a boca, vistos de trás
+    eixo = unidade(b - a)
+    t = (pano - a) @ eixo
+    perto = (t > -0.02) & (t < np.linalg.norm(b - a) + 0.02) & (np.linalg.norm(pano - a - np.multiply.outer(t, eixo) - (pano[:, 1] - a[1])[:, None] * [0, 1, 0], axis=1) < 0.05)
+    # cada ponta encosta no pano que tem embaixo; o meio não pode entrar nele
+    y = [pano[perto & (np.abs(t - h) < 0.10)][:, 1].max() + 0.044 for h in (0.05, np.linalg.norm(b - a) - 0.05)]
+    a[1], b[1] = y
+    folga = max(0.0, float((pano[perto][:, 1] + 0.040 - np.interp(t[perto], [0, np.linalg.norm(b - a)], y)).max()))
+    a[1], b[1] = a[1] + folga, b[1] + folga
+    eixo, h = unidade(b - a), np.linspace(0, 1, 15)
+    feitos = [vara("Aljava", a + np.multiply.outer(h, b - a), LADO, np.interp(h, [0, 0.06, 1], [0.074, 0.086, 0.112]), np.interp(h, [0, 0.06, 1], [0.060, 0.068, 0.084]), 28, boca=0.10)]
+    for k, h_ in enumerate((0.03, 0.30, 0.965)):        # os reforços
+        c = a + (b - a) * h_
+        feitos.append(vara("Aro_%d" % k, [c - eixo * 0.011, c + eixo * 0.011], LADO, np.interp(h_, [0, 0.06, 1], [0.076, 0.086, 0.112]) + 0.007, np.interp(h_, [0, 0.06, 1], [0.062, 0.068, 0.084]) + 0.007, 28))
+    sorte = np.random.default_rng(12)
+    for k, (x, y_) in enumerate(((-0.030, 0.004), (-0.010, -0.018), (0.012, 0.016), (0.034, -0.004), (0.004, 0.002), (-0.018, 0.022))):
+        torta = unidade(eixo + LADO * (x * 1.6 + sorte.uniform(-0.04, 0.04)) + np.array([0, 1, 0]) * (y_ * 2 + sorte.uniform(-0.03, 0.05)))
+        feitos += flecha("aljava%d" % k, b + LADO * x + np.array([0, 1, 0]) * y_ + torta * sorte.uniform(0.150, 0.200), -torta, inteira=False)
+    # a tira: do ombro direito dele à cintura do outro lado, um anel em volta do tronco
+    alto, baixo = np.array([X(-0.118), Z(1.500)]), np.array([X(0.150), Z(1.085)])
+    segue = unidade(alto - baixo)
+    para_cima, largura = np.array([-segue[1], 0, segue[0]]) * (1 if segue[0] > 0 else -1), 0.044
+    p = np.concatenate([pano, V[parte(P, "head", "neck") < 0.1]])
+    p = p[(np.abs(p[:, 0]) < X(0.205)) & (p[:, 2] > Z(0.99))]
+    centro = np.array([(alto[0] + baixo[0]) / 2, meio_da_caixa(p)[1], (alto[1] + baixo[1]) / 2])
+    comeco = centro - para_cima * largura / 2
+    feitos.append(tubo_de_pano("Tira", p, comeco, comeco + para_cima, 0.0, largura, 0.0050, voltas=150, passo=0.011, faixa=0.016, frente=(segue[0], 0, segue[1])))
+    return feitos
+
+
+def bracadeira(por_baixo):
+    """O couro que protege o antebraço esquerdo da corda, com três amarras."""
+    punho, cotovelo = J["hand_l"], J["lowerarm_l"]
+    p, comprido = np.concatenate([pontos(o) for o in por_baixo]), np.linalg.norm(cotovelo - punho)
+    p = p[p[:, 0] > X(0.25)]
+    feitos = [tubo_de_pano("Bracadeira", p, punho, cotovelo, 0.030, comprido * 0.80, 0.0050, voltas=40, passo=0.012, faixa=0.012, frente=(0, -0.5, 0.8),
+                           perfil=lambda a, h: 0.0022 * np.exp(-((h - 0.034) / 0.006) ** 2) + 0.0022 * np.exp(-((h - comprido * 0.785) / 0.006) ** 2))]
+    p = pontos(feitos[0])
+    for k, h in enumerate((0.26, 0.45, 0.64)):
+        feitos.append(tubo_de_pano("Laco_%d" % k, p, punho, cotovelo, comprido * h, comprido * h + 0.008, 0.0026, voltas=40, passo=0.004, faixa=0.014, frente=(0, -0.5, 0.8)))
+    return feitos
+
+
 def acessorios():
     feitos, base = faixa_e_no(), []
     da_gola = [] if "couraca" in A_MAIS else gola()
@@ -820,6 +969,9 @@ def acessorios():
             feitos += laminas()
         if "olhos" in A_MAIS:
             feitos += olhos()
+        if "arco" in A_MAIS:
+            feitos += arco() + bracadeira([o for o in feitos if o.name in ("Manga_l", "Bandagem_l")])
+            feitos += aljava([O["Tunica"]] + [o for o in feitos if tipo(o) in ("Capuz", "Faixa")])
         if not MOLDE["rasga"]:
             feitos += vies()
     else:
@@ -836,13 +988,15 @@ def acessorios():
 # ── 5. Uma malha só, o mapa e os desenhos do pano ─────────────────────────────────────────────────────────
 TINTA_DE = {"Tunica": "Tunica", "Manga": "Tunica", "Capuz": "Capuz", "Debrum": "Capuz", "Faixa": "Faixa", "Gola": "Vivo", "Vies": "Vivo", "Liga": "Vivo",
             "Calca": "Calca", "Perneira": "Tiras", "Bandagem": "Tiras", "Rosto": "Rosto", "Meia": "Tiras", "Sola": "Tiras", "Sapatilha": "Sapato",
-            "Placa": "Placas", "Lamina": "Laminas", "Brilho": "Brilho", "Contas": "Contas", "Manto": "Manto"}
+            "Placa": "Placas", "Lamina": "Laminas", "Brilho": "Brilho", "Contas": "Contas", "Manto": "Manto",
+            "Arco": "Madeira", "Haste": "Madeira", "Ponta": "Laminas", "Pena": "Penas", "Corda": "Penas", "Amarra": "Faixa", "Punho": "Couro",
+            "Aljava": "Couro", "Aro": "Couro", "Tira": "Couro", "Bracadeira": "Couro", "Laco": "Tiras"}
 if TRAJE == "mestreSombra":             # nele o debrum é de bronze, como a gola
     TINTA_DE["Debrum"] = "Vivo"
 if TRAJE == "shenMontanha":             # a manga é da camisa, de outro pano que o da túnica
     TINTA_DE.update(Debrum="Vivo", Manga="Camisa")
 CANTO = (0.004, 0.004)                  # o canto do mapa que fica com a cor lisa: as contas, as luvas e o que não abre
-SEM_MAPA = ("Laminas", "Brilho")        # aço liso e luz: não abrem (e as tiras compridas das lâminas travam quem abre)
+SEM_MAPA = ("Laminas", "Brilho", "Madeira", "Penas")     # liso ou de luz: não abrem (e as tiras compridas das lâminas travam quem abre)
 
 
 def tipo(o):
@@ -912,7 +1066,8 @@ def costurar(o):
         por_classe([0 if f.normal.z > 0.7 else 1 if f.normal.z < -0.7 else 2 for f in m.polygons])
         em_linha(72, 0)
     else:
-        voltas = {"Faixa": 150, "Rosto": 72, "Perneira": 48, "Liga": 48, "Bandagem": 40}[nome]
+        voltas = {"Faixa": 150, "Rosto": 72, "Perneira": 48, "Liga": 48, "Bandagem": 40, "Corda": 6, "Amarra": 12, "Punho": 12, "Aljava": 28, "Aro": 28,
+                  "Tira": 150, "Bracadeira": 40, "Laco": 40}[nome]
         em_linha(voltas, voltas // 2)
 
 
@@ -1106,6 +1261,9 @@ def ossos():
         contas_ = next(o for o in O if tipo(o) == "Contas")
         contas_.name = "Contas"
     Q, G, dos_pais = reunir(P, CORPO.nomes, CORPO.pais)
+    if "arco" in A_MAIS:                # os dois ossos das armas não mexem com pele nenhuma
+        dos_pais += [G.index(mao) for mao, _, _ in NO_MANNY.values()]
+        Q, G = np.pad(Q, ((0, 0), (0, len(NO_MANNY)))), G + list(NO_MANNY)
     I = {n: i for i, n in enumerate(G)}
     pecas = {o.name: o for o in O if o.type == "MESH" and tipo(o) in TINTA_DE and tipo(o) != "Contas"}
     W = {}
@@ -1139,7 +1297,8 @@ def ossos():
     da_faixa = pesar("Faixa", proibidos=(*MAO, "lowerarm", "head", "neck_02", "thigh", "calf"), vezes=20)
     como = {"Vies": dict(fonte=da_tunica, vezes=1), "Gola": dict(fonte=da_tunica, vezes=1), "Faixa": dict(fonte=da_tunica, vezes=12),
             "Perneira": dict(proibidos=("ball",), vezes=3), "Liga": dict(proibidos=("ball",), vezes=3), "Bandagem": dict(proibidos=MAO[1:], vezes=3),
-            "Manga": dict(proibidos=(*MAO, "head", "neck"), vezes=8), "Manto": dict(proibidos=(*MAO, "lowerarm", "head", "neck_02"), vezes=10), "Rosto": dict(proibidos=("clavicle", "upperarm"), vezes=8)}
+            "Manga": dict(proibidos=(*MAO, "head", "neck"), vezes=8), "Tira": dict(proibidos=(*MAO, "upperarm", "lowerarm", "head", "neck", "thigh"), vezes=12),
+            "Bracadeira": dict(proibidos=MAO, vezes=3), "Laco": dict(proibidos=MAO, vezes=3), "Manto": dict(proibidos=(*MAO, "lowerarm", "head", "neck_02"), vezes=10), "Rosto": dict(proibidos=("clavicle", "upperarm"), vezes=8)}
     for n in pecas:
         if n not in W and n != "Faixa_no":
             pesar(n, **como.get(tipo(pecas[n]), dict(vezes=5)))
@@ -1165,6 +1324,21 @@ def ossos():
         elif tipo(pecas[n]) in ("Lamina", "Brilho"):
             W[n] = np.zeros_like(W[n])
             W[n][:, I["head" if tipo(pecas[n]) == "Brilho" else "hand_" + n[-1]]] = 1
+        elif tipo(pecas[n]) in ("Arco", "Punho", "Amarra", "Corda"):
+            meio, sobe, _, _ = na_mao("l")
+            u = (pontos(pecas[n]) - meio) @ sobe
+            if tipo(pecas[n]) == "Corda":       # tudo no encaixe; dali até as pontas, cada vez menos
+                segue = np.interp(u, [-0.600, ENCAIXE, 0.600], [VERGA, 1, VERGA])
+            else:
+                segue = VERGA * np.clip((np.abs(u) / 0.600 - 0.15) / 0.85, 0, None) ** 2
+            W[n] = np.zeros_like(W[n])
+            W[n][:, I["weapon_l"]], W[n][:, I["hand_l"]] = segue, 1 - segue
+        elif n.endswith("_mao"):        # a flecha que ele segura; as outras, com a aljava, são das costas
+            W[n] = np.zeros_like(W[n])
+            W[n][:, I["weapon_r"]] = 1
+        elif tipo(pecas[n]) in ("Aljava", "Aro", "Haste", "Pena"):
+            W[n] = np.zeros_like(W[n])
+            W[n][:, [I["spine_04"], I["spine_05"]]] = 0.35, 0.65
     for capa in [n for n in ("Capuz", "Manto") if n in pecas]:
         # o que cobre o ombro é do ombro, mas o braço só leva parte dele: levantado, não puxa o pano todo. O capuz é da cabeça
         p, w = pontos(pecas[capa]), W[capa]
@@ -1221,6 +1395,8 @@ def ossos():
 
 # Quanto fica dos triângulos de cada parte da tropa: ela luta em bando, até oito na tela, e de longe. O que enrola em voltas
 # apertadas (tiras, gola, sapato) perde mais; o pano que dobra, menos.
+# A corda do arco dobra no encaixe da flecha: fica com as penas, que não perdem nada. Enxuta, um triângulo só ia de um lado ao
+# outro da dobra e virava uma lâmina quando ela é puxada.
 FICA = {"Tiras": 0.36, "Vivo": 0.26, "Calca": 0.50, "Tunica": 0.50, "Sapato": 0.32, "Rosto": 0.36, "Faixa": 0.42, "Capuz": 0.50}
 
 
@@ -1288,7 +1464,8 @@ def escondida(pele_, traje):
         np.logical_and.at(folga, e[:, 0], coberto[e[:, 1]])
         np.logical_and.at(folga, e[:, 1], coberto[e[:, 0]])
         coberto = folga
-    return coberto
+    # o pé inteiro fica dentro da sapatilha: a planta encosta no chão, junto da sola, e a pele a furava
+    return coberto | (V[:, 2] < J["foot_l"][2] + 0.01)
 
 
 def do_pano(traje, *partes):
@@ -1373,12 +1550,12 @@ def fotografar():
         t = n.novo("TexImage")
         t.image = relevo
         normal = n.novo("NormalMap", Color=t.outputs[0]).outputs[0]
-        if nome not in ("Contas", "Luvas", *METAL, *LUZES):     # a trama
+        if nome not in LISAS:   # a trama
             uv = n.novo("SeparateXYZ", Vector=n.novo("TexCoord").outputs["UV"]).outputs
             x, y = (n.conta("SINE", n.vezes(uv[i], 2 * math.pi * traje["metros"] / FIO)) for i in (0, 1))
             normal = n.novo("Bump", Strength=0.5, Distance=0.0004, Height=n.vezes(x, y), Normal=normal).outputs[0]
         p = n.novo("BsdfPrincipled", Base_Color=mistura.outputs[2], Roughness=aspero, Normal=normal)
-        n.por(p.inputs["Sheen Weight"], 0.0 if nome in ("Contas", *METAL) else 0.22)
+        n.por(p.inputs["Sheen Weight"], 0.0 if nome in LISAS and nome != "Luvas" else 0.22)
         n.por(p.inputs["Metallic"], METAL.get(nome, 0.0))
         n.por(p.inputs["Emission Color"], (*LUZES.get(nome, (0, 0, 0)), 1))
         n.por(p.inputs["Emission Strength"], 1.0 if nome in LUZES else 0.0)
@@ -1563,6 +1740,8 @@ def saida():
             quadro = np.floor(uv[cantos].mean(1)[:, 0]).astype(int)
             nomes = np.array(["PeleDoRosto", "PeleDoCorpo"])[quadro]
             uv[cantos, 0] -= quadro[:, None]
+            if v[de_quem[cantos], 2].min() < J["foot_l"][2]:
+                raise SystemExit("sobrou pele do pé: ela fura a sola no chute")
         else:
             nomes = np.array([e.name for e in m.materials])[[t.material_index for t in m.loop_triangles]]
         for nome in dict.fromkeys(nomes):
@@ -1615,6 +1794,8 @@ def esqueleto():
 FAZER = dict(calca=calca, tunica=tunica, acessorios=acessorios, malha=malha, ossos=ossos, fotos=fotografar, saida=saida)
 PRECISA = dict(tunica=["calca"], acessorios=["calca", "tunica"], malha=["calca", "tunica", "acessorios"], fotos=["ossos"], saida=["ossos"],
                ossos=["calca", "tunica", "acessorios", "malha"])
+if "arco" in A_MAIS:
+    ossos_das_armas()
 for etapa in [e for e in TODAS if e in ETAPAS]:
     # cada etapa começa com a cena limpa: só o corpo e o que as anteriores guardaram
     for o in list(O):

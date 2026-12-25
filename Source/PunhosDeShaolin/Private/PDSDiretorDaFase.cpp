@@ -27,6 +27,7 @@
 #include "PDSTrechoDaCamera.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "PunhosDeShaolin.h"
 #include "TimerManager.h"
@@ -65,6 +66,20 @@ constexpr float BuscaDoChaoDoItem = 50.f;
 constexpr float AproximarNoFoco = 0.55f;
 constexpr float VelocidadeDoFoco = 2.5f;
 constexpr float RapidezDoChaoDoGrupo = 3.f;     // o olhar sobe a escada sem pular a cada degrau
+// Na finalização o olhar acompanha a bacia dos dois: sobe com o salto do Shen e desce com quem cai.
+constexpr float RapidezDoOlharNoPar = 9.f;
+
+// O lugar da câmera que olha para Centro, parando antes da parede (nos interiores ela entrava). Os lutadores não contam.
+FVector AntesDaParede(const AActor& Dono, const FVector& Centro, const FVector& Lugar)
+{
+    FHitResult Parede;
+    const FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSCameraNaParede), false, &Dono);
+    FCollisionResponseParams Respostas;
+    Respostas.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+    const bool bBateu = Dono.GetWorld()->SweepSingleByChannel(Parede, Centro, Lugar, FQuat::Identity, ECC_Camera,
+        FCollisionShape::MakeSphere(12.f), Parametros, Respostas);
+    return bBateu && !Parede.bStartPenetrating ? Parede.Location : Lugar;
+}
 
 // Só para ensaio e gravação (o console não existe no jogo de loja): força a chance de elite de cada inimigo comum.
 TAutoConsoleVariable<float> CVarPDSChanceDeElite(
@@ -1944,20 +1959,11 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     {
         const FRotator GiroDaVolta(Lenta.Inclinacao, Giro.Yaw + GiroDaCameraLenta(CameraLenta), 0.f);
         const FVector Centro = CentroDaCameraLenta + FVector(0.f, 0.f, AlturaDoOlhar);
-        FVector LugarDaVolta = Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar;
-        // Nos interiores (Torre, Cisterna) a volta entrava na parede: para antes dela, do chefe para fora.
-        FHitResult ParedeDaVolta;
-        const FCollisionQueryParams ParametrosDaVolta(SCENE_QUERY_STAT(PDSVoltaDaLenta), false, this);
-        if (GetWorld()->SweepSingleByChannel(ParedeDaVolta, Centro, LugarDaVolta, FQuat::Identity, ECC_Camera,
-                FCollisionShape::MakeSphere(12.f), ParametrosDaVolta)
-            && !ParedeDaVolta.bStartPenetrating)
-        {
-            LugarDaVolta = ParedeDaVolta.Location;
-        }
+        const FVector LugarDaVolta = AntesDaParede(*this, Centro, Centro - GiroDaVolta.Vector() * Enquadramento.Distancia * Lenta.Aproximar);
         Lugar = FMath::Lerp(Lugar, LugarDaVolta, PesoDaLenta);
         Rumo = FQuat::Slerp(Giro.Quaternion(), GiroDaVolta.Quaternion(), PesoDaLenta).Rotator();
     }
-    // Golpe final do chefe: fecha entre ele e os monges. Golpe Conjunto: fecha nos dois enquanto dura.
+    // Golpe final do chefe: fecha entre ele e os monges. Golpe Conjunto: fecha nos dois enquanto dura. Finalização: no par.
     bool bTemFoco = false;
     const UPDSSubsistemaLuta* LutaDaCena = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
     if (LutaDaCena && LutaDaCena->CenaFinalRodando())
@@ -1983,14 +1989,26 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         }
     }
     TempoDoFocoNoConjunto = FMath::Max(0.f, TempoDoFocoNoConjunto - DeltaSeconds);
-    bTemFoco = bTemFoco || TempoDoFocoNoConjunto > 0.f;
+    if (bTemFoco || TempoDoFocoNoConjunto > 0.f)
+    {
+        bTemFoco = true;
+        FocoDaCamera.Z = GetChaoDoOlhar() + AlturaDoOlhar;
+        JeitoDoFoco.Distancia = Enquadramento.Distancia * AproximarNoFoco;
+        JeitoDoFoco.Inclinacao = static_cast<float>(Rumo.Pitch);
+        JeitoDoFoco.Giro = 0.f;
+    }
+    else
+    {
+        bTemFoco = FocarNaFinalizacao(Jogadores, Rumo, DeltaSeconds);
+    }
     PesoDoFoco = FMath::FInterpConstantTo(PesoDoFoco, bTemFoco ? 1.f : 0.f, DeltaSeconds, VelocidadeDoFoco);
     if (PesoDoFoco > 0.f)
     {
-        FVector OlharDoFoco = FocoDaCamera;
-        OlharDoFoco.Z = GetChaoDoOlhar() + AlturaDoOlhar;
-        const FVector LugarDoFoco = OlharDoFoco - Rumo.Vector() * Enquadramento.Distancia * AproximarNoFoco;
-        Lugar = FMath::Lerp(Lugar, LugarDoFoco, PesoDoFoco);
+        const FRotator RumoDoFoco(JeitoDoFoco.Inclinacao, Rumo.Yaw + JeitoDoFoco.Giro, 0.f);
+        const FVector LugarDoFoco = AntesDaParede(*this, FocoDaCamera, FocoDaCamera - RumoDoFoco.Vector() * JeitoDoFoco.Distancia);
+        const float Peso = FMath::SmoothStep(0.f, 1.f, PesoDoFoco);
+        Lugar = FMath::Lerp(Lugar, LugarDoFoco, Peso);
+        Rumo = FQuat::Slerp(Rumo.Quaternion(), RumoDoFoco.Quaternion(), Peso).Rotator();
     }
     Camera->SetWorldLocationAndRotation(Lugar, Rumo);
     // Tela mais larga que 16:9 (ultrawide): abre o horizontal para a altura vista ser a do 16:9.
@@ -2017,6 +2035,48 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
             Controle->SetViewTarget(this);
         }
     }
+}
+
+bool APDSDiretorDaFase::FocarNaFinalizacao(const TArray<APDSLutador*>& Jogadores, const FRotator& Rumo, float DeltaSeconds)
+{
+    const auto Ponto = [this](const FVector& Onde)
+    {
+        FNoChao P;
+        P.Eixo = NoEixo(Onde);
+        P.Lado = NoLado(Onde);
+        return P;
+    };
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        const APawn* Alvo = Jogador && Jogador->Combate ? Cast<APawn>(Jogador->Combate->GetAlvoDaFinalizacao()) : nullptr;
+        const USkeletalMeshComponent* CorpoDoAlvo = Alvo ? Alvo->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+        if (!CorpoDoAlvo)
+        {
+            continue;
+        }
+        std::vector<FNoChao> Outros;
+        for (const APDSLutador* Outro : Jogadores)
+        {
+            if (Outro != Jogador && FicaNoQuadro(Outro))
+            {
+                Outros.push_back(Ponto(Outro->GetActorLocation()));
+            }
+        }
+        const FVector DoMonge = Jogador->GetActorLocation();
+        const float Linha = static_cast<float>((Alvo->GetActorLocation() - DoMonge).Rotation().Yaw - Rumo.Yaw);
+        const FFocoNoPar Jeito = FocarNoPar(Ponto((DoMonge + Alvo->GetActorLocation()) * 0.5), Linha, Outros,
+            Enquadramento.Distancia, static_cast<float>(Rumo.Pitch));
+        if (Jeito.Vale)
+        {
+            const FName Bacia(TEXT("pelvis"));
+            const FVector Meio = (Jogador->GetMesh()->GetSocketLocation(Bacia) + CorpoDoAlvo->GetSocketLocation(Bacia)) * 0.5;
+            // Do nada, já nasce no par; focando, acompanha sem tranco.
+            FocoDaCamera = PesoDoFoco > 0.f ? FMath::VInterpTo(FocoDaCamera, Meio, DeltaSeconds, RapidezDoOlharNoPar) : Meio;
+            JeitoDoFoco = Jeito;
+            return true;
+        }
+    }
+    return false;
 }
 
 void APDSDiretorDaFase::QuandoChefeCair(APDSInimigo* Chefe)

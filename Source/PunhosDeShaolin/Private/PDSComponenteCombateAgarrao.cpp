@@ -25,8 +25,6 @@ namespace
 {
 // Como no corpo lançado: o primeiro quadro do voo ainda está no chão.
 constexpr float TempoMinimoDoVoo = 0.1f;
-// Quem está na frente o bastante para a mão alcançar (cosseno do meio-ângulo, 60 graus).
-constexpr float FrenteDoAgarrao = 0.5f;
 }
 
 AActor* UPDSComponenteCombate::GetPreso() const
@@ -114,6 +112,11 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
         FCollisionShape::MakeSphere(AlcanceDoAgarrao), Parametros);
 
     const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
+    // Para onde ele olhava antes de virar para a mira (ver AMaoAcha).
+    float AntesX = 0.f;
+    float AntesY = 0.f;
+    OlharParaOComando(OlharDaMira, static_cast<float>(Frente.X), static_cast<float>(Frente.Y), AntesX, AntesY);
+    const FVector Antes = FVector(AntesX, AntesY, 0.f).GetSafeNormal2D();
     UPDSComponenteCombate* Melhor = nullptr;
     float MelhorDistancia = TNumericLimits<float>::Max();
     int32 MelhorPreferencia = -1;
@@ -127,12 +130,13 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
         }
         const FVector Para = Outro->GetActorLocation() - Dono->GetActorLocation();
         const float Distancia = static_cast<float>(Para.Size2D());
-        if (Distancia > AlcanceDoAgarrao || FVector::DotProduct(Frente, Para.GetSafeNormal2D()) < FrenteDoAgarrao)
+        const FVector Rumo = Para.GetSafeNormal2D();
+        const EAgarrar Decisao = DecidirAgarrar(Combate->RetratoParaAgarrar());
+        if (Distancia > AlcanceDoAgarrao || !AMaoAcha(static_cast<float>(FVector::DotProduct(Frente, Rumo)), static_cast<float>(FVector::DotProduct(Antes, Rumo)), Decisao))
         {
             continue;
         }
         // Um caído na frente não rouba o botão de quem está em pé logo atrás dele.
-        const EAgarrar Decisao = DecidirAgarrar(Combate->RetratoParaAgarrar());
         const int32 Preferencia = Decisao == EAgarrar::Finalizar ? 2 : Decisao == EAgarrar::Agarrar ? 1 : 0;
         if (Preferencia > MelhorPreferencia || (Preferencia == MelhorPreferencia && Distancia < MelhorDistancia))
         {

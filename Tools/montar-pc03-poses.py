@@ -115,7 +115,7 @@ def prender_os_pes(pose):
 
 
 def gravar(nome, segundos, quadro):
-    """Cria a animação `nome`; quadro(t) devolve a pose em t, de 0 a 1."""
+    """Cria a animação `nome`; quadro(t) devolve a pose em t, de 0 a 1. Um osso pode trazer a escala depois do giro."""
     fabrica = unreal.AnimSequenceFactory()
     esqueleto = carregar(MANNY + "/Unarmed/MM_Idle").get_editor_property("skeleton")
     fabrica.set_editor_property("target_skeleton", esqueleto)
@@ -132,7 +132,7 @@ def gravar(nome, segundos, quadro):
         c.add_bone_curve(osso, False)
         c.set_bone_track_keys(osso, [unreal.Vector(*p[osso][0]) for p in poses],
                               [unreal.Quat(*p[osso][1]) for p in poses],
-                              [unreal.Vector(1, 1, 1)] * len(poses), False)
+                              [unreal.Vector(*(p[osso][2] if len(p[osso]) > 2 else (1, 1, 1))) for p in poses], False)
     c.close_bracket(False)
     biblioteca.save_loaded_asset(seq)
     return seq

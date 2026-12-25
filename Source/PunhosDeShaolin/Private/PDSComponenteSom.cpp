@@ -1,12 +1,14 @@
 // PUNHOS DE SHAOLIN — som do golpe. Ver PDSComponenteSom.h.
 #include "PDSComponenteSom.h"
 
+#include "Components/AudioComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Kismet/GameplayStatics.h"
 #include "PDSComponenteCombate.h"
 #include "PDSSubsistemaLuta.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundMix.h"
 
 using namespace PDS::Regras;
 
@@ -14,6 +16,7 @@ namespace
 {
 // A morte na finalização soa como golpe cheio: o dano dela é só a vida que restava, quase sempre pouca.
 constexpr float DanoDoSomDaFinalizacao = 20.f;
+constexpr float SumidaDoCoracao = 0.6f;     // s
 
 ENatureza NaturezaPelaReacao(const UPDSComponenteCombate* Combate, bool bFinalizado)
 {
@@ -56,6 +59,9 @@ void UPDSComponenteSom::BeginPlay()
     }
     Combate->AoReceber.AddDynamic(this, &UPDSComponenteSom::QuandoReceber);
     Combate->AoIniciarGolpe.AddDynamic(this, &UPDSComponenteSom::QuandoIniciarGolpe);
+    Combate->AoCameraLentaDaFinalizacao.AddDynamic(this, &UPDSComponenteSom::QuandoCameraLenta);
+    Combate->AoEsquivar.AddDynamic(this, &UPDSComponenteSom::QuandoEsquivar);
+    Combate->AoMudarFuria.AddDynamic(this, &UPDSComponenteSom::QuandoMudarFuria);
 }
 
 void UPDSComponenteSom::QuandoReceber(AActor* /*Origem*/, float Dano, EPDSReacao Reacao, float /*VidaRestante*/)
@@ -77,6 +83,53 @@ void UPDSComponenteSom::QuandoReceber(AActor* /*Origem*/, float Dano, EPDSReacao
             Luta->MarcarGolpe();
         }
     }
+    TocarCamadas(Som);
+}
+
+void UPDSComponenteSom::TocarCorte()
+{
+    TocarCamadas(SomDoAcerto(NaturezaPelaReacao(Combate, true), DanoDoSomDaFinalizacao, EReacao::Atingido, true));
+}
+
+void UPDSComponenteSom::QuandoCameraLenta(bool bLigada)
+{
+    if (SilencioDaLenta && bLigada)
+    {
+        UGameplayStatics::PushSoundMixModifier(this, SilencioDaLenta);
+    }
+    else if (SilencioDaLenta)
+    {
+        UGameplayStatics::PopSoundMixModifier(this, SilencioDaLenta);
+    }
+}
+
+void UPDSComponenteSom::QuandoEsquivar(bool bPerfeita)
+{
+    Tocar(bPerfeita ? TempoParando : Passo, 1.f, 1.f);
+}
+
+void UPDSComponenteSom::QuandoMudarFuria(bool bNaFuria)
+{
+    if (CoracaoBatendo)
+    {
+        CoracaoBatendo->FadeOut(SumidaDoCoracao, 0.f);
+        CoracaoBatendo = nullptr;
+    }
+    if (!bNaFuria || !GetOwner())
+    {
+        return;
+    }
+    Tocar(FuriaAcende, 1.f, 1.f);
+    if (Coracao)
+    {
+        // true: quem sai do jogo no meio da Fúria leva o coração junto.
+        CoracaoBatendo = UGameplayStatics::SpawnSoundAttached(Coracao, GetOwner()->GetRootComponent(), NAME_None, FVector::ZeroVector,
+            EAttachLocation::KeepRelativeOffset, true);
+    }
+}
+
+void UPDSComponenteSom::TocarCamadas(const FSomDoGolpe& Som)
+{
     if (Som.Nada)
     {
         return;

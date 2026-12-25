@@ -15,6 +15,7 @@ class APDSLutador;
 class UImage;
 class UProgressBar;
 class UTextBlock;
+class UTexture2D;
 
 UCLASS(Abstract)
 class PUNHOSDESHAOLIN_API UPDSPainelDoJogador : public UUserWidget
@@ -56,21 +57,42 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Jogador", meta = (BindWidgetOptional))
     TObjectPtr<UTextBlock> Convite;
 
+    // Por cima do chi, que fica parado na Fúria: esvazia com ela.
+    UPROPERTY(BlueprintReadOnly, Category = "Jogador", meta = (BindWidgetOptional))
+    TObjectPtr<UProgressBar> Furia;
+
+    // Os poderes desta fase: parado, para a frente e para trás. Apagado, falta o chi dele (ou o bastão ainda está no ar).
+    UPROPERTY(BlueprintReadOnly, Category = "Jogador", meta = (BindWidgetOptional))
+    TObjectPtr<UImage> Poder1;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Jogador", meta = (BindWidgetOptional))
+    TObjectPtr<UImage> Poder2;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Jogador", meta = (BindWidgetOptional))
+    TObjectPtr<UImage> Poder3;
+
+    // O desenho de cada poder, por "lutador.golpe". Sem desenho, o lugar dele fica vazio.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Jogador")
+    TMap<FName, TObjectPtr<UTexture2D>> DesenhosDosPoderes;
+
     // Jogador: 0 a 3. Hora: tempo real, em segundos. Passou: segundos desde o quadro anterior.
     void Atualizar(int32 Jogador, const APDSDiretorDaFase* Diretor, double Hora, float Passou);
 
 private:
     void Trocar(APDSLutador* Novo, int32 Jogador);
     void Convidar(int32 Jogador, bool bFora, double Hora);
+    void MostrarPoderes();
 
     TWeakObjectPtr<APDSLutador> Lutador;
+    TArray<FName> Poderes;
     FPDSBarraQueEspera Barra;
     // O que já está escrito: o texto só muda quando o número muda.
     int64 PontosEscritos = -1;
     int32 VidasEscritas = -1;
     int32 ComboEscrito = 0;
-    double ComboMudouEm = 0.0;
-    double ComboAcabouEm = 0.0;
+    // Antes do relógio da fase: em zero, o painel abria mostrando um combo que nunca houve.
+    double ComboMudouEm = -1.0;
+    double ComboAcabouEm = -1.0;
     bool bConvida = false;
     double ConferirConviteEm = 0.0;
 };

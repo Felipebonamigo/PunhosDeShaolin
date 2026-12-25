@@ -50,6 +50,7 @@ FLimitesDeEfeitos LimitesDoPerfil(EPerfilDeDesempenho Perfil)
         L.Jatos = 4;
         L.EscalaDeEfeitos = 0.5f;
         L.MortosNoChao = 4;
+        L.SombrasDaEsquiva = 2;
     }
     return L;
 }

@@ -417,7 +417,10 @@ private:
     // A câmera fecha no golpe final do chefe (entre ele e os monges) e no Golpe Conjunto, e volta ao grupo no fim.
     UFUNCTION()
     void QuandoGolpeConjunto(AActor* MongeA, AActor* MongeB, bool bSolo, FVector OndeFoi);
+    // Fecha no par de quem está finalizando. Devolve se há o que focar (o jeito vai em JeitoDoFoco).
+    bool FocarNaFinalizacao(const TArray<APDSLutador*>& Jogadores, const FRotator& Rumo, float DeltaSeconds);
     FVector FocoDaCamera = FVector::ZeroVector;
+    PDS::Regras::FFocoNoPar JeitoDoFoco;
     float TempoDoFocoNoConjunto = 0.f;
     float PesoDoFoco = 0.f;
 

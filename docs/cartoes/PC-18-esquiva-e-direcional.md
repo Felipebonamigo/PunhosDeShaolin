@@ -52,4 +52,15 @@ contra-ataque, e socos para todos os lados pelo analógico direito.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+- **25/12/2026, manhã, sem a Unreal (o PC estava com o Detonauto). Nada foi montado nem jogado ainda; o C++ compilou à tarde, às 16:36.**
+  - Núcleo, com teste: quanto resta da janela do contra-ataque (`FracaoDoContra`) e quantas sombras o passo deixa
+    (4 no perfil completo, 2 no portátil). 5815 conferências, 0 falhas.
+  - C++ novo: `UPDSComponenteRastro` deixa as sombras do corpo no passo, a de ouro na perfeita e o brilho no monge (e no
+    bastão) enquanto vale o contra-ataque. O som do passo e o do tempo parando entraram no `UPDSComponenteSom`.
+  - Animações: quatro do Long e quatro do Shen, feitas por conta e vistas no Blender com os corpos vestidos.
+  - Sons: passo (dois) e tempo parando, conferidos só pelo espectro; ninguém ouviu.
+  - `Tools/montar-pc18.py` ensaiado fora da Unreal: sobram 4 falhas, todas de propriedades do C++ que ainda não foi compilado.
+  - `Tools/testar-pc18-no-play.py` escrito (partes `esquiva`, `esquivaDoShen` e `quatro`), nunca rodado no jogo.
+  - As animações, os sons e os efeitos já têm linha em `docs/licencas.csv`.
+  - **Falta:** montar depois do PC-12 e do PC-82; rodar as três partes sem falha; escrever o `Tools/gravar-pc18.py` e gravar; descer a escadaria
+    esquivando; o braseiro e os espetos esperam o PC-16; a linha sobre diversão e visual.

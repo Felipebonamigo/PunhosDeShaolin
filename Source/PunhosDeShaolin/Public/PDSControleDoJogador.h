@@ -127,6 +127,8 @@ private:
     UFUNCTION()
     void QuandoMinhaFinalizacao(AActor* Alvo, int32 Pontos);
     UFUNCTION()
+    void QuandoMeuGolpeDaFinalizacao(bool bFinal);
+    UFUNCTION()
     void QuandoMeuAgarrao(AActor* Preso);
     UFUNCTION()
     void QuandoMeuArremesso(AActor* Preso);

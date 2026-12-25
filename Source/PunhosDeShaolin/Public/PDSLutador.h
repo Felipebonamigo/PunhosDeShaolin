@@ -15,6 +15,7 @@ class UPDSComponenteCombate;
 class UPDSComponenteSangue;
 class UPDSComponenteSom;
 class UPDSComponenteCorpo;
+class UPDSComponenteRastro;
 class UMotionWarpingComponent;
 class UPhysicalAnimationComponent;
 class UPDSInstanciaDoJogo;
@@ -79,6 +80,10 @@ public:
     // A camada do corpo: o golpe anda até o alvo, o corpo cede com física, o morto cai solto (desliga com pds.Corpo 0).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
     TObjectPtr<UPDSComponenteCorpo> Corpo;
+
+    // O que a esquiva deixa ver: as sombras do passo e o brilho do contra-ataque (materiais ligados no Blueprint).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
+    TObjectPtr<UPDSComponenteRastro> Rastro;
 
     // O passo do golpe até o alvo: a montagem marca a janela "Alvo" (Motion Warping) e o Corpo põe o destino.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Corpo")
@@ -147,6 +152,10 @@ public:
     FPDSAcoes AcoesDoWasd;
 
 protected:
+    // A vida da linha do monge em Data/Lutadores.csv. A velocidade de andar é a afinada no Blueprint; da tabela sai só a
+    // razão de correr (Nucleo/PDSCorrida.h).
+    void AplicarTabela();
+
     virtual void BeginPlay() override;
     virtual void NotifyControllerChanged() override;
     virtual void UnPossessed() override;

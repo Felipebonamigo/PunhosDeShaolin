@@ -176,6 +176,11 @@ EAgarrar DecidirAgarrar(const FAlvoDoAgarrao& Alvo)
     return EAgarrar::Agarrar;
 }
 
+bool AMaoAcha(float Agora, float Antes, EAgarrar Decisao)
+{
+    return Agora >= FrenteDoAgarrao || (Decisao == EAgarrar::Finalizar && Antes >= FrenteDoAgarrao);
+}
+
 bool AvancarAgarrao(FAgarrao& Agarrao, float Dt)
 {
     Agarrao.Tempo += Dt;
@@ -268,7 +273,8 @@ FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
     P.Derruba = Golpe.Derruba;
     P.Velocidade = Golpe.Velocidade;
     P.Vida = VidaDoProjetil;
-    P.AlcanceMaximo = Golpe.Velocidade * VidaDoProjetil;
+    // O que volta vira no alcance da tabela; os outros (e ele, sem alcance escrito) voam o prazo inteiro.
+    P.AlcanceMaximo = Golpe.Volta && Golpe.Alcance > 0.f ? 2.f * Golpe.Alcance : Golpe.Velocidade * VidaDoProjetil;
     P.Congela = CongelamentoDoProjetil;
     P.Lado = Lado;
     P.Natureza = NaturezaDoGolpe(Golpe);

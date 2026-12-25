@@ -19,6 +19,8 @@ apertado sem chi (o som de negado). E 10 s da chegada de um chefe (o tremor).
   Duracao)` e `GetOpacidadeDoClarao(Duracao, Tempo)`. Quem chama já está ligado: o acerto, o especial, o combo, o
   arremesso, a finalização, o tonto, a invocação, o chefe, o caminho livre e a fase concluída.
 - `UPDSComponenteCombate`: `AoEspecialNegado` e o `SomDoNegado`.
+- 25/12/2026 (PC-12): o anúncio do tipo `Finalizacao` traz o nome do golpe ("GARRAS DO TIGRE") e a `WBP_Luta` já o desenha grande,
+  embaixo, no meio. O `WBP_Anuncios` pula esse tipo, para não escrever duas vezes.
 - Revisão de 17/12/2026, já no código: com a opção "clarões" desligada, o clarão da tela inteira não aparece
   (`GetIntensidadeDoClaraoDeTela` = 0: a tela piscando é o que a opção evita, por fotossensibilidade); os efeitos
   (Niagara, luz do golpe) continuam a 0,35 com `GetIntensidadeDosClaroes`. O acerto forte clareia no máximo uma vez a

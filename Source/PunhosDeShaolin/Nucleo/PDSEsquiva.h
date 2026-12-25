@@ -58,6 +58,8 @@ bool EsquivaAndando(const FEsquiva& E);
 bool EsquivouGolpe(FEsquiva& E, FCombo& Combo, bool& Perfeita, float Folga = 0.f);
 
 bool EmContra(const FEsquiva& E);
+// Quanto resta da janela do contra-ataque, de 1 (acabou de abrir) a 0 (fechada): é a força do brilho no monge.
+float FracaoDoContra(const FEsquiva& E);
 // O golpe que sai na janela do contra-ataque tira mais, e fecha a janela.
 FAcertoEntrada GolpeNoContra(const FAcertoEntrada& Golpe, FEsquiva& E);
 

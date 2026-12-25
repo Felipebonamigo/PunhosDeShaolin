@@ -15,6 +15,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSComponenteSangue.h"
+#include "PDSComponenteSom.h"
 #include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
@@ -27,6 +28,9 @@ namespace
 {
 // cm entre quem finaliza e o alvo: as animações em par são feitas com esta distância.
 constexpr float DistanciaDoPar = 100.f;
+// O peso de cada golpe do roteiro: a tela treme mais quanto mais coisa sai junto (A Montanha que Cai leva tudo de uma vez).
+constexpr float TremorPorParte = 0.25f;
+constexpr float CongelaNaFinalizacao = 0.07f;
 } // namespace
 
 bool UPDSComponenteCombate::RecarregarFinalizacoes()
@@ -195,20 +199,37 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     AoComecarFinalizacao.Broadcast(Alvo->GetOwner(), Id, Nome);
     if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
     {
-        Luta->AnunciarFixo(EPDSAnuncio::Finalizacao, Alvo->GetOwner());
+        // O nome dela na tela (WBP_Luta); a finalização simples não tem nome.
+        if (Nome.IsEmpty())
+        {
+            Luta->AnunciarFixo(EPDSAnuncio::Finalizacao, Alvo->GetOwner());
+        }
+        else
+        {
+            Luta->Anunciar(EPDSAnuncio::Finalizacao, Nome, Alvo->GetOwner());
+        }
         Luta->Clarear(EPDSClarao::Finalizacao);
     }
     AoFinalizar.Broadcast(Alvo->GetOwner(), Ganho);
 }
 
+AActor* UPDSComponenteCombate::GetAlvoDaFinalizacao() const
+{
+    const UPDSComponenteCombate* Alvo = Estado == EPDSEstado::Finalizando && bComRoteiro ? AlvoDaFinalizacao.Get() : nullptr;
+    return Alvo ? Alvo->GetOwner() : nullptr;
+}
+
 void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
 {
     UPDSComponenteCombate* Alvo = AlvoDaFinalizacao.Get();
+    int32 Levou = 0;        // o que o golpe deste instante tirou do alvo: partes e a vida
+    bool bFinal = false;
     for (const FEventoDaFinalizacao& Evento : AvancarRoteiro(Roteiro, DeltaTime))
     {
         switch (Evento.Tipo)
         {
         case EEventoDaFinalizacao::Corte:
+            ++Levou;
             if (Alvo && Alvo->GetOwner() && GetOwner())
             {
                 if (UPDSComponenteSangue* Sangue = Alvo->GetOwner()->FindComponentByClass<UPDSComponenteSangue>())
@@ -216,9 +237,16 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
                     const FVector Direcao = (Alvo->GetOwner()->GetActorLocation() - GetOwner()->GetActorLocation()).GetSafeNormal2D();
                     Sangue->ArrancarNoRoteiro(Evento.Parte, Direcao);
                 }
+                // O golpe soa também com o sangue desligado.
+                if (UPDSComponenteSom* Som = Alvo->GetOwner()->FindComponentByClass<UPDSComponenteSom>())
+                {
+                    Som->TocarCorte();
+                }
             }
             break;
         case EEventoDaFinalizacao::Morte:
+            ++Levou;
+            bFinal = true;
             if (Alvo && Alvo->GetEstado() == EPDSEstado::Finalizado)
             {
                 Alvo->MorrerNaFinalizacao();
@@ -237,6 +265,20 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
             MudarEstado(EPDSEstado::Livre);
             AoTerminarFinalizacao.Broadcast();
             return;
+        }
+    }
+    if (Levou > 0)
+    {
+        TremerCamera(1.f + TremorPorParte * (Levou - 1));
+        AoGolpeDaFinalizacao.Broadcast(bFinal);
+        // Na câmera lenta o golpe já se vê: a congelada é dos outros.
+        if (!bCameraLentaLigada)
+        {
+            Congelar(CongelaNaFinalizacao);
+            if (Alvo)
+            {
+                Alvo->Congelar(CongelaNaFinalizacao);
+            }
         }
     }
 }

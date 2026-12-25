@@ -57,7 +57,14 @@ TINTAS["garra"]["Laminas"] = ((0.50, 0.52, 0.55), 0.26, 0.0)
 TINTAS["bruto"]["Placas"] = ((0.210, 0.165, 0.125), 0.46, 0.0)          # ferro velho, engraxado
 TINTAS["mestreSombra"]["Placas"] = ((0.060, 0.050, 0.048), 0.30, 0.0)   # laca preta
 TINTAS["mestreSombra"]["Brilho"] = ((0.0, 0.0, 0.0), 1.0, 0.0)
+# o Arqueiro: capuz cor de osso, que se lê de longe, sobre pano cor de cinza esverdeada; o arco é de laca escura
+TINTAS["arqueiro"] = outra("sombra", Tunica=(0.062, 0.067, 0.056), Capuz=(0.250, 0.215, 0.160), Rosto=(0.062, 0.058, 0.050), Calca=(0.050, 0.052, 0.044),
+                           Tiras=(0.170, 0.145, 0.110))
+TINTAS["arqueiro"].update(Couro=((0.092, 0.040, 0.018), 0.52, 0.0), Madeira=((0.060, 0.020, 0.010), 0.34, 0.0), Penas=((0.42, 0.37, 0.30), 0.80, 0.0),
+                          Laminas=((0.50, 0.52, 0.55), 0.30, 0.0))
 # quanto é metal cada parte dura, e a luz própria dos olhos do Mestre
 METAL = {"Laminas": 1.0, "Placas": 0.75}
 LUZES = {"Brilho": (9.0, 2.7, 0.35)}
-BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.55, 0.09, 0.04), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06)}
+LISAS = ("Contas", "Luvas", "Couro", "Madeira", "Penas", *METAL, *LUZES)       # sem fio, sem pelo e sem terra
+BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.55, 0.09, 0.04), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06),
+          "arqueiro": (0.22, 0.23, 0.13)}

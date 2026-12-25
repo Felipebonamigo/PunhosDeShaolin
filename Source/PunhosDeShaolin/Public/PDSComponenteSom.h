@@ -9,8 +9,10 @@
 #include "PDSTipos.h"
 #include "PDSComponenteSom.generated.h"
 
+class UAudioComponent;
 class UPDSComponenteCombate;
 class USoundBase;
+class USoundMix;
 
 UCLASS(ClassGroup = (Punhos), meta = (BlueprintSpawnableComponent))
 class PUNHOSDESHAOLIN_API UPDSComponenteSom : public UActorComponent
@@ -44,6 +46,22 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz")
     TArray<TObjectPtr<USoundBase>> VozDeMorte;
 
+    // O passo da esquiva: o pano estala e o pé raspa.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Esquiva")
+    TArray<TObjectPtr<USoundBase>> Passo;
+
+    // A esquiva perfeita: o tempo que para, grave.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Esquiva")
+    TArray<TObjectPtr<USoundBase>> TempoParando;
+
+    // A Fúria que começa.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Fúria")
+    TArray<TObjectPtr<USoundBase>> FuriaAcende;
+
+    // O coração do monge enquanto a Fúria dura, em laço.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Fúria")
+    TObjectPtr<USoundBase> Coracao;
+
     // O kiai de quem bate.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz")
     TArray<TObjectPtr<USoundBase>> Grito;
@@ -51,6 +69,14 @@ public:
     // Tom da voz deste lutador (o Shen um pouco mais grave, o Sombra mais rouco).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz", meta = (ClampMin = "0.5", ClampMax = "2"))
     float TomDaVoz = 1.f;
+
+    // O silêncio curto no instante mais forte da finalização: este mix abaixa o ambiente e a música enquanto a câmera lenta
+    // dura, e o golpe soa sozinho.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Finalização")
+    TObjectPtr<USoundMix> SilencioDaLenta;
+
+    // Um golpe do roteiro da finalização pegou neste lutador: o impacto cheio, o osso e a dor.
+    void TocarCorte();
 
 protected:
     virtual void BeginPlay() override;
@@ -62,11 +88,25 @@ private:
     UFUNCTION()
     void QuandoIniciarGolpe(FName Golpe, bool bEspecial);
 
+    UFUNCTION()
+    void QuandoCameraLenta(bool bLigada);
+
+    UFUNCTION()
+    void QuandoEsquivar(bool bPerfeita);
+
+    UFUNCTION()
+    void QuandoMudarFuria(bool bNaFuria);
+
+    void TocarCamadas(const PDS::Regras::FSomDoGolpe& Som);
+
     // O sorteio sem repetir e o limite por quadro ficam no subsistema da luta (comuns a todos os lutadores).
     void Tocar(const TArray<TObjectPtr<USoundBase>>& Lista, float Volume, float Tom);
 
     UPROPERTY()
     TObjectPtr<UPDSComponenteCombate> Combate;
+
+    UPROPERTY()
+    TObjectPtr<UAudioComponent> CoracaoBatendo;
 
     int32 ContadorDeGritos = 0;
 };

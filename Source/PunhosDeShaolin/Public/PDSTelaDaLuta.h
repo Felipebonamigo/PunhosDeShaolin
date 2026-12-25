@@ -1,10 +1,12 @@
-// PUNHOS DE SHAOLIN — a tela da luta: o canto de cada jogador e os avisos da fase ("ONDA 2/4", "SIGA", "FASE CONCLUÍDA").
+// PUNHOS DE SHAOLIN — a tela da luta: o canto de cada jogador, os avisos da fase ("ONDA 2/4", "SIGA", "FASE CONCLUÍDA") e o
+// nome da finalização.
 // O desenho é do WBP_Luta (filho desta classe, com peças destes nomes). Ela escuta o diretor da fase e nunca decide nada;
 // num mapa sem diretor, só os painéis andam.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "PDSTipos.h"
 #include "PDSTelaDaLuta.generated.h"
 
 class APDSDiretorDaFase;
@@ -40,6 +42,13 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidget))
     TObjectPtr<UTextBlock> TextoDoSiga;
 
+    // O nome da finalização, grande e embaixo, por um instante: a peça inteira (com a tinta atrás) e a palavra.
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UWidget> Finalizacao;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> NomeDaFinalizacao;
+
 protected:
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
@@ -61,6 +70,9 @@ private:
     UFUNCTION()
     void QuandoFimDeJogo();
 
+    UFUNCTION()
+    void QuandoAnunciar(FText Texto, EPDSAnuncio Tipo, AActor* Sobre, FVector Onde);
+
     // Tempo do mundo sem a câmera lenta: a queda do último inimigo deixa a luta devagar, e o aviso não.
     double Agora() const;
     void Avisar(const FString& Texto, float Segundos);
@@ -69,6 +81,7 @@ private:
     double UltimoQuadroEm = 0.0;
     double AvisoEntrouEm = 0.0;
     double AvisoSaiEm = 0.0;
+    double FinalizacaoEntrouEm = -1000.0;
     bool bDisseAFase = false;
     bool bSeguir = false;
     bool bEstavaParada = false;

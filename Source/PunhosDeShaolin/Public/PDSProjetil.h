@@ -82,6 +82,25 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil", meta = (ClampMin = "0", ClampMax = "1"))
     float Tremeluzir = 0.3f;
 
+    // Corre rente ao chão (a onda de pedra): segue a altura dele, sobe rampa e degrau, e acaba onde o chão some.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão")
+    bool bRenteAoChao = false;
+
+    // A quantos cm do chão vai o centro dele.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão", meta = (ClampMin = "1"))
+    float AlturaDoChao = 60.f;
+
+    // O que ele deixa no caminho (a pedra rachada). Vazio: nada.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão")
+    TObjectPtr<UMaterialInterface> MarcaNoCaminho;
+
+    // De quantos em quantos cm ele deixa a marca, e o raio dela.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão", meta = (ClampMin = "20"))
+    float EntreAsMarcas = 120.f;
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão", meta = (ClampMin = "1"))
+    float RaioDaMarcaNoCaminho = 80.f;
+
     // Chamado por quem dispara, logo depois de criar o ator.
     void Iniciar(const PDS::Regras::FProjetil& InDados, UPDSComponenteCombate* InDono, const FVector& Direcao);
 
@@ -108,6 +127,8 @@ private:
     void QuandoParar(const FHitResult& Batida);
 
     bool TentarAcertar(AActor* Outro);
+    // Leva o tiro à altura certa do chão, procurado até Descida cm abaixo dela, e deixa a marca. Falso: não há chão ali.
+    bool SeguirOChao(double Descida);
     void Explodir(const FVector& Local);
     void MarcarOChao(const FVector& Local) const;
     // Some da luta na hora (sem acerto nem luz), mas espera o rastro que já saiu apagar antes de sair do mapa.
@@ -129,4 +150,5 @@ private:
     FName IdDaArmaQueSobra = NAME_None;
     int32 UsosDaArmaQueSobra = 0;
     float Relogio = 0.f;
+    FVector UltimaMarca = FVector::ZeroVector;
 };

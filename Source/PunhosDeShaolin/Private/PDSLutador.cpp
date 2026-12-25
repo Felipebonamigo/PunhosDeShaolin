@@ -23,6 +23,7 @@
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
 #include "PDSComponenteCorpo.h"
+#include "PDSComponenteRastro.h"
 #include "MotionWarpingComponent.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
 #include "PDSInstanciaDoJogo.h"
@@ -80,12 +81,29 @@ APDSLutador::APDSLutador()
     Sangue = CreateDefaultSubobject<UPDSComponenteSangue>(TEXT("Sangue"));
     Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
     Corpo = CreateDefaultSubobject<UPDSComponenteCorpo>(TEXT("Corpo"));
+    Rastro = CreateDefaultSubobject<UPDSComponenteRastro>(TEXT("Rastro"));
     AjusteDoGolpe = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("AjusteDoGolpe"));
     AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
 }
 
+void APDSLutador::AplicarTabela()
+{
+    const UWorld* Mundo = GetWorld();
+    const UPDSSubsistemaLuta* Luta = Mundo ? Mundo->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    const PDS::Regras::FLutador* Linha = Luta ? Luta->AcharLutador(Combate->Lutador) : nullptr;
+    if (!Linha)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("%s: o lutador '%s' não está em Data/Lutadores.csv; fica com a vida de fábrica."),
+            *GetName(), *Combate->Lutador.ToString());
+        return;
+    }
+    Combate->VidaMaxima = Linha->Vida;
+}
+
 void APDSLutador::BeginPlay()
 {
+    // A tabela vem antes do BeginPlay do componente, que enche a vida.
+    AplicarTabela();
     Super::BeginPlay();
     // A luz dos lutadores do mapa (canal 1) pega só no corpo e no que ele carrega: de noite, o vulto se lê contra o pátio sem
     // clarear o pátio junto.

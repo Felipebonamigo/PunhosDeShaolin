@@ -6,6 +6,7 @@
 #include "EngineUtils.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSPainelDoJogador.h"
+#include "PDSSubsistemaLuta.h"
 #include "PDSTabelas.h"
 #include "PDSTextosDaTela.h"
 
@@ -19,6 +20,10 @@ constexpr float AvisoDoFim = 3.5f;
 constexpr float EntradaDoAviso = 0.18f;
 constexpr float SaidaDoAviso = 0.45f;
 constexpr float PulsoDoSiga = 0.9f;
+constexpr float DuracaoDaFinalizacao = 1.8f;    // 1,5 s inteiro na tela, mais a saída
+constexpr float EntradaDaFinalizacao = 0.14f;
+constexpr float SaidaDaFinalizacao = 0.3f;
+constexpr float CarimboDaFinalizacao = 1.4f;    // chega deste tamanho e assenta no normal
 } // namespace
 
 double UPDSTelaDaLuta::Agora() const
@@ -34,8 +39,16 @@ void UPDSTelaDaLuta::NativeConstruct()
     Aviso->SetVisibility(ESlateVisibility::Collapsed);
     Siga->SetVisibility(ESlateVisibility::Collapsed);
     TextoDoSiga->SetText(FText::FromString(PDSTextoDaTela(PDS_TX(TEXT("SIGA")))));
+    if (Finalizacao)
+    {
+        Finalizacao->SetVisibility(ESlateVisibility::Collapsed);
+    }
     if (UWorld* Mundo = GetWorld())
     {
+        if (UPDSSubsistemaLuta* Luta = Mundo->GetSubsystem<UPDSSubsistemaLuta>())
+        {
+            Luta->AoAnunciar.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoAnunciar);
+        }
         for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
         {
             Diretor = *It;
@@ -58,6 +71,10 @@ void UPDSTelaDaLuta::NativeDestruct()
         Dono->AoCaminhoLivre.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoCaminhoLivre);
         Dono->AoFaseConcluida.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoFaseConcluida);
         Dono->AoFimDeJogo.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoFimDeJogo);
+    }
+    if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
+    {
+        Luta->AoAnunciar.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoAnunciar);
     }
     Super::NativeDestruct();
 }
@@ -105,6 +122,16 @@ void UPDSTelaDaLuta::QuandoFimDeJogo()
     AvisoSaiEm = Agora();
 }
 
+void UPDSTelaDaLuta::QuandoAnunciar(FText Texto, EPDSAnuncio Tipo, AActor* /*Sobre*/, FVector /*Onde*/)
+{
+    // Os outros anúncios saltam em cima de quem os causou (PC-53); este é o único que é desta tela.
+    if (Tipo == EPDSAnuncio::Finalizacao && Finalizacao && NomeDaFinalizacao)
+    {
+        NomeDaFinalizacao->SetText(FText::FromString(Texto.ToUpper().ToString()));
+        FinalizacaoEntrouEm = Agora();
+    }
+}
+
 void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
@@ -146,6 +173,17 @@ void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         static_cast<float>(AvisoSaiEm - Hora) / SaidaDoAviso), 0.f, 1.f);
     Aviso->SetRenderOpacity(NoAviso);
     Aviso->SetVisibility(NoAviso > 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+
+    if (Finalizacao)
+    {
+        const float Ha = static_cast<float>(Hora - FinalizacaoEntrouEm);
+        const float Entrou = FMath::Clamp(Ha / EntradaDaFinalizacao, 0.f, 1.f);
+        const float Nela = FMath::Min(Entrou, FMath::Clamp((DuracaoDaFinalizacao - Ha) / SaidaDaFinalizacao, 0.f, 1.f));
+        Finalizacao->SetVisibility(Nela > 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+        Finalizacao->SetRenderOpacity(Nela);
+        const float Tamanho = FMath::InterpEaseOut(CarimboDaFinalizacao, 1.f, Entrou, 3.f);
+        Finalizacao->SetRenderScale(FVector2D(Tamanho, Tamanho));
+    }
 
     Siga->SetVisibility(bSeguir ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
     if (bSeguir)

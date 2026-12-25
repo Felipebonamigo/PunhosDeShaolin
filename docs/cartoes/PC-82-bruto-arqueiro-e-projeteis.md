@@ -75,4 +75,21 @@ lançando a caveira.
   `BP_DiretorDaFase`, basta uma vez.
 
 ## Diário
-(o PC escreve aqui)
+### 25/12/2026, manhã: o Arqueiro feito sem a Unreal (o PC estava com o Detonauto)
+Nada disto foi montado nem visto no jogo. O corpo, as poses e as peças foram olhados no Blender; o script de montagem, o teste e a
+gravação foram ensaiados contra os cabeçalhos da engine. O Bruto já existe desde o PC-08.
+- **Corpo:** um monge do clã de túnica cinza-esverdeada, capuz, faixas nos braços, aljava nas costas e o arco na mão esquerda
+  (62.700 triângulos, `Tools/blender/vestir.py`, `quem=arqueiro`). A verga dobra e a corda estica com a mão direita: os dois são
+  da malha dele e seguem os ossos das armas do esqueleto da Epic (`weapon_l` e `weapon_r`).
+- **Animações** (`Tools/montar-pc82.py`, contas nossas sobre o Manny): porte, passos, tiro (solta aos 0,45 s da tabela e tira outra
+  flecha da aljava aos 0,65), pancada com o arco, apanhar, agarrão, voo, queda, levantar, tonto e as oito mortes das finalizações.
+  Nas contas, o arco passa sempre a 14 cm ou mais do capuz e não entra mais que 4 cm no piso.
+- **Flecha:** 80 cm, haste escura com pena clara e um fio curto atrás, sem luz. Onde bate, some com umas lascas.
+- **Caveira:** osso com a beira verde, brasa nos olhos e na boca, fumaça verde-escura; luz verde de 6.000, sem sombra; estoura em
+  cacos e deixa o chão queimado. Entra no `BP_Feiticeiro` de ensaio do PC-07, que ainda não tem arte (PC-13).
+- **Sangue e partes:** cortados do corpo dele como nos outros (`Tools/blender/cortar-corpo.py`): o braço esquerdo leva o arco.
+- **Mapa de inimigos:** não existe `BP_DiretorDaFase`; o diretor é um ator do `L_Fase1_Patio`, e é nele que o Arqueiro entra. Cada fase
+  nova (PC-83 a 85) e a Sobrevivência (PC-29) têm de o pôr no seu.
+- **Ordem de montagem:** 08, trajes, 09, 10, 11, 12 e então este. Rodar o 07 ou o 08 de novo tira daqui a caveira e o Arqueiro.
+- Falta: montar, rodar `Tools/testar-pc82-no-play.py` (partes `arqueiro`, `mortesDoLong`, `mortesDoShen`, `chefe` e `muitos`), gravar com
+  `Tools/gravar-pc82.py` e escrever aqui o que mudou na diversão e no visual.

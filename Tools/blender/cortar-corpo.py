@@ -22,7 +22,7 @@ from oficina import *
 from alfaiate import corpo_de_prova
 
 PASTA = os.path.join(RAIZ, "Art", "Pecas")
-DO_CLA = ("Sombra", "Garra", "Bruto", "MestreSombra")
+DO_CLA = ("Sombra", "Garra", "Bruto", "MestreSombra", "Arqueiro")       # o braço esquerdo dele leva o arco, e o direito, a flecha
 # nome: (osso cortado, os dois ossos que dão a direção do membro, raio em cm do osso à vista)
 CORTES = {"Cabeca": ("head", ("neck_01", "head"), 1.9), "Braco_E": ("upperarm_l", ("upperarm_l", "lowerarm_l"), 1.5),
           "Braco_D": ("upperarm_r", ("upperarm_r", "lowerarm_r"), 1.5), "Perna_E": ("thigh_l", ("thigh_l", "calf_l"), 1.9),
@@ -34,7 +34,8 @@ ANEL_DE_PELE = 5.0          # cm de pele à vista de cada lado do corte
 DURO = ("Placas", "Laminas")
 FLIP = np.diag([1.0, -1.0, 1.0])
 TINTAS_DA_FOTO = {"Tunica": (0.05, 0.04, 0.06), "Capuz": (0.035, 0.03, 0.045), "Rosto": (0.12, 0.10, 0.08), "Faixa": (0.2, 0.02, 0.02), "Vivo": (0.12, 0.03, 0.03),
-                  "Calca": (0.04, 0.035, 0.04), "Tiras": (0.14, 0.12, 0.10), "Placas": (0.2, 0.16, 0.12), "Laminas": (0.5, 0.5, 0.55), "Brilho": (1.0, 0.4, 0.05)}
+                  "Calca": (0.04, 0.035, 0.04), "Tiras": (0.14, 0.12, 0.10), "Placas": (0.2, 0.16, 0.12), "Laminas": (0.5, 0.5, 0.55), "Brilho": (1.0, 0.4, 0.05),
+                  "Couro": (0.16, 0.08, 0.04), "Madeira": (0.10, 0.035, 0.02), "Penas": (0.5, 0.46, 0.38)}
 MATERIAIS = {"Carne": material("Carne", (0.16, 0.012, 0.01), aspero=0.3), "Osso": material("Osso", (0.55, 0.47, 0.34), aspero=0.5)}
 
 

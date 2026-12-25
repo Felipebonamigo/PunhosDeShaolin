@@ -73,4 +73,24 @@ uma com "Sangue: desligado".
   tonto), finalização usando o cenário (parede, pilar, sino).
 
 ## Diário
-(o PC escreve aqui)
+### 25/12/2026, manhã: poses, efeitos, sons e roteiros escritos sem a Unreal (o PC estava com o Detonauto)
+Nada disto foi montado nem visto no jogo. As poses foram olhadas no Blender com os corpos vestidos, as contas dos materiais
+compilaram no `dxc` e os scripts foram ensaiados contra os cabeçalhos da engine.
+- **Os oito pares** estão em `Tools/montar-pc12.py`: contas nossas sobre o Manny, com cada parte do corpo no seu trilho. São vistos
+  quadro a quadro por `Tools/blender/ver-golpes.py`, sem a Unreal (lê as poses da Epic que `Tools/tirar-poses.py` tira do projeto).
+- **Tempos da tabela**, ajustados às animações: Garras do Tigre 2,4 → 2,8 s; Raiz Arrancada 2,0 → 2,2; Brasa Interior 2,2 → 2,6;
+  Moinho de Bambu 2,4 → 2,6; Quebra-Joelho 2,0 → 2,2. As horas dos cortes, da morte e da câmera lenta ficaram as mesmas.
+- **Câmera:** no `AoComecarFinalizacao` ela vai a 5,8 m do par, de lado, e volta no fim (`FocarNoPar`, no núcleo, com teste). Com
+  mais de um monge na luta, ela volta a enquadrar o grupo.
+- **Na tela:** o nome entra carimbado embaixo, no meio, por 1,8 s, com uma pincelada vermelho-escura atrás.
+- **Som:** o golpe de cada parte, o fôlego do monge e o corpo que cai (`Tools/gerar-sons.py`). Na câmera lenta a música e o ambiente
+  baixam e voltam sozinhos (`SM_Silencio`).
+- **Efeitos:** fogo nas mãos do Long, por dentro do peito e pela boca do inimigo na Brasa Interior; na Montanha que Cai, a laje do pátio
+  quebra em placas (`UPDSAvisoDeMarca`: o decalque de partícula da engine só tem 50 cm).
+- **Falha de jogo achada nas contas:** a finalização para trás quase nunca sairia. O monge gira 900° por segundo e a mão só acha quem
+  está a até 60° da frente: segurar para trás por mais de 0,07 s já perdia o tonto. O agarrão agora aceita também quem estava na
+  frente antes da virada, só para finalizar (`AMaoAcha`, no núcleo, com teste visto falhar antes).
+- **A conferir no jogo:** o Bruto é grande (escala 1,38) e os golpes na cabeça podem passar por baixo dela. Ideia, se ficar feio: o
+  Bruto tonto de joelhos, que põe o pescoço a uns 149 cm.
+- Falta: compilar, montar, rodar `Tools/testar-pc12-no-play.py` (partes `long`, `shen` e `limites`), gravar com `Tools/gravar-pc12.py` e
+  escrever aqui o que mudou na diversão e no visual.

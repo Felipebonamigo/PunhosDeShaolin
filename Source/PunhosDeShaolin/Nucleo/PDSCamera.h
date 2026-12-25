@@ -96,6 +96,26 @@ float CampoDeVisaoNaTela(float Aspecto);
 // Anda do Atual para o Alvo sem tranco.
 FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento& Alvo, float Dt);
 
+// A câmera da finalização fecha nos dois, o monge e quem ele finaliza. Sozinho, o jogador está preso na cena: ela chega
+// perto, na altura dos olhos, e gira o mínimo para ver o par de lado (na linha do olhar, um esconde o outro). Com mais
+// alguém na luta ela não gira nem muda a inclinação, e só chega até onde todos ainda cabem; se nem assim fica mais perto
+// do que já está, não larga o grupo.
+constexpr float DistanciaNoPar = 580.f;              // cm até o meio dos dois
+constexpr float InclinacaoNoPar = -10.f;             // graus
+constexpr float LinhaDoPar = 55.f;                   // graus, no mínimo, entre o olhar e a linha que liga os dois
+
+struct FFocoNoPar
+{
+    bool Vale = false;
+    float Distancia = 0;
+    float Inclinacao = 0;
+    float Giro = 0;             // graus a mais no rumo da câmera
+};
+
+// Linha: graus do rumo da câmera até a linha que vai do monge ao alvo. Outros: os outros jogadores no quadro. Distancia e
+// Inclinacao: as da câmera agora.
+FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoChao>& Outros, float Distancia, float Inclinacao);
+
 // Aperta os limites de um jogador (os de LimitesDoJogador) para ele não se separar dos outros vivos.
 void LimitesNoGrupo(const std::vector<float>& OutrosNoEixo, float& Minimo, float& Maximo);
 

@@ -617,6 +617,14 @@ void Agarrao()
     FAlvoDoAgarrao Caido = Sombra; Caido.EmPe = false;
     CONFERIR(DecidirAgarrar(Caido) == EAgarrar::Soco);
 
+    // A mão acha quem está à frente, até 60° para cada lado. O tonto vale também pelo olhar de antes da virada: puxando o
+    // direcional para longe dele (a finalização de trás), o monge lhe dá as costas em 0,2 s, antes de o botão descer.
+    CONFERIR(AMaoAcha(0.9f, 0.9f, EAgarrar::Agarrar));
+    CONFERIR(!AMaoAcha(0.4f, 0.4f, EAgarrar::Finalizar));          // de lado, nem o tonto
+    CONFERIR(AMaoAcha(-1.f, 1.f, EAgarrar::Finalizar));            // puxou para trás e já virou
+    CONFERIR(!AMaoAcha(-1.f, 1.f, EAgarrar::Agarrar));             // quem ainda luta, só de frente
+    CONFERIR(AMaoAcha(1.f, -1.f, EAgarrar::Finalizar));            // virou para ele agora
+
     // Solta sozinho em 2,2 s; cada joelhada devolve 0,4 s; a quarta vira arremesso.
     FAgarrao A;
     CONFERIR(AvancarAgarrao(A, 2.0f));
@@ -1171,6 +1179,39 @@ void Camera()
     PERTO(Meio.Eixo, 1000.f);
     PERTO(SuavizarCamera(Atual, Alvo, 0).Eixo, Atual.Eixo);
 
+    CasoAtual = "câmera da finalização";
+    // Sozinho: chega perto, na altura dos olhos, e gira o mínimo para ver os dois de lado.
+    FFocoNoPar Foco = FocarNoPar({ 3000, 0 }, 90.f, {}, 1250.f, -24.f);
+    CONFERIR(Foco.Vale);
+    PERTO(Foco.Distancia, DistanciaNoPar);
+    PERTO(Foco.Inclinacao, InclinacaoNoPar);
+    PERTO(Foco.Giro, 0.f);                                                              // já está de lado
+    PERTO(FocarNoPar({ 3000, 0 }, -90.f, {}, 1250.f, -24.f).Giro, 0.f);                 // virado para o outro lado, também
+    PERTO(FocarNoPar({ 3000, 0 }, 120.f, {}, 1250.f, -24.f).Giro, 0.f);                 // 60 graus da linha: de lado o bastante
+    // Na linha do olhar um esconde o outro: gira, e o par fica a LinhaDoPar graus do olhar, para o lado mais perto.
+    PERTO(FocarNoPar({ 3000, 0 }, 20.f, {}, 1250.f, -24.f).Giro, 20.f - LinhaDoPar);
+    PERTO(FocarNoPar({ 3000, 0 }, -20.f, {}, 1250.f, -24.f).Giro, LinhaDoPar - 20.f);
+    PERTO(FocarNoPar({ 3000, 0 }, 170.f, {}, 1250.f, -24.f).Giro, LinhaDoPar - 10.f);
+    PERTO(FocarNoPar({ 3000, 0 }, -170.f, {}, 1250.f, -24.f).Giro, 10.f - LinhaDoPar);
+    for (float Linha = -360.f; Linha <= 360.f; Linha += 7.f)
+    {
+        const float Fica = (Linha - FocarNoPar({ 0, 0 }, Linha, {}, 1250.f, -24.f).Giro) / 57.29578f;
+        CONFERIR(std::fabs(std::sin(Fica)) >= std::sin(LinhaDoPar / 57.29578f) - 0.001f);
+    }
+    // A câmera nunca se afasta para focar.
+    PERTO(FocarNoPar({ 3000, 0 }, 90.f, {}, 450.f, -24.f).Distancia, 450.f);
+    // Com outro jogador na luta, ela não gira nem muda a inclinação: chega só até onde ele ainda cabe.
+    const FNoChao Ali = { 3420, 60 };
+    Foco = FocarNoPar({ 3000, 0 }, 0.f, { Ali }, 1250.f, -24.f);
+    CONFERIR(Foco.Vale);
+    PERTO(Foco.Giro, 0.f);
+    PERTO(Foco.Inclinacao, -24.f);
+    CONFERIR(Foco.Distancia > DistanciaNoPar && Foco.Distancia < 1250.f);
+    CONFERIR((Ali.Eixo - 3000.f) + MargemNaTela <= (Foco.Distancia - Ali.Lado) * MeiaLarguraPorDistancia + 0.5f);
+    PERTO(FocarNoPar({ 3000, 0 }, 0.f, { { 3050, 0 } }, 1250.f, -24.f).Distancia, DistanciaNoPar);
+    // Longe demais para caber mais perto do que já está: a câmera fica com o grupo.
+    CONFERIR(!FocarNoPar({ 3000, 0 }, 0.f, { { 3900, 0 } }, 1250.f, -24.f).Vale);
+
     CasoAtual = "grupo na mesma tela";
     float Minimo = 0, Maximo = 9000;
     LimitesNoGrupo({}, Minimo, Maximo);
@@ -1369,7 +1410,7 @@ void Finalizacoes()
         CONFERIR(E[2].Tipo == EEventoDaFinalizacao::Corte && E[2].Parte == EParte::Cabeca);
         CONFERIR(E[3].Tipo == EEventoDaFinalizacao::Morte);
     }
-    E = AvancarRoteiro(R, 0.6f);                                                         // 2,5 s
+    E = AvancarRoteiro(R, Garras->Duracao - 1.8f);                                       // 0,1 s depois do fim que a tabela diz
     CONFERIR(E.size() == 2 && E[0].Tipo == EEventoDaFinalizacao::TerminarLenta && E[1].Tipo == EEventoDaFinalizacao::Fim);
     CONFERIR(R.Acabou && AvancarRoteiro(R, 1.f).empty());
     // Um quadro enorme solta tudo de uma vez, em ordem, e termina.
@@ -1686,13 +1727,17 @@ void PoderesEFuria()
     if (!Eco || !Racha) return;
     FProjetil B = CriarProjetil(*Eco, ELado::Jogador);
     CONFERIR(B.Volta && B.Atravessa && !B.Voltando);
-    PERTO(B.AlcanceMaximo, 2500.f);
-    CONFERIR(AvancarProjetil(B, 1.0f) && !B.VirouAgora);
-    CONFERIR(AvancarProjetil(B, 0.3f) && B.VirouAgora && B.Voltando);   // passou de 1250 cm
+    PERTO(B.AlcanceMaximo, 2.f * Eco->Alcance);                          // a ida e a volta
+    CONFERIR(Eco->Alcance >= 600.f && Eco->Alcance <= 900.f);           // dentro da tela, e de volta em pouco mais de 1 s
+    CONFERIR(AvancarProjetil(B, 0.9f * Eco->Alcance / Eco->Velocidade) && !B.VirouAgora);
+    CONFERIR(AvancarProjetil(B, 0.2f * Eco->Alcance / Eco->Velocidade) && B.VirouAgora && B.Voltando);
     CONFERIR(AvancarProjetil(B, 0.1f) && !B.VirouAgora);                // vira uma vez só
     CONFERIR(AvancarProjetil(B, 1.2f) && B.Voltando);                   // na volta, o prazo da ida não vale
     CONFERIR(AvancarProjetil(B, VoltaMaximaDoProjetil - 1.4f));         // 2,9 s voltando
     CONFERIR(!AvancarProjetil(B, 0.2f) && B.Voltando);                  // passou do teto: a ponte o pega
+    FGolpe SemAlcance = *Eco;                                            // sem alcance na tabela: o prazo manda, como nos outros
+    SemAlcance.Alcance = 0.f;
+    PERTO(CriarProjetil(SemAlcance, ELado::Jogador).AlcanceMaximo, Eco->Velocidade * 2.5f);
     FProjetil O = CriarProjetil(*Racha, ELado::Jogador);
     CONFERIR(O.Atravessa && !O.Volta);
     CONFERIR(AvancarProjetil(O, 2.f) && !O.VirouAgora);
@@ -2129,8 +2174,11 @@ void EsquivaEDirecional()
     ComecarEsquiva(Outra);
     AvancarEsquiva(Outra, 0.1f);
     EsquivouGolpe(Outra, Combo, Perfeita);
+    CONFERIR(FracaoDoContra(Outra) == 1.f);             // o brilho do monge começa cheio...
+    AvancarEsquiva(Outra, JanelaDoContra * 0.5f);
+    CONFERIR(std::fabs(FracaoDoContra(Outra) - 0.5f) < 1e-3);       // ...e cai com o tempo que resta
     AvancarEsquiva(Outra, JanelaDoContra + 0.1f);
-    CONFERIR(!EmContra(Outra));                         // a janela fecha sozinha
+    CONFERIR(!EmContra(Outra) && FracaoDoContra(Outra) == 0.f);     // a janela fecha sozinha
 
     // O peteleco no analógico.
     CONFERIR(PetelecoNoAnalogico(FPlano{ 0.f, 0.f }, FPlano{ 0.9f, 0.f }));
@@ -5728,6 +5776,7 @@ void PerfilDeDesempenho()
     CONFERIR(P.Jatos < C.Jatos && P.Jatos > 0);
     CONFERIR(P.EscalaDeEfeitos > 0.f && P.EscalaDeEfeitos < 1.f);
     CONFERIR(C.MortosNoChao == MortosNoChaoNoMaximo && P.MortosNoChao < C.MortosNoChao && P.MortosNoChao > 0);
+    CONFERIR(P.SombrasDaEsquiva < C.SombrasDaEsquiva && P.SombrasDaEsquiva > 0);
     for (EPerfilDeDesempenho Perfil : {EPerfilDeDesempenho::Completo, EPerfilDeDesempenho::Portatil})
     {
         EPerfilDeDesempenho Lido = EPerfilDeDesempenho::Completo;
