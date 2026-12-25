@@ -85,10 +85,14 @@ a variedade do cenário, não a luz. Nenhum sistema de luta novo passa na frente
 ### 25/12/2026: o Long de monge no jogo, sem a nuvem da Epic (o Claude no PC)
 - O Long do jogo já não é o Manny. `Tools/tirar-monges.py` tira do `MHC_Long` o corpo, a cabeça, a pele e os olhos, o que o editor
   faz sem login; `Tools/blender/vestir.py` costura no Blender a calça, a túnica, a faixa, as caneleiras e os sapatos por cima dele;
-  `Tools/montar-trajes.py` monta o `SK_Long` com os ossos do Manny, para as animações servirem sem ajuste. São 135.580 triângulos.
+  `Tools/montar-trajes.py` monta o `SK_Long` com os ossos do Manny, para as animações servirem sem ajuste. São 134.928 triângulos.
   Ensaio: `docs/img/pc-02/long-traje-ensaio.jpg`; no jogo, o vídeo do PC-08.
 - A sobrancelha é pintada na pele: a de fios vem da nuvem. O rosto ainda **não mexe**: expressão, texturas altas e a montagem
   definitiva continuam esperando o login.
-- Pelo mesmo caminho saíram a Sombra, a Garra, o Bruto e o Mestre, cada um com o seu corpo e o seu traje. O Shen está vestido no
-  Blender com um corpo de prova; falta criar o `MHC_Shen`.
+- Pelo mesmo caminho saíram a Sombra, a Garra, o Bruto e o Mestre, cada um com o seu corpo e o seu traje.
+- O Shen veio no mesmo dia, um pouco depois: `MHC_Shen` a partir do modelo pronto Bo, mais largo e mais velho que o Long, com a
+  Túnica da Montanha (cor de terra, gasta, manga comprida e a faixa de pano atravessada no ombro). São 191.203 triângulos. A mão no
+  bastão se confere no PC-09.
+- Defeito achado ampliando a foto do chute: a pele da planta do pé furava a sola, no Long e no Shen. O pé dentro da sapatilha agora
+  sai da malha, e o `vestir.py` se recusa a gravar se sobrar.
 - `Tools/montar-pc02-long.py` virou `Tools/montar-pc02-monges.py`: agora cria os dois monges (`-Monges=Shen` escolhe um).

@@ -406,6 +406,25 @@ class Tela:
         pedir_umg("CreateWidgetBlueprint", folderPath=INTERFACE, assetName=nome, parentClass={"refPath": pai.static_class().get_path_name()})
         self.bp = carregar(INTERFACE + "/" + nome)
 
+    @classmethod
+    def abrir(cls, nome):
+        """Uma tela que já existe, para acrescentar peça sem refazer."""
+        tela = cls.__new__(cls)
+        tela.caminho, tela.bp = "%s/%s.%s" % (INTERFACE, nome, nome), carregar(INTERFACE + "/" + nome)
+        return tela
+
+    def lista(self):
+        """As peças da tela. A engine lista também a que o C++ pede e a tela ainda não tem: no lugar do que não há, o texto "None"."""
+        return [w for w in (pedir_umg("GetWidgets", widgetBlueprint={"refPath": self.caminho}) or {}).get("widgets", []) if isinstance(w["widget"], dict)]
+
+    def pecas(self):
+        return {w["widgetName"]: unreal.find_object(None, w["widget"]["refPath"]) for w in self.lista()}
+
+    def raiz(self):
+        """A peça de cima: a que a tela já tem ou uma nova."""
+        de_cima = [w for w in self.lista() if not isinstance(w.get("parent"), dict)]
+        return unreal.find_object(None, de_cima[0]["widget"]["refPath"]) if de_cima else self.nova(unreal.CanvasPanel, "Raiz")[0]
+
     def nova(self, classe, nome, dentro=None):
         dados = dict(widgetBlueprint={"refPath": self.caminho}, widgetClass={"refPath": (classe if isinstance(classe, unreal.Class) else classe.static_class()).get_path_name()},
                      widgetDisplayName=nome, childIndex=-1)
@@ -444,8 +463,7 @@ def barra_de(peca, enche):
 
 
 tela = Tela("WBP_BarraDoChefe", unreal.PDSBarraDoChefe)
-raiz = [w for w in (pedir_umg("GetWidgets", widgetBlueprint={"refPath": tela.caminho}) or {}).get("widgets", []) if not w.get("parent")]
-raiz = unreal.find_object(None, raiz[0]["widget"]["refPath"]) if raiz else tela.nova(unreal.CanvasPanel, "Raiz")[0]
+raiz = tela.raiz()
 if not isinstance(raiz, unreal.CanvasPanel):
     raise RuntimeError("a raiz do WBP_BarraDoChefe nasceu %s, não CanvasPanel" % raiz)
 

@@ -121,10 +121,8 @@ for bp in (bp_long, bp_shen):
     guardar(bp)
 
 # ── 3. O convite no canto de quem está fora ───────────────────────────────────────────────────────────────
-painel = Tela.__new__(Tela)
-painel.caminho, painel.bp = INTERFACE + "/WBP_PainelDoJogador.WBP_PainelDoJogador", carregar(INTERFACE + "/WBP_PainelDoJogador")
-pecas = [w["widget"]["refPath"].rsplit(".", 1)[-1] for w in pedir_umg("GetWidgets", widgetBlueprint={"refPath": painel.caminho})["widgets"]]
-if "Convite" not in pecas:
+painel = Tela.abrir("WBP_PainelDoJogador")
+if "Convite" not in painel.pecas():
     texto(painel, "Convite", raiz_de(painel), 18, 90, MARFIM, 94, 30)
     guardar(painel.bp)
 

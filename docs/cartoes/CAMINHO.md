@@ -61,18 +61,18 @@ da fatia vertical, depois o de menor número.
 | 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
 | 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 12 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | PC-08 | 8 h | 58 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 13 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | PC-05, PC-08 | 3 h | 61 h 30 | a fazer (só Blueprint e arte, sem C++ novo) |
+| 13 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | PC-05, PC-08 | 3 h | 61 h 30 | fazendo (corpo, animações, peças, sons e scripts prontos; falta montar, testar e gravar) |
 | 14 | [PC-87](PC-87-patio-com-arte.md) | o cenário do Pátio com arte | PC-08, PC-86 | 10 h | 71 h 30 | a fazer (só arte, sem C++ novo) |
 | 15 | [PC-88](PC-88-luz-e-som-do-patio.md) | a luz, o clima e o som de ambiente do Pátio | PC-87 | 6 h | 77 h 30 | a fazer (só arte, sem C++ novo) |
-| 16 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 82 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
+| 16 | [PC-09](PC-09-menu-e-escolha.md) | o menu e a escolha do monge | PC-08 | 5 h | 82 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
 | 17 | [PC-10](PC-10-quatro-na-mesma-tela.md) | até 4 monges na mesma tela | PC-09 | 5 h | 87 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
-| 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 19 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 105 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | nuvem pronta (tabelas prontas, sem C++ novo) |
 | 22 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 127 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 24 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 141 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 24 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 141 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
 | 25 | [PC-20](PC-20-nota-de-estilo.md) | a nota de estilo | PC-10 | 5 h | 146 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 26 | [PC-21](PC-21-juntos-e-melhor.md) | juntos é melhor (levantar o companheiro e o chefe do tamanho do grupo) | PC-10 | 4 h | 150 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 27 | [PC-23](PC-23-golpe-final-dos-chefes.md) | o golpe final de cada chefe | PC-13, PC-12 | 6 h | 156 h 30 | nuvem pronta (C++ escrito, não compilado) |

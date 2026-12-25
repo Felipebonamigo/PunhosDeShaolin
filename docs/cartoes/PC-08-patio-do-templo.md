@@ -129,6 +129,7 @@ tudo e tentar de novo, e para vencer e ver "fase concluída".
   dentro. Abre na fase em 4 s e joga fora do editor: andar, onda 1, socos, combo, pontos, pausa, volta e vida perdida, com teclas
   mandadas à janela. O `Data/` vai pelo `PunhosDeShaolin.Build.cs`, sem a opção de diretório que o passo cita. As teclas de hoje são
   WASD com J, K, L; as setas e o Z, X, C entram no PC-10. Na primeira abertura a imagem engasga uns 5 s: anotado no PC-55.
+  (25/12, tarde: o erro de `GameFeatureData` do log sumiu no executável novo, com a regra marcada só para o editor.)
 - Passo 8: `docs/img/pc-08/patio-do-templo.mp4` (2 min 22 s, com som). Quem joga é o robô do `Tools/gravar-pc08.py`. Ele passou as 3
   primeiras ondas com dois chás e sem morrer; na do Mestre precisou de 2 socorros de vida, o primeiro 6 s depois de ela começar:
   duas Sombras e o Mestre juntos apertam muito. Fica para o Felipe dizer se a dificuldade está certa.

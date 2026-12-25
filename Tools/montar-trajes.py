@@ -24,14 +24,14 @@ import unreal
 
 DO_08 = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/montar-pc08.py", encoding="utf-8").read()
 exec(DO_08.split("TEMPLO, ITENS, PATIO, FUNDO =")[0])
-from tintas_dos_trajes import BORDAS, FIO, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
+from tintas_dos_trajes import BORDAS, FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
 
 PERSONAGENS = "/Game/PunhosDeShaolin/Personagens"
 MATERIAL, AMOSTRA = unreal.MaterialProperty, unreal.MaterialSamplerType
 manny = carregar("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")
 esqueleto = manny.get_editor_property("skeleton")
 # quem se veste e o traje dele no tintas_dos_trajes.py; o corpo de cada um é o BP_<quem>
-TRAJES = {"Long": "longTemplo", "Shen": "shenMontanha", "Sombra": "sombra", "Garra": "garra", "Bruto": "bruto", "MestreSombra": "mestreSombra"}
+TRAJES = {"Long": "longTemplo", "Shen": "shenMontanha", "Sombra": "sombra", "Garra": "garra", "Bruto": "bruto", "MestreSombra": "mestreSombra", "Arqueiro": "arqueiro"}
 SO_ESTES = re.search(r"-quem=([\w,]+)", unreal.SystemLibrary.get_command_line(), re.I)
 SO_TINTA = "-sotinta" in unreal.SystemLibrary.get_command_line().lower()        # refaz as cores e veste as malhas que já estão prontas
 FICHAS = {}
@@ -127,14 +127,15 @@ return pano * (1 + Pelo * Beira);
 
 
 def de_pele(m):
-    """A luz entra na pele e sai avermelhada (o perfil SP_Pele). Os poros vêm no relevo da Epic."""
+    """A luz entra na pele e sai avermelhada (o perfil SP_Pele). Os poros vêm no relevo da Epic. `Entra` é quanto do raio de fábrica
+    vale: inteiro, a beira de cada sombra do rosto vira uma mancha vermelha."""
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
     de_fabrica = next(iter(PELES.values()))
     foto, poros = amostra(m, "Pele", de_fabrica[0], "COLOR", -400), amostra(m, "Relevo", de_fabrica[1], "NORMAL", 300)
     # a mancha clara brilha um pouco mais que a escura: a pele não vira plástico
     aspero = conta(m, "return saturate(Aspereza + 0.25 * (0.35 - dot(Pele, float3(0.3, 0.6, 0.1))));", UM, {
         "Aspereza": (numero(m, "Aspereza", 0.46, 800), ""), "Pele": (foto, "RGB")}, 0)
-    ligar_saidas(m, BASE_COLOR=(foto, "RGB"), ROUGHNESS=aspero, NORMAL=(poros, "RGB"), SPECULAR=numero(m, "Especular", 0.38, 900), OPACITY=numero(m, "Entra", 1.0, 1000))
+    ligar_saidas(m, BASE_COLOR=(foto, "RGB"), ROUGHNESS=aspero, NORMAL=(poros, "RGB"), SPECULAR=numero(m, "Especular", 0.38, 900), OPACITY=numero(m, "Entra", 0.12, 1000))
 
 
 def de_olho(m):
@@ -178,7 +179,7 @@ def pintar(quem):
         if parte not in TINTAS[traje]:                          # a pele e os olhos dos monges têm os seus
             continue
         tinta_, aspereza, do_jogador = TINTAS[traje][parte]
-        lisa = {"ForcaDaTrama": 0.0, "Pelo": 0.0, "QuantaPoeira": 0.0} if parte in ("Contas", "Luvas", *METAL, *LUZES) else {}      # sem fio, sem pelo e sem terra
+        lisa = {"ForcaDaTrama": 0.0, "Pelo": 0.0, "QuantaPoeira": 0.0} if parte in LISAS else {}
         prontos[parte] = instancia(quem, "MI_%s_%s" % (quem, parte), m_traje, texturas=DO_PANO[quem],
                                    cores={"Cor": tinta_, "Borda": BORDAS.get(traje, (0, 0, 0)), "Luz": LUZES.get(parte, (0, 0, 0))},
                                    numeros=dict({"Aspereza": aspereza, "Metal": METAL.get(parte, 0.0), "DoJogador": do_jogador,

@@ -125,3 +125,36 @@ o esqueleto do Manny e os scripts ensaiados contra os cabeçalhos da engine.
   pincelada já mostra). Falta trocar `GameInstanceClass` e `GameDefaultMap`, depois de o `BP_InstanciaDoJogo` e o `L_Menu` existirem.
 - Sem a fase 2, vencer a fase 1 deve cair no menu, já com o "Continuar": o teste confere.
 - Falta: rodar na Unreal, o controle de verdade na mão (o teste só aperta o teclado), a tela cheia no executável e ouvir o volume.
+
+### 25/12/2026, tarde: montado na Unreal, testado jogando
+- **Compilado e montado** (`montar-pc07`, `montar-pc08`, trajes, `montar-pc09`, trajes de novo). O Shen já entra vestido (`SK_Shen`,
+  191 mil triângulos, 4 níveis de detalhe). `GameInstanceClass`, `GameDefaultMap` e `MapsToCook` trocados: o jogo abre no `L_Menu`.
+- **Defeitos do jogo que o teste achou:**
+  - o Shen entrava com 100 de vida: nenhum código lia a linha do monge em `Data/Lutadores.csv` (só o inimigo lia a dele). Agora o
+    `APDSLutador` lê antes de encher a vida, e são 120;
+  - o Shen andava na mesma velocidade do Long. O andar do Long é o afinado no PC-03 (450 cm/s) e fica; o do Shen passa a guardar a
+    proporção da tabela (550 para 625): 396 cm/s;
+  - a Tempestade do Bastão não levantava vento nenhum: a engine não tem `smoothstep` nas partículas de CPU, e o efeito inteiro deixa de
+    ligar sem avisar. A conta foi escrita por extenso (`degrau`, no `montar-pc04.py`), e o `fechar` agora para a montagem se um efeito
+    não compilar;
+  - o bastão da varrida passava por trás do Shen na hora do acerto. Ela gira para o outro lado: a ponta cruza a frente aos 0,15 s.
+- **Luz da escolha:** a de quem foi escolhido estourava o rosto (260 lúmens); ficou em 115, com 48 em quem não foi. O título da escolha
+  diminuiu, para caber entre as lanternas. O recorde embaixo do título ganhou o ponto do milhar.
+- **O recorde** só é anotado no fim de jogo ou no fim da história: vencer a fase 1 não o anota, e o menu não mostra nada até lá.
+- **Qualidade:** a opção só vale no executável, como a tela cheia. No jogo aberto pelo editor ela é guardada, mas nada muda.
+- **Pele:** na escolha, a beira de cada sombra do rosto virava uma mancha vermelha. Era a luz que entra na pele no raio inteiro do
+  perfil da engine; a Opacidade do `M_Pele` (`Entra`) desceu de 1 para 0,12, e o rosto ficou natural.
+- **Som do menu:** o título não tinha som nenhum, nem no botão. Agora se ouvem o vento e os grilos do pátio, o botão do título toca o
+  sininho e o Esc, o peixe de madeira. O teste mede a saída do motor.
+- **Teste jogado por script, sem falha:** `menu` 27 conferências, `shen` 24, `niveis` 4, `fase` 84 e `volta` 4. Regressão: o pátio (112) e
+  o agarrão (26), também sem falha.
+- **Vídeo** com som em `docs/img/pc-09/menu-e-escolha.mp4` (47 s, menos que os 60 pedidos: tudo o que o cartão pede coube): título, menu,
+  dificuldade, escolha do Shen, duas ondas com ele e o jogo reaberto já no "Continuar".
+- **No executável** (`Saved/Pacote`, 1,7 GB, 6 min para fazer), por teclas mandadas à janela: abre no título em 4 s, Opções, Novo jogo,
+  escolha do Shen, luta, pausa e volta; e, reaberto com o progresso, o "Continuar" vem aceso. A qualidade troca de verdade (Média e Alta,
+  lidas no log) e a tela cheia também (2560 x 1440 sem borda, ou janela de 1280 x 720). Nenhum erro no log.
+- **Achado nos quadros do executável:** no primeiro terço de segundo da fase aparecia "Text Block" no canto: o contador do combo nascia
+  como se um combo tivesse acabado de acabar. Corrigido no `PDSPainelDoJogador.h`, com conferência no teste. O executável é de antes disso.
+- Falta: o controle de verdade na mão (o teste só aperta o teclado) e o volume no ouvido de alguém.
+- **Diversão e visual:** o jogo ganhou porta de entrada, com os dois monges de corpo inteiro no pátio; e o Shen joga diferente do Long:
+  alcança mais longe, anda mais devagar e limpa a volta com o bastão.

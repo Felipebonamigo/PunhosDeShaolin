@@ -74,7 +74,7 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Menu", meta = (ClampMin = "0"))
     float EsperaAntesDaLuta = 0.8f;
 
-    // Na escolha dos monges não há linhas nem botões na tela: quem toca é ela, quando a instância avisa que algo mudou.
+    // Onde não há linhas nem botões na tela (o título, o Esc e a escolha dos monges), quem toca é ela.
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Menu")
     TObjectPtr<USoundBase> SomDePassar;
 
@@ -103,6 +103,8 @@ private:
     void IrPara(EPDSPaginaDoMenu Nova, int32 LinhaComFoco = 0);
     int32 EscreverVagas();
     void Voltar();
+    // Qualquer botão no título ou na vitória abre o menu. Falso: não estava em nenhum dos dois.
+    bool SairDoTitulo();
     UPDSLinhaDoMenu* NovaLinha(const FString& Nome, TFunction<void()> AoEscolher);
     void NovaOpcao(const FString& Nome, TFunction<FString(const FPDSOpcoes&)> Ler, TFunction<void(FPDSOpcoes&, int32)> Mudar);
     void MontarPrincipal();

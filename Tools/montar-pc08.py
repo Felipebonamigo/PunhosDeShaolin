@@ -186,8 +186,7 @@ def de_tinta(nome, c=(1, 1, 1), alfa=1.0, tamanho=(32, 32)):
 
 
 def raiz_de(tela):
-    r = [w for w in (pedir_umg("GetWidgets", widgetBlueprint={"refPath": tela.caminho}) or {}).get("widgets", []) if not w.get("parent")]
-    r = unreal.find_object(None, r[0]["widget"]["refPath"]) if r else tela.nova(unreal.CanvasPanel, "Raiz")[0]
+    r = tela.raiz()
     if not isinstance(r, unreal.CanvasPanel):
         raise RuntimeError("a raiz de %s nasceu %s, não CanvasPanel" % (tela.caminho, r))
     return r

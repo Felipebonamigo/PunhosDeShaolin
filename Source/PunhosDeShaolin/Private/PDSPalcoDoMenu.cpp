@@ -14,7 +14,7 @@
 namespace
 {
 constexpr float RapidezDaLuz = 4.f;     // por segundo: a luz acompanha o monge trocado sem piscar
-constexpr float LuzNoMenu = 0.55f;
+constexpr float LuzNoMenu = 0.8f;
 } // namespace
 
 APDSPalcoDoMenu::APDSPalcoDoMenu()

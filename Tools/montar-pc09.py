@@ -15,6 +15,7 @@
 #   Sons/       os do bastão e os do menu, SC_Musica, SC_Efeitos e SM_Opcoes (o volume das opções)
 #   Templo/     SM_Pedestal          Mapas/  L_Menu, BP_ModoDoMenu e BP_InstanciaDoJogo
 # O corpo do Shen é o do montar-trajes.py, se já estiver pronto; senão, o Manny, provisório. O bastão e os movimentos são nossos.
+import csv
 import os
 
 import unreal
@@ -24,7 +25,7 @@ DO_08 = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir
 exec(DO_08.split("TEMPLO, ITENS, PATIO, FUNDO =")[0])
 TEMPLO, PATIO = "/Game/PunhosDeShaolin/Templo", "/Game/PunhosDeShaolin/Patio"
 for velho in ("Efeitos/NS_RastroDoBastao", "Efeitos/NS_TempestadeDoBastao", "Efeitos/NS_PoeiraDoBastao", "Interface/WBP_LinhaDoMenu",
-              "Interface/WBP_Menu", "Animacoes/BS_Shen"):
+              "Interface/WBP_Menu"):
     if os.path.exists(CONTEUDO + velho + ".uasset"):
         os.remove(CONTEUDO + velho + ".uasset")
 PINCEL = {n: carregar(INTERFACE + "/" + n) for n in ("T_Pincelada", "T_PinceladaFina", "T_Circulo", "T_Seta", "T_Mancha")}
@@ -104,15 +105,17 @@ def levar(de, para):
     return tuple(q)
 
 
-def pegar(pose, lado, ponto, direcao, cotovelo):
-    """Fecha a mão no bastão: o punho em `ponto`, o polegar para `direcao` e o cotovelo caindo para `cotovelo`."""
+def pegar(pose, lado, ponto, direcao, cotovelo, frente=None):
+    """Fecha a mão no bastão: o punho em `ponto`, o polegar para `direcao` e o cotovelo caindo para `cotovelo`. Os nós dos dedos
+    ficam para onde vai o antebraço, ou para `frente`."""
     sinal = 1.0 if lado == "r" else -1.0
     ombro = no_corpo(pose, "upperarm_" + lado, lado)[0]
     l1, l2 = (math.sqrt(dot(p, p)) for p in (pose["lowerarm_" + lado][0], pose["hand_" + lado][0]))
     d = unidade(direcao)
     antebraco = unidade(mais(ponto, ombro, -1.0))
     for _ in range(12):
-        atraves = unidade(mais(antebraco, d, -dot(antebraco, d)))
+        segue = frente or antebraco
+        atraves = unidade(mais(segue, d, -dot(segue, d)))
         palma = cruz(atraves, d) if lado == "r" else cruz(d, atraves)
         mao = levar([tuple(sinal * x for x in v) for v in (NA_MAO, ATRAVES, PALMA)], (d, atraves, palma))
         punho = mais(ponto, girar(mao, tuple(sinal * x for x in NO_PUNHO)), -1.0)
@@ -126,6 +129,28 @@ def pegar(pose, lado, ponto, direcao, cotovelo):
         antebraco = unidade(mais(punho, no_cotovelo, -1.0))
     pose = apontar(pose, "upperarm_", "lowerarm_", lado, mais(no_cotovelo, ombro, -1.0))
     pose = apontar(pose, "lowerarm_", "hand_", lado, antebraco)
+    pai = no_corpo(pose, "lowerarm_" + lado, lado)[1]
+    pose["hand_" + lado] = (pose["hand_" + lado][0], vezes(ao_contrario(pai), mao))
+    return pose
+
+
+def mao_em(pose, lado, ponto, dedos, palma, cotovelo):
+    """A mão com a palma em `ponto`: os dedos para `dedos`, a palma virada para `palma` e o cotovelo caindo para `cotovelo`."""
+    sinal = 1.0 if lado == "r" else -1.0
+    dedos = unidade(dedos)
+    palma = unidade(mais(palma, dedos, -dot(palma, dedos)))
+    nos = cruz(palma, dedos) if lado == "r" else cruz(dedos, palma)
+    mao = levar([tuple(sinal * x for x in v) for v in (DEDOS, NOS, PALMA)], (dedos, nos, palma))
+    ombro = no_corpo(pose, "upperarm_" + lado, lado)[0]
+    l1, l2 = (math.sqrt(dot(p, p)) for p in (pose["lowerarm_" + lado][0], pose["hand_" + lado][0]))
+    alcance = mais(mais(mais(ponto, dedos, -8.2), palma, -3.0), ombro, -1.0)
+    longe = max(abs(l1 - l2) + 1.0, min((l1 + l2) * 0.998, math.sqrt(dot(alcance, alcance))))
+    reto = unidade(alcance)
+    a = (l1 * l1 - l2 * l2 + longe * longe) / (2 * longe)
+    fora = unidade(mais(cotovelo, reto, -dot(cotovelo, reto)))
+    no_cotovelo = mais(mais(ombro, reto, a), fora, math.sqrt(max(0.0, l1 * l1 - a * a)))
+    pose = apontar(pose, "upperarm_", "lowerarm_", lado, mais(no_cotovelo, ombro, -1.0))
+    pose = apontar(pose, "lowerarm_", "hand_", lado, mais(mais(ombro, reto, longe), no_cotovelo, -1.0))
     pai = no_corpo(pose, "lowerarm_" + lado, lado)[1]
     pose["hand_" + lado] = (pose["hand_" + lado][0], vezes(ao_contrario(pai), mao))
     return pose
@@ -281,14 +306,16 @@ soco3 = golpe("Soco3", [
     (0.20, corpo(20, -4, (0, 20, 88), (16, 60, 6), (-16, -28, 40)), (-6, 50, 140), (0.05, 0.42, 0.90), 42, "chega"),
     (0.32, corpo(22, -8, (0, 20, 90), (16, 60, 6), (-16, -24, 40)), (-6, 42, 146), (0.10, 0.16, 0.98), 42, "chega"),
     (0.50, *NA_GUARDA, "suave")])
-# Varrida: agacha e gira uma volta inteira com o bastão rente ao chão.
+# Varrida: agacha com o bastão atrás do ombro direito e gira uma volta inteira para a esquerda, com ele rente ao chão. A ponta
+# cruza a frente aos 0,15 s, que é quando a tabela acerta, e segue por trás até fechar a volta.
 RASO = dict(bacia=(0, 0, 52), esq=(24, 34, 20), dir_=(-34, -30, 60))
 chute = golpe("Chute", [
-    (0.00, corpo(-20, 14, (0, 0, 74), (18, 28, 14), (-24, -26, 50)), (-30, 14, 80), (-0.80, 0.10, -0.40), 34, "reto"),
-    (0.08, corpo(-26, 30, **RASO), (-30, 30, 50), (-0.72, 0.62, -0.28), 34, "sai"),
-    (0.34, corpo(-10, 32, **RASO), (-22, 40, 48), (-0.30, 0.90, -0.27), 34, "reto"),
+    (0.00, corpo(-24, 14, (0, 0, 74), (18, 28, 14), (-24, -26, 50)), (-32, 8, 78), (-0.86, -0.20, -0.36), 34, "reto"),
+    (0.05, corpo(-36, 28, **RASO), (-34, 6, 52), (-0.76, -0.58, -0.28), 34, "sai"),
+    (0.16, corpo(-34, 30, **RASO), (-34, 8, 50), (-0.76, -0.58, -0.27), 34, "reto"),
+    (0.34, corpo(-10, 32, **RASO), (-22, 40, 48), (-0.30, 0.90, -0.27), 34, "suave"),
     (0.42, corpo(0, 24, (0, 0, 64), (20, 32, 16), (-28, -28, 52)), (-20, 36, 66), (0.10, 0.96, -0.20), 40, "chega"),
-    (0.55, *NA_GUARDA, "suave")], voltas=lambda s: 360.0 * (0 if s < 0.05 else 1 if s > 0.36 else (s - 0.05) / 0.31))
+    (0.55, *NA_GUARDA, "suave")], voltas=lambda s: -360.0 * max(0.0, min(1.0, (s - 0.04) / 0.32)))
 # No ar: a machadada, com os joelhos recolhidos.
 AR = dict(bacia=(0, 0, 92), esq=(14, 22, 5), dir_=(-14, -22, 10))
 chute_aereo = golpe("ChuteAereo", [
@@ -378,28 +405,6 @@ atingido = golpe("Atingido", [
     (0.00, corpo(-8, -8, (0, -8, 85), (17, 26, 12), (-20, -30, 45)), (-24, 20, 100), (0.52, 0.34, 0.78), 52, "reto"),
     (0.07, corpo(-18, -20, (0, -18, 80), (17, 26, 12), (-20, -38, 45)), (-27, 8, 102), (0.60, 0.10, 0.79), 52, "chega"),
     (0.42, *NA_GUARDA, "suave")], 0.12, entrada=0.02)
-
-
-def mao_em(pose, lado, ponto, dedos, palma, cotovelo):
-    """A mão com a palma em `ponto`: os dedos para `dedos`, a palma virada para `palma` e o cotovelo caindo para `cotovelo`."""
-    sinal = 1.0 if lado == "r" else -1.0
-    dedos = unidade(dedos)
-    palma = unidade(mais(palma, dedos, -dot(palma, dedos)))
-    nos = cruz(palma, dedos) if lado == "r" else cruz(dedos, palma)
-    mao = levar([tuple(sinal * x for x in v) for v in (DEDOS, NOS, PALMA)], (dedos, nos, palma))
-    ombro = no_corpo(pose, "upperarm_" + lado, lado)[0]
-    l1, l2 = (math.sqrt(dot(p, p)) for p in (pose["lowerarm_" + lado][0], pose["hand_" + lado][0]))
-    alcance = mais(mais(mais(ponto, dedos, -8.2), palma, -3.0), ombro, -1.0)
-    longe = max(abs(l1 - l2) + 1.0, min((l1 + l2) * 0.998, math.sqrt(dot(alcance, alcance))))
-    reto = unidade(alcance)
-    a = (l1 * l1 - l2 * l2 + longe * longe) / (2 * longe)
-    fora = unidade(mais(cotovelo, reto, -dot(cotovelo, reto)))
-    no_cotovelo = mais(mais(ombro, reto, a), fora, math.sqrt(max(0.0, l1 * l1 - a * a)))
-    pose = apontar(pose, "upperarm_", "lowerarm_", lado, mais(no_cotovelo, ombro, -1.0))
-    pose = apontar(pose, "lowerarm_", "hand_", lado, mais(mais(ombro, reto, longe), no_cotovelo, -1.0))
-    pai = no_corpo(pose, "lowerarm_" + lado, lado)[1]
-    pose["hand_" + lado] = (pose["hand_" + lado][0], vezes(ao_contrario(pai), mao))
-    return pose
 
 
 ESPERA, NO_ALTO = 96.5, 65.0      # a altura da bacia de quem está em pé; quanto acima do pé do bastão a mão sobe no menu
@@ -495,14 +500,12 @@ def com_o_bastao(origem):
 
 
 andar_do_manny = carregar(MANNY + "/Unarmed/BS_Idle_Walk_Run")
-if not biblioteca.duplicate_asset(MANNY + "/Unarmed/BS_Idle_Walk_Run", ANIMS + "/BS_Shen"):
+if not biblioteca.does_asset_exist(ANIMS + "/BS_Shen") and not biblioteca.duplicate_asset(MANNY + "/Unarmed/BS_Idle_Walk_Run", ANIMS + "/BS_Shen"):
     raise RuntimeError("não copiei o BS_Idle_Walk_Run")
 andar = carregar(ANIMS + "/BS_Shen")
-amostras = andar.get_editor_property("sample_data")
-for i in range(len(amostras)):
-    amostra = amostras[i]
+amostras = [amostra.copy() for amostra in andar_do_manny.get_editor_property("sample_data")]
+for amostra in amostras:
     amostra.set_editor_property("animation", com_o_bastao(amostra.get_editor_property("animation")))
-    amostras[i] = amostra
 andar.set_editor_property("sample_data", amostras)
 biblioteca.save_loaded_asset(andar)
 
@@ -602,7 +605,7 @@ ns_rastro = fechar(s)
 
 # Em volta do corpo inteiro, com a volta do próprio golpe (três giros em 0,58 s): o vento anda junto com a ponta do bastão.
 s = sistema("NS_TempestadeDoBastao")
-VOLTA = "(1.9 + 18.85 * smoothstep(0.0, 1.0, (Emitter.Age + 0.06) / 0.58) + %s)"
+VOLTA = "(1.9 + 18.85 * " + degrau(-0.06, 0.52, "Emitter.Age") + " + %s)"
 for n, (fase, raio, alto, larga, forca) in enumerate((("0.0", 178.0, 108.0, 40.0, 1.0), ("2.1", 192.0, 58.0, 34.0, 0.8), ("4.2", 160.0, 24.0, 30.0, 0.7))):
     a = VOLTA % fase
     Fita(s, "Vento%d" % (n + 1), m_vento, larga, 0.13, (0.0, 0.0, 1.0), "float3(cos(%s) * %.1f, sin(%s) * %.1f, %.1f)" % (a, raio, a, raio, alto),
@@ -636,10 +639,13 @@ def avisos(montagem_, *quais):
         leitura.add_animation_notify_track(montagem_, faixa_)
         if dura:
             aviso = leitura.add_animation_notify_state_event(montagem_, faixa_, quando, dura, unreal.AnimNotifyState_TimedNiagaraEffect)
-            por_campos(aviso, template=oque, destroy_at_end=False, **campos)
+            por_campos(aviso, template=oque, destroy_at_end=False, **{"socket_name": "root", **campos})     # sem osso, a engine não o solta, calada
         elif isinstance(oque, unreal.NiagaraSystem):
             aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.AnimNotify_PlayNiagaraEffect)
             por_campos(aviso, template=oque, attached=False, **campos)
+        elif isinstance(oque, unreal.MaterialInterface):     # uma marca no chão (PDSAvisoDeMarca)
+            aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.PDSAvisoDeMarca)
+            por_campos(aviso, material=oque, **campos)
         else:
             aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.AnimNotify_PlaySound)
             por_campos(aviso, sound=oque, **campos)
@@ -675,6 +681,11 @@ bp_long = carregar(LUTADORES + "/BP_Long")
 do_long = unreal.get_default_object(bp_long.generated_class())
 bp_shen, padrao = blueprint("BP_Shen", LUTADORES, unreal.PDSLutador)
 corpo_de_manny(padrao, tunica, 1.04)
+# O andar do Long é o afinado no PC-03; o do Shen guarda a proporção da tabela (o correr já sai dela, no componente).
+with open(RAIZ + "Data/Lutadores.csv", encoding="utf-8-sig") as f:
+    NA_TABELA = {linha["Name"]: float(linha["Velocidade"]) for linha in csv.DictReader(f)}
+padrao.get_editor_property("character_movement").set_editor_property("max_walk_speed", round(
+    do_long.get_editor_property("character_movement").get_editor_property("max_walk_speed") * NA_TABELA["shen"] / NA_TABELA["long"]))
 padrao.get_editor_property("mesh").set_editor_property("anim_class", abp_shen.generated_class())
 por_campos(padrao, **{c: do_long.get_editor_property(c) for c in (
     "mapa_de_controles", "acao_mover", "acao_soco", "acao_chute", "acao_especial", "acao_defender", "acao_pular", "acao_agarrar")})
@@ -760,23 +771,26 @@ lugar.set_padding(unreal.Margin(-30, 0, 0, 0))
 # A escolha: o título no alto e, embaixo, um lugar por jogador.
 escolha, lugar = menu.nova(unreal.CanvasPanel, "Escolha", raiz)
 encher(lugar)
-no_canto(escrito(menu, "TituloDaEscolha", escolha, 46, 340, MARFIM, unreal.TextJustify.CENTER), (0.5, 0), 0, 58)
+no_canto(escrito(menu, "TituloDaEscolha", escolha, 34, 260, MARFIM, unreal.TextJustify.CENTER), (0.5, 0), 0, 46)     # cabe entre as lanternas
+# Tinta escura por baixo dos nomes: a pedra dos pedestais, iluminada, apagava as letras.
+faixa_de_tinta, lugar = menu.nova(unreal.Image, "TintaDasVagas", escolha)
+por_campos(faixa_de_tinta, brush=de_tinta("T_Mancha", tamanho=(2300, 420)), color_and_opacity=unreal.LinearColor(0.004, 0.003, 0.005, 0.94))
+no_canto(lugar, (0.5, 1), 0, 190, (2300, 420))
 for n in range(4):
-    lugar = escrito(menu, "Vaga%d" % (n + 1), escolha, 21, 70, MARFIM, unreal.TextJustify.CENTER, 420.0)
-    no_canto(lugar, (0.5, 1), (n - 1.5) * 440, -54)
+    lugar = escrito(menu, "Vaga%d" % (n + 1), escolha, 24, 50, MARFIM, unreal.TextJustify.CENTER, 440.0)
+    no_canto(lugar, (0.5, 1), (n - 1.5) * 455, -26)
 por_campos(unreal.get_default_object(menu.bp.generated_class()), classe_da_linha=linha.bp.generated_class(), som_de_passar=SOM["S_Menu_Passar"],
            som_de_confirmar=SOM["S_Menu_Escolher"])
 guardar(menu.bp)
 
 # O fim de jogo ganha o segundo botão. A tela é a do montar-pc08.py: abre sem refazer.
-fim = Tela.__new__(Tela)
-fim.caminho, fim.bp = INTERFACE + "/WBP_FimDeJogo.WBP_FimDeJogo", carregar(INTERFACE + "/WBP_FimDeJogo")
-pecas = {w["widget"]["refPath"].rsplit(".", 1)[-1]: w["widget"]["refPath"] for w in pedir_umg("GetWidgets", widgetBlueprint={"refPath": fim.caminho})["widgets"]}
+fim = Tela.abrir("WBP_FimDeJogo")
+pecas = fim.pecas()
 if "Menu" not in pecas:
-    botao, lugar = fim.nova(unreal.Button, "Menu", unreal.find_object(None, pecas["Coluna"]))
+    botao, lugar = fim.nova(unreal.Button, "Menu", pecas["Coluna"])
     lugar.set_horizontal_alignment(MEIO)
     lugar.set_padding(unreal.Margin(0, 16, 0, 0))
-    por_campos(botao, widget_style=unreal.find_object(None, pecas["Tentar"]).get_editor_property("widget_style").copy())
+    por_campos(botao, widget_style=pecas["Tentar"].get_editor_property("widget_style").copy())
     escrito(fim, "TextoDoMenu", botao, 30, 120, MARFIM, unreal.TextJustify.CENTER)
     guardar(fim.bp)
 
@@ -815,7 +829,7 @@ for id_, bp, x, kelvin in (("long", bp_long, -125, 3300.0), ("shen", bp_shen, 12
     luz.set_actor_rotation(unreal.MathLibrary.find_look_at_rotation(de_onde, ate_onde), False)
     c = luz.get_component_by_class(unreal.SpotLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
-    por_campos(c, intensity_units=unreal.LightUnits.LUMENS, intensity=900.0, use_temperature=True, temperature=kelvin, attenuation_radius=700.0,
+    por_campos(c, intensity_units=unreal.LightUnits.LUMENS, intensity=115.0, use_temperature=True, temperature=kelvin, attenuation_radius=700.0,
                source_radius=14.0, inner_cone_angle=12.0, outer_cone_angle=27.0, cast_shadows=True, volumetric_scattering_intensity=0.6)
     luzes[id_] = luz
 # No menu a mão do Shen sobe pelo bastão (NO_ALTO): ele desce na mão o mesmo tanto, para o pé continuar na pedra.
@@ -825,6 +839,9 @@ for peca in monges["shen"].get_components_by_class(unreal.PDSPecaPresa):
 palco = ator(unreal.PDSPalcoDoMenu, "Palco", (0, 560, 165), (0, 0, -90))
 por_campos(palco, alvo=unreal.Vector(0, -200, 125), luzes=luzes, monges=monges, esperas=ESPERAS, saudacoes=SAUDACOES,
            auto_activate_for_player=unreal.AutoReceiveInput.PLAYER0)
+# A mesma noite da fase 1: o vento e os grilos.
+por_campos(ator(unreal.AmbientSound, "Som_Da_Noite", (0, 0, 300)).get_editor_property("audio_component"),
+           sound=carregar(SONS + "/S_Noite"), volume_multiplier=0.4, allow_spatialization=False)
 mundo.get_world_settings().set_editor_property("default_game_mode", bp_modo_do_menu.generated_class())
 if not unreal.EditorLoadingAndSavingUtils.save_map(mundo, MAPAS + "/L_Menu"):
     raise RuntimeError("não consegui salvar o L_Menu")

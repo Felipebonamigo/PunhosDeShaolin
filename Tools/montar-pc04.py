@@ -239,9 +239,20 @@ def sistema(nome):
     return caminho + "." + nome
 
 
+def degrau(de, ate, x):
+    """O smoothstep por extenso: nas partículas de CPU a engine não tem o dela."""
+    t = "saturate((%s - %s) / (%s - %s))" % (x, de, ate, de)
+    return "(%s * %s * (3.0 - 2.0 * %s))" % (t, t, t)
+
+
 def fechar(caminho):
+    """Salva e confere: um efeito com uma conta que a engine não compila fica no jogo sem nunca ligar, e sem avisar."""
     s = unreal.load_asset(caminho)
     biblioteca.save_loaded_asset(s)
+    estado = pedir("GetSystemCompileState", system={"refPath": caminho})
+    if not estado or estado["bIsCompiling"] or estado["bHasErrors"]:
+        raise RuntimeError("%s não compilou: %s" % (caminho.split(".")[-1], [
+            (p["emitterName"], a["message"][-300:]) for p in (estado or {}).get("scripts", ()) for a in p["compileEvents"] if a["severity"] == "Error"]))
     return s
 
 

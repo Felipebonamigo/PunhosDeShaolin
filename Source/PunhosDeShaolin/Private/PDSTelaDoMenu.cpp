@@ -9,6 +9,7 @@
 #include "PDSLinhaDoMenu.h"
 #include "PDSTabelas.h"
 #include "PDSTextosDaTela.h"
+#include "PDSEstatisticas.h"
 
 namespace
 {
@@ -89,7 +90,8 @@ void UPDSTelaDoMenu::IrPara(EPDSPaginaDoMenu Nova, int32 LinhaComFoco)
     case EPDSPaginaDoMenu::Principal:
         if (const UPDSInstanciaDoJogo* Instancia = Jogo(); Instancia && Instancia->GetRecorde() > 0)
         {
-            Debaixo = PDSTextoDaTela(PDS_TX(TEXT("Recorde de pontos"))) + FString::Printf(TEXT(": %lld"), Instancia->GetRecorde());
+            Debaixo = PDSTextoDaTela(PDS_TX(TEXT("Recorde de pontos"))) + TEXT(": ")
+                + UTF8_TO_TCHAR(PDS::Regras::TextoDoNumero(Instancia->GetRecorde()).c_str());
         }
         MontarPrincipal();
         break;
@@ -280,21 +282,22 @@ int32 UPDSTelaDoMenu::EscreverVagas()
     UTextBlock* const Vagas[] = { Vaga1, Vaga2, Vaga3, Vaga4 };
     for (int32 i = 0; i < UE_ARRAY_COUNT(Vagas); ++i)
     {
-        FString Texto = FString::Printf(TEXT("J%d\n"), i + 1);
+        FString Texto = FString::Printf(TEXT("J%d"), i + 1);
         if (Instancia->JogadorEntrou(i))
         {
             const FName Monge = Instancia->GetMonge(i);
-            Texto += Instancia->GetNomeDoLutador(Monge).ToUpper().ToString() + TEXT("\n") + Instancia->GetTituloDoLutador(Monge).ToString();
+            Texto += TEXT("   ") + Instancia->GetNomeDoLutador(Monge).ToUpper().ToString() + TEXT("\n") + Instancia->GetTituloDoLutador(Monge).ToString();
             Texto += TEXT("\n") + (Instancia->JogadorConfirmou(i) ? PDSTextoDaTela(PDS_TX(TEXT("PRONTO"))) : FString(TEXT("<   >")));
             Confirmados += Instancia->JogadorConfirmou(i) ? 1 : 0;
         }
         else
         {
-            Texto += PDSTextoDaTela(PDS_TX(TEXT("Aperte Start para entrar")));
+            Texto += TEXT("\n") + PDSTextoDaTela(PDS_TX(TEXT("Aperte Start para entrar")));
         }
         Vagas[i]->SetText(FText::FromString(Texto));
-        Vagas[i]->SetColorAndOpacity(FSlateColor(Instancia->GetCorDoJogador(i)));
-        Vagas[i]->SetRenderOpacity(Instancia->JogadorEntrou(i) ? 1.f : 0.45f);
+        // A cor do jogador, clareada: o azul e o vermelho puros somem na tinta escura.
+        Vagas[i]->SetColorAndOpacity(FSlateColor(FMath::Lerp(Instancia->GetCorDoJogador(i), FLinearColor::White, 0.4f)));
+        Vagas[i]->SetRenderOpacity(Instancia->JogadorEntrou(i) ? 1.f : 0.7f);
     }
     return Confirmados;
 }
@@ -336,20 +339,37 @@ void UPDSTelaDoMenu::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 }
 
 // ── Botões ───────────────────────────────────────────────────────────────────────────────
+bool UPDSTelaDoMenu::SairDoTitulo()
+{
+    if (Pagina != EPDSPaginaDoMenu::Titulo && Pagina != EPDSPaginaDoMenu::Vitoria)
+    {
+        return false;
+    }
+    if (SomDeConfirmar)
+    {
+        PlaySound(SomDeConfirmar);
+    }
+    IrPara(EPDSPaginaDoMenu::Principal);
+    return true;
+}
+
 FReply UPDSTelaDoMenu::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
     if (Pagina == EPDSPaginaDoMenu::Escolha || GFrameCounter == QuadroDaTroca || InKeyEvent.IsRepeat())
     {
         return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
     }
-    if (Pagina == EPDSPaginaDoMenu::Titulo || Pagina == EPDSPaginaDoMenu::Vitoria)
+    if (SairDoTitulo())
     {
-        IrPara(EPDSPaginaDoMenu::Principal);
         return FReply::Handled();
     }
     const FKey Tecla = InKeyEvent.GetKey();
     if (Tecla == EKeys::Escape || Tecla == EKeys::BackSpace || Tecla == EKeys::Gamepad_FaceButton_Right)
     {
+        if (SomDePassar)
+        {
+            PlaySound(SomDePassar);
+        }
         Voltar();
         return FReply::Handled();
     }
@@ -358,10 +378,7 @@ FReply UPDSTelaDoMenu::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEv
 
 FReply UPDSTelaDoMenu::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
-    if (Pagina == EPDSPaginaDoMenu::Titulo || Pagina == EPDSPaginaDoMenu::Vitoria)
-    {
-        IrPara(EPDSPaginaDoMenu::Principal);
-    }
+    SairDoTitulo();
     // Clicar fora das linhas não pode tirar o foco delas: o controle ficaria sem menu.
     bFocar = true;
     return FReply::Handled();

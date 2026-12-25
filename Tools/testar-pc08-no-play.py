@@ -82,7 +82,7 @@ def sons():
     lutadores.update({str(k): unreal.get_default_object(v) for k, v in e["diretor"].get_editor_property("inimigos").items()})
     mudos = ["%s: %s" % (n, c) for n, p in lutadores.items() for c in ("impacto_de_pancada", "pano", "bloqueio", "osso")
              if not len(p.get_editor_property("som").get_editor_property(c))]
-    conferir("a pancada se ouve nos cinco", len(lutadores) == 5 and not mudos, (sorted(lutadores), mudos))
+    conferir("a pancada se ouve em todos", len(lutadores) >= 5 and not mudos, (sorted(lutadores), mudos))
     tocando_ = [str(a.get_actor_label()) for a in unreal.GameplayStatics.get_all_actors_of_class(mundo_do_jogo(), unreal.AmbientSound)
                 if a.get_editor_property("audio_component").is_playing()]
     conferir("a noite toca, com o fogo perto dos braseiros", len(tocando_) >= 2, sorted(tocando_))

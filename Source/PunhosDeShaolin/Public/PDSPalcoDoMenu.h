@@ -52,7 +52,7 @@ public:
 
     // Quanto sobra da luz, na escolha, de quem ninguém escolheu; no resto do menu todos ficam no meio-termo.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu", meta = (ClampMin = "0", ClampMax = "1"))
-    float LuzDoOutro = 0.12f;
+    float LuzDoOutro = 0.42f;
 
     // Os monges do pedestal, o gesto em que cada um espera (em laço) e a saudação de quando alguém o confirma.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu")

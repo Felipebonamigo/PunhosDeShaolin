@@ -5,8 +5,10 @@
 #     -UserDir=<projeto>/Saved/Teste -cenas=menu -ExecCmds="py Tools/testar-pc09-no-play.py"
 # -cenas diz a parte: menu, shen, niveis, fase, ou volta (o jogo aberto de novo, depois da fase, na mesma pasta).
 # As teclas vão como mensagens só para a janela do jogo e entram pelo Slate, como as do teclado: nenhuma outra janela as recebe.
+import array
 import ctypes
 import os
+import wave
 from ctypes import wintypes
 
 import unreal
@@ -52,6 +54,7 @@ def foto(nome):
     """Com a interface; fica na pasta de salvos do teste, em Fotos."""
     e["fotos"] += 1
     comando('shot showui nosuffix filename="%sFotos/%s_%s_%02d_%s.png"' % (SALVOS, CARTAO, e["parte"], e["fotos"], nome))
+    e["foto_a_sair"] = True
 
 
 def janela():
@@ -69,11 +72,34 @@ def janela():
 
 
 def tecla(nome, segundos=0.05):
+    if e.pop("foto_a_sair", False):     # a foto sai um quadro depois: sem esperar, ela pegava a página seguinte
+        yield from quadros(0.05)
     codigo = VK.get(nome) or ord(nome)
     user32.PostMessageW(janela(), 0x0100, codigo, 1)
     yield from quadros(segundos)
     user32.PostMessageW(janela(), 0x0101, codigo, 0xC0000001)
     yield from quadros(0.08)
+
+
+def ouvir(segundos, *teclas_):
+    """O mais alto que o jogo tocou neste tempo, de 0 a 1, medido na saída do motor: as caixas ficam mudas."""
+    pasta, arquivo = SALVOS + "Gravacao/", SALVOS + "Gravacao/ouvido.wav"
+    os.makedirs(pasta, exist_ok=True)
+    if os.path.exists(arquivo):
+        os.remove(arquivo)
+    for linha in ("au.NeverDisableSubmixes 1", "au.DisableAppVolume 1", "au.LinearGainScalarForFinalOutut 0"):
+        comando(linha)
+    yield from quadros(0.3)
+    unreal.AudioMixerLibrary.start_recording_output(mundo_do_jogo(), segundos + 5.0)
+    for nome in teclas_:
+        yield from tecla(nome)
+    yield from quadros(segundos)
+    unreal.AudioMixerLibrary.stop_recording_output(mundo_do_jogo(), unreal.AudioRecordingExportType.WAV_FILE, "ouvido", pasta)
+    yield from ate(lambda: os.path.exists(arquivo) and os.path.getsize(arquivo) > 44, 5.0)
+    yield from quadros(0.2)     # quem escreve é outra linha de execução
+    with wave.open(arquivo) as w:
+        amostras = array.array("h", w.readframes(w.getnframes()))
+    return max(map(abs, amostras), default=0) / 32768.0
 
 
 def esperar_mapa(nome):
@@ -133,7 +159,16 @@ def ate_a_luta(quem, nivel="Normal"):
     if monge() != quem:
         yield from tecla("direita")
     yield from tecla("enter")
+    combo = []          # quanto se vê do texto do combo, quadro a quadro, no primeiro segundo da fase
+
+    def olhar():
+        luta = tela(unreal.PDSTelaDaLuta) if mapa() == "L_Fase1_Patio" else None
+        if luta:
+            combo.append(luta.get_editor_property("painel1").get_editor_property("combo").get_render_opacity())
+        return luta and unreal.GameplayStatics.get_time_seconds(mundo_do_jogo()) > 1.0
+    yield from ate(olhar, 60.0)
     yield from esperar_mapa("L_Fase1_Patio")
+    conferir("a fase começa sem combo escrito na tela", len(combo) > 5 and max(combo) == 0.0, (len(combo), round(max(combo or [-1]), 2)))
     entrar_em_campo()
 
 
@@ -158,7 +193,10 @@ def titulo_e_menu():
     conferir("o jogo abre no título, no pátio à noite", (mapa(), pagina()) == ("L_Menu", P.TITULO), (mapa(), pagina()))
     conferir("quem filma é a câmera do palco", camera == palco, camera.get_name())
     foto("titulo")
-    yield from tecla("espaco")
+    alto = yield from ouvir(1.0)
+    conferir("a noite do pátio se ouve no título, baixa", 0.002 < alto < 0.06, "%.4f" % alto)
+    alto = yield from ouvir(0.6, "espaco")
+    conferir("o botão do título soa", alto > 0.08, "%.3f" % alto)
     conferir("qualquer tecla abre o menu; na primeira vez, sem Continuar", (pagina(), list(linhas())) == (P.PRINCIPAL, ["Novo jogo", "Opções", "Sair"]),
              list(linhas()))
     conferir("a primeira linha nasce acesa", acesa() == "Novo jogo", acesa())
@@ -169,8 +207,8 @@ def titulo_e_menu():
     yield from tecla("cima")
     yield from tecla("cima")
     conferir("no alto, a seta não apaga o menu", acesa() in linhas(), acesa())
-    yield from tecla("esc")
-    conferir("Esc volta ao título", pagina() == P.TITULO, pagina())
+    alto = yield from ouvir(0.6, "esc")
+    conferir("Esc volta ao título, e soa", pagina() == P.TITULO and alto > 0.08, (pagina(), "%.3f" % alto))
     yield from tecla("enter")
 
 
@@ -197,12 +235,16 @@ def escolha():
     yield from tecla("esc")
     visto = (pagina(), j.jogador_confirmou(0), palco.esta_saudando("shen"))
     conferir("Esc desfaz a tempo: a luta não começa", visto == (P.ESCOLHA, False, False), visto)
-    # O controle do jogador 2 não dá para apertar daqui: ele entra pela mesma função que o botão chama.
+    # Com um controle só, ele é do jogador 1: o 2 fica de fora. Com dois, entra (o botão não dá para apertar daqui: vai a função dele).
+    conferir("com um controle só, o jogador 2 não entra pelo dele", not j.entrar_jogador(1), escrito_em(menu(), "vaga2"))
+    comando("pds.Controles 2")
     j.entrar_jogador(1)
     yield from quadros(1.0)
     conferir("o jogador 2 entra no outro monge", monge(1) == "long" and "LONG" in escrito_em(menu(), "vaga2"), escrito_em(menu(), "vaga2"))
     foto("dois_jogadores")
+    yield from quadros(0.05)     # a foto sai um quadro depois
     j.voltar_na_escolha(1)
+    comando("pds.Controles 1")
     yield from tecla("esc")
     visto = (pagina(), j.escolha_aberta(), j.get_dificuldade())
     conferir("Esc de novo volta ao menu, com a dificuldade de antes", visto == (P.PRINCIPAL, False, unreal.PDSDificuldade.NORMAL), visto)
@@ -225,13 +267,13 @@ def opcoes():
         conferir("%s desliga" % nome, visto == (False, "Desligado"), visto)
     yield from tecla("direita")
     conferir("o sangue liga de novo com a seta", j.get_opcoes().sangue and valor("Sangue") == "Ligado", valor("Sangue"))
-    video = unreal.GameUserSettings.get_game_user_settings()
-    antes = video.get_overall_scalability_level()
-    yield from ir_para("Qualidade")
-    media = video.get_overall_scalability_level()
-    yield from tecla("enter")
-    visto = (antes, media, video.get_overall_scalability_level())
-    conferir("a qualidade muda na hora e volta", antes == visto[2] and media < antes, visto)
+    # Só a escolha: no editor, e o -game é dele, o jogo não mexe na imagem (AplicarOpcoes). A aplicação se vê no log do executável.
+    visto = [valor("Qualidade")]
+    for apertar_ in (ir_para("Qualidade"), tecla("enter")):
+        yield from apertar_
+        visto.append((valor("Qualidade"), j.get_opcoes().qualidade))
+    certo = ["Alta", ("Média", unreal.PDSQualidade.MEDIA), ("Alta", unreal.PDSQualidade.ALTA)]
+    conferir("a qualidade troca e volta", visto == certo, visto)
     yield from ir_para("Apagar o progresso")
     conferir("apagar pergunta antes, com o Não aceso", (pagina(), acesa()) == (P.APAGAR, "Não"), acesa())
     foto("apagar")
@@ -254,6 +296,8 @@ def shen_em_campo():
     s = e["long"]
     visto = (str(combate(s).get_editor_property("lutador")).lower(), vida(s))
     conferir("quem entra é o Shen, com 120 de vida", visto == ("shen", 120.0), visto)
+    anda = round(s.get_editor_property("character_movement").get_editor_property("max_walk_speed"))
+    conferir("e anda mais devagar que o Long, na proporção da tabela (550 para 625)", anda == 396, anda)
     yield from quadros(1.5)
     x = onde(s).x
     yield from tecla("D", 0.5)
@@ -283,16 +327,26 @@ def golpes():
         s.teleport(unreal.Vector(500, 0, ALTURA), unreal.Rotator(0, 0, 0))
         alvo.teleport(unreal.Vector(500 + longe, 0, 95), unreal.Rotator(0, 0, 180))
         yield from quadros(0.25)
+        if nome == "pisao":     # só vale em quem está no chão: a varrida o derruba primeiro
+            combate(s).iniciar_golpe("chute")
+            yield from ate(lambda: est(alvo) == "CAIDO", 3.0)
+            yield from esperar_livre(s)
+            alvo.teleport(unreal.Vector(500 + longe, 0, onde(alvo).z), unreal.Rotator(0, 0, 180))
+            yield
         antes, comecou, acertou, golpes_ = vida(alvo), combate(s).iniciar_golpe(nome), None, 0
-        fim, ultima = agora() + 1.0, antes
+        fim, ultima, soltos = agora() + 1.0, antes, set()
         while agora() < fim:
             yield
+            if nome == "especial":
+                soltos |= {n.get_asset().get_name() for n in do_mundo(unreal.NiagaraComponent) if n.is_active() and n.get_asset()}
             if vida(alvo) < ultima:
                 ultima, golpes_ = vida(alvo), golpes_ + 1
                 if acertou is None:
                     acertou = (round(combate(s).get_tempo_no_golpe(), 2), round((ponta() - onde(alvo)).length()))
                     foto(nome)
         conferir("%s acerta" % nome, comecou and acertou, (comecou, acertou))
+        if nome == "especial":
+            conferir("e a Tempestade levanta o vento em volta dele", "NS_TempestadeDoBastao" in soltos, sorted(soltos))
         log("medida: %s tira %.1f em %d acerto(s); no primeiro, aos %s s, a ponta está a %s cm do meio do corpo"
             % ((nome, antes - ultima, golpes_) + (acertou or (None, None))))
     yield from quadros(0.6)
@@ -312,7 +366,7 @@ def agarrao():
     antes = vida(alvo)
     yield from tecla("K")
     yield from quadros(0.15)
-    conferir("a joelhada tira 7", antes - vida(alvo) == 7.0, antes - vida(alvo))
+    conferir("a joelhada tira 8", antes - vida(alvo) == 8.0, antes - vida(alvo))
     yield from quadros(0.4)
     yield from tecla("J")
     yield from ate(lambda: est(alvo) == "ARREMESSADO", 0.5)
@@ -366,11 +420,14 @@ def perder_e_voltar_ao_menu():
     yield from esperar_mapa("L_Menu")
     yield from tecla("espaco")
     conferir("de volta ao menu, sem Continuar: a fase 1 não foi vencida", (pagina(), list(linhas())[0]) == (P.PRINCIPAL, "Novo jogo"), list(linhas()))
+    pontos = jogo().get_recorde()
+    conferir("com o recorde da partida embaixo do título", 0 < pontos < 1000 and escrito_em(menu(), "subtitulo") == "Recorde de pontos: %d" % pontos,
+             (pontos, escrito_em(menu(), "subtitulo")))
 
 
 def niveis():
-    """Fácil: a Sombra tem menos vida e bate menos. Difícil: o contrário."""
-    for nivel, vida_, dano in (("Fácil", 21.0, 3.9), ("Difícil", 39.0, 8.4)):
+    """Fácil: a Sombra tem menos vida e bate menos. Difícil: o contrário. O dano é inteiro: 6 x 0,65 dá 4, e 6 x 1,4 dá 8."""
+    for nivel, vida_, dano in (("Fácil", 21.0, 4.0), ("Difícil", 39.0, 8.0)):
         yield from ate_a_luta("long", nivel)
         s = e["long"]
         levar(500, 0)
@@ -380,7 +437,7 @@ def niveis():
         combate(alvo).iniciar_golpe("soco1")
         yield from quadros(0.6)
         visto = (round(tem, 1), round(antes - vida(s), 1))
-        conferir("no %s, a Sombra tem %.0f de vida e o soco tira %.1f" % (nivel, vida_, dano), visto == (vida_, dano), visto)
+        conferir("no %s, a Sombra tem %.0f de vida e o soco tira %.0f" % (nivel, vida_, dano), visto == (vida_, dano), visto)
         jogo().ir_para_menu()
         yield from esperar_mapa("L_Menu")
 
@@ -402,7 +459,8 @@ def volta():
     j = jogo()
     yield from tecla("espaco")
     conferir("depois de reabrir, o Continuar está lá", list(linhas())[0] == "Continuar", list(linhas()))
-    conferir("com o recorde embaixo do título", escrito_em(menu(), "subtitulo").startswith("Recorde de pontos: "), escrito_em(menu(), "subtitulo"))
+    visto = (j.get_recorde(), escrito_em(menu(), "subtitulo"))
+    conferir("sem recorde ainda (ele só é anotado no fim de jogo ou no fim da história), nada embaixo do título", visto == (0, ""), visto)
     foto("continuar")
     yield from tecla("enter")
     conferir("Continuar leva à escolha", pagina() == P.ESCOLHA, pagina())
