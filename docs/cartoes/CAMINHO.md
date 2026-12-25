@@ -57,7 +57,7 @@ da fatia vertical, depois o de menor número.
 | 6 | [PC-22](PC-22-fontes-de-animacao.md) | as fontes de animação lado a lado | PC-02, PC-03 | 4 h | 21 h 30 | a fazer (só animação, sem C++ novo) |
 | 7 | [PC-86](PC-86-canto-bonito.md) | o canto bonito | PC-02, PC-06, PC-22 | 8 h | 29 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 8 | [PC-04](PC-04-sopro-do-dragao.md) | o Sopro do Dragão | PC-03 | 4 h | 33 h 30 | FECHADO |
-| 9 | [PC-07](PC-07-mestre-sombra.md) | o Mestre Sombra | PC-05 | 5 h | 38 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 9 | [PC-07](PC-07-mestre-sombra.md) | o Mestre Sombra | PC-05 | 5 h | 38 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
 | 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 12 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | PC-08 | 8 h | 58 h 30 | nuvem pronta (C++ escrito, não compilado) |

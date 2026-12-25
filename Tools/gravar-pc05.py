@@ -12,6 +12,7 @@ exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
           encoding="utf-8").read())
 
 ASSENTAR, DURACAO = 10.0, 40.0
+CHI_DO_ESPECIAL, VALE_O_ESPECIAL = 30, lambda d, juntas: 260 < d < 700      # o Sopro do Long; outro monge troca isto
 sorte = random.Random(7)
 medida = []
 
@@ -100,11 +101,11 @@ def robo(fim, ultima):
         ir(alvo, 1.0 if d > 140 else 0.3)
         if t < proximo or not de_frente(alvo):
             continue
-        if combate(long_).get_chi() >= 30 and 260 < d < 700 and est(long_) == "LIVRE":
+        juntas = sum(distancia(s, long_) < 210 for s in de_pe)
+        if combate(long_).get_chi() >= CHI_DO_ESPECIAL and VALE_O_ESPECIAL(d, juntas) and est(long_) == "LIVRE":
             apertar("Especial")
             proximo = t + 0.8
         elif d <= 150 and est(long_) in ("LIVRE", "ATACANDO"):
-            juntas = sum(distancia(s, long_) < 210 for s in de_pe)
             apertar("Chute" if juntas > 1 and sorte.random() < 0.3 else "Soco")
             proximo = t + sorte.uniform(0.1, 0.16)
 

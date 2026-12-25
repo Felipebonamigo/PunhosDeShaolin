@@ -70,7 +70,7 @@ um agarrão que se solta sozinho e uma finalização (provisória) num Sombra to
 - Passo 1: compila sem erro na 5.8.4.
 - `Tools/montar-pc06.py`: `IA_Agarrar` no `IMC_Luta` (B no controle, I no teclado) e as poses e gestos provisórios,
   feitos por conta sobre o Manny, sem Mixamo. As poses de segurar e de preso entram pelo estado (`Poses`), não pelo ABP.
-- Passo 5: `Tools/testar-pc06-no-play.py`, jogado por script no `L_PatioSombras`: 27 conferências, 0 falhas. Todas as do
+- Passo 5: `Tools/testar-pc06-no-play.py`, jogado por script no `L_PatioSombras`: 26 conferências, 0 falhas. Todas as do
   passo 5 estão lá, e mais: a presa não entra na parede e as teclas estão ligadas.
 - Dois defeitos achados pelo teste e corrigidos:
   - depois da joelhada, quem segura e quem está preso ficavam parados em pé; agora as duas poses voltam;

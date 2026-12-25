@@ -20,6 +20,7 @@ class UPointLightComponent;
 class UProjectileMovementComponent;
 class USoundBase;
 class USphereComponent;
+class UStaticMeshComponent;
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSProjetil : public AActor
@@ -34,6 +35,15 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projétil")
     TObjectPtr<UProjectileMovementComponent> Movimento;
+
+    // O corpo do tiro (estrela, flecha, faca, pedra), sem colisão. A malha vem do Blueprint filho; vazia, só o efeito
+    // aparece (o fogo do Sopro).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projétil")
+    TObjectPtr<UStaticMeshComponent> Malha;
+
+    // Graus por segundo em que a malha gira no voo (a estrela roda deitada, só no Yaw). Zero: fica reta, como a flecha.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
+    FRotator GiroDaMalha = FRotator::ZeroRotator;
 
     // O efeito em voo (fogo, rastro). O asset vem do Blueprint filho.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projétil")

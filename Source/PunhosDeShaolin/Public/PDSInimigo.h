@@ -24,6 +24,8 @@ class UPDSSubsistemaLuta;
 class APDSInimigo;
 class UAnimMontage;
 class UDamageType;
+class UNiagaraSystem;
+class USoundBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
@@ -148,7 +150,18 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
     TSubclassOf<APDSInimigo> ClasseDosInvocados;
 
-    // Para o efeito de sumir e aparecer (fumaça, som): onde estava e onde apareceu.
+    // A fumaça e o som de quem some: nos dois pontos do teleporte (onde estava e onde apareceu) e na fuga.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<UNiagaraSystem> EfeitoDeSumir;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<USoundBase> SomDeSumir;
+
+    // O gesto de cada etapa da luta (o grito, armar a bomba da fuga, ajoelhar). Etapa fora da lista não toca nada.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TMap<EPDSEtapaDoChefe, TObjectPtr<UAnimMontage>> MontagensDasEtapas;
+
+    // Para o que mais escutar o teleporte: onde estava e onde apareceu.
     UPROPERTY(BlueprintAssignable, Category = "Chefe")
     FPDSAoTeleportar AoTeleportar;
 
@@ -225,6 +238,9 @@ private:
     void AvancarEtapas(float DeltaSeconds);
     void Gritar();
     void TerminarComoVencido(bool bSumir);
+    // A etapa virou: toca o gesto dela e avisa quem escuta.
+    void AvisarEtapa();
+    void SoltarFumaca(const FVector& Onde, float Tom) const;
     // A queda do chefe (anúncio, barra, câmera lenta do diretor), uma vez só: no golpe que o venceu.
     void AvisarQueOChefeCaiu();
 

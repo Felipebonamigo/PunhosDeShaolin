@@ -65,4 +65,34 @@ entrada com o nome na tela até a finalização dele tonto com 10% de vida.
 - Música e câmera própria da luta de chefe.
 
 ## Diário
-(o PC escreve aqui)
+### 25/12/2026: a luta do Mestre Sombra jogada (o Claude no PC, sem o Felipe)
+- Passo 1: compila sem erro na 5.8.4.
+- Passos 2 a 4 e 6: `Tools/montar-pc07.py` monta o Mestre, a estrela, a fumaça, a barra com o nome, o ensaio do
+  Feiticeiro e o mapa `L_PatioMestre` (cópia do pátio do PC-02, no lugar do `L_Treino`). O Mestre ainda é o Manny, com
+  capuz, mantelete e faixa modelados por script no Blender. O MetaHuman de capuz fica para depois do PC-02.
+- Mudou do passo 2 em diante: a fumaça, o som e o gesto de cada etapa saem do C++ (`EfeitoDeSumir`, `SomDeSumir`,
+  `MontagensDasEtapas`), e não de Blueprint, para o Blueprint continuar só como cola.
+- Passos 5 e 6: `Tools/testar-pc07-no-play.py`, jogado por script: 39 conferências, 0 falhas. A lista do passo 5 está
+  toda lá, com a fuga no lugar da finalização (PC-13).
+- Defeitos achados jogando e corrigidos:
+  - a roupa caía no chão: a peça só se prendia ao osso quando a fase entrava inteira no mundo; agora, sempre que nasce;
+  - a estrela parava no ar, nos cartões de fogo dos braseiros;
+  - o grito só fazia o Long escorregar: a subida do empurrão foi de 300 para 550, e agora ele voa;
+  - encostado no muro do lado, metade da tela ficava preta: dois limites invisíveis seguram a luta a 4 m dele;
+  - o nome do chefe sumia sobre o reflexo do fogo: a letra ganhou contorno escuro (depois deste vídeo).
+- Ensaio com outra janela na frente: a propriedade `bPausarSemFoco` do modo de luta virou o comando
+  `pds.PausarSemFoco 0`, porque trocar o valor do Blueprint por script não chega ao jogo já aberto.
+- Valores da tabela: nenhum mudou. O robô do vídeo defende pouco e precisou de 1 a 5 socorros de vida por luta (3
+  gravações): quem só ataca perde. Falta o Felipe jogar para dizer se está cruel no Normal.
+- O grito alcança 2,5 m e o chute joga o Mestre a uns 5,4 m: jogando sozinho, quem o empurrou para os 50% com um chute
+  quase nunca leva o empurrão. Não mudei; decidir jogando.
+- 60 fps: quatro medidas de 8 s, sem teto, no ensaio em janela: média de 9,1 a 10,4 ms; o 1% mais lento, de 12,3 a 20,8
+  ms. Na última, 7 quadros de 744 passaram de 17,5 ms, seis deles juntos em meio segundo. Não achei a causa: medir de novo
+  no executável do PC-08.
+- Repetidos depois das mudanças: PC-03 (20 conferências), PC-04 (18), PC-05 (14) e PC-06 (26), 0 falhas. Núcleo: 5656, 0 falhas.
+- Vídeo: `docs/img/pc-07/mestre-sombra.mp4` (105 s), com o Long jogado por um robô (`Tools/gravar-pc07.py`). Neste mapa de
+  ensaio, a câmera da cena final é do roteiro, copiada da câmera da fase.
+- Os ensaios regravaram o progresso salvo desta cópia de desenvolvimento (`Saved/SaveGames`).
+- Na diversão e no visual: a luta ganhou um rosto. O sumiço obriga a virar de costas no meio do combo, a barra e o nome
+  dão peso de chefe, e a fuga na fumaça deixa a história aberta.
+- Falta o Felipe ver o vídeo e aprovar.

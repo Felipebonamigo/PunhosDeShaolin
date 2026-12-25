@@ -2,8 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 25/12/2026: PC-07 no PC, a luta contra o Mestre Sombra
+- Vídeo em `docs/img/pc-07/mestre-sombra.mp4`, jogado por um robô: nome na entrada, barra, sumiço na fumaça, fúria e
+  fuga. Teste no Play por script: 39 conferências, 0 falhas. Falta a aprovação.
+- O Mestre ainda é o Manny, com capuz, mantelete e faixa feitos no Blender. Próximo: PC-08, o Pátio do Templo.
+
 ## 24/12/2026: PC-06 no PC, o agarrão joga
-- Vídeo em `docs/img/pc-06/agarrao.mp4`, jogado por um robô. Teste no Play por script: 27 conferências, 0 falhas.
+- Vídeo em `docs/img/pc-06/agarrao.mp4`, jogado por um robô. Teste no Play por script: 26 conferências, 0 falhas.
 - Dois defeitos corrigidos: a pose que sumia depois da joelhada e o B/I que não estavam gravados. Falta a aprovação.
 - O arremesso cai a 9,3 m, fora do quadro de quem fica parado: decidir com o Felipe. Próximo: PC-07, o Mestre Sombra.
 

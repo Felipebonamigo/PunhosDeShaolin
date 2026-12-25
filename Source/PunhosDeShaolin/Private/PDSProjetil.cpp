@@ -7,6 +7,7 @@
 #include "Components/DecalComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -44,6 +45,11 @@ APDSProjetil::APDSProjetil()
     Movimento->ProjectileGravityScale = 0.f;
     Movimento->bRotationFollowsVelocity = true;
     Movimento->bShouldBounce = false;
+
+    Malha = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Malha"));
+    Malha->SetupAttachment(Esfera);
+    Malha->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Malha->SetGenerateOverlapEvents(false);
 
     Efeito = CreateDefaultSubobject<UNiagaraComponent>(TEXT("Efeito"));
     Efeito->SetupAttachment(Esfera);
@@ -158,6 +164,10 @@ void APDSProjetil::Tick(float DeltaSeconds)
         {
             return;
         }
+    }
+    if (!GiroDaMalha.IsZero())
+    {
+        Malha->AddLocalRotation(GiroDaMalha * DeltaSeconds);
     }
     if (Luz && Tremeluzir > 0.f && IntensidadeDaLuz > 0.f)
     {
@@ -356,6 +366,7 @@ void APDSProjetil::Apagar()
     Movimento->StopMovementImmediately();
     Movimento->SetComponentTickEnabled(false);
     Luz->SetVisibility(false);
+    Malha->SetVisibility(false);
     Efeito->Deactivate();
     SetLifeSpan(1.5f);
 }

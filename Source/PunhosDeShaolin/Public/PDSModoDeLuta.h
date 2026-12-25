@@ -133,10 +133,6 @@ public:
     // Um PlayerStart por jogador (Player Start Tag 1 a 4): os 4 não nascem um dentro do outro. Sem eles, o de sempre.
     virtual AActor* ChoosePlayerStart_Implementation(AController* Jogador) override;
 
-    // Desligue para ensaiar com outra janela na frente.
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Luta|Pausa")
-    bool bPausarSemFoco = true;
-
 private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);
     // Cada lutador com controle de jogador local religa os mapas (a divisão do teclado mudou).

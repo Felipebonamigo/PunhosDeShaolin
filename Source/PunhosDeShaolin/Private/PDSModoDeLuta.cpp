@@ -9,6 +9,7 @@
 #include "EngineUtils.h"
 #include "EnhancedInputSubsystems.h"
 #include "Misc/App.h"
+#include "HAL/IConsoleManager.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
@@ -18,15 +19,26 @@
 #include "PDSControleDoJogador.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSFase.h"
+#include "PDSHudDaLuta.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSLutador.h"
 #include "PDSTabelas.h"
 #include "Misc/CoreDelegates.h"
 #include "PunhosDeShaolin.h"
 
+namespace
+{
+// Só para ensaio e gravação (o console não existe no jogo de loja): a luta corre com outra janela na frente.
+TAutoConsoleVariable<int32> CVarPDSPausarSemFoco(
+    TEXT("pds.PausarSemFoco"), 1,
+    TEXT("Ensaio: 0 não pausa quando a janela perde o foco; vale para os mapas abertos dali em diante."),
+    ECVF_Cheat);
+}
+
 APDSModoDeLuta::APDSModoDeLuta()
 {
     PlayerControllerClass = APDSControleDoJogador::StaticClass();
+    HUDClass = APDSHudDaLuta::StaticClass();
 }
 
 void APDSModoDeLuta::StartPlay()
@@ -37,7 +49,7 @@ void APDSModoDeLuta::StartPlay()
     // O console suspende o jogo (o aparelho dorme, o jogador vai ao menu do sistema): volta pausado.
     PDS_AVISO_DE_IR_PARA_O_FUNDO().AddUObject(this, &APDSModoDeLuta::QuandoForParaOFundo);
     // A janela que perde o foco pausa (fora do editor). Com o jogo pausado o relógio para, e tanto faz: já pausou.
-    if (bPausarSemFoco && !GetWorld()->IsPlayInEditor())
+    if (CVarPDSPausarSemFoco.GetValueOnGameThread() != 0 && !GetWorld()->IsPlayInEditor())
     {
         FTimerManager& Relogios = GetWorldTimerManager();
         Relogios.SetTimer(RelogioDoFoco, this, &APDSModoDeLuta::ConferirFoco, 0.25f, true);

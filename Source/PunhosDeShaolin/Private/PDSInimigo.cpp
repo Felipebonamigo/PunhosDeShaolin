@@ -23,8 +23,12 @@
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
 #include "PDSComponenteCorpo.h"
+#include "Kismet/GameplayStatics.h"
 #include "MotionWarpingComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "Sound/SoundBase.h"
 #include "PDSCerco.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSSubsistemaLuta.h"
@@ -269,6 +273,7 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
             bEtapaEsperaACena = AbrirCenaFinal(EDepoisDaCena::Seguir, nullptr);
             break;
         case EEventoDoChefe::Sumir:
+            SoltarFumaca(GetActorLocation(), 1.f);
             TerminarComoVencido(true);
             break;
         case EEventoDoChefe::Render:
@@ -285,7 +290,7 @@ void APDSInimigo::AvancarEtapas(float DeltaSeconds)
         AplicarEtapa();
         if (!bEtapaEsperaACena)
         {
-            AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+            AvisarEtapa();
         }
     }
     // Gritando, transformando, fugindo ou rendido: ninguém encosta.
@@ -315,7 +320,8 @@ void APDSInimigo::Gritar()
         {
             // Voando, o gesto da provocação não segue (seguia no ar e pagava o chi no fim).
             Outro->CortarProvocacao();
-            Perto->LaunchCharacter(Afastar * LutaDoChefe.EmpurraoDoGrito + FVector(0.f, 0.f, 300.f), true, true);
+            // A gravidade dos monges é forte (o pulo seco): com menos subida que isto, ele só escorrega.
+            Perto->LaunchCharacter(Afastar * LutaDoChefe.EmpurraoDoGrito + FVector(0.f, 0.f, 550.f), true, true);
         }
     }
 }
@@ -337,6 +343,28 @@ void APDSInimigo::TerminarComoVencido(bool bSumir)
         SetActorHiddenInGame(true);
         SetActorEnableCollision(false);
         SetLifeSpan(0.5f);
+    }
+}
+
+void APDSInimigo::AvisarEtapa()
+{
+    const EPDSEtapaDoChefe Etapa = GetEtapaDoChefe();
+    if (const TObjectPtr<UAnimMontage>* Gesto = MontagensDasEtapas.Find(Etapa); Gesto && *Gesto)
+    {
+        PlayAnimMontage(*Gesto);
+    }
+    AoMudarEtapa.Broadcast(Etapa);
+}
+
+void APDSInimigo::SoltarFumaca(const FVector& Onde, float Tom) const
+{
+    if (EfeitoDeSumir)
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeSumir, Onde));
+    }
+    if (SomDeSumir)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDeSumir, Onde, 1.f, Tom);
     }
 }
 
@@ -365,7 +393,7 @@ bool APDSInimigo::ConjuntoAcertou(AActor* Origem)
     bEtapaEsperaACena = AbrirCenaFinal(EDepoisDaCena::Morrer, Origem);
     if (!bEtapaEsperaACena)
     {
-        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+        AvisarEtapa();
         MatarDeVez(Origem);
     }
     return true;
@@ -572,7 +600,7 @@ void APDSInimigo::FecharCenaFinal()
     if (bEtapaEsperaACena)
     {
         bEtapaEsperaACena = false;
-        AoMudarEtapa.Broadcast(GetEtapaDoChefe());
+        AvisarEtapa();
     }
 
     switch (DepoisDaCena)
@@ -753,6 +781,9 @@ bool APDSInimigo::Teleportar(AActor* OAlvo, float Distancia)
         }
         Combate->Recompor();
         Teleportou(MemoriaDoChefe, Cerebro);
+        // Dois sons iguais no mesmo instante viram um só mais alto: o de quem chega é mais grave.
+        SoltarFumaca(De, 1.f);
+        SoltarFumaca(GetActorLocation(), 0.8f);
         AoTeleportar.Broadcast(De, GetActorLocation());
         return true;
     }
