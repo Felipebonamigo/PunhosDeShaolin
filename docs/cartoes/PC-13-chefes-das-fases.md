@@ -88,4 +88,12 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
   Fúria de um jogador só (LT + RT), cenas da história entre as etapas.
 
 ## Diário
-(o PC escreve aqui)
+- **25/12/2026, noite, sem a Unreal (o PC estava com o Detonauto).** Só os corpos dos três chefes que faltavam, feitos e vistos no Blender;
+  nada entrou na Unreal.
+  - Grão-Presa (`vestir.py quem=presa`): couraça, ombreiras, lâminas nos punhos e máscara de fera em ferro, com quatro presas de osso.
+  - Gigante da Cisterna (`quem=gigante`): umas 200 pedras soltas, cada uma presa a um osso só, com limo por cima, costelas de osso e o
+    selo dos mestres aceso no peito.
+  - Feiticeiro (`quem=feiticeiro`): alto, túnica em farrapos até a canela, mantelete comprido e um leque de ossos atrás da cabeça.
+  - `Tools/montar-trajes.py` já conhece os três; a linha está em `docs/licencas.csv`.
+  - **Falta:** as animações dos golpes e das etapas, os efeitos e sons, a pedra e o raio, o corpo de sombra da etapa 1 do Feiticeiro, a
+    barra que muda de cor, a montagem do Golpe Conjunto; montar, testar e gravar.

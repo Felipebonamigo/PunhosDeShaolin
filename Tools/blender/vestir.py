@@ -8,7 +8,10 @@
 #   quem=garra    o assassino do clã, magro: mais curto, mais rasgado e com lâminas nos punhos;
 #   quem=bruto    o pesado: couraça e ombreiras de lamelas de ferro;
 #   quem=mestre   o Mestre Sombra, alto: barra inteira com debrum, ombreiras e a luz dos olhos na fresta;
-#   quem=arqueiro o que atira de longe: capuz claro, aljava nas costas, braçadeira e o arco na mão esquerda.
+#   quem=arqueiro o que atira de longe: capuz claro, aljava nas costas, braçadeira e o arco na mão esquerda;
+#   quem=presa    a Grão-Presa, chefe do bambuzal: couraça, ombreiras, lâminas nos punhos e a máscara de fera, com presas de osso;
+#   quem=feiticeiro  o mago da torre, alto e seco: túnica até a canela, em farrapos, um mantelete comprido e, nas costas, um leque de ossos;
+#   quem=gigante  o Gigante da Cisterna: não veste nada, é esculpido em pedras soltas e costelas de osso (sem as etapas de roupa).
 #   blender -b --factory-startup -t 5 -P Tools/blender/vestir.py -- [etapas] [chave=valor ...]
 # Etapas, nesta ordem, separadas por vírgula (sem nada, todas):
 #   calca, tunica, acessorios   as peças;
@@ -31,7 +34,7 @@ from alfaiate import *
 
 sys.path.insert(0, os.path.join(RAIZ, "Tools"))
 from mathutils import Quaternion
-from tintas_dos_trajes import FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
+from tintas_dos_trajes import FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, SUJEIRA, TINTAS
 
 TODAS = ["calca", "tunica", "acessorios", "malha", "ossos", "fotos", "saida"]
 PEDIDO = dict(quem="long", corpo="", tamanho="2048", poses="repouso,guarda,chute", lados="frente,quina,costas", amostras="24")
@@ -55,9 +58,13 @@ QUEM = {
     "bruto": dict(pasta="Bruto", traje="bruto", corpo="m_med_ovw", barra=0.62, manto=1.400, atras=0.010, rasga=1.0, a_mais=["couraca", "ombreiras"]),
     "mestre": dict(pasta="MestreSombra", traje="mestreSombra", corpo="m_tal_nrw", barra=0.52, manto=1.300, atras=0.110, rasga=0.0, a_mais=["ombreiras", "olhos"]),
     "arqueiro": dict(pasta="Arqueiro", traje="arqueiro", corpo="m_med_unw", barra=0.66, manto=1.350, atras=0.010, rasga=0.7, solto=0.8, a_mais=["arco"]),
+    "presa": dict(pasta="GraoPresa", traje="graoPresa", corpo="m_med_ovw", barra=0.60, manto=1.345, atras=0.060, rasga=1.2, a_mais=["couraca", "ombreiras", "laminas", "olhos", "mascara"]),
+    "feiticeiro": dict(pasta="Feiticeiro", traje="feiticeiro", corpo="m_tal_unw", barra=0.34, manto=1.180, atras=0.150, rasga=1.6, solto=0.9, a_mais=["olhos", "leque"]),
+    "gigante": dict(pasta="Gigante", traje="gigante", corpo="m_med_ovw", a_mais=["pedra"]),
 }
 MOLDE = QUEM[PEDIDO["quem"]]
 DO_CLA, NOME, TRAJE, A_MAIS = PEDIDO["quem"] not in ("long", "shen"), "SK_" + MOLDE["pasta"], MOLDE["traje"], MOLDE["a_mais"]
+ESCULPIDO = "pedra" in A_MAIS
 DE_ART = RAIZ + "/Art/%s/" % MOLDE["pasta"]
 # a pasta do que o tirar-monges.py escreveu; vazia quando se veste um dos corpos prontos
 EXPORTADO = "" if DO_CLA or PEDIDO["corpo"] == "prova" else PEDIDO["corpo"] + "/" if PEDIDO["corpo"] else DE_ART
@@ -807,6 +814,85 @@ def olhos():
     return [nova("Brilho", v, f)]
 
 
+def mascara():
+    """A máscara de fera da Grão-Presa, de ferro batido: o focinho com a boca rasgada, a testa franzida e quatro presas de osso.
+    Entre as duas chapas fica a fresta dos olhos. Tudo sai do pano do rosto, visto de frente."""
+    arv, feitas = arvore([O["Rosto"]], [0.0]), []
+
+    def rosto_em(x, z):
+        c = arv.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
+        return c.y if c is not None else J["head"][1] - 0.02
+
+    def chapa(nome, meia, baixo, alto, fora, nx=41, nz=25):
+        g = np.zeros((nz, nx, 3))
+        for i, h in enumerate(np.linspace(0, 1, nz)):
+            for j, u in enumerate(np.linspace(-1, 1, nx)):
+                x, z = u * meia(h), baixo(u) + (alto(u) - baixo(u)) * h
+                g[i, j] = x, rosto_em(x, z), z
+        for _ in range(4):                      # as voltas do pano não passam para o ferro
+            g[1:-1, :, 1] = (g[:-2, :, 1] + 2 * g[1:-1, :, 1] + g[2:, :, 1]) / 4
+        h, u = np.meshgrid(np.linspace(0, 1, nz), np.linspace(-1, 1, nx), indexing="ij")
+        g[..., 1] -= 0.009 + fora(u, h)
+        o = para_fora(nova(nome, g.reshape(-1, 3), aneis(g, fechado=False)))
+        return espessura(o, 0.0045)
+
+    def focinho(u, h):
+        monte = 0.046 * np.exp(-np.abs(u / 0.52) ** 3) * np.sin(np.pi * np.clip(0.16 + 0.80 * h, 0, 1)) ** 0.8
+        boca_ = h - (0.40 + 0.16 * u ** 2)      # a boca ri para cima nos cantos
+        rasgo = 0.016 * np.exp(-(boca_ / 0.055) ** 2) * (np.abs(u) < 0.86)
+        rugas_ = 0.0028 * np.sin(h * 34 - 5 * np.abs(u)) * np.clip((h - 0.62) / 0.15, 0, 1) * np.exp(-(u / 0.55) ** 2)
+        return monte - rasgo + rugas_
+    feitas.append(chapa("Mascara_focinho", lambda h: 0.050 + 0.022 * h ** 0.7, lambda u: Z(1.578) + 0.016 * u ** 2, lambda u: Z(1.676) + 0.006 * u ** 2, focinho))
+    feitas.append(chapa("Mascara_testa", lambda h: 0.071 - 0.012 * h, lambda u: Z(1.704) + 0.017 * np.abs(u), lambda u: Z(1.764) - 0.012 * u ** 2,
+                        lambda u, h: 0.013 * (1 - h) ** 1.5 * (0.6 + 0.4 * np.abs(u)) + 0.007 * np.exp(-(u / 0.16) ** 2), nz=15))
+    # as presas: as de baixo sobem por fora do focinho, as de cima descem no meio
+    v, f = [], []
+    for s in (1, -1):
+        for x, z, sobe, longo, raio in ((0.036, 1.606, 1, 0.062, 0.0080), (0.017, 1.632, -1, 0.030, 0.0050)):
+            u, h = x / 0.062, (z - 1.578) / 0.098
+            base, cortes = np.array([s * x, rosto_em(s * x, Z(z)) - 0.009 - float(focinho(u, h)) + 0.004, Z(z)]), []
+            for t in np.linspace(0, 1, 13):
+                a = 1.15 * t                    # nasce para a frente e se curva para a ponta
+                centro = base + longo * (np.array([0, -1, 0]) * (1 - np.cos(a) + 0.42 * t) * 0.55 + np.array([s * 0.22 * t, 0, sobe * np.sin(a)]))
+                r = raio * (1 - t) ** 0.7 + 0.0003
+                eixo = unidade(np.array([s * 0.2, -0.55 * (np.sin(a) + 0.42), sobe * np.cos(a)]))
+                de_lado = unidade(np.cross(eixo, [0, 1, 0]))
+                outro = np.cross(eixo, de_lado)
+                cortes.append([centro + r * (np.cos(b) * de_lado + np.sin(b) * outro) for b in np.linspace(0, 2 * np.pi, 10, endpoint=False)])
+            n, g = len(v), np.array(cortes)
+            v += list(g.reshape(-1, 3))
+            f += [tuple(i + n for i in q) for q in aneis(g)]
+    return feitas + [para_fora(nova("Presa", v, f))]
+
+
+def leque(por_baixo):
+    """Onze ossos compridos presos às costas do Feiticeiro, abertos em leque atrás da cabeça, e a trave que os segura."""
+    arv = arvore(por_baixo, [0.0] * len(por_baixo))
+    raiz = np.array(arv.ray_cast(Vector((0, 1, Z(1.430))), Vector((0, -1, 0)))[0]) + [0, 0.012, 0]
+    v, f, sorte = [], [], np.random.default_rng(23)
+
+    def vara_de_osso(linha, raios, voltas=9):
+        cortes = []
+        for a, p in enumerate(linha):
+            eixo = unidade(linha[min(a + 1, len(linha) - 1)] - linha[max(a - 1, 0)])
+            de_lado = unidade(np.cross(eixo, [0, 1, 0.05]))
+            outro = np.cross(eixo, de_lado)
+            cortes.append([p + raios[a] * (np.cos(b) * de_lado + np.sin(b) * outro) for b in np.linspace(0, 2 * np.pi, voltas, endpoint=False)])
+        n, g = len(v), np.array(cortes)
+        v.extend(g.reshape(-1, 3))
+        f.extend(tuple(i + n for i in q) for q in aneis(g))
+    t = np.linspace(0, 1, 18)
+    for k in range(-5, 6):
+        a, longo = math.radians(k * 15.5), (0.56 - 0.020 * abs(k)) * sorte.uniform(0.90, 1.06)
+        d, torto = np.array([math.sin(a), 0, math.cos(a)]), sorte.uniform(-0.02, 0.02)
+        linha = raiz + [0.016 * k, 0, 0] + d * (t * longo)[:, None] + np.outer(np.sin(np.pi * t) * 0.045 + t ** 2 * 0.030, [0, 1, 0]) + np.outer(np.sin(np.pi * t) * torto, [math.cos(a), 0, -math.sin(a)])
+        no_ = 0.0045 * np.exp(-((t - 0.05) / 0.05) ** 2) + 0.0030 * np.exp(-((t - 0.55) / 0.04) ** 2)       # as juntas do osso
+        vara_de_osso(linha, 0.0125 * (1 - t) ** 0.55 + 0.0010 + no_)
+    u = np.linspace(-1, 1, 15)
+    vara_de_osso(raiz + np.stack([u * 0.125, 0.010 - 0.012 * u ** 2, 0.022 * (1 - u ** 2)], 1), 0.0125 * (1 - 0.45 * u ** 4))
+    return [para_fora(nova("Leque", v, f))]
+
+
 # ── 4c. O Arqueiro: o arco, a flecha, a aljava e a braçadeira ──────────────────────────────────────────────
 # O arco e a flecha são da malha dele: o arco anda com a mão esquerda; a corda, onde a flecha encaixa, com o osso weapon_l, que
 # a animação puxa para trás (as pontas do arco vergam um tanto junto); e a flecha é do weapon_r: o entalhe fica no osso e a ponta,
@@ -969,6 +1055,10 @@ def acessorios():
             feitos += laminas()
         if "olhos" in A_MAIS:
             feitos += olhos()
+        if "leque" in A_MAIS:
+            feitos += leque([o for o in feitos if tipo(o) == "Capuz"])
+        if "mascara" in A_MAIS:
+            feitos += mascara()
         if "arco" in A_MAIS:
             feitos += arco() + bracadeira([o for o in feitos if o.name in ("Manga_l", "Bandagem_l")])
             feitos += aljava([O["Tunica"]] + [o for o in feitos if tipo(o) in ("Capuz", "Faixa")])
@@ -985,18 +1075,235 @@ def acessorios():
     guardar("acessorios", feitos)
 
 
+# ── 4d. O Gigante da Cisterna: pedra e osso ─────────────────────────────────────────────────────────────────
+# Quanto cada parte incha além do corpo (m) e o tamanho das pedras dela: ombro e antebraço de colosso, cabeça enterrada.
+INCHA = (("upperarm", 0.074, 0.105), ("lowerarm", 0.068, 0.095), ("hand", 0.034, 0.090), ("clavicle", 0.088, 0.125), ("spine", 0.046, 0.125), ("pelvis", 0.030, 0.120),
+         ("thigh", 0.030, 0.115), ("calf", 0.046, 0.100), ("foot", 0.030, 0.100), ("ball", 0.022, 0.100), ("neck", 0.020, 0.100), ("head", 0.012, 0.085))
+DEDO = (0.014, 0.060)
+
+
+def pedra(nome, pts, osso, sorte, chanfro=0.007):
+    """O casco de um punhado de pontos, com as quinas lascadas: uma pedra, que obedece a um osso só."""
+    bm = bmesh.new()
+    for p in pts + sorte.normal(0, 0.003, pts.shape):
+        bm.verts.new(p)
+    fora = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=list({g for g in fora["geom_interior"] + fora["geom_unused"] if isinstance(g, bmesh.types.BMVert)}), context="VERTS")
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(19), verts=bm.verts, edges=bm.edges)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=chanfro, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0008)
+    m = bpy.data.meshes.new(nome)
+    bm.to_mesh(m)
+    bm.free()
+    o = O.new(nome, m)
+    CENA.collection.objects.link(o)
+    return do_osso(para_fora(o), osso)
+
+
+def do_osso(o, osso):
+    a = o.data.attributes.new("osso", "INT", "POINT")
+    a.data.foreach_set("value", [osso] * len(o.data.vertices))
+    return o
+
+
+def esculpir():
+    sorte, corpo, V = np.random.default_rng(41), O["Corpo"], CORPO.leve.v.copy()
+    # a cabeça é pequena e afunda entre os ombros: é o que faz o resto parecer enorme
+    nuca, da_cabeca = J["head"], parte(P, "head")[:, None]
+    V = V * (1 - da_cabeca) + (nuca + (V - nuca) * 0.84 + [0, -0.020, -0.028]) * da_cabeca
+    por_pontos(corpo, V)
+
+    def H(z):
+        return nuca[2] + (Z(z) - nuca[2]) * 0.84 - 0.028
+    Q, G, _ = reunir(P, CORPO.nomes, CORPO.pais)
+    dono, n, I = Q.argmax(1), normais(corpo), {g: i for i, g in enumerate(G)}
+    pecas = []
+    for i, osso in enumerate(G):
+        dele = np.where(dono == i)[0]
+        if len(dele) < 6:
+            continue
+        incha, lado = next(((a, b) for c, a, b in INCHA if osso.startswith(c)), DEDO)
+        v = V[dele]
+        # as sementes ficam longe umas das outras; cada pedra junta os pontos mais perto da sua
+        sementes, longe = [int(sorte.integers(len(v)))], np.full(len(v), 9.0)
+        while len(sementes) < 40:
+            longe = np.minimum(longe, np.linalg.norm(v - v[sementes[-1]], axis=1))
+            if longe.max() < lado:
+                break
+            sementes.append(int(longe.argmax()))
+        perto = np.linalg.norm(v[:, None] - v[sementes][None], axis=2).argmin(1)
+        for k in range(len(sementes)):
+            q = dele[perto == k]
+            if len(q) < 4:
+                continue
+            alto = incha * sorte.uniform(0.70, 1.25)
+            pts = np.concatenate([V[q] + n[q] * alto, V[q] - n[q] * min(0.030, incha)])
+            meio = pts.mean(0)
+            pecas.append(pedra("Pedra_%s_%d" % (osso, k), meio + (pts - meio) * sorte.uniform(1.0, 1.10), i, sorte, 0.004 if incha == DEDO[0] else 0.008))
+    diz("%d pedras" % len(pecas))
+    miolo = nova("Miolo", V + n * 0.004, CORPO.leve.faces)
+    pecas.append(do_osso(miolo, -1))            # -1: segue os pesos do corpo
+    arv = arvore([o for o in pecas if o.name.startswith("Pedra_") and "spine" in o.name], [0.0] * sum(o.name.startswith("Pedra_") and "spine" in o.name for o in pecas))
+
+    def tubo(nome, linha, raios, voltas=8):
+        linha, cortes = np.array(linha), []
+        for a, p in enumerate(linha):
+            eixo = unidade(linha[min(a + 1, len(linha) - 1)] - linha[max(a - 1, 0)])
+            de_lado = unidade(np.cross(eixo, [0.13, 0.31, 0.94]))
+            outro = np.cross(eixo, de_lado)
+            cortes.append([p + raios[a] * (np.cos(b) * de_lado + np.sin(b) * outro) for b in np.linspace(0, 2 * np.pi, voltas, endpoint=False)])
+        g = np.array(cortes)
+        return para_fora(nova(nome, g.reshape(-1, 3), aneis(g)))
+    # a laje do selo, lisa, encravada no peito
+    meio_z, raio = Z(1.325), 0.056
+    frente = min(arv.ray_cast(Vector((x, -1, meio_z + z)), Vector((0, 1, 0)))[0].y for x in (-0.05, 0, 0.05) for z in (-0.05, 0, 0.05)) - 0.010
+    laje = [[r * math.cos(a) * 0.092, frente + dy + 0.16 * (z_ := r * math.sin(a) * 0.098), meio_z + z_] for a in np.linspace(0, 2 * np.pi, 9, endpoint=False)
+            for r, dy in ((1.0, 0.0), (1.12, 0.09))]
+    pecas.append(pedra("Pedra_laje", np.array(laje), I["spine_05"], np.random.default_rng(7), 0.006))
+    # as costelas de um bicho antigo, cravadas na pedra dos dois lados dela
+    for l, h in enumerate(alturas(1.205, 1.265, 1.325, 1.385)):
+        for s in (1, -1):
+            linha = []
+            for a in np.linspace(0.50, 1.50, 15):
+                d = np.array([s * math.sin(a), -math.cos(a), 0])
+                c = arv.ray_cast(Vector((*(d[:2] * 0.8), h - 0.055 * math.sin(a * 1.1) + 0.028 * l * (a > 9))), Vector(-d))[0]
+                if c is not None:
+                    linha.append(np.array(c))
+            linha = np.array(linha)             # passa por cima das pedras, sem cair nos vãos
+            fora = np.hypot(linha[:, 0], linha[:, 1])
+            alto = np.array([fora[max(0, i - 3):i + 4].max() for i in range(len(fora))]) + 0.004
+            linha[:, :2] *= (alto / fora)[:, None]
+            linha = suave(linha, 8)
+            pecas.append(do_osso(tubo("Costela_%d_%d" % (l, s), linha, 0.0170 * np.sin(np.linspace(0.45, 2.95, len(linha))) ** 0.6), I["spine_04"]))
+    # a cara: dois olhos no fundo da sombra da testa e uma mandíbula de dentes de osso
+    rosto_ = arvore([o for o in pecas if o.name.startswith("Pedra_head")] + [miolo], [0.0] * (1 + sum(o.name.startswith("Pedra_head") for o in pecas)))
+
+    def na_cara(x, z):
+        return np.array(rosto_.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0])
+    v, f = [], []
+    for s in (1, -1):
+        a, b = esfera(np.zeros(3), 1.0, 2)
+        f += [[i + len(v) for i in x] for x in b]
+        v += list(np.array(a) * [0.0125, 0.0080, 0.0070] + na_cara(0.029 * s, H(1.697)) + [0, 0.001, 0])
+    pecas.append(do_osso(nova("Olho", v, f), I["head"]))
+    testa = [na_cara(x, H(1.722)) + [0, dy, dz] for x in np.linspace(-0.064, 0.064, 9) for dy in (-0.026, 0.02) for dz in (-0.010 + 0.10 * abs(x), 0.030)]
+    pecas.append(pedra("Pedra_testa", np.array(testa), I["head"], sorte, 0.005))
+    for k, x in enumerate((-0.037, -0.021, -0.006, 0.012, 0.034)):
+        p = na_cara(x, H(1.622)) + [0, 0.003, 0]
+        alto = (0.030, 0.015, 0.018, 0.013, 0.024)[k]
+        pecas.append(do_osso(tubo("Dente_%d" % k, [p + [0, -0.004 * t, alto * (t - 0.5)] for t in np.linspace(0, 1, 6)], 0.0072 * (1 - np.linspace(0, 1, 6)) ** 0.6 + 0.0006), I["head"]))
+    # o selo dos mestres, aberto a cinzel no peito: um aro e três riscos, que ainda brilham
+    lisa = arvore([pecas[[o.name for o in pecas].index("Pedra_laje")]], [0.0])
+
+    def no_peito(x, z):
+        return np.array(lisa.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]) + [0, -0.002, 0]
+    aro = [no_peito(raio * math.cos(a), meio_z + raio * math.sin(a)) for a in np.linspace(0.35, 2 * np.pi - 0.1, 40)]
+    pecas.append(do_osso(tubo("Selo_aro", aro, [0.0042] * 40, 6), I["spine_05"]))
+    for k, (x0, z0, x1, z1) in enumerate(((-0.030, 0.014, 0.030, 0.020), (0.004, 0.036, -0.006, -0.036), (-0.024, -0.018, 0.022, -0.012))):
+        risco = [no_peito(x0 + (x1 - x0) * t, meio_z + z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 12)]
+        pecas.append(do_osso(tubo("Selo_%d" % k, risco, 0.0040 * np.sin(np.linspace(0.35, 2.8, 12)), 6), I["spine_05"]))
+    # uma malha só; a pedra e o osso abrem no mapa, o resto fica no canto liso
+    de = {"Pedra": "Pedra", "Costela": "Osso", "Dente": "Osso", "Miolo": "Miolo", "Olho": "Selo", "Selo": "Selo"}
+    tintas = {t: bpy.data.materials.new(t) for t in dict.fromkeys(de.values())}
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in pecas:
+        o.data.materials.clear()
+        o.data.materials.append(tintas[de[tipo(o)]])
+        o.data.uv_layers.new(name="UV")
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = pecas[0]
+    bpy.ops.object.join()
+    traje = pecas[0]
+    traje.name = "Traje"
+    m = traje.data
+    nomes = [x.name for x in m.materials]
+    for g in m.polygons:
+        g.hide = nomes[g.material_index] in ("Miolo", "Selo")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0015)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uv = np.empty(len(m.loops) * 2, np.float32)
+    m.uv_layers[0].data.foreach_get("uv", uv)
+    uv = 0.012 + uv.reshape(-1, 2) * 0.988
+    for g in m.polygons:
+        if g.hide:
+            uv[list(g.loop_indices)] = CANTO
+            g.hide = False
+    m.uv_layers[0].data.foreach_set("uv", uv.ravel())
+    for a in (*m.edges, *m.vertices):
+        a.hide = False
+    traje["metros"] = 1.0                       # não há fio de pano
+    O.remove(corpo)
+    diz("%d pontos, %d faces" % (len(m.vertices), len(m.polygons)))
+    guardar("malha", [traje])
+    assar_o_pano(traje, tintas)
+
+
+def pedra_para_assar(nome, m):
+    """A pedra da cisterna: manchas, rachas finas, a quina gasta e clara, e o limo que desce do alto de cada pedra."""
+    n = No(m)
+    onde = n.novo("TexCoord").outputs["Object"]
+    geo = n.novo("NewGeometry").outputs
+
+    def ruido(escala, detalhe=4.0, torce=0.0):
+        return n.novo("TexNoise", Vector=onde, Scale=escala, Detail=detalhe, Distortion=torce).outputs["Fac"]
+    racha = n.nt.nodes.new("ShaderNodeTexVoronoi")
+    racha.feature = "DISTANCE_TO_EDGE"
+    n.por(racha.inputs["Vector"], n.novo("VectorMath").outputs[0])
+    soma = racha.inputs["Vector"].links[0].from_node
+    n.por(soma.inputs[0], onde)
+    n.por(soma.inputs[1], n.novo("TexNoise", Vector=onde, Scale=14, Detail=3).outputs["Color"])
+    n.por(racha.inputs["Scale"], 9.0)
+    fenda = n.vezes(n.entre(racha.outputs["Distance"], 0.035, 0.0), n.entre(ruido(4, 2), 0.46, 0.60))
+    osso = nome == "Osso"
+    tom = n.mais(0.5, n.vezes(n.menos(ruido(7, 7, 0.4), 0.5), 0.9))
+    tom = n.mais(tom, n.vezes(n.menos(ruido(120, 4), 0.5), 0.45))
+    tom = n.mais(tom, n.vezes(n.entre(geo["Pointiness"], 0.52, 0.60), 0.22))
+    tom = n.menos(tom, n.vezes(fenda, 0.15 if osso else 0.40), prende=True)
+    para_cima = n.novo("SeparateXYZ", Vector=geo["Normal"]).outputs["Z"]
+    limo = n.vezes(n.entre(n.mais(para_cima, n.vezes(n.menos(ruido(11, 6), 0.5), 2.2)), 0.35, 1.0), 0.35 if osso else 1.0, prende=True)
+    n.novo("Emission", "Cores", Color=n.novo("CombineColor", Red=tom, Blue=limo).outputs[0])
+    alto = n.mais(n.vezes(ruido(22, 8, 0.3), 0.010), n.vezes(ruido(95, 5), 0.0030))
+    relevo = n.novo("Bump", Strength=0.45 if osso else 1.0, Distance=1.0, Height=n.menos(alto, n.vezes(fenda, 0.006)))
+    n.novo("BsdfPrincipled", "Pano", Roughness=0.8, Normal=relevo.outputs[0])
+    n.novo("OutputMaterial", "Saida")
+
+
+def ossos_da_pedra():
+    """Cada pedra é de um osso só; o miolo, que aparece entre elas, dobra como o corpo."""
+    traje, corpo = O["Traje"], O["Corpo"]
+    Q, G, dos_pais = reunir(P, CORPO.nomes, CORPO.pais)
+    quem = np.empty(len(traje.data.vertices), np.int32)
+    traje.data.attributes["osso"].data.foreach_get("value", quem)
+    q = np.zeros((len(quem), len(G)), np.float32)
+    duro = quem >= 0
+    q[np.where(duro)[0], quem[duro]] = 1
+    q[~duro] = poucos(mais_perto(pontos(traje)[~duro], V, triangulos(corpo), Q))
+    traje.vertex_groups.clear()
+    for j, n in enumerate(G):
+        dele = np.where(q[:, j] > 0)[0]
+        if len(dele):
+            g = traje.vertex_groups.new(name=n)
+            for i in dele:
+                g.add([int(i)], float(q[i, j]), "REPLACE")
+    traje["ossos"] = json.dumps({"nomes": G, "pais": dos_pais, "juntas": [J[n].tolist() for n in G]})
+    guardar("ossos", [traje])
+
+
 # ── 5. Uma malha só, o mapa e os desenhos do pano ─────────────────────────────────────────────────────────
 TINTA_DE = {"Tunica": "Tunica", "Manga": "Tunica", "Capuz": "Capuz", "Debrum": "Capuz", "Faixa": "Faixa", "Gola": "Vivo", "Vies": "Vivo", "Liga": "Vivo",
             "Calca": "Calca", "Perneira": "Tiras", "Bandagem": "Tiras", "Rosto": "Rosto", "Meia": "Tiras", "Sola": "Tiras", "Sapatilha": "Sapato",
             "Placa": "Placas", "Lamina": "Laminas", "Brilho": "Brilho", "Contas": "Contas", "Manto": "Manto",
             "Arco": "Madeira", "Haste": "Madeira", "Ponta": "Laminas", "Pena": "Penas", "Corda": "Penas", "Amarra": "Faixa", "Punho": "Couro",
-            "Aljava": "Couro", "Aro": "Couro", "Tira": "Couro", "Bracadeira": "Couro", "Laco": "Tiras"}
+            "Aljava": "Couro", "Aro": "Couro", "Tira": "Couro", "Bracadeira": "Couro", "Laco": "Tiras", "Mascara": "Mascara", "Presa": "Presas", "Leque": "Presas"}
 if TRAJE == "mestreSombra":             # nele o debrum é de bronze, como a gola
     TINTA_DE["Debrum"] = "Vivo"
 if TRAJE == "shenMontanha":             # a manga é da camisa, de outro pano que o da túnica
     TINTA_DE.update(Debrum="Vivo", Manga="Camisa")
 CANTO = (0.004, 0.004)                  # o canto do mapa que fica com a cor lisa: as contas, as luvas e o que não abre
-SEM_MAPA = ("Laminas", "Brilho", "Madeira", "Penas")     # liso ou de luz: não abrem (e as tiras compridas das lâminas travam quem abre)
+SEM_MAPA = ("Laminas", "Brilho", "Madeira", "Penas", "Mascara", "Presas")     # liso ou de luz: não abrem (e as tiras compridas das lâminas travam quem abre)
 
 
 def tipo(o):
@@ -1205,7 +1512,7 @@ def pano_para_assar(nome, m):
 def assar_o_pano(traje, tintas):
     lado = int(PEDIDO["tamanho"])
     for nome, m in tintas.items():
-        pano_para_assar(nome, m)
+        (pedra_para_assar if ESCULPIDO else pano_para_assar)(nome, m)
     CENA.render.engine, CENA.cycles.device, CENA.cycles.use_denoising = "CYCLES", "CPU", False
     CENA.render.bake.margin, CENA.render.bake.margin_type = 10, "ADJACENT_FACES"
     CENA.world = bpy.data.worlds.new("Sombra")
@@ -1321,9 +1628,12 @@ def ossos():
             q = mais_perto(meios, V, triangulos(pele_), Q) if "ombro" in n else mais_perto(meios, *da_tunica)
             q = sem(q, *(("thigh", "calf", "lowerarm") if "ombro" in n else ("upperarm", "lowerarm")))
             W[n] = np.repeat(q, 2 * CANTOS_DA_PLACA, 0)
-        elif tipo(pecas[n]) in ("Lamina", "Brilho"):
+        elif tipo(pecas[n]) in ("Lamina", "Brilho", "Mascara", "Presa"):
             W[n] = np.zeros_like(W[n])
-            W[n][:, I["head" if tipo(pecas[n]) == "Brilho" else "hand_" + n[-1]]] = 1
+            W[n][:, I["head" if tipo(pecas[n]) != "Lamina" else "hand_" + n[-1]]] = 1
+        elif tipo(pecas[n]) == "Leque":
+            W[n] = np.zeros_like(W[n])
+            W[n][:, I["spine_05"]] = 1
         elif tipo(pecas[n]) in ("Arco", "Punho", "Amarra", "Corda"):
             meio, sobe, _, _ = na_mao("l")
             u = (pontos(pecas[n]) - meio) @ sobe
@@ -1526,14 +1836,15 @@ def tirar(o, coberto, oque):
 
 def fotografar():
     """A roupa com os mapas e as tintas, como o material do jogo faz, em repouso e nas poses."""
-    traje, pele_ = O["Traje"], O["Corpo"]
+    traje, pele_ = O["Traje"], O.get("Corpo")
     mapas, relevo = (bpy.data.images.load(PASTA + "T_Traje_%s.png" % n) for n in ("Mapas", "Relevo"))
     for i in (mapas, relevo):
         i.colorspace_settings.name = "Non-Color"
-    pele_.data.materials.clear()
-    pele_.data.materials.append(bpy.data.materials.new("Luvas") if DO_CLA else material("Pele", (0.50, 0.29, 0.19), aspero=0.45))
-    if DO_CLA:
-        lisas(pele_)
+    if pele_:
+        pele_.data.materials.clear()
+        pele_.data.materials.append(bpy.data.materials.new("Luvas") if DO_CLA else material("Pele", (0.50, 0.29, 0.19), aspero=0.45))
+        if DO_CLA:
+            lisas(pele_)
     for nome, (cor, aspero, _) in TINTAS[TRAJE].items():
         n = No(bpy.data.materials[nome])
         t = n.novo("TexImage")
@@ -1545,7 +1856,7 @@ def fotografar():
         n.por(pano.inputs["Scale"], n.vezes(n.vezes(tom, 2.0), n.mais(n.vezes(sombra, 0.55), 0.45)))
         mistura = n.nt.nodes.new("ShaderNodeMix")
         mistura.data_type = "RGBA"
-        for i, v in ((0, n.vezes(poeira, QUANTA_POEIRA)), (6, pano.outputs[0]), (7, (*POEIRA, 1))):
+        for i, v in ((0, n.vezes(poeira, SUJEIRA.get(nome, (0, QUANTA_POEIRA))[1])), (6, pano.outputs[0]), (7, (*SUJEIRA.get(nome, (POEIRA,))[0], 1))):
             n.por(mistura.inputs[i], v)
         t = n.novo("TexImage")
         t.image = relevo
@@ -1564,7 +1875,7 @@ def fotografar():
     estudio(int(PEDIDO["amostras"]))
     E = json.loads(traje["ossos"])
     juntas, base = {n: np.array(q) for n, q in zip(E["nomes"], E["juntas"])}, {}
-    for o in [traje, pele_] + [o for o in O if tipo(o) == "Contas"]:
+    for o in [traje] + [pele_] * bool(pele_) + [o for o in O if tipo(o) == "Contas"]:
         base[o] = (pontos(o), pesos_de(o, E["nomes"]))
     for pose in PEDIDO["poses"].split(","):
         chao = 9.0
@@ -1701,9 +2012,9 @@ def saida():
     """Escreve a malha em partes, uma por material, em centímetros e nos eixos do Manny: X para a esquerda dele, Y para a
     frente, Z para cima. O SK_Long.bin traz, de cada parte, posições, normais e mapa (float), 8 ossos (byte) e 8 pesos
     (float) por ponto, e os triângulos (int); o SK_Long.json diz quantos são e o nome dos ossos."""
-    traje, pele_ = O["Traje"], O["Corpo"]
+    traje, pele_ = O["Traje"], O.get("Corpo")
     E, partes = json.loads(traje["ossos"]), []
-    if DO_CLA:
+    if DO_CLA and pele_:
         lisas(pele_)
     arquivo = open(PASTA + NOME + ".bin", "wb")
 
@@ -1725,7 +2036,7 @@ def saida():
             arquivo.write(np.ascontiguousarray(a, forma).tobytes())
         partes.append({"nome": nome, "pontos": len(v), "triangulos": len(tri)})
 
-    for o in [traje] + [o for o in O if tipo(o) == "Contas"] + [pele_]:
+    for o in [traje] + [o for o in O if tipo(o) == "Contas"] + [pele_] * bool(pele_):
         m = o.data
         m.calc_loop_triangles()
         cantos = np.array([t.loops[:] for t in m.loop_triangles])
@@ -1796,6 +2107,10 @@ PRECISA = dict(tunica=["calca"], acessorios=["calca", "tunica"], malha=["calca",
                ossos=["calca", "tunica", "acessorios", "malha"])
 if "arco" in A_MAIS:
     ossos_das_armas()
+if ESCULPIDO:
+    ETAPAS = [e for e in ETAPAS if e not in ("calca", "tunica", "acessorios")]
+    FAZER.update(malha=esculpir, ossos=ossos_da_pedra)
+    PRECISA.update(malha=[], ossos=["malha"])
 for etapa in [e for e in TODAS if e in ETAPAS]:
     # cada etapa começa com a cena limpa: só o corpo e o que as anteriores guardaram
     for o in list(O):

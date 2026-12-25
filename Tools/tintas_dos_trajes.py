@@ -62,9 +62,23 @@ TINTAS["arqueiro"] = outra("sombra", Tunica=(0.062, 0.067, 0.056), Capuz=(0.250,
                            Tiras=(0.170, 0.145, 0.110))
 TINTAS["arqueiro"].update(Couro=((0.092, 0.040, 0.018), 0.52, 0.0), Madeira=((0.060, 0.020, 0.010), 0.34, 0.0), Penas=((0.42, 0.37, 0.30), 0.80, 0.0),
                           Laminas=((0.50, 0.52, 0.55), 0.30, 0.0))
+# a Grão-Presa: pano cor de musgo, ferro escuro, a máscara de laca cor de sangue seco e as presas de osso
+TINTAS["graoPresa"] = outra("sombra", Tunica=(0.040, 0.052, 0.026), Capuz=(0.066, 0.050, 0.030), Rosto=(0.026, 0.024, 0.020), Faixa=(0.150, 0.075, 0.026),
+                            Calca=(0.036, 0.036, 0.024), Tiras=(0.120, 0.100, 0.070))
+TINTAS["graoPresa"].update(Placas=((0.085, 0.080, 0.072), 0.42, 0.0), Laminas=((0.50, 0.52, 0.55), 0.28, 0.0), Brilho=((0.0, 0.0, 0.0), 1.0, 0.0),
+                           Mascara=((0.085, 0.014, 0.010), 0.40, 0.0), Presas=((0.52, 0.44, 0.30), 0.42, 0.0))
+# o Feiticeiro: seda preta esverdeada que já foi rica, a faixa e os panos do rosto da cor de osso
+TINTAS["feiticeiro"] = outra("sombra", Tunica=(0.020, 0.034, 0.028), Capuz=(0.012, 0.018, 0.016), Rosto=(0.270, 0.235, 0.165), Faixa=(0.310, 0.255, 0.150),
+                             Vivo=(0.180, 0.125, 0.045), Calca=(0.018, 0.022, 0.019), Tiras=(0.230, 0.195, 0.135))
+TINTAS["feiticeiro"].update(Brilho=((0.0, 0.0, 0.0), 1.0, 0.0), Presas=((0.44, 0.37, 0.25), 0.50, 0.0))
+# o Gigante da Cisterna: pedra molhada, osso velho, o miolo escuro entre as pedras e o selo dos mestres aceso
+TINTAS["gigante"] = {"Pedra": ((0.130, 0.128, 0.120), 0.72, 0.0), "Osso": ((0.360, 0.300, 0.205), 0.60, 0.0), "Miolo": ((0.014, 0.014, 0.014), 0.90, 0.0),
+                     "Selo": ((0.0, 0.0, 0.0), 1.0, 0.0)}
+# o que gruda no lugar da poeira do Pátio, e quanto: o limo da cisterna
+SUJEIRA = {"Pedra": ((0.036, 0.052, 0.020), 0.75), "Osso": ((0.050, 0.055, 0.026), 0.60)}
 # quanto é metal cada parte dura, e a luz própria dos olhos do Mestre
 METAL = {"Laminas": 1.0, "Placas": 0.75}
-LUZES = {"Brilho": (9.0, 2.7, 0.35)}
-LISAS = ("Contas", "Luvas", "Couro", "Madeira", "Penas", *METAL, *LUZES)       # sem fio, sem pelo e sem terra
+LUZES = {"Brilho": (9.0, 2.7, 0.35), "Selo": (0.35, 3.2, 2.5)}
+LISAS = ("Contas", "Luvas", "Couro", "Madeira", "Penas", "Mascara", "Presas", "Pedra", "Osso", "Miolo", *METAL, *LUZES)       # sem fio, sem pelo e sem terra
 BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.55, 0.09, 0.04), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06),
-          "arqueiro": (0.22, 0.23, 0.13)}
+          "arqueiro": (0.22, 0.23, 0.13), "graoPresa": (0.20, 0.30, 0.10), "gigante": (0.08, 0.14, 0.15), "feiticeiro": (0.10, 0.34, 0.16)}

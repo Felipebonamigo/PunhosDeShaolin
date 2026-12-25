@@ -24,14 +24,15 @@ import unreal
 
 DO_08 = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/montar-pc08.py", encoding="utf-8").read()
 exec(DO_08.split("TEMPLO, ITENS, PATIO, FUNDO =")[0])
-from tintas_dos_trajes import BORDAS, FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, TINTAS
+from tintas_dos_trajes import BORDAS, FIO, LISAS, LUZES, METAL, POEIRA, QUANTA_POEIRA, SUJEIRA, TINTAS
 
 PERSONAGENS = "/Game/PunhosDeShaolin/Personagens"
 MATERIAL, AMOSTRA = unreal.MaterialProperty, unreal.MaterialSamplerType
 manny = carregar("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")
 esqueleto = manny.get_editor_property("skeleton")
 # quem se veste e o traje dele no tintas_dos_trajes.py; o corpo de cada um é o BP_<quem>
-TRAJES = {"Long": "longTemplo", "Shen": "shenMontanha", "Sombra": "sombra", "Garra": "garra", "Bruto": "bruto", "MestreSombra": "mestreSombra", "Arqueiro": "arqueiro"}
+TRAJES = {"Long": "longTemplo", "Shen": "shenMontanha", "Sombra": "sombra", "Garra": "garra", "Bruto": "bruto", "MestreSombra": "mestreSombra", "Arqueiro": "arqueiro",
+          "GraoPresa": "graoPresa", "Gigante": "gigante", "Feiticeiro": "feiticeiro"}
 SO_ESTES = re.search(r"-quem=([\w,]+)", unreal.SystemLibrary.get_command_line(), re.I)
 SO_TINTA = "-sotinta" in unreal.SystemLibrary.get_command_line().lower()        # refaz as cores e veste as malhas que já estão prontas
 FICHAS = {}
@@ -184,8 +185,11 @@ def pintar(quem):
             continue
         tinta_, aspereza, do_jogador = TINTAS[traje][parte]
         lisa = {"ForcaDaTrama": 0.0, "Pelo": 0.0, "QuantaPoeira": 0.0} if parte in LISAS else {}
+        suja = {"Poeira": SUJEIRA[parte][0]} if parte in SUJEIRA else {}
+        if suja:
+            lisa["QuantaPoeira"] = SUJEIRA[parte][1]
         prontos[parte] = instancia(quem, "MI_%s_%s" % (quem, parte), m_traje, texturas=DO_PANO[quem],
-                                   cores={"Cor": tinta_, "Borda": BORDAS.get(traje, (0, 0, 0)), "Luz": LUZES.get(parte, (0, 0, 0))},
+                                   cores=dict({"Cor": tinta_, "Borda": BORDAS.get(traje, (0, 0, 0)), "Luz": LUZES.get(parte, (0, 0, 0))}, **suja),
                                    numeros=dict({"Aspereza": aspereza, "Metal": METAL.get(parte, 0.0), "DoJogador": do_jogador,
                                                  "VoltasDaTrama": FICHAS[quem]["metros"] / (FIO * 8)}, **lisa))
     return prontos
@@ -310,7 +314,7 @@ def terminar(quem, sk, virou):
         raise RuntimeError("não fiz os níveis de detalhe do SK_" + quem)
     por_campos(sk, **{campo: manny.get_editor_property(campo) for campo in ("physics_asset", "post_process_anim_blueprint")})
     alto = sk.get_bounds().box_extent.z * 2
-    if not 165 < alto < 195:
+    if not 165 < alto < 215:                    # os ossos do Feiticeiro passam da cabeça
         raise RuntimeError("%s chegou com %.0f cm de altura" % (quem, alto))
     biblioteca.save_loaded_asset(sk)
     unreal.log_warning("[TRAJES] SK_%s: %d triângulos, %d níveis de detalhe, %.0f cm; o osso mais girado contra o Manny: %s, %.0f graus" % (
@@ -340,7 +344,7 @@ if PELES:
     biblioteca.save_loaded_asset(perfil)
     m_pele = material("M_Pele", de_pele, shading_model=unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE, subsurface_profile=perfil)
     m_olho = material("M_Olho", de_olho)
-SOLTAS = {"Long": (), "Shen": ("Faixa",)}      # as peças que cada corpo provisório tinha; as do clã são as três do montar-pc07.py
+SOLTAS = {"Long": (), "Shen": ("Faixa",), "Arqueiro": (), "GraoPresa": (), "Gigante": (), "Feiticeiro": ()}      # as peças que cada corpo provisório tinha; as do clã são as três do montar-pc07.py
 for quem in FICHAS:
     materiais = pintar(quem)
     for (dele, parte), (foto, poros) in PELES.items():
