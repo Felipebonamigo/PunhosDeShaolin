@@ -108,6 +108,22 @@ entrando com Start no meio da luta.
 - Pausa (Start de quem já está dentro).
 
 ## Diário
+**25/12/2026, na Unreal.** Montado, testado no editor e filmado (`docs/img/pc-10/quatro-na-mesma-tela.mp4`).
+- **Teste (`Tools/testar-pc10-no-play.py`), 0 falhas em cada parte:** `grupo` 21, `piso` 12, `entrada` 19, `teclado` 21.
+- **O que o jogo tinha de errado e foi corrigido:**
+  - os cinco inimigos iam todos no mesmo monge. Agora cada um escolhe o mais perto com um desconto de 4 m por inimigo que
+    já está em cima (`EscolherQuemAtacar`, no núcleo). As fichas de ataque continuam duas;
+  - o ponto de nascer de cada jogador saía sorteado: a engine o escolhia no `Login`, antes de saber de que jogador era o
+    controle, e guardava (`ShouldSpawnAtStartSpot`, no modo de luta);
+  - com o grupo espalhado, a câmera a 16 m via o vazio embaixo do piso, que acabava 2,4 m antes da borda da tela. O
+    `montar-pc10.py` põe mais duas fileiras de lajes na frente do Pátio.
+- **Câmera, sem ajuste:** 900 cm com o grupo junto, 1518 cm com ele espalhado por 13,8 m, e todos na tela.
+- **Quadros na onda maior, com o teto de 60:** média de 16,7 ms e 1% pior de 17,9 ms, gravando a tela. Falta medir sem teto.
+- **Diversão e visual, em uma linha:** com quatro, a luta se espalha pela arena e cada um tem a sua briga; a faixa na cor do
+  jogador deixa achar o seu monge num relance.
+- **Falta conferir:** no executável (só o editor foi jogado), com controles de verdade (a conta no Windows, o Start de cada
+  um, o controle desligado que pausa), a passagem de fase com os quatro (ainda só há uma fase) e a aprovação do Felipe.
+
 **25/12/2026, adiantado sem a Unreal** (o PC estava com o Detonauto). Nada disto foi compilado nem visto no jogo.
 - **Cor de cada jogador:** o lutador põe a cor do jogador no dado de cada peça do corpo (`CorDoJogador`, Custom Primitive
   Data) quando ganha controle, e de novo se a paleta de daltonismo muda. O `M_Pano` mistura essa cor ao pano o tanto que

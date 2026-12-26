@@ -9,7 +9,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc09-no-play.py", encoding="utf-8").read())
 CARTAO = "pc10"
-CONTROLES.update(grupo=4, entrada=4, teclado=0)
+CONTROLES.update(grupo=4, piso=4, entrada=4, teclado=0)
 ACOES["Entrar"] = unreal.load_asset(ENTRADA + "IA_Entrar")
 VISTO = unreal.SlateVisibility.HIT_TEST_INVISIBLE
 
@@ -65,6 +65,18 @@ def fora_da_tela(quem):
         if not all(p and 0 < p.x < t.x and 0 < p.y < t.y for p in pontos):
             fora.append(ator.get_name())
     return fora
+
+
+def fim_do_piso():
+    """(até onde a borda de baixo da tela enxerga o chão, até onde vai o piso), no lado da câmera, em cm."""
+    t = unreal.WidgetLayoutLibrary.get_viewport_size(mundo_do_jogo())
+    vista = []
+    for x in (1, t.x / 2, t.x - 1):
+        de, rumo = unreal.GameplayStatics.deproject_screen_to_world(controle(0), unreal.Vector2D(x, t.y - 1))
+        vista.append(de.y - rumo.y * de.z / rumo.z)
+    lajes = [a.static_mesh_component.get_world_location().y for a in do_mundo(unreal.StaticMeshActor)
+             if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name() == "SM_Lajes"]
+    return round(max(vista)), round(max(lajes)) + 200
 
 
 # ── Os quatro, desde o menu ───────────────────────────────────────────────────────────────────────────────
@@ -163,13 +175,34 @@ def quem_cai_volta():
     c = corpo(2)
     por_em((1500, 0), (1600, 0), (2500, 0), (1700, 0))
     yield from quadros(0.3)
-    e["long"] = c
+    e["long"], tinham = c, [e["diretor"].get_vidas(x) for x in corpos()]
     yield from morrer()
     e["long"] = corpo(0)
     yield from ate(lambda: combate(c).esta_vivo(), 4.0)
     meio = sum(onde(x).x for x in corpos() if x != c) / 3
     conferir("volta perto do grupo, que pode ter andado", combate(c).esta_vivo() and abs(onde(c).x - meio) < 300, (round(meio), round(onde(c).x)))
-    conferir("com uma vida a menos, só ele", [e["diretor"].get_vidas(x) for x in corpos()] == [3, 3, 2, 3], [e["diretor"].get_vidas(x) for x in corpos()])
+    ficaram = [e["diretor"].get_vidas(x) for x in corpos()]
+    conferir("com uma vida a menos, só ele", [a - b for a, b in zip(tinham, ficaram)] == [0, 0, 1, 0], (tinham, ficaram))
+
+
+def piso_ate_a_borda():
+    """Espalhados em cada trecho entre as ondas: a câmera recua ao máximo, e o piso tem de encher a tela."""
+    d = e["diretor"]
+    for tranca, trechos in ((1262, (1420,)), (2887, (2950, 3200)), (4637, (4750, 5180))):
+        por_em(*((tranca, y) for y in (-240, -80, 80, 240)))
+        yield from ate(d.esta_trancada, 3.0)
+        yield from quadros(4.0)
+        while d.esta_trancada():
+            for i in vivos():
+                i.destroy_actor()
+            yield from quadros(0.2)
+        for x in trechos:
+            por_em((x, 0), (x + 480, 0), (x + 930, 0), (x + 1380, 0))
+            yield from quadros(2.5)
+            vista, piso = fim_do_piso()
+            conferir("espalhados em %d, o piso passa da borda de baixo da tela" % x, vista < piso, (vista, piso))
+    foto("piso")
+    yield from quadros(0.3)
 
 
 # ── Um sozinho, e quem chega ──────────────────────────────────────────────────────────────────────────────
@@ -271,4 +304,4 @@ def dois_no_teclado():
         conferir("o Esc para a luta" if parada else "e o Esc a traz de volta", visto == parada, visto)
 
 
-PARTES = {"grupo": (lado_a_lado, onda_maior, camera_do_grupo, ninguem_foge, quem_cai_volta), "entrada": (no_meio_da_luta,), "teclado": (dois_no_teclado,)}
+PARTES = {"grupo": (lado_a_lado, onda_maior, camera_do_grupo, ninguem_foge, quem_cai_volta), "piso": (lado_a_lado, piso_ate_a_borda), "entrada": (no_meio_da_luta,), "teclado": (dois_no_teclado,)}

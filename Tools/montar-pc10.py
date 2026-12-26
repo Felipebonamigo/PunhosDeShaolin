@@ -1,11 +1,13 @@
 # PUNHOS DE SHAOLIN — monta os 4 monges na mesma tela (PC-10), depois do montar-pc09.py. Dentro do editor, sem janela:
 #   UnrealEditor-Cmd.exe PunhosDeShaolin.uproject -run=pythonscript -script=Tools/montar-pc10.py
 # Pode rodar de novo. Quem rodar de novo o 07, o 08 ou o 09 roda este em seguida: eles refazem o pano, o controle e o painel
-# do jogador sem o que está aqui.
+# do jogador sem o que está aqui, e o Pátio sem as lajes da frente.
 # Cria em Content/PunhosDeShaolin:
 #   Entrada/    IA_Entrar no IMC_DeFora (Start e Enter), e o teclado dividido: IMC_Setas, IMC_Wasd e as IA_Wasd_*
 #   Lutadores/  a túnica e a faixa do Long; o M_Pano passa a receber a cor de cada jogador
 #   Interface/  o convite "Aperte Start para entrar" no WBP_PainelDoJogador
+import random
+
 import unreal
 
 DO_08 = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/montar-pc08.py", encoding="utf-8").read()
@@ -125,5 +127,34 @@ painel = Tela.abrir("WBP_PainelDoJogador")
 if "Convite" not in painel.pecas():
     texto(painel, "Convite", raiz_de(painel), 18, 90, MARFIM, 94, 30)
     guardar(painel.bp)
+
+# ── 4. O piso até a borda da tela ────────────────────────────────────────────────────────────
+# Com o grupo espalhado a câmera recua a 16 m e enxerga além das lajes do Pátio, que acabam a 8 m do meio: mais duas
+# fileiras na frente, até depois da câmera, com a terra embaixo. Ninguém pisa nelas (a beira da luta fica antes).
+mundo = unreal.EditorLoadingAndSavingUtils.load_map(MAPAS + "/L_Fase1_Patio")
+atores = unreal.get_editor_subsystem(unreal.EditorActorSubsystem) or unreal.get_default_object(unreal.EditorActorSubsystem)
+postos = list(unreal.GameplayStatics.get_all_actors_of_class(mundo, unreal.StaticMeshActor))
+for velho in [a for a in postos if a.get_actor_label().startswith("Frente_")]:
+    atores.destroy_actor(velho)
+terra = next(m for m in (a.static_mesh_component.get_material(0) for a in postos if a.get_actor_label().startswith("Bloco_")) if m and "Terra" in m.get_name())
+
+
+def da_frente(nome, malha, onde, giro, escala=(1, 1, 1)):
+    a = atores.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*onde), unreal.Rotator(0, 0, giro))
+    a.set_actor_label("Frente_" + nome)
+    c = a.static_mesh_component
+    c.set_static_mesh(malha)
+    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    a.set_actor_scale3d(unreal.Vector(*escala))
+    return c
+
+
+lajes, sorte = next(c.static_mesh for c in (a.static_mesh_component for a in postos) if c.static_mesh and c.static_mesh.get_name() == "SM_Lajes"), random.Random(10)
+for i in range(24):
+    for j in range(2):
+        da_frente("%02d_%d" % (i, j), lajes, (-1000 + 400 * i, 1000 + 400 * j, 0), sorte.choice((0, 90, 180, 270)))
+da_frente("Terra", carregar("/Engine/BasicShapes/Cube"), (3600, 1200, -29), 0, (96, 8, 0.32)).set_material(0, terra)
+if not unreal.EditorLoadingAndSavingUtils.save_map(mundo, MAPAS + "/L_Fase1_Patio"):
+    raise RuntimeError("não consegui salvar o L_Fase1_Patio")
 
 unreal.log_warning("[PC-10] Quatro monges montados: teclado dividido, a cor de cada jogador e o convite.")

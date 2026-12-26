@@ -87,7 +87,7 @@ def tudo():
         corpo(n).teleport(unreal.Vector(x, (-160, 160, 60)[n], 100), unreal.Rotator(0, 0, 0))
         combate(corpo(n)).restaurar()
     yield from quadros(ASSENTAR)
-    log("ROTEIRO")
+    yield from abrir_com_som()
     comeco = agora()
     medida.append([])
     yield from quadros(1.0)
@@ -114,7 +114,8 @@ def tudo():
         andar(1.0, 1.0, 1.0, 1.0)
         yield
     log("aos %.1f s chega a onda do Mestre" % (agora() - comeco))
-    for _ in quadros(12.0):
+    for _ in quadros(36.0):
         lutar()
         yield
+    guardar_o_som()
     log("FIM em %.1f s: vidas %s, socorros %s" % (agora() - comeco, [d.get_vidas(c) for c in corpos()], socorros))

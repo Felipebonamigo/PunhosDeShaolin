@@ -2,6 +2,12 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 25/12/2026: PC-10 no PC, os quatro na mesma tela
+- Vídeo com som em `docs/img/pc-10/quatro-na-mesma-tela.mp4`: três monges na onda maior, o quarto entra com Start, o Mestre no fim.
+- Teste no jogo por script (editor): 73 conferências, 0 falhas. Corrigidos: o bando inteiro num monge só, o ponto de nascer
+  sorteado e o vazio embaixo do piso com a câmera afastada.
+- Falta: executável, controles de verdade e a aprovação. Próximo: PC-11, sangue e desmembramento.
+
 ## 25/12/2026: PC-09 no PC, o menu, a escolha do monge e o Shen em campo
 - Vídeo com som em `docs/img/pc-09/menu-e-escolha.mp4`. O jogo abre no menu (`L_Menu`), guarda o progresso e volta no "Continuar".
 - O Shen joga com o bastão, vestido, com 120 de vida e o andar dele. Testes no jogo por script: 141 conferências, 0 falhas.
