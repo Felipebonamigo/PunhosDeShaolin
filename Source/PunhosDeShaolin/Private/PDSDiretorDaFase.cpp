@@ -973,6 +973,30 @@ bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
     return false;
 }
 
+FVector APDSDiretorDaFase::DentroDaArena(const UObject* Contexto, const FVector& Ponto)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (!Mundo)
+    {
+        return Ponto;
+    }
+    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    {
+        if (It->EstaTrancada())
+        {
+            const float Eixo = It->NoEixo(Ponto);
+            const float Dentro = EixoNaArena(It->Estado, Eixo);
+            if (!FMath::IsNearlyEqual(Eixo, Dentro))
+            {
+                const FVector Trazido = It->NoMundo(Dentro, It->NoLado(Ponto));
+                return FVector(Trazido.X, Trazido.Y, Ponto.Z);
+            }
+            break;
+        }
+    }
+    return Ponto;
+}
+
 float APDSDiretorDaFase::GetChaoDoOlhar() const
 {
     // O chão de verdade embaixo do ponto olhado (o cenário pode subir e descer); sem nada, a altura do diretor.

@@ -343,7 +343,7 @@ def no_patio():
     e["ate"] = agora() + 400.0
     yield from quadros(1.0)
     postas = sorted(str(a.get_editor_property("id_da_armadilha")) for a in do_mundo(unreal.PDSArmadilhaDoCenario))
-    conferir("no Pátio: dois braseiros, o sino e a escadaria", postas == ["braseiro", "braseiro", "escadaria", "sino"], postas)
+    conferir("no Pátio: dois braseiros, o sino, as duas estacas e a escadaria", postas == ["braseiro", "braseiro", "escadaria", "estacas", "estacas", "sino"], postas)
     global X
     X = 700.0
     p = e["long"]

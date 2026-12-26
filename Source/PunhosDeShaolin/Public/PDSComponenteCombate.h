@@ -39,6 +39,7 @@
 
 class ACharacter;
 class APDSArmaNoChao;
+class APDSArmadilhaDoCenario;
 class APDSProjetil;
 class UAnimMontage;
 class UCameraShakeBase;
@@ -827,6 +828,13 @@ private:
     // O especial perto de um tonto, com chi para a finalização de chi: finaliza. Falso se não deu.
     bool TentarFinalizacaoDeChi();
     void AvancarFinalizacao(float DeltaTime);
+    // Finalização usando o cenário: a armadilha perto do alvo que tem linha com este Lugar (e a linha).
+    APDSArmadilhaDoCenario* AcharLugarDaFinalizacao(const UPDSComponenteCombate& Alvo, PDS::Regras::EComandoDeFinalizacao Comando,
+        const PDS::Regras::FFinalizacao*& Saida) const;
+    // Este tonto está perto de uma armadilha onde se finaliza (para a dica; quem escolhe é o monge, ao agarrar).
+    bool TemLugarParaFinalizar() const;
+    void ComecarNoLugar(UPDSComponenteCombate& Alvo, APDSArmadilhaDoCenario& Lugar);
+    void AvancarNoLugar();
     void LigarCameraLenta(bool bLigar);
     // Outro lutador ainda com o mundo lento (duas finalizações juntas no cooperativo): só o último volta o ritmo.
     bool OutroComCameraLenta() const;
@@ -898,6 +906,11 @@ private:
     bool bComRoteiro = false;
     bool bCameraLentaLigada = false;
     TWeakObjectPtr<UPDSComponenteCombate> AlvoDaFinalizacao;
+    // Finalização usando o cenário: de onde os dois saíram, onde param junto da armadilha e onde o alvo cai.
+    TWeakObjectPtr<APDSArmadilhaDoCenario> LugarDaFinalizacao;
+    FTransform EuNoComeco, EuNoLugar, EleNoComeco, EleNoLugar;
+    FVector PontoNoLugar = FVector::ZeroVector;
+    bool bSoltouNoLugar = false;
     // Em quem é finalizado: quem manda na morte é o roteiro de quem finaliza.
     bool bMorteNoRoteiro = false;
     PDS::Regras::ENatureza NaturezaDaFinalizacao = PDS::Regras::ENatureza::Pancada;

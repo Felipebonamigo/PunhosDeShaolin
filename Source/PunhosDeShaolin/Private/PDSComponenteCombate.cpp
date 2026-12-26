@@ -292,6 +292,10 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     else if (Novo == EPDSEstado::Tonto)
     {
         UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("inimigoTonto"));
+        if (TemLugarParaFinalizar())
+        {
+            UPDSInstanciaDoJogo::AvisarDicaPor(this, TEXT("tontoPertoDoCenario"));
+        }
         if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
         {
             Luta->AnunciarFixo(EPDSAnuncio::Finalize, GetOwner());

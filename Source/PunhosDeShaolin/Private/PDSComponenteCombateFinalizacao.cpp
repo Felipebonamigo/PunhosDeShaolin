@@ -8,12 +8,16 @@
 #include "Animation/AnimMontage.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
+#include "Components/CapsuleComponent.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "PDSArmadilhaDoCenario.h"
 #include "PDSComponenteSangue.h"
 #include "PDSComponenteSom.h"
 #include "PDSInimigo.h"
@@ -31,6 +35,24 @@ constexpr float DistanciaDoPar = 100.f;
 // O peso de cada golpe do roteiro: a tela treme mais quanto mais coisa sai junto (A Montanha que Cai leva tudo de uma vez).
 constexpr float TremorPorParte = 0.25f;
 constexpr float CongelaNaFinalizacao = 0.07f;
+// No cenário: a que distância do ponto o monge para (o par fica entre ele e a armadilha).
+constexpr float AfastamentoDoLugar = 235.f;
+constexpr float VisNoLugar = 0.75f;         // seno do ângulo com a câmera, no mínimo
+
+// O lugar de um lutador de pé neste ponto do plano: com o pé no chão que houver ali.
+FVector DePeEm(const AActor& Ator, const FVector& Onde)
+{
+    const ACharacter* Personagem = Cast<ACharacter>(&Ator);
+    const float Meia = Personagem && Personagem->GetCapsuleComponent() ? Personagem->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 90.f;
+    FHitResult Chao;
+    FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSLugar), false, &Ator);
+    if (Ator.GetWorld()->LineTraceSingleByObjectType(Chao, Onde + FVector(0.f, 0.f, Meia), Onde - FVector(0.f, 0.f, Meia + 120.f),
+            FCollisionObjectQueryParams(ECC_WorldStatic), Parametros))
+    {
+        return FVector(Onde.X, Onde.Y, Chao.ImpactPoint.Z + Meia + 2.f);
+    }
+    return Onde;
+}
 } // namespace
 
 bool UPDSComponenteCombate::RecarregarFinalizacoes()
@@ -109,7 +131,12 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
         }
     }
     const int ChiAgora = bChiInfinito ? ChiMaximo : Combo.Chi;
-    const FFinalizacao* Escolhida = EscolherFinalizacao(Finalizacoes, TCHAR_TO_UTF8(*Lutador.ToString()), Comando, ChiAgora, Alvo->bChefe);
+    const FFinalizacao* Escolhida = nullptr;
+    APDSArmadilhaDoCenario* Lugar = AcharLugarDaFinalizacao(*Alvo, Comando, Escolhida);
+    if (!Lugar)
+    {
+        Escolhida = EscolherFinalizacao(Finalizacoes, TCHAR_TO_UTF8(*Lutador.ToString()), Comando, ChiAgora, Alvo->bChefe);
+    }
     if (!Escolhida && Comando == EComandoDeFinalizacao::Especial)
     {
         return;
@@ -129,13 +156,18 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
     Alvo->AtualizarAtravessar();
     // As duas montagens são um par: o alvo fica a 1 m, de frente. Com varredura: perto de parede ou pilar ele para no
     // muro, e quem finaliza recua para manter o metro, em vez de o alvo entrar na parede ou cair da beirada.
-    if (AActor* AlvoAtor = Alvo->GetOwner())
+    LugarDaFinalizacao = Lugar;
+    if (Lugar)
+    {
+        ComecarNoLugar(*Alvo, *Lugar);
+    }
+    else if (AActor* AlvoAtor = Alvo->GetOwner())
     {
         const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
-        FVector Lugar = Dono->GetActorLocation() + Frente * DistanciaDoPar;
-        Lugar.Z = AlvoAtor->GetActorLocation().Z;
+        FVector NoMetro = Dono->GetActorLocation() + Frente * DistanciaDoPar;
+        NoMetro.Z = AlvoAtor->GetActorLocation().Z;
         FHitResult Batida;
-        AlvoAtor->SetActorLocation(Lugar, true, &Batida, ETeleportType::TeleportPhysics);
+        AlvoAtor->SetActorLocation(NoMetro, true, &Batida, ETeleportType::TeleportPhysics);
         if (Batida.bBlockingHit)
         {
             FVector Recuo = AlvoAtor->GetActorLocation() - Frente * DistanciaDoPar;
@@ -146,8 +178,14 @@ void UPDSComponenteCombate::Finalizar(UPDSComponenteCombate* Alvo, EComandoDeFin
         Alvo->Encarar(Dono);
     }
 
-    UAnimMontage* Minha = MontagemFinalizar;
+    // No cenário sem animação própria, o par é o do agarrão até soltar e o do arremesso depois (AvancarNoLugar).
+    UAnimMontage* Minha = Lugar ? nullptr : MontagemFinalizar.Get();
     UAnimMontage* DoAlvo = nullptr;
+    if (Lugar)
+    {
+        TocarUmaVez(MontagemAgarrar);
+        Alvo->TocarUmaVez(Alvo->MontagemAgarrado);
+    }
     if (Escolhida)
     {
         if (const TObjectPtr<UAnimMontage>* Achada = MontagensDasFinalizacoes.Find(FName(UTF8_TO_TCHAR(Escolhida->Id.c_str()))))
@@ -224,7 +262,9 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
     UPDSComponenteCombate* Alvo = AlvoDaFinalizacao.Get();
     int32 Levou = 0;        // o que o golpe deste instante tirou do alvo: partes e a vida
     bool bFinal = false;
-    for (const FEventoDaFinalizacao& Evento : AvancarRoteiro(Roteiro, DeltaTime))
+    const std::vector<FEventoDaFinalizacao> Eventos = AvancarRoteiro(Roteiro, DeltaTime);
+    AvancarNoLugar();
+    for (const FEventoDaFinalizacao& Evento : Eventos)
     {
         switch (Evento.Tipo)
         {
@@ -250,6 +290,10 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
             if (Alvo && Alvo->GetEstado() == EPDSEstado::Finalizado)
             {
                 Alvo->MorrerNaFinalizacao();
+                if (APDSArmadilhaDoCenario* Lugar = LugarDaFinalizacao.Get())
+                {
+                    Lugar->ReceberFinalizado(*Alvo->GetOwner());
+                }
             }
             break;
         case EEventoDaFinalizacao::ComecarLenta:
@@ -261,6 +305,7 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
         case EEventoDaFinalizacao::Fim:
             bComRoteiro = false;
             AlvoDaFinalizacao.Reset();
+            LugarDaFinalizacao.Reset();
             LigarCameraLenta(false);
             MudarEstado(EPDSEstado::Livre);
             AoTerminarFinalizacao.Broadcast();
@@ -281,6 +326,121 @@ void UPDSComponenteCombate::AvancarFinalizacao(float DeltaTime)
             }
         }
     }
+}
+
+// ── Usando o cenário ─────────────────────────────────────────────────────────────────────
+APDSArmadilhaDoCenario* UPDSComponenteCombate::AcharLugarDaFinalizacao(const UPDSComponenteCombate& Alvo, EComandoDeFinalizacao Comando,
+    const FFinalizacao*& Saida) const
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo || !Alvo.GetOwner() || Lado != EPDSLado::Jogador)
+    {
+        return nullptr;
+    }
+    const std::string Quem = TCHAR_TO_UTF8(*Lutador.ToString());
+    APDSArmadilhaDoCenario* Melhor = nullptr;
+    float MelhorDistancia = AlcanceDoLugar;
+    for (TActorIterator<APDSArmadilhaDoCenario> It(Mundo); It; ++It)
+    {
+        const FArmadilha* DadosDela = It->GetDados();
+        const float Distancia = It->DistanciaDaBeira(Alvo.GetOwner()->GetActorLocation());
+        const FFinalizacao* Linha = DadosDela && Distancia <= MelhorDistancia ? EscolherNoLugar(Finalizacoes, Quem, Comando, DadosDela->Id, Alvo.bChefe) : nullptr;
+        if (Linha)
+        {
+            Melhor = *It;
+            MelhorDistancia = Distancia;
+            Saida = Linha;
+        }
+    }
+    return Melhor;
+}
+
+bool UPDSComponenteCombate::TemLugarParaFinalizar() const
+{
+    if (!GetWorld() || !GetOwner() || bChefe)
+    {
+        return false;
+    }
+    for (TActorIterator<APDSArmadilhaDoCenario> It(GetWorld()); It; ++It)
+    {
+        const FArmadilha* DadosDela = It->GetDados();
+        if (DadosDela && It->DistanciaDaBeira(GetOwner()->GetActorLocation()) <= AlcanceDoLugar
+            && EscolherNoLugar(Finalizacoes, "todos", EComandoDeFinalizacao::Agarrar, DadosDela->Id, false))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void UPDSComponenteCombate::ComecarNoLugar(UPDSComponenteCombate& Alvo, APDSArmadilhaDoCenario& Lugar)
+{
+    AActor* Dono = GetOwner();
+    AActor* Outro = Alvo.GetOwner();
+    PontoNoLugar = Lugar.GetActorTransform().TransformPosition(Lugar.PontoDaFinalizacao);
+    // O monge para do lado de onde os dois vieram: a armadilha da beira tem a mata atrás.
+    FVector Para = PontoNoLugar - (Dono->GetActorLocation() + Outro->GetActorLocation()) * 0.5f;
+    Para = Para.GetSafeNormal2D();
+    if (Para.IsNearlyZero())
+    {
+        Para = Dono->GetActorForwardVector().GetSafeNormal2D();
+    }
+    // Quem finaliza de costas para a câmera tapa tudo: na beira do cenário, os dois chegam de viés.
+    if (const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0))
+    {
+        const FRotator Olhar(0.f, Camera->GetCameraRotation().Yaw, 0.f);
+        const FVector Fundo = Olhar.Vector();
+        const FVector Direita = FRotationMatrix(Olhar).GetUnitAxis(EAxis::Y);
+        const float DeLado = FVector::DotProduct(Para, Direita);
+        if (FMath::Abs(DeLado) < VisNoLugar)
+        {
+            const float Sentido = FVector::DotProduct(Para, Fundo) < 0.f ? -1.f : 1.f;
+            Para = Direita * (DeLado < 0.f ? -VisNoLugar : VisNoLugar) + Fundo * Sentido * FMath::Sqrt(1.f - VisNoLugar * VisNoLugar);
+        }
+    }
+    const FVector Meu(PontoNoLugar.X - Para.X * AfastamentoDoLugar, PontoNoLugar.Y - Para.Y * AfastamentoDoLugar, Dono->GetActorLocation().Z);
+    const FVector Dele(Meu.X + Para.X * DistanciaDoAgarrao, Meu.Y + Para.Y * DistanciaDoAgarrao, Outro->GetActorLocation().Z);
+    EuNoComeco = Dono->GetActorTransform();
+    EleNoComeco = Outro->GetActorTransform();
+    EuNoLugar = FTransform(FRotator(0.f, Para.Rotation().Yaw, 0.f), DePeEm(*Dono, Meu));
+    EleNoLugar = FTransform(FRotator(0.f, Para.Rotation().Yaw + 180.f, 0.f), DePeEm(*Outro, Dele));
+    bSoltouNoLugar = false;
+    // Quem é levado não anda nem cai por conta própria.
+    if (UCharacterMovementComponent* Movimento = Alvo.GetMovimento())
+    {
+        Movimento->DisableMovement();
+    }
+}
+
+void UPDSComponenteCombate::AvancarNoLugar()
+{
+    AActor* Dono = GetOwner();
+    UPDSComponenteCombate* Alvo = AlvoDaFinalizacao.Get();
+    AActor* Outro = Alvo ? Alvo->GetOwner() : nullptr;
+    if (!LugarDaFinalizacao.IsValid() || !Dono || !Outro || Alvo->Estado != EPDSEstado::Finalizado)
+    {
+        return;
+    }
+    const FPassoNoLugar Passo = PassoNoLugar(Roteiro.Finalizacao, Roteiro.Tempo);
+    if (Passo.Arrasto < 1.f || !bSoltouNoLugar)
+    {
+        const FVector Eu = FMath::Lerp(EuNoComeco.GetLocation(), EuNoLugar.GetLocation(), Passo.Arrasto);
+        Dono->SetActorLocationAndRotation(DePeEm(*Dono, Eu), FQuat::Slerp(EuNoComeco.GetRotation(), EuNoLugar.GetRotation(), Passo.Arrasto));
+    }
+    if (Passo.Voo <= 0.f)
+    {
+        const FVector Ele = FMath::Lerp(EleNoComeco.GetLocation(), EleNoLugar.GetLocation(), Passo.Arrasto);
+        Outro->SetActorLocationAndRotation(DePeEm(*Outro, Ele), FQuat::Slerp(EleNoComeco.GetRotation(), EleNoLugar.GetRotation(), Passo.Arrasto));
+        return;
+    }
+    if (!bSoltouNoLugar)
+    {
+        bSoltouNoLugar = true;
+        TocarUmaVez(MontagemArremessar);
+        Alvo->TocarUmaVez(Alvo->MontagemArremessado);
+    }
+    const FVector NoAr = FMath::Lerp(EleNoLugar.GetLocation(), PontoNoLugar, Passo.Voo) + FVector(0.f, 0.f, Passo.Altura);
+    Outro->SetActorLocationAndRotation(NoAr, FRotator(LugarDaFinalizacao->DeitaNaFinalizacao * Passo.Voo, EleNoLugar.Rotator().Yaw, 0.f));
 }
 
 void UPDSComponenteCombate::LigarCameraLenta(bool bLigar)

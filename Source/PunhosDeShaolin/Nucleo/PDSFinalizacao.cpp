@@ -91,6 +91,9 @@ std::vector<FFinalizacao> LerFinalizacoes(const std::string& Csv, std::vector<st
             else if (Coluna == "Pontos") { Ok = LerNumeroDoCsv(V, Numero) && Ok; F.Pontos = static_cast<int>(Numero); }
             else if (Coluna == "LentaEm") Ok = LerNumeroDoCsv(V, F.LentaEm) && Ok;
             else if (Coluna == "LentaPor") Ok = LerNumeroDoCsv(V, F.LentaPor) && Ok;
+            else if (Coluna == "Lugar") F.Lugar = V;
+            else if (Coluna == "Chega") Ok = LerNumeroDoCsv(V, F.Chega) && Ok;
+            else if (Coluna == "Solta") Ok = LerNumeroDoCsv(V, F.Solta) && Ok;
             else if (Coluna == "NoChefe") Ok = LerBooleanoDoCsv(V, F.NoChefe) && Ok;
         }
         std::stable_sort(F.Cortes.begin(), F.Cortes.end(),
@@ -100,6 +103,8 @@ std::vector<FFinalizacao> LerFinalizacoes(const std::string& Csv, std::vector<st
         if (Ok && !F.Cortes.empty() && F.Cortes.back().Tempo > F.Morte) { Ok = false; Problema = "corte depois da morte"; }
         if (Ok && F.LentaPor > 0.f && F.LentaEm + F.LentaPor > F.Duracao) { Ok = false; Problema = "câmera lenta passa do fim"; }
         if (Ok && (F.Comando == EComandoDeFinalizacao::Especial) != (F.Chi > 0)) { Ok = false; Problema = "só a do especial custa chi"; }
+        if (Ok && !F.Lugar.empty() && (F.Chega <= 0.f || F.Solta < F.Chega || F.Morte <= F.Solta)) { Ok = false; Problema = "no lugar: chega, solta e morte, nesta ordem"; }
+        if (Ok && !F.Lugar.empty() && F.Comando != EComandoDeFinalizacao::Agarrar) { Ok = false; Problema = "a do lugar é no botão de agarrar"; }
         if (!Ok)
         {
             Erros.push_back("linha " + std::to_string(Linha.Numero) + ": " + (Problema.empty() ? std::string("número ilegível") : Problema));
@@ -125,7 +130,7 @@ const FFinalizacao* EscolherFinalizacao(const std::vector<FFinalizacao>& Todas, 
     auto Achar = [&](EComandoDeFinalizacao C) -> const FFinalizacao*
     {
         for (const FFinalizacao& F : Todas)
-            if (MesmoId(F.Lutador, Lutador) && F.Comando == C && (!AlvoChefe || F.NoChefe)) return &F;
+            if (F.Lugar.empty() && MesmoId(F.Lutador, Lutador) && F.Comando == C && (!AlvoChefe || F.NoChefe)) return &F;
         return nullptr;
     };
     if (Comando == EComandoDeFinalizacao::Especial)
@@ -135,6 +140,31 @@ const FFinalizacao* EscolherFinalizacao(const std::vector<FFinalizacao>& Todas, 
     }
     if (const FFinalizacao* F = Achar(Comando)) return F;
     return Achar(EComandoDeFinalizacao::Agarrar);
+}
+
+const FFinalizacao* EscolherNoLugar(const std::vector<FFinalizacao>& Todas, const std::string& Lutador,
+                                    EComandoDeFinalizacao Comando, const std::string& Lugar, bool AlvoChefe)
+{
+    if (Lugar.empty() || (Comando != EComandoDeFinalizacao::Agarrar && Comando != EComandoDeFinalizacao::Frente)) return nullptr;
+    const FFinalizacao* DeTodos = nullptr;
+    for (const FFinalizacao& F : Todas)
+    {
+        if (!MesmoId(F.Lugar, Lugar) || (AlvoChefe && !F.NoChefe)) continue;
+        if (MesmoId(F.Lutador, Lutador)) return &F;
+        if (!DeTodos && F.Lutador == "todos") DeTodos = &F;
+    }
+    return DeTodos;
+}
+
+FPassoNoLugar PassoNoLugar(const FFinalizacao& F, float Tempo)
+{
+    FPassoNoLugar Passo;
+    const float T = F.Chega > 0.f ? std::min(1.f, std::max(0.f, Tempo / F.Chega)) : 1.f;
+    Passo.Arrasto = T * T * (3.f - 2.f * T);
+    const float Voo = F.Morte > F.Solta ? (Tempo - F.Solta) / (F.Morte - F.Solta) : 1.f;
+    Passo.Voo = std::min(1.f, std::max(0.f, Voo));
+    Passo.Altura = 4.f * AlturaDoVooNoLugar * Passo.Voo * (1.f - Passo.Voo);
+    return Passo;
 }
 
 int FinalizouCom(FCombo& Combo, int PontosDoInimigo, const FFinalizacao& Finalizacao)

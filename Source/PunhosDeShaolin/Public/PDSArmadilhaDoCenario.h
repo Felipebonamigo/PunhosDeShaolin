@@ -56,6 +56,26 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (MakeEditWidget = "true"))
     FVector PontoDeVolta = FVector::ZeroVector;
 
+    // Finalização usando o cenário (Nucleo/PDSFinalizacao.h, coluna Lugar): onde a barriga de quem é jogado para,
+    // relativo à armadilha.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Finalização", meta = (MakeEditWidget = "true"))
+    FVector PontoDaFinalizacao = FVector::ZeroVector;
+
+    // Quanto quem é jogado deita de costas no voo (graus).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Finalização", meta = (ClampMin = "0", ClampMax = "90"))
+    float DeitaNaFinalizacao = 60.f;
+
+    // O corpo fica preso nela pelo peito (estacas, espetos), em vez de cair ao lado.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Finalização")
+    bool bSeguraOCorpo = false;
+
+    // cm no plano deste ponto até a beira da caixa (0 dentro dela).
+    float DistanciaDaBeira(const FVector& Onde) const;
+    // A linha da tabela dela, ou nulo se não há (ou se já quebrou).
+    const PDS::Regras::FArmadilha* GetDados() const { return bTemDados && !bQuebrada ? &Dados : nullptr; }
+    // Morreu jogado nela por uma finalização: a faísca, o som, a badalada e o corpo no lugar. Sem golpe: já morreu.
+    void ReceberFinalizado(AActor& Vitima);
+
     // Troncos: de onde o tronco sai e aonde chega (relativo à armadilha), e o raio de quem ele atropela.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Troncos", meta = (MakeEditWidget = "true"))
     FVector InicioDoTronco = FVector(-400.f, 0.f, 60.f);

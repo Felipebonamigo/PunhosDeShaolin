@@ -34,8 +34,7 @@ def tocar_andando(nota):
 
 def aquecer_o_sangue():
     """Pelo editor, o material de uma mancha só carrega quando ela aparece: a primeira saía verde. No executável já vai pronto."""
-    for nome in ("C:/Program",
-                 "Files/Git/Game/PunhosDeShaolin/Efeitos/M_Sangue_Gota",
+    for nome in ("/Game/PunhosDeShaolin/Efeitos/M_Sangue_Gota",
                  "/Game/PunhosDeShaolin/Efeitos/M_Sangue_Nevoa",
                  "/Game/PunhosDeShaolin/Efeitos/M_Sangue_Poca",
                  "/Game/PunhosDeShaolin/Efeitos/M_Sangue_Respingo"):

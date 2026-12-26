@@ -64,6 +64,8 @@ Regras já portadas do protótipo e testadas em `Source/PunhosDeShaolin/Nucleo/P
   no fim da fase (`Nucleo/PDSEstilo.*`).
 - **Chi:** +4 por acerto de punho ou arma, até 100; projétil e arremesso não enchem.
 - **Finalização:** ao levantar com até 22% da vida (chefe: 10%), o inimigo fica tonto por 3 s.
+- **Finalização no cenário:** com o tonto a até 3,3 m das estacas, do braseiro, do sino, das raízes ou dos espetos, agarrar (parado ou para a
+  frente) o joga ali, com uma finalização própria do lugar (`Data/Finalizacoes.csv`, coluna `Lugar`). Não vale em chefe.
 - **Fichas de ataque:** no máximo 2 inimigos atacando ao mesmo tempo.
 - **Dificuldade:** muda só a vida e o dano dos inimigos (fácil 0,7/0,65, normal 1/1, difícil 1,3/1,4).
 

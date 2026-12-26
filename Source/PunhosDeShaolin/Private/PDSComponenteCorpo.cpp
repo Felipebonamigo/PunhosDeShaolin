@@ -11,6 +11,7 @@
 #include "Components/MeshComponent.h"
 #include "MotionWarpingComponent.h"
 #include "NiagaraComponent.h"
+#include "PhysicsEngine/PhysicsHandleComponent.h"
 #include "PDSComponenteCombate.h"
 #include "PDSPisao.h"
 #include "PunhosDeShaolin.h"
@@ -399,6 +400,28 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
     }
     TempoSolto = 0.f;
     SetComponentTickEnabled(true);
+}
+
+void UPDSComponenteCorpo::SoltarNoLugar(bool bPreso)
+{
+    USkeletalMeshComponent* Malha = GetMalha();
+    if (!bBonecoDePanoNaMorte || bSolto || !Malha || !Malha->GetPhysicsAsset())
+    {
+        return;
+    }
+    bSoltarPendente = false;
+    FReacaoDoCorpo Parado;
+    Parado.CaiReto = true;
+    Soltar(Parado);
+    if (bPreso)
+    {
+        // O peito fica parado onde entrou; a cabeça, os braços e as pernas pendem dele.
+        // (Tirar só o peito da física não serve: ele seguiria a malha, que segue o quadril, e tudo escorregava junto.)
+        UPhysicsHandleComponent* Mao = NewObject<UPhysicsHandleComponent>(GetOwner());
+        Mao->bSoftLinearConstraint = false;
+        Mao->RegisterComponent();
+        Mao->GrabComponentAtLocation(Malha, OssoDoPeito, Malha->GetBoneLocation(OssoDoPeito));
+    }
 }
 
 void UPDSComponenteCorpo::Desfazer()

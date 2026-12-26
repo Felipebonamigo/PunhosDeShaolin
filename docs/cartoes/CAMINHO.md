@@ -3,7 +3,7 @@
 Gerado por `Tools/conferir-cartoes.py` a partir da linha "Depende de" e do teto de tempo de cada cartão.
 Não editar à mão: mude os cartões e gere de novo (o CI confere que está em dia).
 
-- 103 cartões; somando os tetos, **429 h 15** de PC. O teto é o máximo, não a previsão.
+- 104 cartões; somando os tetos, **432 h 15** de PC. O teto é o máximo, não a previsão.
 - Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.
 
 ## Até o canto bonito (etapa 1 do plano de produção)
@@ -131,7 +131,7 @@ da fatia vertical, depois o de menor número.
 | 80 | [PC-79](PC-79-desenhos-nas-opcoes.md) | o desenho dos botões na tela de trocar os botões | PC-35, PC-74 | 1 h | 254 h 45 | nuvem pronta (C++ escrito, não compilado) |
 | 81 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 255 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 82 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 256 h 15 | nuvem pronta (C++ escrito, não compilado) |
-| 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | o Bambuzal da Névoa em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | a fazer (só mapa, sem C++ novo) |
+| 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | o Bambuzal da Névoa em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | em andamento (mapa pronto; faltam as lutas inteiras, os quatro e o vídeo) |
 | 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | a Cisterna dos Selos em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | a fazer (só mapa, sem C++ novo) |
 | 85 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 268 h 15 | a fazer (só mapa, sem C++ novo) |
 | 86 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 271 h 15 | nuvem pronta (C++ escrito, não compilado) |
@@ -152,3 +152,4 @@ da fatia vertical, depois o de menor número.
 | 101 | [PC-101](PC-101-caminho-da-nevoa.md) | o puzzle do Bambuzal, o caminho da névoa | PC-83, PC-99 | 5 h | 375 h 15 | a fazer |
 | 102 | [PC-102](PC-102-lian.md) | Lian, água e gelo | PC-83, PC-84, PC-85, PC-97, PC-98 | 24 h | 399 h 15 | a fazer |
 | 103 | [PC-103](PC-103-vila-do-rio-parado.md) | a Vila do Rio Parado | PC-100, PC-102 | 30 h | 429 h 15 | a fazer |
+| 104 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | finalizar usando o cenário | PC-12, PC-16 | 3 h | 432 h 15 | em andamento |

@@ -520,6 +520,8 @@ public:
     // dos monges e a direita da tela do cerco seguem este, para não girar junto com a câmera de cinema. Falso sem
     // diretor com a câmera do grupo no mapa.
     static bool GiroDoTrilho(const UObject* Contexto, float& Yaw);
+    // Este ponto, trazido para dentro da arena trancada, no mesmo lado do caminho. Sem diretor ou sem arena, ele mesmo.
+    static FVector DentroDaArena(const UObject* Contexto, const FVector& Ponto);
 private:
     void Desenhar() const;
     static int32 IndiceDoJogador(const APDSLutador* Jogador);

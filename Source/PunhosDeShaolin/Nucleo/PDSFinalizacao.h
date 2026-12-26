@@ -4,6 +4,9 @@
 // (a de sempre), agarrar segurando para a frente, agarrar segurando para trás, e o especial (gasta chi). Cada uma é
 // um roteiro no tempo: quando cada parte sai, quando ele morre, quando a câmera fica lenta. Nomes e formas são nossos
 // (regra de originalidade em CLAUDE.md).
+//
+// Usando o cenário (pedido do Felipe, 26/12/2026): com o tonto perto de uma armadilha que tenha linha com `Lugar`, o
+// mesmo botão, parado ou para a frente, o arrasta até ela e o joga nela. Para trás e a de chi seguem as do monge.
 #pragma once
 
 #include "PDSRegras.h"
@@ -42,6 +45,9 @@ struct FFinalizacao
     float LentaPor = 0;         // e dura (0 = sem)
     bool NoChefe = false;       // pode ser feita num chefe
     std::string Descricao;      // a linha da lista de golpes da pausa
+    std::string Lugar;          // a armadilha (Data/Armadilhas.csv) que ela usa; vazio: não usa o cenário
+    float Chega = 0;            // no lugar: s até os dois chegarem perto dele
+    float Solta = 0;            // no lugar: s até ele sair da mão; cai no lugar na hora da Morte
 };
 
 // Lê Data/Finalizacoes.csv. Cortes: "0.7:bracoDireito 1.9:cabeca". Linha com erro não entra.
@@ -57,6 +63,21 @@ EComandoDeFinalizacao ComandoPelaMira(float MiraParaOAlvo, float ForcaDaMira, bo
 // agarrar). Especial sem chi bastante (ou sem finalização de especial) devolve nulo: é o especial comum.
 const FFinalizacao* EscolherFinalizacao(const std::vector<FFinalizacao>& Todas, const std::string& Lutador,
                                         EComandoDeFinalizacao Comando, int Chi, bool AlvoChefe);
+
+// A que usa o cenário: a linha deste Lugar, do lutador ou de "todos". Nulo: vale a do monge (EscolherFinalizacao).
+constexpr float AlcanceDoLugar = 330.f;     // cm do tonto até a beira da armadilha
+const FFinalizacao* EscolherNoLugar(const std::vector<FFinalizacao>& Todas, const std::string& Lutador,
+                                    EComandoDeFinalizacao Comando, const std::string& Lugar, bool AlvoChefe);
+
+// Onde os dois estão a esta altura da finalização no cenário.
+struct FPassoNoLugar
+{
+    float Arrasto = 0;          // de 0 (onde começou) a 1 (junto da armadilha), macio
+    float Voo = 0;              // do que é jogado: de 0 (na mão) a 1 (no lugar)
+    float Altura = 0;           // cm a mais no meio do voo
+};
+constexpr float AlturaDoVooNoLugar = 55.f;
+FPassoNoLugar PassoNoLugar(const FFinalizacao& Finalizacao, float Tempo);
 
 // Pontos e chi: 500 + 2× o inimigo + os da finalização. A de chi gasta o custo e não devolve chi; as outras enchem
 // o chi como antes.

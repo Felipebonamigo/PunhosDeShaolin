@@ -94,6 +94,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Corpo")
     bool EstaSolto() const { return bSolto; }
 
+    // O morto de uma finalização usando o cenário: cai solto ali, ou fica preso pelo peito onde está (as estacas).
+    void SoltarNoLugar(bool bPreso);
+
     // O morto se desfaz em TempoDeDesfazer (Nucleo/PDSCorpo.h) e some; sem ParametroDeSumir, some já. Quem chama é
     // o subsistema da luta, quando há mortos demais na tela.
     void Desfazer();

@@ -17,7 +17,7 @@ exec(DO_09.split("import unreal\n", 1)[1].split("TEMPLO, PATIO =")[0])       # a
 for velho in ("NS_RastroDeFogo", "NS_GarraDeFogo", "NS_BrasaNaPalma", "NS_BrasaPorDentro", "NS_BrasaPelaBoca", "NS_MontanhaQueCai"):
     if os.path.exists(CONTEUDO + "Efeitos/" + velho + ".uasset"):
         os.remove(CONTEUDO + "Efeitos/" + velho + ".uasset")
-FINAIS = {linha["Id"]: linha for linha in csv.DictReader(open(PASTA + "../Data/Finalizacoes.csv", encoding="utf-8"))}
+FINAIS = {linha["Id"]: linha for linha in csv.DictReader(open(PASTA + "../Data/Finalizacoes.csv", encoding="utf-8")) if not linha["Lugar"]}     # as do cenário usam o agarrão e o arremesso
 
 # ── 2. As poses (o rosto olha para +Y; a esquerda é +X; cm e segundos) ────────────────────────────────────
 base = pose_de("/Rifle/MF_Rifle_Idle_ADS", 0.0)

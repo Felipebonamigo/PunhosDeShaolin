@@ -87,6 +87,9 @@ void LimitesDoJogador(const FEstadoDaFase& Estado, float Comprimento, float& Min
 // estava lá fora (vinha entrando) não vai mais longe do que já estava. Antes e Agora: cm no eixo, um quadro atrás e neste.
 float EixoDoJogado(const FEstadoDaFase& Estado, float Antes, float Agora);
 
+// Quem atira de longe recua do monge: com a arena trancada, só até onde o monge também chega (senão a onda não acaba).
+float EixoNaArena(const FEstadoDaFase& Estado, float Eixo);
+
 // ── Vidas ────────────────────────────────────────────────────────────────────────────────
 constexpr int VidasIniciais = 3;
 constexpr float TempoParaRenascer = 1.6f;

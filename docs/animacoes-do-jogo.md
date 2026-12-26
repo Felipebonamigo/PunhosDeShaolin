@@ -48,7 +48,7 @@ não fica bonito, a tabela muda e isso se anota.
 | `AM_Shen_Joelhada` | joelhada | 0,08 | 0,14 | 0,32 |  |
 | `AM_Shen_Pisao` | pisao | 0,18 | 0,26 | 0,55 |  |
 | `AM_Shen_RachaMontanha` | rachaMontanha | 0,35 | — | 0,80 | solta ondaDePedra; derruba |
-| `AM_Shen_BastaoEco` | bastaoEco | 0,25 | — | 0,90 | solta bastao |
+| `AM_Shen_BastaoEco` | bastaoEco | 0,25 | — | 1,10 | solta bastao |
 | `AM_Shen_Atingido` | (MontagemAtingido) | — | — | — | reação ao apanhar (frente e costas) |
 | `AM_Shen_Bloqueio` | (MontagemBloqueio) | — | — | — | o tranco na guarda |
 | `AM_Shen_Agarrar` | (MontagemAgarrar) | — | — | — | agarra e segura |
@@ -212,12 +212,12 @@ cortes são os instantes em que a parte sai do corpo (a animação mostra o golp
 | Monge | Finalização | Comando | Duração | Morte em | Cortes | Montagens |
 |---|---|---|---|---|---|---|
 | Long | Coice do Dragão | agarrar | 1,60 | 1,00 | 1,00 cabeca | `AM_Long_CoiceDoDragao` + `AM_<Inimigo>_Finalizado_CoiceDoDragao` |
-| Long | Garras do Tigre | frente | 2,40 | 1,90 | 0,70 bracoDireito, 1,30 bracoEsquerdo, 1,90 cabeca | `AM_Long_GarrasDoTigre` + `AM_<Inimigo>_Finalizado_GarrasDoTigre` |
-| Long | Raiz Arrancada | tras | 2,00 | 1,60 | 0,60 pernaDireita, 1,00 pernaEsquerda, 1,60 cabeca | `AM_Long_RaizArrancada` + `AM_<Inimigo>_Finalizado_RaizArrancada` |
-| Long | Brasa Interior | especial | 2,20 | 1,20 |  | `AM_Long_BrasaInterior` + `AM_<Inimigo>_Finalizado_BrasaInterior` |
+| Long | Garras do Tigre | frente | 2,80 | 1,90 | 0,70 bracoDireito, 1,30 bracoEsquerdo, 1,90 cabeca | `AM_Long_GarrasDoTigre` + `AM_<Inimigo>_Finalizado_GarrasDoTigre` |
+| Long | Raiz Arrancada | tras | 2,20 | 1,60 | 0,60 pernaDireita, 1,00 pernaEsquerda, 1,60 cabeca | `AM_Long_RaizArrancada` + `AM_<Inimigo>_Finalizado_RaizArrancada` |
+| Long | Brasa Interior | especial | 2,60 | 1,20 |  | `AM_Long_BrasaInterior` + `AM_<Inimigo>_Finalizado_BrasaInterior` |
 | Shen | Golpe do Pilão | agarrar | 1,60 | 1,00 | 1,00 cabeca | `AM_Shen_GolpeDoPilao` + `AM_<Inimigo>_Finalizado_GolpeDoPilao` |
-| Shen | Moinho de Bambu | frente | 2,40 | 1,90 | 0,80 bracoEsquerdo, 1,20 bracoDireito, 1,90 cabeca | `AM_Shen_MoinhoDeBambu` + `AM_<Inimigo>_Finalizado_MoinhoDeBambu` |
-| Shen | Quebra-Joelho | tras | 2,00 | 1,60 | 0,60 pernaEsquerda, 1,00 pernaDireita, 1,60 cabeca | `AM_Shen_QuebraJoelho` + `AM_<Inimigo>_Finalizado_QuebraJoelho` |
+| Shen | Moinho de Bambu | frente | 2,60 | 1,90 | 0,80 bracoEsquerdo, 1,20 bracoDireito, 1,90 cabeca | `AM_Shen_MoinhoDeBambu` + `AM_<Inimigo>_Finalizado_MoinhoDeBambu` |
+| Shen | Quebra-Joelho | tras | 2,20 | 1,60 | 0,60 pernaEsquerda, 1,00 pernaDireita, 1,60 cabeca | `AM_Shen_QuebraJoelho` + `AM_<Inimigo>_Finalizado_QuebraJoelho` |
 | Shen | A Montanha que Cai | especial | 2,40 | 1,40 | 1,40 cabeca, 1,40 bracoEsquerdo, 1,40 bracoDireito, 1,40 pernaEsquerda, 1,40 pernaDireita | `AM_Shen_MontanhaQueCai` + `AM_<Inimigo>_Finalizado_MontanhaQueCai` |
 
 ## Cenas finais dos chefes

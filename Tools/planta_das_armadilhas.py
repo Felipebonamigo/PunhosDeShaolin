@@ -36,4 +36,6 @@ ONDE = {id_: lugar for id_, lugar, _ in GALERIA}
 VOLTA = {"abismo": (0, 330, -NO_VAO + 105), "beirada": (0, 330, -NO_VAO + 105)}
 # A fase 1 já tem as peças (planta_do_patio.py), do lado de fora da beira da luta: aqui só entram as caixas, coladas nela.
 FASE_1 = [("braseiro", (1580, -430, 110), 0), ("braseiro", (3860, -430, 110), 0), ("sino", (3260, -410, 150), 0),
-          ("escadaria", (8150 + 143, 0, 150), 180)]
+          ("escadaria", (8150 + 143, 0, 150), 180),
+          # As defesas que o clã fincou ao tomar o pátio: onde as ondas 3 e 4 trancam não havia nada para usar (PC-104).
+          ("estacas", (4720, -395, 110), 90), ("estacas", (5950, -395, 110), 90)]

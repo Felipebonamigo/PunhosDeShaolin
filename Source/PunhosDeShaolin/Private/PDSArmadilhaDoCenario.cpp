@@ -20,6 +20,7 @@
 #include "PDSIds.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSComponenteCombate.h"
+#include "PDSComponenteCorpo.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
 #include "Engine/StaticMesh.h"
@@ -335,6 +336,46 @@ void APDSArmadilhaDoCenario::TirarDoVao(AActor* Ator, UPDSComponenteCombate& Com
     }
     UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s: %s não coube no PontoDeVolta; afastar o ponto da parede."),
         *GetName(), *Ator->GetName());
+}
+
+float APDSArmadilhaDoCenario::DistanciaDaBeira(const FVector& Onde) const
+{
+    const FVector Dentro = Area->GetComponentTransform().InverseTransformPositionNoScale(Onde);
+    const FVector Meia = Area->GetScaledBoxExtent();
+    return static_cast<float>(FVector2D(FMath::Max(0.0, FMath::Abs(Dentro.X) - Meia.X), FMath::Max(0.0, FMath::Abs(Dentro.Y) - Meia.Y)).Size());
+}
+
+void APDSArmadilhaDoCenario::ReceberFinalizado(AActor& Vitima)
+{
+    UWorld* Mundo = GetWorld();
+    if (!Mundo || !GetDados())
+    {
+        return;
+    }
+    const FVector Onde = Vitima.GetActorLocation();
+    if (EfeitoDoToque)
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDoToque, Onde));
+    }
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    if (EfeitoDeSangueDoToque && (!Instancia || Instancia->QuerSangue()))
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(Mundo, EfeitoDeSangueDoToque, Onde));
+    }
+    if (SomDoToque)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, SomDoToque, Onde);
+        UPDSSubsistemaLuta::LegendarPor(this, TEXT("armadilha"), Onde, true);
+    }
+    if (Dados.RaioDoTonto > 0.f)
+    {
+        Badalar(Onde);
+    }
+    if (UPDSComponenteCorpo* Corpo = Vitima.FindComponentByClass<UPDSComponenteCorpo>())
+    {
+        Corpo->SoltarNoLugar(bSeguraOCorpo);
+    }
+    AoCairNaArmadilha.Broadcast(&Vitima, true);
 }
 
 void APDSArmadilhaDoCenario::Badalar(const FVector& Centro)

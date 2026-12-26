@@ -818,10 +818,16 @@ void Fase()
     PERTO(EixoDoJogado(E, Parede + 150.f, Parede + 220.f), Parede + 150.f);
     PERTO(EixoDoJogado(E, Parede + 150.f, Parede + 90.f), Parede + 90.f);
     PERTO(EixoDoJogado(E, 10.f, -50.f), E.CentroDaArena - LarguraDaArena * 0.5f);
+    // Quem atira de longe recua, mas não além de onde o monge chega: a onda ficaria presa.
+    LimitesDoJogador(E, C, Min, Max);
+    PERTO(EixoNaArena(E, Parede + 550.f), Max);
+    PERTO(EixoNaArena(E, -900.f), Min);
+    PERTO(EixoNaArena(E, E.CentroDaArena + 300.f), E.CentroDaArena + 300.f);
     CONFERIR(AvancarFase(E, DoPatio, C, 5000, 5000, 2) == EEventoDaFase::Nada);   // travado: não pula onda
     CONFERIR(AvancarFase(E, DoPatio, C, 1300, 1300, 0) == EEventoDaFase::OndaVencida);
     CONFERIR(!E.Travado && E.Onda == 1);
     PERTO(EixoDoJogado(E, Parede - 10.f, Parede + 60.f), Parede + 60.f);      // sem arena, voa livre
+    PERTO(EixoNaArena(E, Parede + 550.f), Parede + 550.f);
     LimitesDoJogador(E, C, Min, Max);
     CONFERIR(Min == 0.f && Max == C);
     for (int i = 1; i < 3; ++i)
@@ -1478,7 +1484,7 @@ void Finalizacoes()
     const std::vector<FFinalizacao> Todas = LerFinalizacoes(LerArquivo("Data/Finalizacoes.csv"), Erros);
     CONFERIR(Erros.empty());
     for (const std::string& E : Erros) std::printf("  %s\n", E.c_str());
-    CONFERIR(Todas.size() == 8);
+    CONFERIR(Todas.size() == 13);        // 4 de cada monge e 5 que usam o cenário
     // Cada monge com as 4: agarrar, frente, trás, especial.
     for (const char* Monge : { "long", "shen" })
         for (EComandoDeFinalizacao C : { EComandoDeFinalizacao::Agarrar, EComandoDeFinalizacao::Frente,
@@ -1510,6 +1516,39 @@ void Finalizacoes()
     Erros.clear();
     const std::vector<FFinalizacao> Fora = LerFinalizacoes(Cab + "a.b,a,b,B,frente,corte,2,1,0.9:cabeca 0.3:bracoEsquerdo,0,0,0,0,False\n", Erros);
     CONFERIR(Fora.size() == 1 && Fora[0].Cortes[0].Parte == EParte::BracoEsquerdo);   // cortes em ordem
+
+    CasoAtual = "finalização usando o cenário";
+    // Perto do lugar, o botão parado ou para a frente usa o cenário; para trás e a de chi seguem as do monge.
+    for (const char* Monge : { "long", "shen", "lian" })
+        for (const char* Lugar : { "estacas", "braseiro", "sino", "raizes", "espetos" })
+        {
+            const FFinalizacao* F = EscolherNoLugar(Todas, Monge, EComandoDeFinalizacao::Agarrar, Lugar, false);
+            CONFERIR(F && F->Lugar == Lugar && F->Chega > 0.f && F->Solta >= F->Chega && F->Morte > F->Solta);
+            CONFERIR(EscolherNoLugar(Todas, Monge, EComandoDeFinalizacao::Frente, Lugar, false) == F);
+        }
+    CONFERIR(EscolherNoLugar(Todas, "long", EComandoDeFinalizacao::Tras, "estacas", false) == nullptr);
+    CONFERIR(EscolherNoLugar(Todas, "long", EComandoDeFinalizacao::Especial, "estacas", false) == nullptr);
+    CONFERIR(EscolherNoLugar(Todas, "long", EComandoDeFinalizacao::Agarrar, "escadaria", false) == nullptr);
+    CONFERIR(EscolherNoLugar(Todas, "long", EComandoDeFinalizacao::Agarrar, "estacas", true) == nullptr);     // o chefe tem a cena dele
+    // Longe do cenário, ela nunca sai: a do monge é a do monge.
+    CONFERIR(EscolherFinalizacao(Todas, "todos", EComandoDeFinalizacao::Agarrar, 100, false) == nullptr);
+    {
+        const FFinalizacao* F = EscolherNoLugar(Todas, "long", EComandoDeFinalizacao::Agarrar, "estacas", false);
+        if (F)
+        {
+            const FPassoNoLugar Comeco = PassoNoLugar(*F, 0.f), Chegou = PassoNoLugar(*F, F->Chega), Meio = PassoNoLugar(*F, (F->Solta + F->Morte) / 2), Fim = PassoNoLugar(*F, F->Morte);
+            CONFERIR(Comeco.Arrasto == 0.f && Comeco.Voo == 0.f);
+            CONFERIR(Chegou.Arrasto == 1.f && Chegou.Voo == 0.f);           // arrastado até lá, ainda na mão
+            CONFERIR(std::fabs(Meio.Voo - 0.5f) < 0.001f && Meio.Altura > 30.f);  // no ar
+            CONFERIR(Fim.Voo == 1.f && std::fabs(Fim.Altura) < 0.01f);      // chega na hora da morte
+            CONFERIR(PassoNoLugar(*F, F->Duracao).Voo == 1.f);
+        }
+    }
+    const std::string CabDoLugar = "Chave,Lutador,Id,Nome,Comando,Natureza,Duracao,Morte,Cortes,Chi,Pontos,LentaEm,LentaPor,NoChefe,Lugar,Chega,Solta\n";
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(CabDoLugar + "a.b,a,b,B,agarrar,pancada,2,1,,0,0,0,0,False,sino,0.4,1.2\n", Erros).empty() && Erros.size() == 1);  // solta depois da morte
+    Erros.clear();
+    CONFERIR(LerFinalizacoes(CabDoLugar + "a.b,a,b,B,agarrar,pancada,2,1,,0,0,0,0,False,sino,0,0.5\n", Erros).empty() && Erros.size() == 1);    // sem a hora de chegar
 
     CasoAtual = "comando da finalização";
     CONFERIR(ComandoPelaMira(1.f, 1.f, true) == EComandoDeFinalizacao::Especial);
@@ -2772,7 +2811,7 @@ void Dicas()
     std::vector<std::string> Erros;
     const std::vector<FDica> Todas = LerDicas(LerArquivo("Data/Dicas.csv"), Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Todas.size() == 20);
+    CONFERIR(Todas.size() == 21);
     for (const FDica& D : Todas) CONFERIR(D.Texto.size() < 140);          // cabe numa faixa da tela
 
     std::vector<std::string> ErrosRuins;
@@ -4398,7 +4437,7 @@ void ListaDeGolpes()
     for (const char* Monge : {"long", "shen"})
     {
         const std::vector<FEntradaDaLista> Capitulo1 = MontarListaDeGolpes(Linhas, Poderes, Golpes, Finalizacoes, Monge, 1);
-        CONFERIR(Capitulo1.size() == 17 + 3 + 4);
+        CONFERIR(Capitulo1.size() == 17 + 3 + 4 + 5);
         // Na ordem dos grupos; todo comando é legível e todo poder tem nome e custo.
         int GrupoAntes = 0, Trancados = 0;
         for (const FEntradaDaLista& E : Capitulo1)

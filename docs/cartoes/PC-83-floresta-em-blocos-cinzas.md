@@ -70,4 +70,13 @@ PC-100. Onde este cartão fala em linha reta, vale a curva.
   da entrada ao fim e ler no log do Play o que o caminho não pode ter. Se ela falhar, montar reto.
 
 ## Diário
-(o PC escreve aqui)
+**26/12/2026, noite.** O mapa existe: `L_Fase2_Floresta`, com curva em S (até 27° nas arenas) e ladeira de até 6,5°, montado por
+`Tools/montar-pc83.py` a partir de `Tools/planta_da_floresta.py` (peças em `Tools/blender/modelar-floresta.py`): o pé da escadaria, o riacho,
+a árvore velha, a encosta dos troncos, o acampamento do clã e a boca da caverna.
+- `ondas`: 27 de 27 (cada onda tranca com quem a tabela diz, abre vencida, e a fase só conclui depois da Grão-Presa). `andar`: 4 de 4.
+- Achado jogando: o Arqueiro recuava para fora da arena trancada (a 17 m do centro; o monge vai até 11,4 m) e a onda não acabava. Agora quem
+  atira de longe recua só até onde o monge chega (`EixoNaArena`, testado no núcleo e compilado). **Ainda não visto no jogo**: a repetição
+  de `luta1` e `luta2` foi interrompida na onda 2, com as janelas fechadas às 20:49.
+- `chao`: só falhava na lanterna caída, que invadia o caminho; ela foi afastada e o mapa remontado, sem repetir o teste.
+- As armas no chão (PC-39) e as relíquias (PC-61) ainda não têm peça: o lugar está na planta, sem bloco no mapa.
+- Falta: `chao` e `luta1` a `luta3` (o ritmo), `quatro` com o tempo de quadro, e o vídeo (`Tools/gravar-pc83.py`, escrito e não rodado).

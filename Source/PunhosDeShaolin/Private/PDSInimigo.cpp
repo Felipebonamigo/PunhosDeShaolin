@@ -1225,6 +1225,15 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
                 AndarAte(Vaga, PDS::Regras::RitmoAoRodear);
             }
         }
+        // Quem atira de longe e já está na distância certa, mas fora da arena, entra: lá fora o monge não o alcança.
+        if (OAlvo && Perfil.DistanciaMax > 0 && Combate->GetEstado() == EPDSEstado::Livre)
+        {
+            const FVector Dentro = APDSDiretorDaFase::DentroDaArena(this, GetActorLocation());
+            if (FVector::Dist2D(Dentro, GetActorLocation()) > PDS::Regras::FolgaDaVaga)
+            {
+                AndarAte(Dentro);
+            }
+        }
         Encarar(OAlvo, DeltaSeconds, false);
         break;
     case EAcaoIa::Defender:
@@ -1240,14 +1249,14 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
         if (OAlvo)
         {
             // Chega pela vaga do cerco de 360° (com um ou dois inimigos, os lados da tela, como no protótipo).
-            AndarAte(PontoNoCerco(OAlvo, Decisao.DistanciaAlvo));
+            AndarAte(APDSDiretorDaFase::DentroDaArena(this, PontoNoCerco(OAlvo, Decisao.DistanciaAlvo)));
         }
         break;
     case EAcaoIa::Afastar:
         if (OAlvo)
         {
             const FVector Fuga = (GetActorLocation() - OAlvo->GetActorLocation()).GetSafeNormal2D();
-            AndarAte(OAlvo->GetActorLocation() + Fuga * Decisao.DistanciaAlvo);
+            AndarAte(APDSDiretorDaFase::DentroDaArena(this, OAlvo->GetActorLocation() + Fuga * Decisao.DistanciaAlvo));
         }
         break;
     case EAcaoIa::Atacar:

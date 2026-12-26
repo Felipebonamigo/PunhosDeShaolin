@@ -57,7 +57,7 @@ FIXAS_DOS_INIMIGOS = [
 def gerar():
     lutadores = ler("Lutadores.csv")
     golpes = ler("Golpes.csv") + ler("GolpesDosPoderes.csv") + ler("GolpesDosChefes.csv")
-    finalizacoes = ler("Finalizacoes.csv")
+    finalizacoes = [f for f in ler("Finalizacoes.csv") if not f["Lugar"]]     # as do cenário usam as do agarrão e do arremesso
     finais = ler("GolpesFinais.csv")
 
     linhas = [

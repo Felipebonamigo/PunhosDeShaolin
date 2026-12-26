@@ -205,7 +205,7 @@ std::vector<FEntradaDaLista> MontarListaDeGolpes(const std::vector<FLinhaDaLista
 
     for (const FFinalizacao& F : Finalizacoes)
     {
-        if (!MesmoId(F.Lutador, Lutador)) continue;
+        if (F.Lugar.empty() ? !MesmoId(F.Lutador, Lutador) : (F.Lutador != "todos" && !MesmoId(F.Lutador, Lutador))) continue;
         FEntradaDaLista E;
         E.Grupo = EGrupoDaLista::Finalizacoes;
         E.Nome = F.Nome;
