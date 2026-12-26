@@ -81,9 +81,9 @@ struct FCorte
 
 // Chance de um golpe que mata arrancar algo.
 constexpr float ChanceNoCorte = 0.7f;
-constexpr float ChanceNaPancadaForte = 0.4f;    // dano 14 ou mais
-constexpr float ChanceNaPancadaMedia = 0.2f;    // dano 10 ou mais
-constexpr float ChanceNaPancadaFraca = 0.08f;
+constexpr float ChanceNaPancadaForte = 0.55f;   // dano 14 ou mais
+constexpr float ChanceNaPancadaMedia = 0.35f;   // dano 10 ou mais
+constexpr float ChanceNaPancadaFraca = 0.15f;
 constexpr float ChanceAMaisNoEspecial = 0.3f;
 constexpr float CabecaNoCorte = 0.25f;          // um corte que arranca leva a cabeça 1 vez em 4
 constexpr float ImpulsoBase = 600.f;

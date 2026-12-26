@@ -156,7 +156,8 @@ def fogo():
     yield from quadros(0.35)
     foto("fogo")
     conferir("o Sopro acende o corpo e chamusca o pano", acesa == 1 and sujo(s, "Queimado") > 0.3, (acesa, sujo(s, "Queimado")))
-    yield from quadros(3.2)
+    # Ela desliga aos 3 s, e a última fumaça ainda sobe por 1,7 s.
+    yield from quadros(4.6)
     conferir("a queima se apaga", not efeitos("NS_Queima"), len(efeitos("NS_Queima")))
     conferir("fogo mata sem arrancar e sem sangrar", not combate(s).esta_vivo() and (len(partes()), len(manchas())) == (antes, manchado),
              (len(partes()) - antes, len(manchas()) - manchado))
@@ -303,6 +304,8 @@ def limites():
     foto("muita_coisa")
     yield from quadros(2.0)
     conferir("no máximo 24 partes na tela", len(partes()) == 24, len(partes()))
+    # As que passam da conta levam meio segundo sumindo: conta-se depois de elas irem.
+    yield from ate(lambda: len(manchas()) + len(manchas("M_Sangue_Poca")) <= 60, 3.0)
     conferir("no máximo 60 manchas", len(manchas()) + len(manchas("M_Sangue_Poca")) <= 60, (len(manchas()), len(manchas("M_Sangue_Poca"))))
     e["donos"] = donos
 
@@ -314,7 +317,7 @@ def desligado():
     o = j.get_opcoes()
     o.sangue = False
     j.definir_opcoes(o)
-    yield from quadros(0.2)
+    yield from quadros(0.5)     # as manchas somem em 0,3 s, sem piscar
     resto = (len(partes()), len(manchas()), len(manchas("M_Sangue_Poca")), tampas(s), sujo(s))
     conferir("desligar no meio da luta limpa tudo", resto == (0, 0, 0, [], 0.0), resto)
     conferir("e o corpo volta inteiro", not any(corpo(s).is_bone_hidden_by_name(osso) for _, osso, _ in PARTES), "os 5 ossos")
@@ -334,7 +337,7 @@ def desligado():
 
 
 def tudo():
-    so = unreal.SystemLibrary.parse_param_value(unreal.SystemLibrary.get_command_line(), "cenas=").split(",")
+    so = unreal.SystemLibrary.get_command_line().partition("-cenas=")[2].split(" ")[0].split(",")      # o parse_param_value para na vírgula
     comando("DisableAllScreenMessages")
     yield from quadros(1.0)
     for cena in (quanto_sai, fogo, cada_parte, poca, lado_certo, finalizacao, afunda, limites, desligado):

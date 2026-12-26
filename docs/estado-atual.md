@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 25/12/2026: PC-11 no PC, sangue e desmembramento
+- Vídeo com som em `docs/img/pc-11/sangue-e-desmembramento.mp4`: luta aberta, quatro mortes seguidas, o Sopro queimando, a
+  finalização e o sangue desligado pela opção.
+- Teste no jogo por script (editor): 39 conferências, 0 falhas. O sangue ficou mais vivo e maior, o traje não some mais
+  debaixo dele e a morte arranca mais (15%, 35% e 55% pela força da pancada).
+- Falta: executável, quatro monges juntos com sangue e a aprovação. Próximo: PC-12, finalizações.
+
 ## 25/12/2026: PC-10 no PC, os quatro na mesma tela
 - Vídeo com som em `docs/img/pc-10/quatro-na-mesma-tela.mp4`: três monges na onda maior, o quarto entra com Start, o Mestre no fim.
 - Teste no jogo por script (editor): 73 conferências, 0 falhas. Corrigidos: o bando inteiro num monge só, o ponto de nascer

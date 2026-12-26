@@ -59,7 +59,7 @@ da fatia vertical, depois o de menor número.
 | 8 | [PC-04](PC-04-sopro-do-dragao.md) | o Sopro do Dragão | PC-03 | 4 h | 33 h 30 | FECHADO |
 | 9 | [PC-07](PC-07-mestre-sombra.md) | o Mestre Sombra | PC-05 | 5 h | 38 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
 | 10 | [PC-08](PC-08-patio-do-templo.md) | o Pátio do Templo, do começo ao fim | PC-02, PC-05, PC-07 | 6 h | 44 h 30 | visto (vídeo enviado; falta o Felipe aprovar) |
-| 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | fazendo (C++ compilado; falta montar, testar e gravar) |
+| 11 | [PC-11](PC-11-sangue-e-desmembramento.md) | sangue e desmembramento | PC-06, PC-08 | 6 h | 50 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 12 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | a trilha que acompanha a luta e o som do golpe | PC-08 | 8 h | 58 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 13 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | o Bruto, o Arqueiro e os projéteis que faltavam | PC-05, PC-08 | 3 h | 61 h 30 | fazendo (corpo, animações, peças, sons e scripts prontos; falta montar, testar e gravar) |
 | 14 | [PC-87](PC-87-patio-com-arte.md) | o cenário do Pátio com arte | PC-08, PC-86 | 10 h | 71 h 30 | a fazer (só arte, sem C++ novo) |

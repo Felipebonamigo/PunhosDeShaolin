@@ -27,9 +27,14 @@ for velho in ("NS_Sangue_Jato", "NS_Sangue_Toco", "NS_Sangue_Pingo", "NS_Queima"
         os.remove(CONTEUDO + "Efeitos/" + velho + ".uasset")
 
 # ── 1. Os materiais do sangue ─────────────────────────────────────────────────────────────────────────────
-# Sangue de verdade é escuro e grosso: quase preto onde junta, vermelho só na beira fina, e molhado. Nada de tinta viva.
+# Sangue de verdade é quase preto onde junta e vermelho na beira fina. Aqui ele é mais vermelho que o de verdade: a luta é de
+# noite, no piso molhado e com a câmera a 9 m, e com a cor real ele sumia entre as poças de água. O ACESO é a luz própria
+# mínima, para se ver o vermelho na sombra.
+ACESO = 0.10
+# No chão ele junta: o meio escuro e molhado, e só a beira viva. Claro por igual, parecia tinta plástica.
+NO_CHAO = ("float3(0.300, 0.0070, 0.0050)", "float3(0.070, 0.0018, 0.0013)")
 SO_O_RUIDO = RUIDO.split("float r =")[0]
-FINO, GROSSO = "float3(0.120, 0.0050, 0.0035)", "float3(0.026, 0.0011, 0.0009)"
+FINO, GROSSO = "float3(0.480, 0.0120, 0.0080)", "float3(0.190, 0.0050, 0.0035)"
 # O relevo sai da própria altura do sangue, pela diferença entre pontos vizinhos da tela: uma conta só em vez de três.
 RELEVO = """
 float2 du = ddx(UV), dv = ddy(UV);
@@ -93,7 +98,8 @@ def de_gota(m):
     for codigo, saida, tipo, y in (
             ("return saturate((1 - abs(x)) * larga * 7 + 0.05);", "OPACITY_MASK", UM, 0),
             ("float w = saturate(abs(x)); return normalize(float3(x, (s.n(float2(v * 9 + q, 3)) - 0.5) * 0.8, sqrt(1 - w * w) + 0.15));", "NORMAL", TRES, 200),
-            ("return lerp(%s, %s, saturate(larga * 1.6));" % (FINO, GROSSO), "BASE_COLOR", TRES, 400)):
+            ("return lerp(%s, %s, saturate(larga * 1.6));" % (FINO, GROSSO), "BASE_COLOR", TRES, 400),
+            ("return lerp(%s, %s, saturate(larga * 1.6)) * %g;" % (FINO, GROSSO, ACESO), "EMISSIVE_COLOR", TRES, 500)):
         me.connect_material_property(conta(m, FIO + codigo, tipo, dela, y), "", getattr(unreal.MaterialProperty, "MP_" + saida))
     molhado(m, no(m, unreal.MaterialExpressionConstant, -300, 600, r=0.12))
 
@@ -105,7 +111,7 @@ def molhado(m, aspero):
 
 def de_nevoa(m):
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_NIAGARA_SPRITES)
-    cor = no(m, unreal.MaterialExpressionConstant3Vector, -300, -200, constant=unreal.LinearColor(0.085, 0.005, 0.004, 1))
+    cor = no(m, unreal.MaterialExpressionConstant3Vector, -300, -200, constant=unreal.LinearColor(0.36, 0.012, 0.008, 1))
     me.connect_material_property(cor, "", unreal.MaterialProperty.MP_BASE_COLOR)
     me.connect_material_property(perto_some(m, conta(m, NEVOA, UM, da_particula(m), 0), 25.0, 0), "", unreal.MaterialProperty.MP_OPACITY)
 
@@ -119,9 +125,11 @@ def de_mancha(forma, beira):
         cheio = "float cheio = saturate(alto / %g); " % beira
         for codigo, saida, tipo, y in (
                 ("return smoothstep(0, 0.10, alto) * 0.985;", "OPACITY", UM, 0),
-                (cheio + "return lerp(%s, %s, smoothstep(0, 0.8, cheio));" % (FINO, GROSSO), "BASE_COLOR", TRES, 200),
-                (RELEVO + cheio + "return normalize(float3(-sobe * 0.035 * (1 - cheio), 1));", "NORMAL", TRES, 400),
-                (cheio + "return lerp(0.34, 0.055, cheio);", "ROUGHNESS", UM, 600)):
+                (cheio + "return lerp(%s, %s, smoothstep(0, 0.8, cheio));" % NO_CHAO, "BASE_COLOR", TRES, 200),
+                (cheio + "return lerp(%s, %s, smoothstep(0, 0.8, cheio)) * %g;" % (*NO_CHAO, ACESO * 0.4), "EMISSIVE_COLOR", TRES, 300),
+                (RELEVO + cheio + "return normalize(float3(-sobe * 0.022 * (1 - cheio), 1));", "NORMAL", TRES, 400),
+                (cheio + "return lerp(0.38, 0.13, cheio);", "ROUGHNESS", UM, 600),
+                ("return 0.22;", "SPECULAR", UM, 700)):       # com o brilho cheio, o azul do céu o deixava roxo
             me.connect_material_property(conta(m, forma + codigo, tipo, dela, y), "", getattr(unreal.MaterialProperty, "MP_" + saida))
     return montar
 
@@ -161,13 +169,14 @@ def que_suja(m):
     MANCHAS = SO_O_RUIDO + """
 float2 t = UV + (float2(s.f(UV * 19), s.f(UV * 19 + 50)) - 0.5) * 0.05;
 float grande = s.f(t * 11 + 3), pingo = s.n(t * 95);
-float suja = Sangue <= 0 ? 0 : saturate(smoothstep(0.80 - Sangue * 0.62, 0.86 - Sangue * 0.52, grande) + smoothstep(0.97 - Sangue * 0.42, 1.0 - Sangue * 0.40, pingo) * 0.9);
+float ate = Sangue * 0.5;      // cheio, cobre perto de metade: o traje e a cor do jogador continuam à vista
+float suja = Sangue <= 0 ? 0 : saturate(smoothstep(0.80 - ate * 0.62, 0.86 - ate * 0.52, grande) + smoothstep(0.97 - ate * 0.42, 1.0 - ate * 0.40, pingo) * 0.9);
 float carvao = Queimado <= 0 ? 0 : smoothstep(0.84 - Queimado * 0.74, 0.92 - Queimado * 0.66, s.f(t * 8 + 71));
 """
     # O pano encharcado escurece mais do que avermelha, e brilha; o ferro sujo deixa de parecer ferro.
     for saida, codigo, tipo, y in (
-            ("BASE_COLOR", "return lerp(lerp(Era, float3(0.034, 0.0016, 0.0013), suja * 0.94), float3(0.005, 0.0045, 0.0045), carvao);", TRES, 700),
-            ("ROUGHNESS", "return lerp(lerp(Era, 0.20 + 0.16 * pingo, suja), 0.96, carvao);", UM, 900),
+            ("BASE_COLOR", "return lerp(lerp(Era, float3(0.130, 0.0040, 0.0030), suja * 0.94), float3(0.005, 0.0045, 0.0045), carvao);", TRES, 700),
+            ("ROUGHNESS", "return lerp(lerp(Era, 0.36 + 0.20 * pingo, suja), 0.96, carvao);", UM, 900),
             ("EMISSIVE_COLOR", "float brasa = carvao * (1 - carvao) * 4 * (0.6 + 0.4 * s.n(UV * 40 + Tempo * 1.5)); return Era * (1 - 0.75 * max(suja, carvao)) + float3(2.6, 0.42, 0.05) * brasa * brasa;", TRES, 1100),
             ("METALLIC", "return Era * (1 - max(suja, carvao));", UM, 1300)):
         qual = getattr(unreal.MaterialProperty, "MP_" + saida)
@@ -232,12 +241,12 @@ SORTE = "(Engine.Owner.Position.x * 0.071 + Engine.Owner.Position.y * 0.037)"
 LEQUE = "float3(1.0, 0.55 * sin(%s * 2.4 + %s), 0.34 + 0.46 * sin(%s * 4.1 + %s * 1.7))" % (QUAL, SORTE, QUAL, SORTE)
 s = sistema("NS_Sangue_Jato")
 do_jogo(s, Jatos=3, Intensidade=0.5, Direcao=(1.0, 0.0, 0.0), EscalaDeEfeitos=1.0)
-estouro(Emissor(s, "Fios", "DirectionalBurst", m_gota), "(int)(User.Jatos * 13 * User.EscalaDeEfeitos)", (0.45, 0.95), ((1.6, 7.0), (4.2, 26.0)),
+estouro(Emissor(s, "Fios", "DirectionalBurst", m_gota), "(int)(User.Jatos * 18 * User.EscalaDeEfeitos)", (0.45, 0.95), ((3.0, 12.0), (8.0, 46.0)),
         LEQUE, 5.0, "lerp(0.22, 1.0, rand(1.0)) * (250.0 + 420.0 * User.Intensidade)", -980.0, 0.7)
-estouro(Emissor(s, "Gotas", "DirectionalBurst", m_gota), "(int)(User.Jatos * 12 * User.EscalaDeEfeitos)", (0.40, 0.90), ((1.0, 1.6), (2.6, 4.4)),
+estouro(Emissor(s, "Gotas", "DirectionalBurst", m_gota), "(int)(User.Jatos * 18 * User.EscalaDeEfeitos)", (0.40, 0.90), ((2.0, 3.2), (5.5, 9.0)),
         (1.0, 0.0, 0.45), 58.0, "lerp(0.15, 1.0, rand(1.0)) * (200.0 + 380.0 * User.Intensidade)", -980.0, 0.5)
-estouro(Emissor(s, "Nevoa", "DirectionalBurst", m_nevoa), "(int)((1 + User.Jatos) * User.EscalaDeEfeitos)", (0.18, 0.42), ((22.0, 22.0), (58.0, 58.0)),
-        (1.0, 0.0, 0.2), 35.0, "lerp(60.0, 260.0, rand(1.0)) * (0.6 + User.Intensidade)", -60.0, 4.0, 0.42)
+estouro(Emissor(s, "Nevoa", "DirectionalBurst", m_nevoa), "(int)((2 + 2 * User.Jatos) * User.EscalaDeEfeitos)", (0.22, 0.52), ((32.0, 32.0), (90.0, 90.0)),
+        (1.0, 0.0, 0.2), 35.0, "lerp(60.0, 260.0, rand(1.0)) * (0.6 + User.Intensidade)", -60.0, 4.0, 0.6)
 ns_jato = fechar(s)
 
 # O toco: bate como um coração que não sabe que acabou, cada vez mais fraco. O X do osso cortado é a direção do membro, para um
@@ -245,9 +254,9 @@ ns_jato = fechar(s)
 PULSO = "(exp(-0.75 * Emitter.Age) * (0.20 + 0.80 * pow(abs(sin(Emitter.Age * 4.4 + 0.9)), 3.0)))"
 s = sistema("NS_Sangue_Toco")
 do_jogo(s, Direcao=(1.0, 0.0, 0.0), EscalaDeEfeitos=1.0)
-e = Emissor(s, "Jorro", "Fountain", m_gota).por("SpawnRate", SpawnRate="240.0 * User.EscalaDeEfeitos * %s" % PULSO)
+e = Emissor(s, "Jorro", "Fountain", m_gota).por("SpawnRate", SpawnRate="380.0 * User.EscalaDeEfeitos * %s" % PULSO)
 e.por("ShapeLocation", Sphere_Radius=2.2)
-e.por("InitializeParticle", Lifetime_Min=0.45, Lifetime_Max=0.95, Uniform_Sprite_Size_Min=3.0, Uniform_Sprite_Size_Max=13.0)
+e.por("InitializeParticle", Lifetime_Min=0.45, Lifetime_Max=0.95, Uniform_Sprite_Size_Min=6.0, Uniform_Sprite_Size_Max=22.0)
 e.por("AddVelocity", Velocity_Speed="lerp(0.45, 1.0, rand(1.0)) * (90.0 + 520.0 * %s)" % PULSO, Cone_Axis="User.Direcao", Cone_Angle=16.0)
 e.por("GravityForce", Gravity=(0.0, 0.0, -980.0)).por("Drag", Drag=0.4)
 no_voo = json.dumps({"Alignment": "VelocityAligned", "Material": {"refPath": m_gota.get_path_name()}, "bCastShadows": False})
@@ -258,7 +267,7 @@ ns_toco = fechar(s)
 s = sistema("NS_Sangue_Pingo")
 do_jogo(s, EscalaDeEfeitos=1.0)
 e = Emissor(s, "Pingos", "Fountain", m_gota).por("SpawnRate", SpawnRate="110.0 * User.EscalaDeEfeitos").corpo(
-    (0.35, 0.80), (2.0, 8.0), 5.0, (20.0, 150.0), peso=-980.0, freio=0.4, cone=180.0)
+    (0.35, 0.80), (4.0, 14.0), 5.0, (20.0, 150.0), peso=-980.0, freio=0.4, cone=180.0)
 pedir("SetRendererData", renderer=ref(s, "Pingos", desenho=0), rendererData={"propertyValues": no_voo})
 ns_pingo = fechar(s)
 

@@ -7,6 +7,7 @@ import unreal
 PASTA = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/"
 exec(open(PASTA + "gravar-pc08.py", encoding="utf-8").read())
 exec("CLA = [" + open(PASTA + "testar-pc11-no-play.py", encoding="utf-8").read().split("\nCLA = [")[1].split("# ── As cenas")[0])
+exec("ALTURA" + open(PASTA + "testar-pc08-no-play.py", encoding="utf-8").read().split("\nALTURA")[1].split("def derrubar")[0])      # e o levar
 X, LIMITE = 450.0, 90.0
 
 
@@ -39,8 +40,9 @@ def tudo():
     comando("t.MaxFPS 60")
     levar(X)
     yield from quadros(ASSENTAR)
-    log("ROTEIRO")
+    yield from abrir_com_som()
     inicio = agora()
+    medida.append([])
 
     def diz(oque):
         log("aos %.1f s, %s" % (agora() - inicio, oque))
@@ -49,7 +51,7 @@ def tudo():
     entrar("Sombra", 330, -90)
     entrar("Garra", 470, 60)
     entrar("Sombra", -480, 0)
-    yield from lutar(17.0)
+    yield from lutar(28.0)
     diz("acaba a luta aberta; partes no chão: %d" % len(partes()))
     for i in vivas():
         i.set_editor_property("ia_ligada", False)
@@ -112,4 +114,6 @@ def tudo():
     yield from lutar(7.0)
     o.sangue = True
     j.definir_opcoes(o)
+    guardar_o_som()
+    relatar("o vídeo todo, com o teto de 60 fps", medida[0])
     log("FIM em %.1f s: vida do Long %.0f" % (agora() - inicio, vida(long_)))

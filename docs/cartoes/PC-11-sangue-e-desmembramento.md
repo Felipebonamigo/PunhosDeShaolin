@@ -80,4 +80,17 @@ cena com o sangue desligado.
   arrancadas em vivos (chefe ferido), corte ao meio.
 
 ## Diário
-(o PC escreve aqui)
+**25/12/2026, na Unreal.** Montado, testado no editor e filmado (`docs/img/pc-11/sangue-e-desmembramento.mp4`).
+- **O que se arranca:** a cabeça, os braços e as pernas dos quatro do clã, já vestidos (Sombra, Garra, Bruto e Mestre), cada
+  parte com o pano dela e a tampa de carne e osso no corpo. São 20 partes e 20 tampas, cortadas no Blender.
+- **O que mudou depois de ver no jogo:**
+  - com a cor de sangue de verdade, nada se via: preto no piso molhado, à noite, com a câmera a 9 m. O vermelho subiu, as
+    gotas dobraram de tamanho e o jato leva perto de 40% mais delas. No chão, o meio é escuro e só a beira é viva;
+  - respingo com 1,3 m de meia largura (era 0,9) e poça com 1,2 m (era 1,6);
+  - quem apanhava muito virava uma estátua vermelha. Agora a sujeira cheia cobre perto de metade do pano, e o traje e a
+    cor do jogador continuam à vista;
+  - chance de arrancar na morte: pancada fraca 15% (era 8%), média 35% (era 20%), forte 55% (era 40%). O corte segue em 70%.
+- **O teste dizia "0 falhas" sem rodar tudo:** com várias cenas pedidas, só a primeira rodava. Corrigido. Dois prazos dele
+  também eram curtos (a fumaça da queima e o sumiço das manchas).
+- **Diversão e visual, em uma linha:** o golpe que mata agora tem consequência que se vê, e o chão conta onde a luta foi.
+- **Falta conferir:** no executável, com quatro monges ao mesmo tempo, e a aprovação do Felipe (quanto sangue é o certo).

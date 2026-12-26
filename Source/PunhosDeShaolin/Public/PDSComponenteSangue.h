@@ -70,12 +70,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
     TObjectPtr<UMaterialInterface> MaterialDaPoca;
 
-    // Tamanho (cm) do respingo com intensidade 1 e da poça.
+    // Metade da largura (cm) do respingo com intensidade 1 e da poça.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
-    float TamanhoDoRespingo = 90.f;
+    float TamanhoDoRespingo = 130.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Chão")
-    float TamanhoDaPoca = 160.f;
+    float TamanhoDaPoca = 120.f;
 
     // ── Corpo ───────────────────────────────────────────────────────────────────────────
     // Parâmetro escalar dos materiais da roupa e da pele (0 limpo, 1 encharcado).
