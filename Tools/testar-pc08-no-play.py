@@ -197,7 +197,8 @@ def ondas():
                 if i not in vieram:
                     vieram.add(i)
                     lados.add(onde(i).x > tranca)
-                    conferir("onda %d: nasce em cima do chão" % (n + 1), -5 < onde(i).z - i.get_editor_property("capsule_component").get_scaled_capsule_half_height() < 25, round(onde(i).z))
+                    conferir("onda %d: nasce em cima do chão" % (n + 1), -5 < onde(i).z - i.get_editor_property("capsule_component").get_scaled_capsule_half_height() < 40,     # 30 é o segundo degrau da escadaria
+                              round(onde(i).z))
                     conferir("onda %d: nasce longe das beiras" % (n + 1), abs(onde(i).y) < 440, round(onde(i).y))
             yield
         ids = sorted(str(i.get_editor_property("id_do_lutador")).lower() for i in vieram)
