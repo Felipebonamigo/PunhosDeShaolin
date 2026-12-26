@@ -1318,7 +1318,23 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     // Na onda 1 a arena fica perto do começo: quem nasceria antes dele (dentro da parede, ou no vazio) entra pelo
     // outro lado.
     NaFase = DentroDoMapa(NaFase);
-    const FVector Onde = NoChao(NoMundo(NaFase, AoLado), AlturaDeNascimento, AlturaDaBuscaDoChao);
+    // Quem já está em campo, visto do ponto de entrada: dois no mesmo lugar, a Unreal punha um na cabeça do outro.
+    const FVector Entrada = NoMundo(NaFase, 0.f);
+    const FRotator Rumo(0.f, RumoNoEixo(NaFase), 0.f);
+    std::vector<FPlano> Ocupados;
+    for (TActorIterator<APawn> It(Mundo); It; ++It)
+    {
+        const UPDSComponenteCombate* Dele = It->FindComponentByClass<UPDSComponenteCombate>();
+        if (Dele && Dele->EstaVivo())
+        {
+            const FVector Rel = Rumo.UnrotateVector(It->GetActorLocation() - Entrada);
+            Ocupados.push_back(FPlano{ static_cast<float>(Rel.X), static_cast<float>(Rel.Y) });
+        }
+    }
+    AoLado = LadoLivreNaEntrada(AoLado, Ocupados, ProfundidadeDaArena * 0.5f);
+    // O Bruto e os chefes são mais altos que a altura de nascimento: nasciam enterrados, e a Unreal os jogava para cima.
+    const float MeiaAltura = Classe->GetDefaultObject<APDSInimigo>()->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    const FVector Onde = NoChao(NoMundo(NaFase, AoLado), FMath::Max(AlturaDeNascimento, MeiaAltura + 5.f), AlturaDaBuscaDoChao);
     // Olhando para dentro da arena.
     const float Sentido = NaFase > Estado.CentroDaArena ? -1.f : 1.f;
     const FRotator Giro(0.f, RumoNoEixo(NaFase) + (Sentido < 0.f ? 180.f : 0.f), 0.f);

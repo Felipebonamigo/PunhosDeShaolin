@@ -133,8 +133,9 @@ def onda_maior():
     conferir("as fichas de ataque continuam duas", 1 <= fichas <= 2, fichas)
     conferir("na arena, nenhum monge sai da tela", not fugiu, sorted(fugiu))
     dormir()
-    for i in vivos():
-        yield from derrubar(i)
+    for _ in range(3):      # quem estava defendendo segura o primeiro soco
+        for i in vivos():
+            yield from derrubar(i)
     yield from ate(lambda: not d.esta_trancada(), 10.0)
     conferir("a arena abre", not d.esta_trancada(), d.esta_trancada())
 

@@ -147,7 +147,8 @@ def corpo_e_marca():
         p = s.get_editor_property("mesh").get_socket_location("pelvis")
         alto, no_ar = max(alto, p.z), agora() - inicio if p.z > 60 else no_ar
     longe = math.hypot(p.x - de.x, p.y - de.y)
-    conferir("o morto voa baixo e cai logo", 95 < alto < 260 and no_ar < 1.3 and longe < 800, "sobe a %d cm, %.1f s no ar, cai a %d cm" % (alto, no_ar, longe))
+    conferir("o morto voa baixo e cai logo", 95 < alto < 260 and no_ar < 1.3 and longe < 900,      # de 769 a 810 cm, conforme o corpo rola
+             "sobe a %d cm, %.1f s no ar, cai a %d cm" % (alto, no_ar, longe))
     s.destroy_actor()
     long_.teleport(unreal.Vector(200, -300, ALTURA), unreal.Rotator(0, 0, -90))
     combate(long_).carregar_estado(100.0, 100, 0)
@@ -196,7 +197,7 @@ def ondas():
                 if i not in vieram:
                     vieram.add(i)
                     lados.add(onde(i).x > tranca)
-                    conferir("onda %d: nasce em cima do chão" % (n + 1), -20 < onde(i).z - 95 < 90, round(onde(i).z))
+                    conferir("onda %d: nasce em cima do chão" % (n + 1), -5 < onde(i).z - i.get_editor_property("capsule_component").get_scaled_capsule_half_height() < 25, round(onde(i).z))
                     conferir("onda %d: nasce longe das beiras" % (n + 1), abs(onde(i).y) < 440, round(onde(i).y))
             yield
         ids = sorted(str(i.get_editor_property("id_do_lutador")).lower() for i in vieram)

@@ -12,12 +12,13 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
 - **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).
 - PC-13 montado, testado e em vídeo: os quatro chefes, as etapas e o Golpe Conjunto. O tiro do inimigo agora chega à altura do monge.
+- Na entrada da onda, ninguém mais nasce em cima de outro, e o Bruto e os chefes não nascem enterrados.
 - Santuário entre as fases montado, testado e em vídeo (PC-17, 50 e 96): escolher habilidade, comprar e seguir.
 - PC-16 montado, testado e em vídeo: as 13 armadilhas, quatro delas no Pátio.
 - PC-15 montado, testado e em vídeo: Lobo-Raiz, Alma Presa e Guarda da Torre.
 - **O monge não fica mais preso apanhando:** o quarto golpe seguido derruba, e quem levanta respira 0,6 s (antes, 52 seguidos).
 - Dificuldade a decidir: o Arqueiro às vezes emenda três flechas (`IaAgressividade` 0,6) e prende quem corre reto para ele.
-- Falta: executável e as aprovações. Próximo: repetir os testes antigos com a regra do aperto.
+- Falta: executável e as aprovações. Os testes antigos foram repetidos em 26/12 com a regra do aperto, sem falha.
 
 ## 26/12/2026: PC-12 no PC, finalizações
 

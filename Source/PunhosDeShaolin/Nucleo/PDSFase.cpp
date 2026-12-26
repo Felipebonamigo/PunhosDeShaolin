@@ -106,6 +106,34 @@ std::vector<FOnda> OndasDaFase(const std::vector<FOnda>& Ondas, int Fase)
     return Saida;
 }
 
+float LadoLivreNaEntrada(float Sorteado, const std::vector<FPlano>& Ocupados, float MeiaProfundidade)
+{
+    const auto Livre = [&Ocupados](float Lado)
+    {
+        for (const FPlano& Quem : Ocupados)
+        {
+            const float Longe = Lado - Quem.Y;
+            if (Quem.X * Quem.X + Longe * Longe < EspacoNaEntrada * EspacoNaEntrada)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    constexpr float Passo = 10.f;
+    for (int i = 0; static_cast<float>(i) * Passo <= 2.f * MeiaProfundidade; ++i)
+    {
+        for (const float Lado : { Sorteado + static_cast<float>(i) * Passo, Sorteado - static_cast<float>(i) * Passo })
+        {
+            if (Lado >= -MeiaProfundidade && Lado <= MeiaProfundidade && Livre(Lado))
+            {
+                return Lado;
+            }
+        }
+    }
+    return Sorteado;
+}
+
 std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores)
 {
     std::vector<std::string> Lista;

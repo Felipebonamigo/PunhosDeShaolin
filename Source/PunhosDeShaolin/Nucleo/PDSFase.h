@@ -5,6 +5,7 @@
 // avançou desde o início da fase, em cm, e daqui saem os eventos (onda começou, onda vencida, fase concluída).
 #pragma once
 
+#include "PDSEsquiva.h"     // FPlano
 #include "PDSIa.h"
 #include "PDSRegras.h"
 
@@ -47,6 +48,11 @@ std::vector<FOnda> OndasDaFase(const std::vector<FOnda>& Ondas, int Fase);
 // da onda, ou Sombra numa onda só de chefe.
 constexpr int MaximoDeJogadores = 4;
 std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores);
+
+// Onde entra, de lado: o lugar sorteado ou, com alguém ali, o livre mais perto dele. Ocupados: quem já está em campo,
+// relativo ao ponto de entrada (X ao longo do caminho; Y é o lado). Sem lugar livre, fica o sorteado.
+constexpr float EspacoNaEntrada = 130.f;    // cm entre dois que entram (duas cápsulas do Bruto e a folga)
+float LadoLivreNaEntrada(float Sorteado, const std::vector<FPlano>& Ocupados, float MeiaProfundidade);
 
 // ── Andamento ────────────────────────────────────────────────────────────────────────────
 constexpr float LarguraDaArena = 2400.f;    // cm: a tela do protótipo (960 px)

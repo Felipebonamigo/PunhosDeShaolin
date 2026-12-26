@@ -780,6 +780,18 @@ void Fase()
     CONFERIR(QuemNasce(DoPatio[2], 2).back() == "sombra"); // ...do primeiro tipo
     FOnda SoChefe; SoChefe.Chefe = "feiticeiro";
     CONFERIR(QuemNasce(SoChefe, 1).empty() && QuemNasce(SoChefe, 2).size() == 1);
+    // A entrada: ninguém nasce em cima de outro (a Unreal o empurrava para cima da cabeça dele).
+    CONFERIR(LadoLivreNaEntrada(100.f, {}, 450.f) == 100.f);
+    CONFERIR(LadoLivreNaEntrada(100.f, {FPlano{300.f, 100.f}}, 450.f) == 100.f);      // está longe no caminho: não atrapalha
+    const float Desviou = LadoLivreNaEntrada(100.f, {FPlano{0.f, 120.f}}, 450.f);
+    CONFERIR(std::fabs(Desviou - 120.f) >= EspacoNaEntrada && std::fabs(Desviou) <= 450.f);
+    // Na beira, desvia para dentro.
+    const float DaBeira = LadoLivreNaEntrada(440.f, {FPlano{0.f, 440.f}}, 450.f);
+    CONFERIR(DaBeira <= 440.f - EspacoNaEntrada && DaBeira >= -450.f);
+    // Cheio de ponta a ponta: fica no lugar sorteado.
+    std::vector<FPlano> Cheio;
+    for (float Y = -450.f; Y <= 450.f; Y += 100.f) { Cheio.push_back(FPlano{0.f, Y}); }
+    CONFERIR(LadoLivreNaEntrada(30.f, Cheio, 450.f) == 30.f);
     // Até 4 jogadores: um a mais por jogador, revezando os tipos da onda; acima de 4 não cresce.
     const std::vector<std::string> Quatro = QuemNasce(DoPatio[2], 4);
     CONFERIR(Quatro.size() == 7 && Quatro[4] == "sombra" && Quatro[5] == "garra" && Quatro[6] == "bruto");

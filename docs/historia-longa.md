@@ -194,7 +194,7 @@ Pedido do Felipe em 26/12/2026: "fazer uma tela contínua de luta que vai passan
 puzzles para fazer". **Dá para fazer.** Nada disto foi implementado.
 
 **Como fica:** do pátio ao alto da torre, o grupo anda e luta sem tela de carregamento nem volta ao menu. A tela já corre para o lado
-hoje; o que falta é emendar um lugar no outro. Entre dois lugares há uma **passagem** de 20 a 40 s, em que se anda, a paisagem muda e
+hoje, e o caminho com curva já está escrito; o que falta é emendar um lugar no outro. Entre dois lugares há uma **passagem** de 20 a 40 s, em que se anda, a paisagem muda e
 alguém fala. É nela que o jogo carrega o lugar seguinte, sem ninguém notar, e guarda o ponto de volta. Os santuários ficam nas passagens.
 
 | Passagem | O que se vê |
@@ -217,8 +217,10 @@ hoje, e a tela cabendo os quatro. São referências de sensação; lugares, golp
   Ninguém sai da tela. A câmera colada nas costas de um só herói não serve para quatro numa tela, e por isso fica de fora.
 - **O peso** vem da reação na hora do golpe, da parada curta no impacto, do tranco da câmera, dos pedaços e das finalizações, que já
   existem. Falta o que é grande: chefes maiores que a tela, que se luta em partes, e o cenário quebrando em volta.
-- **O que muda no código:** a arena, as ondas, a câmera e a IA contam hoje com a faixa reta. É a maior mudança da proposta, e por isso
-  entra na prova pequena, antes de qualquer fase nova.
+- **O que já existe:** a conta do caminho com curva e desnível, com a câmera girando nele, está escrita desde 14/12
+  (`docs/plano-de-producao.md`, mudança C), com teste no núcleo. Nunca foi jogada. Dentro da luta o caminho pede chão quase reto e pouca
+  curva; entre uma luta e outra, é livre.
+- **O que falta no código:** emendar um lugar no outro sem corte, a câmera chegar mais perto quando o grupo está junto e as salas ao lado.
 
 O menu continua deixando escolher um lugar para rejogar, e quem para no meio volta da última passagem.
 
