@@ -33,4 +33,16 @@ public:
     // diretor olhando para a esquerda, então o fundo é o lado esquerdo da seta.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
     float LadoExtra = 0.f;
+
+    // Graus para a frente do caminho: positivo mostra o que vem adiante (uma descida, um portão). Na arena trancada não vale.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera", meta = (ClampMin = "-60", ClampMax = "60"))
+    float GiroExtra = 0.f;
+
+    // Cm no eixo do caminho. Com o fim maior que o começo, valem estes no lugar da extensão da caixa: no caminho com
+    // curva, uma caixa comprida não acompanha o trecho.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    float InicioNoEixo = 0.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")
+    float FimNoEixo = 0.f;
 };

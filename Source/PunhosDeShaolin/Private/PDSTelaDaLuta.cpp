@@ -256,8 +256,10 @@ void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
     SubirEstilos(Hora);
 
-    Siga->SetVisibility(bSeguir ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-    if (bSeguir)
+    const APDSDiretorDaFase* DaFase = Diretor.Get();
+    const bool bMostraSiga = bSeguir && !(DaFase && DaFase->PassagemFechada());
+    Siga->SetVisibility(bMostraSiga ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    if (bMostraSiga)
     {
         const float Onda = 0.5f + 0.5f * FMath::Sin(static_cast<float>(FMath::Fmod(Hora, static_cast<double>(PulsoDoSiga))) * UE_TWO_PI / PulsoDoSiga);
         Siga->SetRenderOpacity(0.5f + 0.5f * Onda);

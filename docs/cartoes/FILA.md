@@ -105,5 +105,6 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | tela funcionando; falta o ensaio com dois Longs |
 | [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
+| [PC-99](PC-99-caminho-continuo.md) | Vídeo de 60 a 90 s: do pátio ao bambuzal sem tela de carregamento, com a descida em curva, o puzzle dos três sinos e quatro monges | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 
 Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.

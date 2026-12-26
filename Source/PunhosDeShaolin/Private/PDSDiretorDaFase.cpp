@@ -966,7 +966,7 @@ bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
         if (It->bCameraDoGrupo && It->Camera)
         {
             // O mesmo giro do MoverCamera, antes da volta do chefe e do foco.
-            Yaw = It->RumoNoEixo(It->Enquadramento.Eixo) - 90.f;
+            Yaw = It->RumoNoEixo(It->Enquadramento.Eixo) - 90.f + It->Enquadramento.Giro;
             return true;
         }
     }
@@ -1289,6 +1289,20 @@ int32 APDSDiretorDaFase::DificuldadeEmNumero() const
     case EPDSDificuldade::Dificil: return 2;
     default: return 1;
     }
+}
+
+void APDSDiretorDaFase::ChamarReforco(FName Tipo, int32 Quantos)
+{
+    const float Atras = Enquadramento.Eixo - LarguraDaArena * 0.5f - DistanciaDeEntrada;
+    for (int32 Indice = 0; Indice < Quantos; ++Indice)
+    {
+        FazerNascer(Tipo.ToString(), FMath::Max(Atras, MargemDoMapa), 0.f, 1.f, nullptr, Indice == 0);
+    }
+}
+
+void APDSDiretorDaFase::SoltarPremio(const FVector& Onde)
+{
+    SoltarItemNoChao(EItem::Pergaminho, Onde);
 }
 
 APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida, const FElite* Elite,
@@ -2002,7 +2016,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();
 
-    const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), RumoNoEixo(Enquadramento.Eixo) - 90.f, 0.f);
+    const FRotator Giro(FMath::Clamp(InclinacaoDaCamera + Enquadramento.Inclinacao, -80.f, -5.f), RumoNoEixo(Enquadramento.Eixo) - 90.f + Enquadramento.Giro, 0.f);
     const FVector Olhar = GetOlharDaCamera();
     FVector Lugar = Olhar - Giro.Vector() * Enquadramento.Distancia;
     FRotator Rumo = Giro;
@@ -2244,11 +2258,13 @@ void APDSDiretorDaFase::LerTrechosDaCamera()
             Maximo = FMath::Max(Maximo, NoEixo(NoMapa));
         }
         FTrechoDaCamera Novo;
-        Novo.Inicio = Minimo;
-        Novo.Fim = Maximo;
+        const bool bEscrito = Trecho->FimNoEixo > Trecho->InicioNoEixo;
+        Novo.Inicio = bEscrito ? Trecho->InicioNoEixo : Minimo;
+        Novo.Fim = bEscrito ? Trecho->FimNoEixo : Maximo;
         Novo.DistanciaExtra = Trecho->DistanciaExtra;
         Novo.InclinacaoExtra = Trecho->InclinacaoExtra;
         Novo.LadoExtra = Trecho->LadoExtra;
+        Novo.GiroExtra = Trecho->GiroExtra;
         TrechosDaCamera.push_back(Novo);
     }
 }

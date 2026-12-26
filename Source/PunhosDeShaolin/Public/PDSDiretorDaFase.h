@@ -405,6 +405,24 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase")
     bool EstaTrancada() const { return Estado.Travado; }
 
+    // Fora das ondas (o puzzle errado): entram por trás do grupo, fora da tela. Não trancam a arena.
+    UFUNCTION(BlueprintCallable, Category = "Fase")
+    void ChamarReforco(FName Tipo, int32 Quantos);
+
+    // O caminho parado num puzzle: a tela não manda seguir enquanto o portão não abre.
+    UFUNCTION(BlueprintCallable, Category = "Fase")
+    void FecharPassagem(bool bFechada) { bPassagemFechada = bFechada; }
+
+    UFUNCTION(BlueprintPure, Category = "Fase")
+    bool PassagemFechada() const { return bPassagemFechada; }
+
+    // O prêmio de um puzzle: um pergaminho no chão.
+    UFUNCTION(BlueprintCallable, Category = "Fase")
+    void SoltarPremio(const FVector& Onde);
+
+private:
+    bool bPassagemFechada = false;
+
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Motivo) override;

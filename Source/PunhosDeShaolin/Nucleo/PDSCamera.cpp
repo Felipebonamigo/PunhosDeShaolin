@@ -90,7 +90,7 @@ float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo)
 
 FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos, bool NaArena)
 {
-    float Peso = 0, Distancia = 0, Inclinacao = 0, Lado = 0;
+    float Peso = 0, Distancia = 0, Inclinacao = 0, Lado = 0, Giro = 0;
     for (const FTrechoDaCamera& T : Trechos)
     {
         const float P = PesoDoTrecho(T, Alvo.Eixo);
@@ -99,6 +99,7 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
         Distancia += (NaArena ? std::max(0.f, T.DistanciaExtra) : T.DistanciaExtra) * P;
         Inclinacao += T.InclinacaoExtra * P;
         Lado += T.LadoExtra * P;
+        Giro += (NaArena ? 0.f : T.GiroExtra) * P;
     }
     FEnquadramento Novo = Alvo;
     if (Peso <= 0.f) return Novo;
@@ -107,6 +108,7 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
     Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Alvo.Caber), Alvo.Distancia + Distancia / Divisor);
     Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
     Novo.Lado = Alvo.Lado + Lado / Divisor;
+    Novo.Giro = Alvo.Giro + Giro / Divisor;
     return Novo;
 }
 
@@ -125,6 +127,7 @@ FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento&
     Novo.Lado = Atual.Lado + (Alvo.Lado - Atual.Lado) * K;
     Novo.Distancia = Atual.Distancia + (Alvo.Distancia - Atual.Distancia) * K;
     Novo.Inclinacao = Atual.Inclinacao + (Alvo.Inclinacao - Atual.Inclinacao) * K;
+    Novo.Giro = Atual.Giro + (Alvo.Giro - Atual.Giro) * K;
     Novo.Caber = Alvo.Caber;
     return Novo;
 }

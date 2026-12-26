@@ -22,6 +22,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSinos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSHistoria.h"
@@ -751,7 +752,9 @@ void Fase()
     const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
     for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
     CONFERIR(Erros.empty());
-    CONFERIR(Fases.size() == 6 && Ondas.size() == 18);
+    CONFERIR(Fases.size() == 7 && Ondas.size() == 20);
+    // A prova do caminho contínuo (PC-99) não é uma fase da história: não aparece no "Escolher fase".
+    CONFERIR(AcharFase(Fases, 20) && FasesParaEscolher(Fases, UltimaFase, {}).size() == static_cast<size_t>(UltimaFase));
     CONFERIR(AcharFase(Fases, FaseDaSobrevivencia) && OndasDaFase(Ondas, FaseDaSobrevivencia).empty());
 
     // Toda onda tem lutadores que existem e todo chefe é chefe.
@@ -1207,6 +1210,13 @@ void Camera()
     PERTO(AplicarTrechos(Base, { Perto }, true).Distancia, Base.Distancia);
     PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Distancia, 1100.f);    // 900 + (400 × 0,5 + 0) / 1
     PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Lado, 50.f);
+    // O trilho gira para mostrar o que vem à frente; na arena trancada a câmera volta a ser de lado.
+    FTrechoDaCamera Descida; Descida.Inicio = 1000; Descida.Fim = 5000; Descida.GiroExtra = 35;
+    Base.Eixo = 3000;
+    PERTO(AplicarTrechos(Base, { Descida }).Giro, 35.f);
+    PERTO(AplicarTrechos(Base, { Descida }, true).Giro, 0.f);
+    const FEnquadramento Girado = SuavizarCamera(Base, AplicarTrechos(Base, { Descida }), 0.1f);
+    CONFERIR(Girado.Giro > 0.f && Girado.Giro < 35.f);
     Base.Eixo = 9000;
     PERTO(AplicarTrechos(Base, { Ponte, Patio }).Distancia, 900.f);
     // Ultrawide: abre o horizontal e mantém a altura vista do 16:9; 16:10, 4:3 e tela inválida ficam no de sempre.
@@ -6631,8 +6641,63 @@ static void TextosDaTela()
     CONFERIR(TextoDoCombo(15) == "COMBO ×15");
 }
 
+// Os três sinos do portão (Nucleo/PDSSinos.h): grave, médio e agudo, nesta ordem.
+static void TestarSinos()
+{
+    FPuzzleDosSinos P;
+    CONFERIR(BaterNoSino(P, 0) == EEventoDosSinos::Nada);              // dormindo: ninguém chegou ao portão
+    AcordarSinos(P);
+    FAvancoDosSinos A = AvancarSinos(P, 1.f);
+    CONFERIR(A.Nota == 0);                                             // o portão começa a repetir a melodia
+    A = AvancarSinos(P, IntervaloDaMelodia);
+    CONFERIR(A.Nota == 1);
+    A = AvancarSinos(P, IntervaloDaMelodia);
+    CONFERIR(A.Nota == 2);
+    A = AvancarSinos(P, IntervaloDaMelodia);
+    CONFERIR(A.Nota == -1);                                            // e descansa antes de repetir
+
+    CONFERIR(BaterNoSino(P, 0) == EEventoDosSinos::Certo);
+    CONFERIR(BaterNoSino(P, 0) == EEventoDosSinos::Nada && P.Passo == 1);   // o segundo soco no mesmo sino não é erro
+    CONFERIR(AvancarSinos(P, 0.1f).Nota == -1);                        // o portão se cala enquanto se toca
+    CONFERIR(BaterNoSino(P, 2) == EEventoDosSinos::Errado && P.Passo == 0);
+    CONFERIR(BaterNoSino(P, 2) == EEventoDosSinos::Nada && P.Erros == 1);   // o resto da sequência de socos não erra de novo
+    CONFERIR(BaterNoSino(P, 0) == EEventoDosSinos::Certo);
+    CONFERIR(BaterNoSino(P, 1) == EEventoDosSinos::Certo);
+    CONFERIR(BaterNoSino(P, 2) == EEventoDosSinos::Resolvido && P.Aberto && P.ComPremio);
+    CONFERIR(BaterNoSino(P, 0) == EEventoDosSinos::Nada);
+    CONFERIR(BaterNoSino(P, 7) == EEventoDosSinos::Nada);
+
+    // Ninguém fica preso: aos 40 s a dica acende no sino da vez; aos 90 s o portão abre sozinho, sem o prêmio.
+    FPuzzleDosSinos Q;
+    AcordarSinos(Q);
+    CONFERIR(BaterNoSino(Q, 0) == EEventoDosSinos::Certo && SinoDaDica(Q) == -1);
+    bool Acendeu = false, Abriu = false;
+    float Quando = 0.f;
+    for (int i = 0; i < 1000 && !Abriu; ++i)
+    {
+        A = AvancarSinos(Q, 0.1f);
+        Quando += 0.1f;
+        Acendeu = Acendeu || A.AcendeuDica;
+        CONFERIR(!Acendeu || Quando > TempoDaDica - 0.2f);
+        Abriu = A.AbriuSozinho;
+    }
+    CONFERIR(Acendeu && Abriu && std::fabs(Quando - TempoDeAbrir) < 0.3f);
+    CONFERIR(Q.Aberto && !Q.ComPremio && SinoDaDica(Q) == -1);
+    FPuzzleDosSinos R;
+    AcordarSinos(R);
+    BaterNoSino(R, 0);
+    AvancarSinos(R, TempoDaDica + 1.f);
+    CONFERIR(SinoDaDica(R) == 1);
+    // Errar justo no primeiro sino: um toque novo nele, passada a janela, vale como começo.
+    BaterNoSino(R, 1);
+    CONFERIR(BaterNoSino(R, 0) == EEventoDosSinos::Errado);
+    AvancarSinos(R, JanelaDoMesmoToque + 0.1f);
+    CONFERIR(BaterNoSino(R, 0) == EEventoDosSinos::Certo);
+}
+
 int main()
 {
+    TestarSinos();
     Traducao();
     TextosDaTela();
     IdsSemCaixa();

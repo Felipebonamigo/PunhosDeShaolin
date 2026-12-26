@@ -31,6 +31,7 @@ struct FEnquadramento
     float Lado = 0;             // e de lado
     float Distancia = 0;        // da câmera até esse ponto (o "zoom")
     float Inclinacao = 0;       // graus a mais para baixo (negativo), somados à inclinação de sempre
+    float Giro = 0;             // graus a mais para a frente do caminho (0: de lado, como na luta)
     float Caber = 0;            // a menor distância em que todos os jogadores cabem (os trechos não chegam mais perto)
 };
 
@@ -41,6 +42,7 @@ struct FTrechoDaCamera
     float DistanciaExtra = 0;   // cm (negativo aproxima)
     float InclinacaoExtra = 0;  // graus (negativo olha mais de cima)
     float LadoExtra = 0;        // cm de lado: positivo leva o olhar para a frente (o lado da câmera), negativo para o fundo
+    float GiroExtra = 0;        // graus: positivo vira a câmera para onde o caminho segue (não vale na arena trancada)
 };
 
 // O campo de visão horizontal da câmera do diretor (a ponte usa este) e a metade da largura vista a cada cm de

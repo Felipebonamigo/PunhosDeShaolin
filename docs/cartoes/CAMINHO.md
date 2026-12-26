@@ -3,7 +3,7 @@
 Gerado por `Tools/conferir-cartoes.py` a partir da linha "Depende de" e do teto de tempo de cada cartão.
 Não editar à mão: mude os cartões e gere de novo (o CI confere que está em dia).
 
-- 98 cartões; somando os tetos, **356 h 15** de PC. O teto é o máximo, não a previsão.
+- 99 cartões; somando os tetos, **362 h 15** de PC. O teto é o máximo, não a previsão.
 - Todo cartão depende do PC-01 (o projeto abrindo e compilando), mesmo quando não diz.
 
 ## Até o canto bonito (etapa 1 do plano de produção)
@@ -147,3 +147,4 @@ da fatia vertical, depois o de menor número.
 | 96 | [PC-96](PC-96-tela-da-arvore.md) | a tela da árvore de habilidades no santuário | PC-50 | 2 h | 332 h 15 | tela funcionando; falta o ensaio com dois Longs |
 | 97 | [PC-97](PC-97-habilidades-do-long.md) | as seis habilidades do Long | PC-96, PC-14 | 12 h | 344 h 15 | a fazer |
 | 98 | [PC-98](PC-98-habilidades-do-shen.md) | as seis habilidades do Shen | PC-96, PC-14 | 12 h | 356 h 15 | a fazer |
+| 99 | [PC-99](PC-99-caminho-continuo.md) | a prova do caminho contínuo, com o puzzle dos sinos | PC-08, PC-10, PC-16 | 6 h | 362 h 15 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |

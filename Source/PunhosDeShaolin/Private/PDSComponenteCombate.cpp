@@ -31,6 +31,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "PDSTabelas.h"
+#include "PDSPortaoDosSinos.h"
 #include "PDSVaso.h"
 #include "TimerManager.h"
 
@@ -1170,6 +1171,17 @@ void UPDSComponenteCombate::ProcurarAcertos()
             {
                 VasosNoGolpe.Add(AlvoAtor);
                 Vaso->Acertar(Atacante, Lado == EPDSLado::Jogador);
+            }
+            continue;
+        }
+        // O sino do portão: como o vaso, não conta como acerto, e um golpe é um toque.
+        if (APDSSinoDoPortao* Sino = Cast<APDSSinoDoPortao>(AlvoAtor))
+        {
+            AtingidosNoTique.Add(AlvoAtor);
+            if (!VasosNoGolpe.Contains(AlvoAtor))
+            {
+                VasosNoGolpe.Add(AlvoAtor);
+                Sino->Bater(Lado == EPDSLado::Jogador);
             }
             continue;
         }

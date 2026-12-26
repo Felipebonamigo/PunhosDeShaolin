@@ -8,6 +8,8 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
   com tranco diferente a cada golpe, tremida na pausa e pausa maior para quem bate. Regras em `Nucleo/PDSReacao.*`.
 - **Mais violência** (pedido do Felipe): a morte arranca partes com mais frequência, às vezes duas, e os golpes fortes soltam pedaços de
   carne também de quem segue vivo. Tudo segue desligando no menu. Vídeo: `docs/img/reacao/reacao-e-sangue.mp4`.
+- **Prova do caminho contínuo (PC-99)** montada, testada e em vídeo: pátio, puzzle dos três sinos, descida em curva e bambuzal, sem corte.
+  É só a prova: a história nova e os monges novos esperam a aprovação do Felipe.
 - PC-14, PC-18 e PC-82 montados, testados e em vídeo.
 - **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
 - **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).

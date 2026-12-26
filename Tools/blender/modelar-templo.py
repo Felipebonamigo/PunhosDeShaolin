@@ -120,7 +120,8 @@ def misula(bm, x, y, z, pau, ouro, tamanho=1.0):
 
 
 # ── O portão da montanha: três vãos, telhado de duas alturas; as folhas são peça à parte ──────────────────
-def portao():
+def portao(vazado=False):
+    """`vazado`: o lado do +X sem a parede de tábuas, só com os postes e uma mureta. É o lado da câmera, que tapava quem passa."""
     bm = bmesh.new()
     PEDRA, LACA, MADEIRA, TELHA, OURO = range(5)
     for x in (-215, 215):
@@ -137,6 +138,11 @@ def portao():
     caixa(bm, (120, 7, 42), lugar(0, -19, 302, 0, 14), 1, MADEIRA)
     for lado in (-1, 1):
         caixa(bm, (200, 18, 24), lugar(lado * 305, 0, 262), 3, LACA)
+        for x in (lado * 260, lado * 350):
+            misula(bm, x, 0, 286, LACA, OURO, 0.62)
+        if vazado and lado == 1:
+            caixa(bm, (150, 22, 38), lugar(305, 0, 0), 3, PEDRA)
+            continue
         caixa(bm, (165, 12, 14), lugar(lado * 305, 0, 214), 2, LACA)
         caixa(bm, (160, 6, 34), lugar(lado * 305, 0, 228), 1, MADEIRA)
         for k in range(6):   # as tábuas dos vãos de lado
@@ -146,15 +152,13 @@ def portao():
         caixa(bm, (30, 78, 34), lugar(lado * 176, -30, 0), 3, PEDRA)
         girado(bm, [(0, -11), (27, -11), (31, -8), (31, 8), (27, 11), (0, 11)], lugar(lado * 176, -36, 66, 0, 0, 90), 36, PEDRA)
         girado(bm, [(0, -13.5), (9, -13), (12, -11), (12, 11), (9, 13), (0, 13.5)], lugar(lado * 176, -36, 66, 0, 0, 90), 24, PEDRA)
-        for x in (lado * 260, lado * 350):
-            misula(bm, x, 0, 286, LACA, OURO, 0.62)
     caixa(bm, (400, 34, 16), lugar(0, 0, 0), 3, PEDRA)
     for x in (-180, -60, 60, 180):
         misula(bm, x, 0, 376, LACA, OURO, 0.85)
     telhado(bm, lugar(0, 0, 424), 330, 150, 118, 46, 140, telha=TELHA, madeira=LACA, ouro=OURO)
     for lado in (-1, 1):
         telhado(bm, lugar(lado * 336, 0, 322), 148, 118, 80, 34, 100, telha=TELHA, madeira=LACA, ouro=OURO)
-    return feito("SM_Portao", bm, "Pedra", "Laca", "Madeira", "Telha", "Ouro")
+    return feito("SM_PortaoVazado" if vazado else "SM_Portao", bm, "Pedra", "Laca", "Madeira", "Telha", "Ouro")
 
 
 def folha_do_portao():
@@ -733,7 +737,50 @@ def bambu():
     return feito("SM_Bambu", bm, "Bambu", "Folha")
 
 
+def chao_da_mata():
+    """Um pano de 4 x 4 m de terra com relevo baixo e folha seca de bambu. A beira fica no zero, para um encostar no outro."""
+    bm, sorte, n = bmesh.new(), random.Random(31), 26
+
+    def z(x, y):
+        beira = min(1.0, (200 - abs(x)) / 50, (200 - abs(y)) / 50)
+        return max(0.0, beira) * (1.6 + 3.4 * noise.fractal(Vector((x / 85, y / 85, 3.1)), 1.0, 2.0, 4))
+    pontos = [[bm.verts.new(Vector((x, y, z(x, y))) * CM) for x in (-200 + 400 * i / n for i in range(n + 1))] for y in (-200 + 400 * j / n for j in range(n + 1))]
+    for a, b in zip(pontos, pontos[1:]):
+        for i in range(n):
+            bm.faces.new([a[i], a[i + 1], b[i + 1], b[i]])
+    for _ in range(1300):
+        x, y = sorte.uniform(-196, 196), sorte.uniform(-196, 196)
+        if noise.noise(Vector((x / 60, y / 60, 9.0))) < sorte.uniform(-0.75, 0.25):      # em montes, com clareiras de terra
+            continue
+        a, l, w = sorte.uniform(0, 2 * math.pi), sorte.uniform(9, 19), sorte.uniform(1.1, 2.0)
+        f, lado = Vector((math.cos(a), math.sin(a), sorte.uniform(-0.05, 0.22))), Vector((-math.sin(a), math.cos(a), sorte.uniform(-0.5, 0.5)))
+        base = Vector((x, y, z(x, y) + sorte.uniform(0.3, 1.4)))
+        v = [bm.verts.new(q * CM) for q in (base, base + f * l * 0.4 - lado * w, base + f * l, base + f * l * 0.4 + lado * w)]
+        bm.faces.new(v).material_index = sorte.choice((1, 1, 1, 2, 2, 3))
+    return feito("SM_ChaoDaMata", bm, "Terra", "Madeira", "Corda", "Folha")
+
+
+def capim():
+    """Uma touceira de capim da mata, de meio metro."""
+    bm, sorte = bmesh.new(), random.Random(17)
+    for _ in range(46):
+        a, alto, sai, w = sorte.uniform(0, 2 * math.pi), sorte.uniform(26, 58), sorte.uniform(10, 42), sorte.uniform(0.9, 1.7)
+        pe = Vector((sorte.uniform(-9, 9), sorte.uniform(-9, 9), -2))
+        fora, lado = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        antes = None
+        for k in range(6):
+            t = k / 5
+            meio = pe + fora * sai * t ** 1.6 + Vector((0, 0, alto * (1.35 * t - 0.6 * t * t)))
+            agora = [bm.verts.new((meio + lado * s * w * (1 - t) ** 0.6) * CM) for s in (-1, 1)] if k < 5 else [bm.verts.new(meio * CM)]
+            if antes:
+                bm.faces.new([antes[0], antes[1], *reversed(agora)])
+            antes = agora
+    return feito("SM_Capim", bm, "Folha")
+
+
 PECAS = {
+    "SM_PortaoVazado": (lambda: portao(True), ((-20, 10, 1.7),)),
+    "SM_ChaoDaMata": (chao_da_mata, ((25, 34, 1.7),)), "SM_Capim": (capim, ((20, 14, 2.0),)),
     "SM_Portao": (portao, ((0, 8, 1.7), (32, 14, 1.8))), "SM_FolhaDoPortao": (folha_do_portao, ((20, 8, 1.8),)),
     "SM_PavilhaoDoSino": (pavilhao_do_sino, ((28, 10, 1.9),)), "SM_Sino": (sino, ((20, 6, 1.9),)), "SM_Malho": (malho, ((25, 12, 1.9),)),
     "SM_CapaDoMuro": (capa_do_muro, ((25, 18, 1.8),)), "SM_TelhadoDoSalao": (telhado_do_salao, ((22, 12, 1.4),)),
