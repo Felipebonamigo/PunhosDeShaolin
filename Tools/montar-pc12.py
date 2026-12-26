@@ -523,9 +523,9 @@ m_rachadura = material("M_Montanha_Rachadura", de_rachadura, material_domain=unr
 
 
 class Luz(Emissor):
-    """Um ponto de luz sem sombra, da cor do fogo, preso em quem o solta: `forca` em lúmens (a do Sopro tem 400), `curva` é quanto
+    """Um ponto de luz sem sombra, da cor do fogo se não disser outra, preso em quem o solta: `forca` em lúmens (a do Sopro tem 400), `curva` é quanto
     dela há em cada instante da vida."""
-    def __init__(self, s, nome, vida, raio, forca, curva="sin(3.14159 * Particles.NormalizedAge)"):
+    def __init__(self, s, nome, vida, raio, forca, curva="sin(3.14159 * Particles.NormalizedAge)", cor=(1.0, 0.45, 0.15)):
         super().__init__(s, nome, "OmnidirectionalBurst", m_brasa, True)
         pedir("RemoveRenderer", rendererToRemove=ref(s, nome, desenho=0))
         pedir("AddRenderer", newRendererLocation=ref(s, nome), rendererClass={"refPath": "/Script/Niagara.NiagaraLightRendererProperties"})
@@ -533,7 +533,7 @@ class Luz(Emissor):
         pedir("SetRendererData", renderer=ref(s, nome, desenho=0), rendererData={"propertyValues": json.dumps(
             {"RadiusScale": raio / 100.0, "bAlphaScalesBrightness": True})})
         self.por(RAJADA, Spawn_Count=1).corpo((vida, vida), (1.0, 1.0), 0.0, (0.0, 0.0), forca=curva)
-        self.por("ScaleColor", Scale_RGB=tuple(forca * 10000.0 / (4 * math.pi) * c for c in (1.0, 0.45, 0.15)))
+        self.por("ScaleColor", Scale_RGB=tuple(forca * 10000.0 / (4 * math.pi) * c for c in cor))
 
 
 APAGA = "pow(1.0 - Particles.NormalizedAge, 2.0)"

@@ -2,7 +2,7 @@
 #   SM_Lanca       a lança, de 235 cm, com lâmina em folha e borla vermelha (o zero é onde a mão direita pega, como no SM_Bastao)
 #   SM_Estacas     um feixe de bambus cortados em ponta, amarrado, de 200 cm de largura (a ponta olha para +X)
 #   SM_Espetos     uma moita de espetos de ferro enferrujado saindo de uma laje partida, de 150 cm
-#   SM_Tronco      o tronco que rola, de 320 cm, deitado no X (o zero é o meio dele: gira no próprio X)
+#   SM_Tronco      o tronco que rola, de 320 cm, deitado no Y (o zero é o meio dele: gira no próprio Y, o eixo que o APDSArmadilhaDoCenario gira)
 #   SM_Corrente    uma corrente pendurada, de 300 cm, com gancho (o zero é o teto: balança por ali)
 #   SM_Raizes      as raízes que se fecham no pé (o zero é o chão, no meio)
 #   SM_Vitral      a janela redonda da Torre: aro de pedra e chumbo, com o vidro; SM_VitralVazio é ela depois de quebrada
@@ -164,6 +164,7 @@ def tronco():
         base = Vector((x, math.cos(a) * raio * 0.8, math.sin(a) * raio * 0.8))
         tubo(bm, [base + fora * d for d in (0, 5, 9, 15)], [r * 1.7, r * 1.15, r, r * 0.95], 14, 0)
         tubo(bm, [base + fora * d for d in (14.9, 15.4)], [r * 0.86, r * 0.8], 14, 1)
+    bmesh.ops.rotate(bm, verts=bm.verts, matrix=Matrix.Rotation(math.pi / 2, 3, "Z"))       # feito no X, entregue no Y
     return objeto("SM_Tronco", bm, [M("Casca", (0.085, 0.055, 0.035), 0, 0.92), M("Lenho", (0.42, 0.28, 0.15), 0, 0.8)], 40.0, cenario=True)
 
 
