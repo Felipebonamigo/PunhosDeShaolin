@@ -84,6 +84,25 @@ def circulo():
     return desenhar("T_Circulo", lado, lado, ponto)
 
 
+def conta():
+    """Uma conta de rosário de madeira polida: redonda, com o brilho da vela em cima e o furo do cordão dos lados."""
+    lado, luz = 128, (-0.45, -0.62, 0.64)
+    imagem = Image.new("RGBA", (lado, lado))
+    pontos = imagem.load()
+    for j in range(lado):
+        for i in range(lado):
+            x, y = (i + 0.5) / lado * 2.1 - 1.05, (j + 0.5) / lado * 2.1 - 1.05
+            r = math.hypot(x, y)
+            z = math.sqrt(max(0.0, 1 - r * r))
+            clara = max(0.0, x * luz[0] + y * luz[1] + z * luz[2])
+            tom = 0.30 + 0.55 * clara + 0.75 * clara ** 26
+            tom *= 1 - 0.75 * degrau(0.26, 0.10, math.hypot((abs(x) - 0.93) * 1.3, y))
+            v = int(255 * min(1.0, tom))
+            pontos[i, j] = (v, v, v, int(255 * degrau(1.0, 0.965, r)))
+    imagem.save(os.path.join(SAIDA, "T_Conta.png"))
+    return imagem
+
+
 def seta():
     """Dois traços que se encontram: a ponta do "SIGA"."""
     lado, cerdas, borda = 256, ruido(41), ruido(42)
@@ -161,7 +180,7 @@ def poderes():
 
 
 feitas = {"T_Pincelada": barra("T_Pincelada", 1024, 64, 11, 0.55), "T_PinceladaFina": barra("T_PinceladaFina", 768, 32, 21, 0.50),
-          "T_Circulo": circulo(), "T_Seta": seta(), "T_Mancha": mancha(), **poderes()}
+          "T_Circulo": circulo(), "T_Conta": conta(), "T_Seta": seta(), "T_Mancha": mancha(), **poderes()}
 
 if len(sys.argv) > 1:   # prova: como fica na tela, sobre um cinza de noite
     prova = Image.new("RGBA", (1100, 620), (38, 34, 44, 255))
