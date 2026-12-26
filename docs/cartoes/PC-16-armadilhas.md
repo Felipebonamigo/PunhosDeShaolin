@@ -100,4 +100,6 @@ pontos e chi.
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+- 25/12/2026, noite, sem a Unreal (PC com o Detonauto): peças modeladas no Blender (`Tools/blender/armadilhas.py`) e vistas em foto:
+  estacas de bambu, espetos, tronco, corrente com gancho, raízes, vitral (inteiro, quebrado e um caco) e a lança do PC-15. O sino e o
+  braseiro já existem do PC-08. Ainda não importadas. **Falta:** tudo o que é da Unreal (passos 1 a 7).

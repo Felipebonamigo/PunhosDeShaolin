@@ -61,5 +61,6 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
     os braços como patas da frente, para herdar o Blueprint de animação, o sangue e o desmembramento.
   - Movimentos dele vistos em foto: parado, andar, galope, mordida, salto, atingido, lançado, caído, levantar, morto, tonto e no ar.
   - Atalho: a boca fica sempre entreaberta e a cauda não balança; o Manny não tem osso para isso.
-  - **Falta:** provar na Unreal que o lobo anda com o cérebro de animação do Manny (o ajuste dos pés pode atrapalhar), a cápsula dele, a
-    lança, o material de fumaça azul, as animações do Guarda e da Alma, os Blueprints, testar com 8 lobos e gravar.
+  - **Falta:** provar na Unreal que o lobo anda com o cérebro de animação do Manny (o ajuste dos pés pode atrapalhar), a cápsula dele, o
+    material de fumaça azul, as animações do Guarda e da Alma, os Blueprints, testar com 8 lobos e gravar.
+  - Lança do Guarda modelada (`SM_Lanca`, `Tools/blender/armadilhas.py`), com a pegada no mesmo ponto do bastão do Shen.
