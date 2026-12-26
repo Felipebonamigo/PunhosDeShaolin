@@ -6,6 +6,11 @@ Tela,INVOCAÇÃO,SUMMONING
 Tela,CHEFE DERROTADO,BOSS DEFEATED
 Tela,CAMINHO LIVRE,PATH CLEAR
 Tela,COMBO ×{n},COMBO ×{n}
+Tela,+{n} ESTILO,+{n} STYLE
+Tela,+{n} de vida,+{n} health
+Tela,+{n} de chi por acerto,+{n} chi per hit
+Tela,+{n} s de Fúria,+{n} s of Fury
+Tela,+{n}% de força nos golpes,+{n}% strike power
 Tela,Analógico esquerdo,Left Stick
 Tela,Analógico direito,Right Stick
 Tela,Direcional para cima,D-Pad Up
@@ -94,6 +99,11 @@ Tela,Créditos,Credits
 Tela,Sala de Treino,Training Hall
 Tela,Placar,Scoreboard
 Tela,Trajes,Outfits
+Tela,PROTEGIDO,SHIELDED
+Tela,completo,maxed
+Tela,Falta escolher uma habilidade. Aperte de novo para seguir sem ela.,You have not chosen a skill. Press again to go on without one.
+Tela,PRONTO ({botao} volta),READY ({botao} to go back)
+Tela,{botao}: seguir,{botao}: continue
 Tela,FIM DE JOGO,GAME OVER
 Tela,Tentar de novo,Try again
 Tela,Voltar ao menu,Back to menu
@@ -128,3 +138,6 @@ Tela,Média,Medium
 Tela,Apagar o progresso,Erase progress
 Tela,Voltar,Back
 Tela,PRONTO,READY
+Tela,SANTUÁRIO,SANCTUARY
+Tela,Experiência do grupo: {n},Group experience: {n}
+Tela,Seguindo em {n},Continuing in {n}

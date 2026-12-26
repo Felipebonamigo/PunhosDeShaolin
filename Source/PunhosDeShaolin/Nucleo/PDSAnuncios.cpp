@@ -1,6 +1,7 @@
 // PUNHOS DE SHAOLIN — anúncios, clarões e tremores. Ver PDSAnuncios.h.
 #include "PDSAnuncios.h"
 
+#include "PDSEstatisticas.h"
 #include "PDSTextosDaTela.h"
 
 #include <algorithm>
@@ -23,6 +24,7 @@ std::string TextoDoAnuncio(EAnuncio Anuncio)
     case EAnuncio::Golpe:
     case EAnuncio::Especial:
     case EAnuncio::Combo:
+    case EAnuncio::Estilo:
         break;
     }
     return "";
@@ -38,6 +40,12 @@ std::string TextoDoCombo(int Contagem)
 {
     // Montado: já sai no idioma do jogo (ver PDSTextosDaTela.h).
     return TrocarNumero(TextoDaTela(PDS_TX("COMBO ×{n}")), Contagem);
+}
+
+std::string TextoDoEstilo(int Pontos)
+{
+    if (Pontos <= 0) return "";
+    return TrocarMarca(TextoDaTela(PDS_TX("+{n} ESTILO")), "{n}", TextoDoNumero(Pontos));
 }
 
 FClarao DadosDoClarao(EClarao Clarao)

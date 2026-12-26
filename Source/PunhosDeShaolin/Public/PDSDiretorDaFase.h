@@ -314,6 +314,14 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
     FPDSAoConfirmarNoSantuario AoConfirmarNoSantuario;
 
+    // Apertou "Seguir" sem escolher a habilidade deste santuário: a tela avisa, e apertando de novo ele segue sem ela.
+    UPROPERTY(BlueprintAssignable, Category = "Fase|Santuário")
+    FPDSAoConfirmarNoSantuario AoAvisarNoSantuario;
+
+    // Já escolheu a habilidade do santuário de agora? Verdadeiro também quando não há o que escolher.
+    UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
+    bool EscolheuNoSantuario(int32 Jogador) const;
+
     UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
     bool EstaNoSantuario() const { return bNoSantuario; }
 
@@ -327,6 +335,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
     bool JaSeguiuDoSantuario(int32 Jogador) const;
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
+    bool EstaPresenteNoSantuario(int32 Jogador) const;
 
     UFUNCTION(BlueprintPure, Category = "Fase|Santuário")
     float GetTempoQueFaltaNoSantuario() const;
@@ -452,7 +463,11 @@ private:
     void LentaDoUltimoDaArena();
     // bSoAArena: só as paredes da arena (o caído), sem o limite do grupo.
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores, bool bSoAArena = false) const;
-    // Todos os monges, a cada quadro: os vivos na arena e no grupo, o caído só na arena.
+    // De um ponto do eixo a outro, no mesmo lado do caminho.
+    void LevarNoEixo(AActor& Quem, float De, float Para) const;
+    // O inimigo que um golpe jogou não sai da arena trancada.
+    void SegurarOsJogados() const;
+    // Todos os monges, a cada quadro: os vivos na arena e no grupo, o caído só na arena. E os inimigos jogados.
     void SegurarNaArena(const TArray<APDSLutador*>& Jogadores) const;
     float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;

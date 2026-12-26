@@ -102,6 +102,7 @@ FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento&
 // do que já está, não larga o grupo.
 constexpr float DistanciaNoPar = 580.f;              // cm até o meio dos dois
 constexpr float InclinacaoNoPar = -10.f;             // graus
+constexpr float AfastarNoSalto = 1.1f;              // cm a mais de distância por cm que o monge salta na finalização
 constexpr float LinhaDoPar = 55.f;                   // graus, no mínimo, entre o olhar e a linha que liga os dois
 
 struct FFocoNoPar
@@ -113,8 +114,9 @@ struct FFocoNoPar
 };
 
 // Linha: graus do rumo da câmera até a linha que vai do monge ao alvo. Outros: os outros jogadores no quadro. Distancia e
-// Inclinacao: as da câmera agora.
-FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoChao>& Outros, float Distancia, float Inclinacao);
+// Inclinacao: as da câmera agora. Salto: cm que o corpo do monge está acima do normal.
+FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoChao>& Outros, float Distancia, float Inclinacao,
+    float Salto = 0.f);
 
 // Aperta os limites de um jogador (os de LimitesDoJogador) para ele não se separar dos outros vivos.
 void LimitesNoGrupo(const std::vector<float>& OutrosNoEixo, float& Minimo, float& Maximo);

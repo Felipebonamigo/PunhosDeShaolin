@@ -1,7 +1,8 @@
 # PUNHOS DE SHAOLIN — as oito finalizações jogadas sozinhas (PC-12, passo 5), com o veredito no log ([SOMBRA]).
 # Usa os ajudantes do Tools/testar-pc10-no-play.py e roda igual a ele, com -ExecCmds="py Tools/testar-pc12-no-play.py".
 # -cenas diz a parte: long ou shen (as quatro de cada um: a escolhida, a hora e o lado de cada parte, a que distância o golpe
-# passou, a câmera, o nome, os efeitos), ou limites (sem chi, beira, Garra, Bruto, sangue desligado, dois jogadores, sair no meio).
+# passou, a câmera, o nome, os efeitos), limites (sem chi, beira, Garra, Bruto, sangue desligado, dois jogadores, sair no meio)
+# ou arena (o tonto jogado contra a parede da arena continua ao alcance).
 # Os comandos entram pela ação do jogo (o direcional 0,15 s antes do botão, como na mão de quem joga).
 import csv
 
@@ -9,7 +10,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc10-no-play.py", encoding="utf-8").read())
 CARTAO = "pc12"
-CONTROLES.update(long=1, shen=1, limites=2)
+CONTROLES.update(long=1, shen=1, limites=2, arena=1)
 CLA = {n: unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in ("Sombra", "Garra", "Bruto")}
 X = 700.0       # antes da primeira onda, no chão do pátio (z = 0)
 TABELA = {linha["Id"]: linha for linha in csv.DictReader(open(PASTA + "Data/Finalizacoes.csv", encoding="utf-8"))}
@@ -17,6 +18,7 @@ OSSOS = {"cabeca": "head", "bracoDireito": "upperarm_r", "bracoEsquerdo": "upper
 ATE = {"head": "neck_01", "upperarm_r": "lowerarm_r", "upperarm_l": "lowerarm_l", "thigh_r": "calf_r", "thigh_l": "calf_l"}
 MEMBROS = ("hand_l", "hand_r", "foot_l", "foot_r", "ball_l", "ball_r")
 NO_CHAO = MEMBROS + ("head", "pelvis", "spine_03", "lowerarm_l", "lowerarm_r", "calf_l", "calf_r")
+DEDOS = ("middle_03_l", "middle_03_r")
 BASTAO = (-51.0, 130.0)     # as duas pontas, contadas da mão
 APARECE = {"coiceDoDragao": {"NS_RastroDeFogo"}, "garrasDoTigre": {"NS_GarraDeFogo"}, "raizArrancada": {"NS_RastroDeFogo"},
            "brasaInterior": {"NS_SoproCarga", "NS_BrasaNaPalma", "NS_BrasaPorDentro", "NS_BrasaPelaBoca"},
@@ -47,7 +49,11 @@ def lenta():
 def chamar(x, y=0.0, giro=180.0, quem="Sombra"):
     """Mais um do clã, parado e sem pensar."""
     havia = set(vivos())
+    # Ele nasce colado no monge, na altura dele: o Bruto bateria no piso, e outro, em quem já está ali. Nasce num canto vazio.
+    p, aqui = e["long"], onde(e["long"])
+    p.teleport(unreal.Vector(X - 350, -250, ALTURA + 60), p.get_actor_rotation())
     comando("summon /Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (quem, quem))
+    p.teleport(aqui, p.get_actor_rotation())
     novo = [i for i in vivos() if i not in havia][0]
     novo.set_editor_property("ia_ligada", False)
     novo.teleport(unreal.Vector(x, y, 125 if quem == "Bruto" else ALTURA), unreal.Rotator(0, 0, giro))
@@ -83,12 +89,16 @@ def pedir(comando_, s, segura=0.15):
     """O direcional vai `segura` segundos antes do botão e fica até a finalização começar."""
     p = e["long"]
     rumo = {"frente": 1.0, "tras": -1.0}.get(comando_, 0.0) * (1.0 if onde(s).x > onde(p).x else -1.0)
-    fim = agora() + (segura if rumo else 0.0)
-    while agora() < fim:
+    # Em tempo de jogo: com o quadro fixo de 1/60 e a máquina folgada, o jogo anda mais depressa que o relógio.
+    do_jogo = lambda: unreal.GameplayStatics.get_time_seconds(mundo_do_jogo())
+    comeco, relogio = do_jogo(), agora()
+    while rumo and do_jogo() < comeco + segura:
         apertar("Mover", rumo)
         yield
     if rumo:
         apertar("Mover", rumo)
+        log("medida: %.2f s de jogo em %.2f s de relógio" % (do_jogo() - comeco, agora() - relogio))
+        log("medida: %s, no botão ele está a %d cm do alvo, andando a %d cm/s; %s, %s" % (comando_, distancia(p, s), p.get_velocity().length(), est(p), est(s)))
     apertar("Especial" if comando_ == "especial" else "Agarrar")
     yield
 
@@ -103,7 +113,7 @@ def arma(p):
     if peca:
         t = peca[0].get_world_transform()
         return no_segmento(*(unreal.MathLibrary.transform_location(t, unreal.Vector(0, 0, z)) for z in BASTAO), 19)
-    return [ponto(p, m) for m in MEMBROS]
+    return [ponto(p, m) for m in MEMBROS + DEDOS]       # em garra, quem chega primeiro são os dedos, a 15 cm do pulso
 
 
 def quanto_falta(p, s, osso):
@@ -127,12 +137,15 @@ def finalizar(id_, s, segura=0.15):
     r["antes"] = (combate(p).get_pontos(), combate(p).get_chi(), len(partes()))
     yield from pedir(linha["Comando"], s, segura)
     yield from ate(lambda: est(p) == "FINALIZANDO", 0.2)
+    if est(p) != "FINALIZANDO":
+        log("medida: não saiu; o monge está %s a %d cm, e o alvo, %s" % (est(p), distancia(p, s), est(s)))
     r["pegou"] = est(p) == "FINALIZANDO" and anim.montage_is_playing(minha)
     r["toca"], r["distancia"] = [m.get_name() for m in combate(p).get_editor_property("montagens_das_finalizacoes").values() if anim.montage_is_playing(m)], round(distancia(p, s))
     fim, ja = agora() + 9.0, set()
     while r["pegou"] and est(p) == "FINALIZANDO" and agora() < fim:
         t = anim.montage_get_position(minha)
         r["quadros"] += 1
+        r["chi"] = min(r.get("chi", 100), combate(p).get_chi())
         for osso in ATE:
             if osso in ja:
                 continue
@@ -189,13 +202,13 @@ def conferir_finalizacao(id_, s, quem="Sombra", mede=True, segura=0.15):
     conferir("%s: e tudo volta ao normal no fim" % nome, r["fim"] == ("LIVRE", 1.0), r["fim"])
     conferir("%s: o nome na tela" % nome, r["nomes"] == {linha["Nome"].upper()}, r["nomes"])
     conferir("%s: os efeitos dela" % nome, APARECE[id_] <= r["aparece"], sorted(APARECE[id_] - r["aparece"]) or "todos")
-    conferir("%s: ninguém entra no chão" % nome, r["fundo"][0] > -4.0, r["fundo"])
+    conferir("%s: ninguém entra no chão" % nome, r["fundo"][0] > -4.0 * malha(s).get_world_scale().z, r["fundo"])
     conferir("%s: a câmera chega perto, com os dois inteiros e nada na frente" % nome, r["longe"] < 660 and r["fora"] <= 3 and not r["tapado"],
              "%d cm, %d de %d quadros com alguém cortado, %d tapados" % (r["longe"], r["fora"], r["quadros"], r["tapado"]))
     ganho = r["depois"][0] - r["antes"][0]
     conferir("%s: os pontos" % nome, ganho >= 500 + int(linha["Pontos"]), ganho)
     if int(linha["Chi"]):
-        conferir("%s: gasta 50 de chi" % nome, r["depois"][1] == r["antes"][1] - 50, (r["antes"][1], r["depois"][1]))
+        conferir("%s: gasta 50 de chi" % nome, r["chi"] == r["antes"][1] - 50, (r["antes"][1], r["chi"]))        # no fim, o pergaminho que o morto larga já pode ter dado mais
     else:
         conferir("%s: não gasta chi" % nome, r["depois"][1] >= r["antes"][1], (r["antes"][1], r["depois"][1]))
     if id_ in ("montanhaQueCai", "golpeDoPilao"):
@@ -224,7 +237,8 @@ def as_quatro():
         p.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 0 if lado > 0 else 180))
         combate(p).carregar_estado(combate(p).get_vida(), 60, 0)
         yield from quadros(0.1)
-        yield from conferir_finalizacao(id_, s)
+        # Para trás ele se afasta enquanto segura: 0,2 s é a mão de quem não tem pressa.
+        yield from conferir_finalizacao(id_, s, segura=0.2 if TABELA[id_]["Comando"] == "tras" else 0.15)
         s.destroy_actor()
         yield from quadros(0.3)
 
@@ -362,4 +376,38 @@ def sair_no_meio():
     conferir("no menu, a velocidade é a normal", lenta() == 1.0, lenta())
 
 
-PARTES = {"long": (as_quatro,), "shen": (as_quatro,), "limites": (sem_chi, na_beira, nos_outros, ninguem_atrapalha, com_dois, sem_sangue, sair_no_meio)}
+def na_parede_da_arena():
+    """Jogado para fora da arena trancada, o tonto ficaria onde o monge não chega: ele para na parede, dos dois lados."""
+    yield from ate_a_luta("shen")
+    e["ate"] = agora() + 400.0
+    p, meio = e["long"], 1250.0
+    p.teleport(unreal.Vector(meio + 12, 0, ALTURA), unreal.Rotator(0, 0, 0))
+    yield from ate(lambda: len(vivos()) >= 2, 12.0)
+    conferir("a primeira onda trancou a arena", len(vivos()) >= 2, len(vivos()))
+    for i in vivos()[1:]:
+        i.destroy_actor()
+    s = vivos()[0]
+    s.set_editor_property("ia_ligada", False)
+    for lado in (-1.0, 1.0):
+        yield from esperar_livre(p)
+        yield from ate(lambda: est(s) == "LIVRE", 8.0)
+        combate(s).carregar_estado(17.0, 0, 0)
+        p.teleport(unreal.Vector(meio + 1000 * lado, 0, ALTURA), unreal.Rotator(0, 0, 0 if lado > 0 else 180))
+        s.teleport(unreal.Vector(meio + 1100 * lado, 0, ALTURA), unreal.Rotator(0, 0, 180 if lado > 0 else 0))
+        yield from quadros(0.3)
+        combate(p).iniciar_golpe("soco3")
+        longe, fim = 0.0, agora() + 8.0       # a parede fica a 1200; medido no meio do quadro, soma um quadro de voo
+        while est(s) != "TONTO" and agora() < fim:
+            longe = max(longe, (onde(s).x - meio) * lado)
+            yield
+        conferir("jogado para %s, ele não passa da parede e levanta tonto" % ("a direita" if lado > 0 else "a esquerda"),
+                 est(s) == "TONTO" and longe <= 1220, (est(s), round(longe)))
+        fim = agora() + 2.5
+        while est(s) == "TONTO" and distancia(p, s) > 150 and agora() < fim:
+            apertar("Mover", lado)
+            yield
+        conferir("e o monge o alcança", est(s) == "TONTO" and distancia(p, s) <= 150, (est(s), round(distancia(p, s))))
+        yield from quadros(3.0)
+
+
+PARTES = {"arena": (na_parede_da_arena,), "long": (as_quatro,), "shen": (as_quatro,), "limites": (sem_chi, na_beira, nos_outros, ninguem_atrapalha, com_dois, sem_sangue, sair_no_meio)}

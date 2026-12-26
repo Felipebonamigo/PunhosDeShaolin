@@ -24,8 +24,12 @@ class UPDSSubsistemaLuta;
 class APDSInimigo;
 class UAnimMontage;
 class UDamageType;
+class UMaterialInterface;
+class UNiagaraComponent;
 class UNiagaraSystem;
 class USoundBase;
+class UStaticMesh;
+class UStaticMeshComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoTeleportar, FVector, De, FVector, Para);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPDSAoInvocar, const TArray<APDSInimigo*>&, Invocados);
@@ -96,6 +100,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo")
     bool bEmendaSequencia = true;
 
+    // Onde ele estava no eixo da fase no quadro anterior (cm). Quem escreve e usa é o diretor, na parede da arena.
+    TOptional<float> EixoAnterior;
+
     // Para ensaiar: o inimigo não pensa (fica parado como o boneco de treino).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
     bool bIaLigada = true;
@@ -160,6 +167,40 @@ public:
     // O gesto de cada etapa da luta (o grito, armar a bomba da fuga, ajoelhar). Etapa fora da lista não toca nada.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
     TMap<EPDSEtapaDoChefe, TObjectPtr<UAnimMontage>> MontagensDasEtapas;
+
+    // Segundos entre o começo do grito e o empurrão: a hora em que o gesto se abre na montagem.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe", meta = (ClampMin = "0"))
+    float EstouroDoGrito = 0.f;
+
+    // A esfera que se vê com a proteção de pé (um material sobre a esfera da Unreal). O material recebe "Ergueu" e
+    // "Batida": a hora do mundo em que ela subiu e a do último golpe que bateu nela.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<UStaticMesh> MalhaDaProtecao;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<UMaterialInterface> MaterialDaProtecao;
+
+    // O raio dela, em cm, antes da escala do corpo.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe", meta = (ClampMin = "1"))
+    float RaioDaProtecao = 135.f;
+
+    // O som do golpe que ela segura.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<USoundBase> SomDaProtecao;
+
+    // Enquanto o corpo é de sombra (coluna Corpo de Data/Chefes.csv): o material que toma o traje inteiro e a fumaça
+    // que sai dele. Quando ele ganha corpo, os dois saem.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<UMaterialInterface> MaterialDaSombra;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Chefe")
+    TObjectPtr<UNiagaraSystem> EfeitoDaSombra;
+
+    UFUNCTION(BlueprintPure, Category = "Chefe")
+    bool EstaVestidoDeSombra() const { return bDeSombra; }
+
+    UFUNCTION(BlueprintPure, Category = "Chefe")
+    UStaticMeshComponent* GetEsferaDaProtecao() const { return EsferaDaProtecao; }
 
     // Para o que mais escutar o teleporte: onde estava e onde apareceu.
     UPROPERTY(BlueprintAssignable, Category = "Chefe")
@@ -237,6 +278,7 @@ private:
     bool UsarPoderDeChefe(AActor* OAlvo);
     void AvancarEtapas(float DeltaSeconds);
     void Gritar();
+    void EmpurrarComOGrito();
     void TerminarComoVencido(bool bSumir);
     // A etapa virou: toca o gesto dela e avisa quem escuta.
     void AvisarEtapa();
@@ -253,6 +295,8 @@ private:
     void TocarSecaoDaCena(const TCHAR* Prefixo, int32 Passo);
     void MatarDeVez(AActor* Origem);
     void AplicarEtapa();
+    void MostrarProtecao(bool bErguida);
+    void VestirDeSombra(bool bSombra);
     // Atrás do alvo, ou dos lados; só onde há chão e nenhuma parede no meio. Sem lugar, desiste desta vez.
     bool Teleportar(AActor* OAlvo, float Distancia);
     void Invocar();
@@ -298,6 +342,17 @@ private:
     EDepoisDaCena DepoisDaCena = EDepoisDaCena::Seguir;
     TWeakObjectPtr<AActor> OrigemDaCena;
     TArray<TWeakObjectPtr<UPDSComponenteCombate>> MongesNaCena;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> EsferaDaProtecao;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UNiagaraComponent> FumacaDaSombra;
+
+    // O traje de antes da sombra, encaixe por encaixe.
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UMaterialInterface>> TrajeDeCarne;
+
+    bool bDeSombra = false;
     float VelocidadeDaTabela = 0.f;
     TWeakObjectPtr<AActor> UltimoAgressor;
     FText NomeNaTela;

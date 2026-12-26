@@ -7,6 +7,8 @@
 #include "PDSComponenteCombate.h"
 #include "PDSInimigo.h"
 #include "PDSSubsistemaLuta.h"
+#include "PDSTabelas.h"
+#include "PDSTextosDaTela.h"
 
 namespace
 {
@@ -36,6 +38,11 @@ void UPDSBarraDoChefe::NativeConstruct()
     UltimoQuadroEm = Agora();
     Mostrar(Faixa, 0.f);
     Mostrar(NomeGrande, 0.f);
+    if (Aviso)
+    {
+        Aviso->SetText(FText::FromString(PDSTextoDaTela(PDS_TX(TEXT("PROTEGIDO")))));
+        Mostrar(Aviso, 0.f);
+    }
     if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
     {
         Luta->AoChefeAparecer.AddUniqueDynamic(this, &UPDSBarraDoChefe::QuandoChefeAparecer);
@@ -90,6 +97,16 @@ void UPDSBarraDoChefe::NativeTick(const FGeometry& MyGeometry, float InDeltaTime
     const float Fracao = bNaLuta && Atual && Atual->Combate
         ? FMath::Clamp(Atual->Combate->GetVida() / FMath::Max(1.f, Atual->Combate->VidaMaxima), 0.f, 1.f) : 0.f;
     Barra.Andar(Fracao, Hora, Passou, Vida, Perdida);
+
+    const bool bProtegido = bNaLuta && Atual && Atual->Combate && Atual->Combate->EstaProtegido();
+    if (bNaLuta && Atual)
+    {
+        Vida->SetFillColorAndOpacity(bProtegido ? CorProtegida : Atual->EstaNaFuriaDoChefe() ? CorDaFuria : CorDaVida);
+    }
+    if (Aviso)
+    {
+        Mostrar(Aviso, bProtegido ? 1.f : 0.f);
+    }
 
     const bool bFica = bNaLuta || (Chefe.IsValid() && Hora - CaiuEm < EsperaDaSaida);
     Opacidade = FMath::Clamp(Opacidade + (bFica ? Passou / DuraAEntrada : -Passou / DuraASaida), 0.f, 1.f);

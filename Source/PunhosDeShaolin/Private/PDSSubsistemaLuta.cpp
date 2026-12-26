@@ -2,12 +2,17 @@
 #include "PDSSubsistemaLuta.h"
 
 #include "Components/DecalComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "CoreGlobals.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 #include "GameFramework/Pawn.h"
 #include "PDSComponenteCombate.h"
 #include "TimerManager.h"
@@ -143,7 +148,7 @@ void UPDSSubsistemaLuta::AnunciarChefe(APDSInimigo* Novo)
     TremerATela(TremorDaChegadaDoChefe);
 }
 
-static_assert(static_cast<int>(EPDSAnuncio::CaminhoLivre) == static_cast<int>(EAnuncio::CaminhoLivre),
+static_assert(static_cast<int>(EPDSAnuncio::Estilo) == static_cast<int>(EAnuncio::Estilo),
     "EPDSAnuncio tem de espelhar PDS::Regras::EAnuncio");
 static_assert(static_cast<int>(EPDSClarao::FaseConcluida) == static_cast<int>(EClarao::FaseConcluida),
     "EPDSClarao tem de espelhar PDS::Regras::EClarao");
@@ -276,6 +281,12 @@ const FArmadilha* UPDSSubsistemaLuta::AcharArmadilha(FName Id) const
 
 namespace
 {
+// cm: a coluna do Conjunto nasce à frente dos monges; o parceiro de cena entra ao lado de quem está sozinho.
+constexpr float DistanciaDaColuna = 260.f;
+constexpr float ColunaDoConjuntoEm = 0.40f;     // s: a chave em que o bastão crava (Tools/montar-pc13.py)
+constexpr float DistanciaDoParceiro = 130.f;
+constexpr float TremorDoConjunto = 3.f;
+
 // Os monges da luta (jogadores com componente de combate), na ordem do mundo.
 TArray<UPDSComponenteCombate*> MongesDaLuta(UWorld* Mundo)
 {
@@ -350,6 +361,7 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
         B->FazerGolpeConjunto();
         Centro = (Centro + B->GetOwner()->GetActorLocation()) * 0.5f;
     }
+    MostrarConjunto(*A, Conjunto.Solo, Centro);
     AoGolpeConjunto.Broadcast(A->GetOwner(), B ? B->GetOwner() : nullptr, Conjunto.Solo, Centro);
     UPDSInstanciaDoJogo::MedirPor(this, TEXT("conjuntos"));
 
@@ -361,6 +373,93 @@ bool UPDSSubsistemaLuta::TentarGolpeConjunto()
     return true;
 }
 
+// Só o que se vê e se ouve: quem decide é o TentarGolpeConjunto e quem acerta, o ExplodirConjunto.
+void UPDSSubsistemaLuta::MostrarConjunto(const UPDSComponenteCombate& Quem, bool bSolo, const FVector& Centro)
+{
+    const ACharacter* Monge = Cast<ACharacter>(Quem.GetOwner());
+    if (!Monge)
+    {
+        return;
+    }
+    const float MeiaAltura = Monge->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    const FVector NoChao = Centro - FVector(0.f, 0.f, MeiaAltura);
+    // A coluna sobe à frente dos dois, para onde olha quem pediu, quando o bastão do Shen bate no chão.
+    LugarDaColuna = FTransform(Monge->GetActorRotation(), NoChao + Monge->GetActorForwardVector() * DistanciaDaColuna);
+    TWeakObjectPtr<AActor> Pediu(Quem.GetOwner());
+    FTimerHandle Timer;
+    GetWorld()->GetTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(this, [this, Pediu]() { ErguerColuna(Pediu); }), ColunaDoConjuntoEm, false);
+    if (!bSolo || !Quem.ParceiroDeCena)
+    {
+        return;
+    }
+    FActorSpawnParameters Como;
+    Como.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    const FVector AoLado = NoChao + Monge->GetActorRightVector() * DistanciaDoParceiro;
+    AActor* Outro = GetWorld()->SpawnActor<AActor>(Quem.ParceiroDeCena, AoLado, Monge->GetActorRotation(), Como);
+    if (!Outro)
+    {
+        return;
+    }
+    Outro->SetActorEnableCollision(false);
+    Outro->SetLifeSpan(DuracaoDoConjunto);
+    ParceiroDeCena = Outro;
+    if (USkeletalMeshComponent* Malha = Outro->FindComponentByClass<USkeletalMeshComponent>(); Malha && Quem.MontagemDoParceiro)
+    {
+        Malha->PlayAnimation(Quem.MontagemDoParceiro, false);
+    }
+}
+
+void UPDSSubsistemaLuta::ErguerColuna(TWeakObjectPtr<AActor> Quem)
+{
+    const UPDSComponenteCombate* Combate = Quem.IsValid() ? Quem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    if (!Combate)
+    {
+        return;
+    }
+    const FVector Onde = LugarDaColuna.GetLocation();
+    if (Combate->ColunaDoConjunto)
+    {
+        FActorSpawnParameters Como;
+        Como.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        Coluna = GetWorld()->SpawnActor<AActor>(Combate->ColunaDoConjunto, LugarDaColuna, Como);
+        if (Coluna.IsValid())
+        {
+            // Quem a tira é o estouro; se ele não vier (a fase acabou), ela não fica.
+            Coluna->SetLifeSpan(DuracaoDoConjunto);
+        }
+    }
+    if (Combate->EfeitoDoConjunto)
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Combate->EfeitoDoConjunto, Onde));
+    }
+    if (Combate->SomDoConjunto)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, Combate->SomDoConjunto, Onde);
+    }
+}
+
+void UPDSSubsistemaLuta::EstourarColuna(const UPDSComponenteCombate* Quem)
+{
+    TremerATela(TremorDoConjunto);
+    if (Coluna.IsValid())
+    {
+        Coluna->Destroy();
+    }
+    if (!Quem)
+    {
+        return;
+    }
+    const FVector Onde = LugarDaColuna.GetLocation();
+    if (Quem->EstouroDoConjunto)
+    {
+        UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, Quem->EstouroDoConjunto, Onde));
+    }
+    if (Quem->SomDoEstouro)
+    {
+        UGameplayStatics::PlaySoundAtLocation(this, Quem->SomDoEstouro, Onde);
+    }
+}
+
 void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, TWeakObjectPtr<AActor> Parceiro, FVector Centro)
 {
     UWorld* Mundo = GetWorld();
@@ -370,6 +469,7 @@ void UPDSSubsistemaLuta::ExplodirConjunto(TWeakObjectPtr<AActor> Quem, TWeakObje
     }
     AActor* Origem = Quem.Get();
     UPDSComponenteCombate* CombateDeQuem = Origem ? Origem->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
+    EstourarColuna(CombateDeQuem);
     AActor* OutroMonge = Parceiro.Get();
     UPDSComponenteCombate* CombateDoParceiro = OutroMonge ? OutroMonge->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
     TArray<APDSInimigo*> Atingidos;

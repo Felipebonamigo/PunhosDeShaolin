@@ -94,3 +94,15 @@ compilaram no `dxc` e os scripts foram ensaiados contra os cabeçalhos da engine
   Bruto tonto de joelhos, que põe o pescoço a uns 149 cm.
 - Falta: compilar, montar, rodar `Tools/testar-pc12-no-play.py` (partes `long`, `shen` e `limites`), gravar com `Tools/gravar-pc12.py` e
   escrever aqui o que mudou na diversão e no visual.
+- 26/12, no PC: compilado e montado. `Tools/testar-pc12-no-play.py`: `long` 70, `shen` 72, `limites` 41 e `arena` 6 conferências, 0
+  falhas; a fase inteira (PC-09, parte `fase`) 85, 0 falhas.
+- **Falha de jogo achada na gravação:** a arena trancada só segurava os monges. O terceiro golpe jogava o inimigo a 15,2 m do meio (a
+  parede fica a 12 m) e ele levantava tonto onde ninguém chegava: a finalização se perdia. Agora quem é jogado para na parede
+  (`EixoDoJogado`, no núcleo, e `SegurarOsJogados`, no diretor; testes vistos falhar antes, no núcleo e no jogo).
+- A gravação corre na primeira arena, trancada por uma Sombra parada e invisível: no caminho livre a luta anda mais de 8 m por
+  finalização e a onda entrava no meio do roteiro.
+- Vídeo: `docs/img/pc-12/finalizacoes.mp4`, 99 s (o cartão pede de 60 a 90): cinco do Long, com a Garra, e cinco do Shen, a última com
+  o sangue desligado. Enviado ao Felipe em 26/12.
+- **Diversão e visual:** a câmera aproxima, o nome entra e o corpo cai em pedaços na hora do golpe; é o momento mais forte da luta até
+  aqui. Fora da finalização, a câmera da arena deixa os dois pequenos quando há só um inimigo.
+- Falta: a aprovação do Felipe e ver no executável.

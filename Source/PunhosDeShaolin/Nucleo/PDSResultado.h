@@ -72,6 +72,7 @@ struct FTelaDeResultado
     float Tempo = 0;
     unsigned Presentes = 0;         // um bit por monge
     unsigned Prontos = 0;
+    unsigned Avisados = 0;          // só no santuário: quem já ouviu que falta escolher a habilidade
 };
 
 FTelaDeResultado ComecarResultado(unsigned Presentes);

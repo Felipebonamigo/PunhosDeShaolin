@@ -37,6 +37,20 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Chefe", meta = (BindWidget))
     TObjectPtr<UTextBlock> NomeGrande;
 
+    // "PROTEGIDO", acima da vida, enquanto só o Golpe Conjunto o derruba. A tela sem esta peça continua valendo.
+    UPROPERTY(BlueprintReadOnly, Category = "Chefe", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> Aviso;
+
+    // A cor da vida: na luta, na fúria e com a proteção de pé.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chefe")
+    FLinearColor CorDaVida = FLinearColor(0.42f, 0.012f, 0.016f);
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chefe")
+    FLinearColor CorDaFuria = FLinearColor(0.95f, 0.13f, 0.01f);
+
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chefe")
+    FLinearColor CorProtegida = FLinearColor(0.10f, 0.62f, 0.30f);
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chefe", meta = (ClampMin = "0"))
     float SegundosDoNomeGrande = 2.f;
 

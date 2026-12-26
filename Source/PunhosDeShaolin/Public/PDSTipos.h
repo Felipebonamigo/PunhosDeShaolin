@@ -66,6 +66,7 @@ enum class EPDSAnuncio : uint8
     Invocacao,
     ChefeDerrotado,
     CaminhoLivre,
+    Estilo,
 };
 
 UENUM(BlueprintType)

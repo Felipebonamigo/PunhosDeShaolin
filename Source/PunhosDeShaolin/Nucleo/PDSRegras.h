@@ -225,6 +225,8 @@ constexpr float TempoDevolvidoPelaJoelhada = 0.4f;
 constexpr int MaximoDeJoelhadas = 3;
 constexpr float DistanciaDoAgarrao = 85.f;      // cm entre os dois (34 px)
 constexpr float AlcanceDoAgarrao = 135.f;       // cm até onde a mão chega (54 px)
+constexpr float AlcanceDaFinalizacao = 185.f;   // cm contra um tonto: segurar para trás afasta o monge antes do botão
+inline float AlcanceDaMao(EAgarrar Decisao) { return Decisao == EAgarrar::Finalizar ? AlcanceDaFinalizacao : AlcanceDoAgarrao; }
 constexpr float FrenteDoAgarrao = 0.5f;         // e o cosseno até onde ela vai para os lados (60°)
 
 // Se a mão acha quem está num rumo: `Agora` e `Antes` são os cossenos entre ele e o olhar de agora e o de antes de o

@@ -44,4 +44,6 @@ melhoria e aperta "Seguir"; um volta atrás para comprar mais; quando os dois se
 - Vídeo e diário.
 
 ## Diário
-(o PC escreve aqui)
+- 26/12/2026: a tela foi escrita junto com a do PC-17 (ver o diário dele), sem compilar ainda. O ensaio dos passos 3 e 4 é o
+  `Tools/testar-pc17-no-play.py`; faltam nele a fase avulsa, a sobrevivência e a última fase. A fase 2 ainda não existe: depois do
+  santuário o jogo volta ao menu.

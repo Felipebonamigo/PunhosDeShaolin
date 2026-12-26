@@ -14,7 +14,9 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -24,7 +26,10 @@
 #include "PDSComponenteSom.h"
 #include "PDSComponenteCorpo.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 #include "MotionWarpingComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
@@ -38,6 +43,8 @@ using namespace PDS::Regras;
 
 namespace
 {
+constexpr float TremorDoGrito = 1.4f;
+
 FDificuldade DificuldadeDaPartida(const UObject* Contexto)
 {
     FDificuldade Base = FDificuldade::Normal();
@@ -232,6 +239,71 @@ void APDSInimigo::AplicarEtapa()
     {
         Sangue->TipoDeCorpo = NaUnreal(CorpoNaEtapa(LutaDoChefe, EstadoDoChefe));
     }
+    VestirDeSombra(CorpoNaEtapa(LutaDoChefe, EstadoDoChefe) == ECorpo::Sombra);
+    MostrarProtecao(EstadoDoChefe.Etapa == EEtapaDoChefe::Protegido);
+}
+
+void APDSInimigo::MostrarProtecao(bool bErguida)
+{
+    if (!bErguida)
+    {
+        if (EsferaDaProtecao)
+        {
+            EsferaDaProtecao->DestroyComponent();
+            EsferaDaProtecao = nullptr;
+        }
+        return;
+    }
+    if (EsferaDaProtecao || !MalhaDaProtecao || !MaterialDaProtecao)
+    {
+        return;
+    }
+    EsferaDaProtecao = NewObject<UStaticMeshComponent>(this);
+    EsferaDaProtecao->SetStaticMesh(MalhaDaProtecao);
+    EsferaDaProtecao->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    EsferaDaProtecao->SetCastShadow(false);
+    EsferaDaProtecao->SetupAttachment(GetRootComponent());
+    EsferaDaProtecao->RegisterComponent();
+    const float DaMalha = FMath::Max(1.f, static_cast<float>(MalhaDaProtecao->GetBounds().BoxExtent.X));
+    EsferaDaProtecao->SetWorldScale3D(FVector(RaioDaProtecao * Perfil.Escala / DaMalha));
+    if (UMaterialInstanceDynamic* Material = EsferaDaProtecao->CreateDynamicMaterialInstance(0, MaterialDaProtecao))
+    {
+        Material->SetScalarParameterValue(TEXT("Ergueu"), GetWorld()->GetTimeSeconds());
+        Material->SetScalarParameterValue(TEXT("Batida"), -100.f);
+    }
+}
+
+void APDSInimigo::VestirDeSombra(bool bSombra)
+{
+    if (bSombra == bDeSombra || !MaterialDaSombra || !GetMesh())
+    {
+        return;
+    }
+    bDeSombra = bSombra;
+    if (bSombra)
+    {
+        TrajeDeCarne = GetMesh()->GetMaterials();
+        for (int32 Encaixe = 0; Encaixe < TrajeDeCarne.Num(); ++Encaixe)
+        {
+            GetMesh()->SetMaterial(Encaixe, MaterialDaSombra);
+        }
+        if (EfeitoDaSombra)
+        {
+            FumacaDaSombra = UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAttached(EfeitoDaSombra, GetMesh(), TEXT("spine_03"),
+                FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget, false));
+        }
+        return;
+    }
+    for (int32 Encaixe = 0; Encaixe < TrajeDeCarne.Num(); ++Encaixe)
+    {
+        GetMesh()->SetMaterial(Encaixe, TrajeDeCarne[Encaixe]);
+    }
+    TrajeDeCarne.Reset();
+    if (FumacaDaSombra)
+    {
+        FumacaDaSombra->Deactivate();
+        FumacaDaSombra = nullptr;
+    }
 }
 
 void APDSInimigo::AvancarEtapas(float DeltaSeconds)
@@ -304,7 +376,23 @@ void APDSInimigo::Gritar()
 {
     Combate->Recompor();
     if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->DevolverFicha(IdDaFicha()); }
-    // Quem está perto é jogado longe.
+    if (EstouroDoGrito <= 0.f)
+    {
+        EmpurrarComOGrito();
+        return;
+    }
+    FTimerHandle Timer;
+    GetWorldTimerManager().SetTimer(Timer, this, &APDSInimigo::EmpurrarComOGrito, EstouroDoGrito, false);
+}
+
+// Quem está perto é jogado longe, na hora em que o gesto do grito se abre.
+void APDSInimigo::EmpurrarComOGrito()
+{
+    if (!Combate->EstaVivo())
+    {
+        return;
+    }
+    if (UPDSSubsistemaLuta* Luta = GetLuta()) { Luta->TremerATela(TremorDoGrito); }
     const float Raio = LutaDoChefe.RaioDoGrito * Perfil.Escala;
     for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
     {
@@ -667,6 +755,15 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
 
 void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante)
 {
+    // O golpe que a proteção segurou acende a esfera.
+    if (UMaterialInstanceDynamic* Material = EsferaDaProtecao ? Cast<UMaterialInstanceDynamic>(EsferaDaProtecao->GetMaterial(0)) : nullptr)
+    {
+        Material->SetScalarParameterValue(TEXT("Batida"), GetWorld()->GetTimeSeconds());
+        if (SomDaProtecao)
+        {
+            UGameplayStatics::PlaySoundAtLocation(this, SomDaProtecao, GetActorLocation());
+        }
+    }
     // Quem bateu, como lutador: o projétil some logo, e o crédito do chefe que foge ou se rende vem segundos depois.
     // Do cenário, quem o empurrou até lá; sem ninguém, fica o último que bateu.
     if (Origem)

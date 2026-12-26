@@ -2721,6 +2721,12 @@ FText UPDSInstanciaDoJogo::GetNomeDaMelhoria(FName Melhoria) const
     return M ? FText::FromString(UTF8_TO_TCHAR(M->Nome.c_str())) : FText::GetEmpty();
 }
 
+FText UPDSInstanciaDoJogo::GetDescricaoDaMelhoria(FName Melhoria) const
+{
+    const FMelhoria* M = AcharMelhoria(Melhorias, ParaTexto(Melhoria));
+    return M ? FText::FromString(UTF8_TO_TCHAR(TextoDaMelhoria(*M).c_str())) : FText::GetEmpty();
+}
+
 int32 UPDSInstanciaDoJogo::GetNivelDaMelhoria(FName Monge, FName Melhoria) const
 {
     return NivelDaMelhoria(Progresso.Caminho, ParaTexto(Monge), ParaTexto(Melhoria));

@@ -28,6 +28,24 @@ bool SeguirNoSantuario(FTelaDeResultado& Tela, int Jogador);
 // Voltar atrás (para comprar mais): devolve verdadeiro se desmarcou.
 bool VoltarNoSantuario(FTelaDeResultado& Tela, int Jogador);
 
+// Quem aperta "Seguir" sem ter escolhido a habilidade deste santuário é avisado uma vez, e fica; apertando de novo,
+// segue sem ela. Verdadeiro quando é para avisar agora.
+bool AvisarAntesDeSeguir(FTelaDeResultado& Tela, int Jogador, bool bEscolheu);
+
+// Onde cada jogador está na coluna dele: uma linha por santuário já aberto (duas habilidades lado a lado, a mais antiga
+// em cima) e, embaixo, uma por melhoria.
+struct FCursorDoSantuario
+{
+    int Linha = 0;
+    int Lado = 0;                   // 0 ou 1; só vale nas linhas de habilidade
+};
+
+// Abre na habilidade do santuário de agora.
+FCursorDoSantuario ComecarCursor(int LinhasDeHabilidade);
+
+// Um peteleco do direcional (Y para cima). Nas pontas, para. Verdadeiro se andou.
+bool AndarNoSantuario(FCursorDoSantuario& Cursor, int LinhasDeHabilidade, int Melhorias, float X, float Y);
+
 // Verdadeiro quando o santuário fecha (todos seguiram ou o tempo acabou).
 bool AvancarSantuario(FTelaDeResultado& Tela, float Dt);
 

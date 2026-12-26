@@ -448,6 +448,12 @@ def fase_e_progresso():
     yield from ondas()
     yield from fim_da_fase()
     conferir("a fase 2 fica guardada", jogo().get_fase_alcancada() == 2, jogo().get_fase_alcancada())
+    # Com a tela do santuário montada (PC-17), ele abre antes da próxima fase: aqui só se passa por ele.
+    d = e["diretor"]
+    yield from ate(lambda: mapa() != "L_Fase1_Patio" or d.esta_no_santuario(), 10.0)
+    if mapa() == "L_Fase1_Patio":
+        yield from quadros(1.2)
+        d.seguir_do_santuario(0)
     yield from ate(lambda: mapa() != "L_Fase1_Patio", 10.0)
     yield from esperar_mapa("L_Menu")
     yield from tecla("espaco")
@@ -497,8 +503,13 @@ def achar_atores():
 quadro_do_teste = a_cada_quadro
 
 
+# Com o quadro fixo, cada quadro vale 1/60 s de jogo, e a máquina folgada faz mais de 60 por segundo: pelo relógio de verdade,
+# segurar um botão por 0,08 s já eram 0,2 s para o jogo. O tempo do teste é o do jogo sem a câmera lenta.
+QUADRO = 1 / 60.0 if "-UseFixedTimeStep" in unreal.SystemLibrary.get_command_line() else None
+
+
 def a_cada_quadro(delta):
-    quadro_do_teste(delta)
+    quadro_do_teste(QUADRO or delta)
     if e["fase"] == "fechando":
         unreal.unregister_slate_post_tick_callback(e["alca"])
         unreal.SystemLibrary.quit_game(mundo_do_jogo(), None, unreal.QuitPreference.QUIT, False)

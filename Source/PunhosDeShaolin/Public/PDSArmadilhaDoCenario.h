@@ -17,6 +17,7 @@ class UNiagaraComponent;
 class UPDSComponenteCombate;
 class UNiagaraSystem;
 class USoundBase;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 // Alguém caiu na armadilha e o golpe pegou (bMatou: inimigo comum morto na hora). Para o texto de estilo na tela.
@@ -97,6 +98,11 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<USoundBase> SomDoToque = nullptr;
 
+    // Raízes: a malha que sai do chão e se fecha no pé de quem ficou preso, e volta para a terra quando ele se solta.
+    // O zero dela é o chão. Só imagem: quem prende é o combate.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
+    TObjectPtr<UStaticMesh> MalhaNoPe = nullptr;
+
     // Sino: a onda que deixa tonto, e a badalada.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha|Efeitos")
     TObjectPtr<UNiagaraSystem> EfeitoDaBadalada = nullptr;
@@ -144,6 +150,8 @@ private:
     void ApagarMarca();
     void AcenderAviso();
     void Quebrar();
+    void SubirNoPe(const AActor& Ator, float Segundos);
+    void AvancarNosPes(float DeltaSeconds);
     void Rolar(AActor* Ator, float Desce);
     void SoltarTronco();
     void AvancarTronco(float DeltaSeconds);
@@ -170,6 +178,16 @@ private:
 
     // Escadaria: degraus rolados por cada lutador na queda atual (zera quando ele para de rolar).
     TMap<TWeakObjectPtr<AActor>, int32> DegrausNaQueda;
+
+    // As malhas que estão fora do chão agora: onde é o pé, há quanto tempo saíram e quanto ficam.
+    struct FNoPe
+    {
+        TWeakObjectPtr<UStaticMeshComponent> Peca;
+        FVector Chao = FVector::ZeroVector;
+        float Ha = 0.f;
+        float Fica = 0.f;
+    };
+    TArray<FNoPe> NosPes;
 
     // O efeito sempre ligado (apagado quando o vitral quebra).
     UPROPERTY()

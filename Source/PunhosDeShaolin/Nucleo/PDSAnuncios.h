@@ -29,10 +29,11 @@ enum class EAnuncio
     Invocacao,
     ChefeDerrotado,
     CaminhoLivre,       // no meio da tela: a última onda caiu
+    Estilo,             // "+500 ESTILO", em cima do monge que jogou alguém no cenário
 };
 
 // O texto fixo do anúncio ("ARREMESSO!"), em português: a ponte traduz (PDSTextosDaTela.h). Golpe e Especial vêm das
-// tabelas; Combo usa TextoDoCombo, que já sai no idioma do jogo.
+// tabelas; Combo e Estilo usam TextoDoCombo e TextoDoEstilo, que já saem no idioma do jogo.
 std::string TextoDoAnuncio(EAnuncio Anuncio);
 
 constexpr int PassoDoMarcoDoCombo = 5;
@@ -40,6 +41,7 @@ constexpr int PassoDoMarcoDoCombo = 5;
 // O combo passou de um múltiplo de 5 entre Antes e Depois (só subindo).
 bool PassouMarcoDoCombo(int Antes, int Depois);
 std::string TextoDoCombo(int Contagem);      // "COMBO ×10"
+std::string TextoDoEstilo(int Pontos);       // "+1.500 ESTILO", já no idioma do jogo; sem pontos, vazio
 
 enum class EClarao { AcertoForte, Finalizacao, MorteFinalizada, FaseConcluida };
 

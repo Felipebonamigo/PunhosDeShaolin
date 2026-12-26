@@ -128,6 +128,13 @@ public:
     UPROPERTY(BlueprintAssignable, Category = "Luta")
     FPDSAoGolpeConjunto AoGolpeConjunto;
 
+    // O monge só de cena do último Conjunto feito sozinho (nulo depois que ele some).
+    UFUNCTION(BlueprintPure, Category = "Luta")
+    AActor* GetParceiroDeCena() const { return ParceiroDeCena.Get(); }
+
+    UFUNCTION(BlueprintPure, Category = "Luta")
+    AActor* GetColunaDoConjunto() const { return Coluna.Get(); }
+
     // Um monge apertou o poder de chi cheio: junta com os pedidos dos outros e, se der, solta o Golpe Conjunto
     // (a explosão acerta AcertoDoConjuntoEm depois). Devolve true se saiu.
     bool TentarGolpeConjunto();
@@ -218,6 +225,12 @@ private:
     double UltimoAcertoForteEm = -1.0e9;
     // Quem é a origem do golpe (o crédito das mortes); o Parceiro, se houver, ganha o acerto no combo e nos pontos.
     void ExplodirConjunto(TWeakObjectPtr<AActor> Quem, TWeakObjectPtr<AActor> Parceiro, FVector Centro);
+    void MostrarConjunto(const UPDSComponenteCombate& Quem, bool bSolo, const FVector& Centro);
+    void ErguerColuna(TWeakObjectPtr<AActor> Quem);
+    void EstourarColuna(const UPDSComponenteCombate* Quem);
+    TWeakObjectPtr<AActor> ParceiroDeCena;
+    TWeakObjectPtr<AActor> Coluna;
+    FTransform LugarDaColuna;
     PDS::Regras::FFichasDeAtaque Fichas;
     PDS::Regras::FAleatorio Aleatorio;
 

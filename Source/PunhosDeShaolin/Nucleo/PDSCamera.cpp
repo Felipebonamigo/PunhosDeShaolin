@@ -129,21 +129,23 @@ FEnquadramento SuavizarCamera(const FEnquadramento& Atual, const FEnquadramento&
     return Novo;
 }
 
-FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoChao>& Outros, float Distancia, float Inclinacao)
+FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoChao>& Outros, float Distancia, float Inclinacao,
+    float Salto)
 {
     FFocoNoPar Foco;
+    const float Perto = DistanciaNoPar + std::max(0.f, Salto) * AfastarNoSalto;
     if (!Outros.empty())
     {
         FEnquadramento NoMeio;
         NoMeio.Eixo = Meio.Eixo;
         NoMeio.Lado = Meio.Lado;
-        Foco.Distancia = std::max(DistanciaNoPar, DistanciaQueCabe(Outros, NoMeio, 1e9f));
+        Foco.Distancia = std::max(Perto, DistanciaQueCabe(Outros, NoMeio, 1e9f));
         Foco.Inclinacao = Inclinacao;
         Foco.Vale = Foco.Distancia < Distancia;
         return Foco;
     }
     Foco.Vale = true;
-    Foco.Distancia = std::min(DistanciaNoPar, Distancia);
+    Foco.Distancia = std::min(Perto, Distancia);
     Foco.Inclinacao = InclinacaoNoPar;
     // Tanto faz quem está de que lado: a linha se dobra para -90 a 90.
     const float Dobrada = Linha - 180.f * std::floor(Linha / 180.f + 0.5f);

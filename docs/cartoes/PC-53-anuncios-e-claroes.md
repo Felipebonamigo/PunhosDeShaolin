@@ -55,4 +55,4 @@ apertado sem chi (o som de negado). E 10 s da chegada de um chefe (o tremor).
 - Vídeo e diário.
 
 ## Diário
-(o PC escreve aqui)
+- 26/12/2026: o anúncio `Estilo` ("+500 ESTILO") já é desenhado pela WBP_Luta desde o PC-16 (`Estilo1` a `Estilo4`): não desenhar de novo aqui.

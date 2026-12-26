@@ -97,3 +97,12 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
   - `Tools/montar-trajes.py` já conhece os três; a linha está em `docs/licencas.csv`.
   - **Falta:** as animações dos golpes e das etapas, os efeitos e sons, a pedra e o raio, o corpo de sombra da etapa 1 do Feiticeiro, a
     barra que muda de cor, a montagem do Golpe Conjunto; montar, testar e gravar.
+- **25/12/2026, mais tarde, ainda sem a Unreal.** Escrito o resto do cartão; nada foi compilado, montado nem jogado.
+  - Poses dos golpes, das etapas e do Golpe Conjunto (22 movimentos, vistos em foto no Blender), nove sons, a pedra e a coluna
+    (`Tools/blender/pedras.py`) e as partes cortadas da Grão-Presa e do Feiticeiro (o Gigante não perde parte).
+  - C++: a coluna do Conjunto (`APDSColunaDoConjunto`), o monge só de cena no solo, a esfera da proteção que acende e soa quando um golpe
+    bate nela, o corpo de sombra do Feiticeiro, o aviso PROTEGIDO e as cores da barra, o tremor no grito e no Conjunto.
+  - O empurrão do grito agora espera o gesto se abrir (`EstouroDoGrito`): antes o monge voava no primeiro quadro, com a boca fechada.
+  - `Tools/montar-pc13.py`, `Tools/testar-pc13-no-play.py` (`graoPresa`, `gigante`, `feiticeiro`, `conjunto`) e `Tools/gravar-pc13.py`.
+  - **Falta:** compilar, montar os trajes dos três e o resto, testar, ajustar o que não ficar bom e gravar. Os 60 quadros por segundo com
+    quatro monges e o Feiticeiro ainda não têm teste.

@@ -2,8 +2,10 @@
 #include "PDSCaminho.h"
 #include "PDSFase.h"
 #include "PDSIds.h"
+#include "PDSTextosDaTela.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace PDS
@@ -235,6 +237,20 @@ std::string EscreverCaminho(const FCaminho& Caminho)
         T += "habilidade." + std::to_string(E.Jogador) + "." + E.Monge + "." + std::to_string(E.Santuario) + "=" + E.Habilidade + "\n";
     }
     return T;
+}
+
+std::string TextoDaMelhoria(const FMelhoria& Melhoria)
+{
+    const int Numero = static_cast<int>(std::lround(Melhoria.PorNivel));
+    switch (Melhoria.Efeito)
+    {
+    case EEfeitoDaMelhoria::Vida: return TrocarNumero(TextoDaTela(PDS_TX("+{n} de vida")), Numero);
+    case EEfeitoDaMelhoria::Chi: return TrocarNumero(TextoDaTela(PDS_TX("+{n} de chi por acerto")), Numero);
+    case EEfeitoDaMelhoria::Furia: return TrocarNumero(TextoDaTela(PDS_TX("+{n} s de Fúria")), Numero);
+    case EEfeitoDaMelhoria::Forca:
+        return TrocarNumero(TextoDaTela(PDS_TX("+{n}% de força nos golpes")), static_cast<int>(std::lround(Melhoria.PorNivel * 100.f)));
+    }
+    return "";
 }
 
 } // namespace Regras

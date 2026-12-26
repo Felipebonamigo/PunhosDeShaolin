@@ -573,6 +573,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
     FText GetNomeDaMelhoria(FName Melhoria) const;
 
+    // "+15 de vida": o que um nível dá.
+    UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
+    FText GetDescricaoDaMelhoria(FName Melhoria) const;
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Caminho")
     int32 GetNivelDaMelhoria(FName Monge, FName Melhoria) const;
 

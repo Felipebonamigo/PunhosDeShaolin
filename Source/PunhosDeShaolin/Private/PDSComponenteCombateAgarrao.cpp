@@ -109,7 +109,7 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
     TArray<FOverlapResult> Sobrepostos;
     FCollisionQueryParams Parametros(SCENE_QUERY_STAT(PDSAgarrao), false, Dono);
     Mundo->OverlapMultiByObjectType(Sobrepostos, Dono->GetActorLocation(), FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
-        FCollisionShape::MakeSphere(AlcanceDoAgarrao), Parametros);
+        FCollisionShape::MakeSphere(FMath::Max(AlcanceDoAgarrao, AlcanceDaFinalizacao)), Parametros);
 
     const FVector Frente = Dono->GetActorForwardVector().GetSafeNormal2D();
     // Para onde ele olhava antes de virar para a mira (ver AMaoAcha).
@@ -132,7 +132,7 @@ UPDSComponenteCombate* UPDSComponenteCombate::AcharQuemAgarrar() const
         const float Distancia = static_cast<float>(Para.Size2D());
         const FVector Rumo = Para.GetSafeNormal2D();
         const EAgarrar Decisao = DecidirAgarrar(Combate->RetratoParaAgarrar());
-        if (Distancia > AlcanceDoAgarrao || !AMaoAcha(static_cast<float>(FVector::DotProduct(Frente, Rumo)), static_cast<float>(FVector::DotProduct(Antes, Rumo)), Decisao))
+        if (Distancia > AlcanceDaMao(Decisao) || !AMaoAcha(static_cast<float>(FVector::DotProduct(Frente, Rumo)), static_cast<float>(FVector::DotProduct(Antes, Rumo)), Decisao))
         {
             continue;
         }

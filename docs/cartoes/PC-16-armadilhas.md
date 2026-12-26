@@ -103,3 +103,12 @@ pontos e chi.
 - 25/12/2026, noite, sem a Unreal (PC com o Detonauto): peças modeladas no Blender (`Tools/blender/armadilhas.py`) e vistas em foto:
   estacas de bambu, espetos, tronco, corrente com gancho, raízes, vitral (inteiro, quebrado e um caco) e a lança do PC-15. O sino e o
   braseiro já existem do PC-08. Ainda não importadas. **Falta:** tudo o que é da Unreal (passos 1 a 7).
+- 25/12/2026, fim da noite, ainda sem a Unreal: escritos os 14 sons (`Tools/gerar-sons.py`), a planta (`Tools/planta_das_armadilhas.py`),
+  a montagem (`Tools/montar-pc16.py`), o teste (`Tools/testar-pc16-no-play.py`) e a gravação (`Tools/gravar-pc16.py`). A montagem passou
+  num ensaio sem o editor, que só pega erro de escrita. No C++: o anúncio de estilo já é desenhado pela WBP_Luta (`Estilo1` a `Estilo4`) e
+  as raízes ganharam a malha que sai do chão e se fecha no pé (`MalhaNoPe`); **não compilado ainda**.
+  **Decisão do Claude:** as 13 ficam numa galeria à parte (`L_Armadilhas`), e não no `L_Treino`, porque o abismo e a beirada pedem um vão
+  no piso. Na fase 1 entram os dois braseiros, o sino e a escadaria, colados na beira da luta. **Falta:** compilar, montar, testar, gravar.
+  O teste ainda não cobre: parar na cena do chefe, o monge caído no braseiro e as raízes com um inimigo.
+- **Para o Felipe decidir:** a escadaria tira 5 × dificuldade por degrau, até 8 degraus (40 no Normal e 56 no Difícil numa queda só), e
+  quem morre nos últimos degraus pode passar da janela de 3 s dos pontos.

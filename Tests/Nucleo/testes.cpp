@@ -629,6 +629,11 @@ void Agarrao()
     CONFERIR(DecidirAgarrar(Sombra) == EAgarrar::Agarrar);
     FAlvoDoAgarrao Tonto = Sombra; Tonto.Tonto = true;
     CONFERIR(DecidirAgarrar(Tonto) == EAgarrar::Finalizar);
+    // Segurar para trás afasta o monge antes do botão: contra o tonto a mão chega mais longe, e a finalização não falha.
+    PERTO(AlcanceDaMao(EAgarrar::Agarrar), AlcanceDoAgarrao);
+    PERTO(AlcanceDaMao(EAgarrar::Soco), AlcanceDoAgarrao);
+    PERTO(AlcanceDaMao(EAgarrar::Finalizar), AlcanceDaFinalizacao);
+    CONFERIR(AlcanceDaFinalizacao >= 90.f + 450.f * 0.2f);          // encostado, andando 0,2 s a 450 cm/s
     FAlvoDoAgarrao Bruto = Sombra; Bruto.Armadura = true;
     CONFERIR(DecidirAgarrar(Bruto) == EAgarrar::Soco);             // armadura só se agarra tonta...
     Bruto.Tonto = true;
@@ -790,9 +795,17 @@ void Fase()
     float Min = 0, Max = 0;
     LimitesDoJogador(E, C, Min, Max);
     CONFERIR(Min >= 0.f && Max <= LarguraDaArena && Max > Min);
+    // Quem é jogado longe para na parede da arena, aonde o monge ainda alcança; quem apanhou lá fora não vai mais longe.
+    const float Parede = E.CentroDaArena + LarguraDaArena * 0.5f;
+    PERTO(EixoDoJogado(E, Parede - 100.f, Parede - 40.f), Parede - 40.f);
+    PERTO(EixoDoJogado(E, Parede - 10.f, Parede + 60.f), Parede);
+    PERTO(EixoDoJogado(E, Parede + 150.f, Parede + 220.f), Parede + 150.f);
+    PERTO(EixoDoJogado(E, Parede + 150.f, Parede + 90.f), Parede + 90.f);
+    PERTO(EixoDoJogado(E, 10.f, -50.f), E.CentroDaArena - LarguraDaArena * 0.5f);
     CONFERIR(AvancarFase(E, DoPatio, C, 5000, 5000, 2) == EEventoDaFase::Nada);   // travado: não pula onda
     CONFERIR(AvancarFase(E, DoPatio, C, 1300, 1300, 0) == EEventoDaFase::OndaVencida);
     CONFERIR(!E.Travado && E.Onda == 1);
+    PERTO(EixoDoJogado(E, Parede - 10.f, Parede + 60.f), Parede + 60.f);      // sem arena, voa livre
     LimitesDoJogador(E, C, Min, Max);
     CONFERIR(Min == 0.f && Max == C);
     for (int i = 1; i < 3; ++i)
@@ -1225,6 +1238,10 @@ void Camera()
     }
     // A câmera nunca se afasta para focar.
     PERTO(FocarNoPar({ 3000, 0 }, 90.f, {}, 450.f, -24.f).Distancia, 450.f);
+    // Quem salta alto na finalização continua inteiro no quadro: ela se afasta junto, até onde já estava.
+    PERTO(FocarNoPar({ 3000, 0 }, 90.f, {}, 1250.f, -24.f, 150.f).Distancia, DistanciaNoPar + 150.f * AfastarNoSalto);
+    PERTO(FocarNoPar({ 3000, 0 }, 90.f, {}, 1250.f, -24.f, -30.f).Distancia, DistanciaNoPar);   // agachado, nada muda
+    PERTO(FocarNoPar({ 3000, 0 }, 90.f, {}, 650.f, -24.f, 150.f).Distancia, 650.f);
     // Com outro jogador na luta, ela não gira nem muda a inclinação: chega só até onde ele ainda cabe.
     const FNoChao Ali = { 3420, 60 };
     Foco = FocarNoPar({ 3000, 0 }, 0.f, { Ali }, 1250.f, -24.f);
@@ -2031,6 +2048,19 @@ void CaminhoDoMonge()
     // Comprar: custo n × Custo, até o máximo, por monge.
     C.Experiencia = Vida->Custo * 6;                                   // 1 + 2 + 3
     CONFERIR(CustoDoProximoNivel(*Vida, 0) == Vida->Custo);
+    // O que cada nível dá, para a tela do santuário, com o número da tabela.
+    FMelhoria Dada;
+    Dada.PorNivel = 15.f;
+    CONFERIR(TextoDaMelhoria(Dada) == "+15 de vida");
+    Dada.Efeito = EEfeitoDaMelhoria::Chi;
+    Dada.PorNivel = 1.f;
+    CONFERIR(TextoDaMelhoria(Dada) == "+1 de chi por acerto");
+    Dada.Efeito = EEfeitoDaMelhoria::Furia;
+    Dada.PorNivel = 2.f;
+    CONFERIR(TextoDaMelhoria(Dada) == "+2 s de Fúria");
+    Dada.Efeito = EEfeitoDaMelhoria::Forca;
+    Dada.PorNivel = 0.08f;
+    CONFERIR(TextoDaMelhoria(Dada) == "+8% de força nos golpes");
     CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
     CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
     CONFERIR(ComprarMelhoria(C, Melhorias, "long", "vida"));
@@ -4529,6 +4559,33 @@ void Santuario()
     CONFERIR(!AvancarSantuario(Parado, -50.f) && Parado.Tempo == 0.f);
     CONFERIR(!AvancarSantuario(Parado, MaximoNoSantuario - 1.f) && AvancarSantuario(Parado, 1.f));
     CONFERIR(!SeguirNoSantuario(Parado, -1) && !SeguirNoSantuario(Parado, 40) && !VoltarNoSantuario(Parado, 40));
+
+    // A coluna de cada um: uma linha por santuário aberto (duas habilidades lado a lado) e, embaixo, as melhorias.
+    // Abre na habilidade do santuário de agora.
+    FCursorDoSantuario C = ComecarCursor(2);
+    CONFERIR(C.Linha == 1 && C.Lado == 0);
+    CONFERIR(AndarNoSantuario(C, 2, 4, 1.f, 0.f) && C.Linha == 1 && C.Lado == 1);
+    CONFERIR(!AndarNoSantuario(C, 2, 4, 1.f, 0.f) && C.Lado == 1);               // na ponta, para
+    CONFERIR(AndarNoSantuario(C, 2, 4, 0.f, 1.f) && C.Linha == 0 && C.Lado == 1);  // para cima, na mesma coluna
+    CONFERIR(!AndarNoSantuario(C, 2, 4, 0.f, 1.f) && C.Linha == 0);
+    CONFERIR(AndarNoSantuario(C, 2, 4, 0.2f, -0.9f) && AndarNoSantuario(C, 2, 4, 0.f, -1.f) && C.Linha == 2);
+    CONFERIR(!AndarNoSantuario(C, 2, 4, -1.f, 0.f) && C.Linha == 2 && C.Lado == 1);  // a melhoria não tem lados
+    for (int I = 0; I < 9; ++I) AndarNoSantuario(C, 2, 4, 0.f, -1.f);
+    CONFERIR(C.Linha == 5);
+    CONFERIR(!AndarNoSantuario(C, 2, 4, 0.f, 0.f));
+    // Sem a tabela das habilidades, só as melhorias; sem nada, o cursor não anda.
+    FCursorDoSantuario Vazio = ComecarCursor(0);
+    CONFERIR(Vazio.Linha == 0 && !AndarNoSantuario(Vazio, 0, 0, 0.f, -1.f) && Vazio.Linha == 0);
+    CONFERIR(AndarNoSantuario(Vazio, 0, 4, 0.f, -1.f) && Vazio.Linha == 1);
+
+    // Seguir sem escolher a habilidade: avisa uma vez; apertando de novo, segue.
+    FTelaDeResultado Aviso = ComecarSantuario(0b11);
+    CONFERIR(!AvisarAntesDeSeguir(Aviso, 0, false));                             // cedo demais: nem aviso
+    AvancarSantuario(Aviso, MinimoNoSantuario);
+    CONFERIR(!AvisarAntesDeSeguir(Aviso, 0, true));                              // quem escolheu segue direto
+    CONFERIR(AvisarAntesDeSeguir(Aviso, 0, false) && !AvisarAntesDeSeguir(Aviso, 0, false));
+    CONFERIR(AvisarAntesDeSeguir(Aviso, 1, false));                              // cada um com o seu aviso
+    CONFERIR(!AvisarAntesDeSeguir(Aviso, 2, false) && !AvisarAntesDeSeguir(Aviso, -1, false));
 }
 
 // O "trás + RT" vale pelo olhar de antes de o monge virar, por um instante.
@@ -4633,6 +4690,10 @@ static void Anuncios()
     CONFERIR(TextoDoAnuncio(EAnuncio::Arremesso) == "ARREMESSO!");
     CONFERIR(TextoDoAnuncio(EAnuncio::Finalize) == "FINALIZE!");
     CONFERIR(TextoDoAnuncio(EAnuncio::Golpe).empty());
+    CONFERIR(TextoDoEstilo(500) == "+500 ESTILO");
+    CONFERIR(TextoDoEstilo(1500) == "+1.500 ESTILO");
+    CONFERIR(TextoDoEstilo(0).empty());      // sem pontos, sem texto
+    CONFERIR(TextoDoAnuncio(EAnuncio::Estilo).empty());
     for (EAnuncio A : { EAnuncio::Finalizacao, EAnuncio::Invocacao, EAnuncio::ChefeDerrotado, EAnuncio::CaminhoLivre })
         CONFERIR(!TextoDoAnuncio(A).empty());
 

@@ -64,4 +64,12 @@ fase 2 com o Long mais forte, e as duas versões da cena 4.5 (pode ser o esboço
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+- 26/12/2026, madrugada, sem a Unreal (PC com o Detonauto): escrita a tela do santuário, que serve ao PC-17, ao PC-50 e ao PC-96.
+  - Imagem: o altar à luz de velas, com o gongo, é uma foto do Cycles (`Tools/blender/altar.py`), em duas versões: velas baixas e altas.
+    A tela mistura as duas e a chama treme.
+  - C++: `UPDSTelaDoSantuario` (altar, experiência contando, tempo) e `UPDSColunaDoSantuario` (uma coluna por jogador, com o cursor dele).
+    O cursor, o aviso de "Seguir" sem escolher e o texto do que cada nível dá estão no núcleo, com teste (5863 conferências, 0 falhas).
+  - Montagem `Tools/montar-pc17.py`, teste `Tools/testar-pc17-no-play.py` (partes `sozinho`, `dois`, `espera`), gravação
+    `Tools/gravar-pc17.py`. Som `S_Gongo`, ainda não ouvido.
+  - **Nada compilado nem montado na Unreal.** Falta: compilar, montar, testar, gravar; a cena 4.5 nas duas versões (passo 3) e as
+    conferências do passo 4 que pedem a fase 2 e as seguintes, que ainda não existem.

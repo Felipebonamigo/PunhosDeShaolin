@@ -1,9 +1,12 @@
 // PUNHOS DE SHAOLIN — a tela da luta. Ver PDSTelaDaLuta.h.
 #include "PDSTelaDaLuta.h"
 
+#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "PDSDiretorDaFase.h"
 #include "PDSPainelDoJogador.h"
 #include "PDSSubsistemaLuta.h"
@@ -24,6 +27,10 @@ constexpr float DuracaoDaFinalizacao = 1.8f;    // 1,5 s inteiro na tela, mais a
 constexpr float EntradaDaFinalizacao = 0.14f;
 constexpr float SaidaDaFinalizacao = 0.3f;
 constexpr float CarimboDaFinalizacao = 1.4f;    // chega deste tamanho e assenta no normal
+constexpr float DuracaoDoEstilo = 1.5f;
+constexpr float SaidaDoEstilo = 0.4f;
+constexpr float SubidaDoEstilo = 90.f;          // quanto sobe na tela, na medida da interface
+constexpr float AcimaDaCabeca = 125.f;          // cm acima do meio do corpo de quem jogou
 } // namespace
 
 double UPDSTelaDaLuta::Agora() const
@@ -42,6 +49,13 @@ void UPDSTelaDaLuta::NativeConstruct()
     if (Finalizacao)
     {
         Finalizacao->SetVisibility(ESlateVisibility::Collapsed);
+    }
+    for (UTextBlock* Texto : { Estilo1.Get(), Estilo2.Get(), Estilo3.Get(), Estilo4.Get() })
+    {
+        if (Texto)
+        {
+            Texto->SetVisibility(ESlateVisibility::Collapsed);
+        }
     }
     if (UWorld* Mundo = GetWorld())
     {
@@ -122,13 +136,68 @@ void UPDSTelaDaLuta::QuandoFimDeJogo()
     AvisoSaiEm = Agora();
 }
 
-void UPDSTelaDaLuta::QuandoAnunciar(FText Texto, EPDSAnuncio Tipo, AActor* /*Sobre*/, FVector /*Onde*/)
+void UPDSTelaDaLuta::QuandoAnunciar(FText Texto, EPDSAnuncio Tipo, AActor* Sobre, FVector /*Onde*/)
 {
-    // Os outros anúncios saltam em cima de quem os causou (PC-53); este é o único que é desta tela.
+    // Os outros anúncios saltam em cima de quem os causou (PC-53); desta tela são só estes dois.
+    if (Tipo == EPDSAnuncio::Estilo && Sobre)
+    {
+        // Quem já tem um no ar troca o dele; senão, o lugar do mais antigo.
+        UTextBlock* const Textos[] = { Estilo1.Get(), Estilo2.Get(), Estilo3.Get(), Estilo4.Get() };
+        int32 Lugar = 0;
+        for (int32 I = 0; I < UE_ARRAY_COUNT(EstilosNoAr); ++I)
+        {
+            if (EstilosNoAr[I].Quem == Sobre)
+            {
+                Lugar = I;
+                break;
+            }
+            if (EstilosNoAr[I].Desde < EstilosNoAr[Lugar].Desde)
+            {
+                Lugar = I;
+            }
+        }
+        if (Textos[Lugar])
+        {
+            Textos[Lugar]->SetText(Texto);
+            EstilosNoAr[Lugar].Quem = Sobre;
+            EstilosNoAr[Lugar].Desde = Agora();
+        }
+        return;
+    }
     if (Tipo == EPDSAnuncio::Finalizacao && Finalizacao && NomeDaFinalizacao)
     {
         NomeDaFinalizacao->SetText(FText::FromString(Texto.ToUpper().ToString()));
         FinalizacaoEntrouEm = Agora();
+    }
+}
+
+void UPDSTelaDaLuta::SubirEstilos(double Hora)
+{
+    UTextBlock* const Textos[] = { Estilo1.Get(), Estilo2.Get(), Estilo3.Get(), Estilo4.Get() };
+    for (int32 I = 0; I < UE_ARRAY_COUNT(EstilosNoAr); ++I)
+    {
+        UTextBlock* Texto = Textos[I];
+        if (!Texto)
+        {
+            continue;
+        }
+        const AActor* Quem = EstilosNoAr[I].Quem.Get();
+        const float Ha = static_cast<float>(Hora - EstilosNoAr[I].Desde);
+        FVector2D NaTela;
+        UCanvasPanelSlot* Encaixe = Cast<UCanvasPanelSlot>(Texto->Slot);
+        const bool bNoAr = Quem && Encaixe && Ha < DuracaoDoEstilo
+            && UWidgetLayoutLibrary::ProjectWorldLocationToWidgetPosition(GetOwningPlayer(),
+                Quem->GetActorLocation() + FVector(0.f, 0.f, AcimaDaCabeca), NaTela, false);
+        Texto->SetVisibility(bNoAr ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+        if (!bNoAr)
+        {
+            continue;
+        }
+        const float Entrou = FMath::Clamp(Ha / EntradaDaFinalizacao, 0.f, 1.f);
+        Encaixe->SetPosition(NaTela - FVector2D(0.f, SubidaDoEstilo * FMath::InterpEaseOut(0.f, 1.f, Ha / DuracaoDoEstilo, 2.f)));
+        Texto->SetRenderOpacity(FMath::Min(Entrou, FMath::Clamp((DuracaoDoEstilo - Ha) / SaidaDoEstilo, 0.f, 1.f)));
+        const float Tamanho = FMath::InterpEaseOut(CarimboDaFinalizacao, 1.f, Entrou, 3.f);
+        Texto->SetRenderScale(FVector2D(Tamanho, Tamanho));
     }
 }
 
@@ -184,6 +253,8 @@ void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         const float Tamanho = FMath::InterpEaseOut(CarimboDaFinalizacao, 1.f, Entrou, 3.f);
         Finalizacao->SetRenderScale(FVector2D(Tamanho, Tamanho));
     }
+
+    SubirEstilos(Hora);
 
     Siga->SetVisibility(bSeguir ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
     if (bSeguir)

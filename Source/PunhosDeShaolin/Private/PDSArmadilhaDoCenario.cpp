@@ -15,12 +15,14 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "PDSAnuncios.h"
 #include "PDSBonecoDeTreino.h"
 #include "PDSIds.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSComponenteCombate.h"
 #include "PDSSubsistemaLuta.h"
 #include "PunhosDeShaolin.h"
+#include "Engine/StaticMesh.h"
 #include "Sound/SoundBase.h"
 
 using namespace PDS::Regras;
@@ -40,6 +42,9 @@ constexpr float AfastarNaVolta = 90.f;
 // Raio, troncos e ritual: o som, a legenda e o clarão do relógio só tocam a até isto da câmera (cm). O golpe vale
 // sempre; o que fica longe da luta não enche a tela de legendas.
 constexpr float DistanciaDosEfeitosDoRelogio = 4000.f;
+// Raízes: quanto levam para sair do chão e para voltar (s).
+constexpr float SubidaNoPe = 0.12f;
+constexpr float DescidaDoPe = 0.35f;
 }
 
 APDSArmadilhaDoCenario::APDSArmadilhaDoCenario()
@@ -112,6 +117,8 @@ void APDSArmadilhaDoCenario::Tick(float DeltaSeconds)
         }
         return;
     }
+
+    AvancarNosPes(DeltaSeconds);
 
     // O raio da torre anda no relógio dele.
     switch (AvancarRaio(Dados, Relogio, DeltaSeconds))
@@ -221,6 +228,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         else if (Combate->GetEstado() != EPDSEstado::Tonto)
         {
             Combate->Prender(Efeito.Preso);
+            SubirNoPe(*Ator, Efeito.Preso);
         }
     }
     if (bPegou && Efeito.Desce > 0.f && Combate->EstaVivo())
@@ -243,6 +251,10 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
         if (Pontos > 0)
         {
             AoEstilo.Broadcast(QuemJogou->GetOwner(), Pontos);
+            if (UPDSSubsistemaLuta* Luta = Mundo->GetSubsystem<UPDSSubsistemaLuta>())
+            {
+                Luta->Anunciar(EPDSAnuncio::Estilo, FText::FromString(UTF8_TO_TCHAR(TextoDoEstilo(Pontos).c_str())), QuemJogou->GetOwner());
+            }
         }
     }
 
@@ -411,6 +423,51 @@ void APDSArmadilhaDoCenario::AcenderAviso()
         {
             UPDSSubsistemaLuta::LegendarPor(this, LegendaDoAviso, Onde);
         }
+    }
+}
+
+void APDSArmadilhaDoCenario::SubirNoPe(const AActor& Ator, float Segundos)
+{
+    if (!MalhaNoPe)
+    {
+        return;
+    }
+    UStaticMeshComponent* Peca = NewObject<UStaticMeshComponent>(this);
+    Peca->SetStaticMesh(MalhaNoPe);
+    Peca->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Peca->SetupAttachment(Area);
+    Peca->SetUsingAbsoluteLocation(true);
+    Peca->SetUsingAbsoluteRotation(true);
+    Peca->SetUsingAbsoluteScale(true);
+    Peca->RegisterComponent();
+    FNoPe& Novo = NosPes.AddDefaulted_GetRef();
+    Novo.Peca = Peca;
+    Novo.Chao = Ator.GetActorLocation() - FVector(0.f, 0.f, Ator.GetSimpleCollisionHalfHeight());
+    Novo.Fica = Segundos;
+    // Cada uma para um lado, para não parecerem a mesma.
+    Peca->SetWorldLocationAndRotation(Novo.Chao - FVector(0.f, 0.f, MalhaNoPe->GetBounds().BoxExtent.Z * 2.f),
+        FRotator(0.f, 137.5f * NosPes.Num() + Ator.GetActorRotation().Yaw, 0.f));
+}
+
+void APDSArmadilhaDoCenario::AvancarNosPes(float DeltaSeconds)
+{
+    for (int32 I = NosPes.Num() - 1; I >= 0; --I)
+    {
+        FNoPe& Este = NosPes[I];
+        UStaticMeshComponent* Peca = Este.Peca.Get();
+        Este.Ha += DeltaSeconds;
+        if (!Peca || !Peca->GetStaticMesh() || Este.Ha >= Este.Fica + DescidaDoPe)
+        {
+            if (Peca)
+            {
+                Peca->DestroyComponent();
+            }
+            NosPes.RemoveAt(I);
+            continue;
+        }
+        const float Fora = FMath::Clamp(FMath::Min(Este.Ha / SubidaNoPe, (Este.Fica + DescidaDoPe - Este.Ha) / DescidaDoPe), 0.f, 1.f);
+        const float Altura = Peca->GetStaticMesh()->GetBounds().BoxExtent.Z * 2.f;
+        Peca->SetWorldLocation(Este.Chao - FVector(0.f, 0.f, Altura * (1.f - Fora)));
     }
 }
 

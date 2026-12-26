@@ -49,6 +49,19 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
     TObjectPtr<UTextBlock> NomeDaFinalizacao;
 
+    // "+500 ESTILO", subindo de quem jogou alguém no cenário: um por jogador, soltos no painel que cobre a tela.
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> Estilo1;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> Estilo2;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> Estilo3;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> Estilo4;
+
 protected:
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
@@ -76,6 +89,15 @@ private:
     // Tempo do mundo sem a câmera lenta: a queda do último inimigo deixa a luta devagar, e o aviso não.
     double Agora() const;
     void Avisar(const FString& Texto, float Segundos);
+    void SubirEstilos(double Hora);
+
+    // Os textos de estilo no ar: em cima de quem, e desde quando.
+    struct FEstiloNoAr
+    {
+        TWeakObjectPtr<AActor> Quem;
+        double Desde = -1000.0;
+    };
+    FEstiloNoAr EstilosNoAr[4];
 
     TWeakObjectPtr<APDSDiretorDaFase> Diretor;
     double UltimoQuadroEm = 0.0;

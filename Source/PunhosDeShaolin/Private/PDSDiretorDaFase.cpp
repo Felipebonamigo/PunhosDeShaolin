@@ -410,7 +410,11 @@ void APDSDiretorDaFase::ApertouNaHistoria(APDSLutador* Monge, EPDSToqueNaHistori
         }
         if (Toque == EPDSToqueNaHistoria::SeguirOuVoltar)
         {
-            if (!SeguirDoSantuario(Jogador))
+            if (AvisarAntesDeSeguir(TelaDoSantuario, Jogador, EscolheuNoSantuario(Jogador)))
+            {
+                AoAvisarNoSantuario.Broadcast(Jogador);
+            }
+            else if (!SeguirDoSantuario(Jogador))
             {
                 VoltarAoSantuario(Jogador);
             }
@@ -565,9 +569,22 @@ bool APDSDiretorDaFase::VoltarAoSantuario(int32 Jogador)
     return true;
 }
 
+bool APDSDiretorDaFase::EscolheuNoSantuario(int32 Jogador) const
+{
+    const UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
+    const int32 Aberto = Instancia ? Instancia->GetSantuariosAbertos() : 0;
+    return Aberto < 1 || Instancia->GetHabilidadesDoSantuario(Jogador, Aberto).IsEmpty()
+        || !Instancia->GetHabilidadeEscolhida(Jogador, Aberto).IsNone();
+}
+
 bool APDSDiretorDaFase::JaSeguiuDoSantuario(int32 Jogador) const
 {
     return bNoSantuario && EstaPronto(TelaDoSantuario, Jogador);
+}
+
+bool APDSDiretorDaFase::EstaPresenteNoSantuario(int32 Jogador) const
+{
+    return Jogador >= 0 && Jogador < MaximoDeJogadores && (TelaDoSantuario.Presentes & (1u << Jogador)) != 0;
 }
 
 float APDSDiretorDaFase::GetTempoQueFaltaNoSantuario() const
@@ -1352,14 +1369,34 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     LimitesNoGrupo(Outros, Minimo, Maximo);
     const float Onde = NoEixo(Jogador->GetActorLocation());
     const float Corrigido = FMath::Clamp(Onde, Minimo, Maximo);
-    if (!FMath::IsNearlyEqual(Onde, Corrigido))
+    LevarNoEixo(*Jogador, Onde, Corrigido);
+}
+
+void APDSDiretorDaFase::LevarNoEixo(AActor& Quem, float De, float Para) const
+{
+    if (FMath::IsNearlyEqual(De, Para))
     {
-        // Ao longo do caminho, no mesmo lado (na curva, a reta da seta tiraria o monge do caminho).
-        const float Lado = NoLado(Jogador->GetActorLocation());
-        // Na subida, o empurrão acompanha a rampa (na horizontal, a varredura pararia nela); na descida, a gravidade.
-        FVector Ajuste = NoMundo(Corrigido, Lado) - NoMundo(Onde, Lado);
-        Ajuste.Z = FMath::Max(0.0, Ajuste.Z);
-        Jogador->SetActorLocation(Jogador->GetActorLocation() + Ajuste, true);
+        return;
+    }
+    // Ao longo do caminho, no mesmo lado (na curva, a reta da seta tiraria o monge do caminho).
+    const float Lado = NoLado(Quem.GetActorLocation());
+    // Na subida, o empurrão acompanha a rampa (na horizontal, a varredura pararia nela); na descida, a gravidade.
+    FVector Ajuste = NoMundo(Para, Lado) - NoMundo(De, Lado);
+    Ajuste.Z = FMath::Max(0.0, Ajuste.Z);
+    Quem.SetActorLocation(Quem.GetActorLocation() + Ajuste, true);
+}
+
+void APDSDiretorDaFase::SegurarOsJogados() const
+{
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        const EPDSEstado Como = It->Combate ? It->Combate->GetEstado() : EPDSEstado::Livre;
+        const float Agora = NoEixo(It->GetActorLocation());
+        if (It->EixoAnterior.IsSet() && (Como == EPDSEstado::Atingido || Como == EPDSEstado::Lancado || Como == EPDSEstado::Arremessado))
+        {
+            LevarNoEixo(**It, Agora, EixoDoJogado(Estado, It->EixoAnterior.GetValue(), Agora));
+        }
+        It->EixoAnterior = NoEixo(It->GetActorLocation());
     }
 }
 
@@ -1876,6 +1913,7 @@ void APDSDiretorDaFase::SegurarNaArena(const TArray<APDSLutador*>& Jogadores) co
             ManterNaArena(Jogador, Jogadores, !Jogador->Combate->EstaVivo());
         }
     }
+    SegurarOsJogados();
 }
 
 bool APDSDiretorDaFase::TemOutroDePe(const APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores)
@@ -2064,12 +2102,14 @@ bool APDSDiretorDaFase::FocarNaFinalizacao(const TArray<APDSLutador*>& Jogadores
         }
         const FVector DoMonge = Jogador->GetActorLocation();
         const float Linha = static_cast<float>((Alvo->GetActorLocation() - DoMonge).Rotation().Yaw - Rumo.Yaw);
+        const FName Bacia(TEXT("pelvis"));
+        const FVector BaciaDoMonge = Jogador->GetMesh()->GetSocketLocation(Bacia);
+        // De pé, a bacia fica na altura do centro do corpo: o que passar disso é salto (A Montanha que Cai).
         const FFocoNoPar Jeito = FocarNoPar(Ponto((DoMonge + Alvo->GetActorLocation()) * 0.5), Linha, Outros,
-            Enquadramento.Distancia, static_cast<float>(Rumo.Pitch));
+            Enquadramento.Distancia, static_cast<float>(Rumo.Pitch), static_cast<float>(BaciaDoMonge.Z - DoMonge.Z));
         if (Jeito.Vale)
         {
-            const FName Bacia(TEXT("pelvis"));
-            const FVector Meio = (Jogador->GetMesh()->GetSocketLocation(Bacia) + CorpoDoAlvo->GetSocketLocation(Bacia)) * 0.5;
+            const FVector Meio = (BaciaDoMonge + CorpoDoAlvo->GetSocketLocation(Bacia)) * 0.5;
             // Do nada, já nasce no par; focando, acompanha sem tranco.
             FocoDaCamera = PesoDoFoco > 0.f ? FMath::VInterpTo(FocoDaCamera, Meio, DeltaSeconds, RapidezDoOlharNoPar) : Meio;
             JeitoDoFoco = Jeito;

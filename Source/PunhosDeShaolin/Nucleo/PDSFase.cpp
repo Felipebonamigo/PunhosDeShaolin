@@ -161,6 +161,15 @@ void LimitesDoJogador(const FEstadoDaFase& Estado, float Comprimento, float& Min
     Maximo = Comprimento;
 }
 
+float EixoDoJogado(const FEstadoDaFase& Estado, float Antes, float Agora)
+{
+    if (!Estado.Travado) return Agora;
+    const float Meia = LarguraDaArena * 0.5f;
+    const float Minimo = std::min(Estado.CentroDaArena - Meia, Antes);
+    const float Maximo = std::max(Estado.CentroDaArena + Meia, Antes);
+    return std::max(Minimo, std::min(Maximo, Agora));
+}
+
 EDepoisDaMorte DepoisDaMorte(float TempoMorto, int Vidas)
 {
     if (TempoMorto < TempoParaRenascer) return EDepoisDaMorte::Esperar;

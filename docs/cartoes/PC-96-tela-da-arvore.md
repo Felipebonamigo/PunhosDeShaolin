@@ -29,4 +29,6 @@ fase 1, um troca de ideia, e os dois seguem.
 - Compila sem erro; `Tools/testar-nucleo.sh` com 0 falhas; as conferências do passo 4 passam; vídeo e diário.
 
 ## Diário
-(o PC escreve aqui)
+- 26/12/2026: as duas habilidades de cada santuário já estão na tela do PC-17 (ver o diário dele), sem compilar ainda. "Seguir" sem
+  escolher avisa uma vez (regra no núcleo, com teste). **Atenção:** os efeitos são dos cartões PC-97 e PC-98; até eles fecharem, a
+  escolha fica guardada e não muda a luta. Falta o passo 5 ("Escolher fase").

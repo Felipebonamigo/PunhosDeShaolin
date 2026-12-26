@@ -2,6 +2,13 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 26/12/2026: PC-12 no PC, finalizações
+
+- As oito finalizações montadas, testadas (189 conferências, 0 falhas) e em vídeo: `docs/img/pc-12/finalizacoes.mp4`.
+- A arena trancada agora segura também o inimigo jogado por um golpe: antes ele levantava tonto fora do alcance.
+- O C++ do PC-13, PC-16 e PC-17 compilou junto; nada deles foi montado ainda.
+- Falta: executável e a aprovação. Próximo: PC-82, o Bruto e o Arqueiro.
+
 ## 25/12/2026: PC-11 no PC, sangue e desmembramento
 - Vídeo com som em `docs/img/pc-11/sangue-e-desmembramento.mp4`: luta aberta, quatro mortes seguidas, o Sopro queimando, a
   finalização e o sangue desligado pela opção.

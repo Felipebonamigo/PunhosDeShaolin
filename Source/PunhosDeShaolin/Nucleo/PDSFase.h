@@ -77,6 +77,10 @@ EEventoDaFase AvancarFase(FEstadoDaFase& Estado, const std::vector<FOnda>& Ondas
 // Com a arena trancada, onde cada jogador pode estar (cm no eixo da fase); sem trancar, do início ao fim.
 void LimitesDoJogador(const FEstadoDaFase& Estado, float Comprimento, float& Minimo, float& Maximo);
 
+// O inimigo jogado por um golpe para na parede da arena: além dela ele levantaria tonto onde o monge não chega. Quem ainda
+// estava lá fora (vinha entrando) não vai mais longe do que já estava. Antes e Agora: cm no eixo, um quadro atrás e neste.
+float EixoDoJogado(const FEstadoDaFase& Estado, float Antes, float Agora);
+
 // ── Vidas ────────────────────────────────────────────────────────────────────────────────
 constexpr int VidasIniciais = 3;
 constexpr float TempoParaRenascer = 1.6f;

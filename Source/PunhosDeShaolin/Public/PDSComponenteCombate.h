@@ -130,6 +130,31 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemDoConjunto;
 
+    // A coluna do Conjunto, à frente dos dois: ela, o pó e o som de quando rompe o chão; e o que se vê e se ouve quando
+    // ela estoura, na hora do acerto.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TSubclassOf<AActor> ColunaDoConjunto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UNiagaraSystem> EfeitoDoConjunto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<USoundBase> SomDoConjunto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UNiagaraSystem> EstouroDoConjunto;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<USoundBase> SomDoEstouro;
+
+    // Sozinho contra a proteção, quem entra ao lado: o outro monge, só de cena (um ator com malha, sem controle e sem
+    // combate, que toca a MontagemDoParceiro e some no fim).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TSubclassOf<AActor> ParceiroDeCena;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TObjectPtr<UAnimMontage> MontagemDoParceiro;
+
     // Quanto vale derrotar este lutador (coluna Pontos de Data/Lutadores.csv; a finalização paga 500 + o dobro).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate", meta = (ClampMin = "0"))
     int32 Pontos = 0;

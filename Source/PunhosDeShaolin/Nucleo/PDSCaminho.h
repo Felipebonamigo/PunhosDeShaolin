@@ -44,6 +44,9 @@ struct FMelhoria
 std::vector<FMelhoria> LerMelhorias(const std::string& Csv, std::vector<std::string>& Erros);
 const FMelhoria* AcharMelhoria(const std::vector<FMelhoria>& Todas, const std::string& Id);
 
+// "+15 de vida": o que um nível dá, no idioma da tela.
+std::string TextoDaMelhoria(const FMelhoria& Melhoria);
+
 constexpr int PontosPorExperiencia = 10;
 
 struct FNivelComprado
