@@ -554,6 +554,91 @@ def fogo():
     return y
 
 
+def garganta(dura, semente, altura, bocas, envelope, aspero):
+    """Um grito de bicho: a corda vocal que falha (serra com a altura tremida), mais o ar, pelas ressonâncias da boca."""
+    r, fase, voz = random.Random(semente), 0.0, []
+    treme = [r.uniform(0, 6.28) for _ in range(3)]
+    for i in range(int(dura * TAXA)):
+        t = i / TAXA
+        f = altura(t) * (1 + 0.05 * math.sin(2 * math.pi * 23 * t + treme[0]) + 0.035 * math.sin(2 * math.pi * 37 * t + treme[1]))
+        fase += f / TAXA
+        falha = 0.62 + 0.38 * math.sin(math.pi * fase + treme[2])       # uma batida sim, outra não: é o que faz roncar
+        voz.append((1 - 2 * (fase % 1.0)) * falha + aspero * r.uniform(-1, 1))
+    return junta(*((vezes(faixa(voz, lambda t, b=b: b(t), 0.35), envelope, g), 0) for b, g in bocas))
+
+
+def rugido():
+    ar = lambda t: min(1, t / 0.05) * (1 if t < 0.55 else math.exp(-(t - 0.55) / 0.16))
+    return junta((garganta(1.2, 300, lambda t: 78 + 60 * math.exp(-((t - 0.22) / 0.2) ** 2) - 22 * t,
+                           ((lambda t: 430 + 260 * math.exp(-((t - 0.25) / 0.25) ** 2), 1.0), (lambda t: 1150, 0.55), (lambda t: 2500, 0.28)), ar, 0.55), 0),
+                 (vezes(tom(1.0, lambda t: 46, batida(0.05, 0.3)), lambda t: 1, 0.5), 0))
+
+
+def ronco_de_pedra():
+    # O Gigante não tem garganta: duas mós que se arrastam, e o vão da cisterna respondendo.
+    dura = 1.7
+    ar = lambda t: min(1, t / 0.12) * (1 if t < 0.8 else math.exp(-(t - 0.8) / 0.25))
+    mo = lambda t: 0.45 + 0.55 * abs(math.sin(2 * math.pi * (9 - 3 * t) * t))
+    x = ruido(dura, 310)
+    raspa = faixa([v * f for v, f in zip(x, graos(len(x), 311, (0.004, 0.02), (0.004, 0.02), lambda p: ar(p * dura)))], lambda t: 420 + 260 * ar(t), 1.4)
+    return junta((vezes(grave(ruido(dura, 312), lambda t: 150 + 90 * ar(t)), lambda t: ar(t) * mo(t), 6.0), 0), (vezes(raspa, mo, 2.4), 0),
+                 (garganta(dura, 313, lambda t: 41 + 9 * ar(t), ((lambda t: 210, 1.0), (lambda t: 520, 0.4)), ar, 0.3), 0), *pedrinhas(16, 314, 0.3, 1.5, 0.3))
+
+
+def grito_do_vento():
+    # O Feiticeiro: ar que assobia, três vozes juntas que não são de ninguém.
+    ar = lambda t: min(1, t / 0.07) * (1 if t < 0.4 else math.exp(-(t - 0.4) / 0.2))
+    vozes = [(vezes(faixa(ruido(1.1, 320 + n), lambda t, a=a: a * (1 + 0.25 * ar(t) + 0.03 * math.sin(2 * math.pi * 6 * t + n)), 0.10), ar, 1.6), 0.02 * n)
+             for n, a in enumerate((310, 465, 780))]
+    return junta(*vozes, (vezes(grave(ruido(1.1, 325), lambda t: 200 + 700 * ar(t)), ar, 1.6), 0))
+
+
+def raio_solta():
+    x = ruido(0.7, 330)
+    estalo = faixa([v * f for v, f in zip(x, graos(len(x), 331, (0.0006, 0.003), (0.002, 0.018), lambda p: (1 - p) ** 2.2))], lambda t: 1700 + 4200 * math.exp(-t / 0.05), 1.7)
+    return junta((vezes(ruido(0.05, 332), batida(0.0003, 0.008), 1.6), 0), (vezes(estalo, lambda t: 1, 2.4), 0),
+                 (tom(0.5, lambda t: 48 + 260 * math.exp(-t / 0.018), batida(0.001, 0.11)), 0), (vezes(grave(ruido(0.6, 333), lambda t: 300), batida(0.02, 0.14), 3.0), 0.03))
+
+
+def protecao_ergue():
+    sobe = lambda t: (t / 0.4) ** 2 if t < 0.4 else math.exp(-(t - 0.4) / 0.35)
+    return junta((vezes(faixa(ruido(1.4, 340), lambda t: 260 + 1500 * min(1, t / 0.4), 0.8), sobe, 1.6), 0), (vezes(gongo(138, 1.6), lambda t: 1, 0.55), 0.38),
+                 (tom(0.8, lambda t: 58 + 40 * math.exp(-t / 0.05), batida(0.004, 0.2)), 0.38))
+
+
+def protecao_bate():
+    return junta((vezes(gongo(276, 0.7), lambda t: math.exp(-t / 0.16), 0.9), 0), (vezes(ruido(0.03, 350), batida(0.0004, 0.006), 0.6), 0),
+                 (tom(0.25, lambda t: 96 + 60 * math.exp(-t / 0.02), batida(0.002, 0.06)), 0))
+
+
+def transforma():
+    # Seis segundos: o ar que roda cada vez mais depressa, ossos que estalam, e o estouro quando ele volta ao chão, aos 5,95 s.
+    dura, r = 7.2, random.Random(361)
+    cresce = lambda t: min(1, t / 5.9) ** 1.5 if t < 5.92 else 0.0
+    volta = lambda t: 0.55 + 0.45 * math.sin(2 * math.pi * (1.2 + 0.55 * t) * t)
+    y = [(vezes(faixa(ruido(dura, 360), lambda t: (240 + 1500 * cresce(t)) * (0.8 + 0.3 * volta(t)), 0.9), lambda t: (0.12 + cresce(t)) * volta(t) * (t < 5.92), 1.8), 0),
+         (vezes(grave(ruido(dura, 362), lambda t: 90 + 160 * cresce(t)), lambda t: 0.25 * (t < 5.92) + cresce(t), 4.0), 0)]
+    for _ in range(13):
+        y.append((osso(370 + _, r.uniform(0.35, 0.8)), 0.5 + 3.4 * r.random()))
+    y += [(tom(1.2, lambda t: 34 + 110 * math.exp(-t / 0.05), batida(0.003, 0.32)), 5.92), (vezes(grave(ruido(1.2, 363), lambda t: 300 + 4200 * math.exp(-t / 0.12)), batida(0.004, 0.22), 2.6), 5.92),
+          (vezes(gongo(78, 1.25), lambda t: 1, 0.7), 5.92)]
+    return junta(*y)
+
+
+def conjunto_ergue():
+    dura = 0.95
+    ronca = lambda t: min(1, t / 0.04) * (1 if t < 0.42 else math.exp(-(t - 0.42) / 0.12))
+    chama = lambda t: 0 if t < 0.2 else min(1, (t - 0.2) / 0.5) ** 1.4
+    return junta((racha_chao(), 0), (vezes(grave(ruido(dura, 380), lambda t: 170 + 120 * ronca(t)), ronca, 6.0), 0),
+                 (vezes(faixa(ruido(dura, 381), lambda t: 380 + 1300 * chama(t), 1.0), chama, 1.6), 0), *pedrinhas(20, 382, 0.05, 0.8, 0.4))
+
+
+def conjunto_estoura():
+    return junta((vezes(ruido(0.04, 390), batida(0.0004, 0.008), 1.4), 0), (tom(1.6, lambda t: 29 + 130 * math.exp(-t / 0.05), batida(0.003, 0.42)), 0),
+                 (vezes(grave(ruido(1.8, 391), lambda t: 260 + 5200 * math.exp(-t / 0.16)), batida(0.004, 0.36), 3.2), 0),
+                 (vezes(gongo(69, 1.8), lambda t: 1, 0.7), 0.01), (vezes(gongo(92, 1.7), lambda t: 1, 0.5), 0.01), *pedrinhas(34, 392, 0.12, 1.7, 0.4))
+
+
 os.makedirs(SAIDA, exist_ok=True)
 gravar("S_Fumaca", fumaca)
 gravar("S_Estrela_Lancar", estrela_lancar, 0.55, 300.0)
@@ -601,5 +686,14 @@ gravar("S_Bastao_Pega", bastao_pega, 0.5, 60.0)
 gravar("S_Furia_Long", furia_long, 0.85)
 gravar("S_Furia_Shen", furia_shen, 0.85)
 gravar("S_Coracao", coracao, 0.6)
+gravar("S_Rugido", rugido, 0.85, 40.0)
+gravar("S_Ronco_De_Pedra", ronco_de_pedra, 0.85)
+gravar("S_Grito_Do_Vento", grito_do_vento, 0.8, 60.0)
+gravar("S_Raio", raio_solta, 0.8)
+gravar("S_Protecao_Ergue", protecao_ergue, 0.7)
+gravar("S_Protecao_Bate", protecao_bate, 0.6, 50.0)
+gravar("S_Transforma", transforma, 0.85)
+gravar("S_Conjunto_Ergue", conjunto_ergue, 0.85)
+gravar("S_Conjunto_Estoura", conjunto_estoura, 0.9)
 gravar("S_Noite", noite, 0.35, 60.0, 1.0)
 gravar("S_Fogo", fogo, 0.5, 60.0, 0.5)

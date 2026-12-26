@@ -32,7 +32,7 @@ manny = carregar("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")
 esqueleto = manny.get_editor_property("skeleton")
 # quem se veste e o traje dele no tintas_dos_trajes.py; o corpo de cada um é o BP_<quem>
 TRAJES = {"Long": "longTemplo", "Shen": "shenMontanha", "Sombra": "sombra", "Garra": "garra", "Bruto": "bruto", "MestreSombra": "mestreSombra", "Arqueiro": "arqueiro",
-          "GraoPresa": "graoPresa", "Gigante": "gigante", "Feiticeiro": "feiticeiro"}
+          "GraoPresa": "graoPresa", "Gigante": "gigante", "Feiticeiro": "feiticeiro", "GuardaDaTorre": "guardaDaTorre", "AlmaPresa": "almaPresa"}
 SO_ESTES = re.search(r"-quem=([\w,]+)", unreal.SystemLibrary.get_command_line(), re.I)
 SO_TINTA = "-sotinta" in unreal.SystemLibrary.get_command_line().lower()        # refaz as cores e veste as malhas que já estão prontas
 FICHAS = {}
@@ -344,7 +344,7 @@ if PELES:
     biblioteca.save_loaded_asset(perfil)
     m_pele = material("M_Pele", de_pele, shading_model=unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE, subsurface_profile=perfil)
     m_olho = material("M_Olho", de_olho)
-SOLTAS = {"Long": (), "Shen": ("Faixa",), "Arqueiro": (), "GraoPresa": (), "Gigante": (), "Feiticeiro": ()}      # as peças que cada corpo provisório tinha; as do clã são as três do montar-pc07.py
+SOLTAS = {"Long": (), "Shen": ("Faixa",), "Arqueiro": (), "GraoPresa": (), "Gigante": (), "Feiticeiro": (), "GuardaDaTorre": (), "AlmaPresa": ()}      # as peças que cada corpo provisório tinha; as do clã são as três do montar-pc07.py
 for quem in FICHAS:
     materiais = pintar(quem)
     for (dele, parte), (foto, poros) in PELES.items():

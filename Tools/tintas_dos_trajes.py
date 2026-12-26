@@ -71,6 +71,14 @@ TINTAS["graoPresa"].update(Placas=((0.085, 0.080, 0.072), 0.42, 0.0), Laminas=((
 TINTAS["feiticeiro"] = outra("sombra", Tunica=(0.020, 0.034, 0.028), Capuz=(0.012, 0.018, 0.016), Rosto=(0.270, 0.235, 0.165), Faixa=(0.310, 0.255, 0.150),
                              Vivo=(0.180, 0.125, 0.045), Calca=(0.018, 0.022, 0.019), Tiras=(0.230, 0.195, 0.135))
 TINTAS["feiticeiro"].update(Brilho=((0.0, 0.0, 0.0), 1.0, 0.0), Presas=((0.44, 0.37, 0.25), 0.50, 0.0))
+# o Guarda da Torre: pano azul-noite com debrum de cobre, laca verde-negra, chapéu de ferro escuro e penacho vinho
+TINTAS["guardaDaTorre"] = outra("sombra", Tunica=(0.022, 0.034, 0.062), Capuz=(0.030, 0.032, 0.040), Rosto=(0.040, 0.038, 0.040), Faixa=(0.170, 0.070, 0.024),
+                                Vivo=(0.210, 0.095, 0.036), Calca=(0.022, 0.024, 0.034), Tiras=(0.080, 0.074, 0.070))
+TINTAS["guardaDaTorre"].update(Placas=((0.026, 0.046, 0.044), 0.32, 0.0), Laminas=((0.170, 0.165, 0.160), 0.38, 0.0), Penas=((0.200, 0.018, 0.024), 0.75, 0.0))
+# a Alma Presa: no jogo ela é de fumaça azul (o material é o do Tools/montar-pc15.py); estas cores são as do ensaio
+TINTAS["almaPresa"] = outra("sombra", Tunica=(0.090, 0.170, 0.260), Capuz=(0.080, 0.150, 0.240), Rosto=(0.050, 0.090, 0.140), Faixa=(0.140, 0.240, 0.330),
+                            Vivo=(0.100, 0.180, 0.260), Calca=(0.060, 0.110, 0.170), Tiras=(0.170, 0.260, 0.340), Luvas=(0.120, 0.200, 0.280))
+TINTAS["almaPresa"].update(Brilho=((0.0, 0.0, 0.0), 1.0, 0.0), Laminas=((0.110, 0.085, 0.070), 0.62, 0.0))
 # o Gigante da Cisterna: pedra molhada, osso velho, o miolo escuro entre as pedras e o selo dos mestres aceso
 TINTAS["gigante"] = {"Pedra": ((0.130, 0.128, 0.120), 0.72, 0.0), "Osso": ((0.360, 0.300, 0.205), 0.60, 0.0), "Miolo": ((0.014, 0.014, 0.014), 0.90, 0.0),
                      "Selo": ((0.0, 0.0, 0.0), 1.0, 0.0)}
@@ -81,4 +89,5 @@ METAL = {"Laminas": 1.0, "Placas": 0.75}
 LUZES = {"Brilho": (9.0, 2.7, 0.35), "Selo": (0.35, 3.2, 2.5)}
 LISAS = ("Contas", "Luvas", "Couro", "Madeira", "Penas", "Mascara", "Presas", "Pedra", "Osso", "Miolo", *METAL, *LUZES)       # sem fio, sem pelo e sem terra
 BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.55, 0.09, 0.04), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06),
-          "arqueiro": (0.22, 0.23, 0.13), "graoPresa": (0.20, 0.30, 0.10), "gigante": (0.08, 0.14, 0.15), "feiticeiro": (0.10, 0.34, 0.16)}
+          "arqueiro": (0.22, 0.23, 0.13), "graoPresa": (0.20, 0.30, 0.10), "gigante": (0.08, 0.14, 0.15), "feiticeiro": (0.10, 0.34, 0.16),
+          "guardaDaTorre": (0.16, 0.24, 0.42), "almaPresa": (0.10, 0.34, 0.70)}

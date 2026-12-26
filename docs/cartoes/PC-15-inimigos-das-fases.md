@@ -52,4 +52,8 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
 - Em uma linha no diário: o que isto mudou na diversão e no visual.
 
 ## Diário
-(o PC escreve aqui)
+- **25/12/2026, noite, sem a Unreal (o PC estava com o Detonauto).** Os corpos de dois dos três, feitos e vistos só no Blender:
+  - Guarda da Torre (`vestir.py quem=guarda`): couraça e ombreiras de laca verde-negra, chapéu de ferro de aba larga com penacho vinho.
+  - Alma Presa (`quem=alma`): monge em farrapos com grilhões partidos nos punhos; as correntes não balançam (seguem o antebraço).
+  - `Tools/montar-trajes.py` já conhece os dois; a linha está em `docs/licencas.csv`.
+  - **Falta:** o Lobo-Raiz inteiro (corpo, ossos e animação), a lança, o material de fumaça azul, as animações, os Blueprints, testar e gravar.

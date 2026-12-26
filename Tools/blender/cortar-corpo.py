@@ -22,7 +22,8 @@ from oficina import *
 from alfaiate import corpo_de_prova
 
 PASTA = os.path.join(RAIZ, "Art", "Pecas")
-DO_CLA = ("Sombra", "Garra", "Bruto", "MestreSombra", "Arqueiro")       # o braço esquerdo dele leva o arco, e o direito, a flecha
+DO_CLA = ("Sombra", "Garra", "Bruto", "MestreSombra", "Arqueiro",       # o braço esquerdo dele leva o arco, e o direito, a flecha
+          "GraoPresa", "Feiticeiro")       # o Gigante é de pedra: não perde parte
 # nome: (osso cortado, os dois ossos que dão a direção do membro, raio em cm do osso à vista)
 CORTES = {"Cabeca": ("head", ("neck_01", "head"), 1.9), "Braco_E": ("upperarm_l", ("upperarm_l", "lowerarm_l"), 1.5),
           "Braco_D": ("upperarm_r", ("upperarm_r", "lowerarm_r"), 1.5), "Perna_E": ("thigh_l", ("thigh_l", "calf_l"), 1.9),

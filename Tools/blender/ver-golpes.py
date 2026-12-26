@@ -20,7 +20,8 @@ from mathutils import Matrix, Vector
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FOTOS, COLUNAS, LADO = 12, 6, 270
-ESCALA = {"Long": 1.0, "Shen": 1.04, "Sombra": 0.98, "Garra": 1.06, "Bruto": 1.38, "Arqueiro": 1.0}     # a dos Blueprints
+ESCALA = {"Long": 1.0, "Shen": 1.04, "Sombra": 0.98, "Garra": 1.06, "Bruto": 1.38, "Arqueiro": 1.0,
+          "GraoPresa": 1.5, "Gigante": 1.75, "Feiticeiro": 1.18}     # a dos Blueprints
 VISTAS = {"lado": ((0.5, -6.0, 1.45), (0.5, 0.0, 0.95), 27), "quina": ((3.3, -3.7, 2.6), (0.5, 0.0, 0.85), 27),
           "jogo": ((0.5, -8.0, 4.2), (0.5, 0.0, 0.9), 20), "cima": ((0.5, -1.2, 6.5), (0.5, 0.0, 0.8), 25), "atras": ((-3.0, -3.7, 2.6), (0.5, 0.0, 0.85), 27)}
 PARTES = {"cabeca": ("head", "neck_01"), "bracoEsquerdo": ("upperarm_l", "upperarm_l"), "bracoDireito": ("upperarm_r", "upperarm_r"),
@@ -82,7 +83,8 @@ TINTAS = {"Tunica": (0.10, 0.09, 0.12), "Capuz": (0.07, 0.06, 0.09), "Rosto": (0
           "Calca": (0.16, 0.14, 0.16), "Tiras": (0.36, 0.31, 0.25), "Luvas": (0.2, 0.16, 0.13), "Laminas": (0.6, 0.6, 0.65),
           "Couro": (0.42, 0.20, 0.09), "Madeira": (0.35, 0.10, 0.04), "Penas": (0.85, 0.80, 0.68)}
 DO_DONO = {"Long": {"Tunica": (0.75, 0.30, 0.05), "Calca": (0.75, 0.30, 0.05)}, "Shen": {"Tunica": (0.35, 0.30, 0.22), "Calca": (0.35, 0.30, 0.22)},
-           "Arqueiro": {"Tunica": (0.22, 0.24, 0.19), "Capuz": (0.62, 0.56, 0.44)}}
+           "Arqueiro": {"Tunica": (0.22, 0.24, 0.19), "Capuz": (0.62, 0.56, 0.44)},
+           "GraoPresa": {"Tunica": (0.30, 0.10, 0.06)}, "Gigante": {}, "Feiticeiro": {"Tunica": (0.08, 0.16, 0.10)}}
 
 
 def matriz(p, q):
@@ -235,6 +237,9 @@ def desenhar(pedido):
     for c in CORPOS.values():
         c.objeto.hide_render = c not in (um, outro)
     lugar, mira, campo = VISTAS[vista]
+    if not vitima:          # um chefe enche a foto: a câmera se afasta tanto quanto ele cresce
+        k = max(1.0, um.escala)
+        lugar, mira = (0.5 + (lugar[0] - 0.5) * k, lugar[1] * k, lugar[2] * k), (mira[0], mira[1] * k, mira[2] * k)
     olho.data.angle = math.radians(campo)
     olho.matrix_world = Matrix.Translation(lugar) @ (Vector(mira) - Vector(lugar)).to_track_quat("-Z", "Y").to_matrix().to_4x4()
     bastao = um.quem == "Shen"

@@ -11,6 +11,8 @@
 #   quem=arqueiro o que atira de longe: capuz claro, aljava nas costas, braçadeira e o arco na mão esquerda;
 #   quem=presa    a Grão-Presa, chefe do bambuzal: couraça, ombreiras, lâminas nos punhos e a máscara de fera, com presas de osso;
 #   quem=feiticeiro  o mago da torre, alto e seco: túnica até a canela, em farrapos, um mantelete comprido e, nas costas, um leque de ossos;
+#   quem=guarda   o Guarda da Torre: couraça e ombreiras de laca escura e um chapéu de ferro de aba larga com penacho (a lança é à parte);
+#   quem=alma     a Alma Presa: um monge velho em farrapos, de olhos acesos, com os grilhões partidos nos punhos;
 #   quem=gigante  o Gigante da Cisterna: não veste nada, é esculpido em pedras soltas e costelas de osso (sem as etapas de roupa).
 #   blender -b --factory-startup -t 5 -P Tools/blender/vestir.py -- [etapas] [chave=valor ...]
 # Etapas, nesta ordem, separadas por vírgula (sem nada, todas):
@@ -60,6 +62,8 @@ QUEM = {
     "arqueiro": dict(pasta="Arqueiro", traje="arqueiro", corpo="m_med_unw", barra=0.66, manto=1.350, atras=0.010, rasga=0.7, solto=0.8, a_mais=["arco"]),
     "presa": dict(pasta="GraoPresa", traje="graoPresa", corpo="m_med_ovw", barra=0.60, manto=1.345, atras=0.060, rasga=1.2, a_mais=["couraca", "ombreiras", "laminas", "olhos", "mascara"]),
     "feiticeiro": dict(pasta="Feiticeiro", traje="feiticeiro", corpo="m_tal_unw", barra=0.34, manto=1.180, atras=0.150, rasga=1.6, solto=0.9, a_mais=["olhos", "leque"]),
+    "guarda": dict(pasta="GuardaDaTorre", traje="guardaDaTorre", corpo="m_tal_nrw", barra=0.60, manto=1.360, atras=0.020, rasga=0.0, a_mais=["couraca", "ombreiras", "elmo"]),
+    "alma": dict(pasta="AlmaPresa", traje="almaPresa", corpo="m_med_unw", barra=0.42, manto=1.290, atras=0.060, rasga=1.9, solto=0.8, a_mais=["olhos", "grilhoes"]),
     "gigante": dict(pasta="Gigante", traje="gigante", corpo="m_med_ovw", a_mais=["pedra"]),
 }
 MOLDE = QUEM[PEDIDO["quem"]]
@@ -893,6 +897,74 @@ def leque(por_baixo):
     return [para_fora(nova("Leque", v, f))]
 
 
+def girar_perfil(nome, eixo, perfil, voltas=48, oval=1.0):
+    """O perfil (raio, altura) girado em volta da vertical que passa em `eixo`, fechado no alto."""
+    ang = np.linspace(0, 2 * np.pi, voltas, endpoint=False)
+    p = np.array([[eixo + np.array([r * np.cos(a), r * oval * np.sin(a), h]) for a in ang] for r, h in perfil])
+    return para_fora(nova(nome, p.reshape(-1, 3), aneis(p)))
+
+
+def elmo(capuz_):
+    """Um chapéu de ferro de aba larga e caída, por cima do capuz, com nervuras, um botão no alto e um penacho curto de crina."""
+    p = np.concatenate([pontos(o) for o in capuz_])
+    testa = Z(1.742)
+    faixa = p[np.abs(p[:, 2] - testa) < 0.012]
+    eixo, topo = np.append((faixa[:, :2].min(0) + faixa[:, :2].max(0)) / 2, testa), p[:, 2].max() - testa
+    raio = np.abs(faixa[:, 0] - eixo[0]).max() + 0.006
+    oval = (np.abs(faixa[:, 1] - eixo[1]).max() + 0.006) / raio
+    fora = [(raio + 0.105, -0.036), (raio + 0.108, -0.032), (raio + 0.070, -0.012), (raio + 0.030, 0.003), (raio + 0.008, 0.013)]
+    copa = [(raio * c, 0.013 + (topo + 0.012) * s) for c, s in ((0.99, 0.12), (0.94, 0.34), (0.83, 0.58), (0.64, 0.80), (0.40, 0.95), (0.16, 1.03), (0.05, 1.06))]
+    alto = 0.013 + (topo + 0.012) * 1.06
+    ponta = [(0.012, alto + 0.004), (0.016, alto + 0.014), (0.008, alto + 0.026), (0.004, alto + 0.034)]
+    dentro = [(raio * 0.90, -0.002), (raio + 0.030, -0.004), (raio + 0.100, -0.038)]        # a aba tem fundo: de baixo não se vê através
+    feitos = [girar_perfil("Elmo", eixo, dentro + fora + copa + ponta, oval=oval)]
+    for k in range(8):                  # as nervuras, da aba ao botão
+        a = 2 * np.pi * (k + 0.5) / 8
+        meios = [eixo + np.array([(r + 0.001) * np.cos(a), (r + 0.001) * oval * np.sin(a), h]) for r, h in fora[3:] + copa]
+        feitos.append(vara("Elmo_nervura%d" % k, meios, np.array([-np.sin(a), np.cos(a), 0.0]), 0.0070, 0.0060, 6))
+    base, sorte = eixo + np.array([0, 0, alto + 0.028]), np.random.default_rng(5)
+    for k in range(26):                 # a crina sai do botão e cai para trás
+        a, solto = sorte.uniform(-1.1, 1.1), sorte.uniform(0.75, 1.15)
+        lado = np.array([math.sin(a), math.cos(a) * 0.9, 0.0])
+        u = np.linspace(0, 1, 7)[:, None]
+        meios = base + np.array([0, 0, 1.0]) * (0.075 * u - 0.135 * u ** 2) * solto + lado * (0.022 * u + 0.080 * u ** 1.6) * solto
+        feitos.append(vara("Penacho_%d" % k, meios, np.array([math.cos(a), -math.sin(a), 0.0]), np.interp(u[:, 0], [0, 0.5, 1], [0.006, 0.013, 0.002]), 0.0028, 5))
+    return feitos
+
+
+def elo(nome, meio, comprido, lado, longo=0.026, largo=0.017, fio=0.0036, voltas=16, corte=6):
+    """Um elo oval de corrente: `comprido` é para onde ele estica e `lado`, para onde abre."""
+    fora = np.cross(comprido, lado)
+    v, f = [], []
+    for i in range(voltas):
+        a = 2 * np.pi * i / voltas
+        centro = comprido * longo * math.cos(a) + lado * largo * math.sin(a)
+        raio = unidade(centro)
+        v += [meio + centro + (raio * math.cos(b) + fora * math.sin(b)) * fio for b in np.linspace(0, 2 * np.pi, corte, endpoint=False)]
+        f += [(i * corte + j, i * corte + (j + 1) % corte, (i + 1) % voltas * corte + (j + 1) % corte, (i + 1) % voltas * corte + j) for j in range(corte)]
+    return para_fora(nova(nome, v, f))
+
+
+def grilhoes(por_baixo):
+    """Um aro de ferro em cada punho, com um resto de corrente pendurado: a da direita, mais comprida."""
+    feitos = []
+    pano = np.concatenate([pontos(o) for o in por_baixo])
+    for s, l in DELE:
+        punho, cotovelo = J["hand_" + l], J["lowerarm_" + l]
+        eixo = unidade(cotovelo - punho)
+        p = pano[pano[:, 0] * s > X(0.25)]
+        feitos.append(tubo_de_pano("Grilhao_" + l, p, punho, cotovelo, 0.020, 0.062, 0.0075, voltas=36, passo=0.010, faixa=0.010, frente=(0, -0.5, 0.8)))
+        aro = pontos(feitos[-1])
+        meio = aro.mean(0)
+        # pendura do lado de baixo do braço em repouso, para fora do corpo
+        abaixo = unidade(np.array([0.25 * s, -0.05, -1.0]) - eixo * (np.array([0.25 * s, -0.05, -1.0]) @ eixo))
+        comeco = meio + abaixo * (((aro - meio) @ abaixo).max() + 0.014)
+        outro = np.cross(abaixo, eixo)
+        for k in range(8 if l == "r" else 5):
+            feitos.append(elo("Grilhao_elo%d_%s" % (k, l), comeco + abaixo * 0.043 * k, abaixo, eixo if k % 2 else outro))
+    return feitos
+
+
 # ── 4c. O Arqueiro: o arco, a flecha, a aljava e a braçadeira ──────────────────────────────────────────────
 # O arco e a flecha são da malha dele: o arco anda com a mão esquerda; a corda, onde a flecha encaixa, com o osso weapon_l, que
 # a animação puxa para trás (as pontas do arco vergam um tanto junto); e a flecha é do weapon_r: o entalhe fica no osso e a ponta,
@@ -1059,6 +1131,10 @@ def acessorios():
             feitos += leque([o for o in feitos if tipo(o) == "Capuz"])
         if "mascara" in A_MAIS:
             feitos += mascara()
+        if "elmo" in A_MAIS:
+            feitos += elmo([o for o in feitos if tipo(o) == "Capuz"])
+        if "grilhoes" in A_MAIS:
+            feitos += grilhoes([o for o in feitos if tipo(o) in ("Manga", "Bandagem")])
         if "arco" in A_MAIS:
             feitos += arco() + bracadeira([o for o in feitos if o.name in ("Manga_l", "Bandagem_l")])
             feitos += aljava([O["Tunica"]] + [o for o in feitos if tipo(o) in ("Capuz", "Faixa")])
@@ -1297,7 +1373,8 @@ TINTA_DE = {"Tunica": "Tunica", "Manga": "Tunica", "Capuz": "Capuz", "Debrum": "
             "Calca": "Calca", "Perneira": "Tiras", "Bandagem": "Tiras", "Rosto": "Rosto", "Meia": "Tiras", "Sola": "Tiras", "Sapatilha": "Sapato",
             "Placa": "Placas", "Lamina": "Laminas", "Brilho": "Brilho", "Contas": "Contas", "Manto": "Manto",
             "Arco": "Madeira", "Haste": "Madeira", "Ponta": "Laminas", "Pena": "Penas", "Corda": "Penas", "Amarra": "Faixa", "Punho": "Couro",
-            "Aljava": "Couro", "Aro": "Couro", "Tira": "Couro", "Bracadeira": "Couro", "Laco": "Tiras", "Mascara": "Mascara", "Presa": "Presas", "Leque": "Presas"}
+            "Aljava": "Couro", "Aro": "Couro", "Tira": "Couro", "Bracadeira": "Couro", "Laco": "Tiras", "Mascara": "Mascara", "Presa": "Presas", "Leque": "Presas",
+            "Elmo": "Laminas", "Penacho": "Penas", "Grilhao": "Laminas"}
 if TRAJE == "mestreSombra":             # nele o debrum é de bronze, como a gola
     TINTA_DE["Debrum"] = "Vivo"
 if TRAJE == "shenMontanha":             # a manga é da camisa, de outro pano que o da túnica
@@ -1628,7 +1705,10 @@ def ossos():
             q = mais_perto(meios, V, triangulos(pele_), Q) if "ombro" in n else mais_perto(meios, *da_tunica)
             q = sem(q, *(("thigh", "calf", "lowerarm") if "ombro" in n else ("upperarm", "lowerarm")))
             W[n] = np.repeat(q, 2 * CANTOS_DA_PLACA, 0)
-        elif tipo(pecas[n]) in ("Lamina", "Brilho", "Mascara", "Presa"):
+        elif tipo(pecas[n]) == "Grilhao":
+            W[n] = np.zeros_like(W[n])
+            W[n][:, I["lowerarm_" + n[-1]]] = 1
+        elif tipo(pecas[n]) in ("Lamina", "Brilho", "Mascara", "Presa", "Elmo", "Penacho"):
             W[n] = np.zeros_like(W[n])
             W[n][:, I["head" if tipo(pecas[n]) != "Lamina" else "hand_" + n[-1]]] = 1
         elif tipo(pecas[n]) == "Leque":
