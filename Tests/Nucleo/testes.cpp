@@ -1418,6 +1418,16 @@ void ReacaoAoGolpe()
     CONFERIR(TremidaDoImpacto(2, 0.f, 0.06f, 10.f) == 0.f && TremidaDoImpacto(0, 0.06f, 0.f, 10.f) == 0.f);
     CONFERIR(TremidaDoImpacto(0, 0.06f, 0.06f, 20.f) > A && TremidaDoImpacto(0, 0.06f, 0.06f, 500.f) <= TremidaNoMaximo);
 }
+void AlturaDoTiro()
+{
+    CasoAtual = "altura do tiro";
+    // O Gigante solta a pedra a 238 cm; o monge a 5,4 m tem o peito a 93: ela desce até ele, em vez de passar por cima.
+    const float S = SubidaDoTiro(238.f, 93.f, 540.f);
+    CONFERIR(std::fabs(238.f + S * 540.f - 93.f) < 0.1f);
+    CONFERIR(SubidaDoTiro(93.f, 93.f, 540.f) == 0.f);
+    // Colado, não vira um tiro para o chão; e nunca passa de uns 35 graus.
+    CONFERIR(SubidaDoTiro(238.f, 93.f, 10.f) == -SubidaDoTiroNoMaximo && SubidaDoTiro(0.f, 900.f, 300.f) == SubidaDoTiroNoMaximo);
+}
 void Finalizacoes()
 {
     CasoAtual = "tabela de finalizações";
@@ -6609,6 +6619,7 @@ int main()
     Camera();
     Sangue();
     ReacaoAoGolpe();
+    AlturaDoTiro();
     Finalizacoes();
     LutaDosChefes();
     GolpeConjunto();

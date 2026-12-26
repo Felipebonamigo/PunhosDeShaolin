@@ -601,6 +601,7 @@ bp_presa = chefe("BP_GraoPresa", "graoPresa", {"soco1": presa1, "soco2": presa2,
 bp_gigante = chefe("BP_Gigante", "gigante", {"soco1": soco_do_gigante, "pancada": pancada_do_gigante, "pisada": pisada, "pedra": pedrada},
                    {E.GRITANDO: grito_do_gigante, E.RENDIDO: rendicao}, {"pedra": bp_pedra.generated_class()}, estouro_do_grito=0.45)
 por_campos(unreal.get_default_object(bp_gigante.generated_class()).get_editor_property("sangue"), efeito_das_lascas=ns_lascas)
+por_campos(unreal.get_default_object(bp_gigante.generated_class()).get_editor_property("som"), impacto_de_corte=[SOM["S_Pedra_Bate"]])      # lâmina em pedra
 guardar(bp_gigante)
 bp_feiticeiro = chefe("BP_Feiticeiro", "feiticeiro", {"soco1": palma, "chama": chama_das_almas, "caveira": caveira_, "raio": raio_},
                       {E.GRITANDO: grito_do_feiticeiro, E.TRANSFORMANDO: transformacao, E.PROTEGIDO: protecao}, {"caveira": voa_caveira, "raio": bp_raio.generated_class()},

@@ -11,13 +11,15 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - PC-14, PC-18 e PC-82 montados, testados e em vídeo.
 - **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
 - **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).
-- Falta: executável e as aprovações. Próximo: PC-13, os chefes.
+- PC-13 montado, testado e em vídeo: os quatro chefes, as etapas e o Golpe Conjunto. O tiro do inimigo agora chega à altura do monge.
+- Dificuldade a decidir: o Arqueiro às vezes emenda três flechas (`IaAgressividade` 0,6) e prende quem corre reto para ele.
+- Falta: executável e as aprovações. Próximo: PC-15, os inimigos novos.
 
 ## 26/12/2026: PC-12 no PC, finalizações
 
 - As oito finalizações montadas, testadas (189 conferências, 0 falhas) e em vídeo: `docs/img/pc-12/finalizacoes.mp4`.
 - A arena trancada agora segura também o inimigo jogado por um golpe: antes ele levantava tonto fora do alcance.
-- O C++ do PC-13, PC-16 e PC-17 compilou junto; nada deles foi montado ainda.
+- O C++ do PC-16 e do PC-17 compilou; nada deles foi montado ainda.
 - Falta: executável e a aprovação. Próximo: PC-82, o Bruto e o Arqueiro.
 
 ## 25/12/2026: PC-11 no PC, sangue e desmembramento

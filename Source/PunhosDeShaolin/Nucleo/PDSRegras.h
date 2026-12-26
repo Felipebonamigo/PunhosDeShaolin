@@ -311,6 +311,9 @@ constexpr bool ProjetilEncheChi = false;
 
 // Cria o projétil de um golpe do tipo projétil. O alcance máximo é o que ele percorre na vida inteira.
 FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado);
+// Quanto o tiro do inimigo sobe (ou desce) por cm andado para chegar à altura do alvo: o Gigante solta a pedra acima da cabeça de todos.
+constexpr float SubidaDoTiroNoMaximo = 0.7f;       // uns 35 graus
+float SubidaDoTiro(float AlturaDaSaida, float AlturaDoAlvo, float Distancia);
 
 // Passa o tempo. Devolve falso quando o projétil acabou (tempo ou distância; na volta, VoltaMaximaDoProjetil).
 bool AvancarProjetil(FProjetil& Projetil, float Dt);

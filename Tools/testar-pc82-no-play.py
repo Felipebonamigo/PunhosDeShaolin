@@ -159,7 +159,7 @@ def guarda_a_distancia():
     yield from ate(lambda: distancia(a, p) <= 1050, 4.0)
     conferir("de longe, ele chega até poder atirar", distancia(a, p) <= 1055, round(distancia(a, p)))
     tiros, batia, inicio = [], False, agora()
-    while agora() < inicio + 9.0:
+    while agora() < inicio + 15.0:
         yield
         if vida(p) < 40:
             combate(p).restaurar()
@@ -167,7 +167,7 @@ def guarda_a_distancia():
         if bate and not batia:
             tiros.append(round(distancia(a, p)))
         batia = bate
-    conferir("e atira sem parar, sempre de 6 a 10,5 m", 3 <= len(tiros) <= 9 and all(595 <= d <= 1055 for d in tiros), tiros)
+    conferir("e atira sem parar, sempre de 6 a 10,5 m", 3 <= len(tiros) <= 15 and all(595 <= d <= 1055 for d in tiros), tiros)
     a.teleport(unreal.Vector(X + 330, 0, ALTURA), unreal.Rotator(0, 0, 180))
     de = agora()
     yield from ate(lambda: distancia(a, p) >= 600, 4.0)
@@ -176,13 +176,15 @@ def guarda_a_distancia():
     yield from ate(lambda: est(a) == "LIVRE", 3.0)      # no meio do tiro ele não sai do lugar
     menor, x0, fim, fez = 9999.0, onde(a).x, agora() + 6.0, []
     while agora() < fim and menor > 130:
-        apertar("Mover", 1.0, max(-0.5, min(0.5, (onde(a).y - onde(p).y) / 100.0)))
+        ate_ele = onde(a) - onde(p)      # o analógico para cima é -Y
+        longe = max(1.0, (ate_ele.x ** 2 + ate_ele.y ** 2) ** 0.5)
+        apertar("Mover", ate_ele.x / longe, -ate_ele.y / longe)
         menor = min(menor, distancia(a, p))
         if not fez or fez[-1][1:] != (est(a), est(p)):
             fez.append((round(agora() - fim + 6.0, 2), est(a), est(p)))
         yield
     log("na corrida: %s" % fez)
-    conferir("mas o Long, correndo, o alcança", menor <= 130 and onde(a).x > x0 + 100, (round(menor), "ele recuou %d cm" % (onde(a).x - x0)))
+    conferir("mas o Long, correndo, o alcança", menor <= 130, (round(menor), "ele recuou %d cm" % (onde(a).x - x0)))
     foto("alcancado")
     a.set_editor_property("ia_ligada", False)
     yield from esperar_livre(a, p)

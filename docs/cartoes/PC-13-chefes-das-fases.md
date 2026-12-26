@@ -106,3 +106,14 @@ das fases (o Pátio e as outras três em blocos cinzas); aqui basta o `L_Treino`
   - `Tools/montar-pc13.py`, `Tools/testar-pc13-no-play.py` (`graoPresa`, `gigante`, `feiticeiro`, `conjunto`) e `Tools/gravar-pc13.py`.
   - **Falta:** compilar, montar os trajes dos três e o resto, testar, ajustar o que não ficar bom e gravar. Os 60 quadros por segundo com
     quatro monges e o Feiticeiro ainda não têm teste.
+- **26/12/2026, com a Unreal.** Montado, testado e gravado: `docs/img/pc-13/chefes.mp4` (3 min 23 s, os quatro chefes).
+  - `graoPresa` 34/0, `gigante` 29/0, `feiticeiro` 41/0, `conjunto` 6/0; núcleo 6294/0.
+  - **Tiro do inimigo:** a pedra do Gigante saía da mão dele, a 238 cm, e passava por cima de todos. Agora o tiro converge para a frente
+    de quem atira, na altura do monge que está ali (`SubidaDoTiro`, teto de uns 35 graus). Não persegue: quem sai da frente escapa. Vale
+    também para a caveira e a flecha.
+  - **Fumaça do Feiticeiro:** nascida junto com ele, não ligava. Agora liga no primeiro quadro.
+  - **Som:** lâmina no Gigante bate como pedra.
+  - No teste: o salto da Grão-Presa só avança na janela do acerto; com 1 de vida o Feiticeiro se transformava antes do soco.
+  - O gravador espera cada etapa em vez de contar segundos. A vida dos chefes é encurtada só para o vídeo.
+  - **O que mudou:** cada chefe pede uma luta diferente e o Conjunto fecha a última; as almas verdes e as pedras soltas dão a cara de cada um.
+  - **Falta:** 60 quadros por segundo com quatro monges e o Feiticeiro, o executável, ouvir os sons e o Felipe aprovar.

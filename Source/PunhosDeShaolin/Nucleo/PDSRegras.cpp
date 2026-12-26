@@ -265,6 +265,12 @@ bool FFichasDeAtaque::Tem(int IdInimigo) const
 }
 
 // ── Projétil ─────────────────────────────────────────────────────────────────────────────
+float SubidaDoTiro(float AlturaDaSaida, float AlturaDoAlvo, float Distancia)
+{
+    const float Subida = (AlturaDoAlvo - AlturaDaSaida) / std::max(1.f, Distancia);
+    return std::max(-SubidaDoTiroNoMaximo, std::min(SubidaDoTiroNoMaximo, Subida));
+}
+
 FProjetil CriarProjetil(const FGolpe& Golpe, ELado Lado)
 {
     FProjetil P;

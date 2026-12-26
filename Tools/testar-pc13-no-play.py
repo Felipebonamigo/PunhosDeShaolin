@@ -17,7 +17,7 @@ FICHA = {l["Name"]: l for l in csv.DictReader(open(PASTA + "Data/Chefes.csv", en
 
 
 def luta():
-    return unreal.SubsystemBlueprintLibrary.get_world_subsystem(mundo_do_jogo(), unreal.PDSSubsistemaLuta)
+    return [s for s in unreal.ObjectIterator(unreal.PDSSubsistemaLuta) if s.get_world() == mundo_do_jogo()][0]
 
 
 def efeitos():
@@ -98,7 +98,7 @@ def golpe_do_chefe(golpe, aparece=(), foto_em=None):
     """O golpe acerta na hora da tabela, com o gesto dele, sem pé enterrado, e tira o que a tabela diz."""
     c, p, linha = e["chefe"], e["long"], LINHAS["%s.%s" % (e["id"], golpe)]
     projetil = linha["Projetil"]
-    longe = 700.0 if projetil else max(130.0, min(float(linha["Alcance"]) * 0.65, 260.0)) + float(linha["Avanco"]) * float(linha["Inicio"]) * 0.7
+    longe = 700.0 if projetil else max(130.0, min(float(linha["Alcance"]) * 0.65, 260.0)) + float(linha["Avanco"]) * float(linha["Ativo"]) * 0.5      # avança só na janela do acerto
     yield from frente_a_frente(c, longe)
     gesto = combate(c).get_editor_property("montagens")[golpe]
     antes, quando, tocou, visto, fundo, voou, fotografei = vida(p), None, False, set(), 99.0, None, foto_em is None
@@ -227,8 +227,9 @@ def o_feiticeiro():
 
 def a_transformacao():
     c, p = e["chefe"], e["long"]
-    deixar_com(c, 0.001)
-    yield from bater(c)
+    deixar_com(c, 0.00625)      # 4 de vida: com 1, o piso dele, já se transformaria sem o soco
+    yield from frente_a_frente(c, 95 + meia_altura(c) * 0.3)
+    combate(p).iniciar_golpe("soco1")
     yield from ate(lambda: etapa(c) == ETAPA.TRANSFORMANDO, 2.0)
     conferir("no fim da primeira vida, ele se transforma em vez de morrer", etapa(c) == ETAPA.TRANSFORMANDO and combate(c).esta_vivo(), (str(etapa(c)), est(c)))
     comeco_, alto, intocavel, visto, fotos, sombra_ate = agora(), 0.0, True, set(), [1.8, 4.6, 5.9, 6.1], None

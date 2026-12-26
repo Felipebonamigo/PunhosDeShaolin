@@ -7,6 +7,7 @@ import csv
 import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/gravar-pc82.py", encoding="utf-8").read())
+ACOES["Entrar"] = unreal.load_asset(ENTRADA + "IA_Entrar")
 CONTROLES.update(mestre=1, presa=1, gigante=1, feiticeiro=2, sozinho=1)
 CLA = [unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in ("MestreSombra", "GraoPresa", "Gigante", "Feiticeiro", "Sombra")]
 ETAPA = unreal.PDSEtapaDoChefe
@@ -133,9 +134,9 @@ def conjunto(c, dois):
     lado = 1 if onde(p).x < onde(c).x else -1
     for n, m in enumerate(monges):
         m.teleport(unreal.Vector(onde(c).x - 420 * lado, (-70 + 140 * n) if dois else 0, ALTURA), unreal.Rotator(0, 0, 0 if lado > 0 else 180))
-    yield from ate(lambda: all(combate(m).get_chi() >= 100 for m in monges), 4.0)
+    yield from ate(lambda: all(combate(m).get_chi() >= 100 for m in monges), 14.0)
     yield from quadros(0.6)
-    contar("o Conjunto")
+    contar("o Conjunto (chi %s, %s)" % ([round(combate(m).get_chi()) for m in monges], [est(m) for m in monges]))
     apertar("Especial")
     yield from quadros(0.1)
     if dois:
@@ -144,6 +145,17 @@ def conjunto(c, dois):
     yield from quadros(1.5)
     yield from ate_o_fim(c, "feiticeiro", 12.0)
     yield from quadros(4.0)
+
+
+def lutar_ate(c, parte, chegou, limite=30.0):
+    """Luta até o chefe entrar na etapa, com a vida dele presa perto da virada: caído ou intocável, a virada atrasa."""
+    fim = agora() + limite
+    while agora() < fim and not chegou():
+        if not combate(c).esta_intocavel() and combate(c).get_vida() > combate(c).get_editor_property("vida_maxima") * parte + 1:
+            com_vida(c, parte)
+        yield from lutar(0.5, chegou)
+    if not chegou():
+        raise RuntimeError("o chefe não chegou à etapa: %s, %s" % (etapa(c), est(c)))
 
 
 def o_feiticeiro():
@@ -156,13 +168,12 @@ def o_feiticeiro():
     yield from lutar(6.0, lambda: etapa(c) != ETAPA.NORMAL)
     contar("a fúria (%s)" % etapa(c))
     yield from lutar(12.0, lambda: False)
-    com_vida(c, 0.004)
-    yield from lutar(10.0, lambda: etapa(c) == ETAPA.TRANSFORMANDO)
+    yield from lutar_ate(c, 0.004, lambda: etapa(c) == ETAPA.TRANSFORMANDO)
     contar("a transformação (%s)" % etapa(c))
-    yield from quadros(6.4)
+    yield from ate(lambda: etapa(c) != ETAPA.TRANSFORMANDO, 8.0)
+    yield from quadros(0.4)
     yield from lutar(9.0, lambda: False)
-    com_vida(c, 0.16)
-    yield from lutar(8.0, lambda: etapa(c) == ETAPA.PROTEGIDO)
+    yield from lutar_ate(c, 0.14, lambda: etapa(c) == ETAPA.PROTEGIDO)
     yield from conjunto(c, True)
     guardar_o_som()
     log("FIM em %.1f s" % (agora() - e["comeco"]))

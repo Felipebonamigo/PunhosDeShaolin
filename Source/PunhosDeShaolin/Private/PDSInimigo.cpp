@@ -308,6 +308,11 @@ void APDSInimigo::VestirDeSombra(bool bSombra)
 
 void APDSInimigo::AvancarEtapas(float DeltaSeconds)
 {
+    // Nascido junto com o chefe, o efeito não liga sozinho.
+    if (FumacaDaSombra && !FumacaDaSombra->IsActive())
+    {
+        FumacaDaSombra->Activate(true);
+    }
     // Lançado pelo golpe (o que cruzou os 50% ou o que o levou ao piso): a etapa vira quando ele toca o chão. Sem isto
     // o Recompor parava o voo no ar e ele gritava ou abria a cena flutuando. A queda do chefe já saiu no golpe.
     const EPDSEstado NoCorpo = Combate->GetEstado();

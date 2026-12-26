@@ -1379,7 +1379,33 @@ void UPDSComponenteCombate::Disparar()
     // O multiplicador de dano (dificuldade do inimigo, chefe na fúria) vale para o tiro também, como para a mão.
     FProjetil Dados = CriarProjetil(GolpeAtual, LadoDasRegras);
     Dados.Dano *= MultiplicadorDeDano;
-    Projetil->Iniciar(Dados, this, Frente);
+    // O tiro do inimigo sai da mão dele, alta e de lado: converge para a frente dele, na altura do monge que está ali. Não persegue:
+    // quem sai da frente escapa.
+    FVector Rumo = Frente;
+    if (Lado == EPDSLado::Inimigo && !Projetil->bRenteAoChao)
+    {
+        const UPDSSubsistemaLuta* Luta = Mundo->GetSubsystem<UPDSSubsistemaLuta>();
+        float Perto = TNumericLimits<float>::Max();
+        FVector Ponto = FVector::ZeroVector;
+        for (const UPDSComponenteCombate* Monge : Luta ? Luta->GetMongesVivos() : TArray<UPDSComponenteCombate*>())
+        {
+            const FVector Ate = Monge->GetOwner()->GetActorLocation() - Atirador->GetActorLocation();
+            const float NaFrente = static_cast<float>(FVector::DotProduct(Ate, Frente));
+            if (NaFrente > 0.7f * Ate.Size2D() && NaFrente < Perto)
+            {
+                Perto = NaFrente;
+                Ponto = Atirador->GetActorLocation() + Frente * NaFrente;
+                Ponto.Z = Monge->GetOwner()->GetActorLocation().Z;
+            }
+        }
+        const FVector NoChao = FVector(Ponto.X - Saida.X, Ponto.Y - Saida.Y, 0.f);
+        if (Perto < TNumericLimits<float>::Max() && FVector::DotProduct(NoChao, Frente) > 100.f)
+        {
+            Rumo = NoChao.GetSafeNormal();
+            Rumo.Z = SubidaDoTiro(static_cast<float>(Saida.Z), static_cast<float>(Ponto.Z), static_cast<float>(NoChao.Size()));
+        }
+    }
+    Projetil->Iniciar(Dados, this, Rumo);
     if (Dados.Volta)
     {
         BastaoNoAr = Projetil;
