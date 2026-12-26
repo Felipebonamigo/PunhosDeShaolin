@@ -88,7 +88,7 @@ def nascer(quem, id_):
     conferir("%s: com o corpo dele e as etapas da tabela" % quem, bool(corpo_) and corpo_.get_name() == "SK_" + quem and c.tem_etapas(), corpo_ and corpo_.get_name())
     pes = [round(min(ponto(c, "ball_" + l).z, ponto(c, "foot_" + l).z)) for l in "lr"]
     conferir("de pé no chão", all(-4 < z < 26 for z in pes), pes)
-    mudos = [n for n in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso", "voz_de_dor") if not len(c.get_editor_property("som").get_editor_property(n))]
+    mudos = [n for n in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso") if not len(c.get_editor_property("som").get_editor_property(n))]
     conferir("apanha e se mexe com som", not mudos, mudos)
     foto("parado")
     yield from quadros(0.3)

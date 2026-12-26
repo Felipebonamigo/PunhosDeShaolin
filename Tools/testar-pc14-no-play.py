@@ -22,6 +22,11 @@ def com_tudo(quem):
     entrar_em_campo()
     e["ate"] = agora() + 400.0
     e["diretor"].set_editor_property("fase", 0)
+    # O painel só lê os poderes quando o monge entra em campo, e entrou com a fase 1: sai e entra de novo.
+    controle, monge_ = unreal.GameplayStatics.get_player_controller(mundo_do_jogo(), 0), e["long"]
+    controle.un_possess()
+    yield from quadros(0.2)
+    controle.possess(monge_)
     yield from quadros(1.0)
     conferir("em campo, o %s" % quem, quem_e(0) == quem, quem_e(0))
     por(e["long"], X, 0, 0)
@@ -166,6 +171,8 @@ def eco_volta():
     for andando in (0, -1, 1):       # parado; depois recuando e de lado, com o bastão no ar
         yield from esperar_livre(p)
         por(p, X, 0, 0)
+        yield from quadros(0.5)     # o analógico da volta anterior solta, e a memória do olhar com ele
+        por(p, X, 0, 0)
         quais, visto = fortes((420, 0)), dict(na_mao=[], negou=None)
         vezes, olhar = perdas(quais)
 
@@ -237,7 +244,7 @@ def a_furia():
     conferir("o chi não enche nela", combate(p).get_chi() <= chi, (chi, combate(p).get_chi()))
     yield from ate(lambda: not combate(p).esta_na_furia(), 10.0)
     conferir("dura 8 s", abs(agora() - comecou - 8.0) < 0.5, round(agora() - comecou, 1))
-    yield from quadros(1.0)
+    yield from quadros(1.8)       # a última brasa vive até 1,4 s
     conferir("e apaga inteira", r_.get_forca_da_furia() == 0.0 and "NS_FuriaDoLong" not in efeitos() and painel(0).get_editor_property("furia").get_visibility() != VISTO,
              (round(r_.get_forca_da_furia(), 2), sorted(efeitos())))
     # Morrer nela apaga na hora, e ele renasce sem.

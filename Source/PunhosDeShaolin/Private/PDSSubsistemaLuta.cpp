@@ -630,6 +630,24 @@ void UPDSSubsistemaLuta::RegistrarParte(AActor* Parte)
     Partes.Add(Parte);
 }
 
+void UPDSSubsistemaLuta::RegistrarPedaco(AActor* Pedaco)
+{
+    if (!Pedaco)
+    {
+        return;
+    }
+    const int32 Tirar = QuantosTirar(Limpar(Pedacos), FMath::Min(PedacosNoMaximo, UPDSInstanciaDoJogo::LimitesDeEfeitos().PartesNoChao + 6));
+    for (int32 i = 0; i < Tirar && Pedacos.Num() > 0; ++i)
+    {
+        if (AActor* Velho = Pedacos[0].Get())
+        {
+            Velho->Destroy();
+        }
+        Pedacos.RemoveAt(0);
+    }
+    Pedacos.Add(Pedaco);
+}
+
 void UPDSSubsistemaLuta::RegistrarMancha(UDecalComponent* Mancha)
 {
     if (!Mancha)
@@ -676,6 +694,14 @@ void UPDSSubsistemaLuta::LimparSangue()
         }
     }
     Partes.Reset();
+    for (const TWeakObjectPtr<AActor>& Pedaco : Pedacos)
+    {
+        if (AActor* Ator = Pedaco.Get())
+        {
+            Ator->Destroy();
+        }
+    }
+    Pedacos.Reset();
     for (const TWeakObjectPtr<UDecalComponent>& Mancha : Manchas)
     {
         if (UDecalComponent* Decal = Mancha.Get())

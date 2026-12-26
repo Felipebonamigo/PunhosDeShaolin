@@ -2,6 +2,17 @@
 
 Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 
+## 26/12/2026: reação imediata, mais sangue, poderes, e a proposta da história longa
+
+- **Reação ao golpe** (pedido do Felipe): o corpo saía do lugar do 3º ao 10º quadro depois do dano; agora, até o 2º, em jogador e inimigo,
+  com tranco diferente a cada golpe, tremida na pausa e pausa maior para quem bate. Regras em `Nucleo/PDSReacao.*`.
+- **Mais violência** (pedido do Felipe): a morte arranca partes com mais frequência, às vezes duas, e os golpes fortes soltam pedaços de
+  carne também de quem segue vivo. Tudo segue desligando no menu. Vídeo: `docs/img/reacao/reacao-e-sangue.mp4`.
+- PC-14, PC-18 e PC-82 montados, testados e em vídeo.
+- **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
+- **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).
+- Falta: executável e as aprovações. Próximo: PC-13, os chefes.
+
 ## 26/12/2026: PC-12 no PC, finalizações
 
 - As oito finalizações montadas, testadas (189 conferências, 0 falhas) e em vídeo: `docs/img/pc-12/finalizacoes.mp4`.

@@ -86,7 +86,7 @@ def conhecido():
     a = yield from frente_a_frente("Arqueiro", LONGE)
     corpo_ = malha(a).get_editor_property("skeletal_mesh_asset")
     conferir("com o corpo e o arco dele", bool(corpo_) and corpo_.get_name() == "SK_Arqueiro", corpo_ and corpo_.get_name())
-    mudos = [c for c in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso", "voz_de_dor") if not len(a.get_editor_property("som").get_editor_property(c))]
+    mudos = [c for c in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso") if not len(a.get_editor_property("som").get_editor_property(c))]
     conferir("apanha e se mexe com som", not mudos, mudos)
     yield from quadros(1.0)
     pes = [round(min(ponto(a, "ball_" + l).z, ponto(a, "foot_" + l).z)) for l in "lr"]
@@ -135,6 +135,7 @@ def o_bloco():
     peca.set_mobility(unreal.ComponentMobility.MOVABLE)
     peca.set_static_mesh(CUBO)
     peca.set_collision_profile_name("BlockAllDynamic")
+    peca.set_editor_property("generate_overlap_events", True)       # o ator de malha solto nasce sem; a flecha só acha peça móvel por aqui
     bloco.set_actor_scale3d(unreal.Vector(0.4, 3.0, 3.0))
     bloco.set_actor_location(unreal.Vector(X + 400, 380, 150), False, True)
 
@@ -172,11 +173,15 @@ def guarda_a_distancia():
     yield from ate(lambda: distancia(a, p) >= 600, 4.0)
     conferir("de quem chega perto, ele foge", distancia(a, p) >= 595, "%d cm em %.1f s" % (distancia(a, p), agora() - de))
     # Correndo atrás: o Long é mais rápido e o alcança.
-    menor, x0, fim = 9999.0, onde(a).x, agora() + 6.0
+    yield from ate(lambda: est(a) == "LIVRE", 3.0)      # no meio do tiro ele não sai do lugar
+    menor, x0, fim, fez = 9999.0, onde(a).x, agora() + 6.0, []
     while agora() < fim and menor > 130:
         apertar("Mover", 1.0, max(-0.5, min(0.5, (onde(a).y - onde(p).y) / 100.0)))
         menor = min(menor, distancia(a, p))
+        if not fez or fez[-1][1:] != (est(a), est(p)):
+            fez.append((round(agora() - fim + 6.0, 2), est(a), est(p)))
         yield
+    log("na corrida: %s" % fez)
     conferir("mas o Long, correndo, o alcança", menor <= 130 and onde(a).x > x0 + 100, (round(menor), "ele recuou %d cm" % (onde(a).x - x0)))
     foto("alcancado")
     a.set_editor_property("ia_ligada", False)

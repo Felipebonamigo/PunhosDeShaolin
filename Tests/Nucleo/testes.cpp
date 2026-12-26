@@ -32,6 +32,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSProgresso.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSRegras.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSResultado.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSReacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSangue.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSControles.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSElites.h"
@@ -1345,12 +1346,36 @@ void Sangue()
         Cabecas += C.Parte == EParte::Cabeca ? 1 : 0;
         Socos += DecidirCorte(Soca, B, Rng).Parte != EParte::Nenhuma ? 1 : 0;
     }
-    CONFERIR(Cortes > 220 && Cortes < 340);    // ~70%
-    CONFERIR(Socos < 70);                       // ~8%
-    CONFERIR(Cabecas > 30 && Cabecas < 110);   // ~1 em 4 dos cortes
+    CONFERIR(Cortes > 330);                     // ~90%
+    CONFERIR(Socos > 90 && Socos < 200);        // ~35%
+    CONFERIR(Cabecas > 50 && Cabecas < 140);   // ~1 em 4 dos cortes
+    // Pancada forte também leva a cabeça, às vezes; e o golpe brutal leva mais de uma parte.
+    FPedidoDeCorte Pesada = Corta; Pesada.Entrada = Fraco; Pesada.Entrada.Dano = 20;
+    int CabecasNaPancada = 0, Segundas = 0, SegundasDoFraco = 0;
+    for (int i = 0; i < 400; ++i)
+    {
+        FCorpo A, B;
+        const FCorte C = DecidirCorte(Pesada, A, Rng);
+        CabecasNaPancada += C.Parte == EParte::Cabeca ? 1 : 0;
+        const FCorte Outra = DecidirOutroCorte(Pesada, A, Rng);
+        Segundas += Outra.Parte != EParte::Nenhuma ? 1 : 0;
+        CONFERIR(Outra.Parte == EParte::Nenhuma || Outra.Parte != C.Parte);
+        SegundasDoFraco += DecidirOutroCorte(Soca, B, Rng).Parte != EParte::Nenhuma ? 1 : 0;
+    }
+    CONFERIR(CabecasNaPancada > 30 && CabecasNaPancada < 130);
+    CONFERIR(Segundas > 120 && Segundas < 240 && SegundasDoFraco == 0);
+    // Sem perder nada na primeira, não perde a "outra"; chefe e fogo também não.
+    { FCorpo Inteiro; CONFERIR(DecidirOutroCorte(Pesada, Inteiro, Rng).Parte == EParte::Nenhuma); }
+
+    CasoAtual = "pedaços de carne";
+    CONFERIR(SangueDoAcerto(Fraco, EReacao::Atingido, true).Pedacos == 0);
+    CONFERIR(SangueDoAcerto(Pesada.Entrada, EReacao::Atingido, true).Pedacos == 2);
+    CONFERIR(SangueDoAcerto(Fraco, EReacao::Morto, true).Pedacos == 4);
+    CONFERIR(SangueDoAcerto(Pesada.Entrada, EReacao::Morto, false).Pedacos == 0);
+    CONFERIR(SangueNoCorpo(SangueDoAcerto(Pesada.Entrada, EReacao::Morto, true), ECorpo::Pedra).Pedacos == 0);
     // Chute arranca perna, do lado de onde veio; o outro lado depois.
     FPedidoDeCorte Chuta = Corta; Chuta.Entrada = AcertoDoGolpe(*Chute); Chuta.Entrada.Especial = true;
-    Chuta.Entrada.Dano = 20; Chuta.GolpeDaDireita = true;
+    Chuta.Entrada.Dano = 12; Chuta.GolpeDaDireita = true;      // sem força para levar a cabeça
     FCorpo Pernas;
     FCorte P1;
     for (int i = 0; i < 50 && P1.Parte == EParte::Nenhuma; ++i) P1 = DecidirCorte(Chuta, Pernas, Rng);
@@ -1368,10 +1393,30 @@ void Sangue()
     CONFERIR(B1.Parte == EParte::BracoEsquerdo);
 
     CasoAtual = "limites de partes e manchas";
+    // Quem sobrevive ao fogo esfria até ficar só chamuscado; não anda em brasa até o fim da luta.
+    PERTO(EsfriarQueimado(1.f, 0.f), 1.f);
+    CONFERIR(EsfriarQueimado(1.f, 0.5f) < 1.f && EsfriarQueimado(1.f, 0.5f) > QueimadoDepoisDoFogo);
+    PERTO(EsfriarQueimado(1.f, 10.f), QueimadoDepoisDoFogo);
+    PERTO(EsfriarQueimado(0.05f, 10.f), 0.05f);
     CONFERIR(QuantosTirar(0, PartesNoChaoNoMaximo) == 0);
     CONFERIR(QuantosTirar(PartesNoChaoNoMaximo - 1, PartesNoChaoNoMaximo) == 0);
     CONFERIR(QuantosTirar(PartesNoChaoNoMaximo, PartesNoChaoNoMaximo) == 1);
     CONFERIR(QuantosTirar(PartesNoChaoNoMaximo + 5, PartesNoChaoNoMaximo) == 6);
+}
+void ReacaoAoGolpe()
+{
+    CasoAtual = "reação ao golpe";
+    CONFERIR(QualReacao(5.f, true) == EReacaoDoCorpo::Leve);
+    CONFERIR(QualReacao(DanoDaReacaoForte, true) == EReacaoDoCorpo::Forte);
+    CONFERIR(QualReacao(5.f, false) == EReacaoDoCorpo::Costas && QualReacao(20.f, false) == EReacaoDoCorpo::Costas);
+    // Dois golpes seguidos nunca mostram o mesmo tranco, se há mais de um.
+    CONFERIR(ProximaReacao(-1, 4) == 0 && ProximaReacao(0, 4) == 1 && ProximaReacao(3, 4) == 0);
+    CONFERIR(ProximaReacao(0, 1) == 0 && ProximaReacao(5, 0) == -1);
+    // A tremida: já no primeiro quadro, de um lado e do outro, menor no fim; sem pausa, nada.
+    const float A = TremidaDoImpacto(0, 0.06f, 0.06f, 10.f), B = TremidaDoImpacto(1, 0.05f, 0.06f, 10.f);
+    CONFERIR(A > 1.5f && B < 0.f && std::fabs(B) < A);
+    CONFERIR(TremidaDoImpacto(2, 0.f, 0.06f, 10.f) == 0.f && TremidaDoImpacto(0, 0.06f, 0.f, 10.f) == 0.f);
+    CONFERIR(TremidaDoImpacto(0, 0.06f, 0.06f, 20.f) > A && TremidaDoImpacto(0, 0.06f, 0.06f, 500.f) <= TremidaNoMaximo);
 }
 void Finalizacoes()
 {
@@ -4592,6 +4637,21 @@ void Santuario()
 static void ParaTrasDoPoder()
 {
     CasoAtual = "para trás do poder";
+    {
+        // No jogo, o monge vira antes de a memória anotar: no quadro em que a mira chega ele já andou 15°. O que vale é o quadro
+        // anterior, senão o poder sai torto (1,1 m de erro num alvo a 4,2 m).
+        FOlharAntesDaMira V;
+        float VX = 0.f, VY = 0.f;
+        AnotarOlharDaMira(V, 0.f, 0.f, 1.f, 0.f, 0.016f);
+        AnotarOlharDaMira(V, -1.f, 0.f, 0.966f, -0.259f, 0.016f);
+        OlharParaOComando(V, 0.866f, -0.5f, VX, VY);
+        CONFERIR(VX > 0.999f && std::fabs(VY) < 0.01f);
+        // Mira que salta para outro lado, com ele já parado naquela: a mesma coisa.
+        for (int i = 0; i < 60; ++i) AnotarOlharDaMira(V, -1.f, 0.f, -1.f, 0.f, 0.016f);
+        AnotarOlharDaMira(V, 0.f, 1.f, -0.966f, 0.259f, 0.016f);
+        OlharParaOComando(V, -0.866f, 0.5f, VX, VY);
+        CONFERIR(VX < -0.999f && std::fabs(VY) < 0.01f);
+    }
     FOlharAntesDaMira M;
     float X = 0.f, Y = 0.f;
     // Solto, olhando para +X: o olhar acompanha.
@@ -6548,6 +6608,7 @@ int main()
     Controles();
     Camera();
     Sangue();
+    ReacaoAoGolpe();
     Finalizacoes();
     LutaDosChefes();
     GolpeConjunto();

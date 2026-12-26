@@ -95,6 +95,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
     TMap<EPDSParte, TSubclassOf<AActor>> Partes;
 
+    // Os pedaços de carne que voam dos golpes fortes e da morte (Blueprints de APDSParteArrancada), sorteados.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
+    TArray<TSubclassOf<AActor>> Pedacos;
+
     // Tampa do corte presa no toco (carne e osso), no osso pai do que foi arrancado, onde a parte começava. A malha dela
     // tem o zero na junta e os eixos do osso cortado, na pose de referência.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sangue|Corpo")
@@ -159,7 +163,10 @@ private:
     void Respingar(const FVector& Ponto, const FVector& Direcao, float Intensidade);
     // A poça nasce embaixo do corpo. Esperas: quantas vezes ela ainda espera ele parar de voar.
     void FazerPoca(float Atraso, int32 Esperas);
+    void SoltarPedacos(int32 Quantos, const FVector& Ponto, const FVector& Direcao);
     void Queimar();
+    // A queima apagou: a brasa do corpo vivo esfria aos poucos; o morto fica como caiu.
+    void Esfriar();
     void SujarCorpo(FName Parametro, float Valor) const;
     bool FazerCorte(const PDS::Regras::FCorte& Corte, const FVector& Direcao);
     USkeletalMeshComponent* GetCorpo() const;

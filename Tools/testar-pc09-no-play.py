@@ -134,6 +134,7 @@ def acesa():
 
 def ir_para(nome):
     """Desce até a linha e aperta."""
+    yield from ate(lambda: isinstance(acesa(), str), 2.0)      # a página abriu: o foco e a pincelada já estão numa linha só
     for _ in linhas():
         if acesa() == nome:
             break

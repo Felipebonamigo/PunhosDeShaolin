@@ -35,7 +35,7 @@ def ponto(ator, osso):
 
 
 def partes():
-    return [p for p in do_mundo(unreal.PDSParteArrancada) if unreal.SystemLibrary.is_valid(p)]
+    return [p for p in do_mundo(unreal.PDSParteArrancada) if unreal.SystemLibrary.is_valid(p) and "BP_Pedaco" not in p.get_class().get_name()]
 
 
 def laje():

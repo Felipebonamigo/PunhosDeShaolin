@@ -266,6 +266,7 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
         if (ACharacter* Quem = GetPersonagem())
         {
             if (MontagemAtingido) { Quem->StopAnimMontage(MontagemAtingido); }
+            if (TrancoAtual) { Quem->StopAnimMontage(TrancoAtual); }
             if (MontagemBloqueio) { Quem->StopAnimMontage(MontagemBloqueio); }
         }
     }
@@ -273,6 +274,7 @@ void UPDSComponenteCombate::MudarEstado(EPDSEstado Novo)
     TempoNoEstado = 0.f;
     DuracaoForcada = 0.f;
     bFicouTonto = bFicouTonto || Novo == EPDSEstado::Tonto;
+    bPoseDepoisDaPausa = false;
     TocarPose();
     // Levantar o companheiro é de quem segura o agarrar parado: golpear, apanhar ou defender larga o botão.
     if (Novo != EPDSEstado::Livre)
@@ -934,6 +936,34 @@ void UPDSComponenteCombate::TocarMontagem(UAnimMontage* Montagem, float Duracao)
     Personagem->PlayAnimMontage(Montagem, Velocidade);
 }
 
+void UPDSComponenteCombate::TocarTranco(EReacaoDoCorpo Qual)
+{
+    const TArray<TObjectPtr<UAnimMontage>>& Lista = Qual == EReacaoDoCorpo::Costas ? TrancosNasCostas
+        : Qual == EReacaoDoCorpo::Forte ? TrancosFortes : TrancosLeves;
+    UltimoTranco = ProximaReacao(UltimoTranco, Lista.Num());
+    TrancoAtual = UltimoTranco >= 0 ? Lista[UltimoTranco] : MontagemAtingido;
+    const ACharacter* Personagem = GetPersonagem();
+    UAnimInstance* Animacao = Personagem && Personagem->GetMesh() ? Personagem->GetMesh()->GetAnimInstance() : nullptr;
+    if (Animacao && TrancoAtual)
+    {
+        Animacao->Montage_PlayWithBlendIn(TrancoAtual, FAlphaBlendArgs(0.f), 1.f, EMontagePlayReturnType::MontageLength, EntradaDaReacao);
+    }
+}
+
+void UPDSComponenteCombate::Tremer()
+{
+    ACharacter* Personagem = GetPersonagem();
+    if (QuadroDaTremida < 0 || !Personagem || !Personagem->GetMesh() || !GetWorld())
+    {
+        return;
+    }
+    const float Resta = FMath::Max(0.f, GetWorld()->GetTimerManager().GetTimerRemaining(TimerCongelamento));
+    const float Fora = TremidaDoImpacto(QuadroDaTremida, Resta, PausaDaTremida, DanoDaTremida);
+    const FVector NoCorpo = Personagem->GetActorTransform().InverseTransformVectorNoScale(DirecaoDoUltimoAcerto * Fora);
+    Personagem->GetMesh()->SetRelativeLocation(Personagem->GetBaseTranslationOffset() + NoCorpo);
+    QuadroDaTremida = Resta > 0.f ? QuadroDaTremida + 1 : -1;
+}
+
 void UPDSComponenteCombate::AjustarRitmoDoGolpe(bool bAntesDoAcerto)
 {
     const ACharacter* Personagem = GetPersonagem();
@@ -972,6 +1002,13 @@ void UPDSComponenteCombate::TocarPose()
 void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+    Tremer();
+    if (bPoseDepoisDaPausa && !GetWorld()->GetTimerManager().IsTimerActive(TimerCongelamento))
+    {
+        bPoseDepoisDaPausa = false;
+        TocarPose();
+    }
 
     // DeltaTime já vem multiplicado pelo CustomTimeDilation do dono: no congelamento de acerto, tudo aqui
     // anda devagar junto com a animação.
@@ -1250,7 +1287,7 @@ void UPDSComponenteCombate::ProcurarAcertos()
         }
 
         // Peso: os dois congelam juntos; o tremor é forte no golpe forte e leve no resto.
-        const float Congelamento = Resultado.Forte ? FMath::Max(GolpeAtual.Congela, 0.06f) : GolpeAtual.Congela;
+        const float Congelamento = Resultado.Forte ? FMath::Max(GolpeAtual.Congela, 0.09f) : GolpeAtual.Congela;
         Congelar(Congelamento);
         AlvoCombate->Congelar(Congelamento);
         if (Lado == EPDSLado::Jogador)
@@ -1567,7 +1604,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         const bool bDoCaptor = Origem && Origem == Captor->GetOwner();
         if (bDoCaptor && Resultado.Reacao != EReacao::Morto)
         {
-            if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+            TocarTranco(EReacaoDoCorpo::Leve);
             AoReceber.Broadcast(Origem, Resultado.DanoAplicado, PDSParaReacao(Resultado.Reacao), Vida);
             return Resultado;
         }
@@ -1578,6 +1615,15 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         MudarEstado(EPDSEstado::Livre);
     }
 
+    // O corpo reage neste mesmo quadro, também o de quem aguenta (armadura, Fúria): esse só treme.
+    const EReacaoDoCorpo Tranco = QualReacao(Entrada.Dano,
+        !GetOwner() || FVector::DotProduct(GetOwner()->GetActorForwardVector(), DirecaoDoUltimoAcerto) <= 0.f);
+    if (Resultado.DanoAplicado > 0.f && !Entrada.NoChao)
+    {
+        QuadroDaTremida = 0;
+        PausaDaTremida = 0.f;
+        DanoDaTremida = Entrada.Dano;
+    }
     ACharacter* Personagem = GetPersonagem();
     UCharacterMovementComponent* Movimento = GetMovimento();
     // Para longe de quem bateu (ou no rumo do voo, no golpe do cenário: ver acima).
@@ -1592,7 +1638,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         {
             // Guarda quebrada: aberto, cambaleando, sem defender (Nucleo/PDSPostura.h).
             Prender(TempoDaGuardaQuebrada(bChefe));
-            if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+            TocarTranco(EReacaoDoCorpo::Forte);
             // O projétil nasce com o atirador de Instigator: a quebra é de quem atirou.
             AActor* Autor = Origem && Origem->GetInstigator() ? Origem->GetInstigator() : Origem;
             AoQuebrarGuarda.Broadcast(Autor);
@@ -1630,7 +1676,7 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
         MudarEstado(EPDSEstado::Atingido);
         DuracaoForcada = FMath::Max(0.f, FaltavaPreso);
         if (Personagem) { Personagem->LaunchCharacter(Empurrao, true, false); }
-        if (MontagemAtingido) { TocarMontagem(MontagemAtingido, MontagemAtingido->GetPlayLength()); }
+        TocarTranco(Tranco);
         break;
     }
     case EReacao::Lancado:
@@ -1645,6 +1691,9 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             break;
         }
         MudarEstado(Resultado.Reacao == EReacao::Morto ? EPDSEstado::Morto : EPDSEstado::Lancado);
+        // O tranco primeiro, visível durante a pausa do impacto; a pose de voo entra quando ela acaba.
+        TocarTranco(Tranco == EReacaoDoCorpo::Costas ? Tranco : EReacaoDoCorpo::Forte);
+        bPoseDepoisDaPausa = true;
         // Voo novo (um malabarismo o rebate para outro lado): a velocidade do voo de antes não vale para a parede.
         VelocidadeDoVoo = FVector::ZeroVector;
         // Lembra quem me lançou: se eu cair numa armadilha, o estilo é dele.
@@ -1851,6 +1900,7 @@ void UPDSComponenteCombate::Congelar(float Segundos)
         return;
     }
     Dono->CustomTimeDilation = TempoNoCongelamento;
+    PausaDaTremida = FMath::Max(PausaDaTremida, Segundos);
     // Dois congelamentos juntos: vale o que acaba depois (um golpe leve logo depois do forte não encurta o peso dele).
     FTimerManager& Relogio = Mundo->GetTimerManager();
     if (Relogio.IsTimerActive(TimerCongelamento) && Relogio.GetTimerRemaining(TimerCongelamento) >= Segundos)
@@ -1859,6 +1909,7 @@ void UPDSComponenteCombate::Congelar(float Segundos)
     }
     // O temporizador do mundo não sente o CustomTimeDilation do ator: conta tempo de jogo de verdade.
     Relogio.SetTimer(TimerCongelamento, this, &UPDSComponenteCombate::DescongelarTudo, Segundos, false);
+    Tremer();
 }
 
 void UPDSComponenteCombate::DescongelarTudo()

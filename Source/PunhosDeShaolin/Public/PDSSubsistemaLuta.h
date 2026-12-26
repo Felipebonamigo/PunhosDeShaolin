@@ -198,6 +198,7 @@ public:
     // Partes arrancadas e manchas de sangue: as mais antigas somem quando passam do limite (60 fps com 4 jogadores
     // e 8 inimigos; ver Nucleo/PDSSangue.h).
     void RegistrarParte(AActor* Parte);
+    void RegistrarPedaco(AActor* Pedaco);
     void RegistrarMancha(UDecalComponent* Mancha);
     // O sangue foi desligado no menu: as partes e as manchas somem, e cada corpo volta limpo e inteiro.
     void LimparSangue();
@@ -242,6 +243,7 @@ private:
     TWeakObjectPtr<APDSDiretorDaFase> DiretorNaHistoria;
 
     TArray<TWeakObjectPtr<AActor>> Partes;
+    TArray<TWeakObjectPtr<AActor>> Pedacos;
     TArray<TWeakObjectPtr<UDecalComponent>> Manchas;
     struct FSorteioDaLista
     {

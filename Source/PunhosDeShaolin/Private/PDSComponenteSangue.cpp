@@ -209,7 +209,10 @@ void UPDSComponenteSangue::QuandoReceber(AActor* Origem, float Dano, EPDSReacao 
     Pedido.GolpeDaDireita = FVector::DotProduct(Direcao, GetOwner()->GetActorRightVector()) < 0.f;
     Pedido.SangueLigado = bLigado;
     Pedido.Corpo = Feito;
-    FazerCorte(DecidirCorte(Pedido, Corpo, Luta->GetAleatorio()), Direcao);
+    if (FazerCorte(DecidirCorte(Pedido, Corpo, Luta->GetAleatorio()), Direcao))
+    {
+        FazerCorte(DecidirOutroCorte(Pedido, Corpo, Luta->GetAleatorio()), Direcao);
+    }
 }
 
 void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao, FName Osso)
@@ -245,6 +248,7 @@ void UPDSComponenteSangue::Sangrar(const FSangue& Sangue, const FVector& Direcao
             Jato->SetVariableVec3(TEXT("Direcao"), Direcao);
         }
     }
+    SoltarPedacos(Sangue.Pedacos, Ponto, Direcao);
     if (Sangue.Respingo)
     {
         Respingar(Ponto, Direcao, Sangue.Intensidade);
@@ -271,6 +275,31 @@ FVector UPDSComponenteSangue::PontoDoJato(const FVector& Direcao, FName Osso) co
     return GetOwner()->GetActorLocation() + FVector(0.f, 0.f, 40.f) - Direcao * 25.f;
 }
 
+void UPDSComponenteSangue::SoltarPedacos(int32 Quantos, const FVector& Ponto, const FVector& Direcao)
+{
+    UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
+    for (int32 i = 0; i < Quantos && Pedacos.Num() > 0 && Luta; ++i)
+    {
+        // Só enfeite: o sorteio não muda a luta, e não gasta o do jogo.
+        const TSubclassOf<AActor>& Classe = Pedacos[FMath::RandRange(0, Pedacos.Num() - 1)];
+        FActorSpawnParameters Parametros;
+        Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AActor* Pedaco = Classe ? GetWorld()->SpawnActor<AActor>(Classe, FTransform(FMath::VRand().Rotation(), Ponto + FMath::VRand() * 8.f), Parametros) : nullptr;
+        if (!Pedaco)
+        {
+            continue;
+        }
+        Pedaco->SetLifeSpan(TempoDosPedacos * FMath::FRandRange(0.7f, 1.f));
+        if (UPrimitiveComponent* Raiz = Cast<UPrimitiveComponent>(Pedaco->GetRootComponent()))
+        {
+            const FVector Rumo = (Direcao + FMath::VRand() * 0.6f).GetSafeNormal();
+            Raiz->SetPhysicsLinearVelocity(Rumo * FMath::FRandRange(250.f, 650.f) + FVector(0.f, 0.f, FMath::FRandRange(150.f, 450.f)));
+            Raiz->SetPhysicsAngularVelocityInDegrees(FMath::VRand() * 720.f);
+        }
+        Luta->RegistrarPedaco(Pedaco);
+    }
+}
+
 void UPDSComponenteSangue::Queimar()
 {
     AActor* Dono = GetOwner();
@@ -288,10 +317,25 @@ void UPDSComponenteSangue::Queimar()
     }
     // Apaga um tempo depois do último golpe de fogo (o efeito pode ser em laço).
     TWeakObjectPtr<UNiagaraComponent> Fraca = Queima;
-    Dono->GetWorldTimerManager().SetTimer(RelogioDaQueima, FTimerDelegate::CreateWeakLambda(this, [Fraca]()
+    Dono->GetWorldTimerManager().SetTimer(RelogioDaQueima, FTimerDelegate::CreateWeakLambda(this, [this, Fraca]()
     {
         if (Fraca.IsValid()) { Fraca->Deactivate(); }
+        Esfriar();
     }), TempoDaQueima, false);
+}
+
+void UPDSComponenteSangue::Esfriar()
+{
+    constexpr float Passo = 0.05f;
+    const float Depois = EsfriarQueimado(Queimado, Passo);
+    if (!Combate || !Combate->EstaVivo() || Depois >= Queimado)
+    {
+        return;
+    }
+    Queimado = Depois;
+    SujarCorpo(ParametroDeQueimado, Queimado);
+    // O próximo golpe de fogo usa o mesmo relógio: reacende e recomeça a conta.
+    GetOwner()->GetWorldTimerManager().SetTimer(RelogioDaQueima, this, &UPDSComponenteSangue::Esfriar, Passo, false);
 }
 
 void UPDSComponenteSangue::LimparDoCorpo()

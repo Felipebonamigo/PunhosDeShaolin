@@ -97,16 +97,17 @@ void AnotarOlharDaMira(FOlharAntesDaMira& Memoria, float MiraX, float MiraY, flo
         // Analógico solto: o olhar acompanha o monge, pronto para a próxima mira.
         Memoria.ComMira = false;
         Memoria.Idade = 0.f;
-        if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
+        if (TemOlhar) { Memoria.X = Memoria.UltimoX = OlharX; Memoria.Y = Memoria.UltimoY = OlharY; }
         return;
     }
     const float Cosseno = MiraX * Memoria.MiraX + MiraY * Memoria.MiraY;
     if (!Memoria.ComMira || Cosseno < CossenoDoPoder)
     {
-        // A mira saltou para um lado novo: guarda o olhar de agora, antes de o monge virar.
+        // A mira saltou para um lado novo: guarda o olhar do quadro anterior (neste, o monge já começou a virar).
         Memoria.Idade = 0.f;
         Memoria.ComMira = true;
-        if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
+        if (Memoria.UltimoX != 0.f || Memoria.UltimoY != 0.f) { Memoria.X = Memoria.UltimoX; Memoria.Y = Memoria.UltimoY; }
+        else if (TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
     }
     else if (Cosseno < CossenoDaMiraParada)
     {
@@ -119,6 +120,7 @@ void AnotarOlharDaMira(FOlharAntesDaMira& Memoria, float MiraX, float MiraY, flo
         // Parada há bastante tempo: o monge já virou; o olhar guardado passa a ser o de agora.
         if (Memoria.Idade > JanelaDoOlharAntigo && TemOlhar) { Memoria.X = OlharX; Memoria.Y = OlharY; }
     }
+    if (TemOlhar) { Memoria.UltimoX = OlharX; Memoria.UltimoY = OlharY; }
     Memoria.MiraX = MiraX;
     Memoria.MiraY = MiraY;
 }

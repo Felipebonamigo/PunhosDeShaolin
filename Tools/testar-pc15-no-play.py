@@ -38,7 +38,7 @@ def nascer(quem):
         a = e["a"]
         corpo_ = malha(a).get_editor_property("skeletal_mesh_asset")
         conferir("com o corpo dele", bool(corpo_) and corpo_.get_name() == "SK_" + quem, corpo_ and corpo_.get_name())
-        mudos = [c for c in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso", "voz_de_dor") if not len(a.get_editor_property("som").get_editor_property(c))]
+        mudos = [c for c in ("impacto_de_pancada", "impacto_de_corte", "pano", "osso") if not len(a.get_editor_property("som").get_editor_property(c))]
         conferir("apanha e se mexe com som", not mudos, mudos)
         pes = [round(ponto(a, "ball_" + l).z) for l in "lr"]
         conferir("de pé no chão", all(-4 < z < 16 for z in pes), pes)

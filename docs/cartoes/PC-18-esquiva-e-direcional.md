@@ -64,3 +64,7 @@ contra-ataque, e socos para todos os lados pelo analógico direito.
   - As animações, os sons e os efeitos já têm linha em `docs/licencas.csv`.
   - **Falta:** montar depois do PC-12 e do PC-82; rodar as três partes sem falha; escrever o `Tools/gravar-pc18.py` e gravar; descer a escadaria
     esquivando; o braseiro e os espetos esperam o PC-16; a linha sobre diversão e visual.
+- **26/12/2026, no PC:** montado, testado e gravado (`docs/img/pc-18/esquiva.mp4`, 59 s, enviado ao Felipe).
+  - Teste no jogo: `esquiva` 41, `esquivaDoShen` 26, `quatro` 5 conferências, 0 falhas. O contra vale 1,5 vez, com o dano arredondado.
+  - Diversão e visual: a câmera lenta deixa ver o golpe que não pegou. No cerco apertado, as sombras do passo cobrem o Long.
+  - Falta: a escadaria, o braseiro e os espetos (PC-16), o executável e o Felipe aprovar.

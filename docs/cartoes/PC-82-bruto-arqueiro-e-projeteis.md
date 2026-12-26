@@ -93,3 +93,9 @@ gravação foram ensaiados contra os cabeçalhos da engine. O Bruto já existe d
 - **Ordem de montagem:** 08, trajes, 09, 10, 11, 12 e então este. Rodar o 07 ou o 08 de novo tira daqui a caveira e o Arqueiro.
 - Falta: montar, rodar `Tools/testar-pc82-no-play.py` (partes `arqueiro`, `mortesDoLong`, `mortesDoShen`, `chefe` e `muitos`), gravar com
   `Tools/gravar-pc82.py` e escrever aqui o que mudou na diversão e no visual.
+- **26/12/2026, no PC:** montado, testado e gravado (`docs/img/pc-82/bruto-e-arqueiro.mp4`, 45 s, enviado ao Felipe).
+  - Teste no jogo: 154 conferências, 0 falhas (`arqueiro` 20, `chefe` 9, `muitos` 3, `mortesDoLong` 60, `mortesDoShen` 62).
+  - **Portão ou bloco que se mexe:** só segura a flecha com `GenerateOverlapEvents` ligado. O `AStaticMeshActor` nasce com ele desligado; o
+    componente dentro de um Blueprint nasce ligado.
+  - No meio do tiro o Arqueiro não sai do lugar: é a hora de o alcançar.
+  - Falta: ver no executável e o Felipe aprovar. O corpo do Feiticeiro no vídeo é provisório (PC-13).

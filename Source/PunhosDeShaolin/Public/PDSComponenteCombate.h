@@ -24,6 +24,7 @@
 #include "PDSPisao.h"
 #include "PDSPostura.h"
 #include "PDSQuique.h"
+#include "PDSReacao.h"
 #include "PDSEsquiva.h"
 #include "PDSEstilo.h"
 #include "PDSFase.h"
@@ -184,6 +185,16 @@ public:
     // Reações: montagens tocadas ao apanhar (sem montagem, só o corpo é empurrado).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemAtingido = nullptr;
+
+    // Mais de uma por tipo de tranco, tocadas em rodízio (Nucleo/PDSReacao.h). Lista vazia: toca a MontagemAtingido.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TArray<TObjectPtr<UAnimMontage>> TrancosLeves;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TArray<TObjectPtr<UAnimMontage>> TrancosFortes;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
+    TArray<TObjectPtr<UAnimMontage>> TrancosNasCostas;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combate|Animação")
     TObjectPtr<UAnimMontage> MontagemBloqueio = nullptr;
@@ -788,6 +799,10 @@ private:
     void AtualizarCorpo();
     void InterromperGolpe();
     void TocarMontagem(UAnimMontage* Montagem, float Duracao);
+    // O tranco de quem apanha: já no quadro do golpe, sem entrada suave (a pausa do impacto a seguraria).
+    void TocarTranco(PDS::Regras::EReacaoDoCorpo Qual);
+    // O corpo treme enquanto a pausa do impacto dura; acabada, volta ao lugar.
+    void Tremer();
     void AjustarRitmoDoGolpe(bool bAntesDoAcerto);
     void TocarPose();
 
@@ -997,4 +1012,12 @@ private:
     PDS::Regras::FOlharAntesDaMira OlharDaMira;
     float GravidadeNormal = 1.f;
     FTimerHandle TimerCongelamento;
+    // A reação ao golpe (Nucleo/PDSReacao.h).
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimMontage> TrancoAtual = nullptr;
+    int UltimoTranco = -1;
+    bool bPoseDepoisDaPausa = false;    // lançado ou morto: a pose de voo espera a pausa do impacto
+    int QuadroDaTremida = -1;           // -1: não treme
+    float PausaDaTremida = 0.f;
+    float DanoDaTremida = 0.f;
 };

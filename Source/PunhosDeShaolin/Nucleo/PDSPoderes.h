@@ -50,6 +50,7 @@ struct FOlharAntesDaMira
     float MiraX = 0.f, MiraY = 0.f;
     float Idade = 0.f;          // segundos com a mira parada
     bool ComMira = false;
+    float UltimoX = 0.f, UltimoY = 0.f;     // o olhar do quadro anterior (zero: ainda não houve)
 };
 
 // A cada quadro, com a mira do analógico e o olhar do monge (no chão, não precisam vir normalizados).

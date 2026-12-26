@@ -45,7 +45,11 @@ def manchas(nome="M_Sangue_Respingo"):
 
 
 def partes():
-    return os_que(unreal.PDSParteArrancada, lambda p: True)
+    return os_que(unreal.PDSParteArrancada, lambda p: "BP_Pedaco" not in p.get_class().get_name())
+
+
+def pedacos_no_chao():
+    return os_que(unreal.PDSParteArrancada, lambda p: "BP_Pedaco" in p.get_class().get_name())
 
 
 def tampas(ator):
@@ -161,6 +165,22 @@ def fogo():
     conferir("a queima se apaga", not efeitos("NS_Queima"), len(efeitos("NS_Queima")))
     conferir("fogo mata sem arrancar e sem sangrar", not combate(s).esta_vivo() and (len(partes()), len(manchas())) == (antes, manchado),
              (len(partes()) - antes, len(manchas()) - manchado))
+    tirar(s)
+
+
+def fogo_no_vivo():
+    """Quem sobrevive ao Sopro não anda em brasa o resto da luta: esfria e fica só chamuscado."""
+    long_, s = e["long"], chamar(X + 300, 0, 180)
+    levar(X - 200)
+    combate(long_).encher_chi()
+    combate(s).carregar_estado(5000.0, 0, 0)
+    yield from esperar_livre(long_)
+    combate(long_).iniciar_golpe("especial")
+    yield from ate(lambda: sujo(s, "Queimado") > 0.3, 2.0)
+    aceso = sujo(s, "Queimado")
+    yield from quadros(7.0)
+    conferir("quem sobrevive ao Sopro esfria", combate(s).esta_vivo() and aceso > 0.3 and 0.0 < sujo(s, "Queimado") < 0.2, (aceso, sujo(s, "Queimado"), vida(s)))
+    foto("esfriou")
     tirar(s)
 
 
@@ -310,6 +330,41 @@ def limites():
     e["donos"] = donos
 
 
+def pedacos():
+    """Golpe forte arranca carne de quem segue vivo; o leve, não; a morte, quatro; e nunca passam do limite."""
+    long_, s = e["long"], chamar(X, 0, 180, "Bruto")
+    combate(s).set_editor_property("vida_maxima", 900.0)
+    for golpe, certos in (("soco1", 0), ("chute", 1)):
+        yield from quadros(0.8)
+        yield from esperar_livre(long_, s)
+        combate(s).carregar_estado(900.0, 0, 0)
+        havia = len(pedacos_no_chao())
+        yield from bater(long_, s, golpe)
+        conferir("vivo, o %s arranca %d pedaço(s)" % (golpe, certos), len(pedacos_no_chao()) - havia == certos and vida(s) > 0, (len(pedacos_no_chao()) - havia, vida(s)))
+        yield from quadros(1.0)
+    yield from quadros(0.8)
+    yield from esperar_livre(long_, s)
+    combate(s).carregar_estado(1.0, 0, 0)
+    havia = nomes(pedacos_no_chao())
+    yield from bater(long_, s, "chute")
+    novos = [p for p in pedacos_no_chao() if p.get_path_name() not in havia]
+    conferir("a morte solta quatro", len(novos) == 4, len(novos))
+    foto("pedacos")
+    yield from quadros(1.5)
+    alturas = [round(onde(p).z) for p in novos if unreal.SystemLibrary.is_valid(p)]
+    conferir("e eles param no chão, não dentro nem no ar", len(alturas) == 4 and all(-5 <= z <= 20 for z in alturas), alturas)
+    foto("pedacos_no_chao")
+    for _ in range(9):
+        outro = chamar(X, 0, 180)
+        combate(outro).carregar_estado(1.0, 0, 0)
+        yield from bater(long_, outro, "chute")
+        tirar(outro)
+    conferir("no máximo 30 pedaços na tela", 20 <= len(pedacos_no_chao()) <= 30, len(pedacos_no_chao()))
+    yield from ate(lambda: not pedacos_no_chao(), 16.0)
+    conferir("e somem sozinhos em até 13 s", not pedacos_no_chao(), len(pedacos_no_chao()))
+    tirar(s)
+
+
 def desligado():
     """A opção do menu, no meio da luta: some tudo, os corpos voltam inteiros e nada mais sai."""
     long_, j = e["long"], do_mundo(unreal.GameplayStatics.get_game_instance(mundo_do_jogo()).get_class())[0]
@@ -318,7 +373,7 @@ def desligado():
     o.sangue = False
     j.definir_opcoes(o)
     yield from quadros(0.5)     # as manchas somem em 0,3 s, sem piscar
-    resto = (len(partes()), len(manchas()), len(manchas("M_Sangue_Poca")), tampas(s), sujo(s))
+    resto = (len(partes()) + len(pedacos_no_chao()), len(manchas()), len(manchas("M_Sangue_Poca")), tampas(s), sujo(s))
     conferir("desligar no meio da luta limpa tudo", resto == (0, 0, 0, [], 0.0), resto)
     conferir("e o corpo volta inteiro", not any(corpo(s).is_bone_hidden_by_name(osso) for _, osso, _ in PARTES), "os 5 ossos")
     foto("desligado")
@@ -326,10 +381,12 @@ def desligado():
     combate(s).restaurar()
     s.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 180))
     yield from bater(long_, s, "chute")
-    conferir("desligado, nem jato nem mancha, só o golpe", e["saiu"][:2] == (0, 0) and e["saiu"][3] > 0, e["saiu"])
+    conferir("desligado, nem jato nem mancha, só o golpe", e["saiu"][:2] == (0, 0) and e["saiu"][3] > 0 and not pedacos_no_chao(), (e["saiu"], len(pedacos_no_chao())))
     conferir("desligado, nada se arranca", not sangue(s).arrancar(P.CABECA, unreal.Vector(1, 0, 0)), len(partes()))
     o.sangue = True
     j.definir_opcoes(o)
+    yield from esperar_livre(long_, s)      # o chute de antes o jogou longe: de pé, e parado, para o próximo pegar
+    yield from quadros(0.6)
     combate(s).restaurar()
     yield from bater(long_, s, "chute")
     conferir("ligado de novo, volta a sangrar", e["saiu"][0] > 0, e["saiu"])
@@ -340,7 +397,7 @@ def tudo():
     so = unreal.SystemLibrary.get_command_line().partition("-cenas=")[2].split(" ")[0].split(",")      # o parse_param_value para na vírgula
     comando("DisableAllScreenMessages")
     yield from quadros(1.0)
-    for cena in (quanto_sai, fogo, cada_parte, poca, lado_certo, finalizacao, afunda, limites, desligado):
+    for cena in (quanto_sai, fogo, fogo_no_vivo, cada_parte, poca, lado_certo, finalizacao, afunda, pedacos, limites, desligado):
         if so == [""] or cena.__name__ in so:
             yield from cena()
     log("RESULTADO: %d falha(s)" % e["falhas"])

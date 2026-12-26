@@ -86,3 +86,8 @@ Racha-Montanha (a onda de pedra passando por todos) e Bastão Eco (vai e volta p
   - O teste joga no Pátio com tudo liberado, e não no `L_Treino`, que tem o Long posto no mapa e não recebe o Shen.
   - **Falta:** montar depois do PC-12, do PC-82 e do PC-18; refazer os olhos (`montar-trajes.py -SoTinta -Quem=Long,Shen`); testar, gravar,
     e a linha sobre diversão e visual.
+- **26/12/2026, no PC:** montado, testado e gravado (`docs/img/pc-14/poderes-e-furia.mp4`, 54 s, enviado ao Felipe).
+  - Teste no jogo: 52 conferências, 0 falhas (`poderesDoLong` 12, `poderesDoShen` 20, `furia` 14, `fase1` 6).
+  - Consertado: o poder para trás saía 15° torto (1,1 m de erro num alvo a 4,2 m), porque o olhar guardado era o do quadro em que o monge
+    já virava. Vale agora o do quadro anterior (`AnotarOlharDaMira`).
+  - Falta: os 11 sons ouvidos por alguém, o executável e o Felipe aprovar. O vídeo tem 54 s; o cartão pede 60 a 90.

@@ -133,7 +133,7 @@ def a_perfeita():
     conferir("o monge brilha", r["brilho"] > 0.9, r["brilho"])
     yield from esperar_livre(p)     # com o mundo lento, o passo acaba mais tarde no relógio de quem joga
     contra = yield from um_soco(p, s)
-    conferir("o soco seguinte tira 1,5 vez", comum > 0 and abs(contra / comum - 1.5) < 0.06, (comum, contra))
+    conferir("o soco seguinte tira 1,5 vez, em número inteiro", comum > 0 and contra == int(comum * 1.5 + 0.5), (comum, contra))
     yield from quadros(0.4)
     conferir("e o brilho apaga", not combate(p).esta_no_contra() and rastro_de(p).get_brilho() == 0.0, round(rastro_de(p).get_brilho(), 2))
     s.destroy_actor()
