@@ -1206,6 +1206,8 @@ APIS_INEXISTENTES = [
     (re.compile(r'\bTNumericLimits\s*<[^;>]*>\s*::\s*(QuietNaN|SignalingNaN|Infinity|NaN)\b'),
      'TNumericLimits::{0} não existe na Unreal 5.8 (só Min, Max e Lowest); use std::numeric_limits<float>::quiet_NaN() ou '
      'infinity() com #include <limits>'),
+    (re.compile(r'\bSetText\s*\(\s*(PDSTextoDaTela)\s*\('),
+     'devolve FString e o SetText pede FText: use FText::FromString(PDSTextoDaTela(...))'),
     (re.compile(r'\bToString\s*\(\s*\)\s*\.\s*(ToUpper)\b'),
      'FString::{0} não muda letra com acento ("Pátio" vira "PáTIO" na tela); use FText::{0} antes do ToString()'),
 ]
