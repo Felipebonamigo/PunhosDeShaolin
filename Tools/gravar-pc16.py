@@ -31,7 +31,8 @@ def escurecer():
 
 def clarear():
     # O vão e o que fica no chão se veem de cima; o que é alto, mais de lado.
-    olhar_de(*((-26.0, 950.0) if e["agora"].split(",")[0] in ("abismo", "beirada", "raizes") else (-15.0, 950.0)))
+    # O abismo começa a 6 m do monge: só cabe na tela de mais longe.
+    olhar_de(*{"abismo": (-32.0, 1750.0), "beirada": (-34.0, 1100.0), "raizes": (-26.0, 950.0)}.get(e["agora"].split(",")[0], (-15.0, 950.0)))
     yield from quadros(0.55)        # a câmera anda atrás do monge com atraso: chega ainda no escuro
     camera().start_camera_fade(1.0, 0.0, ESCURO, unreal.LinearColor(0, 0, 0, 1), False, False)
     log("aos %.1f s, %s" % (agora() - e["comeco"], e["agora"]))
@@ -119,7 +120,7 @@ def video():
     yield from abrir_com_som()
     e["comeco"] = agora()
     yield from jogada("braseiro", quem="Garra")
-    yield from jogada("sino", giro=-90.0, quem="Garra", depois=2.6, em_volta=((-300, 120, "Sombra"), (300, 160, "Sombra"), (420, -60, "Sombra")))
+    yield from jogada("sino", giro=-90.0, quem="Garra", depois=2.6, em_volta=((-300, -170, "Sombra"), (300, -140, "Sombra"), (410, -300, "Sombra")))
     yield from jogada("estacas", depois=2.2)
     yield from jogada("espetos", depois=2.2)
     yield from jogada("correntes", quem="Garra", depois=2.6)

@@ -188,3 +188,51 @@ O gênero já tem ninjas de gelo, deuses do raio e domadores de elementos. Para 
 
 **Ordem que proponho:** primeiro fechar as quatro fases que já existem, com Long e Shen. Depois **Lian e a Vila do Rio Parado**, juntas e
 até o fim, para medir quanto custa de verdade um monge com a sua fase. Só então Yun, Jin e o Templo do Avesso.
+
+## 9. Um caminho só, com puzzles
+Pedido do Felipe em 26/12/2026: "fazer uma tela contínua de luta que vai passando por lugares diferentes na história, que tenha alguns
+puzzles para fazer". **Dá para fazer.** Nada disto foi implementado.
+
+**Como fica:** do pátio ao alto da torre, o grupo anda e luta sem tela de carregamento nem volta ao menu. A tela já corre para o lado
+hoje; o que falta é emendar um lugar no outro. Entre dois lugares há uma **passagem** de 20 a 40 s, em que se anda, a paisagem muda e
+alguém fala. É nela que o jogo carrega o lugar seguinte, sem ninguém notar, e guarda o ponto de volta. Os santuários ficam nas passagens.
+
+| Passagem | O que se vê |
+|---|---|
+| Pátio → Bambuzal | A escadaria do templo desce, o fogo fica para trás e a névoa engole os degraus |
+| Bambuzal → Vila | O bambu vai ficando branco; a chuva vira neve e o chão, gelo |
+| Vila → Desfiladeiro | O rio volta a correr, e o grupo sobe a margem até a cachoeira e o elevador de carga |
+| Desfiladeiro → Fundição | Um túnel de vento, cada vez mais quente, com o martelo batendo ao longe |
+| Fundição → Cisterna | O elevador da mina desce do vermelho para o azul |
+| Cisterna → Templo do Avesso | A queda dentro do selo: o chão vira céu, sem corte |
+| Templo do Avesso → Torre | Uma porta do pátio de sessenta anos atrás abre direto na tempestade |
+
+O menu continua deixando escolher um lugar para rejogar, e quem para no meio volta da última passagem.
+
+### Os puzzles
+Um grande por lugar, de até um minuto. As regras para não atrapalhar a pancadaria:
+- **Resolve-se com o corpo:** bater, arremessar, empurrar, ficar em cima, acertar o tempo. Nada de texto, senha nem inventário.
+- **Um jogador sozinho resolve todos.** Com mais gente fica mais rápido, nunca obrigatório.
+- **Ninguém fica preso:** aos 40 s uma dica acende no cenário; aos 90 s o caminho abre sozinho, sem o prêmio.
+- **Quem resolve bem ganha** uma relíquia, vida ou uma arma. Errar custa um pouco de vida ou chama inimigos.
+
+| Lugar | O puzzle |
+|---|---|
+| **Pátio** | *Os três sinos.* O portão repete três toques, do grave ao agudo. Tocam-se os sinos na mesma ordem, no soco ou jogando alguém neles |
+| **Bambuzal** | *O caminho da névoa.* Três trilhas iguais; só numa as lanternas balançam contra o vento. A errada dá num bando de lobos |
+| **Vila** | *O gelo e os barcos.* Empurram-se barcos sobre o gelo, que só param quando batem em algo, até formar a ponte |
+| **Desfiladeiro** | *O elevador de carga.* Dois cestos na mesma corda: o peso faz um subir e o outro descer. Inimigo derrubado também pesa |
+| **Fundição** | *O bronze.* Comportas viram no golpe e mandam o metal para uma de três canaletas. É preciso encher o molde da chave, com o clã em volta |
+| **Cisterna** | *As quatro comportas.* A água sobe e desce por andar, abre caminho num lado e fecha no outro |
+| **Templo do Avesso** | *A sombra certa.* A lembrança mostra o pátio como era. Põe-se cada estátua onde a sombra dela já está no chão |
+| **Torre** | *Os quatro selos.* Cada selo pede um golpe: fraco, forte, arremesso e poder. O que se aprendeu no jogo inteiro, em sequência |
+
+Sozinho, o cesto do outro lado se enche com o que houver por perto: caixas, vasos ou inimigos.
+
+### O que custa e por onde começar
+- **As passagens** são cenário novo, pequeno. O trabalho maior é carregar um lugar enquanto se joga no outro sem a imagem engasgar. No
+  Xbox Series S e no Switch 2 isso precisa ser medido: é o maior risco.
+- **Os puzzles** reaproveitam o que já existe (sino, arremesso, golpes que acertam o cenário, troncos). A regra de cada um fica no
+  núcleo, com teste.
+- **Prova pequena primeiro:** Pátio, a descida da escadaria e o começo do Bambuzal, sem corte, com o puzzle dos sinos. Se ficar liso e
+  divertido, os outros lugares seguem o mesmo molde. Cabe na ordem da seção 8, antes da Lian.

@@ -119,7 +119,7 @@ SM = {}
 for nome in ("SM_Estacas", "SM_Espetos", "SM_Tronco", "SM_Corrente", "SM_Raizes", "SM_Vitral", "SM_VitralVazio"):
     SM[nome] = peca_de_fora(nome, ARMADILHAS, FICHAS[nome]["lado"])
     slots = [str(s.get_editor_property("material_slot_name")) for s in SM[nome].get_editor_property("static_materials")]
-    if sorted(slots) != sorted(FICHAS[nome]["materiais"]):
+    if not slots or not set(slots) <= set(FICHAS[nome]["materiais"]):      # a cor que nenhum triângulo usa não vem (o vitral quebrado)
         raise RuntimeError("%s chegou com os materiais %s; a ficha diz %s" % (nome, slots, FICHAS[nome]["materiais"]))
     for i, slot in enumerate(slots):
         SM[nome].set_material(i, CORES[slot])

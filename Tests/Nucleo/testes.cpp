@@ -6236,6 +6236,15 @@ void CamadaDoCorpo()
         const FReacaoDoCorpo R = ReagirNoCorpo(P);
         CONFERIR(!R.Fisica && !R.BonecoDePano);
     }
+    // Morto no vão do cenário: cai reto. Com o impulso da morte, o corpo passava por cima do abismo.
+    P.Reacao = EReacao::Morto;
+    P.Dano = 100000.f;
+    P.NoVao = true;
+    const FReacaoDoCorpo NoVao = ReagirNoCorpo(P);
+    CONFERIR(NoVao.BonecoDePano && NoVao.CaiReto && NoVao.Impulso.X == 0.f && NoVao.Impulso.Y == 0.f && NoVao.Subida == 0.f);
+    P.NoVao = false;
+    CONFERIR(!ReagirNoCorpo(P).CaiReto && ReagirNoCorpo(P).Subida > 0.f);
+    P.Dano = 15.f;
     // Defesa e armadura: pouco; a defesa sempre no peito.
     P.Reacao = EReacao::Bloqueou;
     P.Parte = EParteDoCorpo::Pernas;

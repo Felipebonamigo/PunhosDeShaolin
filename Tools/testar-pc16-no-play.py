@@ -80,7 +80,7 @@ def jogar_em(id_, longe=330.0, giro=0.0, quem="Sombra", segundos=1.6, y=0.0, sem
             if c.get_asset():
                 r["efeitos"].add(c.get_asset().get_name())
         if unreal.SystemLibrary.is_valid(s):
-            r["caminho"].append(onde(s))
+            r["caminho"].append(ponto(s, "pelvis"))      # a cápsula fica onde morreu; quem cai é o corpo
             if not r["estados"] or r["estados"][-1] != est(s):
                 r["estados"].append(est(s))
             r["vida"] = vida(s)
@@ -129,7 +129,7 @@ def as_que_ferem():
 
 def o_sino():
     p, (x, y, _) = e["long"], planta.ONDE["sino"]
-    perto = [chamar(x - 300, 150.0), chamar(x + 300, 150.0)]
+    perto = [chamar(x - 300, -150.0), chamar(x + 300, -150.0)]
     longe = chamar(x + 760, 200.0)
     chefe = chamar(x - 330, -100.0, 0.0, "MestreSombra")
     yield from quadros(0.5)
@@ -166,7 +166,7 @@ def os_vaos():
     for id_, longe, giro in (("abismo", 1000.0, 0.0), ("beirada", 700.0, -90.0)):
         r = yield from jogar_em(id_, longe, giro, segundos=2.6)
         fundo = min(c.z for c in r["caminho"])
-        conferir("%s: quem é jogado morre e segue caindo no vão" % id_, r["vida"] <= 0 and fundo < -100, (r["antes"], r["vida"], round(fundo), r["estados"]))
+        conferir("%s: quem é jogado morre e segue caindo no vão" % id_, r["vida"] <= 0 and fundo < -300, (r["antes"], r["vida"], round(fundo), r["estados"]))
         pontuou(id_, r)
         limpar()
 
@@ -319,6 +319,25 @@ def no_relogio():
 
 
 # ── Na fase 1 ─────────────────────────────────────────────────────────────────────────────────────────────
+def abrir_caminho(x):
+    """Leva o Long a x: a arena de cada onda só solta quem a vence, então o clã de cada uma cai para fora do mundo."""
+    d = do_mundo(unreal.PDSDiretorDaFase)[0]
+    fundo = do_mundo(unreal.WorldSettings)[0].get_editor_property("kill_z") - 500.0
+    log("o fundo do mundo: %.0f" % fundo)
+    for tranca in (1250, 2875):
+        if x > tranca + 1100:
+            levar(tranca + 10)
+            yield from quadros(0.5)
+            fim = agora() + 25.0
+            while d.esta_trancada() and agora() < fim:
+                for i in vivos():
+                    i.teleport(unreal.Vector(onde(i).x, 0, fundo), unreal.Rotator(0, 0, 0))
+                yield from quadros(0.2)
+            conferir("no Pátio: a onda de %d acaba" % tranca, not d.esta_trancada(), len(vivos()))
+    levar(x)
+    yield from quadros(1.0)
+
+
 def no_patio():
     yield from ate_a_luta("long")
     e["ate"] = agora() + 400.0
@@ -329,8 +348,7 @@ def no_patio():
     X = 700.0
     p = e["long"]
     for id_, (x, y, _), efeito in ((i, l, f) for (i, l, _g), f in zip(planta.FASE_1[:3], ("NS_Arm_Espalha", "NS_Arm_Espalha", "NS_Arm_OndaDoSino"))):
-        levar(x)
-        yield from quadros(1.0)
+        yield from abrir_caminho(x)
         for i in vivos():
             i.set_editor_property("ia_ligada", False)
             if abs(onde(i).x - x) < 260:

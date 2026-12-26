@@ -112,3 +112,13 @@ pontos e chi.
   O teste ainda não cobre: parar na cena do chefe, o monge caído no braseiro e as raízes com um inimigo.
 - **Para o Felipe decidir:** a escadaria tira 5 × dificuldade por degrau, até 8 degraus (40 no Normal e 56 no Difícil numa queda só), e
   quem morre nos últimos degraus pode passar da janela de 3 s dos pontos.
+- **26/12/2026, com a Unreal.** Compilado, montado, testado e gravado: `docs/img/pc-16/armadilhas.mp4` (1 min 1 s, com o escuro entre as
+  armadilhas encurtado depois da gravação). As 13 estão na galeria e 4 no Pátio.
+  - `quemCai` 38/0, `noMonge` 10/0, `relogio` 7/0, `naFase` 7/0, `cheio` 3/0; núcleo 6313/0.
+  - **Oito inimigos e quatro monges, em 1080p:** 7,7 ms por quadro em média, 8,6 ms em 95% deles; um quadro isolado de 51 ms, sem causa achada.
+  - **Defeito achado:** quem morria no ar por cima do abismo levava o impulso da morte e caía do outro lado do vão. Agora, morto no vão
+    cai reto (`NoVao` no golpe, `CaiReto` em `Nucleo/PDSCorpo.h`).
+  - Do teste, e não do jogo: gente posta longe demais do sino, a cápsula medida no lugar do corpo, e a arena ainda trancada no Pátio.
+  - **O que mudou:** o cenário virou arma: jogar alguém nas estacas mata, o sino deixa a roda tonta, o vitral estoura.
+  - **Falta:** o executável, ouvir os sons, o quadro de 51 ms, e o Felipe aprovar. O teste ainda não cobre a cena do chefe, o monge
+    caído no braseiro nem as raízes com um inimigo.

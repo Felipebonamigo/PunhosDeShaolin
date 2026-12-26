@@ -125,6 +125,7 @@ struct FAcertoEntrada
     bool ComOPe = false;        // chute, investida, joelhada: o golpe arranca perna, não braço
     bool Especial = false;      // poder de chi: mais chance de arrancar
     bool NoChao = false;        // o pisão no caído (Nucleo/PDSPisao.h): resolve com ResolverPisao
+    bool NoVao = false;         // caiu no abismo ou na beirada: morto, o corpo cai reto (Nucleo/PDSCorpo.h)
     bool Crava = false;         // no alvo no ar: em vez de subir, desce cravado e quica no chão (Nucleo/PDSQuique.h)
 };
 

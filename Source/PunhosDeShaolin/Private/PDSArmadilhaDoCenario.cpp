@@ -211,6 +211,7 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     if (Efeito.Acerto.Dano > 0.f)
     {
         FAcertoEntrada Entrada = Efeito.Acerto;
+        Entrada.NoVao = bVao;
         if (Efeito.Mata)
         {
             Entrada.Dano = DanoQueMata;
@@ -313,7 +314,9 @@ void APDSArmadilhaDoCenario::TirarDoVao(AActor* Ator, UPDSComponenteCombate& Com
     {
         // Mesmo o que chegou intocável (levantando de uma queda): o vão não tem volta para ele.
         Combate.PerderIntocavel();
-        Combate.ReceberGolpe(GolpeDoCenario(DanoQueMata, Dados.Natureza), this);
+        FAcertoEntrada Entrada = GolpeDoCenario(DanoQueMata, Dados.Natureza);
+        Entrada.NoVao = true;
+        Combate.ReceberGolpe(Entrada, this);
         return;
     }
     // O monge e o chefe voltam pela beirada, parados: sem o resto do voo nem o lançamento do golpe que levaram agora.

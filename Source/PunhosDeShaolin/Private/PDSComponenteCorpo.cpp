@@ -172,6 +172,7 @@ void UPDSComponenteCorpo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao R
     Pancada.Frente = FPlano{ static_cast<float>(Frente.X), static_cast<float>(Frente.Y) };
     // O pisão só pega o caído: morto por ele, o corpo já está deitado. O combate grava o acerto antes de avisar.
     Pancada.NoChao = Combate->GetUltimoAcerto().NoChao;
+    Pancada.NoVao = Combate->GetUltimoAcerto().NoVao;
 
     const FReacaoDoCorpo Resultado = ReagirNoCorpo(Pancada);
     if (Resultado.BonecoDePano)
@@ -379,7 +380,12 @@ void UPDSComponenteCorpo::Soltar(const FReacaoDoCorpo& Reacao)
     // A velocidade do lutador é para a gravidade dele no ar, várias vezes a do mundo; o corpo solto cai com a do mundo.
     // Dividida pela raiz, ele faz o mesmo arco (sem isto, o morto subia a 4 m e saía pelo alto da tela).
     const float NaGravidadeDoMundo = 1.f / FMath::Sqrt(FMath::Max(1.f, Combate ? Combate->GravidadeNoAr : 1.f));
-    Malha->SetAllPhysicsLinearVelocity(Personagem->GetVelocity() * NaGravidadeDoMundo + Impulso);
+    FVector DoVoo = Personagem->GetVelocity() * NaGravidadeDoMundo;
+    if (Reacao.CaiReto)
+    {
+        DoVoo = FVector(0.f, 0.f, FMath::Min(DoVoo.Z, 0.f));
+    }
+    Malha->SetAllPhysicsLinearVelocity(DoVoo + Impulso);
     // A cápsula fica onde morreu, longe do corpo que voa: sem colisão nenhuma, não segura lutador, parte arrancada
     // nem câmera. Nada procura o morto pela cápsula (as buscas filtram por EstaVivo).
     if (UCapsuleComponent* Capsula = Personagem->GetCapsuleComponent())

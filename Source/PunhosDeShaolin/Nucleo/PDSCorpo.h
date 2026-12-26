@@ -79,6 +79,7 @@ struct FPancada
     FPlano DeOnde;              // de quem apanhou para quem bateu (no chão)
     FPlano Frente;              // para onde quem apanhou olha (unitário)
     bool NoChao = false;        // já estava deitado (o pisão no caído): morto, cai solto sem voar
+    bool NoVao = false;         // está caindo no vão do cenário: morto, cai reto
 };
 
 struct FReacaoDoCorpo
@@ -92,6 +93,7 @@ struct FReacaoDoCorpo
     float Duracao = 0.f;        // s
     FPlano Impulso;             // cm/s, para longe de quem bateu
     float Subida = 0.f;         // cm/s para cima (só o corpo solto)
+    bool CaiReto = false;       // o corpo solto larga o resto do voo e só cai (no vão, senão ele passa por cima)
 };
 
 FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada);

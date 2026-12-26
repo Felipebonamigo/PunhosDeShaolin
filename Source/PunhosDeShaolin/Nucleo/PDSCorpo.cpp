@@ -114,6 +114,11 @@ FReacaoDoCorpo ReagirNoCorpo(const FPancada& Pancada)
     case EReacao::Morto:
     {
         R.BonecoDePano = true;
+        if (Pancada.NoVao)
+        {
+            R.CaiReto = true;
+            return R;
+        }
         // Pisado no chão: o corpo já está deitado e fica onde está (o combate também não o lança).
         if (Pancada.NoChao)
         {
