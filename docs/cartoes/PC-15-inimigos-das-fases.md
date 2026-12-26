@@ -56,4 +56,10 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
   - Guarda da Torre (`vestir.py quem=guarda`): couraça e ombreiras de laca verde-negra, chapéu de ferro de aba larga com penacho vinho.
   - Alma Presa (`quem=alma`): monge em farrapos com grilhões partidos nos punhos; as correntes não balançam (seguem o antebraço).
   - `Tools/montar-trajes.py` já conhece os dois; a linha está em `docs/licencas.csv`.
-  - **Falta:** o Lobo-Raiz inteiro (corpo, ossos e animação), a lança, o material de fumaça azul, as animações, os Blueprints, testar e gravar.
+  - Lobo-Raiz (`Tools/blender/esculpir-lobo.py`, ossos e movimentos no `Tools/lobo.py`): 83 mil triângulos no nível mais perto, com pelo em
+    mechas, raízes que o abraçam e quebram nas costas, musgo e olhos verdes. Ele usa os nomes de osso do Manny, com a coluna deitada e
+    os braços como patas da frente, para herdar o Blueprint de animação, o sangue e o desmembramento.
+  - Movimentos dele vistos em foto: parado, andar, galope, mordida, salto, atingido, lançado, caído, levantar, morto, tonto e no ar.
+  - Atalho: a boca fica sempre entreaberta e a cauda não balança; o Manny não tem osso para isso.
+  - **Falta:** provar na Unreal que o lobo anda com o cérebro de animação do Manny (o ajuste dos pés pode atrapalhar), a cápsula dele, a
+    lança, o material de fumaça azul, as animações do Guarda e da Alma, os Blueprints, testar com 8 lobos e gravar.

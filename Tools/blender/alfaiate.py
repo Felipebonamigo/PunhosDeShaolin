@@ -766,6 +766,53 @@ def posar(v, Q, guarda, pais, juntas, pose):
 # ── 6. A foto ───────────────────────────────────────────────────────────────────────────────────────
 
 
+class No:
+    """Conta com nós de material sem escrever nó por nó."""
+
+    def __init__(self, material_):
+        material_.use_nodes = True
+        self.nt = material_.node_tree
+        self.nt.nodes.clear()
+
+    def novo(self, classe, nome=None, **entradas):
+        n = self.nt.nodes.new("ShaderNode" + classe)
+        if nome:
+            n.name = nome
+        for k, v in entradas.items():
+            self.por(n.inputs[k.replace("_", " ")], v)
+        return n
+
+    def por(self, entrada, valor):
+        if isinstance(valor, bpy.types.NodeSocket):
+            self.nt.links.new(valor, entrada)
+        else:
+            entrada.default_value = valor
+
+    def conta(self, op, a, b=0.0, prende=False):
+        n = self.nt.nodes.new("ShaderNodeMath")
+        n.operation, n.use_clamp = op, prende
+        self.por(n.inputs[0], a)
+        self.por(n.inputs[1], b)
+        return n.outputs[0]
+
+    def mais(self, a, b, **k):
+        return self.conta("ADD", a, b, **k)
+
+    def menos(self, a, b, **k):
+        return self.conta("SUBTRACT", a, b, **k)
+
+    def vezes(self, a, b, **k):
+        return self.conta("MULTIPLY", a, b, **k)
+
+    def entre(self, x, a, b, c=0.0, d=1.0):
+        """x de a a b vira c a d, em curva."""
+        n = self.nt.nodes.new("ShaderNodeMapRange")
+        n.interpolation_type = "SMOOTHSTEP"
+        for i, v in enumerate((x, a, b, c, d)):
+            self.por(n.inputs[i], v)
+        return n.outputs[0]
+
+
 def estudio(amostras=24):
     """Uma luz quente de um lado e uma fria de trás, como no Pátio, num chão escuro."""
     cena = bpy.context.scene
