@@ -14,6 +14,7 @@ import json
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -23,7 +24,11 @@ from alfaiate import corpo_de_prova
 
 PASTA = os.path.join(RAIZ, "Art", "Pecas")
 DO_CLA = ("Sombra", "Garra", "Bruto", "MestreSombra", "Arqueiro",       # o braço esquerdo dele leva o arco, e o direito, a flecha
-          "GraoPresa", "Feiticeiro")       # o Gigante é de pedra: não perde parte
+          "GraoPresa", "Feiticeiro",       # o Gigante é de pedra e a Alma Presa, de fumaça: não perdem parte
+          "GuardaDaTorre", "LoboRaiz")
+SO_QUEM = os.environ.get("SO_QUEM")         # SO_QUEM=GuardaDaTorre,LoboRaiz: só esses, para não refazer os outros
+if SO_QUEM:
+    DO_CLA = tuple(SO_QUEM.split(","))
 # nome: (osso cortado, os dois ossos que dão a direção do membro, raio em cm do osso à vista)
 CORTES = {"Cabeca": ("head", ("neck_01", "head"), 1.9), "Braco_E": ("upperarm_l", ("upperarm_l", "lowerarm_l"), 1.5),
           "Braco_D": ("upperarm_r", ("upperarm_r", "lowerarm_r"), 1.5), "Perna_E": ("thigh_l", ("thigh_l", "calf_l"), 1.9),
@@ -107,6 +112,13 @@ def malha_de(v, peso, tri, uv, materiais):
     return bm
 
 
+def bicho(corpo):
+    """O lobo não veste ninguém: a pele em que se acha o corte é a da própria malha. Com a mesma cara do corpo_de_prova."""
+    ficha, v, pesos, tri, _, de = corpo
+    da_pele = tri[[i for i, n in enumerate(de) if n == "Pele"]]
+    return SimpleNamespace(nomes=ficha["ossos"], leve=SimpleNamespace(P=pesos, v=v / [100, -100, 100], faces=da_pele))
+
+
 def ruido(x, y, semente):
     """Relevo liso, por volta de -1 a 1, por soma de ondas tortas: a carne não tem direção certa."""
     sorte = np.random.default_rng(semente)
@@ -185,11 +197,11 @@ def fazer(quem, nome, corpo):
     ficha, v, pesos, tri, uv, de, nu = corpo
     osso, (junta_de, junta_ate), raio_do_osso = CORTES[nome]
     ossos = ficha["esqueleto"]
-    junta, eixos, dela = np.array(ossos[osso]["p"]), giro(ossos[osso]["r"]), familia(osso, ossos)
-    membro = np.array(ossos[junta_ate]["p"]) - np.array(ossos[junta_de]["p"])
+    junta, eixos, dela = np.array(ossos[osso]["p"], float), giro(ossos[osso]["r"]), familia(osso, ossos)
+    membro = np.array(ossos[junta_ate]["p"], float) - np.array(ossos[junta_de]["p"], float)
     membro /= np.linalg.norm(membro)                        # do corpo para a ponta
     nomes = list(dict.fromkeys(de)) + ["Carne", "Osso"]
-    LUVAS, CARNE, OSSO = nomes.index("Luvas"), len(nomes) - 2, len(nomes) - 1
+    LUVAS, CARNE, OSSO = nomes.index("Pele" if quem == "LoboRaiz" else "Luvas"), len(nomes) - 2, len(nomes) - 1
 
     # a pele, para achar o corte
     do_nu, v_nu = nu.leve.P[:, [i for i, n in enumerate(nu.nomes) if n in dela]].sum(1), nu.leve.v * [100, -100, 100]
@@ -228,7 +240,10 @@ def fazer(quem, nome, corpo):
     mexe = np.where(obedece[tri].max(1) > QUASE_NADA)[0]
     bm = malha_de(v, obedece, tri[mexe], uv[mexe], [nomes.index(de[i]) for i in mexe])
     separar(bm, bm.verts.layers.float["peso"])
-    juntar(bm, pele)
+    if quem == "LoboRaiz":      # a pele dele já é parte da malha
+        pele.free()
+    else:
+        juntar(bm, pele)
 
     leva = FLIP @ eixos.T * CM                              # da Unreal para o osso e daí para o Blender, que é como o FBX volta igual
     prontos = []
@@ -269,7 +284,7 @@ for quem in DO_CLA:
         print("[CORTE] %s ainda não está vestido: fica para depois" % quem)
         continue
     corpo = vestido(quem)
-    corpo = (*corpo, corpo_de_prova(corpo[0]["corpo"]))
+    corpo = (*corpo, bicho(corpo) if quem == "LoboRaiz" else corpo_de_prova(corpo[0]["corpo"]))
     prontas += [o for nome in CORTES for o in fazer(quem, nome, corpo)]
 entregar([(o, ((200, 25, 2.6), (20, 25, 2.6))) for o in prontas], "Pecas")
 print("[CORTE] pronto.")

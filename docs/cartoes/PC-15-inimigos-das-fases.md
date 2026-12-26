@@ -64,3 +64,11 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
   - **Falta:** provar na Unreal que o lobo anda com o cérebro de animação do Manny (o ajuste dos pés pode atrapalhar), a cápsula dele, o
     material de fumaça azul, as animações do Guarda e da Alma, os Blueprints, testar com 8 lobos e gravar.
   - Lança do Guarda modelada (`SM_Lanca`, `Tools/blender/armadilhas.py`), com a pegada no mesmo ponto do bastão do Shen.
+  - Partes cortadas do Guarda e do lobo prontas (`cortar-corpo.py`, com `SO_QUEM`), vistas em 40 fotos; as da coxa do lobo saem tortas, mas aceitáveis.
+  - Estocada, varrida, estocada longa e defesa do Guarda, toque e lamento da Alma, e o lobo agarrado: poses vistas no `ver-golpes.py`.
+  - Sete sons novos no `gerar-sons.py` (rosnado, mordida, salto, ganido, lamento, acerto do lamento e sumiço), conferidos só no espectro, não de ouvido.
+  - `Tools/montar-pc15.py` escrito e ensaiado com uma Unreal de mentira (pega nome errado e conta quebrada, não o resultado). O
+    `Tools/testar-pc15-no-play.py` e o `Tools/gravar-pc15.py` só foram conferidos no papel: **nenhum dos três rodou na Unreal ainda**.
+  - Ordem no PC: a montagem do PC-13, o `montar-trajes.py` com `-Quem=GuardaDaTorre,AlmaPresa`, o `montar-pc15.py`, o teste (`lobo`,
+    `alma`, `guarda` e `bando`) e o vídeo.
+  - Fica de fora: a seiva no sangue do lobo (ele usa o sangue de todos).

@@ -39,6 +39,13 @@
 #   S_Furia_Long        a Fúria do Long: o gongo e o fogo que acende
 #   S_Furia_Shen        a Fúria do Shen: o gongo e as pedras que levantam
 #   S_Coracao           o coração na Fúria, em laço
+#   S_Lobo_Rosna        o Lobo-Raiz armando a mordida: rosnado curto, de madeira que range
+#   S_Lobo_Morde        a mandíbula fechando: dois estalos de osso e o rosnado que corta
+#   S_Lobo_Salta        o latido rouco do salto, com o corpo cortando o ar
+#   S_Lobo_Gane         o ganido de quem apanhou
+#   S_Lamento           a voz da Alma Presa: três ais que descem juntos, sem palavra
+#   S_Lamento_Acerta    o lamento em quem está no caminho: o sopro gelado e um sino abafado
+#   S_Alma_Some         a alma se desfazendo: o ar puxado para dentro e as correntes caindo
 #   S_Noite             a noite do pátio, em laço: vento que vai e vem e grilos ao longe
 #   S_Fogo              o braseiro, em laço: o sopro da chama e a lenha que estala
 # Uso, da raiz:  python Tools/gerar-sons.py [nome de um som, para fazer só ele]
@@ -639,6 +646,61 @@ def conjunto_estoura():
                  (vezes(gongo(69, 1.8), lambda t: 1, 0.7), 0.01), (vezes(gongo(92, 1.7), lambda t: 1, 0.5), 0.01), *pedrinhas(34, 392, 0.12, 1.7, 0.4))
 
 
+def lobo_rosna():
+    ar = lambda t: min(1, t / 0.06) * (1 if t < 0.30 else math.exp(-(t - 0.30) / 0.07))
+    x = ruido(0.6, 401)
+    range_ = faixa([v * f for v, f in zip(x, graos(len(x), 402, (0.003, 0.010), (0.004, 0.014), lambda p: ar(p * 0.6)))], lambda t: 640 + 300 * t, 0.8)
+    return junta((garganta(0.6, 400, lambda t: 62 + 30 * t, ((lambda t: 330 + 260 * t, 1.0), (lambda t: 900, 0.5), (lambda t: 2300, 0.18)), ar, 0.7), 0), (vezes(range_, lambda t: 1, 1.3), 0))
+
+
+def lobo_morde():
+    ar = lambda t: min(1, t / 0.02) * math.exp(-t / 0.10)
+    return junta((garganta(0.45, 410, lambda t: 118 - 90 * t, ((lambda t: 620 - 500 * t, 1.0), (lambda t: 1400, 0.5), (lambda t: 2700, 0.25)), ar, 0.6), 0),
+                 (osso(411, 1.0), 0.03), (osso(412, 0.6), 0.055), (tom(0.2, lambda t: 70 + 90 * math.exp(-t / 0.02), batida(0.002, 0.05)), 0.03))
+
+
+def lobo_salta():
+    ar = lambda t: min(1, t / 0.025) * (1 if t < 0.14 else math.exp(-(t - 0.14) / 0.08))
+    corta = vezes(faixa(ruido(0.6, 421), lambda t: 500 + 900 * math.sin(math.pi * min(1, t / 0.5)), 1.2), lambda t: math.sin(math.pi * min(1, t / 0.55)) ** 2, 0.6)
+    return junta((garganta(0.6, 420, lambda t: 105 + 95 * math.exp(-((t - 0.07) / 0.06) ** 2) - 40 * t,
+                           ((lambda t: 480 + 420 * math.exp(-((t - 0.08) / 0.07) ** 2), 1.0), (lambda t: 1300, 0.55), (lambda t: 2700, 0.25)), ar, 0.5), 0), (corta, 0.08))
+
+
+def lobo_gane():
+    ar = lambda t: min(1, t / 0.015) * (1 if t < 0.10 else math.exp(-(t - 0.10) / 0.09))
+    altura = lambda t: 330 + 330 * math.exp(-((t - 0.05) / 0.05) ** 2) - 260 * t
+    return junta((garganta(0.5, 430, altura, ((lambda t: 1.6 * altura(t), 1.0), (lambda t: 1500, 0.5), (lambda t: 2900, 0.2)), ar, 0.18), 0))
+
+
+def vozes_da_alma(dura, semente, alturas, ar, desce):
+    """Vozes de ar, sem corda vocal: cada uma é um sopro muito estreito e o seno que mora nele, com o mesmo tremor."""
+    partes = []
+    for n, a in enumerate(alturas):
+        altura = lambda t, a=a, n=n: a * (1 - desce * t) * (1 + 0.022 * math.sin(2 * math.pi * 5.2 * t + 1.9 * n))
+        partes += [(vezes(faixa(ruido(dura, semente + n), altura, 0.09), ar, 2.6), 0.025 * n), (tom(dura, altura, lambda t: 0.16 * ar(t)), 0.025 * n)]
+    return partes
+
+
+def lamento():
+    ar = lambda t: min(1, t / 0.09) * (1 if t < 0.55 else math.exp(-(t - 0.55) / 0.28))
+    return junta(*vozes_da_alma(1.5, 440, (523, 622, 784), ar, 0.26), (vezes(grave(ruido(1.5, 445), lambda t: 200 + 260 * ar(t)), ar, 0.6), 0))
+
+
+def lamento_acerta():
+    ar = batida(0.006, 0.22)
+    return junta(*vozes_da_alma(0.9, 450, (415, 494), ar, 0.45), (tom(0.5, lambda t: 44 + 70 * math.exp(-t / 0.03), batida(0.003, 0.11)), 0),
+                 (vezes(grave(ruido(0.9, 455), lambda t: 300 + 2600 * math.exp(-t / 0.07)), ar, 2.0), 0), (vezes(gongo(156, 0.9), batida(0.004, 0.25), 0.35), 0.01))
+
+
+def alma_some():
+    ar = lambda t: (min(1, t / 0.32) ** 2.2) if t < 0.32 else math.exp(-(t - 0.32) / 0.10)
+    r, elos = random.Random(461), []
+    for k in range(9):                                # os elos batem no chão, cada vez mais juntos
+        alto = r.uniform(1700, 3100)
+        elos.append((vezes(sino(0.12, ((alto, 0.6, 0.020), (alto * 1.51, 0.4, 0.013), (alto * 2.7, 0.2, 0.007))), lambda t: 1, 0.42 * (1 - 0.07 * k)), 0.34 + 0.42 * (k / 9) ** 0.7 + r.uniform(0, 0.012)))
+    return junta(*vozes_da_alma(1.0, 460, (392, 587), ar, -0.35), (vezes(faixa(ruido(1.0, 465), lambda t: 500 + 1900 * min(1, t / 0.32), 1.5), ar, 1.4), 0), *elos)
+
+
 os.makedirs(SAIDA, exist_ok=True)
 gravar("S_Fumaca", fumaca)
 gravar("S_Estrela_Lancar", estrela_lancar, 0.55, 300.0)
@@ -695,5 +757,12 @@ gravar("S_Protecao_Bate", protecao_bate, 0.6, 50.0)
 gravar("S_Transforma", transforma, 0.85)
 gravar("S_Conjunto_Ergue", conjunto_ergue, 0.85)
 gravar("S_Conjunto_Estoura", conjunto_estoura, 0.9)
+gravar("S_Lobo_Rosna", lobo_rosna, 0.6, 40.0)
+gravar("S_Lobo_Morde", lobo_morde, 0.75, 40.0)
+gravar("S_Lobo_Salta", lobo_salta, 0.75, 40.0)
+gravar("S_Lobo_Gane", lobo_gane, 0.55, 120.0)
+gravar("S_Lamento", lamento, 0.65, 60.0)
+gravar("S_Lamento_Acerta", lamento_acerta, 0.75)
+gravar("S_Alma_Some", alma_some, 0.6, 60.0)
 gravar("S_Noite", noite, 0.35, 60.0, 1.0)
 gravar("S_Fogo", fogo, 0.5, 60.0, 0.5)

@@ -258,6 +258,11 @@ CENAS = {
                         (0.35, "suave", PRONTO)], False),
     "Lancado": (0.60, [(0.0, "reto", dict(PRONTO, pescoco=6, cabeca=20)), (0.10, "chega", dict(COLHIDO, sobe=0, bacia=24, coluna=-14, pescoco=14, cabeca=16, tomba=18)),
                        (0.60, "suave", dict(COLHIDO, sobe=-10, bacia=10, coluna=-18, pescoco=2, cabeca=10, tomba=72, lado=-4))], True),
+    # preso pelo pescoço: em pé nas patas de trás, com as da frente no ar
+    "Agarrado": (0.50, [(0.0, "reto", dict(PRONTO, bacia=20, sobe=0)), (0.12, "chega", dict(bacia=52, sobe=-6, avanca=-6, coluna=10, pescoco=-36, cabeca=-22, fe=(10, 12), fd=(16, 6), te=(2, 0),
+                                                td=(12, 0), dobra_fe=60, dobra_fd=80, solta_fe=1, solta_fd=1)),
+                        (0.50, "suave", dict(bacia=54, sobe=-7, avanca=-6, coluna=7, pescoco=-34, cabeca=-26, fe=(2, 10), fd=(20, 10), te=(2, 0), td=(12, 0), dobra_fe=85, dobra_fd=55, solta_fe=1,
+                                             solta_fd=1))], True),
     "Caido": (0.40, [(0.0, "reto", dict(DEITADO, sobe=-52, tomba=76)), (0.12, "sai", dict(DEITADO, pescoco=-22)), (0.40, "suave", DEITADO)], True),
     "Levantar": (0.60, [(0.0, "reto", DEITADO), (0.24, "suave", dict(PRONTO, sobe=-42, tomba=30, bacia=-6, pescoco=-4, cabeca=6, te=(16, 0), td=(22, 0), fe=(6, 0), fd=(2, 0))),
                         (0.44, "suave", dict(PRONTO, sobe=-16, bacia=-6, pescoco=-10, cabeca=8, curva=10)), (0.60, "suave", PRONTO)], False),

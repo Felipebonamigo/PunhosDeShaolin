@@ -1,0 +1,396 @@
+# PUNHOS DE SHAOLIN — monta os inimigos das fases 2 a 4: o Lobo-Raiz, a Alma Presa e o Guarda da Torre (depois do montar-pc13.py).
+# Antes, fora da Unreal, os corpos, as partes que o corte arranca, a lança e os sons:
+#   blender -b --factory-startup -P Tools/blender/vestir.py -- tudo quem=guarda      (e quem=alma)  →  Art/GuardaDaTorre/Traje e Art/AlmaPresa/Traje
+#   blender -b --factory-startup -P Tools/blender/esculpir-lobo.py                                  →  Art/LoboRaiz/Traje
+#   SO_QUEM=GuardaDaTorre,LoboRaiz blender -b --factory-startup -P Tools/blender/cortar-corpo.py    →  Art/Pecas/SM_LoboRaiz_* e SM_GuardaDaTorre_*
+#   blender -b --factory-startup -P Tools/blender/armadilhas.py                                     →  Art/Pecas/SM_Lanca.fbx
+#   python Tools/gerar-sons.py                                                                      →  Art/Sons/*.wav
+# Depois, dentro do editor, sem janela (o montar-trajes.py com -Quem=GuardaDaTorre,AlmaPresa roda antes):
+#   UnrealEditor-Cmd.exe PunhosDeShaolin.uproject -run=pythonscript -script=Tools/montar-pc15.py
+# Pode rodar de novo: refaz tudo por cima. Cria em Content/PunhosDeShaolin:
+#   Lutadores/  BP_LoboRaiz, BP_AlmaPresa e BP_GuardaDaTorre (o diretor do Pátio passa a conhecê-los, para os testes)
+#   Personagens/LoboRaiz/  SK_LoboRaiz, M_Lobo e as cores dele (MI_LoboRaiz_*)
+#   Animacoes/  A_/AM_LoboRaiz_*, _AlmaPresa_* e _GuardaDaTorre_*, com o BS_ e o ABP_ do lobo e do guarda
+#   Efeitos/    SM_Lanca, M_CorpoDeAlma, M_Alma_*, NS_AlmaFerida, NS_AlmaSome, NS_CorpoDeAlma, NS_Lamento, NS_LamentoAcerta e BP_Lamento
+#   Partes/     o que o corte arranca do lobo e do guarda (a alma é de fumaça: não perde parte)
+# O lobo tem os ossos e os movimentos do Tools/lobo.py; os nomes são os do Manny, e por isso o cérebro de animação, o sangue e o corte
+# são os de todo mundo. As poses do guarda e da alma são contas nossas sobre o Manny (vistas com o Tools/blender/ver-golpes.py).
+import array
+import csv
+import json
+import sys
+
+import unreal
+
+DO_12 = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/montar-pc12.py", encoding="utf-8").read()
+exec(DO_12.split("import unreal\n", 1)[1].split("# O que é refeito do zero")[0])       # as funções do montar-pc09.py e de quem ele herda
+for velho in ("AlmaFerida", "AlmaSome", "CorpoDeAlma", "Lamento", "LamentoAcerta"):
+    if os.path.exists(CONTEUDO + "Efeitos/NS_%s.uasset" % velho):       # antes de a Unreal carregar: o delete_asset derruba o commandlet
+        os.remove(CONTEUDO + "Efeitos/NS_%s.uasset" % velho)
+do_13 = open(RAIZ + "Tools/montar-pc13.py", encoding="utf-8").read()
+do_82 = open(RAIZ + "Tools/montar-pc82.py", encoding="utf-8").read()
+
+# ── 1. As peças e os sons ────────────────────────────────────────────────────────────────────────────────
+SK = {quem: "/Game/PunhosDeShaolin/Personagens/%s/SK_%s" % (quem, quem) for quem in ("GuardaDaTorre", "AlmaPresa")}
+for quem, malha in SK.items():
+    if not biblioteca.does_asset_exist(malha):
+        raise RuntimeError("falta o SK_%s: rodar antes o montar-trajes.py com -Quem=GuardaDaTorre,AlmaPresa" % quem)
+DAS_PECAS = json.load(open(RAIZ + "Art/Pecas/pecas.json", encoding="utf-8"))
+sm_lanca = peca_de_fora("SM_Lanca", EFEITOS, DAS_PECAS["SM_Lanca"]["lado"])
+SOM = {n: importar("Art/Sons/%s.wav" % n, SONS, n) for n in ("S_Lobo_Rosna", "S_Lobo_Morde", "S_Lobo_Salta", "S_Lobo_Gane", "S_Lamento", "S_Lamento_Acerta", "S_Alma_Some")}
+for onda in SOM.values():       # o volume das opções vale para eles também
+    onda.set_editor_property("sound_class_object", carregar(SONS + "/SC_Efeitos"))
+    biblioteca.save_loaded_asset(onda)
+SOM.update({n: carregar(SONS + "/" + n) for n in ("S_Bastao_Vento", "S_Pano_1", "S_Pano_2", "S_Folego_Solta", "S_Corpo_Cai", "S_Passo_1")})
+
+# ── 2. As poses (o rosto olha para +Y; a esquerda é +X; cm e segundos) ────────────────────────────────────
+exec(trecho("montar-pc12.py", "# ── 2. As poses", "# 1. Coice do Dragão"))      # as mãos, os pés, os trilhos de uma cena e o bastão
+DO_BASTAO = open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/montar-pc09.py", encoding="utf-8").read()
+for nome in ("golpe", "poses_de", "so_na_direita", "de_outro"):
+    exec("def %s(" % nome + DO_BASTAO.split("def %s(" % nome)[1].split("\n\n\n")[0].replace("_Shen_", "_GuardaDaTorre_"))
+
+# a) O Guarda da Torre: a lança é longa (a ponta fica a 172 cm da mão direita) e ele quase não sai do lugar para alcançar. As mãos são as
+# do bastão do Shen; o porte é o de sentinela, com a ponta sempre na direção do outro.
+LONGE = dict(bacia=(0, 24, 70), esq=(15, 84, 4), dir_=(-17, -62, 38))
+SENTINELA = (corpo(-30, 6, (0, -2, 84), (16, 30, 8), (-20, -28, 55)), (-27.0, 2.0, 100.0), (0.20, 0.965, 0.16), 58.0)
+# Estocada: recolhe a lança no quadril e a empurra inteira. Acerta de 0,20 a 0,30 s.
+estocada = golpe("Soco1", [
+    (0.00, *SENTINELA, "reto"),
+    (0.12, corpo(-42, 8, (0, -10, 80), (16, 28, 8), (-20, -34, 58)), (-29, -18, 104), (0.14, 0.985, 0.08), 60, "chega"),
+    (0.20, corpo(20, 18, **AVANCO), (-8, 58, 116), (0.02, 0.999, 0.03), 34, "sai"),
+    (0.30, corpo(24, 20, **AVANCO), (-7, 62, 116), (0.02, 0.999, 0.02), 32, "chega"),
+    (0.55, *SENTINELA, "suave")])
+# Varrida: baixa a lança e dá uma volta inteira com ela aberta, na altura das pernas. Acerta de 0,22 a 0,38 s, dos dois lados.
+BAIXO = dict(bacia=(0, 0, 62), esq=(24, 32, 20), dir_=(-30, -30, 60))
+varrida = golpe("Soco2", [
+    (0.00, *SENTINELA, "reto"),
+    (0.14, corpo(-38, 20, **BAIXO), (-34, 6, 70), (-0.80, -0.55, -0.16), 36, "chega"),
+    (0.22, corpo(-36, 24, **BAIXO), (-34, 12, 64), (-0.84, -0.50, -0.17), 36, "reto"),
+    (0.40, corpo(-14, 26, **BAIXO), (-24, 40, 62), (-0.40, 0.90, -0.17), 36, "reto"),
+    (0.50, corpo(4, 18, (0, 0, 72), (20, 32, 16), (-26, -28, 52)), (-22, 32, 80), (0.10, 0.98, -0.06), 46, "chega"),
+    (0.70, *SENTINELA, "suave")], voltas=lambda s: -360.0 * max(0.0, min(1.0, (s - 0.14) / 0.28)))
+# Estocada longa: o corpo todo vai atrás da ponta. Acerta de 0,25 a 0,45 s, a 900 cm/s.
+carga = golpe("Investida", [
+    (0.00, *SENTINELA, "reto"),
+    (0.16, corpo(-44, 14, (0, -14, 72), (17, 26, 10), (-20, -40, 60)), (-30, -22, 92), (0.10, 0.99, 0.10), 60, "chega"),
+    (0.25, corpo(28, 26, **LONGE), (-6, 72, 108), (0.0, 1.0, 0.03), 26, "sai"),
+    (0.45, corpo(30, 28, **LONGE), (-6, 76, 106), (0.0, 1.0, 0.01), 24, "chega"),
+    (0.75, *SENTINELA, "suave")])
+# Defesa: a haste em pé na frente do corpo, com a ponta por cima do ombro esquerdo. O tranco recua e volta.
+APARA = (corpo(-6, 6, (0, -4, 82), (19, 26, 15), (-20, -28, 45)), (-22.0, 40.0, 96.0), (0.42, 0.08, 0.90), 56.0)
+APARADO = (corpo(-10, -8, (0, -12, 80), (19, 26, 15), (-20, -28, 45)), (-22.0, 26.0, 98.0), (0.46, 0.02, 0.89), 56.0)
+defesa = golpe("Defesa", [(0.0, *APARA, "reto"), (0.4, *APARA, "reto")], 0.10, True, entrada=0.05)
+bloqueio = golpe("Bloqueio", [(0.0, *APARA, "reto"), (0.04, *APARADO, "chega"), (0.25, *APARA, "suave")], 0.08, entrada=0.02)
+atingido = golpe("Atingido", [
+    (0.00, corpo(-8, -8, (0, -8, 82), (17, 26, 12), (-20, -30, 45)), (-24, 14, 100), (0.40, 0.70, 0.60), 54, "reto"),
+    (0.07, corpo(-18, -20, (0, -18, 78), (17, 26, 12), (-20, -38, 45)), (-27, 4, 102), (0.52, 0.42, 0.74), 54, "chega"),
+    (0.42, *SENTINELA, "suave")], 0.12, entrada=0.02)
+do_agarrao = poses_de("montar-pc06.py", "# ── 2. As poses", "# ── 3. Nos lutadores")
+das_quedas = poses_de("montar-pc03-poses.py", "# ── 1. As poses", "poses = {")
+agarrado = de_outro("Agarrado", *do_agarrao["A_Pose_Agarrado"], no_porte, 0.08, 0.15, True)
+finalizado = de_outro("Finalizado", *do_agarrao["A_Sombra_Finalizado"], no_porte, 0.10, 0.10, True)
+no_ar_ = de_outro("NoAr", *das_quedas["A_Pose_NoAr"], no_porte, 0.06, 0.10, True)
+caido = de_outro("Caido", *das_quedas["A_Pose_Caido"], no_porte, 0.08, 0.10, True)
+levantando = de_outro("Levantar", *das_quedas["A_Pose_Levantar"], no_porte, 0.05, 0.12, True)
+tonto_ = de_outro("Tonto", *das_quedas["A_Pose_Tonto"], no_porte, 0.20, 0.15, True)
+
+# b) A Alma Presa: pende para a frente como quem é puxado pelas correntes, com os braços soltos.
+PENADA = dict(bacia=(0, 0, 89), quadril=(4, 0, 0), tronco=(0, 20, 4), cabeca=(6, 14, 8), olha=(0.5,), pe_e=chao(11, 8, 10), pe_d=chao(-12, -10, 24), dedos=(0.2, 0.5, 0.2, 0.5),
+              mao_e=peito(20, 26, -46, (0.05, 0.55, -0.83), (-0.85, 0.2, 0.1), (0.6, -0.7, 0)), mao_d=peito(-20, 22, -48, (-0.05, 0.55, -0.83), (0.85, 0.2, 0.1), (-0.6, -0.7, 0)))
+# O toque: as duas mãos abertas procuram o peito do outro. Acerta aos 0,20 s.
+toque = cena("AlmaPresa_Soco1", [
+    (0.00, "reto", PENADA),
+    (0.11, "chega", dict(bacia=(0, -6, 88), tronco=(0, 2, 0), cabeca=(0, -6, 0), mao_e=peito(20, 20, 4, (0.1, 0.3, 0.95), (-0.2, 0.95, -0.2), (0.7, -0.5, -0.5)),
+                         mao_d=peito(-20, 20, 4, (-0.1, 0.3, 0.95), (0.2, 0.95, -0.2), (-0.7, -0.5, -0.5)))),
+    (0.20, "sai", dict(bacia=(0, 16, 84), tronco=(0, 24, 0), cabeca=(0, -10, 0), pe_e=chao(12, 36, 6), pe_d=chao(-13, -18, 30),
+                       mao_e=peito(9, 58, -2, (-0.05, 0.55, 0.83), (-0.1, 0.83, -0.55), (0.7, -0.3, -0.6)), mao_d=peito(-9, 58, -2, (0.05, 0.55, 0.83), (0.1, 0.83, -0.55), (-0.7, -0.3, -0.6)))),
+    (0.30, "chega", dict(bacia=(0, 18, 84), tronco=(0, 27, 0))),
+    (0.55, "suave", PENADA)], 0.05, 0.12)
+# O lamento: puxa as correntes para o peito, abre o corpo com a cabeça para trás e solta a voz aos 0,50 s; a voz a deixa vazia.
+lamento = cena("AlmaPresa_Lamento", [
+    (0.00, "reto", PENADA),
+    (0.26, "suave", dict(bacia=(0, -4, 82), tronco=(0, 40, 0), cabeca=(0, 28, 0), olha=(0,), mao_e=peito(-8, 24, -12, (-0.8, 0.2, 0.5), (0, -1, 0), (0.8, 0.1, -0.6)),
+                         mao_d=peito(8, 28, -16, (0.8, 0.2, 0.5), (0, -1, 0), (-0.8, 0.1, -0.6)))),
+    (0.44, "suave", dict(bacia=(0, -8, 91), tronco=(0, -20, 0), cabeca=(0, -34, 0), dedos=(0, 0.7, 0, 0.7), mao_e=peito(50, 4, -14, (0.8, 0.3, 0.5), (0.1, 0.98, 0.1), (0.3, -0.8, -0.5)),
+                         mao_d=peito(-50, 4, -14, (-0.8, 0.3, 0.5), (-0.1, 0.98, 0.1), (-0.3, -0.8, -0.5)))),
+    (0.50, "sai", dict(bacia=(0, 8, 87), tronco=(0, 16, 0), cabeca=(0, -16, 0), pe_e=chao(12, 26, 6), treme=(0.5,),
+                       mao_e=peito(44, -10, -30, (0.7, -0.4, -0.55), (0.1, 0.6, -0.8), (0.4, -0.8, -0.3)), mao_d=peito(-44, -10, -30, (-0.7, -0.4, -0.55), (-0.1, 0.6, -0.8), (-0.4, -0.8, -0.3)))),
+    (0.74, "chega", dict(bacia=(0, 9, 86), tronco=(0, 22, 0), cabeca=(0, -12, 0), treme=(0.8,))),
+    (1.00, "suave", {**PENADA, "treme": (0,)})], 0.06, 0.15)
+
+# ── 3. O Lobo-Raiz: a malha, os ossos e os movimentos ──────────────────────────────────────────────────────
+sys.path.insert(0, RAIZ + "Tools")
+import lobo
+
+DOS_TRAJES = open(RAIZ + "Tools/montar-trajes.py", encoding="utf-8").read()
+PERSONAGENS, FICHAS = "/Game/PunhosDeShaolin/Personagens", {"LoboRaiz": json.load(open(RAIZ + "Art/LoboRaiz/Traje/SK_LoboRaiz.json", encoding="utf-8"))}
+manny = carregar("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple")
+esqueleto = manny.get_editor_property("skeleton")
+exec("def instancia(" + DOS_TRAJES.split("def instancia(")[1].split("\n\n\n")[0])
+# A malha entra como a de todo mundo. Só a checagem dos eixos muda: a coluna dele deita 90 graus, e o giro de descanso já faz essa conta (lobo.descanso).
+exec(trecho("montar-trajes.py", "# ── 3. A malha", "# ── 5. O acabamento").replace("and a > 50}", "and a > 181}"))
+
+
+def de_lobo(m):
+    """O pelo, a raiz, o musgo e a pele: u do mapa é o tom daquela mecha e v vai da raiz dela à ponta. A mecha é uma lâmina sem grossura, vista dos
+    dois lados com a luz do corpo embaixo dela: por isso o avesso não vira a normal."""
+    me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+    canto = no(m, unreal.MaterialExpressionTextureCoordinate, -900, 0), ""
+
+    def valor(nome, padrao_, y):
+        return no(m, unreal.MaterialExpressionScalarParameter, -900, y, parameter_name=nome, default_value=padrao_), ""
+
+    def cor(nome, padrao_, y):
+        return no(m, unreal.MaterialExpressionVectorParameter, -900, y, parameter_name=nome, default_value=unreal.LinearColor(*padrao_, 1)), "RGB"
+    contorno = no(m, unreal.MaterialExpressionFresnel, -900, 700, exponent=5.0, base_reflect_fraction=0.0), ""
+    base_ = conta(m, "float k = saturate(UV.y * (0.35 + 0.65 * UV.x) + 0.12 * UV.x); return lerp(Raiz, Ponta, k) * (0.75 + 0.5 * UV.x);", TRES,
+                  {"UV": canto, "Raiz": cor("Raiz", (0.02, 0.02, 0.015), 100), "Ponta": cor("Ponta", (0.18, 0.15, 0.10), 300)}, 0)
+    luz = conta(m, "return Borda * Contorno + Luz;", TRES, {"Borda": cor("Borda", (0, 0, 0), 800), "Contorno": contorno, "Luz": cor("Luz", (0, 0, 0), 1000)}, 700)
+    sombra = conta(m, "return lerp(1.0, 0.45 + 0.55 * UV.y, Mecha);", UM, {"UV": canto, "Mecha": valor("Mecha", 0.0, 1200)}, 1200)       # o fundo do pelo é escuro
+    normal = conta(m, "return float3(0, 0, Parameters.TwoSidedSign);", TRES, {}, 1400)
+    for expr, saida in ((base_, "BASE_COLOR"), (luz, "EMISSIVE_COLOR"), (sombra, "AMBIENT_OCCLUSION"), (normal, "NORMAL"), (valor("Aspereza", 0.8, 1500)[0], "ROUGHNESS")):
+        if not me.connect_material_property(expr, "", getattr(unreal.MaterialProperty, "MP_" + saida)):
+            raise RuntimeError("não liguei %s do M_Lobo" % saida)
+
+
+m_lobo = material("M_Lobo", de_lobo, two_sided=True)
+BEIRA = (0.020, 0.050, 0.022)           # a luz fraca no contorno, para o vulto se ler à noite, como no clã
+DO_LOBO = {nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_lobo, numeros={"Aspereza": aspero, "Mecha": mecha}, cores={"Raiz": funda, "Ponta": clara, "Borda": borda, "Luz": luz})
+           for nome, funda, clara, aspero, mecha, borda, luz in (
+    ("Pele", (0.022, 0.018, 0.014), (0.045, 0.037, 0.028), 0.85, 0.0, BEIRA, (0, 0, 0)),
+    ("Pelo", (0.012, 0.010, 0.008), (0.185, 0.150, 0.105), 0.72, 1.0, BEIRA, (0, 0, 0)),
+    ("Raiz", (0.050, 0.028, 0.014), (0.170, 0.105, 0.055), 0.86, 0.0, BEIRA, (0, 0, 0)),
+    ("Musgo", (0.018, 0.034, 0.008), (0.110, 0.175, 0.036), 0.95, 1.0, BEIRA, (0, 0, 0)),
+    ("Osso", (0.30, 0.24, 0.15), (0.56, 0.49, 0.36), 0.42, 0.0, (0, 0, 0), (0, 0, 0)),
+    ("Escuro", (0.010, 0.009, 0.009), (0.016, 0.014, 0.014), 0.35, 0.0, (0, 0, 0), (0, 0, 0)),
+    ("Brilho", (0.02, 0.2, 0.03), (0.02, 0.2, 0.03), 0.4, 0.0, (0, 0, 0), (0.7, 9.0, 1.3)))}
+sk_lobo = fazer_a_malha("LoboRaiz", DO_LOBO)
+levar_as_juntas("LoboRaiz", sk_lobo)
+if not unreal.SkeletalMeshEditorSubsystem.regenerate_lod(sk_lobo, 4, True, False):
+    raise RuntimeError("não fiz os níveis de detalhe do SK_LoboRaiz")
+por_campos(sk_lobo, physics_asset=None, post_process_anim_blueprint=None)       # os do Manny são de quem anda em pé
+biblioteca.save_loaded_asset(sk_lobo)
+
+DESCANSO = {n: tuple(d["r"]) for n, d in FICHAS["LoboRaiz"]["esqueleto"].items()}
+# A bacia da animação é escrita na altura da do Manny: a Unreal a leva para a altura da de quem se mexe.
+DA_BACIA = 95.92 / math.sqrt(dot(lobo.JUNTAS["pelvis"], lobo.JUNTAS["pelvis"]))
+LUGAR = {n: lobo.gira(lobo.volta(DESCANSO[p]), lobo.soma(lobo.JUNTAS[n], lobo.JUNTAS[p], -1.0)) if p else (0.0, 0.0, 0.0) for n, p in lobo.PAIS.items()}
+
+
+def do_lobo(pose):
+    """A pose do lobo.py no formato do gravar. As patas de trás vão também nos ossos que o ajuste dos pés segue."""
+    bacia, giros = lobo.locais(pose, DESCANSO)
+    saida = {n: (LUGAR[n], r) for n, r in giros.items()}
+    saida["pelvis"] = (tuple(x * DA_BACIA for x in bacia), giros["pelvis"])
+    onde, virou = lobo.armar(pose)
+    for lado in "lr":
+        saida["ik_foot_" + lado] = (onde["foot_" + lado], vezes(virou["foot_" + lado], DESCANSO["foot_" + lado]))
+    return saida
+
+
+def gravar_o_lobo(nome):
+    dura = lobo.duracao(nome)
+    dura = max(1, round(dura * 30)) / 30.0
+    return gravar("A_LoboRaiz_" + nome, dura, lambda t: do_lobo(lobo.quadro(nome, t * lobo.duracao(nome))))
+
+
+prender_os_pes_do_manny, prender_os_pes = prender_os_pes, lambda pose: pose         # os dele já vêm no lugar
+DELE = {}
+for nome in lobo.CENAS:
+    segura = lobo.CENAS[nome][2]
+    DELE[nome] = montagem("AM_LoboRaiz_" + nome, gravar_o_lobo(nome), 0.04, 0.10, segura)
+# duas voltas do cambaleio: o tonto dura 3 s (Data) e o jogo não repete a montagem
+DELE["Tonto"] = montagem("AM_LoboRaiz_Tonto", gravar("A_LoboRaiz_Tonto", 3.2, lambda t: do_lobo(lobo.quadro("Tonto", t * 3.2))), 0.15, 0.15, True)
+PASSOS = {}
+
+
+def com_o_lobo(origem):
+    """A animação do lobo que faz o papel desta do Manny no cérebro de animação."""
+    chamado = origem.get_name()
+    nome = "Parado" if "Idle" in chamado else "Andar" if "Walk" in chamado else "Correr" if "Run" in chamado or "Jog" in chamado else "NoAr" if "Jump" in chamado or "Fall" in chamado else "Parado"
+    if nome not in PASSOS:
+        PASSOS[nome] = por_campos(gravar_o_lobo(nome), loop=True)
+        biblioteca.save_loaded_asset(PASSOS[nome])
+    return PASSOS[nome]
+
+
+ANDAR_DE = trecho("montar-pc09.py", "# ── 6. Andar, correr e pular com o bastão", "# ── 7. O vento")
+exec(ANDAR_DE.split("andar_do_manny = ", 1)[0].split("def com_o_bastao")[0] + "andar_do_manny = " + ANDAR_DE.split("andar_do_manny = ", 1)[1]
+     .replace("_Shen", "_LoboRaiz").replace("abp_shen", "abp_lobo").replace("com_o_bastao", "com_o_lobo"))
+prender_os_pes = prender_os_pes_do_manny
+if set(PASSOS) != {"Parado", "Andar", "Correr", "NoAr"}:
+    raise RuntimeError("o cérebro de animação do Manny mudou: o lobo ficou só com %s" % sorted(PASSOS))
+# O Guarda anda como o Shen, com a lança no porte.
+exec(ANDAR_DE.replace("_Shen", "_GuardaDaTorre").replace("abp_shen", "abp_guarda"))
+
+# ── 4. A alma: o corpo de fumaça azul e a voz que voa ────────────────────────────────────────────────────────
+exec(trecho("montar-pc09.py", "# ── 7. O vento e a poeira do bastão", "m_rastro = material("))      # RAJADA, ADITIVO e o ruído
+exec("class Fita" + DO_09.split("class Fita")[1].split("# Presa na mão")[0])
+exec("class Luz" + DO_12.split("class Luz")[1].split("# A brasa por dentro")[0])                # e APAGA, a curva do clarão que morre
+exec("def em_outra_cor(" + do_82.split("def em_outra_cor(")[1].split("\n\n\n")[0])
+exec("def do_lugar(" + do_13.split("def do_lugar(")[1].split("\n\n\n")[0])
+exec(em_outra_cor(trecho("montar-pc07.py", "# ── 3. A fumaça", "ADITIVO = dict("), ("float3(0.022, 0.008, 0.042)", "float3(0.008, 0.030, 0.075)"),
+                  ("float3(0.018, 0.014, 0.024)", "float3(0.010, 0.016, 0.028)"), ("float3(0.15, 0.12, 0.18)", "float3(0.085, 0.135, 0.200)")))
+m_fumaca = material("M_Alma_Fumaca", de_nuvem, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_SURFACE)
+m_brasa = carregar(EFEITOS + "/M_Sopro_Brasa")          # a Luz nasce de uma partícula, e ela pede um material
+m_centelha = material("M_Alma_Centelha", de_luz("float m = saturate(1 - length(UV * 2 - 1)); return float3(0.25, 0.62, 1) * m * m * 12 * (1 - Idade * Idade) * Forca;", 3.0), **ADITIVO)
+# A voz: um arco fino de luz que treme, sem miolo.
+m_voz = material("M_Alma_Voz", de_luz("""
+float2 p = UV * 2 - 1;
+float r = length(p), treme = 0.05 * sin(atan2(p.y, p.x) * 9 + Idade * 26 + Sorte * 6.28);
+float aro = exp(-pow((r - 0.74 + treme) * 15, 2)) + 0.45 * exp(-pow((r - 0.50 - treme) * 13, 2));
+return (float3(0.10, 0.42, 1) * aro * 3.4 + float3(0.65, 0.9, 1) * pow(aro, 5) * 3) * (1 - Idade) * smoothstep(0.0, 0.15, Idade) * Forca;
+""", 3.0), **ADITIVO)
+exec("VULTO = " + do_13.split("VULTO = ")[1].split("\n\n\n")[0])
+exec(em_outra_cor("def de_sombra_viva(" + do_13.split("def de_sombra_viva(")[1].split("\n\n\n")[0], ("float3(0.05, 0.55, 0.14)", "float3(0.07, 0.36, 1.0)"),
+                  ("float3(0.006, 0.010, 0.007)", "float3(0.030, 0.050, 0.085)"), ("fio * 1.5 + 0.18", "fio * 1.5 + 0.30")))
+m_alma = material("M_CorpoDeAlma", de_sombra_viva, blend_mode=unreal.BlendMode.BLEND_MASKED, two_sided=True, opacity_mask_clip_value=0.33)
+
+
+def de_olho_aceso(m):
+    me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+    me.connect_material_property(conta(m, "return float3(0.45, 0.80, 1) * (11 + 3 * sin(Tempo * 5.3) * sin(Tempo * 3.1));", TRES, {"Tempo": (no(m, unreal.MaterialExpressionTime, -700, 0), "")}, 0), "",
+                                 unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+
+
+m_olho_da_alma = material("M_Alma_Olhos", de_olho_aceso, shading_model=unreal.MaterialShadingModel.MSM_UNLIT)
+
+s = sistema("NS_CorpoDeAlma")
+Emissor(s, "Fumaca", "Fountain", m_fumaca).por("SpawnRate", SpawnRate=26.0).corpo(
+    (0.7, 1.5), (30.0, 66.0), 34.0, (0.0, 30.0), peso=60.0, freio=1.0, cresce=(0.7, 1.7), forca=0.55)
+Emissor(s, "Centelhas", "Fountain", m_centelha).por("SpawnRate", SpawnRate=10.0).corpo((0.7, 1.6), (1.0, 2.2), 44.0, (5.0, 40.0), peso=80.0, freio=1.0)
+ns_corpo_de_alma = fechar(s)
+s = sistema("NS_AlmaFerida")
+Emissor(s, "Fumaca", "OmnidirectionalBurst", m_fumaca).por(RAJADA, Spawn_Count=9).corpo((0.35, 0.8), (26.0, 58.0), 10.0, (60.0, 300.0), peso=50.0, freio=3.0, cresce=(0.7, 1.9), forca=0.8)
+Emissor(s, "Centelhas", "OmnidirectionalBurst", m_centelha).por(RAJADA, Spawn_Count=22).corpo((0.25, 0.7), (1.2, 2.8), 6.0, (120.0, 520.0), peso=120.0, freio=2.0)
+ns_alma_ferida = fechar(s)
+s = sistema("NS_AlmaSome")
+Emissor(s, "Fumaca", "OmnidirectionalBurst", m_fumaca).por(RAJADA, Spawn_Count=30).corpo((0.5, 1.2), (60.0, 120.0), 40.0, (40.0, 260.0), peso=70.0, freio=2.6, cresce=(0.8, 1.8), forca=1.0)
+Emissor(s, "Centelhas", "OmnidirectionalBurst", m_centelha).por(RAJADA, Spawn_Count=40).corpo((0.4, 1.1), (1.2, 3.0), 45.0, (40.0, 260.0), peso=160.0, freio=1.6)
+ns_alma_some = fechar(s)
+# Três aros por vez, cada um maior que o outro, e a fumaça que eles arrastam.
+s = sistema("NS_Lamento")
+Emissor(s, "Voz", "Fountain", m_voz).por("SpawnRate", SpawnRate=16.0).corpo((0.35, 0.45), (70.0, 90.0), 1.0, (0.0, 5.0), cresce=(0.6, 1.7), forca=1.0)
+Emissor(s, "Fumaca", "Fountain", m_fumaca).por("SpawnRate", SpawnRate=34.0).corpo((0.4, 0.9), (24.0, 46.0), 14.0, (0.0, 40.0), peso=30.0, cresce=(0.8, 1.7), forca=0.55)
+Emissor(s, "Centelhas", "Fountain", m_centelha).por("SpawnRate", SpawnRate=45.0).corpo((0.3, 0.8), (1.0, 2.4), 20.0, (10.0, 90.0), peso=40.0, freio=1.0)
+ns_lamento = fechar(s)
+s = sistema("NS_LamentoAcerta")
+Emissor(s, "Voz", "OmnidirectionalBurst", m_voz).por(RAJADA, Spawn_Count=2).corpo((0.28, 0.40), (150.0, 210.0), 2.0, (0.0, 4.0), cresce=(0.4, 1.5), forca=1.3)
+Emissor(s, "Fumaca", "OmnidirectionalBurst", m_fumaca).por(RAJADA, Spawn_Count=12).corpo((0.35, 0.8), (30.0, 60.0), 10.0, (80.0, 320.0), peso=40.0, freio=3.0, cresce=(0.8, 1.8), forca=0.7)
+Emissor(s, "Centelhas", "OmnidirectionalBurst", m_centelha).por(RAJADA, Spawn_Count=30).corpo((0.25, 0.7), (1.2, 3.0), 6.0, (160.0, 620.0), freio=2.0)
+Luz(s, "Luz", 0.24, 420.0, 320.0, APAGA)
+ns_lamento_acerta = fechar(s)
+bp_lamento, padrao = blueprint("BP_Lamento", EFEITOS, unreal.PDSProjetil)
+padrao.get_editor_property("esfera").set_editor_property("sphere_radius", 40.0)
+padrao.get_editor_property("efeito").set_editor_property("asset", ns_lamento)
+por_campos(padrao.get_editor_property("luz"), light_color=unreal.Color(r=90, g=165, b=255, a=255), attenuation_radius=600.0)
+por_campos(padrao, intensidade_da_luz=5000.0, tremeluzir=0.3, efeito_de_impacto=ns_lamento_acerta, som_de_disparo=SOM["S_Lamento"], som_de_impacto=SOM["S_Lamento_Acerta"])
+guardar(bp_lamento)
+
+# ── 5. Cada efeito e cada som na sua hora ────────────────────────────────────────────────────────────────────
+for nome in ("avisos", "soa"):
+    exec("def %s(" % nome + DO_09.split("def %s(" % nome)[1].split("\n\n\n")[0])
+exec("def toca(" + DO_12.split("def toca(")[1].split("\n\n\n")[0])
+GIRO = levar(((0, 0, 1), (1, 0, 0), (0, 1, 0)), (NA_MAO, ATRAVES, cruz(NA_MAO, ATRAVES)))
+ns_rastro = carregar(EFEITOS + "/NS_RastroDoBastao")
+
+
+def da_ponta(de, ate):
+    """O fio que a ponta da lança deixa no ar."""
+    return (de, ate - de, ns_rastro, dict(socket_name="hand_r", location_offset=unreal.Vector(*mais(NO_PUNHO, NA_MAO, 150.0)), rotation_offset=unreal.Quat(*GIRO).rotator()))
+
+
+avisos(estocada, da_ponta(0.13, 0.30), toca("S_Bastao_Vento", 0.13, 0.9), toca("S_Folego_Solta", 0.18, 0.6))
+avisos(varrida, da_ponta(0.15, 0.44), toca("S_Bastao_Vento", 0.16, 1.0), toca("S_Bastao_Vento", 0.30, 0.8), toca("S_Pano_2", 0.12, 0.6))
+avisos(carga, da_ponta(0.17, 0.45), toca("S_Bastao_Vento", 0.18, 1.0), toca("S_Folego_Solta", 0.22, 0.8), toca("S_Passo_1", 0.20, 0.8))
+avisos(toque, toca("S_Pano_1", 0.04, 0.5), toca("S_Folego_Solta", 0.16, 0.5))
+avisos(lamento, toca("S_Pano_1", 0.05, 0.5))           # a voz é a do projétil (SomDeDisparo)
+avisos(DELE["Mordida"], toca("S_Lobo_Rosna", 0.0, 0.7), toca("S_Lobo_Morde", 0.12, 0.9))
+avisos(DELE["Salto"], toca("S_Lobo_Salta", 0.06, 1.0), toca("S_Lobo_Morde", 0.42, 0.7))
+avisos(DELE["Atingido"], toca("S_Lobo_Gane", 0.02, 0.7))
+avisos(DELE["Morto"], toca("S_Lobo_Gane", 0.02, 1.0), toca("S_Corpo_Cai", 0.56, 0.8))
+
+# ── 6. Os três ───────────────────────────────────────────────────────────────────────────────────────────────
+E = unreal.PDSEstado
+exec("def escala_de(" + do_13.split("def escala_de(")[1].split("\n\n\n")[0])
+da_sombra = unreal.get_default_object(carregar(LUTADORES + "/BP_Sombra").generated_class()).get_editor_property("combate")
+
+
+def poses(**de):
+    return {getattr(E, estado): por_campos(unreal.PDSPose(), montagem=m) for estado, m in de.items()}
+
+
+bp_guarda, padrao = blueprint("BP_GuardaDaTorre", LUTADORES, unreal.PDSInimigo)
+corpo_de_manny(padrao, None, escala_de("guardaDaTorre"))
+por_campos(padrao.get_editor_property("mesh"), skeletal_mesh_asset=carregar(SK["GuardaDaTorre"]), override_materials=[], anim_class=abp_guarda.generated_class())
+por_campos(padrao, id_do_lutador="guardaDaTorre")
+por_campos(padrao.get_editor_property("combate"), montagens={"soco1": estocada, "soco2": varrida, "investida": carga}, montagem_atingido=atingido, montagem_bloqueio=bloqueio,
+           montagem_finalizado=finalizado, montagens_ao_ser_finalizado=da_sombra.get_editor_property("montagens_ao_ser_finalizado"),
+           poses=poses(AGARRADO=agarrado, ARREMESSADO=no_ar_, LANCADO=no_ar_, CAIDO=caido, MORTO=caido, LEVANTANDO=levantando, TONTO=tonto_, DEFENDENDO=defesa))
+dar_som(padrao)
+unreal.BlueprintEditorLibrary.compile_blueprint(bp_guarda)
+da_lanca = [tinta(n, *cores, pasta=EFEITOS) for n, cores in (
+    ("MI_LancaHaste", ((0.055, 0.020, 0.012), (0.30, 0.14, 0.07), 0.38)), ("MI_LancaBronze", ((0.42, 0.27, 0.11), (0.0, 0.0, 0.0), 0.40, 1.0)),
+    ("MI_LancaAco", ((0.52, 0.53, 0.55), (0.0, 0.0, 0.0), 0.22, 1.0)), ("MI_LancaCrina", ((0.34, 0.012, 0.010), (0.5, 0.05, 0.03), 0.75)))]
+por_campos(vestir(bp_guarda, "Lanca", sm_lanca, "hand_r", "hand_r", da_lanca), relative_location=unreal.Vector(*NO_PUNHO), relative_rotation=unreal.Quat(*GIRO).rotator())
+guardar(bp_guarda)
+
+bp_alma, padrao = blueprint("BP_AlmaPresa", LUTADORES, unreal.PDSInimigo)
+corpo_de_manny(padrao, None, escala_de("almaPresa"))
+sk_alma = carregar(SK["AlmaPresa"])
+# tudo vira fumaça, menos os olhos e o ferro dos grilhões, que a prende
+de_fumaca = [{"Brilho": m_olho_da_alma, "Laminas": m.get_editor_property("material_interface")}.get(str(m.get_editor_property("material_slot_name")), m_alma) for m in sk_alma.get_editor_property("materials")]
+por_campos(padrao.get_editor_property("mesh"), skeletal_mesh_asset=sk_alma, override_materials=de_fumaca, anim_class=carregar(MANNY + "/Unarmed/ABP_Unarmed").generated_class())
+por_campos(padrao, id_do_lutador="almaPresa", efeito_de_sumir=ns_alma_some, som_de_sumir=SOM["S_Alma_Some"])
+por_campos(padrao.get_editor_property("combate"), montagens={"soco1": toque, "lamento": lamento}, projeteis={"lamento": bp_lamento.generated_class()}, osso_do_projetil="head",
+           **{c: da_sombra.get_editor_property(c) for c in ("montagem_atingido", "montagem_bloqueio", "montagem_finalizado", "poses", "montagens_ao_ser_finalizado")})
+por_campos(padrao.get_editor_property("sangue"), tipo_de_corpo=unreal.PDSCorpo.SOMBRA, efeito_da_fumaca=ns_alma_ferida)
+dar_som(padrao)
+unreal.BlueprintEditorLibrary.compile_blueprint(bp_alma)
+
+
+def fumaca_no_corpo(bp):
+    """A fumaça que sobe dela o tempo todo, presa no peito."""
+    corpo_ = None
+    for alca in subobjetos.k2_gather_subobject_data_for_blueprint(bp):
+        dados = F.get_data(alca)
+        if str(F.get_variable_name(dados)) == "Fumaca":
+            return F.get_associated_object(dados)
+        if isinstance(F.get_associated_object(dados), unreal.SkeletalMeshComponent):
+            corpo_ = alca
+    alca, erro = subobjetos.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=corpo_, new_class=unreal.NiagaraComponent.static_class(), blueprint_context=bp))
+    if not erro.is_empty():
+        raise RuntimeError("não pus a fumaça na alma: %s" % erro)
+    subobjetos.rename_subobject(alca, unreal.Text("Fumaca"))
+    return F.get_associated_object(F.get_data(alca))
+
+
+por_campos(fumaca_no_corpo(bp_alma), asset=ns_corpo_de_alma, relative_location=unreal.Vector(0, 0, 105))
+guardar(bp_alma)
+
+bp_lobo, padrao = blueprint("BP_LoboRaiz", LUTADORES, unreal.PDSInimigo)
+corpo_de_manny(padrao, None, escala_de("loboRaiz"))
+por_campos(padrao.get_editor_property("mesh"), skeletal_mesh_asset=sk_lobo, override_materials=[], anim_class=abp_lobo.generated_class())
+por_campos(padrao, id_do_lutador="loboRaiz")
+por_campos(padrao.get_editor_property("combate"), montagens={"soco1": DELE["Mordida"], "investida": DELE["Salto"]}, montagem_atingido=DELE["Atingido"], montagem_finalizado=DELE["Morto"],
+           montagens_ao_ser_finalizado={},
+           poses=poses(AGARRADO=DELE["Agarrado"], ARREMESSADO=DELE["Lancado"], LANCADO=DELE["Lancado"], CAIDO=DELE["Caido"], MORTO=DELE["Morto"], LEVANTANDO=DELE["Levantar"], TONTO=DELE["Tonto"]))
+dar_som(padrao)
+guardar(bp_lobo)
+
+# O corte e o sangue de quem é de carne (montar-pc11.py).
+PARTES = "/Game/PunhosDeShaolin/Partes"
+DO_CLA = ("GuardaDaTorre", "LoboRaiz")
+m_carne, m_osso, m_respingo, m_poca, ns_jato, ns_toco, ns_queima, ns_pingo = (carregar(EFEITOS + "/" + n) for n in (
+    "M_Carne", "M_Osso", "M_Sangue_Respingo", "M_Sangue_Poca", "NS_Sangue_Jato", "NS_Sangue_Toco", "NS_Queima", "NS_Sangue_Pingo"))
+exec(trecho("montar-pc11.py", "# ── 3. As partes", "unreal.log(").replace('(*DO_CLA, "Long", "Shen")', "DO_CLA"))
+
+# ── 7. Quem os chama ─────────────────────────────────────────────────────────────────────────────────────────
+# As fases 2 a 4 ainda não têm mapa (PC-90 em diante): por enquanto, quem os conhece é o diretor do Pátio.
+mundo = unreal.EditorLoadingAndSavingUtils.load_map(MAPAS + "/L_Fase1_Patio")
+diretor = unreal.GameplayStatics.get_actor_of_class(mundo, unreal.PDSDiretorDaFase)
+diretor.set_editor_property("inimigos", {**{str(k): v for k, v in diretor.get_editor_property("inimigos").items()}, "loboRaiz": bp_lobo.generated_class(),
+                                         "almaPresa": bp_alma.generated_class(), "guardaDaTorre": bp_guarda.generated_class()})
+if not unreal.EditorLoadingAndSavingUtils.save_map(mundo, MAPAS + "/L_Fase1_Patio"):
+    raise RuntimeError("não consegui salvar o L_Fase1_Patio")
+unreal.log_warning("[PC-15] montados o Lobo-Raiz (%d movimentos), a Alma Presa e o Guarda da Torre." % (len(DELE) + len(PASSOS)))
