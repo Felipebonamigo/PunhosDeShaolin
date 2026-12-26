@@ -80,6 +80,22 @@ FDecisaoIa Pausar(const FPerfilIa& Perfil, FCerebroIa& Cerebro, FAleatorio& Rng)
 }
 } // namespace
 
+int EscolherQuemAtacar(const std::vector<FMongeNaMira>& Monges)
+{
+    int Melhor = -1;
+    float MenorConta = 0;
+    for (size_t I = 0; I < Monges.size(); ++I)
+    {
+        const float Conta = Monges[I].Distancia + AfastaPorQuemJaMira * static_cast<float>(Monges[I].JaMiram);
+        if (Melhor < 0 || Conta < MenorConta)
+        {
+            Melhor = static_cast<int>(I);
+            MenorConta = Conta;
+        }
+    }
+    return Melhor;
+}
+
 float ChanceDeDefenderNoGolpe(float DefendePorQuadro)
 {
     const float NaoDefendeNoQuadro = 1.f - std::clamp(DefendePorQuadro, 0.f, 1.f);

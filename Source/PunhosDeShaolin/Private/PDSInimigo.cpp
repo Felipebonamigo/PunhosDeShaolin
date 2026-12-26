@@ -1040,8 +1040,9 @@ void APDSInimigo::SerProvocado(AActor* Provocador)
 
 AActor* APDSInimigo::ProcurarAlvo() const
 {
-    AActor* Melhor = nullptr;
-    float MelhorDistancia = TNumericLimits<float>::Max();
+    // O mais perto, descontando quem já está com inimigos em cima (regra do núcleo): com vários monges, o bando se divide.
+    TArray<APawn*> Candidatos;
+    std::vector<PDS::Regras::FMongeNaMira> Monges;
     for (TActorIterator<APawn> It(GetWorld()); It; ++It)
     {
         APawn* Candidato = *It;
@@ -1050,14 +1051,21 @@ AActor* APDSInimigo::ProcurarAlvo() const
         {
             continue;
         }
-        const float Distancia = static_cast<float>(FVector::DistSquared2D(Candidato->GetActorLocation(), GetActorLocation()));
-        if (Distancia < MelhorDistancia)
+        PDS::Regras::FMongeNaMira Monge;
+        Monge.Distancia = static_cast<float>(FVector::Dist2D(Candidato->GetActorLocation(), GetActorLocation()));
+        Candidatos.Add(Candidato);
+        Monges.push_back(Monge);
+    }
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        const int32 Mirado = *It != this && It->Combate && It->Combate->EstaVivo() ? Candidatos.IndexOfByKey(It->Alvo.Get()) : INDEX_NONE;
+        if (Mirado != INDEX_NONE)
         {
-            MelhorDistancia = Distancia;
-            Melhor = Candidato;
+            ++Monges[Mirado].JaMiram;
         }
     }
-    return Melhor;
+    const int32 Escolhido = PDS::Regras::EscolherQuemAtacar(Monges);
+    return Escolhido >= 0 ? Candidatos[Escolhido] : nullptr;
 }
 
 FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* CombateDoAlvo, float DeltaSeconds)

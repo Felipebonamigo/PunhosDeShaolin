@@ -446,8 +446,33 @@ void TabelaDeLutadores()
     }
 }
 
+void DividirOsMonges()
+{
+    CasoAtual = "os inimigos dividem a atenção";
+    CONFERIR(EscolherQuemAtacar({}) == -1);
+    // Um monge só: é ele, com quantos já estiverem em cima.
+    CONFERIR(EscolherQuemAtacar({ { 900.f, 7 } }) == 0);
+    // Ninguém mirado: o mais perto.
+    CONFERIR(EscolherQuemAtacar({ { 900.f, 0 }, { 500.f, 0 } }) == 1);
+    // Cada um que já mira afasta o monge um tanto; empate fica com o primeiro.
+    CONFERIR(EscolherQuemAtacar({ { 900.f, 0 }, { 600.f, 1 } }) == 0);
+    CONFERIR(EscolherQuemAtacar({ { 1100.f, 0 }, { 600.f, 1 } }) == 1);
+    CONFERIR(EscolherQuemAtacar({ { 700.f, 1 }, { 700.f, 1 } }) == 0);
+    // Cinco que vêm do mesmo lado, contra quatro monges em fila: pelo menos três são atacados.
+    const float Longe[4] = { 600.f, 1140.f, 1300.f, 1700.f };
+    int Miram[4] = { 0, 0, 0, 0 };
+    for (int I = 0; I < 5; ++I)
+    {
+        std::vector<FMongeNaMira> Monges;
+        for (int J = 0; J < 4; ++J) Monges.push_back({ Longe[J], Miram[J] });
+        ++Miram[EscolherQuemAtacar(Monges)];
+    }
+    CONFERIR((Miram[0] > 0) + (Miram[1] > 0) + (Miram[2] > 0) + (Miram[3] > 0) >= 3);
+}
+
 void Ia()
 {
+    DividirOsMonges();
     CasoAtual = "IA do inimigo";
     const FTabelas T = LerTabelas();
     const FLutador* Sombra = AcharLutador(T.Lutadores, "sombra");

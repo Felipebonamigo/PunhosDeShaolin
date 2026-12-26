@@ -98,6 +98,7 @@ def lado_a_lado():
     conferir("cada painel na sua cor", len(set(cores)) == 4, cores)
     yield from quadros(1.0)
     foto("partida")
+    yield from quadros(0.3)     # a foto sai um pouco depois do pedido
 
 
 def onda_maior():
@@ -135,11 +136,13 @@ def camera_do_grupo():
     yield from quadros(2.5)
     conferir("juntos, a câmera fica perto", 880 < longe_da_camera() < 960, round(longe_da_camera()))
     foto("juntos")
+    yield from quadros(0.3)     # a foto sai um pouco depois do pedido
     por_em((1420, 0), (1900, 0), (2350, 0), (2800, 0))
     yield from quadros(2.5)
     conferir("espalhados, ela se afasta", 1480 < longe_da_camera() < 1650, round(longe_da_camera()))
     conferir("e todos cabem na tela", not fora_da_tela(corpos()), fora_da_tela(corpos()))
     foto("espalhados")
+    yield from quadros(0.3)     # a foto sai um pouco depois do pedido
     por_em(*juntos)
     yield from quadros(2.5)
     conferir("juntos de novo, ela volta", 880 < longe_da_camera() < 960, round(longe_da_camera()))
@@ -156,15 +159,16 @@ def ninguem_foge():
 
 
 def quem_cai_volta():
-    """O terceiro cai longe dos outros e volta perto de onde caiu."""
+    """O terceiro cai longe dos outros e volta junto deles."""
     c = corpo(2)
     por_em((1500, 0), (1600, 0), (2500, 0), (1700, 0))
     yield from quadros(0.3)
     e["long"] = c
     yield from morrer()
-    e["long"], caiu = corpo(0), onde(c).x
+    e["long"] = corpo(0)
     yield from ate(lambda: combate(c).esta_vivo(), 4.0)
-    conferir("volta perto de onde caiu", combate(c).esta_vivo() and abs(onde(c).x - caiu) < 300, (round(caiu), round(onde(c).x)))
+    meio = sum(onde(x).x for x in corpos() if x != c) / 3
+    conferir("volta perto do grupo, que pode ter andado", combate(c).esta_vivo() and abs(onde(c).x - meio) < 300, (round(meio), round(onde(c).x)))
     conferir("com uma vida a menos, só ele", [e["diretor"].get_vidas(x) for x in corpos()] == [3, 3, 2, 3], [e["diretor"].get_vidas(x) for x in corpos()])
 
 
@@ -178,7 +182,9 @@ def chega(jogador, quem):
     if not c:
         raise RuntimeError("o Start do jogador %d não o pôs na luta" % (jogador + 1))
     conferir("com Start, o jogador %d entra de %s" % (jogador + 1, quem), quem_e(jogador) == quem, quem_e(jogador))
-    conferir("perto do grupo e intocável", distancia(c, e["long"]) < 300 and combate(c).esta_intocavel(), (round(distancia(c, e["long"])), combate(c).esta_intocavel()))
+    outros = [x for x in corpos() if x != c]
+    meio = sum(onde(x).x for x in outros) / len(outros)
+    conferir("perto do grupo e intocável", abs(onde(c).x - meio) < 300 and combate(c).esta_intocavel(), (round(onde(c).x - meio), combate(c).esta_intocavel()))
     foto("entrou_%d" % (jogador + 1))
     yield from quadros(0.8)
     conferir("o convite dele some e o painel aparece", jogador not in convidados() and painel(jogador).get_editor_property("faixa").get_visibility() == VISTO, convidados())

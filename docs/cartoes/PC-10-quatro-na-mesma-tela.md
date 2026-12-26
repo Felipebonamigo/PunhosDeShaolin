@@ -17,7 +17,7 @@ entrando com Start no meio da luta.
   - A distância conta com o campo de visão de 55° (`CampoDeVisaoDaCamera`, o mesmo que a ponte põe na câmera): a
     câmera recua até o mais de fora caber com 1 m de margem, e espalhados ela deixa de olhar adiante. Assim o grupo
     mais espalhado que a separação deixa cabe a 16 m, e na arena quem foi até a parede cabe. Os trechos de câmera não
-    aproximam além disso. Quem renasce volta perto de onde caiu (sem passar dos limites do grupo).
+    aproximam além disso. Quem renasce volta perto de quem está de pé (sozinho, onde caiu).
   - Escolha para até 4: cada um entra com o próprio botão, já no monge seguinte ao do jogador de número menor mais
     próximo que está dentro (todos em ordem: Long, Shen, Long, Shen); vários podem ser o mesmo monge; Voltar é de
     cada um. No menu, a instância ouve cada aparelho (ver o PC-09): ninguém precisa de controle de jogador lá.

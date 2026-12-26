@@ -132,6 +132,9 @@ public:
     virtual bool PlayerCanRestart_Implementation(APlayerController* Jogador) override;
     // Um PlayerStart por jogador (Player Start Tag 1 a 4): os 4 não nascem um dentro do outro. Sem eles, o de sempre.
     virtual AActor* ChoosePlayerStart_Implementation(AController* Jogador) override;
+    // A engine guarda o ponto escolhido no Login, antes de o controle saber de que jogador é (o SetPlayer vem depois), e
+    // ali ele sai sorteado. Aqui a escolha se refaz a cada nascimento, já com o jogador certo.
+    virtual bool ShouldSpawnAtStartSpot(AController* Jogador) override { return false; }
 
 private:
     void Executar(PDS::Regras::EAcaoDaPausa Acao);

@@ -90,6 +90,19 @@ constexpr float InvestidaMax = 900.f;
 constexpr float AtiradorPertoDemais = 150.f;    // atirador encurralado dá um soco
 constexpr float ChanceDeTrocarDeLado = 0.3f;
 
+// Um monge de pé, visto por um inimigo que escolhe a quem atacar.
+struct FMongeNaMira
+{
+    float Distancia = 0;        // cm, no chão
+    int JaMiram = 0;            // quantos inimigos vivos já estão atrás dele
+};
+// Cada inimigo que já mira um monge o deixa este tanto mais "longe" para o próximo: o bando se divide entre os monges,
+// mas ninguém atravessa a arena para isso.
+constexpr float AfastaPorQuemJaMira = 400.f;
+
+// O índice do monge a atacar (o mais perto, com o desconto de quem já está cercado); -1 sem nenhum.
+int EscolherQuemAtacar(const std::vector<FMongeNaMira>& Monges);
+
 // A chance de defender um golpe, dada a chance por quadro do protótipo (IaDefende 0,15 dá uns 39%).
 float ChanceDeDefenderNoGolpe(float DefendePorQuadro);
 
