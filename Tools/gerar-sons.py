@@ -46,6 +46,7 @@
 #   S_Lamento           a voz da Alma Presa: três ais que descem juntos, sem palavra
 #   S_Lamento_Acerta    o lamento em quem está no caminho: o sopro gelado e um sino abafado
 #   S_Alma_Some         a alma se desfazendo: o ar puxado para dentro e as correntes caindo
+#   S_Gongo             o gongo do altar, na compra de uma melhoria: macio, e floresce depois da pancada
 #   S_Sino              o sino do templo na badalada: grave e longo
 #   S_Estacas           o bambu cortado que racha com o corpo em cima
 #   S_Raizes            as raízes saindo da terra e apertando o pé
@@ -722,6 +723,16 @@ def sino_do_templo():
     return junta((malho, 0), (vezes(faixa(ruido(0.06, 500), lambda t: 1500, 1.8), batida(0.0008, 0.012), 0.7), 0), (notas, 0.002))
 
 
+def gongo_do_altar():
+    # Bronze chato: a pancada macia, e as notas de cima que só florescem depois dela, desafinadas entre si.
+    maceta = tom(0.3, lambda t: 58 + 50 * math.exp(-t / 0.03), batida(0.004, 0.10))
+    fundo = sino(3.6, ((82, 0.80, 1.4), (83.1, 0.60, 1.5), (131, 0.45, 1.1), (174, 0.38, 0.9)))
+    alto = sino(3.0, ((263, 0.30, 0.8), (347, 0.26, 0.7), (351, 0.22, 0.7), (478, 0.20, 0.55), (611, 0.16, 0.45), (823, 0.11, 0.35), (1090, 0.07, 0.28)))
+    flor = [a * min(1.0, i / TAXA / 0.16) for i, a in enumerate(alto)]
+    chiado = vezes(faixa(ruido(1.6, 905), lambda t: 3200 - 900 * t, 0.8), lambda t: min(1.0, t / 0.12) * math.exp(-t / 0.45), 0.30)
+    return junta((maceta, 0), (fundo, 0.002), (flor, 0.01), (chiado, 0.02))
+
+
 def bambu_racha():
     r, y = random.Random(510), [(tom(0.25, lambda t: 58 + 80 * math.exp(-t / 0.02), batida(0.002, 0.06)), 0), (molhado(0.35, 511, 16, 0.6), 0.02)]
     for k in range(7):                                # as varas estalam, uma atrás da outra, ocas
@@ -901,6 +912,7 @@ gravar("S_Lamento", lamento, 0.65, 60.0)
 gravar("S_Lamento_Acerta", lamento_acerta, 0.75)
 gravar("S_Alma_Some", alma_some, 0.6, 60.0)
 gravar("S_Sino", sino_do_templo, 0.85)
+gravar("S_Gongo", gongo_do_altar, 0.75)
 gravar("S_Estacas", bambu_racha, 0.85)
 gravar("S_Raizes", raiz_prende, 0.7)
 gravar("S_Espetos", espeto_fura, 0.85)
