@@ -1,10 +1,11 @@
 # História longa: cinco monges, oito fases, oito chefes
 
-Proposta de 26/12/2026, para o Felipe aprovar. Pedidos dele no mesmo dia: "queremos uma história longa, crie a história, as fases, os
+**Aprovada pelo Felipe em 26/12/2026** ("Aprovo os dois": a história longa e o caminho contínuo), depois de ver a prova do PC-99. Pedidos dele no mesmo dia: "queremos uma história longa, crie a história, as fases, os
 bosses" e "separar por um de fogo, um de ar, um de água/gelo, um de terra/pedra, um outra coisa, cada um com sua árvore de evolução".
 
-Enquanto não for aprovada, vale o `docs/roteiro.md` (4 capítulos, Long e Shen). As quatro fases e os quatro chefes que já existem
-ficam: a história nova cresce no meio deles. Nada aqui foi implementado.
+A história, cena a cena, está em `docs/roteiro.md`. Este documento guarda o detalhe do elenco, dos chefes novos, da árvore de evolução e
+dos puzzles. As quatro fases e os quatro chefes que já existem ficam: a história nova cresce no meio deles. No jogo, por enquanto, só
+existem as quatro fases antigas, com a numeração antiga (a tabela de números está no fim do roteiro).
 
 ## 1. O elenco
 
@@ -186,12 +187,12 @@ O gênero já tem ninjas de gelo, deuses do raio e domadores de elementos. Para 
 - **Muda dado que já existe:** número das fases (a Cisterna vai de 3 para 6, a Torre de 4 para 8), de 3 para 7 santuários, a fase que libera
   cada poder, e o "Dois monges" do `CLAUDE.md` e da bíblia.
 
-**Ordem que proponho:** primeiro fechar as quatro fases que já existem, com Long e Shen. Depois **Lian e a Vila do Rio Parado**, juntas e
+**Ordem aprovada:** primeiro fechar as quatro fases que já existem, com Long e Shen. Depois **Lian e a Vila do Rio Parado**, juntas e
 até o fim, para medir quanto custa de verdade um monge com a sua fase. Só então Yun, Jin e o Templo do Avesso.
 
 ## 9. Um caminho só, com puzzles
 Pedido do Felipe em 26/12/2026: "fazer uma tela contínua de luta que vai passando por lugares diferentes na história, que tenha alguns
-puzzles para fazer". **Dá para fazer.** Nada disto foi implementado.
+puzzles para fazer". **Aprovado.** A prova (PC-99) está jogável; o resto entra fase por fase.
 
 **Como fica:** do pátio ao alto da torre, o grupo anda e luta sem tela de carregamento nem volta ao menu. A tela já corre para o lado
 hoje, e o caminho com curva já está escrito; o que falta é emendar um lugar no outro. Entre dois lugares há uma **passagem** de 20 a 40 s, em que se anda, a paisagem muda e
@@ -218,9 +219,10 @@ hoje, e a tela cabendo os quatro. São referências de sensação; lugares, golp
 - **O peso** vem da reação na hora do golpe, da parada curta no impacto, do tranco da câmera, dos pedaços e das finalizações, que já
   existem. Falta o que é grande: chefes maiores que a tela, que se luta em partes, e o cenário quebrando em volta.
 - **O que já existe:** a conta do caminho com curva e desnível, com a câmera girando nele, está escrita desde 14/12
-  (`docs/plano-de-producao.md`, mudança C), com teste no núcleo. Nunca foi jogada. Dentro da luta o caminho pede chão quase reto e pouca
+  (`docs/plano-de-producao.md`, mudança C), com teste no núcleo, e foi jogada na prova do PC-99. Dentro da luta o caminho pede chão quase reto e pouca
   curva; entre uma luta e outra, é livre.
-- **O que falta no código:** emendar um lugar no outro sem corte, a câmera chegar mais perto quando o grupo está junto e as salas ao lado.
+- **O que falta no código:** a fase seguinte começar no mesmo mapa, com o santuário no meio (PC-100), a câmera chegar mais perto quando o
+  grupo está junto e as salas ao lado.
 
 O menu continua deixando escolher um lugar para rejogar, e quem para no meio volta da última passagem.
 
@@ -249,6 +251,5 @@ Sozinho, o cesto do outro lado se enche com o que houver por perto: caixas, vaso
   Xbox Series S e no Switch 2 isso precisa ser medido: é o maior risco.
 - **Os puzzles** reaproveitam o que já existe (sino, arremesso, golpes que acertam o cenário, troncos). A regra de cada um fica no
   núcleo, com teste.
-- **Prova pequena primeiro:** Pátio, a descida da escadaria em curva e o começo do Bambuzal, sem corte, com a câmera no trilho, quatro
-  jogadores e o puzzle dos sinos. Se ficar liso e
-  divertido, os outros lugares seguem o mesmo molde. Cabe na ordem da seção 8, antes da Lian.
+- **A prova pequena passou (PC-99):** Pátio, a descida em curva e o começo do Bambuzal, sem corte, com quatro jogadores e o puzzle dos
+  sinos. Os outros lugares seguem o mesmo molde. Os consoles continuam por medir.

@@ -4,8 +4,9 @@ Versão 1, 08/12/2026. Proposta para o Felipe aprovar; o que mudar entra aqui pr
 
 ## 1. Em uma frase
 
-Dois monges guerreiros, sozinhos ou em dupla, atravessam um templo invadido, uma floresta corrompida, um poço de
-almas e a torre de um feiticeiro, num beat-em-up de câmera cinematográfica, com combos no ar, poderes de chi e
+Dois monges guerreiros, e outros três que se juntam a eles, sozinhos ou em até quatro, atravessam num caminho só um
+templo invadido, uma floresta corrompida, uma vila congelada, um desfiladeiro, uma fundição, um poço de almas, uma
+lembrança e a torre de um feiticeiro, num beat-em-up de câmera cinematográfica, com combos no ar, poderes de chi e
 finalizações, num visual fotorrealista.
 
 ## 2. Os pilares
@@ -101,6 +102,16 @@ Discípulo calmo, luta com bastão, alcance maior e mais lento. Vida 120. Elemen
 | Racha-Montanha | Golpe no chão que solta uma onda de pedra em frente | 35 | Capítulo 2 |
 | Bastão Eco | Arremessa o bastão, que volta acertando na ida e na volta | 40 | Capítulo 3 |
 
+### Lian, Yun e Jin (aprovados em 26/12/2026, por fazer)
+| Monge | Elemento | Como luta | Papel no grupo | Entra |
+|---|---|---|---|---|
+| Lian | Água e gelo | Mangas compridas de seda molhada, que chicoteiam e endurecem em lâmina de gelo | Alcance, freia o inimigo, cura um pouco | Fim da Vila |
+| Yun | Ar | Pernas e giros, com uma faixa de bandeiras de oração na cintura | Combo no ar | Fim do Desfiladeiro |
+| Jin | Metal e som | Dois pratos de bronze e o peso do corpo | Quebra guarda, atordoa | Fim da Fundição |
+
+Liberados, servem em qualquer fase; com 4 jogadores, continua valendo repetir monge. Kuro (sombra) é o sexto, segredo do Final da
+Disciplina. Poderes, árvore e originalidade de cada um em `docs/historia-longa.md`, seções 1, 6 e 7.
+
 ### Golpe Conjunto: Dragão e Montanha
 Shen ergue uma coluna de pedra e Long a incendeia; a explosão acerta a tela toda. Só no cooperativo (a exceção é a
 proteção do Feiticeiro, seção 7, que no jogo solo o solta sozinho).
@@ -126,6 +137,9 @@ proteção do Feiticeiro, seção 7, que no jogo solo o solta sozinho).
 | O Gigante da Cisterna | Cisterna dos Selos | 560 | Enorme e lento; pancadas que tremem a arena |
 | O Feiticeiro | Torre do Feiticeiro | 640 | Teleporta, invoca, chama das almas e caveiras de fogo; luta final em 2 etapas |
 
+**Chefes novos** (aprovados em 26/12/2026, por fazer): a Barqueira (Vila), a Senhora das Pipas (Desfiladeiro), o Fundidor (Fundição), o
+Jovem Wu (Templo do Avesso) e Kuro sem máscara (Torre, antes do Feiticeiro). As lutas estão em `docs/historia-longa.md`, seção 4.
+
 Cada chefe ganha na versão 3D uma **fase de arena** com mudança de padrão aos 50% de vida: grita (joga longe quem
 está perto), fica mais rápido e ganha golpes novos (`Data/Chefes.csv` e `Data/GolpesDosChefes.csv`). Cada luta acaba
 como a história manda:
@@ -149,6 +163,13 @@ gastou o chi ou voltou à luta); no jogo solo, o Conjunto sai sozinho contra ela
 final.
 
 ## 8. Fases
+
+**Um caminho só** (aprovado em 26/12/2026): do pátio ao alto da torre, sem tela de carregamento. Entre dois lugares há uma passagem de 20 a
+40 s, onde o lugar seguinte carrega e fica o santuário; cada lugar tem um puzzle de até um minuto, que um jogador sozinho resolve e que se
+abre sozinho aos 90 s. As oito fases da história: Pátio, Bambuzal, Vila do Rio Parado, Desfiladeiro das Mil Bandeiras, Fundição dos Sinos,
+Cisterna, Templo do Avesso e Torre. O detalhe está em `docs/historia-longa.md`, seções 3 e 9.
+
+As quatro que já existem no jogo, com o número que têm hoje (a Cisterna passa a 6 e a Torre a 8 quando a Vila entrar, no PC-103):
 
 | Capítulo | Fase | Lugar e luz | Armadilhas |
 |---|---|---|---|
@@ -516,4 +537,4 @@ cadastro em cada plataforma em `docs/consoles.md`.
 
 ## 52. Fora do escopo por ora
 
-Online próprio (decisão do Felipe em 24/12/2026: cooperativo só local, com o código preparado para depois), outros heróis, modo versus, celular e a geração anterior de consoles (PS4, Xbox One, Switch 1).
+Online próprio (decisão do Felipe em 24/12/2026: cooperativo só local, com o código preparado para depois), heróis além dos cinco monges e de Kuro, modo versus, celular e a geração anterior de consoles (PS4, Xbox One, Switch 1).

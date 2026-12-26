@@ -9,10 +9,10 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - **Mais violência** (pedido do Felipe): a morte arranca partes com mais frequência, às vezes duas, e os golpes fortes soltam pedaços de
   carne também de quem segue vivo. Tudo segue desligando no menu. Vídeo: `docs/img/reacao/reacao-e-sangue.mp4`.
 - **Prova do caminho contínuo (PC-99)** montada, testada e em vídeo: pátio, puzzle dos três sinos, descida em curva e bambuzal, sem corte.
-  É só a prova: a história nova e os monges novos esperam a aprovação do Felipe.
 - PC-14, PC-18 e PC-82 montados, testados e em vídeo.
 - **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
-- **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).
+- **Aprovados pelo Felipe:** a história longa e o caminho contínuo (`docs/historia-longa.md`, roteiro versão 2). Ordem: PC-83 (Bambuzal), PC-100
+  (emendar as fases), PC-101 (puzzle da névoa), Cisterna e Torre; depois a Lian com a Vila do Rio (PC-102 e PC-103).
 - PC-13 montado, testado e em vídeo: os quatro chefes, as etapas e o Golpe Conjunto. O tiro do inimigo agora chega à altura do monge.
 - Na entrada da onda, ninguém mais nasce em cima de outro, e o Bruto e os chefes não nascem enterrados.
 - Santuário entre as fases montado, testado e em vídeo (PC-17, 50 e 96): escolher habilidade, comprar e seguir.

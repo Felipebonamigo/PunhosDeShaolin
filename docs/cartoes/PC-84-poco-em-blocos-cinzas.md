@@ -11,6 +11,10 @@ da onda maior com 4 jogadores.
 **Depende de:** PC-08 (o diretor da fase e o Pátio como modelo), PC-13 (o Gigante), PC-15 (a Alma Presa), PC-16 (as
 armadilhas) e PC-82 (o Bruto e o Arqueiro) fechados.
 
+**26/12/2026, com o caminho contínuo aprovado:** o mapa já se monta com curva e desnível (a spline do diretor foi jogada no PC-99 e
+funciona) e começa na passagem que vem da fase anterior: por ora a garganta da montanha, vindo do Bambuzal. Continua um mapa próprio, que abre sozinho; a emenda com a fase anterior é o
+PC-100. Onde este cartão fala em linha reta, vale a curva.
+
 ## O que a nuvem já escreveu (compilar e conferir, não reescrever)
 - Nada de C++ novo: o diretor da fase lê `Data/Fases.csv` e `Data/Ondas.csv`; as ondas disparam pela distância, sem
   volume de gatilho no mapa.

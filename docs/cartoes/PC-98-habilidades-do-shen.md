@@ -10,11 +10,14 @@ luta curta com cada lado inteiro.
 | Id | O que faz | Imagem que se busca |
 |---|---|---|
 | `raizDePedra` | Aparar no tempo certo prende os pés do inimigo | O piso quebra e a pedra fecha no tornozelo, com pó e lascas |
-| `tempestadeViva` | Anda durante a Tempestade do Bastão e devolve projéteis | O ar aparece nas folhas, na chuva e na fumaça que ele carrega |
+| `tempestadeViva` | Anda durante a Tempestade do Bastão e devolve projéteis | Areia e poeira sobem com o giro, e o que ele devolve sai coberto de pó |
 | `muralha` | O Racha-Montanha ergue um muro por 4 s; o inimigo quica nele | Laje que rasga o chão e depois desmorona |
-| `ecoTriplo` | Dois bastões de vento acompanham o Bastão Eco | Silhuetas de vento, visíveis pela poeira |
+| `ecoTriplo` | Dois bastões de areia e poeira acompanham o Bastão Eco | Silhuetas de areia que se desfazem no fim da volta |
 | `peleDeJade` | Segurar o poder: aguenta 3 golpes e estoura em volta | Jade translúcido com luz por dentro, trincando a cada golpe |
 | `quedaDoCeu` | O poder no ar: some no alto e desce de bastão | Sombra no chão antes, cratera e onda de pó depois |
+
+O lado se chamava Vento e agora é **Bastão** (26/12/2026: o ar é do Yun). Trocar também o id `vento` de `Data/Habilidades.csv` e a cor da
+coluna no santuário (`PDSColunaDoSantuario.cpp`).
 
 ## Passos
 1. Uma habilidade de cada vez, até o fim: regra no núcleo, ponte, animação, efeito, som, captura.

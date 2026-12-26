@@ -1,7 +1,8 @@
 # Punhos de Shaolin
 
 Beat-em-up em 3D, cooperativo local para até 4 jogadores na mesma tela, fotorrealista, em Unreal Engine 5.8, para PC (Steam), PlayStation 5, Xbox Series X|S e Nintendo Switch 2.
-Dois monges, Long e Shen, perseguem o Mestre Sombra para impedir a volta do Feiticeiro. Feito pelo Felipe com o Claude.
+Long e Shen perseguem o Mestre Sombra para impedir a volta do Feiticeiro; no caminho juntam-se a eles Lian, Yun e Jin.
+Feito pelo Felipe com o Claude.
 
 O plano geral está em `docs/PLANO.md` (e o de produção, proposto em 13/12/2026 e seguido desde o "Siga" do Felipe em 14/12, em
 `docs/plano-de-producao.md`), o design em `docs/biblia.md` e a história em `docs/roteiro.md`.
@@ -31,6 +32,9 @@ como no protótipo.
 - **Cooperativo só local, sem online próprio** (decisão do Felipe, 24/12/2026). No PC, jogar pela internet fica para o
   Remote Play Together da Steam (a confirmar quando houver página). O código fica **preparado para um online futuro**:
   seguir as regras de `docs/online-depois.md`, sem escrever rede nem replicação agora.
+- **História longa e caminho contínuo** (aprovados pelo Felipe, 26/12/2026): cinco monges por elemento, oito fases, oito chefes, árvore de
+  evolução, e um caminho só, sem tela de carregamento, com um puzzle por lugar (`docs/historia-longa.md` e `docs/roteiro.md`). Ordem: fechar
+  as quatro fases que já existem com Long e Shen; depois a Lian com a Vila do Rio; só então os outros.
 - Ainda sem resposta, com o padrão adotado até ele decidir: orçamento (zero; nada pago sem aprovação).
 - Calendário (14/12/2026, o Felipe deixou a escolha com o Claude): premissa de 8 h de PC por semana para este jogo,
   sem tirar do Detonauto; refazer com as horas medidas no canto bonito (PC-86). Isso não muda a regra de compras.

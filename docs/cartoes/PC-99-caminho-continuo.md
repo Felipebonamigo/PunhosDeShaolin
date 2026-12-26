@@ -38,3 +38,4 @@ outras passagens continuam esperando o sim do Felipe.
   - **O que mudou:** dá para andar de um lugar ao outro sem tela preta, e os sinos dão uma pausa entre as lutas.
   - **Falta:** ouvir os sons, o executável, os consoles, medir com quatro monges e um chefe, e o Felipe aprovar. O teste da passagem confere
     postes e folhas pela planta; não olha as outras peças do cenário.
+- **26/12/2026: aprovado pelo Felipe** ("Aprovo os dois"), com a história longa. O próximo passo é o PC-83 e, com ele pronto, o PC-100.

@@ -105,6 +105,12 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | tela funcionando; falta o ensaio com dois Longs |
 | [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
-| [PC-99](PC-99-caminho-continuo.md) | Vídeo de 60 a 90 s: do pátio ao bambuzal sem tela de carregamento, com a descida em curva, o puzzle dos três sinos e quatro monges | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
+| [PC-99](PC-99-caminho-continuo.md) | Vídeo de 60 a 90 s: do pátio ao bambuzal sem tela de carregamento, com a descida em curva, o puzzle dos três sinos e quatro monges | aprovado (falta o executável) |
+| [PC-100](PC-100-emendar-as-fases.md) | Vídeo de 90 s: do Mestre Sombra à primeira onda do Bambuzal sem corte, com o resultado, o santuário e os sinos no meio | a fazer |
+| [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | a fazer |
+| [PC-102](PC-102-lian.md) | Vídeo de 60 a 90 s: a Lian, com as mangas de água e gelo, os três poderes e a Fúria | a fazer |
+| [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
 
-Reserva (escrever o cartão quando o anterior fechar): nenhum por enquanto.
+Reserva (escrever o cartão quando o anterior fechar), da história longa aprovada em 26/12/2026: as habilidades da Lian; os puzzles da Cisterna e
+da Torre; Yun e o Desfiladeiro das Mil Bandeiras; Jin e a Fundição dos Sinos; o Templo do Avesso e o Jovem Wu; Kuro sem máscara; as
+evoluções e as Formas da árvore; combinar elementos; a cena escondida e Kuro jogável.

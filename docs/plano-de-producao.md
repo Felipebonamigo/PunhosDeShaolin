@@ -107,6 +107,9 @@ nota no fim da seção).
 | **6. Acabamento** | Desempenho, perfis dos consoles, inglês, gente de fora jogando, correção de defeitos | Versão de teste fechada |
 | **7. Lançamento** | PC primeiro; consoles em seguida (recomendação: cadastro, kits e certificação levam meses e pedem empresa) | Loja |
 
+**26/12/2026:** aprovada a história longa (oito fases, cinco monges). A etapa 4 passa a ser: as quatro fases que já existem, depois a Lian com a
+Vila do Rio (PC-102 e PC-103). As horas medidas nas duas refazem os prazos abaixo, que são de antes e só contam quatro fases.
+
 Sobre prazos: os cartões somam até 326 h de PC (`docs/cartoes/CAMINHO.md`): os sistemas e, desde 14/12, o cenário,
 a luz e o som de ambiente das 4 fases. As animações de destaque, os personagens finais, as cenas da história e o
 polimento ainda não estão em cartão; pela minha estimativa, o jogo inteiro fica perto de 525 h. Só o canto bonito
