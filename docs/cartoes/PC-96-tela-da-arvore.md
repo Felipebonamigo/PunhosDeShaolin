@@ -32,3 +32,6 @@ fase 1, um troca de ideia, e os dois seguem.
 - 26/12/2026: as duas habilidades de cada santuário já estão na tela do PC-17 (ver o diário dele), sem compilar ainda. "Seguir" sem
   escolher avisa uma vez (regra no núcleo, com teste). **Atenção:** os efeitos são dos cartões PC-97 e PC-98; até eles fecharem, a
   escolha fica guardada e não muda a luta. Falta o passo 5 ("Escolher fase").
+- **26/12/2026:** a escolha entre duas habilidades funciona na tela do santuário (testes do PC-17, vídeo do PC-50), com Long e Shen.
+  Seguir sem escolher avisa. **Falta:** o ensaio com dois Longs, sair e continuar, recomeçar a fase vencida, o "Escolher fase"
+  (passo 5) e o vídeo próprio.

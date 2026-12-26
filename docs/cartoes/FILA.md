@@ -23,7 +23,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-14](PC-14-poderes-e-furia.md) | Vídeo de 60 a 90 s: os 3 poderes de cada monge pela direção (Garra atravessando o grupo, Bastão Eco indo e voltando) e a Fúria | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | [PC-15](PC-15-inimigos-das-fases.md) | Vídeo de 60 a 90 s: o Lobo-Raiz em bando, a Alma Presa sumindo e lamentando, o Guarda da Torre de lança | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | [PC-16](PC-16-armadilhas.md) | Vídeo de 60 a 90 s: as 8 armadilhas das fases, inimigo arremessado morrendo nas estacas, o sino deixando tontos, o raio caindo onde a marca acende | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
-| [PC-17](PC-17-caminho-do-monge.md) | Vídeo de 60 a 90 s: o santuário entre as fases comprando melhorias, o Long mais forte na fase 2 e as duas versões da cena 4.5 | nuvem pronta (C++ escrito, não compilado) |
+| [PC-17](PC-17-caminho-do-monge.md) | Vídeo de 60 a 90 s: o santuário entre as fases comprando melhorias, o Long mais forte na fase 2 e as duas versões da cena 4.5 | santuário visto; falta o que pede a fase 2 e a 4 |
 | [PC-18](PC-18-esquiva-e-direcional.md) | Vídeo de 60 s: o Long cercado esquivando, uma esquiva perfeita com contra-ataque e socos para todos os lados pelo analógico direito | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | [PC-19](PC-19-trilha-e-som-do-golpe.md) | Vídeo de 90 s com som: a música crescendo com a luta (percussão, tensão, chefe, Fúria) e os golpes soando em camadas | nuvem pronta (C++ escrito, não compilado) |
 | [PC-20](PC-20-nota-de-estilo.md) | Vídeo de 60 s: a nota de estilo subindo de Noviço a Dragão variando os golpes, caindo ao apanhar, e o bônus no fim da fase | nuvem pronta (C++ escrito, não compilado) |
@@ -56,7 +56,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-47](PC-47-correr-e-investida.md) | Vídeo de 30 s: o Long correndo com o analógico até o fim, a investida derrubando duas Sombras e a Estocada do Shen | nuvem pronta (C++ escrito, não compilado) |
 | [PC-48](PC-48-menu-completo.md) | Capturas do menu com o progresso apagado (10 itens) e com a história vencida (13 itens) | nuvem pronta (C++ escrito, não compilado) |
 | [PC-49](PC-49-cerco-de-360.md) | Vídeo de 40 s: 6 Sombras se espalhando em volta do Long, de todos os lados | nuvem pronta (C++ escrito, não compilado) |
-| [PC-50](PC-50-santuario.md) | Vídeo de 40 s: o santuário entre a fase 1 e a 2, com 2 jogadores comprando e seguindo | nuvem pronta (C++ escrito, não compilado) |
+| [PC-50](PC-50-santuario.md) | Vídeo de 40 s: o santuário entre a fase 1 e a 2, com 2 jogadores comprando e seguindo | visto (vídeo enviado; falta a fase 2 e o Felipe aprovar) |
 | [PC-51](PC-51-vasos.md) | Vídeo de 30 s: vaso, urna e bola de chi quebrando, com o chá caindo | nuvem pronta (C++ escrito, não compilado) |
 | [PC-52](PC-52-camera-da-arena.md) | Vídeo de 60 s: trechos de câmera no caminho e a arena com o cerco todo na tela | nuvem pronta (C++ escrito, não compilado) |
 | [PC-53](PC-53-anuncios-e-claroes.md) | Vídeo de 40 s: textos do golpe e do combo, clarões da finalização, tremor do chefe | nuvem pronta (C++ escrito, não compilado) |
@@ -102,7 +102,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-93](PC-93-torre-com-arte.md) | Vídeo de 3 a 4 min: a Torre inteira com o cenário de verdade, do caminho na beirada ao círculo do ritual | a fazer (só arte, sem C++ novo) |
 | [PC-94](PC-94-luz-e-som-da-torre.md) | 60 s da Torre sem luta e 2 min da onda maior: a tempestade, os relâmpagos e o ritual acendendo | a fazer (só arte, sem C++ novo) |
 | [PC-95](PC-95-textos-em-ingles.md) | Vídeo de 3 min com o jogo inteiro em inglês (menu, fase, pausa, resultado e créditos) e 30 s em português | nuvem pronta |
-| [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | compilou (falta a tela) |
+| [PC-96](PC-96-tela-da-arvore.md) | Vídeo de 30 s: dois Longs escolhendo habilidades diferentes no santuário | tela funcionando; falta o ensaio com dois Longs |
 | [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
 

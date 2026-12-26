@@ -73,3 +73,9 @@ fase 2 com o Long mais forte, e as duas versões da cena 4.5 (pode ser o esboço
     `Tools/gravar-pc17.py`. Som `S_Gongo`, ainda não ouvido.
   - **Nada compilado nem montado na Unreal.** Falta: compilar, montar, testar, gravar; a cena 4.5 nas duas versões (passo 3) e as
     conferências do passo 4 que pedem a fase 2 e as seguintes, que ainda não existem.
+- **26/12/2026, com a Unreal.** Compilado, montado e testado: `sozinho` 101/0, `dois` 92/0, `espera` 86/0. O vídeo do santuário está no
+  PC-50 (`docs/img/pc-50/santuario.mp4`).
+  - As falhas da primeira rodada eram do teste: com um controle ligado, o teclado inteiro é de um jogador só (WASD, J e I), e ele apertava
+    as teclas do teclado dividido. A tela já pedia a tecla certa.
+  - **O que mudou:** a vitória tem um respiro, e o que se ganhou lutando vira escolha.
+  - **Falta:** o Long mais forte na fase 2 e a cena 4.5 nas duas versões, que pedem fases que ainda não existem; ouvir o gongo.

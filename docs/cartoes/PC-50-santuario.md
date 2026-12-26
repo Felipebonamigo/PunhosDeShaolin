@@ -47,3 +47,6 @@ melhoria e aperta "Seguir"; um volta atrás para comprar mais; quando os dois se
 - 26/12/2026: a tela foi escrita junto com a do PC-17 (ver o diário dele), sem compilar ainda. O ensaio dos passos 3 e 4 é o
   `Tools/testar-pc17-no-play.py`; faltam nele a fase avulsa, a sobrevivência e a última fase. A fase 2 ainda não existe: depois do
   santuário o jogo volta ao menu.
+- **26/12/2026:** tela montada junto com o PC-17, testada e gravada: `docs/img/pc-50/santuario.mp4` (30 s, dois no mesmo teclado; os 40 s
+  do pedido contavam com a fase 2). Cada um anda na sua coluna, compra, volta atrás, e só fecha quando os dois seguem ou aos 120 s.
+  **Falta:** abrir a fase 2, que ainda não existe (hoje volta ao menu), três e quatro colunas jogadas, e o Felipe aprovar.

@@ -12,17 +12,17 @@ Diário curto, a entrada mais nova em cima. Leia só as 30 primeiras linhas.
 - **Montagem:** `Tools/montar-reacao.py` roda por último, depois de qualquer script que refaça um lutador.
 - **Para o Felipe aprovar:** `docs/historia-longa.md` (cinco monges por elemento, oito fases, oito chefes, árvore de evolução).
 - PC-13 montado, testado e em vídeo: os quatro chefes, as etapas e o Golpe Conjunto. O tiro do inimigo agora chega à altura do monge.
+- Santuário entre as fases montado, testado e em vídeo (PC-17, 50 e 96): escolher habilidade, comprar e seguir.
 - PC-16 montado, testado e em vídeo: as 13 armadilhas, quatro delas no Pátio.
 - PC-15 montado, testado e em vídeo: Lobo-Raiz, Alma Presa e Guarda da Torre.
 - **O monge não fica mais preso apanhando:** o quarto golpe seguido derruba, e quem levanta respira 0,6 s (antes, 52 seguidos).
 - Dificuldade a decidir: o Arqueiro às vezes emenda três flechas (`IaAgressividade` 0,6) e prende quem corre reto para ele.
-- Falta: executável e as aprovações. Próximo: PC-17, o caminho e o santuário.
+- Falta: executável e as aprovações. Próximo: repetir os testes antigos com a regra do aperto.
 
 ## 26/12/2026: PC-12 no PC, finalizações
 
 - As oito finalizações montadas, testadas (189 conferências, 0 falhas) e em vídeo: `docs/img/pc-12/finalizacoes.mp4`.
 - A arena trancada agora segura também o inimigo jogado por um golpe: antes ele levantava tonto fora do alcance.
-- O C++ do PC-17 compilou; nada dele foi montado ainda.
 - Proposta à espera do Felipe: `docs/historia-longa.md`, agora com o caminho contínuo e os puzzles (seção 9).
 - Falta: executável e a aprovação. Próximo: PC-82, o Bruto e o Arqueiro.
 

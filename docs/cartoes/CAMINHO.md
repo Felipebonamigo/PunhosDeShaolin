@@ -71,7 +71,7 @@ da fatia vertical, depois o de menor número.
 | 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 22 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 127 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
-| 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | nuvem pronta (C++ escrito, não compilado) |
+| 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | santuário visto; falta o que pede a fase 2 e a 4 |
 | 24 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 141 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 25 | [PC-20](PC-20-nota-de-estilo.md) | a nota de estilo | PC-10 | 5 h | 146 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 26 | [PC-21](PC-21-juntos-e-melhor.md) | juntos é melhor (levantar o companheiro e o chefe do tamanho do grupo) | PC-10 | 4 h | 150 h 30 | nuvem pronta (C++ escrito, não compilado) |
@@ -102,7 +102,7 @@ da fatia vertical, depois o de menor número.
 | 51 | [PC-47](PC-47-correr-e-investida.md) | correr e investida | PC-03 | 1 h 30 | 213 h | nuvem pronta (C++ escrito, não compilado) |
 | 52 | [PC-48](PC-48-menu-completo.md) | menu principal completo | PC-09 | 1 h | 214 h | nuvem pronta (C++ escrito, não compilado) |
 | 53 | [PC-49](PC-49-cerco-de-360.md) | cerco de 360° | PC-05, PC-18 | 1 h 30 | 215 h 30 | nuvem pronta (C++ escrito, não compilado) |
-| 54 | [PC-50](PC-50-santuario.md) | santuário entre as fases | PC-17 | 1 h 30 | 217 h | nuvem pronta (C++ escrito, não compilado) |
+| 54 | [PC-50](PC-50-santuario.md) | santuário entre as fases | PC-17 | 1 h 30 | 217 h | visto (vídeo enviado; falta a fase 2 e o Felipe aprovar) |
 | 55 | [PC-51](PC-51-vasos.md) | vasos quebráveis | PC-03 | 1 h 30 | 218 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 56 | [PC-52](PC-52-camera-da-arena.md) | câmera da arena e trechos de câmera | PC-10, PC-49 | 1 h 30 | 220 h | nuvem pronta (C++ escrito, não compilado) |
 | 57 | [PC-53](PC-53-anuncios-e-claroes.md) | anúncios, clarões e tremores | PC-07, PC-12 | 2 h | 222 h | nuvem pronta (C++ escrito, não compilado) |
@@ -144,6 +144,6 @@ da fatia vertical, depois o de menor número.
 | 93 | [PC-94](PC-94-luz-e-som-da-torre.md) | a luz, o clima e o som de ambiente da Torre | PC-93 | 6 h | 322 h 15 | a fazer (só arte, sem C++ novo) |
 | 94 | [PC-69](PC-69-pagina-da-steam.md) | capturas, trailer e requisitos para a página da Steam | PC-65, PC-66, PC-67, PC-68, PC-88, PC-90, PC-92, PC-94 | 4 h | 326 h 15 | nuvem pronta (textos em rascunho) |
 | 95 | [PC-95](PC-95-textos-em-ingles.md) | o jogo inteiro em inglês | PC-48, PC-81 | 4 h | 330 h 15 | nuvem pronta |
-| 96 | [PC-96](PC-96-tela-da-arvore.md) | a tela da árvore de habilidades no santuário | PC-50 | 2 h | 332 h 15 | compilou (falta a tela) |
+| 96 | [PC-96](PC-96-tela-da-arvore.md) | a tela da árvore de habilidades no santuário | PC-50 | 2 h | 332 h 15 | tela funcionando; falta o ensaio com dois Longs |
 | 97 | [PC-97](PC-97-habilidades-do-long.md) | as seis habilidades do Long | PC-96, PC-14 | 12 h | 344 h 15 | a fazer |
 | 98 | [PC-98](PC-98-habilidades-do-shen.md) | as seis habilidades do Shen | PC-96, PC-14 | 12 h | 356 h 15 | a fazer |

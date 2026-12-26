@@ -7,7 +7,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc10-no-play.py", encoding="utf-8").read())
 CARTAO = "pc17"
-CONTROLES.update(sozinho=1, dois=0, espera=1)
+CONTROLES.update(sozinho=0, dois=0, espera=1)     # sem controle, o teclado é dividido: setas e Z, WASD e J
 CINTO = {"vida": "Corpo de Ferro", "chi": "Respiração do Dragão", "furia": "Fúria Longa", "forca": "Punho de Pedra"}
 
 
@@ -36,10 +36,11 @@ def sob_o_cursor(n):
     return achados[0] if len(achados) == 1 else achados
 
 
-def vencer(pontos):
+def vencer(pontos, no_fim=lambda: ()):
     """A fase 1 até o santuário abrir, com estes pontos no bolso do jogador 1."""
     d = e["diretor"]
     yield from ondas()
+    yield from no_fim()
     combate(e["long"]).carregar_estado(100.0, 0, pontos)
     yield from fim_da_fase()
     yield from ate(d.esta_no_santuario, 40.0)
@@ -104,10 +105,12 @@ def sozinho():
 def dois():
     yield from ate_a_luta("long")
     j, d = jogo(), e["diretor"]
-    yield from tecla("J")
-    yield from quadros(0.5)
-    conferir("o J põe o jogador 2 na luta", len(corpos()) == 2, len(corpos()))
-    yield from vencer(20000)
+
+    def entra_o_segundo():      # depois das ondas: a tabela delas, que a cena confere, é a de um jogador
+        yield from tecla("J")
+        yield from quadros(0.5)
+        conferir("o J põe o jogador 2 na luta", len(corpos()) == 2, len(corpos()))
+    yield from vencer(20000, entra_o_segundo)
     yield from quadros(2.0)
     conferir("duas colunas", [visivel(coluna(n)) for n in range(4)] == [True, True, False, False], [visivel(coluna(n)) for n in range(4)])
     foto("duas_colunas")

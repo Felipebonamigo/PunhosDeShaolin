@@ -207,6 +207,19 @@ alguém fala. É nela que o jogo carrega o lugar seguinte, sem ninguém notar, e
 | Cisterna → Templo do Avesso | A queda dentro do selo: o chão vira céu, sem corte |
 | Templo do Avesso → Torre | Uma porta do pátio de sessenta anos atrás abre direto na tempestade |
 
+### A câmera e a luta
+O Felipe explicou melhor no mesmo dia: andar pela fase conhecendo os lugares, com a luta pesada e de perto dos grandes jogos de ação de
+hoje, e a tela cabendo os quatro. São referências de sensação; lugares, golpes e chefes continuam nossos.
+- **O caminho faz curva.** Hoje a fase é uma faixa reta, sempre vista do mesmo lado. Passa a ter pátio largo, corredor, escada, ponte e
+  beirada, e a câmera acompanha por um trilho: gira devagar, sobe para mostrar a paisagem, desce para a luta.
+- **Vale a pena olhar em volta:** salas ao lado, atalhos e relíquias fora do caminho. Sem mapa e sem se perder: a saída sempre se vê.
+- **Na luta, a câmera abre e fecha com o grupo.** Juntos, ela chega perto, na altura do peito; separados, abre até caberem os quatro.
+  Ninguém sai da tela. A câmera colada nas costas de um só herói não serve para quatro numa tela, e por isso fica de fora.
+- **O peso** vem da reação na hora do golpe, da parada curta no impacto, do tranco da câmera, dos pedaços e das finalizações, que já
+  existem. Falta o que é grande: chefes maiores que a tela, que se luta em partes, e o cenário quebrando em volta.
+- **O que muda no código:** a arena, as ondas, a câmera e a IA contam hoje com a faixa reta. É a maior mudança da proposta, e por isso
+  entra na prova pequena, antes de qualquer fase nova.
+
 O menu continua deixando escolher um lugar para rejogar, e quem para no meio volta da última passagem.
 
 ### Os puzzles
@@ -234,5 +247,6 @@ Sozinho, o cesto do outro lado se enche com o que houver por perto: caixas, vaso
   Xbox Series S e no Switch 2 isso precisa ser medido: é o maior risco.
 - **Os puzzles** reaproveitam o que já existe (sino, arremesso, golpes que acertam o cenário, troncos). A regra de cada um fica no
   núcleo, com teste.
-- **Prova pequena primeiro:** Pátio, a descida da escadaria e o começo do Bambuzal, sem corte, com o puzzle dos sinos. Se ficar liso e
+- **Prova pequena primeiro:** Pátio, a descida da escadaria em curva e o começo do Bambuzal, sem corte, com a câmera no trilho, quatro
+  jogadores e o puzzle dos sinos. Se ficar liso e
   divertido, os outros lugares seguem o mesmo molde. Cabe na ordem da seção 8, antes da Lian.
