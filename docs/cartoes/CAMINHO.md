@@ -69,7 +69,7 @@ da fatia vertical, depois o de menor número.
 | 18 | [PC-12](PC-12-finalizacoes.md) | finalizações | PC-06, PC-11 | 8 h | 95 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 19 | [PC-13](PC-13-chefes-das-fases.md) | os chefes das fases | PC-07, PC-12 | 10 h | 105 h 30 | visto (vídeo enviado; falta medir com quatro monges, o executável e o Felipe aprovar) |
 | 20 | [PC-14](PC-14-poderes-e-furia.md) | os três poderes de cada monge e a Fúria | PC-04 | 6 h | 111 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
-| 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | nuvem pronta (tabelas prontas, sem C++ novo) |
+| 21 | [PC-15](PC-15-inimigos-das-fases.md) | os inimigos novos das fases 2 a 4 | PC-05, PC-11 | 8 h | 119 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | 22 | [PC-16](PC-16-armadilhas.md) | as armadilhas do cenário | PC-06, PC-11 | 8 h | 127 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 23 | [PC-17](PC-17-caminho-do-monge.md) | o caminho do monge (os dois finais e o santuário) | PC-08, PC-09, PC-12 | 8 h | 135 h 30 | nuvem pronta (C++ escrito, não compilado) |
 | 24 | [PC-18](PC-18-esquiva-e-direcional.md) | esquiva e golpe direcional | PC-05 | 6 h | 141 h 30 | visto (vídeo enviado; falta o executável e o Felipe aprovar) |

@@ -346,6 +346,8 @@ por_campos(padrao.get_editor_property("combate"), montagens={"soco1": toque, "la
            **{c: da_sombra.get_editor_property(c) for c in ("montagem_atingido", "montagem_bloqueio", "montagem_finalizado", "poses", "montagens_ao_ser_finalizado")})
 por_campos(padrao.get_editor_property("sangue"), tipo_de_corpo=unreal.PDSCorpo.SOMBRA, efeito_da_fumaca=ns_alma_ferida)
 dar_som(padrao)
+# o corte dos outros vem com as partes (montar-pc11.py); ela não perde nenhuma, e a lâmina só rasga o ar
+por_campos(padrao.get_editor_property("som"), impacto_de_corte=[carregar(SONS + "/S_Pano_%d" % n) for n in (1, 2, 3)])
 unreal.BlueprintEditorLibrary.compile_blueprint(bp_alma)
 
 

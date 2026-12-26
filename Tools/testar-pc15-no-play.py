@@ -6,7 +6,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc12-no-play.py", encoding="utf-8").read())
 CARTAO = "pc15"
-CONTROLES.update(lobo=1, alma=1, guarda=1, bando=4)
+CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4)
 DELES = {"LoboRaiz": "loboRaiz", "AlmaPresa": "almaPresa", "GuardaDaTorre": "guardaDaTorre"}
 CLA.update({n: unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in DELES})
 LINHAS = {l["Name"]: l for l in csv.DictReader(open(PASTA + "Data/Golpes.csv", encoding="utf-8"))}
@@ -214,20 +214,26 @@ def da_alma():
     yield from golpe_dele("soco1", 105, 0.22)
     r = yield from golpe_dele("lamento", 700, 0.75)
     conferir("a voz sai aos 0,5 s e voa com os aros", r["saiu"] is not None and abs(r["saiu"] - 0.5) < 0.06 and {"NS_Lamento", "NS_LamentoAcerta"} <= r["visto"], (r["saiu"], sorted(r["visto"])))
-    # solta: a cada dois golpes que dá, some e volta em outro lugar
-    yield from frente_a_frente(300)
-    a.set_editor_property("ia_ligada", True)
-    golpes, sumiu, batia, era, visto, fim = 0, None, False, onde(a), set(), agora() + 25.0
-    while agora() < fim and sumiu is None:
+    # a cada dois golpes que leva, some e volta atrás de quem bateu
+    golpes, sumiu, visto = 0, None, set()
+    yield from frente_a_frente(95)
+    while golpes < 4 and sumiu is None:
+        a.set_editor_property("ia_ligada", False)
+        yield from esperar_livre(p, a)
+        p.teleport(unreal.Vector(onde(a).x - 95, onde(a).y, ALTURA), unreal.Rotator(0, 0, 0))
         yield
-        if vida(p) < 40:
-            combate(p).restaurar()
-        bate = est(a) == "ATACANDO"
-        golpes += bate and not batia
-        batia, pulo = bate, (onde(a) - era).length()
-        era = onde(a)
-        if pulo > 90:
-            sumiu = (golpes, round(pulo))
+        antes, era, fim = vida(a), onde(a), agora() + 0.9
+        a.set_editor_property("ia_ligada", True)
+        combate(p).iniciar_golpe("soco1")
+        contou = False
+        while agora() < fim and sumiu is None:
+            yield
+            visto |= efeitos()
+            if vida(a) < antes and not contou:
+                contou, golpes = True, golpes + 1
+            pulo, era = (onde(a) - era).length(), onde(a)
+            if pulo > 90:
+                sumiu = (golpes, round(pulo))
     for _ in range(6):
         visto |= efeitos()
         yield
@@ -252,7 +258,7 @@ def do_guarda():
     yield from golpe_dele("soco1", 235, 0.24)
     conferir("a lança alcança: ele acertou a mais de 2 m", distancia(a, p) > 130, round(distancia(a, p)))
     yield from golpe_dele("soco2", 200, 0.32)
-    yield from golpe_dele("investida", 480, 0.36)
+    yield from golpe_dele("investida", 430, 0.36)      # avança 180 e a lança alcança 300
     # a varrida pega dos dois lados
     yield from frente_a_frente(200)
     a.teleport(onde(a), unreal.Rotator(0, 0, 0))
@@ -290,7 +296,7 @@ def do_guarda():
                 fotografei = True
                 foto("defesa")
         defendeu += segurou
-    conferir("defende boa parte dos socos (a tabela diz metade)", socos >= 8 and 0.15 <= defendeu / max(1, socos) <= 0.85, (defendeu, socos))
+    conferir("defende muito (0,5 por quadro da reação dá 87%)", socos >= 8 and defendeu / max(1, socos) >= 0.55, (defendeu, socos))
     yield from cai_e_levanta()
     yield from agarrado()
     yield from morre(True)
@@ -338,4 +344,35 @@ def bando():
     yield from quadros(0.3)
 
 
-PARTES = {"lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,)}
+def aperto():
+    """Dois lobos em cima do Long parado: ele não fica preso sem poder agir, e quem levanta respira."""
+    yield from ate_a_luta("long")
+    e["ate"] = agora() + 400.0
+    levar(X)
+    p = e["long"]
+    p.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 0))
+    for lado in (-1, 1):
+        chamar(X + 150 * lado, 0.0, 0.0 if lado < 0 else 180.0, "LoboRaiz").set_editor_property("ia_ligada", True)
+    fim, antes, seguidos, pior, caiu, levantou, respiros, era = agora() + 15.0, vida(p), 0, 0, 0, None, [], est(p)
+    ultimo = -9.0
+    while agora() < fim:
+        yield
+        s = est(p)
+        if vida(p) < antes:
+            seguidos = seguidos + 1 if agora() - ultimo < 0.6 else 1
+            pior, ultimo = max(pior, seguidos), agora()
+            if levantou is not None:
+                respiros.append(round(agora() - levantou, 2))
+                levantou = None
+        if s == "LANCADO" and era != s:
+            caiu, seguidos = caiu + 1, 0
+        if era == "LEVANTANDO" and s == "LIVRE":
+            levantou = agora()
+        if vida(p) < 40:
+            combate(p).restaurar()
+        antes, era = vida(p), s
+    conferir("no aperto, no máximo quatro golpes seguidos", caiu > 0 and pior <= 4, (pior, "caiu %d vezes" % caiu))
+    conferir("e quem levanta respira mais de meio segundo", bool(respiros) and min(respiros) >= 0.55, respiros)
+
+
+PARTES = {"aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,)}

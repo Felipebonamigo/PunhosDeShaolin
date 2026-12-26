@@ -27,5 +27,19 @@ float TremidaDoImpacto(int Quadro, float Resta, float Pausa, float Dano)
     return (Quadro % 2 == 0 ? 1.f : -1.f) * Forca * std::min(1.f, Resta / Pausa);
 }
 
+bool ApanhouNoAperto(FAperto& Aperto)
+{
+    Aperto.SemApanhar = 0.f;
+    if (++Aperto.Golpes < GolpesQueDerrubam) return false;
+    Aperto.Golpes = 0;
+    return true;
+}
+
+void AvancarAperto(FAperto& Aperto, float Dt)
+{
+    Aperto.SemApanhar += Dt;
+    if (Aperto.SemApanhar >= JanelaDoAperto) Aperto.Golpes = 0;
+}
+
 } // namespace Regras
 } // namespace PDS

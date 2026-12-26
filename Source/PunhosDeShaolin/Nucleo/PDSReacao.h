@@ -24,5 +24,23 @@ int ProximaReacao(int Ultima, int Quantas);
 // Quanto (cm, com sinal) o corpo sai do lugar neste quadro da pausa do impacto, no rumo do golpe. `Quadro` conta desde o golpe.
 float TremidaDoImpacto(int Quadro, float Resta, float Pausa, float Dano);
 
+// ── O aperto do bando ────────────────────────────────────────────────────────────────────
+// Medido em 26/12/2026: dois lobos se revezando davam 52 golpes seguidos num monge que nunca voltava a agir. O golpe que fecha a conta
+// derruba (caído não se apanha), e quem levanta tem um respiro intocável. Só vale para os monges: o inimigo preso no combo é o jogo.
+constexpr int GolpesQueDerrubam = 4;
+constexpr float JanelaDoAperto = 0.6f;          // s sem apanhar que zeram a conta (o tranco dura 0,3)
+constexpr float RespiroNaQueda = 0.9f;          // s: no ar, até o chão, ninguém o rebate
+constexpr float RespiroAoLevantar = 0.6f;       // s
+
+struct FAperto
+{
+    int Golpes = 0;
+    float SemApanhar = 0;
+};
+
+// Conta um golpe que fez cambalear. true: é o que derruba (e a conta recomeça).
+bool ApanhouNoAperto(FAperto& Aperto);
+void AvancarAperto(FAperto& Aperto, float Dt);
+
 } // namespace Regras
 } // namespace PDS

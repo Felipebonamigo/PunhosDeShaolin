@@ -72,3 +72,12 @@ da Torre, de lança, com alcance longo, que defende muito e varre dos dois lados
   - Ordem no PC: a montagem do PC-13, o `montar-trajes.py` com `-Quem=GuardaDaTorre,AlmaPresa`, o `montar-pc15.py`, o teste (`lobo`,
     `alma`, `guarda` e `bando`) e o vídeo.
   - Fica de fora: a seiva no sangue do lobo (ele usa o sangue de todos).
+- **26/12/2026, com a Unreal.** Montado, testado e gravado: `docs/img/pc-15/inimigos.mp4` (1 min 11 s).
+  - `lobo` 23/0, `alma` 20/0, `guarda` 26/0, `bando` 4/0, `aperto` 3/0; núcleo 6311/0. O lobo anda de quatro com o cérebro de animação do Manny.
+  - **8 lobos e quatro monges, em 1080p:** 8,2 ms por quadro em média, 8,9 ms em 95% deles, 16,3 ms no pior.
+  - **Defeito achado no vídeo:** dois lobos se revezando davam 52 golpes seguidos no monge, que nunca voltava a agir. Regra nova
+    (`Nucleo/PDSReacao.h`), só para os monges: o quarto golpe seguido derruba, a queda não é rebatida no ar, e quem levanta tem 0,6 s
+    sem apanhar. Vale contra qualquer inimigo. Depois dela, no máximo 4 seguidos.
+  - A lâmina na Alma soa como pano rasgando o ar: o som de corte vinha com as partes, e ela não perde nenhuma.
+  - **O que mudou:** o bando cerca de verdade, a Alma obriga a virar, o Guarda pede agarrão; três silhuetas que se reconhecem de longe.
+  - **Falta:** o executável, ouvir os sons, a seiva no sangue do lobo e o Felipe aprovar.

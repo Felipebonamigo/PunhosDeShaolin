@@ -1418,6 +1418,27 @@ void ReacaoAoGolpe()
     CONFERIR(TremidaDoImpacto(2, 0.f, 0.06f, 10.f) == 0.f && TremidaDoImpacto(0, 0.06f, 0.f, 10.f) == 0.f);
     CONFERIR(TremidaDoImpacto(0, 0.06f, 0.06f, 20.f) > A && TremidaDoImpacto(0, 0.06f, 0.06f, 500.f) <= TremidaNoMaximo);
 }
+void ApertoDoBando()
+{
+    CasoAtual = "aperto do bando";
+    // Dois lobos se revezando a cada 0,22 s prendiam o monge até a morte: o quarto golpe seguido derruba.
+    FAperto A;
+    for (int Golpe = 1; Golpe < GolpesQueDerrubam; ++Golpe)
+    {
+        CONFERIR(!ApanhouNoAperto(A));
+        AvancarAperto(A, 0.22f);
+    }
+    CONFERIR(ApanhouNoAperto(A));
+    // Derrubado, a conta recomeça.
+    CONFERIR(!ApanhouNoAperto(A));
+    // Quem respira entre um golpe e outro nunca cai por isto.
+    FAperto Folgado;
+    for (int Golpe = 0; Golpe < 12; ++Golpe)
+    {
+        CONFERIR(!ApanhouNoAperto(Folgado));
+        AvancarAperto(Folgado, JanelaDoAperto + 0.05f);
+    }
+}
 void AlturaDoTiro()
 {
     CasoAtual = "altura do tiro";
@@ -6619,6 +6640,7 @@ int main()
     Camera();
     Sangue();
     ReacaoAoGolpe();
+    ApertoDoBando();
     AlturaDoTiro();
     Finalizacoes();
     LutaDosChefes();

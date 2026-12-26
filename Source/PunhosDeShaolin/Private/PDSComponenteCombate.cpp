@@ -1026,6 +1026,7 @@ void UPDSComponenteCombate::TickComponent(float DeltaTime, ELevelTick TickType, 
     AtualizarEsquiva(DeltaTime);
     AvancarAparar(EstadoDoAparar, DeltaTime);
     AvancarPostura(Postura, DeltaTime);
+    AvancarAperto(Aperto, DeltaTime);
     if (bDefesaSegura && Estado == EPDSEstado::Livre)
     {
         MudarEstado(EPDSEstado::Defendendo);
@@ -1578,6 +1579,14 @@ FAcertoResultado UPDSComponenteCombate::ReceberGolpe(const FAcertoEntrada& Entra
             Resultado.VelocidadeHorizontal = bNoChao ? 0.f : RecuoDerrubadaPadrao;
         }
     }
+    // Golpe demais em seguida: o monge cai, em vez de ficar preso cambaleando entre dois inimigos.
+    if (Lado == EPDSLado::Jogador && Resultado.Reacao == EReacao::Atingido && ApanhouNoAperto(Aperto))
+    {
+        Resultado.Reacao = EReacao::Derrubado;
+        Resultado.VelocidadeVertical = VelocidadeDerrubada;
+        Resultado.VelocidadeHorizontal = RecuoDerrubadaPadrao;
+        FicarIntocavel(RespiroNaQueda);
+    }
     Vida = Resultado.VidaRestante;
     // Monge que apanha perde estilo. O golpe defendido (que tira um pouco de vida) não: defender é fazer certo.
     if (Lado == EPDSLado::Jogador && Resultado.DanoAplicado > 0.f)
@@ -1873,6 +1882,10 @@ void UPDSComponenteCombate::AtualizarCorpo()
             // Levantou com pouca vida: fica tonto e pode ser finalizado.
             const bool bTonto = Lado == EPDSLado::Inimigo && bPodeFicarTonto
                 && (FicaTontoAoLevantar(Vida, VidaMaxima, bChefe) || (bSempreTontoAoLevantar && Vida > 0.f));
+            if (Lado == EPDSLado::Jogador)
+            {
+                FicarIntocavel(RespiroAoLevantar);
+            }
             MudarEstado(bTonto ? EPDSEstado::Tonto : EPDSEstado::Livre);
         }
         break;

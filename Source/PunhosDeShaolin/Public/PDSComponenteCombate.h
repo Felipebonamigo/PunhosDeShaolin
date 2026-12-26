@@ -946,6 +946,8 @@ private:
     PDS::Regras::FAparar EstadoDoAparar;
     // Postura: enche a cada golpe defendido; cheia, a guarda quebra.
     PDS::Regras::FPostura Postura;
+    // Os golpes seguidos que o monge levou sem respirar: o quarto derruba (Nucleo/PDSReacao.h).
+    PDS::Regras::FAperto Aperto;
     // O monge segura o botão de defesa: ao voltar a ficar livre (depois da guarda quebrada, de apanhar), defende de
     // novo sem abrir a janela de aparar.
     bool bDefesaSegura = false;
