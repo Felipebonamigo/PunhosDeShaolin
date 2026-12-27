@@ -221,8 +221,10 @@ hoje, e a tela cabendo os quatro. São referências de sensação; lugares, golp
 - **O que já existe:** a conta do caminho com curva e desnível, com a câmera girando nele, está escrita desde 14/12
   (`docs/plano-de-producao.md`, mudança C), com teste no núcleo, e foi jogada na prova do PC-99. Dentro da luta o caminho pede chão quase reto e pouca
   curva; entre uma luta e outra, é livre.
-- **O que falta no código:** a fase seguinte começar no mesmo mapa, com o santuário no meio (PC-100) e as salas ao lado. A câmera que
-  chega perto com o grupo junto foi escrita em 27/12/2026 (bíblia, seção 3) e falta ser vista no PC.
+- **O que falta no código:** a fase seguinte começar no mesmo mapa, com o santuário no meio (PC-100) e as salas ao lado.
+- **A tela para quatro** foi comparada no jogo em 27/12/2026 (`Tools/comparar-cameras.py`): de lado, três quartos, diagonal e pelas costas, em
+  quatro arrumações do grupo. Ganhou a de três quartos (bíblia, seção 3). Pelas costas, quem vai na frente ficava com 11% da altura da
+  imagem; de lado, não se via o lugar seguinte. "Estilo God of War", para o Felipe, é a viagem por lugares, e não a câmera.
 
 O menu continua deixando escolher um lugar para rejogar, e quem para no meio volta da última passagem.
 

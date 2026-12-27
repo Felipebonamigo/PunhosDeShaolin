@@ -271,6 +271,7 @@ def emenda(quantos=1):
         por_no(p, 5400 + nova.RECUO)
         for n, c in enumerate(corpos()[1:]):
             por_no(c, 5000 + nova.RECUO, (-170, 170, 90)[n])
+        yield from quadros(1.0)             # a câmera alcança quem o teste levou 21 m adiante
         yield from ir_no_caminho(p, nova.COMPRIMENTO - 150, 12.0, olhar)
         yield from quadros(1.0)
         conferir("com o resto na escada, ainda é a passagem", quem_manda() == [d], eixo_de(p))

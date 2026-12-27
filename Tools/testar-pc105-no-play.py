@@ -290,6 +290,14 @@ def lutar(segundos):
 QUANTAS, TRANCAM, FIM, CHEGADA = 8, (3, 5, 7), 10000, "a caverna"
 
 
+def lado_da_boca():
+    """O meio da boca certa do puzzle da névoa (PC-101), enquanto ele está fechado e o grupo chega nele; senão, None."""
+    nevoas = do_mundo(unreal.PDSCaminhoDaNevoa) if hasattr(planta, "NEVOA") else []
+    if not nevoas or nevoas[0].esta_aberto() or not planta.NEVOA - 900 < eixo_de(e["long"]) < planta.NEVOA + 400:
+        return None
+    return (nevoas[0].get_certa() - 1) * planta.BOCA
+
+
 def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=None):
     """Com todos pensando, de uma luta até outra: nada pode prender o jogo, e a tela tranca só nas lutas de TRANCAM."""
     ate_a_luta = ate_a_luta or QUANTAS
@@ -326,9 +334,10 @@ def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=None):
                 yield from lutar_os_quatro(1.0)
             else:
                 yield from lutar(1.0)
-        elif quantos > 1:
+        elif quantos > 1 or lado_da_boca() is not None:
+            boca = lado_da_boca()
             for n, c in enumerate(corpos()):
-                x, y = planta.no_mapa(eixo_de(c) + 250.0, (-170, 170, -60, 60)[n])
+                x, y = planta.no_mapa(eixo_de(c) + 250.0, (-170, 170, -60, 60)[n] if boca is None else boca + (-30, 30, -10, 10)[n])
                 rumo = math.atan2(y - onde(c).y, x - onde(c).x) - math.radians(rumo_da_camera())
                 apertar_de(n, "Mover", math.sin(rumo), math.cos(rumo))
             yield

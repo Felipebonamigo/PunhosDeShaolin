@@ -2571,6 +2571,27 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     {
         return;
     }
+    // O núcleo enquadra num chão reto. No caminho com curva, cada um conta pelo lugar no plano da imagem, a partir do ponto
+    // olhado agora (e não pela distância ao longo da curva: quem ia na ponta da fila saía da borda).
+    float Aqui = Enquadramento.Eixo;
+    for (const APDSLutador* Jogador : Jogadores)
+    {
+        if (!bCameraPronta && FicaNoQuadro(Jogador))
+        {
+            Aqui = NoEixo(Jogador->GetActorLocation());
+            break;
+        }
+    }
+    const FVector Daqui = NoMundo(Aqui, 0.f);
+    const FVector ParaALado = (NoMundo(Aqui, 100.f) - Daqui).GetSafeNormal2D();
+    const FVector ParaAFrente = FRotator(0.f, RumoNoEixo(Aqui), 0.f).Vector();
+    const auto NoPlano = [&](const FVector& Lugar)
+    {
+        FNoChao Ponto;
+        Ponto.Eixo = Aqui + static_cast<float>(FVector::DotProduct(Lugar - Daqui, ParaAFrente));
+        Ponto.Lado = static_cast<float>(FVector::DotProduct(Lugar - Daqui, ParaALado));
+        return Ponto;
+    };
     // Os vivos e o caído sem vidas (à espera da mão do companheiro: fora da tela, ninguém o acharia).
     std::vector<FNoChao> Vivos;
     float SomaDosPes = 0.f;
@@ -2579,10 +2600,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     {
         if (FicaNoQuadro(Jogador))
         {
-            FNoChao Ponto;
-            Ponto.Eixo = NoEixo(Jogador->GetActorLocation());
-            Ponto.Lado = NoLado(Jogador->GetActorLocation());
-            Vivos.push_back(Ponto);
+            Vivos.push_back(NoPlano(Jogador->GetActorLocation()));
             // Quem pula não leva o olhar junto.
             const UCharacterMovementComponent* Movimento = Jogador->GetCharacterMovement();
             if (Movimento && !Movimento->IsFalling())
@@ -2608,18 +2626,22 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
         {
             if (It->Combate && It->Combate->EstaVivo())
             {
-                FNoChao Ponto;
-                Ponto.Eixo = NoEixo(It->GetActorLocation());
-                Ponto.Lado = NoLado(It->GetActorLocation());
-                InimigosNaArena.push_back(Ponto);
+                InimigosNaArena.push_back(NoPlano(It->GetActorLocation()));
             }
         }
     }
     AvancarPasseio(PesoDoPasseio, FaltaDoPasseio, Estado.Travado ? 0.f : Estado.Solta ? PasseioNaLutaSolta : 1.f, DeltaSeconds);
+    Enquadramento.Base = InclinacaoDaCamera;
     // Ninguém vivo: a câmera fica onde está (sem somar os trechos de novo a cada quadro, o que a faria fugir).
-    const FEnquadramento Alvo = Vivos.empty() ? Enquadramento
+    FEnquadramento Alvo = Vivos.empty() ? Enquadramento
         : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena, PesoDoPasseio), TrechosDaCamera,
                          Estado.Travado, Vivos);
+    if (!Vivos.empty())
+    {
+        const FVector Olhado = Daqui + ParaAFrente * (Alvo.Eixo - Aqui) + ParaALado * Alvo.Lado;
+        Alvo.Eixo = NoEixo(Olhado);
+        Alvo.Lado = NoLado(Olhado);
+    }
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();

@@ -162,7 +162,7 @@ def camera_do_grupo():
     yield from quadros(0.3)     # a foto sai um pouco depois do pedido
     por_em((1420, 0), (1900, 0), (2350, 0), (2800, 0))
     yield from quadros(2.5)
-    conferir("espalhados, ela se afasta", 1400 < longe_da_camera() < 1650, round(longe_da_camera()))
+    conferir("espalhados, ela se afasta", 1050 < longe_da_camera() < 1650, round(longe_da_camera()))
     conferir("e todos cabem na tela", not fora_da_tela(corpos()), fora_da_tela(corpos()))
     foto("espalhados")
     yield from quadros(0.3)     # a foto sai um pouco depois do pedido

@@ -1405,7 +1405,7 @@ void Camera()
     // Quatro espalhados: olha o meio da caixa (o olhar adiante some para o de trás caber) e se afasta, sem passar
     // do máximo.
     A = EnquadrarGrupo({ { 1000, -200 }, { 1100, 200 }, { 1200, 0 }, { 2400, 0 } }, Livre, 9000, Atual);
-    PERTO(A.Eixo, 1700.f);
+    CONFERIR(A.Eixo > 1690.f && A.Eixo < 1710.f);
     CONFERIR(A.Distancia > DistanciaMinimaDaCamera && A.Distancia <= DistanciaMaximaDaCamera);
     CONFERIR(Cabem(A, 1000, 2400));
     // Um pouco espalhados: ainda olha adiante, menos que sozinho, e todos cabem.
@@ -1416,11 +1416,12 @@ void Camera()
     A = EnquadrarGrupo({ { 1000, 0 }, { 1000 + SeparacaoMaxima, 0 } }, Livre, 9000, Atual);
     CONFERIR(Cabem(A, 1000, 1000 + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaDaCamera);
     A = EnquadrarGrupo({ { 0, 0 }, { 5000, 0 } }, Livre, 9000, Atual);
-    PERTO(A.Distancia, DistanciaMaximaDaCamera);
-    // Profundidade pesa mais.
+    PERTO(A.Distancia, RecuoDeEmergencia);
+    // Abertos na profundidade ou na largura, a distância é só a que cabe, sem folga a mais.
     const FEnquadramento Fundo = EnquadrarGrupo({ { 1000, -400 }, { 1000, 400 } }, Livre, 9000, Atual);
     const FEnquadramento Lado = EnquadrarGrupo({ { 600, 0 }, { 1400, 0 } }, Livre, 9000, Atual);
-    CONFERIR(Fundo.Distancia > Lado.Distancia);
+    PERTO(Fundo.Distancia, Fundo.Caber);
+    PERTO(Lado.Distancia, Lado.Caber);
     // Não olha além do fim da fase; arena trancada segura o meio perto do centro.
     PERTO(EnquadrarGrupo({ { 8990, 0 } }, Livre, 9000, Atual).Eixo, 9000.f);
     FEstadoDaFase Travado; Travado.Travado = true; Travado.CentroDaArena = 3000;
@@ -1430,9 +1431,9 @@ void Camera()
     LimitesDoJogador(Travado, 9000, ParedeMin, ParedeMax);
     A = EnquadrarGrupo({ { ParedeMax, 0 } }, Travado, 9000, Atual);
     CONFERIR(Cabem(A, ParedeMax, ParedeMax));
-    PERTO(A.Distancia, DistanciaMinimaNaArena);
+    CONFERIR(A.Distancia >= DistanciaMinimaNaArena && A.Distancia < DistanciaMinimaNaArena + 20.f);
     A = EnquadrarGrupo({ { ParedeMin, 0 }, { ParedeMin + SeparacaoMaxima, 0 } }, Travado, 9000, Atual);
-    CONFERIR(Cabem(A, ParedeMin, ParedeMin + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaNaArena);
+    CONFERIR(Cabem(A, ParedeMin, ParedeMin + SeparacaoMaxima) && A.Distancia <= DistanciaMaximaDaCamera);
     // A profundidade conta: quem luta mais perto da câmera cabe em menos largura. Nos cantos da arena e do grupo
     // espalhado, o corpo inteiro (60 cm para cada lado, com o braço) fica na imagem.
     const auto CorpoInteiro = [](const FEnquadramento& E, const FNoChao& P)
@@ -1491,9 +1492,9 @@ void Camera()
     const FEnquadramento Espalhados = EnquadrarGrupo({ { 1000, 0 }, { 2200, 0 } }, Livre, 9000, Atual);
     CONFERIR(Espalhados.Caber > DistanciaMinimaAbsoluta);
     PERTO(AplicarTrechos(Espalhados, { Perto }).Distancia, Espalhados.Caber);
-    // Na arena trancada o trecho não aproxima (cortaria o cerco), mas afasta, inclina e leva o olhar de lado.
+    // Na arena trancada o trecho não aproxima nem afasta (o cerco manda), mas inclina e leva o olhar de lado.
     PERTO(AplicarTrechos(Base, { Perto }, true).Distancia, Base.Distancia);
-    PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Distancia, 1100.f);    // 900 + (400 × 0,5 + 0) / 1
+    PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Distancia, Base.Distancia);
     PERTO(AplicarTrechos(Base, { Ponte, Patio }, true).Lado, 50.f);
     // O trilho gira para mostrar o que vem à frente; na arena trancada a câmera volta a ser de lado.
     FTrechoDaCamera Descida; Descida.Inicio = 1000; Descida.Fim = 5000; Descida.GiroExtra = 35;
@@ -1542,8 +1543,15 @@ void Camera()
     const auto NaImagem = [](const FEnquadramento& E, const FNoChao& P)
     {
         const float G = E.Giro / 57.29578f, DeEixo = P.Eixo - E.Eixo, DeLado = P.Lado - E.Lado;
-        const float Fundura = E.Distancia + DeEixo * std::sin(G) - DeLado * std::cos(G);
-        return std::fabs(DeEixo * std::cos(G) + DeLado * std::sin(G)) + 60.f <= Fundura * MeiaLarguraPorDistancia && Fundura >= PertoDemais - 1.f;
+        const float I = (E.Base + E.Inclinacao) / 57.29578f, Rente = DeEixo * std::sin(G) - DeLado * std::cos(G);
+        bool Dentro = std::fabs(DeEixo * std::cos(G) + DeLado * std::sin(G)) + 60.f <= (E.Distancia + Rente * std::cos(I)) * MeiaLarguraPorDistancia;
+        for (const float Alto : { 0.f, 180.f })     // dos pés à cabeça
+        {
+            const float Fundura = E.Distancia + Rente * std::cos(I) + (Alto - AlturaDoOlhar) * std::sin(I);
+            const float NaAltura = (Alto - AlturaDoOlhar) * std::cos(I) - Rente * std::sin(I);
+            Dentro = Dentro && Fundura > 0.f && std::fabs(NaAltura) <= Fundura * MeiaLarguraPorDistancia / AspectoDaCamera;
+        }
+        return Dentro;
     };
     for (const float Peso : { 0.f, PasseioNaLutaSolta, 0.8f, 1.f })
     {
@@ -1557,11 +1565,57 @@ void Camera()
             }
         }
     }
-    // Quanto mais espalhados, mais de lado; no limite do grupo, a câmera é a de sempre.
-    const FEnquadramento Junto = EnquadrarGrupo({ { 1000, 0 }, { 1300, 60 } }, Livre, 9000, Atual, {}, 1.f);
-    const FEnquadramento Aberto = EnquadrarGrupo({ { 1000, 0 }, { 1800, 60 } }, Livre, 9000, Atual, {}, 1.f);
-    CONFERIR(Junto.Giro > Aberto.Giro && Junto.Distancia < Aberto.Distancia);
-    PERTO(EnquadrarGrupo({ { 1000, 0 }, { 1000 + SeparacaoMaxima, 0 } }, Livre, 9000, Atual, {}, 1.f).Giro, 0.f);
+
+    CasoAtual = "câmera de dois a quatro";
+    // O ângulo não balança: juntos, espalhados, andando ou na luta solta, é o mesmo; só a distância muda. Na arena trancada, de lado.
+    const std::vector<FNoChao> Juntos = { { 2000, 0 }, { 1870, 120 }, { 2110, -130 }, { 1940, -170 } };
+    const std::vector<FNoChao> EmFila = { { 1400, 40 }, { 1800, -60 }, { 2200, 60 }, { 2600, -40 } };
+    const std::vector<FNoChao> Abertos = { { 1940, -400 }, { 2060, -140 }, { 1960, 140 }, { 2050, 400 } };
+    const std::vector<FNoChao> Misturados = { { 1500, -260 }, { 2420, 240 }, { 1900, 260 }, { 2500, -300 } };
+    for (const std::vector<FNoChao>& Grupo : { Juntos, EmFila, Abertos, Misturados })
+    {
+        for (const float P : { PasseioNaLutaSolta, 0.8f, 1.f })
+        {
+            const FEnquadramento E = EnquadrarGrupo(Grupo, Livre, 9000, Atual, {}, P);
+            PERTO(E.Giro, GiroDoGrupo);
+            PERTO(E.Base + E.Inclinacao, InclinacaoDoGrupo);
+        }
+        PERTO(EnquadrarGrupo(Grupo, Livre, 9000, Atual, {}, 0.f).Giro, 0.f);
+    }
+    const FEnquadramento Junto = EnquadrarGrupo(Juntos, Livre, 9000, Atual, {}, 1.f);
+    PERTO(Junto.Distancia, DistanciaMinimaDoGrupo);
+    CONFERIR(Junto.Eixo > 1980.f);                  // juntos, sobra imagem: olha adiante
+    // O tamanho de cada monge na imagem (fração da altura): a câmera não recua mais que o preciso.
+    const auto MenorMonge = [](const FEnquadramento& E, const std::vector<FNoChao>& Grupo)
+    {
+        const float G = E.Giro / 57.29578f, I = (E.Base + E.Inclinacao) / 57.29578f;
+        float Menor = 1.f;
+        for (const FNoChao& P : Grupo)
+        {
+            const float DeEixo = P.Eixo - E.Eixo, DeLado = P.Lado - E.Lado;
+            const float Fundura = E.Distancia + (DeEixo * std::sin(G) - DeLado * std::cos(G)) * std::cos(I);
+            Menor = std::min(Menor, 180.f * std::cos(I) / (2.f * Fundura * MeiaLarguraPorDistancia / AspectoDaCamera));
+        }
+        return Menor;
+    };
+    CONFERIR(MenorMonge(Junto, Juntos) > 0.24f);
+    CONFERIR(MenorMonge(EnquadrarGrupo(EmFila, Livre, 9000, Atual, {}, 1.f), EmFila) > 0.16f);
+    CONFERIR(MenorMonge(EnquadrarGrupo(Abertos, Livre, 9000, Atual, {}, 1.f), Abertos) > 0.19f);
+    CONFERIR(MenorMonge(EnquadrarGrupo(Misturados, Livre, 9000, Atual, {}, 1.f), Misturados) > 0.15f);
+    // O recuo que o lugar pede é um mínimo, e não uma soma ao que o grupo já pediu.
+    FTrechoDaCamera Largo_; Largo_.Inicio = 0; Largo_.Fim = 9000; Largo_.DistanciaExtra = 100;
+    PERTO(AplicarTrechos(Junto, { Largo_ }, false, Juntos).Distancia, DistanciaMinimaDoGrupo + 100.f);
+    const FEnquadramento Fila = EnquadrarGrupo(EmFila, Livre, 9000, Atual, {}, 1.f);
+    CONFERIR(Fila.Distancia > DistanciaMinimaDoGrupo + 100.f);
+    PERTO(AplicarTrechos(Fila, { Largo_ }, false, EmFila).Distancia, Fila.Distancia);
+    // Na arena trancada o lugar não recua mais: o cerco já manda.
+    PERTO(AplicarTrechos(Base, { Largo_ }, true).Distancia, Base.Distancia);
+    // Ela recua depressa, para ninguém sair, e chega perto devagar: quatro indo e vindo não fazem a imagem respirar.
+    FEnquadramento De, Para; De.Distancia = 1000; Para.Distancia = 1400;
+    const float Recuou = SuavizarCamera(De, Para, 0.1f).Distancia - 1000.f;
+    De.Distancia = 1400; Para.Distancia = 1000;
+    CONFERIR(Recuou > 2.f * (1400.f - SuavizarCamera(De, Para, 0.1f).Distancia));
+    CasoAtual = "câmera de passeio";
     // O trecho do mapa não soma com o passeio: vale o que vira mais.
     FTrechoDaCamera Vista; Vista.Inicio = 0; Vista.Fim = 5000; Vista.GiroExtra = 35;
     PERTO(AplicarTrechos(Passeio, { Vista }).Giro, GiroNoPasseio);

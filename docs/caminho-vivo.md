@@ -92,7 +92,7 @@ A tela tranca uma vez antes do chefe. A luta com Kuro sem máscara, da história
   soldados, que "notavam" e entravam na luta do Bruto. Jogado numa armadilha, ele sente como qualquer um.
 - **No núcleo, com teste:** notar o grupo, avisar os vizinhos, luta que não tranca, quem ficou para trás desiste, trancar com motivo.
 - **Na ponte:** inimigo parado no lugar, falas durante a caminhada, algo que persegue o grupo, a barreira que fecha e abre.
-- **Com quatro jogadores** nada disso separa o grupo: a câmera e o limite do grupo continuam os mesmos.
+- **Com quatro jogadores** nada disso separa o grupo: o limite dele continua o mesmo, e a câmera é a de três quartos (bíblia, seção 3).
 
 ## Ordem
 1. **PC-105:** o Bambuzal com os jeitos novos, e o vídeo para o Felipe comparar com o de hoje.

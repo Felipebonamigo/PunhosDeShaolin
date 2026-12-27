@@ -30,10 +30,12 @@ finalizações, num visual fotorrealista.
   inimigos do cerco, e nenhum trecho a aproxima. O olhar sobe e desce com o chão do grupo (escada, rampa). O monge
   caído sem vidas fica no quadro até ser levantado. Em tela mais larga que 16:9, o campo abre e a altura vista fica a
   mesma (`Nucleo/PDSCamera.*`).
-- **De perto, para até quatro** (pedido do Felipe, 27/12/2026: a sensação de câmera dos grandes jogos de ação de hoje, sem esquecer os 4
-  jogadores). Andando sem luta, a câmera chega a 6,5 m, baixa, e vira quase para trás do grupo, olhando para onde o caminho vai. Na luta
-  solta ela abre um pouco; na arena trancada é a de cima. Isso só vale com o grupo junto: quem se espalha faz a câmera recuar e voltar a
-  olhar de lado, até caberem os quatro de corpo inteiro. Depois da luta ela espera 1,5 s antes de chegar perto de novo.
+- **De dois a quatro jogadores** (pedido do Felipe, 27/12/2026: "ache a melhor tela"). A câmera fica de três quartos, virada 35 graus para
+  onde o caminho vai e olhando 26 graus para baixo. O ângulo não muda quando o grupo se abre: só a distância, de 8,5 m até o mínimo em que
+  os quatro cabem de corpo inteiro. Ela recua depressa e chega perto devagar. O caminho sobe pela imagem até o lugar seguinte, e quem está
+  na frente não tapa quem está atrás. Na arena trancada ela vai para o lado. O recuo que um trecho do mapa pede é um mínimo, e não uma soma.
+- **Um jogador só:** andando sem luta, ela chega a 6,5 m, baixa, quase por trás do monge. Na luta solta abre um pouco; na arena trancada é a
+  de cima. Depois da luta espera 1,5 s antes de chegar perto de novo. Quando entra o segundo, passa para a de três quartos.
 - **Controle (padrão Xbox):**
 
 | Botão | Ação |

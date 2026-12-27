@@ -36,3 +36,5 @@ Falta o vídeo de 45 s e a conferência com as opções de acessibilidade.
   entrava na trilha vizinha. O jogo estava certo.
 27/12/2026, fecho: acessibilidade conferida com os quatro (texto no maior tamanho, sem clarões, cores para daltonismo): as três lanternas ficam
 na tela, entre as barras de vida e a legenda. Vídeo em `docs/img/pc-101/caminho-da-nevoa.mp4` (29 s). Falta só o Felipe ver.
+- 27/12/2026: a acertar na arte, visto com a câmera nova: a margem de lá do riacho (3150) aparece como uma faixa branca com recorte em degraus,
+  e às vezes uma folha de bambu passa diante da lente.

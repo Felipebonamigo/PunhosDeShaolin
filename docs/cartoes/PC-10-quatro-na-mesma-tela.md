@@ -143,3 +143,7 @@ entrando com Start no meio da luta.
   WASD fica para o segundo. Com um controle ligado, o teclado inteiro é dele, como antes.
 - Sem os aparelhos não dá para conferir: a conta dos controles no Windows, o Start de cada um e o controle desligado que
   pausa. Fica para quem tiver os controles na mão.
+- 27/12/2026: **a câmera de dois a quatro foi refeita**, a pedido do Felipe ("ache a melhor tela"): três quartos, ângulo fixo, e só a distância
+  muda (bíblia, seção 3). Comparadas cinco câmeras em quatro arrumações do grupo (`Tools/comparar-cameras.py`); em 24 de 24 medidas os quatro
+  cabem inteiros, com o menor monge entre 15,6% e 28,6% da altura da imagem. Repetidas no jogo as cenas que dependem da câmera no PC-08, 10, 12, 13, 17, 18, 83, 84, 99, 100, 101 e o
+  Bambuzal inteiro com quatro (PC-105), com 0 falhas. Vídeo: `docs/img/pc-10/camera-de-quatro.mp4`. Não medido no executável.

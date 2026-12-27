@@ -10,8 +10,12 @@
 // desvio de lado ao enquadramento enquanto o grupo passa por ele, misturando nas bordas, sem degrau.
 //
 // O passeio (pedido do Felipe, 27/12/2026): andando sem luta, a câmera chega perto, baixa e vira quase para trás do grupo,
-// olhando para onde o caminho vai; na luta solta abre um pouco, e na arena é a de sempre. Com até 4 na mesma tela, ela só
-// fica assim com o grupo junto: quanto mais espalhado, mais ela recua e volta a olhar de lado, até caber todo mundo.
+// olhando para onde o caminho vai; na luta solta abre um pouco, e na arena é a de sempre.
+//
+// De dois a quatro (pedido do Felipe, 27/12/2026: "ache a melhor tela"; comparada no jogo por Tools/comparar-cameras.py), a
+// câmera é outra: de três quartos e mais do alto, com o ângulo parado. O caminho sobe pela imagem até o lugar seguinte, quem
+// está na frente não tapa quem está atrás, e só a distância muda com o grupo, o mínimo para todos caberem de corpo inteiro.
+// (Antes ela virava para o lado quando o grupo se abria: com quatro indo e vindo, a imagem girava o tempo todo.)
 #pragma once
 
 #include "PDSFase.h"
@@ -37,6 +41,8 @@ struct FEnquadramento
     float Inclinacao = 0;       // graus a mais para baixo (negativo), somados à inclinação de sempre
     float Giro = 0;             // graus a mais para a frente do caminho (0: de lado, como na luta)
     float Caber = 0;            // a menor distância em que todos os jogadores cabem (os trechos não chegam mais perto)
+    float Folga = 0;            // quanto da distância é recuo pelo grupo espalhado: o recuo de um trecho não se soma a ele
+    float Base = -14.f;         // graus: a inclinação de sempre do mapa, a que a Inclinacao se soma (a ponte põe a do diretor)
 };
 
 struct FTrechoDaCamera
@@ -55,9 +61,13 @@ struct FTrechoDaCamera
 constexpr float CampoDeVisaoDaCamera = 55.f;         // graus
 constexpr float MeiaLarguraPorDistancia = 0.52057f;
 constexpr float AspectoDaCamera = 16.f / 9.f;          // a tela para a qual o campo de visão foi pensado
+constexpr float AlturaDoOlhar = 100.f;               // cm acima do chão: a câmera olha o peito
+constexpr float AlturaDoMonge = 180.f;
+constexpr float TetoNaImagem = 0.76f;                // a cabeça mais alta para aqui (1 é a borda): em cima ficam as vidas
+constexpr float ChaoNaImagem = 0.90f;                // e os pés mais baixos, aqui
 constexpr float MargemNaTela = 100.f;                // cm entre o lutador mais de fora e a borda da imagem
 constexpr float DistanciaMinimaDaCamera = 900.f;     // um jogador, ou todos juntos
-constexpr float DistanciaMaximaDaCamera = 1600.f;    // o grupo espalhado ao máximo
+constexpr float DistanciaMaximaDaCamera = 1700.f;    // o grupo espalhado ao máximo
 constexpr float EspalhamentoSemAfastar = 600.f;      // até aqui a câmera não se afasta
 constexpr float AfastamentoPorCm = 0.7f;             // cm de distância por cm de espalhamento além disso
 constexpr float PesoDoLado = 1.6f;                   // a profundidade aparece menos: pesa mais no espalhamento
@@ -69,13 +79,15 @@ constexpr float FolgaNaArena = 600.f;
 // (DistanciaMaximaDaCamera × MeiaLarguraPorDistancia × 2, menos as margens).
 constexpr float SeparacaoMaxima = 1400.f;
 constexpr float DistanciaMinimaNaArena = 1250.f;     // arena trancada: recua para mostrar o cerco
-constexpr float DistanciaMaximaNaArena = 1900.f;
+constexpr float DistanciaMaximaNaArena = 1600.f;     // era 1900: os monges ficavam com 12% da altura da imagem
 constexpr float InclinacaoNaArena = -10.f;           // e olha mais de cima
 constexpr float InimigoAlemDaArena = 600.f;          // inimigo até aqui além da folga da arena (a parede) entra no quadro
 constexpr float PesoDosInimigos = 0.6f;              // o espalhamento dos inimigos afasta menos que o do grupo
 constexpr float TransicaoDoTrecho = 400.f;           // cm de mistura na borda de um trecho
 constexpr float DistanciaMinimaAbsoluta = 400.f;     // nenhum trecho chega mais perto que isto
 constexpr float RapidezDaCamera = 7.f;               // a mesma suavização do protótipo
+constexpr float RapidezDeChegarPerto = 1.8f;         // recua depressa e chega perto devagar
+constexpr float RecuoDeEmergencia = 2600.f;          // ninguém fica de fora por pouco; mais longe que isto, a coleira resolve
 // O grupo mais espalhado que LimitesNoGrupo deixa cabe na tela com a câmera no máximo, e o cerco chega à parede.
 static_assert(SeparacaoMaxima <= 2.f * (DistanciaMaximaDaCamera * MeiaLarguraPorDistancia - MargemNaTela),
               "SeparacaoMaxima não cabe na tela");
@@ -88,9 +100,10 @@ constexpr float DistanciaNoPasseio = 650.f;
 constexpr float GiroNoPasseio = 55.f;                // graus para a frente do caminho (90 seria bem por trás)
 constexpr float InclinacaoNoPasseio = 6.f;           // olha menos de cima
 constexpr float PasseioNaLutaSolta = 0.45f;          // o peso com luta e sem arena trancada
-constexpr float JuntosNoPasseio = 350.f;             // até este espalhamento, o giro inteiro
-constexpr float EspalhadosNoPasseio = 1200.f;        // deste em diante, de lado
-constexpr float PertoDemais = 340.f;                 // mais perto da lente que isto, o corpo não cabe na altura
+// De dois a quatro.
+constexpr float GiroDoGrupo = 35.f;                  // graus para a frente do caminho, andando e na luta solta
+constexpr float InclinacaoDoGrupo = -26.f;           // graus, a de verdade (não se soma à do mapa)
+constexpr float DistanciaMinimaDoGrupo = 850.f;
 constexpr float RapidezDeAbrir = 1.2f;               // peso por segundo quando a luta começa
 constexpr float RapidezDeFechar = 0.6f;              // e quando ela acaba
 constexpr float EsperaDoPasseio = 1.5f;              // s depois da luta, antes de voltar a chegar perto
@@ -99,9 +112,7 @@ constexpr float EsperaDoPasseio = 1.5f;              // s depois da luta, antes 
 void AvancarPasseio(float& Peso, float& Espera, float Meta, float Dt);
 
 // Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada. A
-// distância cresce até todos caberem na largura da imagem (com MargemNaTela), sem passar do máximo, e mais o tanto que
-// alguém está à frente do ponto olhado (perto da câmera cabe menos); espalhados, o olhar adiante encolhe para o de trás
-// não sair.
+// distância cresce até todos caberem de corpo inteiro na imagem; espalhados, o olhar adiante encolhe para o de trás não sair.
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
                               const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {}, float Passeio = 0.f);
 
