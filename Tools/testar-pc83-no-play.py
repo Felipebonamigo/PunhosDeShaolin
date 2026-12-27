@@ -180,6 +180,7 @@ def de_verdade():
         chegou = agora()
         yield from lutar(75.0 if n < 4 else 150.0)
         tempos.append((round(chegou - andou, 1), round(agora() - chegou, 1)))
+        yield from ate(lambda: not d.esta_trancada(), 12.0)      # a queda do chefe tem câmera lenta antes de abrir
         conferir("a onda %d se vence lutando" % (n + 1), not vivos() and not d.esta_trancada(),
                  [(i.get_name(), round(vida(i)), eixo_de(i), round(onde(i).z - planta.altura(eixo_de(i)))) for i in vivos()])
         if vivos():

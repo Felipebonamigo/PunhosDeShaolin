@@ -80,3 +80,15 @@ a árvore velha, a encosta dos troncos, o acampamento do clã e a boca da cavern
 - `chao`: só falhava na lanterna caída, que invadia o caminho; ela foi afastada e o mapa remontado, sem repetir o teste.
 - As armas no chão (PC-39) e as relíquias (PC-61) ainda não têm peça: o lugar está na planta, sem bloco no mapa.
 - Falta: `chao` e `luta1` a `luta3` (o ritmo), `quatro` com o tempo de quadro, e o vídeo (`Tools/gravar-pc83.py`, escrito e não rodado).
+
+**26/12/2026, mais tarde.** Visto no jogo, com a correção do Arqueiro:
+- `luta1`: 6 de 6. A fase inteira se vence lutando e a onda não prende mais. Ritmo do Long sozinho, em segundos (andando, lutando):
+  1,6 e 25; 3,6 e 46; 7 e 58; 4,1 e 25; 3 e 106 no chefe. Ao todo 281 s, dos quais só 19 andando.
+- `chao` 3 de 3 e `quatro` 3 de 3.
+- Quadro com quatro monges e a onda maior, em 1280×720: 7,3 ms em média, 8,3 ms em 95% deles, um quadro de 49,5 ms sem causa achada. A
+  medida de 19,1 ms com o roteiro lutando é do próprio roteiro em Python. Falta medir em 1080p.
+- Vídeo: `docs/img/pc-83/fase-2.mp4` (3 min 52 s). São três tomadas: a fase até o meio do chefe, o fim do chefe de outra tomada, e só 11 s
+  com os quatro jogadores (o cartão pedia cerca de 60 s).
+- `luta2` e `luta3` não foram repetidas: são a mesma luta com outro sorteio.
+- **O Felipe quer outro ritmo:** lugares, história e chefões, "e não num local parado que vai vindo inimigos apenas". O desenho está em
+  `docs/caminho-vivo.md` e o trabalho no PC-105.

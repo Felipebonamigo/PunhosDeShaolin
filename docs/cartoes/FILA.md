@@ -89,7 +89,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-80](PC-80-texto-do-portatil.md) | Texto maior para quem joga a primeira vez no portátil (Switch 2), simulado com -Perfil=portatil | nuvem pronta (C++ escrito, não compilado) |
 | [PC-81](PC-81-salvo-que-nao-se-le.md) | Salvo que não se deixa ler não é apagado: aviso no menu, sem gravar por cima; o estragado ganha cópia | nuvem pronta (C++ escrito, não compilado) |
 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | Vídeo de 60 s: o Long contra um Bruto que aguenta os socos leves e dois Arqueiros atirando de longe; o Feiticeiro lançando a caveira | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
-| [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Bambuzal da Névoa inteiro em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | em andamento (mapa pronto; faltam as lutas inteiras, os quatro e o vídeo) |
+| [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Bambuzal da Névoa inteiro em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | feito, à espera do Felipe (vídeo de 26/12) |
 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Cisterna dos Selos inteira em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-86](PC-86-canto-bonito.md) | O canto bonito: 30 a 60 s de 10 m do Pátio na qualidade final (o golpe chega ao alvo, o corpo cede onde apanhou, o morto cai solto), a camada do corpo desligada e ligada lado a lado, e os tempos de quadro com 12 em tela | nuvem pronta (C++ escrito, não compilado) |
@@ -110,7 +110,8 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | a fazer |
 | [PC-102](PC-102-lian.md) | Vídeo de 60 a 90 s: a Lian, com as mangas de água e gelo, os três poderes e a Fúria | a fazer |
 | [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
-| [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | em andamento |
+| [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | feito, à espera do Felipe |
+| [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | Vídeo de 4 a 5 min: o Bambuzal com inimigos que já estavam lá, emboscada, perseguição, chefe menor e história andando | desenho feito, à espera do Felipe |
 
 Reserva (escrever o cartão quando o anterior fechar), da história longa aprovada em 26/12/2026: as habilidades da Lian; os puzzles da Cisterna e
 da Torre; Yun e o Desfiladeiro das Mil Bandeiras; Jin e a Fundição dos Sinos; o Templo do Avesso e o Jovem Wu; Kuro sem máscara; as

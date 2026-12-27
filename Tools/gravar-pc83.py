@@ -39,7 +39,7 @@ def andar_para(p, x, y, forca=1.0):
 
 def usando_o_cenario(armadilhas, segundos):
     """Espera junto da armadilha, bate em quem chega, joga um nela e finaliza nela o tonto."""
-    p, comeco, n, jogou, volta, usos = e["long"], agora(), 0, 0, 0, []
+    p, comeco, n, jogou, derrubou, volta, usos = e["long"], agora(), 0, 0, 0, 0, []
     while vivos() and agora() - comeco < segundos:
         id_, eixo, lado = armadilhas[volta % len(armadilhas)]
         ax, ay = planta.no_mapa(eixo, lado)
@@ -77,6 +77,16 @@ def usando_o_cenario(armadilhas, segundos):
                 apertar("Soco")
                 marca("joga %s em %s" % (i.get_class().get_name(), id_))
                 yield from quadros(0.9)
+            continue
+        # Um por onda chega cansado: com esta vida o chute o derruba e ele levanta tonto (até 22% da vida), como numa luta de quem joga bem.
+        nome_ = i.get_class().get_name()
+        maxima = {"BP_Sombra_C": 30, "BP_LoboRaiz_C": 40, "BP_Garra_C": 55, "BP_Arqueiro_C": 35}.get(nome_, 0)
+        if maxima and derrubou < 2 and not tontos and distancia(p, i) < 130 and perto < 400 and est(p) == "LIVRE" and est(i) in ("LIVRE", "ATACANDO", "ATINGIDO"):
+            derrubou += 1
+            combate(i).carregar_estado(12.0 + 0.13 * maxima, 0, 0)
+            andar_para(p, onde(i).x, onde(i).y, 0.3)
+            apertar("Chute")
+            yield from ate(lambda: not unreal.SystemLibrary.is_valid(i) or est(i) in ("TONTO", "MORTO", "LIVRE"), 2.5)
             continue
         longe_da_base = math.dist((onde(p).x, onde(p).y), (bx, by))
         # Quem fica de longe (o Arqueiro) não vem: depois de um tempo, vai-se a ele.

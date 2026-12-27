@@ -29,3 +29,6 @@ soltar e a do arremesso depois. Perto da beira do cenário os dois chegam de vi�
   rodada não chegou a escrever o veredito. `naFase` do PC-16, com as estacas novas: 7 de 7.
 - Prender o corpo só tirando o peito da física não funciona: ele seguia a malha, que segue o quadril. Quem segura é um `UPhysicsHandleComponent`.
 - Falta: repetir `noLugar`, `noBambuzal` e `quemCai` até o veredito; ver a dica na tela; o vídeo.
+
+**26/12/2026, mais tarde.** Repetidos até o veredito: `noLugar` 44 de 44, `noBambuzal` 11 de 11 e `quemCai` (PC-16) 38 de 38. O vídeo é o
+do PC-83, com três destas finalizações feitas no meio da luta. Falta ver a dica na tela e o Felipe aprovar.
