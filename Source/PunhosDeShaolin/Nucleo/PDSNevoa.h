@@ -15,8 +15,8 @@ namespace Regras
 
 constexpr int TrilhasDaNevoa = 3;               // da esquerda para a direita
 constexpr int BandosDaNevoa = 2;                // do terceiro erro em diante, só devolve
-constexpr float InclinacaoMinima = 9.f;         // graus: nunca param de pé, senão não se vê para onde vão
-constexpr float InclinacaoMaxima = 23.f;
+constexpr float InclinacaoMinima = 14.f;         // graus: nunca param de pé, senão não se vê para onde vão
+constexpr float InclinacaoMaxima = 32.f;
 
 struct FPuzzleDaNevoa
 {

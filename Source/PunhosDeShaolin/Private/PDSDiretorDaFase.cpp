@@ -2619,7 +2619,7 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
     // Ninguém vivo: a câmera fica onde está (sem somar os trechos de novo a cada quadro, o que a faria fugir).
     const FEnquadramento Alvo = Vivos.empty() ? Enquadramento
         : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena, PesoDoPasseio), TrechosDaCamera,
-                         Estado.Travado);
+                         Estado.Travado, Vivos);
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
     bCameraPronta = bCameraPronta || !Vivos.empty();

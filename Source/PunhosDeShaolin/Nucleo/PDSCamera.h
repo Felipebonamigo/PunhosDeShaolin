@@ -109,8 +109,10 @@ float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo);
 
 // Soma ao enquadramento os trechos em que o ponto olhado está (vários ao mesmo tempo: a média pelos pesos). Na arena
 // trancada (NaArena), o trecho não aproxima: o recuo da arena mostra o cerco, e chegar perto cortaria os inimigos.
+// Um giro maior que o do passeio vale na medida dele: na luta e com o grupo espalhado, a câmera volta para o lado.
+// Com os Vivos, a distância é refeita para o giro novo: virar a câmera não tira ninguém da imagem.
 FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos,
-                              bool NaArena = false);
+                              bool NaArena = false, const std::vector<FNoChao>& Vivos = {});
 // O campo de visão horizontal (graus) numa tela de largura/altura Aspecto: até 16:9, o de sempre; mais larga
 // (ultrawide), abre o horizontal para a altura vista ser a mesma do 16:9 (senão a imagem corta cabeça e pé).
 float CampoDeVisaoNaTela(float Aspecto);

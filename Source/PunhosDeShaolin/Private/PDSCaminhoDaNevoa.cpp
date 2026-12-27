@@ -21,7 +21,9 @@ namespace
 {
 constexpr float ForcaDaLanterna = 260.f;        // lúmens
 constexpr float ForcaDaDica = 900.f;
-constexpr float ExtincaoDaNevoa = 5.f;
+constexpr float NevoaNaDica = 0.3f;             // a névoa da certa rareia: a dica se vê pela forma, e não só pelo brilho
+constexpr float TamanhoDaLanterna = 1.6f;
+constexpr float ExtincaoDaNevoa = 1.f;         // a do componente: fechada e aberta saem do mesmo valor, sem salto
 constexpr float TempoDeDissipar = 2.f;          // s
 constexpr float PassoMaximo = 160.f;            // cm num quadro: mais que isso não é andar (é um teleporte)
 constexpr float ClaraoDaNevoa = 0.7f;           // s do branco que cobre a volta
@@ -37,7 +39,9 @@ APDSCaminhoDaNevoa::APDSCaminhoDaNevoa()
         const float Lado = (Trilha - (TrilhasDaNevoa - 1) * 0.5f) * LarguraDaBoca;
         UStaticMeshComponent* Lanterna = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Lanterna%d"), Trilha));
         Lanterna->SetupAttachment(RootComponent);
-        Lanterna->SetRelativeLocation(FVector(0.f, Lado, 300.f));
+        Lanterna->SetRelativeLocation(FVector(0.f, Lado, 312.f));
+        // Maior que as do templo: a inclinação é a pista, e tem de se ver com os quatro na tela.
+        Lanterna->SetRelativeScale3D(FVector(TamanhoDaLanterna));
         Lanterna->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Lanternas.Add(Lanterna);
 
@@ -170,17 +174,17 @@ void APDSCaminhoDaNevoa::Mostrar(float DeltaSeconds)
 {
     const float Hora = static_cast<float>(GetWorld()->GetTimeSeconds());
     const int32 Dica = TrilhaDaDica(Puzzle);
-    const float Nova = FMath::FInterpConstantTo(Densidade, Puzzle.Aberto ? 0.f : 1.f, DeltaSeconds, 1.f / TempoDeDissipar);
     for (int32 Trilha = 0; Trilha < TrilhasDaNevoa; ++Trilha)
     {
         // O vento cruza a trilha: as lanternas pendem para um lado, e a certa, para o outro.
         Lanternas[Trilha]->SetRelativeRotation(FRotator(0.f, 0.f, bSorteou ? InclinacaoDaLanterna(Puzzle, Trilha, Hora) : 0.f));
         Luzes[Trilha]->SetIntensity(Trilha == Dica ? ForcaDaDica * (0.7f + 0.3f * FMath::Sin(Hora * 4.f)) : ForcaDaLanterna);
-        if (Nova != Densidade)
+        const float Desta = Puzzle.Aberto ? 0.f : Trilha == Dica ? NevoaNaDica : 1.f;
+        if (Desta != Densidades[Trilha])
         {
-            Nevoas[Trilha]->SetRadialFogExtinction(ExtincaoDaNevoa * Nova);
-            Nevoas[Trilha]->SetHeightFogExtinction(ExtincaoDaNevoa * Nova);
+            Densidades[Trilha] = FMath::FInterpConstantTo(Densidades[Trilha], Desta, DeltaSeconds, 1.f / TempoDeDissipar);
+            Nevoas[Trilha]->SetRadialFogExtinction(ExtincaoDaNevoa * Densidades[Trilha]);
+            Nevoas[Trilha]->SetHeightFogExtinction(ExtincaoDaNevoa * Densidades[Trilha]);
         }
     }
-    Densidade = Nova;
 }

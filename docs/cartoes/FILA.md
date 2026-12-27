@@ -90,7 +90,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-81](PC-81-salvo-que-nao-se-le.md) | Salvo que não se deixa ler não é apagado: aviso no menu, sem gravar por cima; o estragado ganha cópia | nuvem pronta (C++ escrito, não compilado) |
 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | Vídeo de 60 s: o Long contra um Bruto que aguenta os socos leves e dois Arqueiros atirando de longe; o Feiticeiro lançando a caveira | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Bambuzal da Névoa inteiro em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | feito, à espera do Felipe (vídeo de 26/12) |
-| [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Cisterna dos Selos inteira em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
+| [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Cisterna dos Selos inteira em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | em andamento (27/12: puzzle das comportas escrito; falta montar e jogar) |
 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | a fazer (só mapa, sem C++ novo) |
 | [PC-86](PC-86-canto-bonito.md) | O canto bonito: 30 a 60 s de 10 m do Pátio na qualidade final (o golpe chega ao alvo, o corpo cede onde apanhou, o morto cai solto), a camada do corpo desligada e ligada lado a lado, e os tempos de quadro com 12 em tela | nuvem pronta (C++ escrito, não compilado) |
 | [PC-87](PC-87-patio-com-arte.md) | Vídeo de 3 a 4 min: o Pátio inteiro com o cenário de verdade, do portão arrombado ao salão das pedras, na qualidade do canto bonito | a fazer (só arte, sem C++ novo) |
@@ -107,7 +107,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
 | [PC-99](PC-99-caminho-continuo.md) | Vídeo de 60 a 90 s: do pátio ao bambuzal sem tela de carregamento, com a descida em curva, o puzzle dos três sinos e quatro monges | aprovado (falta o executável) |
 | [PC-100](PC-100-emendar-as-fases.md) | Vídeo de 90 s: do Mestre Sombra à primeira onda do Bambuzal sem corte, com o resultado, o santuário e os sinos no meio | feito, à espera do Felipe (vídeos de 27/12; falta medir no executável) |
-| [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | jogado e testado (falta o vídeo) |
+| [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | feito, à espera do Felipe (vídeo de 27/12) |
 | [PC-102](PC-102-lian.md) | Vídeo de 60 a 90 s: a Lian, com as mangas de água e gelo, os três poderes e a Fúria | a fazer |
 | [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | feito, à espera do Felipe |

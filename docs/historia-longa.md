@@ -240,7 +240,7 @@ Um grande por lugar, de até um minuto. As regras para não atrapalhar a pancada
 | **Vila** | *O gelo e os barcos.* Empurram-se barcos sobre o gelo, que só param quando batem em algo, até formar a ponte |
 | **Desfiladeiro** | *O elevador de carga.* Dois cestos na mesma corda: o peso faz um subir e o outro descer. Inimigo derrubado também pesa |
 | **Fundição** | *O bronze.* Comportas viram no golpe e mandam o metal para uma de três canaletas. É preciso encher o molde da chave, com o clã em volta |
-| **Cisterna** | *As quatro comportas.* A água sobe e desce por andar, abre caminho num lado e fecha no outro |
+| **Cisterna** | *As quatro comportas.* A água sobe e desce por andar, abre caminho num lado e fecha no outro. Cada roda de ferro vira a câmara dela e a seguinte; com as quatro vazias, a porta desce. Sempre há saída em duas ou três batidas |
 | **Templo do Avesso** | *A sombra certa.* A lembrança mostra o pátio como era. Põe-se cada estátua onde a sombra dela já está no chão |
 | **Torre** | *Os quatro selos.* Cada selo pede um golpe: fraco, forte, arremesso e poder. O que se aprendeu no jogo inteiro, em sequência |
 

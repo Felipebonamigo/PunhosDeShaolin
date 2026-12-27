@@ -58,7 +58,7 @@ def ir_no_caminho(p, ate_o_eixo, segundos, cada_quadro=lambda: None):
     while agora() < fim and eixo_de(p) < ate_o_eixo:
         x, y = planta.no_mapa(eixo_de(p) + 250.0)
         rumo = math.atan2(y - onde(p).y, x - onde(p).x) - math.radians(rumo_da_camera())
-        apertar("Mover", math.sin(rumo), math.cos(rumo))
+        apertar_de(0, "Mover", math.sin(rumo), math.cos(rumo))
         cada_quadro()
         yield
 
@@ -273,7 +273,7 @@ def ir_ate(eixo, lado, segundos=6.0):
     p, fim, alvo = e["long"], agora() + segundos, planta.no_mapa(eixo, lado)
     while agora() < fim and math.dist(alvo, (onde(p).x, onde(p).y)) > 45:
         rumo = math.atan2(alvo[1] - onde(p).y, alvo[0] - onde(p).x) - math.radians(rumo_da_camera())
-        apertar("Mover", math.sin(rumo), math.cos(rumo))
+        apertar_de(0, "Mover", math.sin(rumo), math.cos(rumo))
         yield
 
 
@@ -286,9 +286,9 @@ def lutar(segundos):
         i = min(vivos(), key=lambda q: distancia(p, q))
         rumo = math.atan2(onde(i).y - onde(p).y, onde(i).x - onde(p).x) - math.radians(rumo_da_camera())
         if distancia(p, i) > 125:
-            apertar("Mover", math.sin(rumo), math.cos(rumo))
+            apertar_de(0, "Mover", math.sin(rumo), math.cos(rumo))
         else:
-            apertar("Mover", 0.3 * math.sin(rumo), 0.3 * math.cos(rumo))
+            apertar_de(0, "Mover", 0.3 * math.sin(rumo), 0.3 * math.cos(rumo))
             n += 1
             if n % 16 == 0:
                 apertar("Chute" if n % 80 == 0 else "Soco")

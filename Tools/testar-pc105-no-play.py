@@ -276,7 +276,7 @@ def lutar(segundos):
         i = min(vivos(), key=lambda q: distancia(p, q) + (900 if vida(q) > 100 else 0))
         rumo = math.atan2(onde(i).y - onde(p).y, onde(i).x - onde(p).x) - math.radians(rumo_da_camera())
         longe = distancia(p, i) > 125
-        apertar("Mover", *(q * (1.0 if longe else 0.3) for q in (math.sin(rumo), math.cos(rumo))))
+        apertar_de(0, "Mover", *(q * (1.0 if longe else 0.3) for q in (math.sin(rumo), math.cos(rumo))))
         if not longe:
             n += 1
             if n % 12 == 0:

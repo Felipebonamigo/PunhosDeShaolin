@@ -35,7 +35,7 @@ public:
     float LadoExtra = 0.f;
 
     // Graus para a frente do caminho: positivo mostra o que vem adiante (uma descida, um portão). Na arena trancada não vale.
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera", meta = (ClampMin = "-60", ClampMax = "60"))
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera", meta = (ClampMin = "-60", ClampMax = "90"))
     float GiroExtra = 0.f;
 
     // Cm no eixo do caminho. Com o fim maior que o começo, valem estes no lugar da extensão da caixa: no caminho com

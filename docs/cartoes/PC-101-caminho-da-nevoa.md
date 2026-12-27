@@ -26,3 +26,13 @@ pista. Teste em `Tools/testar-pc101-no-play.py`.
 27/12/2026, com a Unreal: compilado, montado e jogado. As quatro partes do teste passaram com 0 falhas na primeira vez: a trilha certa abre com
 prêmio, a errada devolve ao começo com dois lobos, o terceiro erro só devolve, o tempo abre sozinho e, com quatro, vale quem entra primeiro.
 Falta o vídeo de 45 s e a conferência com as opções de acessibilidade.
+27/12/2026, revisão pela imagem: com a câmera próxima do PC-100, só duas das três lanternas cabiam na tela, então não havia o que comparar.
+- Um trecho de câmera mostra as três bocas de frente (giro de 82 graus, com o grupo junto e sem luta). O teste do núcleo mostrou que, em qualquer
+  trecho virado, o grupo espalhado podia sair da imagem: a distância agora é refeita para o giro novo.
+- Lanternas 1,6 vez maiores e com mais inclinação (14 a 32 graus, contra 9 a 23).
+- A dica dos 40 s, além do brilho, faz a névoa da trilha certa rarear: não depende de cor nem de claridade.
+- A névoa saltava para cinco vezes a densidade na hora de abrir (a constante não era a do componente). Corrigido.
+- Nos testes, o analógico era convertido duas vezes pela câmera desde o `testar-pc12-no-play.py` de 27/12; com a câmera de frente, o monge do teste
+  entrava na trilha vizinha. O jogo estava certo.
+27/12/2026, fecho: acessibilidade conferida com os quatro (texto no maior tamanho, sem clarões, cores para daltonismo): as três lanternas ficam
+na tela, entre as barras de vida e a legenda. Vídeo em `docs/img/pc-101/caminho-da-nevoa.mp4` (29 s). Falta só o Felipe ver.

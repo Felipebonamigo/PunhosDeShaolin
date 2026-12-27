@@ -98,9 +98,12 @@ float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo)
     return std::max(0.f, std::min(1.f, std::min(Entrando, Saindo)));
 }
 
-FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos, bool NaArena)
+FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTrechoDaCamera>& Trechos, bool NaArena,
+                              const std::vector<FNoChao>& Vivos)
 {
     float Peso = 0, Distancia = 0, Inclinacao = 0, Lado = 0, Giro = 0;
+    // Quanto do passeio está valendo: cai na luta e com o grupo espalhado.
+    const float NoPasseio = std::max(0.f, std::min(1.f, Alvo.Giro / GiroNoPasseio));
     for (const FTrechoDaCamera& T : Trechos)
     {
         const float P = PesoDoTrecho(T, Alvo.Eixo);
@@ -109,17 +112,18 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
         Distancia += (NaArena ? std::max(0.f, T.DistanciaExtra) : T.DistanciaExtra) * P;
         Inclinacao += T.InclinacaoExtra * P;
         Lado += T.LadoExtra * P;
-        Giro += (NaArena ? 0.f : T.GiroExtra) * P;
+        Giro += (NaArena ? 0.f : T.GiroExtra > GiroNoPasseio ? T.GiroExtra * NoPasseio : T.GiroExtra) * P;
     }
     FEnquadramento Novo = Alvo;
     if (Peso <= 0.f) return Novo;
     // Dois trechos encostados: a média (sem somar os dois na emenda).
     const float Divisor = std::max(1.f, Peso);
-    Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Alvo.Caber), Alvo.Distancia + Distancia / Divisor);
     Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
     Novo.Lado = Alvo.Lado + Lado / Divisor;
     // O passeio já vira a câmera para a frente: vale o que vira mais, sem somar.
     Novo.Giro = std::max(Alvo.Giro, Giro / Divisor);
+    if (!NaArena && !Vivos.empty()) Novo.Caber = DistanciaQueCabe(Vivos, Novo, DistanciaMaximaDaCamera);
+    Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Novo.Caber), Alvo.Distancia + Distancia / Divisor);
     return Novo;
 }
 

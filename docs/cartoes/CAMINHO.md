@@ -132,7 +132,7 @@ da fatia vertical, depois o de menor número.
 | 81 | [PC-80](PC-80-texto-do-portatil.md) | o texto maior no portátil (Switch 2) | PC-78, PC-30 | 30 min | 255 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 82 | [PC-81](PC-81-salvo-que-nao-se-le.md) | o salvo que existe e não se deixa ler | PC-72, PC-75 | 1 h | 256 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 83 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | o Bambuzal da Névoa em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 260 h 15 | feito, à espera do Felipe (vídeo de 26/12) |
-| 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | a Cisterna dos Selos em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | a fazer (só mapa, sem C++ novo) |
+| 84 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | a Cisterna dos Selos em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 264 h 15 | em andamento (27/12: puzzle das comportas escrito; falta montar e jogar) |
 | 85 | [PC-85](PC-85-torre-em-blocos-cinzas.md) | a Torre do Feiticeiro em blocos cinzas | PC-08, PC-13, PC-15, PC-16, PC-82 | 4 h | 268 h 15 | a fazer (só mapa, sem C++ novo) |
 | 86 | [PC-61](PC-61-reliquias.md) | relíquias escondidas | PC-40, PC-08, PC-83, PC-84, PC-85 | 3 h | 271 h 15 | nuvem pronta (C++ escrito, não compilado) |
 | 87 | [PC-70](PC-70-armadilhas-que-faltavam.md) | as armadilhas que faltavam | PC-08, PC-83, PC-84, PC-85, PC-68 | 3 h | 274 h 15 | nuvem pronta (C++ escrito, não compilado) |
@@ -149,7 +149,7 @@ da fatia vertical, depois o de menor número.
 | 98 | [PC-98](PC-98-habilidades-do-shen.md) | as seis habilidades do Shen | PC-96, PC-14 | 12 h | 356 h 15 | a fazer |
 | 99 | [PC-99](PC-99-caminho-continuo.md) | a prova do caminho contínuo, com o puzzle dos sinos | PC-08, PC-10, PC-16 | 6 h | 362 h 15 | aprovado (falta o executável) |
 | 100 | [PC-100](PC-100-emendar-as-fases.md) | do Pátio ao Bambuzal sem tela de carregamento | PC-83, PC-99 | 8 h | 370 h 15 | feito, à espera do Felipe (vídeos de 27/12; falta medir no executável) |
-| 101 | [PC-101](PC-101-caminho-da-nevoa.md) | o puzzle do Bambuzal, o caminho da névoa | PC-83, PC-99 | 5 h | 375 h 15 | jogado e testado (falta o vídeo) |
+| 101 | [PC-101](PC-101-caminho-da-nevoa.md) | o puzzle do Bambuzal, o caminho da névoa | PC-83, PC-99 | 5 h | 375 h 15 | feito, à espera do Felipe (vídeo de 27/12) |
 | 102 | [PC-102](PC-102-lian.md) | Lian, água e gelo | PC-83, PC-84, PC-85, PC-97, PC-98 | 24 h | 399 h 15 | a fazer |
 | 103 | [PC-103](PC-103-vila-do-rio-parado.md) | a Vila do Rio Parado | PC-100, PC-102 | 30 h | 429 h 15 | a fazer |
 | 104 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | finalizar usando o cenário | PC-12, PC-16 | 3 h | 432 h 15 | feito, à espera do Felipe |

@@ -84,3 +84,7 @@ pela câmera do jogo). O ritmo é o do `docs/caminho-vivo.md`, e não mais o das
 `montar-pc84.py`, os inimigos no lugar, a água que sobe e desce e a arena que encolhe com o Gigante.
 27/12/2026, com o PC ocupado: as cinco lutas novas na `Data/Ondas.csv` (túmulo 17 m, beira do abismo 28 m, lodo 53,5 m, correntes 67 m e o Gigante
 94 m), com teste no núcleo. Os lugares na planta ainda não foram vistos no jogo. As grades são a barreira `grades`, sem Blueprint por ora.
+27/12/2026: o puzzle das quatro comportas. Regra em `Nucleo/PDSComportas.h`, com teste visto falhar: bater numa roda vira a câmara dela e a
+seguinte, sempre com saída em duas ou três batidas, e com a dica aos 40 s e a abertura aos 90 s dos outros puzzles. Ponte em `PDSCisterna`
+(compilada, ainda não jogada). Peças novas: roda, pilar, queda-d'água e porta; a água agora alaga o caminho até o joelho. Montagem escrita em
+`Tools/montar-pc84.py`, ainda não rodada.

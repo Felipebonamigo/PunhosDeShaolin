@@ -30,7 +30,7 @@ def rumo_para(p, x, y):
 
 def andar_para(p, x, y, forca=1.0):
     r = rumo_para(p, x, y)
-    apertar("Mover", forca * math.sin(r), forca * math.cos(r))
+    apertar_de(0, "Mover", forca * math.sin(r), forca * math.cos(r))
 
 
 def usando_o_cenario(armadilhas, segundos):

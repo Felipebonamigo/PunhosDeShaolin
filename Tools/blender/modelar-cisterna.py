@@ -82,9 +82,9 @@ def agua():
     linhas = []
     for k in range(41):
         e = a + (b - a) * k / 40
-        linhas.append([bm.verts.new(no_blender(e, l, 0)) for l in (-2100, -1500, -1000, -500)])
+        linhas.append([bm.verts.new(no_blender(e, l, 0)) for l in (-2100, -1500, -1000, -500, 0, 600)])
     for p, q in zip(linhas, linhas[1:]):
-        for i in range(3):
+        for i in range(5):
             bm.faces.new([p[i], p[i + 1], q[i + 1], q[i]])
     return para_cima(templo.feito("SM_AguaDaCisterna", bm, "AguaFunda", liso=60))
 
@@ -197,6 +197,62 @@ def comporta():
     return templo.feito("SM_Comporta", bm, "Pedra", "FerroVelho", "Lodo", liso=35)
 
 
+def roda():
+    """A roda de ferro de uma comporta, à beira do caminho: bate-se nela e ela gira. O zero é o eixo; olha para o lado (y)."""
+    bm = bmesh.new()
+    aro = [(52 * math.cos(a), 0, 52 * math.sin(a)) for a in (2 * math.pi * i / 32 for i in range(33))]
+    tubo(bm, aro, [5.5] * 33, 9, 0)
+    tubo(bm, [(0.46 * x, y, 0.46 * z) for x, y, z in aro], [2.6] * 33, 7, 0)
+    for k in range(3):
+        a = math.pi * k / 3 + 0.2
+        tubo(bm, [(-52 * math.cos(a), 0, -52 * math.sin(a)), (52 * math.cos(a), 0, 52 * math.sin(a))], [4, 4], 8, 0)
+    for k in range(6):                                                    # os punhos, para fora do aro
+        a = math.pi * k / 3 + 0.2
+        tubo(bm, [(52 * math.cos(a), 0, 52 * math.sin(a)), (68 * math.cos(a), 0, 68 * math.sin(a))], [4.6, 3.6], 8, 0)
+    tubo(bm, [(0, 16, 0), (0, -34, 0)], [11, 11], 14, 0)
+    return templo.feito("SM_RodaDaComporta", bm, "FerroVelho", liso=45)
+
+
+def pe_da_roda():
+    """O pilar de pedra da roda, com a corrente que vai para baixo. O zero é o chão; a roda fica a 105 cm."""
+    bm = bmesh.new()
+    caixa(bm, (74, 62, 22), lugar(0, -52, 0), 4, 0)
+    caixa(bm, (50, 40, 128), lugar(0, -54, 18), 4, 0)
+    caixa(bm, (62, 50, 16), lugar(0, -54, 144), 4, 0)
+    tubo(bm, [(0, -54, 105), (0, -30, 105)], [14, 14], 14, 1)
+    for x in (-18, 18):
+        tubo(bm, [(x, -30, 100), (x, -33, -30)], [2.4, 2.4], 6, 1)
+    return templo.feito("SM_PeDaRoda", bm, "Pedra", "FerroVelho", liso=35)
+
+
+def queda():
+    """A queda-d'água de uma câmara cheia: um lençol com dobras, 3 m de alto e 1,8 de largo (x). O zero é o alto."""
+    bm = bmesh.new()
+    linhas = []
+    for i in range(13):
+        t = i / 12.0
+        linhas.append([bm.verts.new(CM * Vector(((-90 + 180 * j / 16.0) * (1 - 0.12 * t), -26 * t ** 0.5 + 7 * math.sin(j * 1.9 + 3 * t) * t, -300 * t))) for j in range(17)])
+    for p, q in zip(linhas, linhas[1:]):
+        for j in range(16):
+            bm.faces.new([p[j], p[j + 1], q[j + 1], q[j]])
+    return templo.feito("SM_QuedaDagua", bm, "Alma", liso=70)
+
+
+def porta():
+    """A porta de ferro do fim da cisterna, de beira a beira, que segura a água e desce para o chão."""
+    bm = bmesh.new()
+    caixa(bm, (16, 1130, 300), lugar(0, 0, -20), 2, 0)
+    for z in (20, 140, 252):
+        caixa(bm, (26, 1130, 20), lugar(0, 0, z), 2, 0)
+    for k in range(9):
+        y = -540 + 135 * k
+        caixa(bm, (24, 16, 300), lugar(0, y, -20), 2, 0)
+        for z in (30, 150, 262):
+            for d in (-13, 13):
+                girado(bm, [(0, 7), (4, 5.5), (6, 0), (0, 0)], lugar(d, y, z) @ Matrix.Rotation(math.copysign(math.pi / 2, d), 4, "Y"), 10, 0)
+    return templo.feito("SM_PortaDaCisterna", bm, "FerroVelho", liso=35)
+
+
 def grade():
     """A grade que sobe do chão e fecha a sala, de beira a beira."""
     bm, sorte = bmesh.new(), random.Random(77)
@@ -298,7 +354,8 @@ def selo():
 
 PECAS = {**{"SM_Caverna_%d" % n: ((lambda n=n: caverna(n)), ()) for n in range(PARTES)}, "SM_AguaDaCisterna": (agua, ()),
          "SM_Estalagmite": (estalagmite, ((20, 15, 1.7),)), "SM_Ossos": (ossos, ((-30, 35, 1.6),)), "SM_Tumulo": (tumulo, ((25, 28, 1.6),)), "SM_Alma": (alma, ((0, 8, 1.8),)),
-         "SM_PilarPartido": (pilar_partido, ((20, 10, 1.6),)), "SM_Comporta": (comporta, ((18, 8, 1.6),)), "SM_GradeDaCisterna": (grade, ((70, 12, 1.4),)),
+         "SM_PilarPartido": (pilar_partido, ((20, 10, 1.6),)), "SM_Comporta": (comporta, ((18, 8, 1.6),)), "SM_RodaDaComporta": (roda, ((60, 8, 1.7),)), "SM_PeDaRoda": (pe_da_roda, ((50, 12, 1.7),)),
+         "SM_QuedaDagua": (queda, ((160, 6, 1.7),)), "SM_PortaDaCisterna": (porta, ((60, 14, 1.4),)), "SM_GradeDaCisterna": (grade, ((70, 12, 1.4),)),
          "SM_CorrentePendurada": (corrente_pendurada, ((20, 0, 1.6),)), "SM_RostoDoMestre": (rosto, ((14, 4, 1.7),)), "SM_Selo": (selo, ((15, 6, 1.6),))}
 
 if __name__ == "__main__":

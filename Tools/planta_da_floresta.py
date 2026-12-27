@@ -25,8 +25,8 @@ LUZ_DOS_LUTADORES = 3.0
 RUMOS = [(ANTES, 0), (1300, 0), (3500, -25), (4100, -25), (8000, 19), (DEPOIS, 19)]
 ALTURAS = [(ANTES, 0), (1400, 0), (2900, -120), (3500, -120), (6000, 70), (6700, 70), (8200, -100), (DEPOIS, -100)]
 RIACHO, LARGO_DO_RIACHO, FUNDO_DO_RIACHO, AGUA = 3150, 170, 24, -9      # onde cruza, meia largura, quanto afunda e a flor d'água
-# (início, fim, distância a mais, inclinação a mais, giro para a frente)
-TRECHOS = [(-600, 900, 250, 4, 30), (1700, 2650, 200, 3, 34), (3500, 4350, 300, 4, 28), (5100, 6100, 150, 2, 34), (6900, 7850, 350, 5, 30), (8900, 10400, 450, 5, 38)]
+# (início, fim, distância a mais, inclinação a mais, giro para a frente). O segundo mostra as três bocas da névoa de frente.
+TRECHOS = [(-600, 900, 250, 4, 30), (1500, 2600, 450, 5, 82), (2600, 2850, 200, 3, 34), (3500, 4350, 300, 4, 28), (5100, 6100, 150, 2, 34), (6900, 7850, 350, 5, 30), (8900, 10400, 450, 5, 38)]
 # (id, eixo, lado, giro): o giro é contado do rumo do caminho. O tronco rola da encosta para o lado da câmera.
 # Os dois braseiros são os do acampamento: aqui só entra a caixa, encostada na beira da luta.
 ARMADILHAS = [("estacas", 1820, -385, 180), ("raizes", 2700, 150, 0), ("raizes", 4050, -230, 40), ("estacas", 5230, -385, 180), ("troncos", 5850, 0, 90),

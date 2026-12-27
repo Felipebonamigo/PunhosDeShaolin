@@ -20,6 +20,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "PDSBonecoDeTreino.h"
+#include "PDSCisterna.h"
 #include "PDSDiretorDaFase.h"
 #include "EngineUtils.h"
 #include "PDSInstanciaDoJogo.h"
@@ -1185,6 +1186,17 @@ void UPDSComponenteCombate::ProcurarAcertos()
             {
                 VasosNoGolpe.Add(AlvoAtor);
                 Sino->Bater(Lado == EPDSLado::Jogador);
+            }
+            continue;
+        }
+        // A roda da comporta, igual.
+        if (APDSRodaDaComporta* Roda = Cast<APDSRodaDaComporta>(AlvoAtor))
+        {
+            AtingidosNoTique.Add(AlvoAtor);
+            if (!VasosNoGolpe.Contains(AlvoAtor))
+            {
+                VasosNoGolpe.Add(AlvoAtor);
+                Roda->Bater(Lado == EPDSLado::Jogador);
             }
             continue;
         }

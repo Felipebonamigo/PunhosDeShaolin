@@ -110,13 +110,19 @@ def chao(eixo, lado):
     return z + sobe * (1500 - 0.75 * fundo(eixo)) + macio(p - 160, p + 40, d) * 60 + 120 * sobe * _onda(eixo * 1.3, lado * 1.3, 7.0)
 
 
-PECAS, BLOCOS, LUZES, FOGOS, FUNDO = [], [], [], [], []
+PECAS, BLOCOS, LUZES, FOGOS, FUNDO, BEIRAS = [], [], [], [], [], []
 
 
 def peca(nome, eixo, lado, z=0.0, giro=0.0, escala=1.0, solida=False, tomba=0.0, no_chao=True):
     """Com `no_chao` falso, a altura é contada do caminho (o que pende ou sai da parede)."""
     x, y = no_mapa(eixo, lado)
     PECAS.append(dict(nome=nome, onde=(x, y, (chao(eixo, lado) if no_chao else altura(eixo)) + z), giro=giro + rumo(eixo), escala=escala, tomba=tomba, solida=solida))
+
+
+def bloco(eixo, lado, z, tamanho, material="Pedra"):
+    """Uma caixa de pedra, com a base a tantos cm do zero do mapa (e não do chão): a água é plana."""
+    x, y = no_mapa(eixo, lado)
+    BLOCOS.append(dict(onde=(x, y, z), giro=rumo(eixo), tamanho=tamanho, material=material))
 
 
 def luz(eixo, lado, z, lumens, raio, cor):
@@ -167,11 +173,18 @@ for eixo, lado, z, e in ((2480, -900, -240, 1.0), (2760, -1700, 80, 1.5), (3010,
 
 # ── 4. A cisterna das quatro comportas ───────────────────────────────────────────────────
 COMPORTAS = [3850, 4130, 4410, 4690]
-AGUA = (3560, 5060, -95)                       # (de onde, até onde, a altura da água cheia)
+AGUA = (3560, 5060, -125)                      # (de onde, até onde, a altura da água cheia): no caminho, até o joelho
+DESCE = 100                                    # cm da cheia à vazia
+RODAS = [(eixo, -430) for eixo in COMPORTAS]   # a roda de ferro de cada comporta, à beira do caminho
+PORTA = 5075                                   # a porta de ferro do fim, que segura a água
 for k, eixo in enumerate(COMPORTAS):
     peca("SM_Comporta", eixo, -1560, -170, 0, 1.0, no_chao=False)
     alma(eixo + 140, -1330, 330, 0.7, 900, 1200)
 alma(4270, -930, 60, 1.1, 1100, 1500)
+for k in range(12):                            # a mureta do lado da câmera e, no fim, a represa até a parede: a água tem de parar em algum lugar
+    bloco(3960 + 100 * k, 585, -290, (104, 46, 190))
+for k in range(6):
+    bloco(PORTA, -680 - 200 * k, -300, (60, 204, 205))
 
 # ── 5. O lodo ─────────────────────────────────────────────────────────────────────────
 alma(5350, -760, 170, 0.9)
@@ -200,6 +213,26 @@ for eixo, lado, z, e in ((8700, -950, -120, 1.0), (9150, -1150, 200, 1.3), (9950
     alma(eixo, lado, z, e, 1300, 1700)
 
 # Os pontos do caminho do diretor, um a cada metro e meio.
+# ── As armadilhas: (id, eixo, lado, giro). O vão fica do lado de lá da beira que ele abre; quem cai volta em terra firme. ──────────────
+ABISMOS = [(eixo, -(beira(eixo) + 430)) for eixo in (2900, 9000, 9800)]
+ARMADILHAS = [("espetos", 6420, -290, 0), ("espetos", 7000, 270, 0), ("correntes", 6080, -390, 0), ("correntes", 6760, -390, 0)]
+NO_VAO = -160
+KILLZ = -1500
+
+# A parede invisível dos lados e das pontas. Diante dos vãos ela se abre: é por ali que se cai.
+ABERTAS = [(eixo - 390, eixo + 390) for eixo, _ in ABISMOS]
+for _e in range(-400, FIM + 50, 150):
+    for _lado in (-1, 1):
+        if _lado < 0 and any(a < _e + 150 and _e < b for a, b in ABERTAS):
+            continue
+        _d = min(BEIRA + 25, beira(_e) - 30, beira(_e + 150) - 30) if _lado < 0 else BEIRA + 25
+        a, b = no_mapa(_e, _lado * _d), no_mapa(_e + 150, _lado * _d)
+        BEIRAS.append(dict(onde=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, altura(_e) + 400), tamanho=(math.dist(a, b) + 40, 50, 1300),
+                           giro=math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))))
+for _e in (-400, FIM + 40):
+    _x, _y = no_mapa(_e)
+    BEIRAS.append(dict(onde=(_x, _y, altura(_e) + 400), tamanho=(50, 1060, 1300), giro=rumo(_e)))
+
 CAMINHO = [(*no_mapa(e_), altura(e_)) for e_ in [150.0 * k for k in range(int(FIM / 150) + 1)] + [float(FIM)]]
 
 

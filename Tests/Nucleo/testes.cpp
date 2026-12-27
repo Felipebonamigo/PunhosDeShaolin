@@ -23,6 +23,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSNevoa.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSComportas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSinos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
@@ -73,6 +74,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -1003,6 +1005,67 @@ void CaminhoDaNevoa()
     }
 }
 
+void QuatroComportas()
+{
+    CasoAtual = "as quatro comportas";
+    // O sorteio: sempre duas ou três batidas para sair, e não é sempre o mesmo.
+    FAleatorio Sorte(11);
+    std::set<int> Comecos;
+    for (int i = 0; i < 300; ++i)
+    {
+        const FPuzzleDasComportas S = ComecarComportas(Sorte);
+        const int Faltam = BatidasQueFaltam(S);
+        CONFERIR(Faltam >= 2 && Faltam <= 3 && CamarasCheias(S) > 0 && !S.Aberto && !S.Acordado);
+        PERTO(S.Altura, CamarasCheias(S) / 4.f);
+        int Desenho = 0;
+        for (int k = 0; k < QuantasComportas; ++k) Desenho |= S.Cheia[k] ? 1 << k : 0;
+        Comecos.insert(Desenho);
+    }
+    CONFERIR(Comecos.size() == 10);                 // 6 pares e 4 trios
+
+    // Bater vira a câmara e a seguinte; a última, só a dela. Antes de alguém chegar, nada.
+    FPuzzleDasComportas P;
+    CONFERIR(BaterNaComporta(P, 0) == EEventoDasComportas::Nada && CamarasCheias(P) == 4);
+    AcordarComportas(P);
+    CONFERIR(BaterNaComporta(P, 0) == EEventoDasComportas::Virou && !P.Cheia[0] && !P.Cheia[1] && P.Cheia[2] && P.Cheia[3]);
+    // A sequência de socos na mesma comporta é uma batida só; noutra, vale na hora.
+    AvancarComportas(P, 0.4f);
+    CONFERIR(BaterNaComporta(P, 0) == EEventoDasComportas::Nada && P.Batidas == 1);
+    CONFERIR(BaterNaComporta(P, 3) == EEventoDasComportas::Virou && P.Cheia[2] && !P.Cheia[3] && P.Batidas == 2);
+    AvancarComportas(P, JanelaDoMesmoToque + 0.1f);
+    CONFERIR(BaterNaComporta(P, 3) == EEventoDasComportas::Virou && P.Cheia[3]);       // duas vezes: volta ao que era
+    CONFERIR(BatidasQueFaltam(P) == 1);
+    CONFERIR(BaterNaComporta(P, -1) == EEventoDasComportas::Nada && BaterNaComporta(P, QuantasComportas) == EEventoDasComportas::Nada);
+    CONFERIR(BaterNaComporta(P, 2) == EEventoDasComportas::Resolvido && P.Aberto && P.ComPremio && CamarasCheias(P) == 0);
+    CONFERIR(BaterNaComporta(P, 1) == EEventoDasComportas::Nada && CamarasCheias(P) == 0);
+
+    // Seguindo a dica, sai no número certo de batidas, de qualquer começo.
+    for (int i = 0; i < 50; ++i)
+    {
+        FPuzzleDasComportas D = ComecarComportas(Sorte);
+        AcordarComportas(D);
+        CONFERIR(ComportaDaDica(D) == -1);
+        CONFERIR(AvancarComportas(D, TempoDaDica + 0.1f).AcendeuDica);
+        for (int Faltam = BatidasQueFaltam(D); Faltam > 0; --Faltam)
+        {
+            CONFERIR(BatidasQueFaltam(D) == Faltam);
+            CONFERIR(BaterNaComporta(D, ComportaDaDica(D)) == (Faltam > 1 ? EEventoDasComportas::Virou : EEventoDasComportas::Resolvido));
+        }
+        CONFERIR(D.Aberto && ComportaDaDica(D) == -1);
+    }
+
+    // A água do caminho segue as câmaras devagar, um andar por TempoDaAgua, e também desce depois de aberto.
+    PERTO(P.Altura, 1.f - (JanelaDoMesmoToque + 0.5f) / (4.f * TempoDaAgua));
+    for (int i = 0; i < 100; ++i) AvancarComportas(P, 0.1f);
+    PERTO(P.Altura, 0.f);
+
+    // O tempo abre sozinho, sem prêmio, e esvazia tudo.
+    FPuzzleDasComportas Q;
+    AcordarComportas(Q);
+    CONFERIR(AvancarComportas(Q, TempoDeAbrir).AbriuSozinho && Q.Aberto && !Q.ComPremio && CamarasCheias(Q) == 0);
+    CONFERIR(!AvancarComportas(Q, 1.f).AbriuSozinho);
+}
+
 void Vidas()
 {
     CasoAtual = "vidas e itens";
@@ -1413,8 +1476,8 @@ void Camera()
     const auto NaImagem = [](const FEnquadramento& E, const FNoChao& P)
     {
         const float G = E.Giro / 57.29578f, DeEixo = P.Eixo - E.Eixo, DeLado = P.Lado - E.Lado;
-        const float Fundo = E.Distancia + DeEixo * std::sin(G) - DeLado * std::cos(G);
-        return std::fabs(DeEixo * std::cos(G) + DeLado * std::sin(G)) + 60.f <= Fundo * MeiaLarguraPorDistancia && Fundo >= PertoDemais - 1.f;
+        const float Fundura = E.Distancia + DeEixo * std::sin(G) - DeLado * std::cos(G);
+        return std::fabs(DeEixo * std::cos(G) + DeLado * std::sin(G)) + 60.f <= Fundura * MeiaLarguraPorDistancia && Fundura >= PertoDemais - 1.f;
     };
     for (const float Peso : { 0.f, PasseioNaLutaSolta, 0.8f, 1.f })
     {
@@ -1436,6 +1499,21 @@ void Camera()
     // O trecho do mapa não soma com o passeio: vale o que vira mais.
     FTrechoDaCamera Vista; Vista.Inicio = 0; Vista.Fim = 5000; Vista.GiroExtra = 35;
     PERTO(AplicarTrechos(Passeio, { Vista }).Giro, GiroNoPasseio);
+    // O trecho que vira mais que o passeio (três bocas de frente) só vira tudo com o grupo junto e sem luta, e ninguém sai da imagem.
+    FTrechoDaCamera Bocas = Vista; Bocas.GiroExtra = 82; Bocas.DistanciaExtra = 450;
+    PERTO(AplicarTrechos(Passeio, { Bocas }).Giro, 82.f);
+    FEnquadramento Metade = Passeio; Metade.Giro = GiroNoPasseio * 0.5f;
+    PERTO(AplicarTrechos(Metade, { Bocas }).Giro, 41.f);
+    Metade.Giro = 0;
+    PERTO(AplicarTrechos(Metade, { Bocas }).Giro, 0.f);
+    for (const FTrechoDaCamera& Trecho : { Vista, Bocas })
+        for (float Espalha = 0; Espalha <= SeparacaoMaxima; Espalha += 100)
+            for (float DeLado = 0; DeLado <= 400; DeLado += 100)
+            {
+                const std::vector<FNoChao> Quatro = { { 2000, DeLado }, { 2000 + Espalha, -DeLado }, { 2000 + Espalha * 0.4f, 0 }, { 2000 + Espalha, DeLado } };
+                const FEnquadramento E = AplicarTrechos(EnquadrarGrupo(Quatro, Livre, 9000, Atual, {}, 1.f), { Trecho }, false, Quatro);
+                for (const FNoChao& P : Quatro) CONFERIR(NaImagem(E, P));
+            }
     // O peso: a luta abre a câmera em menos de um segundo; vencida, ela espera um pouco e volta devagar.
     float Peso = 1.f, Espera = 0.f;
     AvancarPasseio(Peso, Espera, PasseioNaLutaSolta, 0.1f);
@@ -6981,6 +7059,7 @@ int main()
     Fase();
     CaminhoVivo();
     CaminhoDaNevoa();
+    QuatroComportas();
     Vidas();
     Progresso();
     Escolha();

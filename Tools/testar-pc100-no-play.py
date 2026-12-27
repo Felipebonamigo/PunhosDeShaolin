@@ -305,7 +305,7 @@ def emenda(quantos=1):
         while agora() < fim and pulo is None:
             x, y = no_mapa_(eixo_de(p) + 200.0)
             rumo = math.atan2(y - onde(p).y, x - onde(p).x) - math.radians(rumo_da_camera())
-            apertar("Mover", math.sin(rumo), math.cos(rumo))
+            apertar_de(0, "Mover", math.sin(rumo), math.cos(rumo))
             yield
             manda = quem_manda()
             if len(manda) == 1 and manda[0] != velho:

@@ -83,6 +83,6 @@ private:
     PDS::Regras::FPuzzleDaNevoa Puzzle;
     // Onde cada monge estava no quadro anterior, no X do ator: só quem anda pela boca escolhe a trilha.
     TMap<TWeakObjectPtr<APDSLutador>, float> Antes;
-    float Densidade = 1.f;      // 1 fechada, 0 dissipada
+    float Densidades[PDS::Regras::TrilhasDaNevoa] = { 1.f, 1.f, 1.f };      // 1 fechada, 0 dissipada
     bool bSorteou = false;
 };
