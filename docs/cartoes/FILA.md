@@ -111,7 +111,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-102](PC-102-lian.md) | Vídeo de 60 a 90 s: a Lian, com as mangas de água e gelo, os três poderes e a Fúria | a fazer |
 | [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | feito, à espera do Felipe |
-| [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | Vídeo de 4 a 5 min: o Bambuzal com inimigos que já estavam lá, emboscada, perseguição, chefe menor e história andando | desenho feito, à espera do Felipe |
+| [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | Vídeo de 4 a 5 min: o Bambuzal com inimigos que já estavam lá, emboscada, perseguição, chefe menor e história andando | aprovado, em andamento |
 
 Reserva (escrever o cartão quando o anterior fechar), da história longa aprovada em 26/12/2026: as habilidades da Lian; os puzzles da Cisterna e
 da Torre; Yun e o Desfiladeiro das Mil Bandeiras; Jin e a Fundição dos Sinos; o Templo do Avesso e o Jovem Wu; Kuro sem máscara; as

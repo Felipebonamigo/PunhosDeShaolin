@@ -153,4 +153,4 @@ da fatia vertical, depois o de menor número.
 | 102 | [PC-102](PC-102-lian.md) | Lian, água e gelo | PC-83, PC-84, PC-85, PC-97, PC-98 | 24 h | 399 h 15 | a fazer |
 | 103 | [PC-103](PC-103-vila-do-rio-parado.md) | a Vila do Rio Parado | PC-100, PC-102 | 30 h | 429 h 15 | a fazer |
 | 104 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | finalizar usando o cenário | PC-12, PC-16 | 3 h | 432 h 15 | feito, à espera do Felipe |
-| 105 | [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | o caminho vivo no Bambuzal | PC-83, PC-104 | 10 h | 442 h 15 | desenho feito, à espera do Felipe |
+| 105 | [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | o caminho vivo no Bambuzal | PC-83, PC-104 | 10 h | 442 h 15 | aprovado, em andamento |

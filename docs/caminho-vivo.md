@@ -1,6 +1,6 @@
 # Caminho vivo: atravessar lugares, e não esperar ondas
 
-**Proposta de 26/12/2026, à espera do Felipe.** O pedido dele, no mesmo dia: "a ideia é que vai mudando de fases, igual um God of War, que vai
+**Aprovado pelo Felipe em 26/12/2026 ("Pode refazer").** O pedido dele, no mesmo dia: "a ideia é que vai mudando de fases, igual um God of War, que vai
 tendo a história, chefões, vários inimigos diferentes, e não num local parado que vai vindo inimigos apenas". O jogo citado é referência de
 ritmo; lugares, chefes, golpes e cenas são nossos.
 
@@ -41,6 +41,35 @@ O mapa do Bambuzal já tem lugares diferentes, mas o que se faz em cada um é a 
 | 72–84 m | O acampamento. O clã em volta do fogo, sem saber do grupo; ouve-se que Kuro obedece a uma voz. **Já estavam ali**, com braseiros |
 | 84–100 m | O silêncio. As tendas voam: **chefe**, a Grão-Presa. Na segunda metade da luta ela derruba as tendas e muda a arena |
 | fim | O curativo de Long, na boca da caverna, e segue-se andando para o lugar seguinte, sem menu |
+
+## O Pátio, no mesmo ritmo (entra com o PC-100)
+A ordem está aprovada; o detalhe abaixo é escolha do Claude, a acertar jogando. O mapa é o de hoje, e só vêm inimigos que ele já tem.
+
+| Trecho | O que acontece |
+|---|---|
+| 0–9 m | A cena 1.1; depois Long e Shen seguem falando, andando. As lanternas do festival ainda acesas |
+| 9–16 m | **Já estavam ali:** duas Sombras de guarda, de costas para quem chega. Ensina a bater primeiro. Braseiro ao lado |
+| 16–27 m | Ninguém. O sino do templo toca errado, e Shen percebe que não é Jin quem toca |
+| 27–33 m | **Emboscada:** três Sombras saltam dos muros |
+| 33–43 m | O pátio de dentro. Uma Garra vê o grupo e foge para avisar os outros |
+| 43–55 m | **Cerco:** o portão cai atrás do grupo. A Garra volta, com o Bruto e duas Sombras. O sino, no meio, deixa tontos os que estão perto |
+| 55–64 m | Os degraus do salão, sem luta. A voz de Kuro vem lá de dentro |
+| 64–78 m | A cena 1.2 e o **chefe**, o Mestre Sombra |
+| fim | A cena 1.3, o resultado, o santuário e o portão dos três sinos (PC-99), que abre para a descida até o Bambuzal |
+
+A tela tranca uma vez antes do chefe. Falta no código: a Garra que foge e volta (um `Fazendo` novo) e o portão como `APDSBarreira`.
+
+## A Cisterna, no mesmo ritmo (PC-84)
+| Trecho | O que acontece |
+|---|---|
+| 0–12 m | A descida pela garganta: a luz verde fica para trás, e só as almas azuis clareiam o caminho |
+| 12–22 m | **Já estavam ali:** duas Almas Presas rondam um túmulo aberto. Ensina a alma, que some e volta por trás |
+| 22–36 m | **Passagem:** a beira do abismo, com um Arqueiro do outro lado e duas Sombras no caminho estreito. O abismo é a arma |
+| 36–50 m | *As quatro comportas* (puzzle): a água sobe e desce por andar |
+| 50–60 m | **Emboscada:** a água baixa, e Garras saem do lodo |
+| 60–74 m | **Cerco:** uma comporta fecha dos dois lados. Bruto e Almas entre as correntes penduradas e os espetos |
+| 74–84 m | As paredes têm rostos: os mestres do selo. Fala andando, sem luta |
+| 84–103 m | **Chefe:** o Gigante da Cisterna. Cada pisada derruba um pedaço da beira, e a arena encolhe |
 
 ## O que muda no jogo
 - **Nas tabelas:** cada luta ganha o jeito (`Tipo`), o que os inimigos fazem antes (`Fazendo`) e onde estão. Quem não tem isso continua como hoje.

@@ -78,4 +78,7 @@ PC-100. Onde este cartão fala em linha reta, vale a curva.
   chão até uns 3 m abaixo: um fundo à vista raso vira lugar de teleporte.
 
 ## Diário
-(o PC escreve aqui)
+26/12/2026, com o PC ocupado: planta e peças prontas, sem a Unreal. `Tools/planta_da_cisterna.py` (o caminho com curva e descida, dentro dos
+limites do diretor), `Tools/blender/modelar-cisterna.py` (a caverna e 11 peças, em `Art/Cisterna/`) e `Tools/blender/ver-cisterna.py` (as fotos
+pela câmera do jogo). O ritmo é o do `docs/caminho-vivo.md`, e não mais o das cinco ondas. Falta: as lutas novas na `Data/Ondas.csv`, o
+`montar-pc84.py`, os inimigos no lugar, a água que sobe e desce e a arena que encolhe com o Gigante.

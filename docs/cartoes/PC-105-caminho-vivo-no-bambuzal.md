@@ -1,7 +1,7 @@
 # PC-105: o caminho vivo no Bambuzal
 
 **Objetivo:** o pedido do Felipe de 26/12/2026: atravessar lugares com história, chefões e inimigos variados, "e não num local parado que vai
-vindo inimigos apenas". Desenho em `docs/caminho-vivo.md`. **Só começa com o desenho aprovado por ele.**
+vindo inimigos apenas". Desenho em `docs/caminho-vivo.md`. Aprovado por ele no mesmo dia ("Pode refazer").
 **O que o Felipe vê:** vídeo de 4 a 5 min do Bambuzal com os jeitos novos de lutar, para comparar com `docs/img/pc-83/fase-2.mp4`.
 **Teto de tempo:** 10 h. Passou disso, para e entrega o que tiver com a lista do que faltou.
 **Depende de:** PC-83 (o mapa) e PC-104 (o cenário nas finalizações).
