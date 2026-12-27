@@ -19,6 +19,7 @@
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
+#include "PDSPortaDosSelos.h"
 #include "PDSVaso.h"
 #include "Sound/SoundBase.h"
 
@@ -263,6 +264,16 @@ bool APDSProjetil::TentarAcertar(AActor* Outro)
     if (APDSVaso* Vaso = Cast<APDSVaso>(Outro))
     {
         Vaso->Acertar(Dono.IsValid() && Dono->GetOwner() ? Dono->GetOwner() : static_cast<AActor*>(this), Dados.Lado == ELado::Jogador);
+        return false;
+    }
+    // O poder que chega ao selo da Torre bate nele e segue até a porta.
+    if (APDSSeloDaPorta* Selo = Cast<APDSSeloDaPorta>(Outro))
+    {
+        if (Dados.Lado == ELado::Jogador && Dados.Especial && !Acertados.Contains(Outro))
+        {
+            Acertados.Add(Outro);
+            Selo->Bater(EGolpeDoSelo::Poder, Dono.Get());
+        }
         return false;
     }
     UPDSComponenteCombate* Alvo = Outro->FindComponentByClass<UPDSComponenteCombate>();

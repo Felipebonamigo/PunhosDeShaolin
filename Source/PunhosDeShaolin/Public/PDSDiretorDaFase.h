@@ -467,6 +467,8 @@ public:
     // Fora das ondas (o puzzle errado): entram por trás do grupo, fora da tela. Não trancam a arena.
     UFUNCTION(BlueprintCallable, Category = "Fase")
     void ChamarReforco(FName Tipo, int32 Quantos);
+    // Um inimigo que nasce neste lugar (a Sombra que sai do selo da Torre).
+    void ChamarAqui(FName Tipo, const FVector& Onde);
 
     // O caminho parado num puzzle: a tela não manda seguir enquanto o portão não abre.
     UFUNCTION(BlueprintCallable, Category = "Fase")
@@ -568,7 +570,7 @@ private:
     // bSoAArena: só as paredes da arena (o caído), sem o limite do grupo.
     void ManterNaArena(APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores, bool bSoAArena = false) const;
     // De um ponto do eixo a outro, no mesmo lado do caminho.
-    void LevarNoEixo(AActor& Quem, float De, float Para) const;
+    void LevarNoEixo(AActor& Quem, float De, float Para, bool bVarrer = true) const;
     // O inimigo que um golpe jogou não sai da arena trancada.
     void SegurarOsJogados() const;
     // Todos os monges, a cada quadro: os vivos na arena e no grupo, o caído só na arena. E os inimigos jogados.

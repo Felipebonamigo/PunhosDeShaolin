@@ -343,6 +343,14 @@ float EixoNaArena(const FEstadoDaFase& Estado, float Eixo)
     return std::max(Minimo, std::min(Maximo, Eixo));
 }
 
+float EixoComPortaFechada(const FEstadoDaFase& Estado, float Eixo, float Passo)
+{
+    if (!Estado.Travado) return Eixo;
+    const float Meia = LarguraDaArena * 0.5f - FolgaDaPorta;
+    const float Dentro = std::max(Estado.CentroDaArena - Meia, std::min(Estado.CentroDaArena + Meia, Eixo));
+    return Eixo + std::max(-Passo, std::min(Passo, Dentro - Eixo));
+}
+
 EDepoisDaMorte DepoisDaMorte(float TempoMorto, int Vidas)
 {
     if (TempoMorto < TempoParaRenascer) return EDepoisDaMorte::Esperar;

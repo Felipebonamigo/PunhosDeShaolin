@@ -90,16 +90,16 @@ Placa dos Doze Mestres, Elo Gasto.
 
 ## Fase 4: Torre do Feiticeiro
 
-- Mapa `L_Fase4_Torre`, cenário `torre`, **85 m** de comprimento.
+- Mapa `L_Fase4_Torre`, cenário `torre`, **102,3 m** de comprimento.
 - Cenas: 4.1 "A torre na tempestade" no começo; 4.2 "A proposta de Kuro" na chegada do chefe; 4.3 "A recusa" na chegada do chefe; 4.4 "O Feiticeiro liberto" na transformação do chefe; 4.5d "Final da Disciplina" no fim (final disciplina); 4.5r "Final da Raiva" no fim (final raiva).
 
 | Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
 |---|---|---|---|---|---|---|
-| 1 | 11,25 m | cerco | 0 a 24 m | 2 Guarda da Torre, 2 Sombra | 4 Guarda da Torre, 3 Sombra (7 em tela) | — |
-| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 1 Bruto, 2 Arqueiro | 3 Bruto, 3 Arqueiro (6 em tela) | — |
-| 3 | 46,25 m | cerco | 34,25 a 58,25 m | 2 Guarda da Torre, 1 Bruto | 4 Guarda da Torre, 2 Bruto (6 em tela) | — |
-| 4 | 62,5 m | chefe | 50,5 a 74,5 m | — | 3 Sombra (4 em tela) | O Feiticeiro (invoca) |
-| fim | 83 m | — | — | fase concluída | | |
+| 1 | 16 m | já estavam ali | não tranca | 2 Guarda da Torre | 5 Guarda da Torre (5 em tela) | — |
+| 2 | 26 m | passagem | não tranca | 2 Sombra, 1 Arqueiro | 4 Sombra, 2 Arqueiro (6 em tela) | — |
+| 3 | 58,5 m | cerco | 46,5 a 70,5 m | 1 Bruto, 2 Guarda da Torre | 3 Bruto, 3 Guarda da Torre (6 em tela) | — |
+| 4 | 90,1 m | chefe | 78,1 a 102,1 m | — | 3 Sombra (4 em tela) | O Feiticeiro (invoca) |
+| fim | 100,3 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
 - Beirada da Torre (`BP_Armadilha_beirada`): mata o inimigo comum jogado nela (chefe e monge levam 40).

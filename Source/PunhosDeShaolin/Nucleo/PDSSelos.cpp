@@ -22,7 +22,16 @@ int SeloAceso(const FPuzzleDosSelos& Puzzle)
     return Puzzle.Acordado && !Puzzle.Aberto ? Puzzle.Passo : -1;
 }
 
-EEventoDosSelos BaterNoSelo(FPuzzleDosSelos& Puzzle, int Selo, EGolpeDoSelo Golpe)
+EGolpeDoSelo QueGolpeE(const FGolpe& Golpe)
+{
+    if (Golpe.Chi > 0 || Golpe.Tipo == ETipoGolpe::Projetil)
+    {
+        return EGolpeDoSelo::Poder;
+    }
+    return Golpe.Derruba || Golpe.Lanca > 0.f ? EGolpeDoSelo::Forte : EGolpeDoSelo::Fraco;
+}
+
+EEventoDosSelos BaterNoSelo(FPuzzleDosSelos& Puzzle, int Selo, EGolpeDoSelo Golpe, bool LutandoAli)
 {
     if (Selo < 0 || Selo != SeloAceso(Puzzle))
     {
@@ -30,6 +39,10 @@ EEventoDosSelos BaterNoSelo(FPuzzleDosSelos& Puzzle, int Selo, EGolpeDoSelo Golp
     }
     if (Golpe != GolpeDoSelo(Selo))
     {
+        if (LutandoAli)
+        {
+            return EEventoDosSelos::Nada;
+        }
         const bool MesmaSequencia = Puzzle.DesdeOErro < JanelaDoMesmoToque;
         Puzzle.DesdeOErro = 0.f;
         if (MesmaSequencia)

@@ -829,11 +829,17 @@ void Fase()
     PERTO(EixoNaArena(E, Parede + 550.f), Max);
     PERTO(EixoNaArena(E, -900.f), Min);
     PERTO(EixoNaArena(E, E.CentroDaArena + 300.f), E.CentroDaArena + 300.f);
+    // A porta fechou com alguém ainda lá fora: ele é trazido para dentro, aos poucos, e quem já está dentro não se mexe.
+    PERTO(EixoComPortaFechada(E, Parede + 175.f, 12.f), Parede + 163.f);
+    PERTO(EixoComPortaFechada(E, Parede - 15.f, 30.f), Parede - FolgaDaPorta);
+    PERTO(EixoComPortaFechada(E, Parede - 60.f, 12.f), Parede - 60.f);
+    PERTO(EixoComPortaFechada(E, E.CentroDaArena - LarguraDaArena * 0.5f - 50.f, 12.f), E.CentroDaArena - LarguraDaArena * 0.5f - 38.f);
     CONFERIR(AvancarFase(E, DoPatio, C, 5000, 5000, 2) == EEventoDaFase::Nada);   // travado: não pula onda
     CONFERIR(AvancarFase(E, DoPatio, C, 1300, 1300, 0) == EEventoDaFase::OndaVencida);
     CONFERIR(!E.Travado && E.Onda == 1);
     PERTO(EixoDoJogado(E, Parede - 10.f, Parede + 60.f), Parede + 60.f);      // sem arena, voa livre
     PERTO(EixoNaArena(E, Parede + 550.f), Parede + 550.f);
+    PERTO(EixoComPortaFechada(E, Parede + 175.f, 12.f), Parede + 175.f);
     LimitesDoJogador(E, C, Min, Max);
     CONFERIR(Min == 0.f && Max == C);
     for (int i = 1; i < 3; ++i)
@@ -905,7 +911,7 @@ void CaminhoVivo()
     // O chefe menor é um só, com qualquer grupo: quem vem a mais são os outros da luta.
     const std::vector<std::string> ComQuatro = QuemNasce(Mata[5], 4);
     CONFERIR(Mata[5].Tipo == ETipoDeLuta::ChefeMenor && std::count(ComQuatro.begin(), ComQuatro.end(), std::string("bruto")) == 1 && ComQuatro.size() == 6);
-    CONFERIR(FaseViva(Mata) && FaseViva(OndasDaFase(Ondas, 3)) && !FaseViva(OndasDaFase(Ondas, 4)));
+    CONFERIR(FaseViva(Mata) && FaseViva(OndasDaFase(Ondas, 3)) && FaseViva(OndasDaFase(Ondas, 4)));
     // Tabela sem as colunas novas: a luta é o cerco de sempre.
     const std::vector<FOnda> Antiga = LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,100,sombrax2,\n", Erros);
     CONFERIR(Antiga.size() == 1 && Antiga[0].Tipo == ETipoDeLuta::Cerco && Tranca(Antiga[0]) && Antiga[0].Lugares.empty());
@@ -1069,6 +1075,26 @@ void QuatroSelos()
     CONFERIR(AvancarSelos(D, 0.2f).AcendeuDica && MostraODesenho(D) && !AvancarSelos(D, 0.2f).AcendeuDica);
     CONFERIR(AvancarSelos(D, TempoDeAbrir).AbriuSozinho && D.Aberto && !D.ComPremio && SeloAceso(D) == -1);
     CONFERIR(!AvancarSelos(D, 1.f).AbriuSozinho);
+
+    // O que cada golpe do monge é para o selo: o que gasta chi (ou voa) é poder; o que derruba ou lança é forte; o resto é fraco.
+    FGolpe G;
+    CONFERIR(QueGolpeE(G) == EGolpeDoSelo::Fraco);
+    G.Derruba = true;
+    CONFERIR(QueGolpeE(G) == EGolpeDoSelo::Forte);
+    G.Derruba = false;
+    G.Lanca = 1400.f;
+    CONFERIR(QueGolpeE(G) == EGolpeDoSelo::Forte);
+    G.Chi = 30;
+    CONFERIR(QueGolpeE(G) == EGolpeDoSelo::Poder);
+    G = FGolpe();
+    G.Tipo = ETipoGolpe::Projetil;
+    CONFERIR(QueGolpeE(G) == EGolpeDoSelo::Poder);
+
+    // Brigando ao pé do selo, o golpe que sobra nele não é erro; o golpe certo continua valendo.
+    FPuzzleDosSelos L;
+    AcordarSelos(L);
+    CONFERIR(BaterNoSelo(L, 0, EGolpeDoSelo::Forte, true) == EEventoDosSelos::Nada && L.Erros == 0);
+    CONFERIR(BaterNoSelo(L, 0, EGolpeDoSelo::Fraco, true) == EEventoDosSelos::Quebrou);
 }
 
 void QuatroComportas()

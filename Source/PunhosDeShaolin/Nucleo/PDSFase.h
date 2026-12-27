@@ -147,6 +147,11 @@ float EixoDoJogado(const FEstadoDaFase& Estado, float Antes, float Agora);
 // Quem atira de longe recua do monge: com a arena trancada, só até onde o monge também chega (senão a onda não acaba).
 float EixoNaArena(const FEstadoDaFase& Estado, float Eixo);
 
+// Com a porta da arena já fechada, quem ficou do lado de fora é trazido para dentro, até Passo cm neste quadro: a lança do
+// Guarda alcança o monge através da porta, e o monge não alcança o Guarda. Quem está dentro fica onde está.
+constexpr float FolgaDaPorta = 40.f;       // cm entre a porta e o meio do corpo
+float EixoComPortaFechada(const FEstadoDaFase& Estado, float Eixo, float Passo);
+
 // ── Vidas ────────────────────────────────────────────────────────────────────────────────
 constexpr int VidasIniciais = 3;
 constexpr float TempoParaRenascer = 1.6f;

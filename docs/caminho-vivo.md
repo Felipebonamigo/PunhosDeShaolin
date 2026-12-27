@@ -80,9 +80,9 @@ A ordem está aprovada; o detalhe abaixo é escolha do Claude, a acertar jogando
 | 10–20 m | **Já estavam ali:** dois Guardas da Torre de sentinela, de costas para o grupo. Ensina a lança: entra-se pelo lado |
 | 20–34 m | **Passagem:** a ponte quebrada, com um Arqueiro no alto e duas Sombras. A beirada é a arma, e os raios caem com aviso |
 | 34–46 m | *Os quatro selos* (puzzle) na porta da torre. O golpe errado chama um raio; do terceiro selo sai uma Sombra para arremessar |
-| 46–60 m | **Cerco:** a galeria dos vitrais. A porta desce atrás do grupo: um Bruto e dois Guardas da Torre, e vidro para jogar gente |
-| 60–68 m | A escada em curva, sem luta. Pelos vitrais que sobraram vê-se o caminho todo, do pátio até ali |
-| 68–85 m | As cenas 4.2 e 4.3 e o **chefe**, o Feiticeiro, no topo aberto, com o círculo do ritual no meio |
+| 46–70 m | **Cerco:** a galeria dos vitrais. A porta desce atrás do grupo: um Bruto e dois Guardas da Torre, e vidro para jogar gente |
+| 70–77 m | A escada em curva, sem luta. Pelos vitrais que sobraram vê-se o caminho todo, do pátio até ali |
+| 77–102 m | As cenas 4.2 e 4.3 e o **chefe**, o Feiticeiro, no topo aberto, com o círculo do ritual no meio |
 
 A tela tranca uma vez antes do chefe. A luta com Kuro sem máscara, da história longa, entra depois, no cartão dela.
 

@@ -1755,6 +1755,16 @@ void APDSDiretorDaFase::CuidarDasBarreiras(float DeltaSeconds)
                 Barreira->Subir();
             }
         }
+        // Quem ainda vinha entrando não fica do outro lado. Sem varrer: um monge encostado na porta o pararia lá fora.
+        constexpr float VelocidadeParaDentro = 700.f;
+        for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+        {
+            if (It->Combate && It->Combate->EstaVivo() && It->OndaDele <= Estado.Onda)
+            {
+                const float Eixo = NoEixo(It->GetActorLocation());
+                LevarNoEixo(**It, Eixo, EixoComPortaFechada(Estado, Eixo, VelocidadeParaDentro * DeltaSeconds), false);
+            }
+        }
     }
 }
 
@@ -1900,6 +1910,11 @@ void APDSDiretorDaFase::ChamarReforco(FName Tipo, int32 Quantos)
     }
 }
 
+void APDSDiretorDaFase::ChamarAqui(FName Tipo, const FVector& Onde)
+{
+    FazerNascer(Tipo.ToString(), NoEixo(Onde), NoLado(Onde), 1.f, nullptr, true);
+}
+
 void APDSDiretorDaFase::SoltarPremio(const FVector& Onde)
 {
     SoltarItemNoChao(EItem::Pergaminho, Onde);
@@ -2004,7 +2019,7 @@ void APDSDiretorDaFase::ManterNaArena(APDSLutador* Jogador, const TArray<APDSLut
     LevarNoEixo(*Jogador, Onde, Corrigido);
 }
 
-void APDSDiretorDaFase::LevarNoEixo(AActor& Quem, float De, float Para) const
+void APDSDiretorDaFase::LevarNoEixo(AActor& Quem, float De, float Para, bool bVarrer) const
 {
     if (FMath::IsNearlyEqual(De, Para))
     {
@@ -2015,7 +2030,7 @@ void APDSDiretorDaFase::LevarNoEixo(AActor& Quem, float De, float Para) const
     // Na subida, o empurrão acompanha a rampa (na horizontal, a varredura pararia nela); na descida, a gravidade.
     FVector Ajuste = NoMundo(Para, Lado) - NoMundo(De, Lado);
     Ajuste.Z = FMath::Max(0.0, Ajuste.Z);
-    Quem.SetActorLocation(Quem.GetActorLocation() + Ajuste, true);
+    Quem.SetActorLocation(Quem.GetActorLocation() + Ajuste, bVarrer);
 }
 
 void APDSDiretorDaFase::SegurarOsJogados() const

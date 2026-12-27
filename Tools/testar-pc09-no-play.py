@@ -133,12 +133,12 @@ def acesa():
 
 
 def ir_para(nome):
-    """Desce até a linha e aperta."""
+    """Desce até a linha, ou volta a ela se a página abriu no meio da tecla, e aperta."""
     yield from ate(lambda: isinstance(acesa(), str), 2.0)      # a página abriu: o foco e a pincelada já estão numa linha só
-    for _ in linhas():
+    for sentido in ["baixo"] * len(linhas()) + ["cima"] * len(linhas()):
         if acesa() == nome:
             break
-        yield from tecla("baixo")
+        yield from tecla(sentido)
     if acesa() != nome:
         raise RuntimeError("não cheguei à linha %s: %s" % (nome, acesa()))
     yield from tecla("enter")

@@ -623,6 +623,8 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Combate")
     void EncherChi() { Combo.Chi = PDS::Regras::ChiMaximo; }
+    // O bastante para um poder, sem tirar de quem tem mais (o quarto selo da Torre).
+    void GarantirChi(int32 Minimo) { Combo.Chi = FMath::Max(Combo.Chi, Minimo); }
 
     // ── Armadilhas do cenário (APDSArmadilha) ────────────────────────────────────────────
     // Como este lutador está chegando: voando de um arremesso, lançado por um golpe, ou andando.

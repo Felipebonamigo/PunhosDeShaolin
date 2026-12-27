@@ -21,6 +21,7 @@
 #include "Misc/Paths.h"
 #include "PDSBonecoDeTreino.h"
 #include "PDSCisterna.h"
+#include "PDSPortaDosSelos.h"
 #include "PDSDiretorDaFase.h"
 #include "EngineUtils.h"
 #include "PDSInstanciaDoJogo.h"
@@ -1197,6 +1198,20 @@ void UPDSComponenteCombate::ProcurarAcertos()
             {
                 VasosNoGolpe.Add(AlvoAtor);
                 Roda->Bater(Lado == EPDSLado::Jogador);
+            }
+            continue;
+        }
+        // O selo da porta da Torre quer saber que golpe foi.
+        if (APDSSeloDaPorta* Selo = Cast<APDSSeloDaPorta>(AlvoAtor))
+        {
+            AtingidosNoTique.Add(AlvoAtor);
+            if (!VasosNoGolpe.Contains(AlvoAtor))
+            {
+                VasosNoGolpe.Add(AlvoAtor);
+                if (Lado == EPDSLado::Jogador)
+                {
+                    Selo->Bater(PDS::Regras::QueGolpeE(GolpeAtual), this);
+                }
             }
             continue;
         }

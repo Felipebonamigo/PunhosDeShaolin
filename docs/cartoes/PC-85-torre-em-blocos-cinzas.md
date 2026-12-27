@@ -83,3 +83,32 @@ PC-100. Onde este cartão fala em linha reta, vale a curva.
 - O puzzle dos quatro selos tem a regra pronta e testada (`Nucleo/PDSSelos.*`). Falta a ponte, no molde de `PDSCisterna`: os selos na porta, o
   golpe reconhecido em `PDSComponenteCombate` (fraco, forte, arremesso, poder), o raio do erro, a Sombra do terceiro selo e o chi do quarto.
 - Falta tudo o que se vê: a planta, as peças, o mapa, os testes jogados e o vídeo.
+
+**27/12/2026, montada e jogada**
+- `Tools/planta_da_torre.py` (o caminho com curva e subida), `Tools/blender/modelar-torre.py` (31 peças, em `Art/Torre/`),
+  `Tools/montar-pc85.py` (o `L_Fase4_Torre`) e `Tools/testar-pc85-no-play.py` (que a joga sozinho). A conta das plantas em curva, repetida na
+  Cisterna, foi para o `Tools/trilho.py`; a planta da Cisterna saiu idêntica.
+- As lutas novas na `Data/Ondas.csv`: sentinelas aos 16 m, a ponte aos 26 m, os vitrais aos 58,5 m (a primeira que tranca) e o Feiticeiro aos
+  90 m. A fase passou de 85 para 102 m: as arenas dos vitrais e do Feiticeiro têm 24 m cada, e a escada fica entre as duas.
+- **Os quatro selos** (`PDSPortaDosSelos`): um fica aceso por vez, com o desenho do golpe na pedra (punho, pé, corpo no ar, chama). O golpe
+  errado chama um raio em quem bateu, com o aviso da armadilha: quem sai a tempo não leva. Do terceiro sai uma Sombra para jogar nele, e no
+  quarto ninguém fica sem chi. Dica aos 40 s e porta aberta aos 90 s, sem prêmio, como nos outros puzzles.
+- A porta é uma laje que desce, e não duas folhas: abertas, elas ficariam entre a câmera e o grupo.
+- **A tempestade** (`PDSTempestade`): céu e mar de nuvens, chuva em volta da câmera e clarões com o trovão depois. É só imagem e som; os clarões
+  seguem a opção de reduzir clarões e nunca passam de dois por segundo.
+- O muro invisível do fim do terraço ficava dentro da arena do chefe; foi para 4 m além do fim do caminho.
+- Na segunda vida, com pouca vida, o Feiticeiro ergue a proteção e só o Golpe Conjunto o derruba. O robô dos primeiros ensaios só batia, e a luta
+  não acabava: o defeito era do robô, e não do jogo. Agora ele espera o chi e pede o Conjunto.
+- O robô joga a fase inteira em 263 s sozinho e em 141 s com quatro (a vida dele é reposta e a do chefe, encurtada: isto mede o caminho, não a
+  dificuldade). As quatro lutas acontecem, só os vitrais e o chefe trancam, e a fase conclui depois do Feiticeiro.
+- Quadro em 1920 x 1080 com quatro monges, já com a chuva, no editor em `-game`: 7,7 ms de média nos vitrais (p95 9,2) e 7,5 ms no Feiticeiro (p95
+  8,3), com quadros soltos de 44 e 37 ms. Falta medir no executável.
+- A arena do chefe pegava o fim da escada: o diretor recua o centro quando a fase acaba perto. O terraço cresceu 1,3 m, e o `Tools/trilho.py` agora
+  faz a mesma conta e acusa.
+- A chuva não aparecia: a importação vira a coordenada vertical da peça, e o esmaecer das pontas apagava tudo. Corrigido no material.
+- Defeito de todas as fases com porta de arena, achado aqui: a porta fechava com um Guarda ainda lá fora, e ele lutava através dela. Agora quem ficou
+  de fora é trazido para dentro (`EixoComPortaFechada`, em `Nucleo/PDSFase.h`, com teste; jogado em `portaFechadaDosQuatro`).
+- Vídeo em `docs/img/pc-85/fase-4.mp4`, com cortes: o Long do começo ao fim e, depois, os vitrais com quatro (24 s, porque a luta acabou aí).
+- Ritmo: a luta com o Feiticeiro é o trecho que mais se alonga com o robô (80 s, já com a vida dele encurtada); os vitrais vêm em seguida, com 85 s.
+  A ver com o Felipe jogando.
+- Fica para depois: uma bolinha branca, reflexo de luz no chão molhado, que aparece em alguns pontos; a arma `tochaDaTorre`, que não tem Blueprint (PC-39), e a arte final.
