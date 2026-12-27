@@ -73,6 +73,8 @@ A tela tranca uma vez antes do chefe. Falta no código: a Garra que foge e volta
 
 ## O que muda no jogo
 - **Nas tabelas:** cada luta ganha o jeito (`Tipo`), o que os inimigos fazem antes (`Fazendo`) e onde estão. Quem não tem isso continua como hoje.
+- **Quem ainda não viu o grupo não cai em armadilha:** vive ali e sabe onde não pisar. Sem isso, as raízes do acampamento prendiam os próprios
+  soldados, que "notavam" e entravam na luta do Bruto. Jogado numa armadilha, ele sente como qualquer um.
 - **No núcleo, com teste:** notar o grupo, avisar os vizinhos, luta que não tranca, quem ficou para trás desiste, trancar com motivo.
 - **Na ponte:** inimigo parado no lugar, falas durante a caminhada, algo que persegue o grupo, a barreira que fecha e abre.
 - **Com quatro jogadores** nada disso separa o grupo: a câmera e o limite do grupo continuam os mesmos.

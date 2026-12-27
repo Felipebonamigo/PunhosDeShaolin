@@ -32,6 +32,8 @@
 
 class APDSInimigo;
 class APDSArmaNoChao;
+class APDSBarreira;
+enum class EPDSQuandoCai : uint8;
 class APDSItem;
 class APDSLutador;
 class UPDSComponenteTrilha;
@@ -120,6 +122,10 @@ public:
     // Blueprint de cada lutador da tabela (sombra → BP_Sombra). Tipo sem Blueprint nasce como APDSInimigo puro.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
     TMap<FName, TSubclassOf<APDSInimigo>> Inimigos;
+
+    // O que fecha o caminho à vista quando a luta tranca (coluna Barreira da Data/Ondas.csv). Vazio: não aparece nada.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
+    TSubclassOf<APDSBarreira> ClasseDaBarreira;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Itens")
     TSubclassOf<APDSItem> ClasseDoCha;
@@ -405,6 +411,22 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase")
     bool EstaTrancada() const { return Estado.Travado; }
 
+    // ── O caminho vivo (docs/caminho-vivo.md) ────────────────────────────────────────────
+    // Uma luta está correndo sem trancar a arena.
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    bool EstaNaLutaSolta() const { return Estado.Solta; }
+
+    // A fase não conta "ONDA 1/5".
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    bool EhFaseViva() const { return bFaseViva; }
+
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    bool EstaNaCorrida() const;
+
+    // De pé; senão, nulo.
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    APDSInimigo* GetChefeMenor() const;
+
     // Fora das ondas (o puzzle errado): entram por trás do grupo, fora da tela. Não trancam a arena.
     UFUNCTION(BlueprintCallable, Category = "Fase")
     void ChamarReforco(FName Tipo, int32 Quantos);
@@ -422,6 +444,26 @@ public:
 
 private:
     bool bPassagemFechada = false;
+
+    // ── O caminho vivo ──
+    bool bFaseViva = false;
+    float AvancoDoGrupo = 0.f;
+    float EixoDoUltimo = 0.f;
+    TWeakObjectPtr<APDSInimigo> ChefeMenor;
+    double HoraDaUltimaMorte = -1000.0;
+    void PorNoLugar(int32 Indice, int32 Jogadores);
+    // Quem vê quem, quem avisa o vizinho e quem ficou longe demais. Devolve se alguém da luta atual já viu o grupo.
+    bool CuidarDosQueJaEstavamAli(const TArray<APDSLutador*>& Jogadores);
+    // A barreira espera o clã entrar.
+    TArray<TWeakObjectPtr<APDSBarreira>> Barreiras;
+    float TempoTrancada = 0.f;
+    void PorBarreiras();
+    void CuidarDasBarreiras(float DeltaSeconds);
+    void DerrubarPecas(EPDSQuandoCai Quando);
+    // As conversas do caminho: legendas por cima da luta, sem parar nada.
+    PDS::Regras::FTocadorDeCena Conversa;
+    std::vector<std::string> ConversasOuvidas;
+    void RodarConversa(float DeltaSeconds);
 
 protected:
     virtual void BeginPlay() override;
@@ -463,7 +505,8 @@ private:
     void ComecarOnda();
     // bLegendar: o chefe não leva a legenda de "passos", porque o anúncio dele já legenda a chegada.
     APDSInimigo* FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida = 1.f,
-        const PDS::Regras::FElite* Elite = nullptr, bool bLegendar = true);
+        const PDS::Regras::FElite* Elite = nullptr, bool bLegendar = true, float Altura = 0.f,
+        const FText& NomeDeChefeMenor = FText::GetEmpty());
     int32 DificuldadeEmNumero() const;
     void CuidarDosJogadores(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     // O fim de jogo de verdade: recordes, placar e o AoFimDeJogo (direto, ou quando a contagem do Continuar zera).

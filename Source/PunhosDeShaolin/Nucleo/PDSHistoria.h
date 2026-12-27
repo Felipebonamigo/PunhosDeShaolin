@@ -18,7 +18,8 @@ namespace PDS
 namespace Regras
 {
 
-enum class EMomentoDaCena { Comeco, Chefe, Transformacao, Fim };
+// Andando: a conversa que corre com o grupo andando ou lutando, ao passar da Distancia (docs/caminho-vivo.md).
+enum class EMomentoDaCena { Comeco, Chefe, Transformacao, Fim, Andando };
 enum class EFinalDaCena { Qualquer, Disciplina, Raiva };
 
 struct FCenaDaHistoria
@@ -28,6 +29,7 @@ struct FCenaDaHistoria
     EMomentoDaCena Momento = EMomentoDaCena::Comeco;
     EFinalDaCena Final = EFinalDaCena::Qualquer;
     std::string Titulo;
+    float Distancia = 0;        // cm do começo da fase (só em Andando)
 };
 
 struct FFala
@@ -65,6 +67,9 @@ std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cena
 constexpr int FaseDoPrologo = 0;
 std::vector<std::string> CenasParaTocar(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,
                                         EFinalDaCena Final, bool ComPrologo);
+
+// A conversa deste ponto do caminho (a última por que se passou), ou vazio se já foi ouvida ou se não há nenhuma.
+std::string ConversaDaqui(const std::vector<FCenaDaHistoria>& Cenas, int Fase, float Avanco, const std::vector<std::string>& Ouvidas);
 
 constexpr float LeituraMinima = 2.0f;       // s
 constexpr float LeituraPorLetra = 0.055f;   // s por letra, além de LeituraBase

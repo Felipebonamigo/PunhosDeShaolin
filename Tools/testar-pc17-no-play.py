@@ -97,7 +97,7 @@ def sozinho():
     yield from ate(lambda: not d.esta_no_santuario(), 1.0)
     conferir("com a habilidade escolhida, o agarrar segue", not d.esta_no_santuario(), d.esta_no_santuario())
     yield from ate(lambda: mapa() != "L_Fase1_Patio", 10.0)
-    yield from esperar_mapa("L_Menu")       # a fase 2 ainda não existe: o jogo volta ao menu
+    yield from esperar_mapa("L_Fase2_Floresta")       # do santuário, o jogo segue para o Bambuzal
     conferir("a compra e a escolha ficam guardadas", (j.get_nivel_da_melhoria("long", "vida") >= 1, str(j.get_habilidade_escolhida(0, 1)).lower()) == (True, "rastrodebrasa"),
              (j.get_nivel_da_melhoria("long", "vida"), j.get_habilidade_escolhida(0, 1)))
 

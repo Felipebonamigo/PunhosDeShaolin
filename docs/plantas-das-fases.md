@@ -4,7 +4,8 @@ Gerado por `Tools/gerar-plantas-das-fases.py` a partir de `Data/` (fases, ondas,
 armas e cenas). Não editar à mão: mude as tabelas e gere de novo (o CI confere que está em dia).
 
 Como ler: a fase é um caminho reto de comprimento fixo, medido a partir da entrada (o eixo do diretor da fase,
-que aponta para o fim). Cada onda tranca a arena quando o monge mais adiantado passa a sua distância; a arena
+que aponta para o fim). Nas lutas em que a tabela diz a arena, ela tranca quando o monge mais adiantado passa a
+distância; nas outras, a tela não tranca. A arena
 tem 24 m e fica centrada no grupo, sem passar das pontas. Não há volume de gatilho no
 mapa: basta o chão ir de 0 ao fim, com pelo menos 9 m de largura nas arenas e paredes dos lados (os inimigos
 entram andando pelos dois lados). A fase conclui 2 m antes do fim, depois da última onda.
@@ -17,13 +18,13 @@ inimigos em tela com 4 jogadores (o gerador confere; chefe que invoca soma os in
 - Mapa `L_Fase1_Patio`, cenário `patio`, **90 m** de comprimento.
 - Cenas: 1.1 "A invasão" no começo; 1.2 "O salão das pedras" na chegada do chefe; 1.3 "A última pedra" no fim.
 
-| Onda | Tranca em | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
-|---|---|---|---|---|---|
-| 1 | 12,5 m | 0,5 a 24,5 m | 2 Sombra | 5 Sombra (5 em tela) | — |
-| 2 | 28,75 m | 16,75 a 40,75 m | 3 Sombra | 6 Sombra (6 em tela) | — |
-| 3 | 46,25 m | 34,25 a 58,25 m | 2 Sombra, 1 Garra, 1 Bruto | 3 Sombra, 2 Garra, 2 Bruto (7 em tela) | — |
-| 4 | 66,25 m | 54,25 a 78,25 m | 2 Sombra | 5 Sombra (6 em tela) | Mestre Sombra |
-| fim | 88 m | — | fase concluída | | |
+| Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
+|---|---|---|---|---|---|---|
+| 1 | 12,5 m | cerco | 0,5 a 24,5 m | 2 Sombra | 5 Sombra (5 em tela) | — |
+| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 3 Sombra | 6 Sombra (6 em tela) | — |
+| 3 | 46,25 m | cerco | 34,25 a 58,25 m | 2 Sombra, 1 Garra, 1 Bruto | 3 Sombra, 2 Garra, 2 Bruto (7 em tela) | — |
+| 4 | 66,25 m | chefe | 54,25 a 78,25 m | 2 Sombra | 5 Sombra (6 em tela) | Mestre Sombra |
+| fim | 88 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
 - Braseiro (`BP_Armadilha_braseiro`): 18 em quem é jogado nela; fere 4 quem anda nela.
@@ -38,16 +39,19 @@ Lanterna do Festival, Faixa de Discípulo.
 ## Fase 2: Bambuzal da Névoa
 
 - Mapa `L_Fase2_Floresta`, cenário `floresta`, **100 m** de comprimento.
-- Cenas: 2.1 "A floresta corrompida" no começo; 2.2 "O caminho curto" no começo; 2.3 "A voz do poço" na chegada do chefe; 2.4 "O curativo" no fim.
+- Cenas: 2.1 "A floresta corrompida" andando; 2.1b "Os rastros" andando; 2.2 "O caminho curto" andando; 2.2b "A encosta" andando; 2.2c "Quem solta os troncos" andando; 2.3 "A voz do poço" andando; 2.4 "O curativo" no fim.
 
-| Onda | Tranca em | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
-|---|---|---|---|---|---|
-| 1 | 11,25 m | 0 a 24 m | 3 Lobo-Raiz | 6 Lobo-Raiz (6 em tela) | — |
-| 2 | 27,5 m | 15,5 a 39,5 m | 2 Sombra, 1 Arqueiro | 4 Sombra, 2 Arqueiro (6 em tela) | — |
-| 3 | 45 m | 33 a 57 m | 2 Lobo-Raiz, 1 Garra, 1 Arqueiro | 3 Lobo-Raiz, 2 Garra, 2 Arqueiro (7 em tela) | — |
-| 4 | 62,5 m | 50,5 a 74,5 m | 1 Bruto, 2 Sombra | 3 Bruto, 3 Sombra (6 em tela) | — |
-| 5 | 80 m | 68 a 92 m | 2 Lobo-Raiz | 5 Lobo-Raiz (6 em tela) | Grão-Presa |
-| fim | 98 m | — | fase concluída | | |
+| Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
+|---|---|---|---|---|---|---|
+| 1 | 14 m | já estavam ali | não tranca | 3 Lobo-Raiz | 6 Lobo-Raiz (6 em tela) | — |
+| 2 | 30 m | passagem | não tranca | 2 Sombra, 1 Arqueiro | 4 Sombra, 2 Arqueiro (6 em tela) | — |
+| 3 | 39,5 m | emboscada | não tranca | 3 Sombra | 6 Sombra (6 em tela) | — |
+| 4 | 46 m | cerco | 34 a 58 m | 2 Lobo-Raiz, 1 Garra, 1 Arqueiro | 3 Lobo-Raiz, 2 Garra, 2 Arqueiro (7 em tela) | — |
+| 5 | 55 m | correndo | não tranca | 3 Lobo-Raiz | 6 Lobo-Raiz (6 em tela) | — |
+| 6 | 67,5 m | chefe menor | 55,5 a 79,5 m | 1 Bruto, 2 Sombra | 1 Bruto, 5 Sombra (6 em tela) | Bruto dos Troncos |
+| 7 | 85 m | já estavam ali | não tranca | 2 Sombra, 1 Garra, 1 Arqueiro | 3 Sombra, 2 Garra, 2 Arqueiro (7 em tela) | — |
+| 8 | 91,5 m | chefe | 76 a 100 m | 2 Lobo-Raiz | 5 Lobo-Raiz (6 em tela) | Grão-Presa |
+| fim | 98 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
 - Estacas de Bambu (`BP_Armadilha_estacas`): mata o inimigo comum jogado nela (chefe e monge levam 30); não fere os monges.
@@ -64,14 +68,14 @@ Diário do Batedor, Semente que Brilha.
 - Mapa `L_Fase3_Poco`, cenário `poco`, **105 m** de comprimento.
 - Cenas: 3.1 "A descida" no começo; 3.2 "As almas falam" no começo; 3.3 "O segredo de Wu" na chegada do chefe.
 
-| Onda | Tranca em | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
-|---|---|---|---|---|---|
-| 1 | 11,25 m | 0 a 24 m | 2 Alma Presa, 2 Sombra | 4 Alma Presa, 3 Sombra (7 em tela) | — |
-| 2 | 28,75 m | 16,75 a 40,75 m | 1 Bruto, 1 Garra | 3 Bruto, 2 Garra (5 em tela) | — |
-| 3 | 47,5 m | 35,5 a 59,5 m | 2 Alma Presa, 1 Garra, 1 Arqueiro | 3 Alma Presa, 2 Garra, 2 Arqueiro (7 em tela) | — |
-| 4 | 66,25 m | 54,25 a 78,25 m | 2 Bruto | 5 Bruto (5 em tela) | — |
-| 5 | 85 m | 73 a 97 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante da Cisterna |
-| fim | 103 m | — | fase concluída | | |
+| Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
+|---|---|---|---|---|---|---|
+| 1 | 11,25 m | cerco | 0 a 24 m | 2 Alma Presa, 2 Sombra | 4 Alma Presa, 3 Sombra (7 em tela) | — |
+| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 1 Bruto, 1 Garra | 3 Bruto, 2 Garra (5 em tela) | — |
+| 3 | 47,5 m | cerco | 35,5 a 59,5 m | 2 Alma Presa, 1 Garra, 1 Arqueiro | 3 Alma Presa, 2 Garra, 2 Arqueiro (7 em tela) | — |
+| 4 | 66,25 m | cerco | 54,25 a 78,25 m | 2 Bruto | 5 Bruto (5 em tela) | — |
+| 5 | 85 m | chefe | 73 a 97 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante da Cisterna |
+| fim | 103 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
 - Abismo (`BP_Armadilha_abismo`): mata o inimigo comum jogado nela (chefe e monge levam 40).
@@ -88,13 +92,13 @@ Placa dos Doze Mestres, Elo Gasto.
 - Mapa `L_Fase4_Torre`, cenário `torre`, **85 m** de comprimento.
 - Cenas: 4.1 "A torre na tempestade" no começo; 4.2 "A proposta de Kuro" na chegada do chefe; 4.3 "A recusa" na chegada do chefe; 4.4 "O Feiticeiro liberto" na transformação do chefe; 4.5d "Final da Disciplina" no fim (final disciplina); 4.5r "Final da Raiva" no fim (final raiva).
 
-| Onda | Tranca em | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
-|---|---|---|---|---|---|
-| 1 | 11,25 m | 0 a 24 m | 2 Guarda da Torre, 2 Sombra | 4 Guarda da Torre, 3 Sombra (7 em tela) | — |
-| 2 | 28,75 m | 16,75 a 40,75 m | 1 Bruto, 2 Arqueiro | 3 Bruto, 3 Arqueiro (6 em tela) | — |
-| 3 | 46,25 m | 34,25 a 58,25 m | 2 Guarda da Torre, 1 Bruto | 4 Guarda da Torre, 2 Bruto (6 em tela) | — |
-| 4 | 62,5 m | 50,5 a 74,5 m | — | 3 Sombra (4 em tela) | O Feiticeiro (invoca) |
-| fim | 83 m | — | fase concluída | | |
+| Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
+|---|---|---|---|---|---|---|
+| 1 | 11,25 m | cerco | 0 a 24 m | 2 Guarda da Torre, 2 Sombra | 4 Guarda da Torre, 3 Sombra (7 em tela) | — |
+| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 1 Bruto, 2 Arqueiro | 3 Bruto, 3 Arqueiro (6 em tela) | — |
+| 3 | 46,25 m | cerco | 34,25 a 58,25 m | 2 Guarda da Torre, 1 Bruto | 4 Guarda da Torre, 2 Bruto (6 em tela) | — |
+| 4 | 62,5 m | chefe | 50,5 a 74,5 m | — | 3 Sombra (4 em tela) | O Feiticeiro (invoca) |
+| fim | 83 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
 - Beirada da Torre (`BP_Armadilha_beirada`): mata o inimigo comum jogado nela (chefe e monge levam 40).

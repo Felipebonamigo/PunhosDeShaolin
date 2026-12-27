@@ -19,4 +19,4 @@ vento. A trilha errada dá num bando de lobos e devolve o grupo ao começo.
 - Errar chama no máximo dois bandos; o terceiro erro só devolve ao começo.
 
 ## Diário
-(o PC escreve aqui)
+26/12/2026: passo 1 feito com o PC ocupado: `Nucleo/PDSNevoa.h`, com teste visto falhar. Os tempos são os do `PDSSinos.h`.

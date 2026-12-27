@@ -50,6 +50,10 @@ void UPDSTelaDaLuta::NativeConstruct()
     {
         Finalizacao->SetVisibility(ESlateVisibility::Collapsed);
     }
+    if (CaixaDaFala)
+    {
+        CaixaDaFala->SetVisibility(ESlateVisibility::Collapsed);
+    }
     for (UTextBlock* Texto : { Estilo1.Get(), Estilo2.Get(), Estilo3.Get(), Estilo4.Get() })
     {
         if (Texto)
@@ -71,6 +75,10 @@ void UPDSTelaDaLuta::NativeConstruct()
             It->AoCaminhoLivre.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoCaminhoLivre);
             It->AoFaseConcluida.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoFaseConcluida);
             It->AoFimDeJogo.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoFimDeJogo);
+            if (CaixaDaFala && TextoDaFala)
+            {
+                It->AoFala.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoFala);
+            }
             break;
         }
     }
@@ -85,6 +93,7 @@ void UPDSTelaDaLuta::NativeDestruct()
         Dono->AoCaminhoLivre.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoCaminhoLivre);
         Dono->AoFaseConcluida.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoFaseConcluida);
         Dono->AoFimDeJogo.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoFimDeJogo);
+        Dono->AoFala.RemoveDynamic(this, &UPDSTelaDaLuta::QuandoFala);
     }
     if (UPDSSubsistemaLuta* Luta = GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr)
     {
@@ -104,13 +113,25 @@ void UPDSTelaDaLuta::QuandoOndaComecar(int32 Onda, int32 Total)
 {
     bSeguir = false;
     // Total 0: a Sobrevivência e o Desafio dos Quatro, que têm os avisos deles.
-    if (Total > 0)
+    // No caminho vivo, a luta se vê chegar: contar ondas é dizer que é uma arena.
+    if (Total > 0 && !(Diretor.IsValid() && Diretor->EhFaseViva()))
     {
         FString Texto = PDSTextoDaTela(PDS_TX(TEXT("ONDA {n}/{total}")));
         Texto.ReplaceInline(TEXT("{n}"), *FString::FromInt(Onda));
         Texto.ReplaceInline(TEXT("{total}"), *FString::FromInt(Total));
         Avisar(Texto, AvisoDaOnda);
     }
+}
+
+void UPDSTelaDaLuta::QuandoFala(FName Quem, FText Texto, float Duracao)
+{
+    if (QuemEstaFalando && Diretor.IsValid())
+    {
+        QuemEstaFalando->SetText(Diretor->GetNomeDeQuemFala(Quem));
+    }
+    TextoDaFala->SetText(Texto);
+    // No relógio do mundo, como a fala: a pausa a segura na tela.
+    FalaAte = GetWorld()->GetTimeSeconds() + Duracao;
 }
 
 void UPDSTelaDaLuta::QuandoOndaVencida(int32 Onda, int32 Total)
@@ -255,6 +276,13 @@ void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
     }
 
     SubirEstilos(Hora);
+
+    if (CaixaDaFala)
+    {
+        const float Falta = Mundo ? static_cast<float>(FalaAte - Mundo->GetTimeSeconds()) : 0.f;
+        CaixaDaFala->SetVisibility(Falta > 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+        CaixaDaFala->SetRenderOpacity(FMath::Clamp(Falta / SaidaDoAviso, 0.f, 1.f));
+    }
 
     const APDSDiretorDaFase* DaFase = Diretor.Get();
     const bool bMostraSiga = bSeguir && !(DaFase && DaFase->PassagemFechada());

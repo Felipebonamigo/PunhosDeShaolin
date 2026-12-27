@@ -21,7 +21,9 @@ spec = importlib.util.spec_from_file_location("templo", os.path.join(AQUI, "mode
 templo = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(templo)
 templo.CORES.update(Musgo=((0.022, 0.034, 0.010), 0.0, 0.95), Lama=((0.020, 0.015, 0.011), 0.0, 0.32), Casca=((0.055, 0.040, 0.028), 0.0, 0.95),
-                    Veia=((0.10, 1.0, 0.22), 0.0, 0.8), Agua=((0.004, 0.010, 0.010), 0.0, 0.05), Lona=((0.16, 0.13, 0.095), 0.0, 0.9))
+                    Veia=((0.10, 1.0, 0.22), 0.0, 0.8), Agua=((0.004, 0.010, 0.010), 0.0, 0.05), Lona=((0.16, 0.13, 0.095), 0.0, 0.9),
+                    Pelo=((0.10, 0.060, 0.032), 0.0, 0.95), Carne=((0.16, 0.010, 0.008), 0.0, 0.35), Osso=((0.55, 0.47, 0.34), 0.0, 0.6),
+                    Fogo=((1.0, 0.35, 0.05), 0.0, 1.0))
 PARTES = 5
 LONGO = (planta.DEPOIS - planta.ANTES) / PARTES
 
@@ -101,7 +103,7 @@ def arvore_velha():
         torce = a + 0.9 * t
         barriga = raio * (1.0 - 0.42 * t + 0.10 * math.sin(6 * t + a))
         return Vector((barriga * math.cos(torce) + 60 * t * t, barriga * math.sin(torce) * 0.9, 1050 * t))
-    for k in range(9):
+    for k in range(4):
         a = 2 * math.pi * k / 9 + sorte.uniform(-0.12, 0.12)
         sai = sorte.uniform(190, 330)
         raiz = [Vector((math.cos(a + g) * s, math.sin(a + g) * s * 0.9, z)) for s, z, g in (
@@ -189,8 +191,74 @@ def tenda():
     return templo.feito("SM_Tenda", bm, "Bambu", "Lona", "Pano", "Corda")
 
 
+def barreira():
+    """As raízes que fecham a trilha, de beira a beira: grossas, torcidas umas nas outras, com espinhos e a corrupção acesa no meio."""
+    bm, sorte = bmesh.new(), random.Random(105)
+    CASCA, VEIA = 0, 1
+    for k in range(46):
+        y0, aceso = -560 + 1120 * (k + sorte.random()) / 46, k % 5 == 1
+        vai, alto, x0 = sorte.choice((-1, 1)) * sorte.uniform(90, 260), sorte.uniform(110, 235), sorte.uniform(-38, 38)
+        linha = curva([Vector((x0 + sorte.uniform(-22, 22), y0 + vai * t, alto * math.sin(math.pi * min(1.0, t * 0.92 + 0.04)) - 14)) for t in (0, 0.18, 0.38, 0.6, 0.82, 1.0)], 6)
+        n, g = len(linha), sorte.uniform(6, 9) if aceso else sorte.uniform(12, 25)
+        grossos = [g * (1 - 0.45 * i / n) * (1 + 0.22 * noise.noise(p * 0.05 + Vector((k, 0, 0)))) for i, p in enumerate(linha)]
+        tubo(bm, linha, grossos, 6 if aceso else 10, VEIA if aceso else CASCA)
+        if aceso:
+            continue
+        for i in range(3, n - 2, 3):                                      # os espinhos
+            a = sorte.uniform(0, 6.28)
+            fora = Vector((math.cos(a), 0.35 * math.sin(a), abs(math.sin(a)) + 0.2)).normalized()
+            tubo(bm, [linha[i], linha[i] + fora * (grossos[i] + sorte.uniform(9, 24))], [3.4, 0.3], 5, CASCA)
+    for v in bm.verts:
+        p = v.co / CM
+        v.co += Vector((1, 0, 0.4)) * CM * 3.0 * noise.fractal(Vector((p.x / 18, p.y / 18, p.z / 18)), 1.0, 2.0, 2)
+    return templo.feito("SM_BarreiraDeRaizes", bm, "Casca", "Veia", liso=40)
+
+
+def cervo():
+    """O cervo que os lobos abriram: deitado de lado, a barriga aberta e as costelas à mostra."""
+    bm = bmesh.new()
+    PELO, CARNE, OSSO = range(3)
+    corpo = curva([Vector(p) for p in ((-62, 4, 14), (-44, 0, 20), (-12, -2, 22), (22, 0, 21), (42, 5, 18), (62, 16, 13), (78, 24, 10))], 5)
+    n = len(corpo)
+    tubo(bm, corpo, [6 + 17 * math.sin(math.pi * min(1.0, 0.12 + 0.95 * i / n)) ** 0.8 - 6 * planta.macio(0.7, 1, i / n) for i in range(n)], 14, PELO)
+    tubo(bm, [(76, 24, 10), (90, 28, 9), (104, 34, 6)], [8.5, 7, 3.2], 10, PELO)                      # a cabeça
+    for lado in (-1, 1):                                                  # a galhada
+        tubo(bm, [(84, 27, 15), (80, 30 + 6 * lado, 30), (92, 36 + 12 * lado, 48)], [1.9, 1.5, 0.4], 6, OSSO)
+        tubo(bm, [(80, 30 + 6 * lado, 30), (68, 28 + 11 * lado, 42)], [1.3, 0.4], 6, OSSO)
+    for x, y, a in ((-46, -14, -0.5), (-34, -16, 0.1), (28, -14, -0.2), (40, -12, 0.45)):             # as pernas
+        c, s = math.cos(a - 1.57), math.sin(a - 1.57)
+        tubo(bm, [(x, y, 15), (x + 26 * c, y + 26 * s, 9), (x + 34 * c + 10, y + 44 * s, 5), (x + 34 * c + 13, y + 62 * s, 3)], [6.5, 4.0, 2.4, 2.2], 8, PELO)
+    ferida = curva([Vector(p) for p in ((-26, -15, 19), (-10, -19, 22), (8, -18, 22), (22, -14, 19))], 5)
+    tubo(bm, ferida, [1.5 + 8.5 * math.sin(math.pi * i / (len(ferida) - 1)) for i in range(len(ferida))], 9, CARNE)
+    for k in range(6):
+        x = -20 + 7.4 * k
+        tubo(bm, [(x, -6, 43), (x + 1.5, -21, 39), (x + 2.5, -30, 28), (x + 2, -30, 18)], [1.5, 1.6, 1.3, 0.5], 6, OSSO)
+    for v in bm.verts:
+        p = v.co / CM
+        v.co += v.co.normalized() * CM * 1.6 * noise.fractal(Vector((p.x / 9, p.y / 9, p.z / 9)), 1.0, 2.0, 2)
+    # a poça, rente ao chão
+    beira = [bm.verts.new(Vector((-6 + (52 + 13 * noise.noise(Vector((a_ / 9.0, 3, 0)))) * math.cos(a_ * 0.262), -26 + (38 + 12 * noise.noise(Vector((a_ / 5.0, 8, 0)))) * math.sin(a_ * 0.262), 1.2)) * CM)
+             for a_ in range(24)]
+    bm.faces.new(beira).material_index = CARNE
+    return templo.feito("SM_Cervo", bm, "Pelo", "Carne", "Osso", liso=45)
+
+
+def fogo_no_chao():
+    """As labaredas do que a tenda derrubou: três fogueiras com as proporções do braseiro (três cartões cada, uns espelhados), de frente para a câmera."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UV")
+    for x0, y0, e in ((-58, 10, 0.72), (4, -22, 1.0), (62, 16, 0.6)):
+        for k, (dx, dy, largo, alto) in enumerate(((-14, 6, 95, 120), (18, -8, 80, 95), (2, 14, 60, 70))):
+            x, y, m, h = x0 + dx * e, y0 + dy * e, largo * e / 2, alto * e
+            v = [bm.verts.new(Vector(p) * CM) for p in ((x - m, y, -4), (x + m, y, -4), (x + m, y, h), (x - m, y, h))]
+            for l, (u, w) in zip(bm.faces.new(v).loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                l[uv].uv = (1 - u if k % 2 else u, w)
+    return templo.feito("SM_FogoNoChao", bm, "Fogo", liso=0)
+
+
 PECAS = {**{"SM_Terreno_%d" % n: ((lambda n=n: terreno(n)), ()) for n in range(PARTES)}, **{"SM_Folhas_%d" % n: ((lambda n=n: folhas(n)), ()) for n in range(PARTES)},
-         "SM_Riacho": (agua, ()), "SM_ArvoreVelha": (arvore_velha, ((20, 6, 1.5),)), "SM_BambuCaido": (bambu_caido, ((20, 18, 1.8),)), "SM_Tenda": (tenda, ((25, 12, 1.8),))}
+         "SM_Riacho": (agua, ()), "SM_ArvoreVelha": (arvore_velha, ((20, 6, 1.5),)), "SM_BambuCaido": (bambu_caido, ((20, 18, 1.8),)), "SM_Tenda": (tenda, ((25, 12, 1.8),)),
+         "SM_BarreiraDeRaizes": (barreira, ((70, 12, 1.4),)), "SM_Cervo": (cervo, ((-30, 28, 1.5),)), "SM_FogoNoChao": (fogo_no_chao, ())}
 
 if __name__ == "__main__":
     entregar([(faz(), vistas) for nome, (faz, vistas) in PECAS.items() if not SO_ESTAS or nome in SO_ESTAS], "Floresta")

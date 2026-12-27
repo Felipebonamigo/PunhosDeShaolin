@@ -44,6 +44,7 @@ using namespace PDS::Regras;
 namespace
 {
 constexpr float TremorDoGrito = 1.4f;
+constexpr float AlcanceDoPosto = 420.f;        // cm: mais perto que isso, o atirador da passagem larga o posto
 
 FDificuldade DificuldadeDaPartida(const UObject* Contexto)
 {
@@ -123,7 +124,7 @@ void APDSInimigo::BeginPlay()
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Cerebro = CriarCerebro(Luta->GetAleatorio());
-        if (Combate->bChefe)
+        if (Combate->bChefe || EhChefeMenor())
         {
             Luta->AnunciarChefe(this);
         }
@@ -138,7 +139,7 @@ void APDSInimigo::EndPlay(const EEndPlayReason::Type Motivo)
         Luta->TerminouCenaFinal(this);      // sumiu no meio da cena: os botões voltam a ser golpes
     }
     // O chefe destruído de pé (caiu fora do mundo): a barra e a fase não ficam esperando por ele.
-    if (Motivo == EEndPlayReason::Destroyed && Combate && Combate->bChefe && Combate->EstaVivo())
+    if (Motivo == EEndPlayReason::Destroyed && Combate && (Combate->bChefe || EhChefeMenor()) && Combate->EstaVivo())
     {
         AvisarQueOChefeCaiu();
     }
@@ -171,7 +172,7 @@ void APDSInimigo::AplicarTabela()
     Perfil = Linha->Ia;
     // A IA ataca da distância escalada pelo tamanho; a caixa do golpe cresce junto (senão o soco não chega).
     Combate->EscalaDoAlcance = Linha->Escala;
-    NomeNaTela = FText::FromString(UTF8_TO_TCHAR(Linha->Nome.c_str()));
+    NomeNaTela = EhChefeMenor() ? NomeDeChefeMenor : FText::FromString(UTF8_TO_TCHAR(Linha->Nome.c_str()));
     if (bUsarTabela)
     {
         // A vida da tabela é a do Normal; Fácil e Difícil mudam a dos inimigos (0,7× e 1,3×), como no protótipo.
@@ -744,7 +745,7 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Luta->DevolverFicha(IdDaFicha());
-        if (Combate->bChefe)
+        if (Combate->bChefe || EhChefeMenor())
         {
             AvisarQueOChefeCaiu();
         }
@@ -760,6 +761,9 @@ void APDSInimigo::QuandoMorrer(AActor* Origem)
 
 void APDSInimigo::QuandoReceber(AActor* Origem, float Dano, EPDSReacao Reacao, float VidaRestante)
 {
+    Notar(0.f);
+    // Quem guarda um lugar e apanha nele sai para brigar.
+    bNoPosto = false;
     // O golpe que a proteção segurou acende a esfera.
     if (UMaterialInstanceDynamic* Material = EsferaDaProtecao ? Cast<UMaterialInstanceDynamic>(EsferaDaProtecao->GetMaterial(0)) : nullptr)
     {
@@ -1095,6 +1099,11 @@ void APDSInimigo::Tick(float DeltaSeconds)
     {
         return;
     }
+    if (bDistraido)
+    {
+        ViverDistraido(DeltaSeconds);
+        return;
+    }
     // Golpeando: o soco só emenda na recuperação de um golpe que acertou (regra do núcleo); fora disso não faz nada.
     if (bEmendaSequencia && Combate->GetEstado() == EPDSEstado::Atacando)
     {
@@ -1130,8 +1139,73 @@ void APDSInimigo::Tick(float DeltaSeconds)
     Obedecer(Decisao, Alvo.Get(), DeltaSeconds);
 }
 
+void APDSInimigo::Ocupar(FName Fazendo, const FVector& Centro)
+{
+    bDistraido = true;
+    OQueFaz = Fazendo;
+    CentroDoQueFaz = Centro;
+    LugarDoQueFaz = GetActorLocation();
+    SentidoDaRonda = Centro.Y > LugarDoQueFaz.Y ? 1.f : -1.f;
+    // Cada um no seu tempo: o bando não morde junto.
+    TempoFazendo = static_cast<float>(GetUniqueID() % 17) * 0.11f;
+    const FVector Direcao = (Centro - LugarDoQueFaz).GetSafeNormal2D();
+    if (!Direcao.IsNearlyZero())
+    {
+        SetActorRotation(FRotator(0.f, Direcao.Rotation().Yaw, 0.f));
+    }
+}
+
+void APDSInimigo::Notar(float Demora)
+{
+    if (!bDistraido)
+    {
+        return;
+    }
+    bDistraido = false;
+    Cerebro.Pausa = Demora;
+    if (MontagemDoQueFaz && GetCurrentMontage() == MontagemDoQueFaz)
+    {
+        StopAnimMontage(MontagemDoQueFaz);
+    }
+}
+
+void APDSInimigo::ViverDistraido(float DeltaSeconds)
+{
+    // Agarrado, jogado ou atordoado também é notar.
+    if (Combate->GetEstado() != EPDSEstado::Livre)
+    {
+        Notar(0.f);
+        return;
+    }
+    if (OQueFaz == FName(TEXT("vigiar")))
+    {
+        // Vai e volta perto do lugar dele, devagar.
+        const FVector Meta = LugarDoQueFaz + FVector(0.f, SentidoDaRonda * 130.f, 0.f);
+        if (FVector::Dist2D(Meta, GetActorLocation()) < 35.f)
+        {
+            TempoFazendo -= DeltaSeconds;
+            if (TempoFazendo <= 0.f)
+            {
+                SentidoDaRonda = -SentidoDaRonda;
+                TempoFazendo = 1.8f;
+            }
+            return;
+        }
+        GetCharacterMovement()->bOrientRotationToMovement = true;
+        AndarAte(Meta, 0.22f);
+        return;
+    }
+    TempoFazendo -= DeltaSeconds;
+    if (MontagemDoQueFaz && TempoFazendo <= 0.f && !GetCurrentMontage())
+    {
+        PlayAnimMontage(MontagemDoQueFaz, 0.7f);
+        TempoFazendo = MontagemDoQueFaz->GetPlayLength() / 0.7f + 0.35f;
+    }
+}
+
 void APDSInimigo::SerProvocado(AActor* Provocador)
 {
+    Notar(0.f);
     if (Provocador && Provocador != Alvo.Get())
     {
         Alvo = Provocador;
@@ -1204,6 +1278,13 @@ FVisaoIa APDSInimigo::Olhar(const AActor* OAlvo, const UPDSComponenteCombate* Co
 void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds)
 {
     bRodeando = false;
+    if (bNoPosto && OAlvo && (Decisao.Acao == EAcaoIa::Aproximar || Decisao.Acao == EAcaoIa::Afastar))
+    {
+        // Só larga o posto com alguém em cima dele.
+        bNoPosto = FVector::Dist2D(OAlvo->GetActorLocation(), GetActorLocation()) > AlcanceDoPosto;
+        Encarar(OAlvo, DeltaSeconds, false);
+        return;
+    }
     if (Decisao.Acao != EAcaoIa::Defender && Combate->GetEstado() == EPDSEstado::Defendendo)
     {
         Combate->DefinirDefesa(false);

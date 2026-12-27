@@ -218,7 +218,8 @@ void UPDSSubsistemaLuta::ChefeCaiu(APDSInimigo* Quem)
     AoChefeCair.Broadcast(Quem);
     AnunciarFixo(EPDSAnuncio::ChefeDerrotado, Quem);
     TremerATela(TremorDaQuedaDoChefe);
-    if (Quem)
+    // O chefe menor conta como o inimigo comum que é (o diretor o anota no bestiário).
+    if (Quem && !Quem->EhChefeMenor())
     {
         UPDSInstanciaDoJogo::MedirPor(this, FName(*(TEXT("chefe.") + Quem->IdDoLutador.ToString())));
         if (UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this))

@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "PDSArmaNoChao.h"
+#include "PDSCenarioVivo.h"
 #include "PDSComponenteCombate.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSInimigo.h"
@@ -40,6 +41,8 @@ namespace
 {
 // Depois do aceite do Continuar, o Start de outro jogador nesta janela (tempo real, s) não pausa.
 constexpr double JanelaDoStartDoContinuar = 0.75;
+// De onde saltam os da emboscada (cm acima do chão): acima do quadro da câmera.
+constexpr float AlturaDaEmboscada = 700.f;
 
 bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
 {
@@ -205,6 +208,7 @@ bool APDSDiretorDaFase::LerTabelas()
     NomeDaFase = FText::FromString(UTF8_TO_TCHAR(Esta->Nome.c_str()));
     Comprimento = Esta->Comprimento;
     Ondas = OndasDaFase(Todas, Fase);
+    bFaseViva = FaseViva(Ondas);
     UE_LOG(LogPunhos, Log, TEXT("Fase %d (%s): %d ondas, %.0f cm."), Fase, *NomeDaFase.ToString(), static_cast<int32>(Ondas.size()), Comprimento);
     // As elites são tempero: sem a tabela, a fase roda só com inimigos comuns.
     std::string TextoElites;
@@ -609,6 +613,10 @@ float APDSDiretorDaFase::GetFracaoDoPular() const
 
 void APDSDiretorDaFase::QuandoChefeMudarEtapa(EPDSEtapaDoChefe Etapa)
 {
+    if (Etapa == EPDSEtapaDoChefe::Gritando || Etapa == EPDSEtapaDoChefe::Furia)
+    {
+        DerrubarPecas(EPDSQuandoCai::FuriaDoChefe);
+    }
     if (Etapa == EPDSEtapaDoChefe::Transformando && !bTransformacaoTocada)
     {
         bTransformacaoTocada = true;
@@ -1069,6 +1077,7 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         {
             const float Onde = NoEixo(Jogador->GetActorLocation());
             Avanco = Vivos == 0 ? Onde : FMath::Max(Avanco, Onde);
+            EixoDoUltimo = Vivos == 0 ? Onde : FMath::Min(EixoDoUltimo, Onde);
             Soma += Onde;
             ++Vivos;
         }
@@ -1155,10 +1164,29 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         TempoDeLuta += DeltaSeconds;
     }
 
+    bool bNotaram = false;
+    if (Vivos > 0 && !bSobrevivencia)
+    {
+        AvancoDoGrupo = Avanco;
+        // atalho: quem entra na partida depois de um grupo já posto no lugar não soma mais um nele; a luta seguinte soma.
+        for (int32 Luta = QuemPorNoLugar(Estado, Ondas, Avanco); Luta >= 0; Luta = QuemPorNoLugar(Estado, Ondas, Avanco))
+        {
+            PorNoLugar(Luta, Jogadores.Num());
+        }
+        bNotaram = CuidarDosQueJaEstavamAli(Jogadores);
+        RodarConversa(DeltaSeconds);
+    }
+    CuidarDasBarreiras(DeltaSeconds);
+
     int32 InimigosVivos = 0;
     TArray<FVector, TInlineAllocator<16>> OndeEstaoOsInimigos;
     for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
     {
+        // Os de mais adiante, que nem viram o grupo, não são desta luta.
+        if (It->EstaDistraido() && It->OndaDele > Estado.Onda)
+        {
+            continue;
+        }
         // Quem está sendo finalizado ainda conta: a arena só abre (e a câmera lenta do último só vem) quando ele morre
         // no roteiro, não no começo da finalização.
         if (It->Combate && (It->Combate->EstaVivo() || It->Combate->EstaSendoFinalizado()))
@@ -1203,8 +1231,22 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     else if (Vivos > 0)
     {
         JogadoresNaOnda = Jogadores.Num();
-        switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos))
+        // Quem desistiu e sumiu não ganha a câmera lenta do último: ninguém caiu.
+        const bool bCaiuAgora = !Estado.Solta || GetWorld()->GetTimeSeconds() - HoraDaUltimaMorte < 0.5;
+        switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos, bNotaram))
         {
+        case EEventoDaFase::Notaram:
+            // Quem estava combinando a viagem das pedras parou de falar: a conversa que se ouvia escondido acaba.
+            for (size_t i = static_cast<size_t>(FMath::Max(0, Conversa.Atual)); i < Conversa.Falas.size(); ++i)
+            {
+                if (Conversa.Falas[i].Quem == "cla")
+                {
+                    Conversa = FTocadorDeCena();
+                    break;
+                }
+            }
+            AoOndaComecar.Broadcast(Estado.Onda + 1, static_cast<int32>(Ondas.size()));
+            break;
         case EEventoDaFase::OndaComecou:
             // A onda do chefe abre com a cena dele; os inimigos entram quando ela acaba.
             if (Ondas[static_cast<size_t>(Estado.Onda)].Chefe.empty() || !TocarMomento(EMomentoDaCena::Chefe, EDepoisDaHistoria::ComecarOnda))
@@ -1214,7 +1256,10 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             break;
         case EEventoDaFase::OndaVencida:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
-            LentaDoUltimoDaArena();
+            if (bCaiuAgora)
+            {
+                LentaDoUltimoDaArena();
+            }
             break;
         case EEventoDaFase::CaminhoLivre:
             AoOndaVencida.Broadcast(Estado.Onda, static_cast<int32>(Ondas.size()));
@@ -1256,9 +1301,212 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
     }
 }
 
+bool APDSDiretorDaFase::EstaNaCorrida() const
+{
+    return NaCorrida(Estado, Ondas, AvancoDoGrupo);
+}
+
+APDSInimigo* APDSDiretorDaFase::GetChefeMenor() const
+{
+    APDSInimigo* Dele = ChefeMenor.Get();
+    return Dele && Dele->Combate && Dele->Combate->EstaVivo() ? Dele : nullptr;
+}
+
+void APDSDiretorDaFase::PorNoLugar(int32 Indice, int32 Jogadores)
+{
+    const FOnda& Onda = Ondas[static_cast<size_t>(Indice)];
+    const std::vector<std::string> Quem = QuemNasce(Onda, Jogadores);
+    if (Onda.Lugares.empty())
+    {
+        UE_LOG(LogPunhos, Error, TEXT("Ondas: a luta %d da fase %d não diz os Lugares."), Indice + 1, Fase);
+        return;
+    }
+    // O meio de quem está ali com um jogador só: a carcaça, a fogueira.
+    const size_t NoMeio = std::min(Onda.Lugares.size(), QuemNasce(Onda, 1).size());
+    float MeioEixo = 0.f, MeioLado = 0.f;
+    for (size_t i = 0; i < NoMeio; ++i)
+    {
+        MeioEixo += Onda.Lugares[i].Eixo / static_cast<float>(NoMeio);
+        MeioLado += Onda.Lugares[i].Lado / static_cast<float>(NoMeio);
+    }
+    const FVector Centro = NoMundo(Onda.Distancia + MeioEixo, MeioLado);
+    for (size_t i = 0; i < Quem.size(); ++i)
+    {
+        const FLugarDaLuta& Lugar = Onda.Lugares[i % Onda.Lugares.size()];
+        APDSInimigo* Novo = FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), Onda.Distancia + Lugar.Eixo, Lugar.Lado, 1.f, nullptr, false);
+        if (Novo)
+        {
+            Novo->OndaDele = Indice;
+            Novo->bNoPosto = Onda.Tipo == ETipoDeLuta::Passagem && Novo->AtiraDeLonge();
+            Novo->Ocupar(FName(UTF8_TO_TCHAR(Onda.Fazendo.c_str())), Centro);
+        }
+    }
+}
+
+bool APDSDiretorDaFase::CuidarDosQueJaEstavamAli(const TArray<APDSLutador*>& Jogadores)
+{
+    // Quais lutas já têm alguém que viu o grupo (o que caiu sem ver também conta: os outros viram).
+    std::vector<bool> Viram(Ondas.size(), false);
+    TArray<APDSInimigo*> Longe;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        if (!It->Combate)
+        {
+            continue;
+        }
+        const bool bVivo = It->Combate->EstaVivo();
+        // Numa arena trancada, só a luta dela: os do acampamento não entram na do Bruto.
+        const bool bOutraArena = Estado.Travado && It->OndaDele > Estado.Onda;
+        if (bVivo && It->EstaDistraido() && !bOutraArena)
+        {
+            for (const APDSLutador* Jogador : Jogadores)
+            {
+                if (!Jogador->Combate || !Jogador->Combate->EstaVivo())
+                {
+                    continue;
+                }
+                const FVector Ate = Jogador->GetActorLocation() - It->GetActorLocation();
+                if (NotaOMonge(static_cast<float>(Ate.Size2D()), static_cast<float>(It->GetActorForwardVector() | Ate.GetSafeNormal2D())))
+                {
+                    It->Notar(0.f);
+                    break;
+                }
+            }
+        }
+        if (It->OndaDele >= 0 && It->OndaDele < static_cast<int32>(Viram.size()) && (!bVivo || !It->EstaDistraido()))
+        {
+            Viram[static_cast<size_t>(It->OndaDele)] = true;
+        }
+        if (bVivo && !It->Combate->EhChefe() && !It->EhChefeMenor() && It->Combate->GetEstado() == EPDSEstado::Livre
+            && bFaseViva && DesisteDoGrupo(NoEixo(It->GetActorLocation()), EixoDoUltimo))
+        {
+            Longe.Add(*It);
+        }
+    }
+    for (APDSInimigo* Quem : Longe)
+    {
+        Quem->Destroy();
+    }
+    int32 Vizinho = 0;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        // A arena que trancou com alguém ainda distraído de uma luta que ficou para trás: ele acorda.
+        const bool bFicouParaTras = Estado.Travado && It->OndaDele <= Estado.Onda;
+        if (It->EstaDistraido() && It->OndaDele >= 0 && (bFicouParaTras || Viram[static_cast<size_t>(It->OndaDele)]))
+        {
+            It->Notar(DemoraDoAviso * static_cast<float>(++Vizinho));
+        }
+        if (Estado.Travado)
+        {
+            It->bNoPosto = false;
+        }
+    }
+    return Estado.Onda < static_cast<int32>(Viram.size()) && Viram[static_cast<size_t>(Estado.Onda)];
+}
+
+void APDSDiretorDaFase::PorBarreiras()
+{
+    TempoTrancada = 0.f;
+    if (!ClasseDaBarreira || Ondas[static_cast<size_t>(Estado.Onda)].Barreira.empty())
+    {
+        return;
+    }
+    const float Meia = LarguraDaArena * 0.5f;
+    for (const float Eixo : { Estado.CentroDaArena - Meia, Estado.CentroDaArena + Meia })
+    {
+        // Nas pontas da fase, o lugar já é fechado.
+        if (Eixo > MargemDoMapa && Eixo < Comprimento - MargemDoMapa)
+        {
+            Barreiras.Add(GetWorld()->SpawnActor<APDSBarreira>(ClasseDaBarreira, NoChao(NoMundo(Eixo, 0.f), 0.f, AlturaDaBuscaDoChao),
+                FRotator(0.f, RumoNoEixo(Eixo), 0.f)));
+        }
+    }
+}
+
+void APDSDiretorDaFase::CuidarDasBarreiras(float DeltaSeconds)
+{
+    if (Barreiras.IsEmpty())
+    {
+        return;
+    }
+    if (!Estado.Travado)
+    {
+        for (const TWeakObjectPtr<APDSBarreira>& Barreira : Barreiras)
+        {
+            if (Barreira.IsValid())
+            {
+                Barreira->Descer();
+            }
+        }
+        Barreiras.Reset();
+        return;
+    }
+    // Fecha atrás do clã, quando todos entraram; se alguém demora, fecha assim mesmo.
+    constexpr float EsperaMaxima = 4.f;
+    TempoTrancada += DeltaSeconds;
+    bool bTodosDentro = TempoTrancada > 0.5f;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It && bTodosDentro; ++It)
+    {
+        bTodosDentro = !It->Combate || !It->Combate->EstaVivo() || It->OndaDele > Estado.Onda
+            || FMath::Abs(NoEixo(It->GetActorLocation()) - Estado.CentroDaArena) < LarguraDaArena * 0.5f - 40.f;
+    }
+    if (bTodosDentro || TempoTrancada > EsperaMaxima)
+    {
+        for (const TWeakObjectPtr<APDSBarreira>& Barreira : Barreiras)
+        {
+            if (Barreira.IsValid())
+            {
+                Barreira->Subir();
+            }
+        }
+    }
+}
+
+void APDSDiretorDaFase::DerrubarPecas(EPDSQuandoCai Quando)
+{
+    for (TActorIterator<APDSPecaQueCai> It(GetWorld()); It; ++It)
+    {
+        if (It->Quando == Quando)
+        {
+            It->Cair();
+        }
+    }
+}
+
+void APDSDiretorDaFase::RodarConversa(float DeltaSeconds)
+{
+    if (!bTocarCenas || bNaHistoria || !AoFala.IsBound())
+    {
+        return;
+    }
+    // Numa arena trancada ninguém puxa conversa nova: a do acampamento começa quando a do Bruto abre.
+    const std::string Daqui = Estado.Travado ? std::string() : ConversaDaqui(CenasDaHistoria, Fase, AvancoDoGrupo, ConversasOuvidas);
+    if (!Daqui.empty())
+    {
+        ConversasOuvidas.push_back(Daqui);
+        Conversa = ComecarCenaDaHistoria(Falas, Daqui);
+    }
+    if (Conversa.Falas.empty() || Conversa.Acabou)
+    {
+        return;
+    }
+    for (const FEventoDaHistoria& Evento : AvancarCenaDaHistoria(Conversa, DeltaSeconds, false))
+    {
+        if (Evento.Tipo == EEventoDaHistoria::Fala)
+        {
+            const FFala& Fala = Conversa.Falas[static_cast<size_t>(Evento.Fala)];
+            AoFala.Broadcast(FName(UTF8_TO_TCHAR(Fala.Quem.c_str())), FText::FromString(UTF8_TO_TCHAR(Fala.Texto.c_str())), DuracaoDaFala(Fala));
+        }
+    }
+}
+
 void APDSDiretorDaFase::ComecarOnda()
 {
     const FOnda& Onda = Ondas[static_cast<size_t>(Estado.Onda)];
+    if (Estado.Travado)
+    {
+        PorBarreiras();
+    }
     UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>();
     const float Meia = LarguraDaArena * 0.5f;
     // Entram pelos dois lados, alternando, começando por um lado sorteado (como no protótipo).
@@ -1282,12 +1530,35 @@ void APDSDiretorDaFase::ComecarOnda()
     {
         const float Extra = Luta ? Luta->GetAleatorio().Entre(0.f, 200.f) : 0.f;
         const float AoLado = Luta ? Luta->GetAleatorio().Entre(-0.5f, 0.5f) * ProfundidadeDaArena : 0.f;
+        if (Onda.Tipo == ETipoDeLuta::Emboscada)
+        {
+            // Saltam do alto do bambu, em volta do grupo.
+            FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), AvancoDoGrupo + Lado * (330.f + Extra), AoLado * 0.8f, 1.f, AcharElite(Elites, DeElite[i]), i == 0,
+                AlturaDaEmboscada + 160.f * static_cast<float>(i));
+            Lado = -Lado;
+            continue;
+        }
+        if (Onda.Tipo == ETipoDeLuta::Correndo)
+        {
+            // Vêm todos de trás, um depois do outro.
+            FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), Enquadramento.Eixo - Meia - DistanciaDeEntrada - 170.f * static_cast<float>(i), AoLado * 0.8f, 1.f,
+                AcharElite(Elites, DeElite[i]), i == 0);
+            continue;
+        }
+        if (Onda.Tipo == ETipoDeLuta::ChefeMenor && i == 0)
+        {
+            ChefeMenor = FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada, 0.f, VidaDoChefeMenor(JogadoresNaOnda),
+                nullptr, false, 0.f, FText::FromString(UTF8_TO_TCHAR(Onda.NomeDoChefe.c_str())));
+            Lado = -1.f;
+            continue;
+        }
         FazerNascer(UTF8_TO_TCHAR(Quem[i].c_str()), Estado.CentroDaArena + Lado * (Meia + DistanciaDeEntrada + Extra), AoLado, 1.f,
             AcharElite(Elites, DeElite[i]));
         Lado = -Lado;
     }
     if (!Onda.Chefe.empty())
     {
+        DerrubarPecas(EPDSQuandoCai::ChegadaDoChefe);
         // O chefe cresce com o grupo (os comuns já vêm em maior número).
         APDSInimigo* Chefe = FazerNascer(UTF8_TO_TCHAR(Onda.Chefe.c_str()), Estado.CentroDaArena + Meia + DistanciaDeEntrada + 150.f, 0.f,
             MultiplicadorDoChefe(JogadoresNaOnda), nullptr, false);
@@ -1330,7 +1601,7 @@ void APDSDiretorDaFase::SoltarPremio(const FVector& Onde)
 }
 
 APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, float AoLado, float MultiplicadorDeVida, const FElite* Elite,
-    bool bLegendar)
+    bool bLegendar, float Altura, const FText& NomeDeChefeMenor)
 {
     UWorld* Mundo = GetWorld();
     const FName Id(*Tipo);
@@ -1372,9 +1643,10 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
     AoLado = LadoLivreNaEntrada(AoLado, Ocupados, ProfundidadeDaArena * 0.5f);
     // O Bruto e os chefes são mais altos que a altura de nascimento: nasciam enterrados, e a Unreal os jogava para cima.
     const float MeiaAltura = Classe->GetDefaultObject<APDSInimigo>()->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
-    const FVector Onde = NoChao(NoMundo(NaFase, AoLado), FMath::Max(AlturaDeNascimento, MeiaAltura + 5.f), AlturaDaBuscaDoChao);
-    // Olhando para dentro da arena.
-    const float Sentido = NaFase > Estado.CentroDaArena ? -1.f : 1.f;
+    const FVector Onde = NoChao(NoMundo(NaFase, AoLado), FMath::Max(AlturaDeNascimento, MeiaAltura + 5.f), AlturaDaBuscaDoChao)
+        + FVector(0.f, 0.f, Altura);
+    // Olhando para dentro da arena (ou para o grupo, na luta que não tranca).
+    const float Sentido = NaFase > (Estado.Travado || bSobrevivencia ? Estado.CentroDaArena : Enquadramento.Eixo) ? -1.f : 1.f;
     const FRotator Giro(0.f, RumoNoEixo(NaFase) + (Sentido < 0.f ? 180.f : 0.f), 0.f);
     const FTransform Transformada(Giro, Onde);
     // Adiado para pôr o IdDoLutador antes do BeginPlay (que lê a tabela).
@@ -1385,6 +1657,7 @@ APDSInimigo* APDSDiretorDaFase::FazerNascer(const FString& Tipo, float NaFase, f
         return nullptr;
     }
     Novo->IdDoLutador = Id;
+    Novo->NomeDeChefeMenor = NomeDeChefeMenor;
     Novo->MultiplicadorDeVida = MultiplicadorDeVida;
     if (bComEfeitoDoDia)
     {
@@ -1819,6 +2092,7 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
         }
     }
 
+    HoraDaUltimaMorte = GetWorld()->GetTimeSeconds();
     // As arenas contam nas estatísticas e nas conquistas, mas não mexem no final da história.
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (Instancia)

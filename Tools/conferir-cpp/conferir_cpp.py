@@ -872,6 +872,26 @@ NOMES_PUBLICOS_DO_MOTOR = {'BeginPlay', 'EndPlay', 'Tick', 'GetWorld', 'GetOwner
                            'Remove', 'Find', 'Num', 'Update', 'Draw', 'DrawHUD', 'Start', 'Stop', 'Clear', 'Load', 'Save'}
 
 
+def conferir_metodo_no_iterador(caminho, limpo, raiz, achados):
+    """C2039: for (TActorIterator<APawn> It(...)) com It->MetodoNosso(), que só existe numa classe do repositório que o tipo do iterador
+    não é nem herda. Escapou no PDSComponenteTrilha (compilação de 26/12/2026). Converta antes com Cast<>."""
+    metodos = indice_de_metodos(raiz)
+    donos = {}
+    for classe, info in metodos.items():
+        for nome in info['metodos']:
+            donos.setdefault(nome, set()).add(classe)
+    for laco in re.finditer(r'\bfor\s*\(\s*TActorIterator\s*<\s*(\w+)\s*>\s+(\w+)\s*\([^;]*;[^;]*;[^)]*\)\s*\{', limpo):
+        tipo, quem = laco.group(1), laco.group(2)
+        bloco = corpo_de(limpo, laco.end() - 1)
+        for chamada in re.finditer(r'\b' + quem + r'->(\w+)\s*\(', limpo[:bloco[1]][laco.end():]) if bloco else ():
+            nome = chamada.group(1)
+            if nome in donos and nome not in NOMES_PUBLICOS_DO_MOTOR and not any(_e_ou_deriva(raiz, tipo, c) for c in donos[nome]):
+                # Classe do motor com método de mesmo nome não dá para saber daqui: só acusa nome em português, que é nosso.
+                if not re.match(r'(Get|Set|Is|Has|Can|Add|Find|On|Begin|End|Tick|Destroy|Teleport|Launch|Play|Stop)([A-Z]|$)', nome):
+                    achados.append(('ERRO', caminho, linha_de(limpo, laco.end() + chamada.start()),
+                        f'{quem}->{nome}(): o iterador é de {tipo}, e {nome} é de {", ".join(sorted(donos[nome]))}; use Cast<> antes'))
+
+
 def conferir_acesso(caminho, limpo, raiz, achados):
     """C2248: obj.Metodo() ou obj->Metodo() de fora da classe, com um método que no repositório só existe protegido ou privado."""
     metodos = indice_de_metodos(raiz)
@@ -1426,6 +1446,7 @@ def main():
             conferir_malha_incluida(caminho, texto, limpo, raiz, achados)
             conferir_tipos_do_motor_incluidos(caminho, texto, limpo, raiz, achados)
             conferir_acesso(caminho, limpo, raiz, achados)
+            conferir_metodo_no_iterador(caminho, limpo, raiz, achados)
             conferir_local_repetida(caminho, limpo, achados)
             conferir_local_sem_declaracao(caminho, limpo, raiz, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)

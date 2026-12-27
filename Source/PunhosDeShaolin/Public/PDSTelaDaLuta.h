@@ -62,6 +62,16 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
     TObjectPtr<UTextBlock> Estilo4;
 
+    // A fala da história, embaixo: quem fala e o que diz. Aparece andando ou lutando, sem parar o jogo.
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UWidget> CaixaDaFala;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> QuemEstaFalando;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Luta", meta = (BindWidgetOptional))
+    TObjectPtr<UTextBlock> TextoDaFala;
+
 protected:
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
@@ -86,6 +96,9 @@ private:
     UFUNCTION()
     void QuandoAnunciar(FText Texto, EPDSAnuncio Tipo, AActor* Sobre, FVector Onde);
 
+    UFUNCTION()
+    void QuandoFala(FName Quem, FText Texto, float Duracao);
+
     // Tempo do mundo sem a câmera lenta: a queda do último inimigo deixa a luta devagar, e o aviso não.
     double Agora() const;
     void Avisar(const FString& Texto, float Segundos);
@@ -104,6 +117,7 @@ private:
     double AvisoEntrouEm = 0.0;
     double AvisoSaiEm = 0.0;
     double FinalizacaoEntrouEm = -1000.0;
+    double FalaAte = -1.0;
     bool bDisseAFase = false;
     bool bSeguir = false;
     bool bEstavaParada = false;

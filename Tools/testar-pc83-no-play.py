@@ -1,16 +1,22 @@
 # PUNHOS DE SHAOLIN — o Bambuzal da Névoa jogado sozinho (PC-83), com o veredito no log ([SOMBRA]).
 # Usa os ajudantes do Tools/testar-pc99-no-play.py e roda igual a ele, com -ExecCmds="py Tools/testar-pc83-no-play.py".
-# -cenas diz a parte: chao (o terreno e as armadilhas no lugar), ondas (as cinco, uma a uma, e o fim só depois da Grão-Presa), andar (o caminho
-# inteiro no analógico), quatro (a onda maior com quatro monges e o tempo de quadro) e luta1 a luta3 (a fase inteira lutada de verdade).
+# -cenas diz a parte: chao (o terreno e as armadilhas no lugar), andar (o caminho inteiro no analógico) e quatro (o cerco com quatro monges e o
+# tempo de quadro). As lutas da fase, no formato do caminho vivo, são do Tools/testar-pc105-no-play.py.
 import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc99-no-play.py", encoding="utf-8").read())
 import planta_da_floresta as planta      # noqa: E402
 CARTAO = "pc83"
 CONTROLES.clear()
-CONTROLES.update(chao=1, ondas=1, andar=1, quatro=4, luta1=1, luta2=1, luta3=1)
-ONDAS = [(1125, {"BP_LoboRaiz": 3}), (2750, {"BP_Sombra": 2, "BP_Arqueiro": 1}), (4500, {"BP_LoboRaiz": 2, "BP_Garra": 1, "BP_Arqueiro": 1}),
-         (6250, {"BP_Bruto": 1, "BP_Sombra": 2}), (8000, {"BP_LoboRaiz": 2, "BP_GraoPresa": 1})]
+CONTROLES.update(chao=1, andar=1, quatro=4)
+
+
+todos = vivos
+
+
+def vivos():
+    """Só quem já notou o grupo: os que ainda comem, conversam ou vigiam mais adiante não são desta luta."""
+    return [i for i in todos() if not i.esta_distraido()]
 
 
 def por_no(p, eixo, lado=0.0, giro=0.0):
@@ -53,7 +59,7 @@ def chao():
                 ruins.append((eixo, lado, z and round(z - planta.chao(eixo, lado)), quem))
     conferir("o chão está onde a planta diz, de ponta a ponta", not ruins, (len(ruins), ruins[:6]))
     armadilhas = do_mundo(unreal.PDSArmadilhaDoCenario)
-    conferir("as armadilhas da planta", len(armadilhas) == len(planta.ARMADILHAS), len(armadilhas))
+    conferir("as armadilhas da planta", len(armadilhas) == len(planta.ARMADILHAS) + sum(len(x[6]) for x in planta.TENDAS), len(armadilhas))
     for eixo in (100, 1900, 3150, 4600, 5500, 7300, 9500):
         por_no(e["long"], eixo)
         yield from quadros(2.2)
@@ -75,45 +81,6 @@ def concluiu():
     e["concluiu"] += 1
 
 
-def ondas():
-    yield from na_floresta()
-    d, p = e["diretor"], e["long"]
-    e["concluiu"] = 0
-    d.ao_fase_concluida.add_callable(concluiu)
-    for n, (onde_, quem) in enumerate(ONDAS):
-        por_no(p, onde_ - 60)
-        yield from quadros(1.2)
-        conferir("onda %d: antes dela, o caminho está livre" % (n + 1), not d.esta_trancada() and not vivos(), (d.esta_trancada(), quem_veio()))
-        por_no(p, onde_ + 20)
-        yield from ate(lambda: len(vivos()) >= sum(quem.values()), 14.0)
-        conferir("onda %d: tranca, e vem quem a tabela diz" % (n + 1), d.esta_trancada() and quem_veio() == quem, quem_veio())
-        dormir()
-        yield from quadros(1.6)
-        alturas = []
-        for i in vivos():
-            k = eixo_de(i)
-            alturas.append(round(onde(i).z - planta.altura(k)))
-        conferir("onda %d: todos no chão" % (n + 1), all(20 < z < 190 for z in alturas), alturas)
-        fora = fora_da_tela([p])
-        conferir("onda %d: o monge na tela" % (n + 1), not fora, fora)
-        foto("onda_%d" % (n + 1))
-        yield from quadros(0.3)
-        for _ in range(12):
-            if not vivos():
-                break
-            yield from vencer_quem_veio()
-        if n < 4:
-            yield from ate(lambda: not d.esta_trancada(), 8.0)
-            conferir("onda %d: vencida, abre" % (n + 1), not d.esta_trancada(), (d.esta_trancada(), quem_veio()))
-    yield from ate(lambda: not d.esta_trancada(), 12.0)
-    conferir("a Grão-Presa caiu e a fase ainda não acabou", e["concluiu"] == 0, e["concluiu"])
-    yield from ir_no_caminho(p, 9300, 9.0)
-    foto("caverna")
-    yield from ir_no_caminho(p, 9990, 9.0)
-    yield from ate(lambda: e["concluiu"], 4.0)
-    conferir("na boca da caverna, a fase conclui", e["concluiu"] == 1, (e["concluiu"], eixo_de(p)))
-
-
 def andar():
     """O caminho inteiro a pé, com cada onda vencida num sopro: o pé no chão e o monge na tela, sempre."""
     yield from na_floresta()
@@ -125,7 +92,7 @@ def andar():
     fim = agora() + 110.0
     while eixo_de(p) < 9000 and agora() < fim:
         yield from ir_no_caminho(p, 9000, 1.0, olhar)
-        if e["diretor"].esta_trancada():
+        if e["diretor"].esta_trancada() or vivos():
             yield from ate(lambda: bool(vivos()), 5.0)
             yield from vencer_quem_veio()
     conferir("a pé, chega ao fim", eixo_de(p) >= 8950, eixo_de(p))
@@ -139,8 +106,16 @@ def quatro():
     d = e["diretor"]
     for linha in ("r.VSync 0", "t.MaxFPS 0"):
         comando(linha)
-    for n, c in enumerate(corpos()):
-        por_no(c, 4350 + 60 * n, -230 + 150 * n)
+    # Pelo chão, até a emboscada e o cerco: os lobos e os guardas ficam para trás e desistem.
+    for eixo in (3300, 4000, 4650):
+        for n, c in enumerate(corpos()):
+            por_no(c, eixo + 40 * n, -230 + 150 * n)
+        yield from quadros(1.0)
+        dormir()
+        if not d.esta_trancada():
+            yield from vencer_quem_veio()
+    for i in vivos():
+        i.set_editor_property("ia_ligada", True)
     yield from ate(lambda: len(vivos()) >= 6, 14.0)
     conferir("com quatro, vêm sete", len(vivos()) >= 6, quem_veio())
     comando("CsvProfile Start")
@@ -169,23 +144,4 @@ def lutar_os_quatro(segundos):
         yield
 
 
-def de_verdade():
-    """A fase inteira com o clã pensando: nenhuma onda pode ficar presa, e o tempo de cada uma diz o ritmo."""
-    yield from na_floresta()
-    p, d, tempos, comecou = e["long"], e["diretor"], [], agora()
-    for n, (onde_, quem) in enumerate(ONDAS):
-        andou = agora()
-        yield from ir_no_caminho(p, onde_ + 30, 14.0)
-        yield from ate(lambda: len(vivos()) >= sum(quem.values()), 14.0)
-        chegou = agora()
-        yield from lutar(75.0 if n < 4 else 150.0)
-        tempos.append((round(chegou - andou, 1), round(agora() - chegou, 1)))
-        yield from ate(lambda: not d.esta_trancada(), 12.0)      # a queda do chefe tem câmera lenta antes de abrir
-        conferir("a onda %d se vence lutando" % (n + 1), not vivos() and not d.esta_trancada(),
-                 [(i.get_name(), round(vida(i)), eixo_de(i), round(onde(i).z - planta.altura(eixo_de(i)))) for i in vivos()])
-        if vivos():
-            return
-    log("RITMO (andando, lutando), por onda: %s; ao todo %.0f s" % (tempos, agora() - comecou))
-
-
-PARTES = {"chao": (chao,), "ondas": (ondas,), "andar": (andar,), "quatro": (quatro,), "luta1": (de_verdade,), "luta2": (de_verdade,), "luta3": (de_verdade,)}
+PARTES = {"chao": (chao,), "andar": (andar,), "quatro": (quatro,)}

@@ -103,6 +103,30 @@ public:
     // Onde ele estava no eixo da fase no quadro anterior (cm). Quem escreve e usa é o diretor, na parede da arena.
     TOptional<float> EixoAnterior;
 
+    // ── O caminho vivo (docs/caminho-vivo.md) ────────────────────────────────────────────
+    // Repetida enquanto ele come, conversa ou vigia (o lobo que morde a carcaça). Sem ela, só fica ali.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Caminho vivo")
+    TObjectPtr<UAnimMontage> MontagemDoQueFaz;
+
+    // A luta de que ele faz parte (índice na fase). Quem escreve é o diretor; -1, nenhuma.
+    int32 OndaDele = -1;
+    // O atirador da passagem não sai do lugar até alguém chegar perto.
+    bool bNoPosto = false;
+    // Com nome, é um chefe menor: tem barra e anúncio, mas apanha, fica tonto e se finaliza como os comuns.
+    FText NomeDeChefeMenor;
+
+    // Já estava ali, sem saber do grupo. Centro: o que ele olha (o fogo, a carcaça).
+    void Ocupar(FName Fazendo, const FVector& Centro);
+    // Viu o grupo (ou o vizinho avisou): larga o que fazia, reagindo depois da demora.
+    void Notar(float Demora);
+    bool AtiraDeLonge() const { return Perfil.DistanciaMax > 0; }
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Caminho vivo")
+    bool EstaDistraido() const { return bDistraido; }
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Caminho vivo")
+    bool EhChefeMenor() const { return !NomeDeChefeMenor.IsEmpty(); }
+
     // Para ensaiar: o inimigo não pensa (fica parado como o boneco de treino).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
     bool bIaLigada = true;
@@ -269,6 +293,14 @@ protected:
     virtual void Tick(float DeltaSeconds) override;
 
 private:
+    void ViverDistraido(float DeltaSeconds);
+    bool bDistraido = false;
+    FName OQueFaz;
+    FVector CentroDoQueFaz = FVector::ZeroVector;
+    FVector LugarDoQueFaz = FVector::ZeroVector;
+    float TempoFazendo = 0.f;
+    float SentidoDaRonda = 1.f;
+
     UFUNCTION()
     void QuandoMorrer(AActor* Origem);
 

@@ -1,6 +1,5 @@
-# PUNHOS DE SHAOLIN — o vídeo do Bambuzal da Névoa (PC-83 e PC-104): o Long joga a fase inteira, das ondas à Grão-Presa, chamando a luta para
-# perto das estacas, das raízes e dos braseiros e usando cada um; e os quatro na onda maior (-cenas=videoDosQuatro).
-# Usa as cenas do Tools/testar-pc83-no-play.py e a gravação do Tools/gravar-pc99.py; roda como ele, com -cenas=video.
+# PUNHOS DE SHAOLIN — o jogador que usa o cenário (PC-83 e PC-104), para gravar o Bambuzal: espera junto da armadilha, bate em quem chega, joga um
+# nela e finaliza nela o tonto. Só os ajudantes: o vídeo da fase, no formato do caminho vivo, é o Tools/gravar-pc105.py.
 import unreal
 
 RAIZ_ = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
@@ -15,9 +14,6 @@ exec("def aquecer_o_sangue" + open(PASTA + "Tools/gravar-pc99.py", encoding="utf
 CONTROLES.update(video=1, videoDosQuatro=4)
 LIMITE = 330.0
 DO_LUGAR = {linha["Lugar"]: linha["Nome"] for linha in csv.DictReader(open(PASTA + "Data/Finalizacoes.csv", encoding="utf-8")) if linha["Lugar"]}
-# Por onda: as armadilhas perto de onde o Long espera por quem vem.
-ONDE_LUTA = [(("estacas", 1820, -385),), (("raizes", 2700, 150),), (("estacas", 5230, -385), ("raizes", 4050, -230)), (("estacas", 5230, -385),),
-             (("braseiro", 8080, -430), ("raizes", 8435, -260))]
 
 
 def foto(nome):
@@ -103,59 +99,3 @@ def usando_o_cenario(armadilhas, segundos):
         yield
     yield from quadros(0.8)
     return usos
-
-
-def video():
-    yield from na_floresta()
-    aquecer_o_sangue()
-    comando("r.VSync 0")
-    comando("t.MaxFPS 60")
-    p, d, usos = e["long"], e["diretor"], []
-    yield from quadros(9.0)
-    yield from abrir_com_som()
-    e["comeco"] = agora()
-    yield from quadros(1.0)
-    for n, (onde_, quem) in enumerate(ONDAS):
-        yield from ir_no_caminho(p, onde_ + 30, 14.0)
-        marca("onda %d" % (n + 1))
-        yield from ate(lambda: len(vivos()) >= sum(quem.values()), 14.0)
-        usos += yield from usando_o_cenario(ONDE_LUTA[n], 60.0 if n < 4 else 100.0)
-        yield from ate(lambda: not d.esta_trancada(), 8.0)
-        conferir("a onda %d se vence" % (n + 1), not vivos() and not d.esta_trancada(), len(vivos()))
-        if vivos():
-            break
-    yield from ir_no_caminho(p, 9850, 9.0)
-    yield from quadros(1.5)
-    guardar_o_som()
-    do_cenario = [u for u in usos if u in {n.upper() for n in DO_LUGAR.values()}]
-    conferir("usou o cenário pelo menos três vezes", len(do_cenario) >= 3, usos)
-    log("FIM em %.1f s" % (agora() - e["comeco"]))
-
-
-def video_dos_quatro():
-    yield from na_floresta(4)
-    aquecer_o_sangue()
-    comando("r.VSync 0")
-    comando("t.MaxFPS 60")
-    for n, c in enumerate(corpos()):
-        por_no(c, 3750 + 70 * n, -230 + 150 * n)
-    yield from quadros(8.0)
-    yield from abrir_com_som()
-    e["comeco"] = agora()
-    yield from quadros(0.6)
-    fim = agora() + 6.0
-    while not e["diretor"].esta_trancada() and agora() < fim:
-        for n, c in enumerate(corpos()):
-            x, y = planta.no_mapa(eixo_de(c) + 260.0, -230 + 150 * n)
-            r = rumo_para(c, x, y)
-            apertar_de(n, "Mover", math.sin(r), math.cos(r))
-        yield
-    yield from ate(lambda: len(vivos()) >= 6, 14.0)
-    conferir("com quatro, vêm sete", len(vivos()) >= 6, quem_veio())
-    yield from lutar_os_quatro(45.0)
-    yield from quadros(1.5)
-    guardar_o_som()
-    log("FIM em %.1f s" % (agora() - e["comeco"]))
-
-
-PARTES = {"video": (video,), "videoDosQuatro": (video_dos_quatro,)}

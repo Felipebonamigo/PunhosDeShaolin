@@ -27,7 +27,11 @@ MOMENTOS = {
     "chefe": "na chegada do chefe",
     "transformacao": "na transformação do chefe",
     "fim": "no fim",
+    "andando": "andando",
 }
+# O jeito de cada luta (docs/caminho-vivo.md); sem o tipo, o cerco de sempre.
+JEITOS = {"": "cerco", "cerco": "cerco", "ocupados": "já estavam ali", "passagem": "passagem", "emboscada": "emboscada", "correndo": "correndo",
+          "chefeMenor": "chefe menor"}
 
 
 def ler(nome):
@@ -86,10 +90,11 @@ def grupos(texto):
     return lista
 
 
-def quem_nasce(inimigos, jogadores):
+def quem_nasce(inimigos, jogadores, tipo=""):
     lista = [nome for nome, n in inimigos for _ in range(n)]
     for extra in range(min(jogadores, MAXIMO_DE_JOGADORES) - 1):
-        lista.append(inimigos[extra % len(inimigos)][0] if inimigos else "sombra")
+        outros = inimigos[1:] if tipo == "chefeMenor" and len(inimigos) > 1 else inimigos      # o chefe menor é um só
+        lista.append(outros[extra % len(outros)][0] if outros else "sombra")
     return lista
 
 
@@ -119,7 +124,8 @@ def main():
         "armas e cenas). Não editar à mão: mude as tabelas e gere de novo (o CI confere que está em dia).",
         "",
         "Como ler: a fase é um caminho reto de comprimento fixo, medido a partir da entrada (o eixo do diretor da fase,",
-        f"que aponta para o fim). Cada onda tranca a arena quando o monge mais adiantado passa a sua distância; a arena",
+        f"que aponta para o fim). Nas lutas em que a tabela diz a arena, ela tranca quando o monge mais adiantado passa a",
+        f"distância; nas outras, a tela não tranca. A arena",
         f"tem {metros(LARGURA_DA_ARENA)} m e fica centrada no grupo, sem passar das pontas. Não há volume de gatilho no",
         f"mapa: basta o chão ir de 0 ao fim, com pelo menos 9 m de largura nas arenas e paredes dos lados (os inimigos",
         f"entram andando pelos dois lados). A fase conclui {metros(FOLGA_DO_FIM)} m antes do fim, depois da última onda.",
@@ -145,8 +151,8 @@ def main():
             linhas.append("- Cenas: " + "; ".join(partes) + ".")
         linhas += [
             "",
-            "| Onda | Tranca em | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |",
-            "|---|---|---|---|---|---|",
+            "| Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |",
+            "|---|---|---|---|---|---|---|",
         ]
         meia = LARGURA_DA_ARENA / 2
         for o in [o for o in ondas if o["Fase"] == str(numero)]:
@@ -154,20 +160,22 @@ def main():
             centro = min(max(dist, meia), max(meia, comprimento - meia))
             inimigos = grupos(o["Inimigos"])
             com1 = quem_nasce(inimigos, 1)
-            com4 = quem_nasce(inimigos, 4)
+            com4 = quem_nasce(inimigos, 4, o["Tipo"])
             chefe = o["Chefe"]
             total4 = len(com4) + (1 if chefe else 0)
             if total4 > MAXIMO_EM_TELA:
                 erros.append(f"{o['Name']}: {total4} inimigos em tela com 4 jogadores (máximo {MAXIMO_EM_TELA})")
-            nota_chefe = nomes.get(chefe, chefe) if chefe else "—"
+            nota_chefe = nomes.get(chefe, chefe) if chefe else o["NomeDoChefe"] or "—"
+            jeito = "chefe" if chefe else JEITOS[o["Tipo"]]
+            arena = f"{metros(centro - meia)} a {metros(centro + meia)} m" if jeito in ("cerco", "chefe menor", "chefe") else "não tranca"
             if chefe and invoca.get(chefe):
                 nota_chefe += " (invoca)"
             linhas.append(
-                f"| {o['Ordem']} | {metros(dist)} m | {metros(centro - meia)} a {metros(centro + meia)} m "
+                f"| {o['Ordem']} | {metros(dist)} m | {jeito} | {arena} "
                 f"| {contar(com1, nomes) or '—'} | {contar(com4, nomes)} ({total4} em tela) | {nota_chefe} |")
         if comprimento - FOLGA_DO_FIM <= max(int(o["Distancia"]) for o in ondas if o["Fase"] == str(numero)):
             erros.append(f"fase {numero}: a última onda está depois do ponto de conclusão")
-        linhas.append(f"| fim | {metros(comprimento - FOLGA_DO_FIM)} m | — | fase concluída | | |")
+        linhas.append(f"| fim | {metros(comprimento - FOLGA_DO_FIM)} m | — | — | fase concluída | | |")
         linhas.append("")
         das_armadilhas = [a for a in armadilhas if str(numero) in a.get("Fases", "").split()]
         if not das_armadilhas:

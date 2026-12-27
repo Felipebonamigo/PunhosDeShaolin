@@ -17,6 +17,7 @@ bool LerMomento(const std::string& Texto, EMomentoDaCena& Saida)
     if (Texto == "chefe") { Saida = EMomentoDaCena::Chefe; return true; }
     if (Texto == "transformacao") { Saida = EMomentoDaCena::Transformacao; return true; }
     if (Texto == "fim") { Saida = EMomentoDaCena::Fim; return true; }
+    if (Texto == "andando") { Saida = EMomentoDaCena::Andando; return true; }
     return false;
 }
 
@@ -55,6 +56,7 @@ std::vector<FCenaDaHistoria> LerCenas(const std::string& Csv, std::vector<std::s
             else if (Coluna == "Momento") { if (!LerMomento(V, C.Momento)) { Ok = false; Problema = "momento desconhecido: " + V; } }
             else if (Coluna == "Final") { if (!LerFinalDaCena(V, C.Final)) { Ok = false; Problema = "final desconhecido: " + V; } }
             else if (Coluna == "Titulo") C.Titulo = V;
+            else if (Coluna == "Distancia" && !V.empty()) { Ok = LerNumeroDoCsv(V, Numero) && Ok; C.Distancia = Numero; }
         }
         if (Ok && C.Id.empty()) { Ok = false; Problema = "sem id"; }
         if (Ok && CenaExiste(Todas, C.Id)) { Ok = false; Problema = "cena repetida: " + C.Id; }
@@ -148,6 +150,20 @@ std::vector<std::string> CenasDoMomento(const std::vector<FCenaDaHistoria>& Cena
         Ids.push_back(C.Id);
     }
     return Ids;
+}
+
+std::string ConversaDaqui(const std::vector<FCenaDaHistoria>& Cenas, int Fase, float Avanco, const std::vector<std::string>& Ouvidas)
+{
+    const FCenaDaHistoria* Daqui = nullptr;
+    for (const FCenaDaHistoria& C : Cenas)
+    {
+        if (C.Fase == Fase && C.Momento == EMomentoDaCena::Andando && Avanco >= C.Distancia && (!Daqui || C.Distancia >= Daqui->Distancia))
+            Daqui = &C;
+    }
+    if (!Daqui) return std::string();
+    for (const std::string& O : Ouvidas)
+        if (O == Daqui->Id) return std::string();
+    return Daqui->Id;
 }
 
 std::vector<std::string> CenasParaTocar(const std::vector<FCenaDaHistoria>& Cenas, int Fase, EMomentoDaCena Momento,

@@ -17,7 +17,9 @@
 #include "NiagaraFunctionLibrary.h"
 #include "PDSAnuncios.h"
 #include "PDSBonecoDeTreino.h"
+#include "PDSDiretorDaFase.h"
 #include "PDSIds.h"
+#include "PDSInimigo.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteCorpo.h"
@@ -92,6 +94,15 @@ void APDSArmadilhaDoCenario::BeginPlay()
         UE_LOG(LogPunhos, Warning, TEXT("Armadilha %s (%s): legenda 'trovao' no golpe; trocar LegendaDoGolpe no BP."),
             *GetName(), *IdDaArmadilha.ToString());
     }
+    Malha->SetVisibility(!bApagada);
+    if (!bApagada)
+    {
+        LigarEfeitoParado();
+    }
+}
+
+void APDSArmadilhaDoCenario::LigarEfeitoParado()
+{
     if (EfeitoParado)
     {
         // Sem a escala do perfil (o portátil): o efeito parado mostra a área que pega (o fogo do braseiro).
@@ -100,10 +111,42 @@ void APDSArmadilhaDoCenario::BeginPlay()
     }
 }
 
+void APDSArmadilhaDoCenario::Acender()
+{
+    if (bApagada)
+    {
+        bApagada = false;
+        Malha->SetVisibility(true);
+        LigarEfeitoParado();
+    }
+}
+
+bool APDSArmadilhaDoCenario::HoraDeRolar()
+{
+    if (QuandoRola == EPDSQuandoRola::Sempre)
+    {
+        return true;
+    }
+    if (!Diretor.IsValid())
+    {
+        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        {
+            Diretor = *It;
+            break;
+        }
+    }
+    const bool bHora = Diretor.IsValid() && (QuandoRola == EPDSQuandoRola::NaCorrida ? Diretor->EstaNaCorrida() : Diretor->GetChefeMenor() != nullptr);
+    if (!bHora)
+    {
+        Relogio = ComecarRaio(Dados, Desfase);
+    }
+    return bHora;
+}
+
 void APDSArmadilhaDoCenario::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!bTemDados)
+    if (!bTemDados || bApagada)
     {
         return;
     }
@@ -122,10 +165,15 @@ void APDSArmadilhaDoCenario::Tick(float DeltaSeconds)
     AvancarNosPes(DeltaSeconds);
 
     // O raio da torre anda no relógio dele.
-    switch (AvancarRaio(Dados, Relogio, DeltaSeconds))
+    switch (HoraDeRolar() ? AvancarRaio(Dados, Relogio, DeltaSeconds) : EEventoDoRaio::Nada)
     {
     case EEventoDoRaio::AcenderMarca:
         AcenderAviso();
+        if (APDSInimigo* Dono = QuandoRola == EPDSQuandoRola::NoChefeMenor ? Diretor->GetChefeMenor() : nullptr)
+        {
+            // A pancada no chão é o sinal: se ele está livre, bate; se está apanhando, o tronco vem assim mesmo.
+            Dono->Combate->IniciarGolpe(TEXT("pancada"));
+        }
         break;
     case EEventoDoRaio::Cair:
         if (Dados.Rola > 0.f)
@@ -159,6 +207,12 @@ void APDSArmadilhaDoCenario::Tocar(AActor* Ator)
     UPDSComponenteCombate* Combate = Ator ? Ator->FindComponentByClass<UPDSComponenteCombate>() : nullptr;
     UWorld* Mundo = GetWorld();
     if (bQuebrada || !Combate || !Combate->EstaVivo() || !Mundo)
+    {
+        return;
+    }
+    // Quem ainda nem viu o grupo vive ali e sabe onde não pisar: a armadilha não o acorda (o acampamento tem raízes no meio).
+    const APDSInimigo* Quieto = Cast<APDSInimigo>(Combate->GetOwner());
+    if (Quieto && Quieto->EstaDistraido() && Combate->GetEstado() == EPDSEstado::Livre)
     {
         return;
     }

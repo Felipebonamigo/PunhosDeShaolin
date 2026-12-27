@@ -66,7 +66,9 @@ FSituacaoDaLuta UPDSComponenteTrilha::LerALuta() const
         }
         if (Combate->Lado == EPDSLado::Inimigo)
         {
-            ++S.InimigosVivos;
+            // Quem ainda não notou o grupo não é luta.
+            const APDSInimigo* Inimigo = Cast<APDSInimigo>(*It);
+            S.InimigosVivos += Inimigo && Inimigo->EstaDistraido() ? 0 : 1;
             continue;
         }
         S.AlguemNaFuria = S.AlguemNaFuria || Combate->EstaNaFuria();

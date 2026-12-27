@@ -1,19 +1,22 @@
-Id,Fase,Momento,Final,Titulo
-0.1,0,comeco,,Festival das Lanternas
-0.2,0,fim,,Os sinos param
-1.1,1,comeco,,A invasão
-1.2,1,chefe,,O salão das pedras
-1.3,1,fim,,A última pedra
-2.1,2,comeco,,A floresta corrompida
-2.2,2,comeco,,O caminho curto
-2.3,2,chefe,,A voz do poço
-2.4,2,fim,,O curativo
-3.1,3,comeco,,A descida
-3.2,3,comeco,,As almas falam
-3.3,3,chefe,,O segredo de Wu
-4.1,4,comeco,,A torre na tempestade
-4.2,4,chefe,,A proposta de Kuro
-4.3,4,chefe,,A recusa
-4.4,4,transformacao,,O Feiticeiro liberto
-4.5d,4,fim,disciplina,Final da Disciplina
-4.5r,4,fim,raiva,Final da Raiva
+Id,Fase,Momento,Final,Titulo,Distancia
+0.1,0,comeco,,Festival das Lanternas,
+0.2,0,fim,,Os sinos param,
+1.1,1,comeco,,A invasão,
+1.2,1,chefe,,O salão das pedras,
+1.3,1,fim,,A última pedra,
+2.1,2,andando,,A floresta corrompida,250
+2.1b,2,andando,,Os rastros,2250
+2.2,2,andando,,O caminho curto,3500
+2.2b,2,andando,,A encosta,5450
+2.2c,2,andando,,Quem solta os troncos,6500
+2.3,2,andando,,A voz do poço,7900
+2.4,2,fim,,O curativo,
+3.1,3,comeco,,A descida,
+3.2,3,comeco,,As almas falam,
+3.3,3,chefe,,O segredo de Wu,
+4.1,4,comeco,,A torre na tempestade,
+4.2,4,chefe,,A proposta de Kuro,
+4.3,4,chefe,,A recusa,
+4.4,4,transformacao,,O Feiticeiro liberto,
+4.5d,4,fim,disciplina,Final da Disciplina,
+4.5r,4,fim,raiva,Final da Raiva,

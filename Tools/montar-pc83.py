@@ -38,6 +38,8 @@ def de_veia(m):
 
 
 CORES["Veia"] = material("M_FlorestaVeia", de_veia)
+CORES["Pelo"] = tinta("MI_FlorestaPelo", (0.060, 0.036, 0.020), aspereza=0.95, pasta=FLORESTA)
+CORES.update(Carne=carregar(EFEITOS + "/M_Carne"), Osso=carregar(EFEITOS + "/M_Osso"), Fogo=carregar(PATIO + "/M_PC02_Chama"))
 
 # ── 1. As peças da floresta ───────────────────────────────────────────────────────
 exec("def peca_de_fora(" + open(RAIZ + "Tools/montar-pc07.py", encoding="utf-8").read().split("def peca_de_fora(")[1].split("sm_estrela =")[0])
@@ -48,7 +50,7 @@ for nome, ficha in json.load(open(RAIZ + "Art/Floresta/pecas.json", encoding="ut
         malha.set_material(i, CORES[str(s.get_editor_property("material_slot_name"))])
     if nome.startswith("SM_Terreno"):       # é o chão em que se pisa: a colisão é a própria malha, inteira
         malha.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-    elif nome != "SM_Riacho":
+    elif nome not in ("SM_Riacho", "SM_FogoNoChao"):
         nanite = malha.get_editor_property("nanite_settings")
         nanite.set_editor_property("enabled", True)
         malha.set_editor_property("nanite_settings", nanite)
@@ -103,13 +105,37 @@ for n, (id_, eixo, lado, giro) in enumerate(planta.ARMADILHAS):
     if id_ == "braseiro":       # a peça e as labaredas são as do acampamento
         a.set_editor_property("efeito_parado", None)
         a.get_editor_property("malha").set_editor_property("static_mesh", None)
-    a.set_editor_property("desfase", 0.6 if id_ == "troncos" else 0.0)
+    a.set_editor_property("desfase", 0.0)
+    if id_ == "troncos":
+        quando, comeca = planta.TRONCOS[eixo]
+        por_campos(a, quando_rola=getattr(unreal.PDSQuandoRola, quando), desfase=comeca)
+# As tendas do acampamento caem com a Grão-Presa, e o que ardia nelas fica no chão da arena.
+for n, (eixo, lado, giro, escala, quando, espera, fogos) in enumerate(planta.TENDAS):
+    acende = []
+    for k, (e_, l_) in enumerate(fogos):
+        x, y = planta.no_mapa(e_, l_)
+        a = ator(carregar(ARMADILHAS + "/BP_Armadilha_braseiro").generated_class(), "Fogo_Da_Tenda_%d_%d" % (n, k), (x, y, planta.chao(e_, l_) + CAIXA["braseiro"][2]),
+                 (0, 0, planta.rumo(e_)))
+        a.set_editor_property("apagada", True)
+        por_campos(a.get_editor_property("malha"), static_mesh=MALHAS["SM_FogoNoChao"], relative_location=unreal.Vector(0, 0, -CAIXA["braseiro"][2]), cast_shadow=False)
+        acende.append(a)
+    x, y = planta.no_mapa(eixo, lado)
+    t = ator(unreal.PDSPecaQueCai, "Tenda_%d" % n, (x, y, planta.chao(eixo, lado)), (0, 0, planta.rumo(eixo) + giro))
+    por_campos(t.get_editor_property("malha"), static_mesh=MALHAS["SM_Tenda"], relative_scale3d=unreal.Vector(escala, escala, escala))
+    # Murcha: a lona vai ao chão um pouco torta para o lado da câmera (roll negativo).
+    por_campos(t, quando=getattr(unreal.PDSQuandoCai, quando), espera=espera, acende=acende, tombo=unreal.Rotator(-7, 4, 0), altura_que_sobra=0.17,
+               efeito_ao_bater=carregar(EFEITOS + "/NS_Arm_Espalha"), som_ao_bater=carregar(SONS + "/S_Brasa_Espalha"))
 
 # ── 4. O diretor, com o caminho em curva, e os trechos da câmera ──────────────────────────────────────
 INIMIGOS = {id_: carregar(LUTADORES + "/" + bp) for id_, bp in (("sombra", "BP_Sombra"), ("loboRaiz", "BP_LoboRaiz"), ("arqueiro", "BP_Arqueiro"), ("garra", "BP_Garra"),
                                                                ("bruto", "BP_Bruto"), ("graoPresa", "BP_GraoPresa"))}
+bp_barreira, padrao = blueprint("BP_BarreiraDeRaizes", FLORESTA, unreal.PDSBarreira)
+por_campos(padrao, efeito_ao_subir=carregar(EFEITOS + "/NS_Arm_Terra"), som_ao_subir=carregar(SONS + "/S_Raizes"))
+padrao.get_editor_property("malha").set_editor_property("static_mesh", MALHAS["SM_BarreiraDeRaizes"])
+guardar(bp_barreira)
 diretor = ator(unreal.PDSDiretorDaFase, "Diretor", (0, 0, 0))
-por_campos(diretor, fase=2, inclinacao_da_camera=planta.INCLINACAO, profundidade_da_arena=2.0 * planta.BEIRA - 160.0, tocar_cenas=False, mostrar_arena=False,
+por_campos(diretor, fase=2, inclinacao_da_camera=planta.INCLINACAO, profundidade_da_arena=2.0 * planta.BEIRA - 160.0, tocar_cenas=True, mostrar_arena=False,
+           classe_da_barreira=bp_barreira.generated_class(),
            inimigos={k: v.generated_class() for k, v in INIMIGOS.items()}, classe_do_cha=carregar(ITENS + "/BP_Cha").generated_class(),
            classe_do_pergaminho=carregar(ITENS + "/BP_Pergaminho").generated_class(), caminho_com_curva=True)
 exec("caminho = diretor" + DO_99.split("caminho = diretor")[1].split("mundo.get_world_settings()")[0])

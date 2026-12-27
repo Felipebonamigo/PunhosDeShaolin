@@ -55,7 +55,7 @@ COLUNAS = {
     'Lutadores.csv': ['Nome', 'Titulo'],
     'Melhorias.csv': ['Nome'],
     'Modificadores.csv': ['Nome', 'Descricao'],
-    'Ondas.csv': ['NomeDaFase'],
+    'Ondas.csv': ['NomeDaFase', 'NomeDoChefe'],
     'QuemFala.csv': ['Nome'],
     'Reliquias.csv': ['Nome', 'Texto'],
     'Trajes.csv': ['Nome', 'Descricao'],

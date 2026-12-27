@@ -22,6 +22,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEsquiva.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSNevoa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSinos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
@@ -752,7 +753,7 @@ void Fase()
     const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
     for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
     CONFERIR(Erros.empty());
-    CONFERIR(Fases.size() == 7 && Ondas.size() == 20);
+    CONFERIR(Fases.size() == 7 && Ondas.size() == 23);
     // A prova do caminho contínuo (PC-99) não é uma fase da história: não aparece no "Escolher fase".
     CONFERIR(AcharFase(Fases, 20) && FasesParaEscolher(Fases, UltimaFase, {}).size() == static_cast<size_t>(UltimaFase));
     CONFERIR(AcharFase(Fases, FaseDaSobrevivencia) && OndasDaFase(Ondas, FaseDaSobrevivencia).empty());
@@ -851,6 +852,132 @@ void Fase()
     std::vector<std::string> ErrosRuins;
     LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,100,sombra2,\nb,1,2,200,sombrax0,\n", ErrosRuins);
     CONFERIR(ErrosRuins.size() == 2);
+}
+
+// O caminho vivo (docs/caminho-vivo.md): inimigos que já estavam lá, emboscada, corrida, cerco e chefe menor.
+void CaminhoVivo()
+{
+    CasoAtual = "caminho vivo";
+    std::vector<std::string> Erros;
+    const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
+    const std::vector<FOnda> Mata = OndasDaFase(Ondas, 2);
+    CONFERIR(Erros.empty() && Mata.size() == 8);
+    if (Mata.size() != 8) return;
+    // As regras do desenho: nunca duas lutas seguidas do mesmo jeito, e a tela tranca no máximo duas vezes além do chefe.
+    int Trancas = 0;
+    for (size_t i = 0; i < Mata.size(); ++i)
+    {
+        CONFERIR(i == 0 || (Mata[i].Tipo != Mata[i - 1].Tipo || !Mata[i].Chefe.empty()));
+        CONFERIR(i == 0 || Mata[i].Distancia > Mata[i - 1].Distancia);
+        Trancas += Tranca(Mata[i]) && Mata[i].Chefe.empty() ? 1 : 0;
+        // Quem já estava ali tem lugar e o que fazer.
+        if (JaEstavamAli(Mata[i].Tipo))
+            CONFERIR(!Mata[i].Fazendo.empty() && Mata[i].Lugares.size() >= QuemNasce(Mata[i], 1).size());
+    }
+    CONFERIR(Trancas <= 2 && Mata.back().Chefe == "graoPresa" && Tranca(Mata.back()));
+    // O chefe menor é um só, com qualquer grupo: quem vem a mais são os outros da luta.
+    const std::vector<std::string> ComQuatro = QuemNasce(Mata[5], 4);
+    CONFERIR(Mata[5].Tipo == ETipoDeLuta::ChefeMenor && std::count(ComQuatro.begin(), ComQuatro.end(), std::string("bruto")) == 1 && ComQuatro.size() == 6);
+    CONFERIR(FaseViva(Mata) && !FaseViva(OndasDaFase(Ondas, 1)));
+    // Tabela sem as colunas novas: a luta é o cerco de sempre.
+    const std::vector<FOnda> Antiga = LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,100,sombrax2,\n", Erros);
+    CONFERIR(Antiga.size() == 1 && Antiga[0].Tipo == ETipoDeLuta::Cerco && Tranca(Antiga[0]) && Antiga[0].Lugares.empty());
+    std::vector<std::string> Ruins;
+    LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe,Tipo,Fazendo,Lugares\na,1,1,100,sombrax2,,festa,,\n"
+             "b,1,2,200,sombrax2,,ocupados,dormir,0:0\nc,1,3,300,sombrax2,,ocupados,comer,0;0\n", Ruins);
+    CONFERIR(Ruins.size() == 3);
+
+    // Uma fase pequena: ocupados em 1000, emboscada em 3000, cerco em 5000, ocupados em 9000.
+    auto Luta = [](float Onde, ETipoDeLuta Tipo) { FOnda O; O.Distancia = Onde; O.Tipo = Tipo; O.Inimigos = {{"sombra", 2}}; return O; };
+    const std::vector<FOnda> F = {Luta(1000, ETipoDeLuta::Ocupados), Luta(3000, ETipoDeLuta::Emboscada),
+                                  Luta(5000, ETipoDeLuta::Cerco), Luta(9000, ETipoDeLuta::Ocupados)};
+    const float C = 12000;
+    FEstadoDaFase E;
+    // São postos no lugar muito antes de se ver; os de longe esperam, e cada um só uma vez.
+    CONFERIR(QuemPorNoLugar(E, F, 0.f) == 0 && QuemPorNoLugar(E, F, 0.f) == -1);
+    CONFERIR(QuemPorNoLugar(E, F, 9000.f - AntesDeVer - 10.f) == -1 && QuemPorNoLugar(E, F, 9000.f - AntesDeVer) == 3);
+    // Enquanto não notam, nada acontece; notaram, a luta começa sem trancar.
+    CONFERIR(AvancarFase(E, F, C, 700, 700, 2) == EEventoDaFase::Nada && !E.Solta);
+    CONFERIR(AvancarFase(E, F, C, 700, 700, 2, true) == EEventoDaFase::Notaram && E.Solta && !E.Travado);
+    CONFERIR(AvancarFase(E, F, C, 900, 900, 1, true) == EEventoDaFase::Nada);
+    float Min = 0, Max = 0;
+    LimitesDoJogador(E, C, Min, Max);
+    CONFERIR(Min == 0.f && Max == C);
+    CONFERIR(AvancarFase(E, F, C, 900, 900, 0) == EEventoDaFase::OndaVencida && E.Onda == 1 && !E.Solta);
+    // A emboscada nasce em volta, sem trancar. Quem passa correndo até a próxima a deixa para trás.
+    CONFERIR(AvancarFase(E, F, C, 2900, 2900, 0) == EEventoDaFase::Nada);
+    CONFERIR(AvancarFase(E, F, C, 3000, 3000, 0) == EEventoDaFase::OndaComecou && E.Solta && !E.Travado && E.Onda == 1);
+    CONFERIR(AvancarFase(E, F, C, 4900, 4900, 2) == EEventoDaFase::Nada);
+    CONFERIR(AvancarFase(E, F, C, 5000, 5000, 2) == EEventoDaFase::OndaComecou && E.Onda == 2 && E.Travado && !E.Solta);
+    CONFERIR(AvancarFase(E, F, C, 5000, 5000, 0) == EEventoDaFase::OndaVencida && !E.Travado);
+    // Mortos antes de notar (jogaram alguém neles): conta como vencida.
+    CONFERIR(AvancarFase(E, F, C, 8300, 8300, 0) == EEventoDaFase::Notaram);
+    CONFERIR(AvancarFase(E, F, C, 8300, 8300, 0) == EEventoDaFase::CaminhoLivre && E.Onda == 4);
+    CONFERIR(AvancarFase(E, F, C, 11900, 11900, 0) == EEventoDaFase::FaseConcluida);
+    // Passou sem ser visto por quem estava ocupado: a luta seguinte vale do mesmo jeito.
+    FEstadoDaFase Quieto;
+    QuemPorNoLugar(Quieto, F, 0.f);
+    CONFERIR(AvancarFase(Quieto, F, C, 3000, 3000, 2) == EEventoDaFase::OndaComecou && Quieto.Onda == 1);
+
+    // Notar: de frente, de longe; de costas, só de perto; levou, na hora.
+    CONFERIR(NotaOMonge(DistanciaParaNotar - 1.f, 1.f) && !NotaOMonge(DistanciaParaNotar + 1.f, 1.f));
+    CONFERIR(!NotaOMonge(DistanciaDeCostas + 1.f, -1.f) && NotaOMonge(DistanciaDeCostas - 1.f, -1.f));
+    CONFERIR(DistanciaDeCostas < DistanciaParaNotar && DistanciaParaNotar < AntesDeVer);
+    // Quem ficou longe para trás desiste; quem está perto, ou adiante, não.
+    CONFERIR(DesisteDoGrupo(1000.f, 1000.f + DistanciaParaDesistir + 1.f) && !DesisteDoGrupo(1000.f, 2000.f) && !DesisteDoGrupo(9000.f, 1000.f));
+    // A corrida: do gatilho dela até a luta seguinte trancar.
+    const std::vector<FOnda> Corre = {Luta(1000, ETipoDeLuta::Correndo), Luta(2500, ETipoDeLuta::ChefeMenor)};
+    FEstadoDaFase R;
+    CONFERIR(!NaCorrida(R, Corre, 900.f));
+    CONFERIR(AvancarFase(R, Corre, C, 1000, 1000, 0) == EEventoDaFase::OndaComecou && NaCorrida(R, Corre, 1000.f));
+    CONFERIR(AvancarFase(R, Corre, C, 1500, 1500, 0) == EEventoDaFase::OndaVencida && NaCorrida(R, Corre, 1600.f));
+    CONFERIR(AvancarFase(R, Corre, C, 2500, 2500, 0) == EEventoDaFase::OndaComecou && R.Travado && !NaCorrida(R, Corre, 2500.f));
+    CONFERIR(VidaDoChefeMenor(1) > 1.5f && VidaDoChefeMenor(4) > VidaDoChefeMenor(1));
+}
+
+// O puzzle do Bambuzal (PC-101): três trilhas iguais, e só numa as lanternas balançam contra o vento.
+void CaminhoDaNevoa()
+{
+    CasoAtual = "caminho da névoa";
+    FAleatorio Sorte(7);
+    int Vezes[TrilhasDaNevoa] = {};
+    for (int i = 0; i < 300; ++i)
+    {
+        const FPuzzleDaNevoa P = ComecarNevoa(Sorte);
+        CONFERIR(P.Certa >= 0 && P.Certa < TrilhasDaNevoa);
+        ++Vezes[P.Certa];
+    }
+    for (int V : Vezes) CONFERIR(V > 60);       // nenhuma é a de sempre
+
+    FPuzzleDaNevoa P;
+    P.Certa = 1;
+    // Antes de alguém chegar à clareira, o relógio não anda e nenhuma trilha vale.
+    CONFERIR(!AvancarNevoa(P, 100.f).AbriuSozinho && EntrarNaTrilha(P, 1) == EEventoDaNevoa::Nada && !P.Aberto);
+    AcordarNevoa(P);
+    // Errar devolve ao começo; os dois primeiros erros chamam lobos, do terceiro em diante, não.
+    CONFERIR(EntrarNaTrilha(P, 0) == EEventoDaNevoa::ErradaComLobos);
+    CONFERIR(EntrarNaTrilha(P, 2) == EEventoDaNevoa::ErradaComLobos);
+    CONFERIR(EntrarNaTrilha(P, 0) == EEventoDaNevoa::Errada && P.Erros == 3 && P.Certa == 1 && !P.Aberto);
+    CONFERIR(EntrarNaTrilha(P, -1) == EEventoDaNevoa::Nada && EntrarNaTrilha(P, TrilhasDaNevoa) == EEventoDaNevoa::Nada);
+    CONFERIR(EntrarNaTrilha(P, 1) == EEventoDaNevoa::Resolvido && P.Aberto && P.ComPremio);
+    CONFERIR(EntrarNaTrilha(P, 0) == EEventoDaNevoa::Nada && P.Erros == 3);
+
+    // Ninguém fica preso: a dica e a abertura, nas mesmas horas dos sinos.
+    FPuzzleDaNevoa Q;
+    Q.Certa = 2;
+    AcordarNevoa(Q);
+    CONFERIR(!AvancarNevoa(Q, TempoDaDica - 0.1f).AcendeuDica && TrilhaDaDica(Q) == -1);
+    CONFERIR(AvancarNevoa(Q, 0.2f).AcendeuDica && TrilhaDaDica(Q) == 2 && !AvancarNevoa(Q, 0.2f).AcendeuDica);
+    CONFERIR(AvancarNevoa(Q, TempoDeAbrir).AbriuSozinho && Q.Aberto && !Q.ComPremio && TrilhaDaDica(Q) == -1);
+    CONFERIR(!AvancarNevoa(Q, 1.f).AbriuSozinho);
+
+    // As lanternas: a certa vai para onde o vento não vai, com o mesmo tanto e o mesmo ritmo das outras.
+    CONFERIR(InclinacaoDaLanterna(P, 0, 0.f) > 0.f && InclinacaoDaLanterna(P, 1, 0.f) < 0.f);
+    for (float T = 0; T < 20; T += 0.13f)
+    {
+        CONFERIR(InclinacaoDaLanterna(P, 0, T) >= InclinacaoMinima && InclinacaoDaLanterna(P, 1, T) <= -InclinacaoMinima);
+        CONFERIR(std::fabs(InclinacaoDaLanterna(P, 0, T) + InclinacaoDaLanterna(P, 1, T)) < 1e-3f);
+    }
 }
 
 void Vidas()
@@ -2985,14 +3112,20 @@ void CenasDaHistoria()
     const std::vector<FCenaDaHistoria> Cenas = LerCenas(LerArquivo("Data/Cenas.csv"), Erros);
     const std::vector<FFala> Falas = LerFalas(LerArquivo("Data/Falas.csv"), Cenas, Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Cenas.size() == 18);
+    CONFERIR(Cenas.size() == 21);
     // Toda cena tem fala, e toda fala cabe numa legenda de duas linhas.
     for (const FCenaDaHistoria& C : Cenas) CONFERIR(!ComecarCenaDaHistoria(Falas, C.Id).Falas.empty());
     for (const FFala& F : Falas) CONFERIR(F.Texto.size() < 110);
 
     // Qual cena toca em cada momento.
     CONFERIR(CenasDoMomento(Cenas, 1, EMomentoDaCena::Chefe, EFinalDaCena::Qualquer) == std::vector<std::string>{"1.2"});
-    CONFERIR((CenasDoMomento(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer) == std::vector<std::string>{"2.1", "2.2"}));
+    // O Bambuzal conta a história andando: nada para a luta até a boca da caverna, e cada conversa tem o seu lugar.
+    CONFERIR(CenasDoMomento(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer).empty());
+    CONFERIR(ConversaDaqui(Cenas, 2, 10.f, {}).empty());
+    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {}) == "2.1" && ConversaDaqui(Cenas, 1, 9000.f, {}).empty());
+    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {"2.1"}).empty());
+    // Quem passou correndo por duas ouve só a de mais adiante: a de trás já não é daqui.
+    CONFERIR(ConversaDaqui(Cenas, 2, 9000.f, {}) == "2.3" && ConversaDaqui(Cenas, 2, 9000.f, {"2.3"}).empty());
     CONFERIR((CenasDoMomento(Cenas, 4, EMomentoDaCena::Chefe, EFinalDaCena::Disciplina) == std::vector<std::string>{"4.2", "4.3"}));
     CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Disciplina) == std::vector<std::string>{"4.5d"});
     CONFERIR(CenasDoMomento(Cenas, 4, EMomentoDaCena::Fim, EFinalDaCena::Raiva) == std::vector<std::string>{"4.5r"});
@@ -3005,8 +3138,8 @@ void CenasDaHistoria()
               == std::vector<std::string>{"1.1"}));
     CONFERIR((CenasParaTocar(Cenas, 1, EMomentoDaCena::Chefe, EFinalDaCena::Disciplina, true)
               == std::vector<std::string>{"1.2"}));
-    CONFERIR((CenasParaTocar(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true)
-              == std::vector<std::string>{"2.1", "2.2"}));
+    CONFERIR((CenasParaTocar(Cenas, 3, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true)
+              == std::vector<std::string>{"3.1", "3.2"}));
     CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true).empty());
     CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Fim, EFinalDaCena::Disciplina, false).empty());
 
@@ -6758,6 +6891,8 @@ int main()
     Agarrao();
     Chefes();
     Fase();
+    CaminhoVivo();
+    CaminhoDaNevoa();
     Vidas();
     Progresso();
     Escolha();

@@ -12,6 +12,7 @@
 #include "PDSArmadilha.h"
 #include "PDSArmadilhaDoCenario.generated.h"
 
+class APDSDiretorDaFase;
 class UBoxComponent;
 class UNiagaraComponent;
 class UPDSComponenteCombate;
@@ -24,6 +25,15 @@ class UStaticMeshComponent;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoCairNaArmadilha, AActor*, Vitima, bool, bMatou);
 // Quem jogou ganhou pontos de estilo.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPDSAoEstilo, AActor*, Quem, int32, Pontos);
+
+// Quando o relógio dela anda (docs/caminho-vivo.md).
+UENUM(BlueprintType)
+enum class EPDSQuandoRola : uint8
+{
+    Sempre,
+    NaCorrida,      // só no trecho da corrida
+    NoChefeMenor,   // só com ele de pé: ele bate no chão e o tronco vem
+};
 
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSArmadilhaDoCenario : public AActor
@@ -51,6 +61,16 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (ClampMin = "0", ClampMax = "1"))
     float Desfase = 0.f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    EPDSQuandoRola QuandoRola = EPDSQuandoRola::Sempre;
+
+    // Começa sem fazer nada nem mostrar o efeito, até alguém chamar Acender (o fogo da tenda que ainda não caiu).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha")
+    bool bApagada = false;
+
+    UFUNCTION(BlueprintCallable, Category = "Armadilha")
+    void Acender();
+
     // Abismo e beirada: o monge e o chefe que caem voltam por aqui (relativo à armadilha, em terra firme), com o dano
     // se chegaram voando; o inimigo comum que cai no vão morre. Zero: ninguém volta (só para armadilha sem vão).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armadilha", meta = (MakeEditWidget = "true"))
@@ -72,7 +92,7 @@ public:
     // cm no plano deste ponto até a beira da caixa (0 dentro dela).
     float DistanciaDaBeira(const FVector& Onde) const;
     // A linha da tabela dela, ou nulo se não há (ou se já quebrou).
-    const PDS::Regras::FArmadilha* GetDados() const { return bTemDados && !bQuebrada ? &Dados : nullptr; }
+    const PDS::Regras::FArmadilha* GetDados() const { return bTemDados && !bQuebrada && !bApagada ? &Dados : nullptr; }
     // Morreu jogado nela por uma finalização: a faísca, o som, a badalada e o corpo no lugar. Sem golpe: já morreu.
     void ReceberFinalizado(AActor& Vitima);
 
@@ -162,6 +182,10 @@ protected:
     virtual void Tick(float DeltaSeconds) override;
 
 private:
+    void LigarEfeitoParado();
+    // O relógio pode andar agora? Fora da hora, volta ao começo do ciclo.
+    bool HoraDeRolar();
+    TWeakObjectPtr<APDSDiretorDaFase> Diretor;
     void Tocar(AActor* Ator);
     void TirarDoVao(AActor* Ator, UPDSComponenteCombate& Combate);
     bool PertoDaCamera(const FVector& Onde) const;

@@ -2,11 +2,12 @@
 # daqui o terreno, o Tools/blender/ver-floresta.py mostra pela câmera do jogo e o Tools/montar-pc83.py põe no mapa.
 # Medidas da Unreal, em cm. Tudo se põe por (eixo, lado), como na planta_do_caminho.py: a câmera fica à direita e o cenário, à esquerda.
 #
-#   0 a 24 m      o pé da escadaria: a trilha entra na mata (onda 1, lobos)
-#   24 a 38 m     o riacho raso que corta a trilha (onda 2)
-#   38 a 56 m     a árvore velha, tomada pela corrupção (onda 3)
-#   56 a 75 m     a encosta dos troncos (onda 4, o Bruto)
-#   75 a 92 m     o acampamento do clã, na baixada (onda 5, a Grão-Presa)
+#   0 a 24 m      o pé da escadaria: a trilha entra na mata, e três lobos comem um cervo no meio dela
+#   24 a 38 m     o riacho raso que corta a trilha, com duas Sombras e um Arqueiro de guarda
+#   38 a 54 m     a emboscada, e a árvore velha, tomada pela corrupção, que fecha a trilha com raízes
+#   54 a 80 m     a encosta dos troncos: corre-se deles até quem os solta, o Bruto dos Troncos
+#   80 a 98 m     o acampamento do clã, na baixada, e a Grão-Presa, que derruba as tendas
+# (as lutas estão na Data/Ondas.csv e o desenho, no docs/caminho-vivo.md)
 #   98 m          a boca da caverna, de onde se desce para a Cisterna
 import bisect
 import math
@@ -26,8 +27,13 @@ RIACHO, LARGO_DO_RIACHO, FUNDO_DO_RIACHO, AGUA = 3150, 170, 24, -9      # onde c
 TRECHOS = [(-600, 900, 250, 4, 30), (1700, 2650, 200, 3, 34), (3500, 4350, 300, 4, 28), (5100, 6100, 150, 2, 34), (6900, 7850, 350, 5, 30), (8900, 10400, 450, 5, 38)]
 # (id, eixo, lado, giro): o giro é contado do rumo do caminho. O tronco rola da encosta para o lado da câmera.
 # Os dois braseiros são os do acampamento: aqui só entra a caixa, encostada na beira da luta.
-ARMADILHAS = [("estacas", 1820, -385, 180), ("raizes", 2700, 150, 0), ("raizes", 4050, -230, 40), ("estacas", 5230, -385, 180), ("troncos", 6830, 0, 90),
-              ("estacas", 7420, -390, 180), ("raizes", 8435, -260, 20), ("braseiro", 8080, -430, 0), ("braseiro", 8790, -430, 0)]
+ARMADILHAS = [("estacas", 1820, -385, 180), ("raizes", 2700, 150, 0), ("raizes", 4050, -230, 40), ("estacas", 5230, -385, 180), ("troncos", 5850, 0, 90),
+              ("troncos", 6250, 0, 90), ("troncos", 6830, 0, 90), ("estacas", 7420, -390, 180), ("raizes", 8435, -260, 20), ("braseiro", 8080, -430, 0), ("braseiro", 8790, -430, 0)]
+# Quando cada tronco rola: (o quando, em que ponto do ciclo começa). Os da corrida roncam assim que ela começa; o do meio é do Bruto.
+TRONCOS = {5850: ("NA_CORRIDA", 0.80), 6250: ("NA_CORRIDA", 0.62), 6830: ("NO_CHEFE_MENOR", 0.45)}
+# As tendas que caem com a Grão-Presa: (eixo, lado, giro, escala, quando, espera em s, os fogos que ficam no chão da arena).
+TENDAS = [(7780, -745, 8, 1.0, "FURIA_DO_CHEFE", 0.9, ((7860, -250),)), (8420, -745, -8, 1.1, "FURIA_DO_CHEFE", 0.1, ((8440, -170), (8330, -330))),
+          (9060, -745, -14, 0.95, "CHEGADA_DO_CHEFE", 0.0, ((9130, -300),))]
 # O que ainda não tem peça (PC-39, as armas; PC-61, as relíquias): o lugar já fica marcado aqui.
 ARMAS = [("galhoNodoso", 2250, 260), ("jarroDeBarro", 7700, -330), ("bastaoDeTreino", 8900, 300)]
 RELIQUIAS = [("diarioDoBatedor", 3450, -440), ("sementeVerde", 4750, -450)]
@@ -104,7 +110,7 @@ def chao(eixo, lado):
     fora = macio(500, 760, abs(lado))
     z += 1.4 * _onda(eixo * 3.1, lado * 3.1, 1.0) * (1 - fora)
     if lado < 0:
-        encosta = macio(6150, 6600, eixo) * (1 - macio(7050, 7500, eixo))           # de onde os troncos descem
+        encosta = macio(5350, 5750, eixo) * (1 - macio(7050, 7500, eixo))           # de onde os troncos descem
         z += fora * (28 + 18 * _onda(eixo, lado, 2.0)) + macio(700, 2300, -lado) * (190 + 90 * _onda(eixo / 2.0, lado / 2.0, 3.0))
         z += encosta * macio(505, 1150, -lado) * 190
         z -= macio(8900, 9600, eixo) * macio(520, 1500, -lado) * 60                  # perto da caverna, abre
@@ -151,7 +157,7 @@ def pedra_acesa(eixo, lado, tomba=0.0):
 VERDE, AZUL = (0.35, 1.0, 0.42), (0.30, 0.55, 1.0)
 
 # ── A mata inteira: bambu atrás, aberto nas clareiras; do lado da câmera, só capim e pedra baixa ─────────────────────────
-CLAREIRAS = [(3150, 260, 900), (4600, 520, 1050), (6830, 420, 1500), (8250, 900, 1250), (10250, 700, 1500)]      # (eixo, meio comprimento, até que lado)
+CLAREIRAS = [(3150, 260, 900), (4600, 520, 1050), (6050, 480, 1400), (6830, 420, 1500), (8250, 900, 1250), (10250, 700, 1500)]      # (eixo, meio comprimento, até que lado)
 
 
 def na_clareira(eixo, lado):
@@ -189,6 +195,7 @@ for k in range(9):                                                        # a es
 pedra_acesa(-380, -545)
 pedra_acesa(560, -560)
 pedra_acesa(1180, -650, tomba=78)
+peca("SM_Cervo", 1413, 0, 0, 24)                                          # o que os lobos comem
 for eixo, lado in ((300, -1250), (1250, -1400), (2150, -1150)):
     luz(eixo, lado, 100, 800, 6500, 1700, cor=VERDE)
 
@@ -213,8 +220,10 @@ pedra_acesa(3850, -560)
 pedra_acesa(5600, -560)
 
 # ── 4. A encosta dos troncos ─────────────────────────────────────────────────────
-for n, (lado, z) in enumerate(((-1010, 34), (-1130, 34), (-1070, 98))):   # a pilha de onde eles se soltam
-    peca("SM_Tronco", 6830, lado, z, 0, 1.0)
+for onde_ in TRONCOS:
+    for n, (lado, z) in enumerate(((-1010, 34), (-1130, 34), (-1070, 98))):   # a pilha de onde eles se soltam
+        peca("SM_Tronco", onde_, lado, z, 0, 1.0)
+luz(6050, -1300, 260, 900, 6500, 1700, cor=VERDE)
 for d in (-330, 330):
     peca("SM_Rochedo", 6830 + d, -700, -14, sorte.uniform(0, 360), 1.3)
 luz(6830, -1450, 260, 900, 6500, 1700, cor=VERDE)
@@ -222,9 +231,6 @@ luz(6830, -560, 260, 330, 2700, 900)
 pedra_acesa(6320, -560)
 
 # ── 5. O acampamento do clã, na baixada ────────────────────────────────────────────────
-peca("SM_Tenda", 7780, -870, 0, 12, 1.0)
-peca("SM_Tenda", 8420, -960, 0, -10, 1.15)
-peca("SM_Tenda", 9000, -850, 0, -24, 0.95)
 braseiro(8080, -600)
 braseiro(8790, -590)
 peca("SM_Tambor", 8290, -640, 0, 15)
@@ -237,7 +243,7 @@ for eixo, lado, nome in ((8010, -720, "SM_VasoGrande"), (8150, -740, "SM_Vaso"),
 luz(8420, -1500, 160, 900, 6500, 1700, cor=VERDE)
 
 # ── 6. A boca da caverna: a luz azul das almas sobe lá de dentro ───────────────────────────────────────────
-for eixo, lado, z, e in ((10260, -700, -20, 3.4), (10420, 640, -160, 3.0), (10620, -330, 430, 3.0), (10620, 330, 410, 2.8), (10800, -760, 120, 4.0),
+for eixo, lado, z, e in ((10290, -800, -20, 3.4), (10420, 640, -160, 3.0), (10620, -330, 430, 3.0), (10620, 330, 410, 2.8), (10800, -760, 120, 4.0),
                          (10700, 700, -40, 3.8), (10150, -1050, -20, 2.6), (10980, 0, 640, 4.4), (11200, -620, 0, 3.6), (11200, 640, 0, 3.6)):
     peca("SM_Rochedo", eixo, lado, z, sorte.uniform(0, 360), e)
 luz(11050, 0, 120, 1500, 9000, 1300, cor=AZUL)

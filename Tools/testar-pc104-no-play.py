@@ -147,7 +147,8 @@ def nas_da_fase():
     d.set_actor_tick_enabled(False)              # sem as ondas: só o lugar
     controle(0).set_view_target_with_blend(p)    # e com ele parado quem mostra é o braço do monge
     olhar_de()
-    todas = [a for a in do_mundo(unreal.PDSArmadilhaDoCenario) if str(a.get_editor_property("id_da_armadilha")) in DO_LUGAR]
+    todas = [a for a in do_mundo(unreal.PDSArmadilhaDoCenario) if str(a.get_editor_property("id_da_armadilha")) in DO_LUGAR
+             and not a.get_editor_property("apagada")]       # os fogos das tendas só acendem com a Grão-Presa
     conferir("o Bambuzal tem oito lugares de finalização", len(todas) == 8, [str(a.get_editor_property("id_da_armadilha")) for a in todas])
     vistos = set()
     for a in todas:
