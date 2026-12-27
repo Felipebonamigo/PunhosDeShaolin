@@ -67,7 +67,7 @@ Diário do Batedor, Semente que Brilha.
 ## Fase 3: Cisterna dos Selos
 
 - Mapa `L_Fase3_Poco`, cenário `poco`, **105 m** de comprimento.
-- Cenas: 3.1 "A descida" no começo; 3.2 "As almas falam" no começo; 3.3 "O segredo de Wu" na chegada do chefe.
+- Cenas: 3.1 "A descida" no começo; 3.2 "As almas falam" andando; 3.3 "O segredo de Wu" na chegada do chefe.
 
 | Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
 |---|---|---|---|---|---|---|

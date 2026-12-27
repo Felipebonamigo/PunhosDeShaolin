@@ -288,7 +288,52 @@ def inteira_dos_quatro():
     yield from inteira(4)
 
 
+def falas_das_almas():
+    """As almas falam diante dos rostos dos mestres, com o grupo andando, e não na entrada."""
+    yield from na_cisterna()
+    d, p, ouvidas = e["diretor"], e["long"], []
+
+    def olhar():
+        if falando() and escrito() not in ouvidas:
+            ouvidas.append(escrito())
+    fim = agora() + 14.0
+    while agora() < fim:
+        olhar()
+        yield
+    conferir("na entrada, só a conversa dos dois", len(ouvidas) == 2 and not any("Sessenta anos" in t for t in ouvidas), ouvidas)
+    yield from ir_para_a_luta(4)
+    ouvidas.clear()
+    por_no(p, 7100)
+    yield from ate(lambda: not d.esta_trancada(), 5.0)
+    yield from ir_no_caminho(p, 7900, 6.0, olhar)
+    foto("rostos")
+    fim = agora() + 9.0
+    while agora() < fim:
+        olhar()
+        yield
+    conferir("diante dos rostos, as almas falam", len(ouvidas) == 2 and "Sessenta anos" in ouvidas[0], ouvidas)
+
+
+def medida_dos_quatro():
+    """O cerco e o Gigante com quatro monges, com o tempo de cada quadro gravado. O robô fica quieto: ele roda na linha do jogo e, lutando, custa
+    mais que o jogo inteiro (24 dos 28 ms, medido em 27/12/2026)."""
+    yield from na_cisterna(4)
+    for n in (3, 4):
+        yield from ir_para_a_luta(n)
+        for k, q in enumerate(corpos()):
+            por_no(q, ONDE_[n] + 40 - 90 * k, (0, 170, -120, 90)[k])
+        yield from ate(lambda: len(vivos()) >= 4, 12.0)
+        yield from ate(lambda: not e["diretor"].esta_na_historia(), 20.0)
+        for q in corpos():
+            combate(q).carregar_estado(100.0, 60, 0)
+        comando("CsvProfile Start")
+        yield from quadros(9.0)
+        comando("CsvProfile Stop")
+        yield from quadros(2.0)
+        conferir("na luta %d, os inimigos em campo" % (n + 1), len(vivos()) >= 4, len(vivos()))
+
+
 PARTES.clear()
-PARTES.update({"lugares": (lugares,), "comportas": (comportas,), "inteira": (inteira,), "beira": (beira,), "longeNoVao": (longe_no_vao,), "inteiraDosQuatro": (inteira_dos_quatro,), "aguaDoTempo": (agua_do_tempo,), "comportasDosQuatro": (comportas_dos_quatro,)})
+PARTES.update({"lugares": (lugares,), "comportas": (comportas,), "inteira": (inteira,), "beira": (beira,), "falasDasAlmas": (falas_das_almas,), "medidaDosQuatro": (medida_dos_quatro,), "longeNoVao": (longe_no_vao,), "inteiraDosQuatro": (inteira_dos_quatro,), "aguaDoTempo": (agua_do_tempo,), "comportasDosQuatro": (comportas_dos_quatro,)})
 CONTROLES.clear()
-CONTROLES.update(longeNoVao=1, beira=1, inteira=1, inteiraDosQuatro=4, lugares=1, comportas=1, aguaDoTempo=1, comportasDosQuatro=4)
+CONTROLES.update(falasDasAlmas=1, medidaDosQuatro=4, longeNoVao=1, beira=1, inteira=1, inteiraDosQuatro=4, lugares=1, comportas=1, aguaDoTempo=1, comportasDosQuatro=4)

@@ -96,4 +96,8 @@ Gigante em cerca de 3 minutos (ele tem a vida reposta, então isto mede o caminh
   perto treme por 1,1 s e cai. Uma por vez, e o meio do caminho nunca cai.
 - Corrigido: a caixa do abismo era estreita para esta sala. Quem era jogado longe passava por fora e só parava no fim do mundo, e o inimigo morria
   sem valer. Agora ela vai da beira à parede.
-- Falta: a arma `correnteDoPoco` não tem Blueprint; os rostos dos mestres ainda não falam; o vídeo; e o tempo de quadro com quatro.
+- As almas (cena 3.2) falam andando, diante dos rostos dos mestres, e não mais na entrada.
+- Com quatro monges, a fase vai do começo ao Gigante com todos na tela. Quadro em 1920 x 1080, no editor em `-game`: 7,2 ms de média no cerco
+  (p95 8,7) e 6,4 ms no Gigante (p95 7,4), com quadros soltos de 46 e 39 ms. Falta medir no executável.
+- Vídeo em `docs/img/pc-84/fase-3.mp4`, com cortes. Fica para depois: os 60 s com quatro, e a arma `correnteDoPoco`, que não tem Blueprint (PC-39).
+- Ritmo: o cerco do Bruto é o trecho que mais cansa (50 s com o robô, que só bate). A ver com o Felipe jogando.

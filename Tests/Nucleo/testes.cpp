@@ -3319,7 +3319,8 @@ void CenasDaHistoria()
     // O Bambuzal conta a história andando: nada para a luta até a boca da caverna, e cada conversa tem o seu lugar.
     CONFERIR(CenasDoMomento(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer).empty());
     CONFERIR(ConversaDaqui(Cenas, 2, 10.f, {}).empty());
-    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {}) == "2.1" && ConversaDaqui(Cenas, 1, 9000.f, {}) == "1.1e" && ConversaDaqui(Cenas, 3, 9000.f, {}).empty());
+    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {}) == "2.1" && ConversaDaqui(Cenas, 1, 9000.f, {}) == "1.1e" && ConversaDaqui(Cenas, 3, 7400.f, {}) == "3.2"
+             && ConversaDaqui(Cenas, 4, 9000.f, {}).empty());
     CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {"2.1"}).empty());
     // Quem passou correndo por duas ouve só a de mais adiante: a de trás já não é daqui.
     CONFERIR(ConversaDaqui(Cenas, 2, 9000.f, {}) == "2.3" && ConversaDaqui(Cenas, 2, 9000.f, {"2.3"}).empty());
@@ -3336,7 +3337,7 @@ void CenasDaHistoria()
     CONFERIR((CenasParaTocar(Cenas, 1, EMomentoDaCena::Chefe, EFinalDaCena::Disciplina, true)
               == std::vector<std::string>{"1.2"}));
     CONFERIR((CenasParaTocar(Cenas, 3, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true)
-              == std::vector<std::string>{"3.1", "3.2"}));
+              == std::vector<std::string>{"3.1"}));
     CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Comeco, EFinalDaCena::Disciplina, true).empty());
     CONFERIR(CenasParaTocar(Cenas, 0, EMomentoDaCena::Fim, EFinalDaCena::Disciplina, false).empty());
 
