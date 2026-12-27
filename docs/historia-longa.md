@@ -242,7 +242,7 @@ Um grande por lugar, de até um minuto. As regras para não atrapalhar a pancada
 | **Fundição** | *O bronze.* Comportas viram no golpe e mandam o metal para uma de três canaletas. É preciso encher o molde da chave, com o clã em volta |
 | **Cisterna** | *As quatro comportas.* A água sobe e desce por andar, abre caminho num lado e fecha no outro. Cada roda de ferro vira a câmara dela e a seguinte; com as quatro vazias, a porta desce. Sempre há saída em duas ou três batidas |
 | **Templo do Avesso** | *A sombra certa.* A lembrança mostra o pátio como era. Põe-se cada estátua onde a sombra dela já está no chão |
-| **Torre** | *Os quatro selos.* Cada selo pede um golpe: fraco, forte, arremesso e poder. O que se aprendeu no jogo inteiro, em sequência |
+| **Torre** | *Os quatro selos.* Cada selo pede um golpe: fraco, forte, arremesso e poder. O que se aprendeu no jogo inteiro, em sequência. Só um fica aceso por vez; o golpe errado nele chama um raio, e o que já quebrou continua quebrado. Sozinho também se resolve: do terceiro selo sai alguém para arremessar, e o quarto dá o chi que pede |
 
 Sozinho, o cesto do outro lado se enche com o que houver por perto: caixas, vasos ou inimigos.
 

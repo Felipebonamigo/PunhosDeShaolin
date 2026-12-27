@@ -77,4 +77,9 @@ PC-100. Onde este cartão fala em linha reta, vale a curva.
   `Inimigos`; na onda 4 com 4 jogadores podem passar de 8 se ninguém os matar: anotar o fps.
 
 ## Diário
-(o PC escreve aqui)
+**27/12/2026, sem a Unreal**
+- O ritmo da fase está em `docs/caminho-vivo.md`, "A Torre, no mesmo ritmo": vale no lugar das quatro ondas iguais. A `Data/Ondas.csv` só muda junto
+  com o mapa, para a tabela e o lugar serem jogados de uma vez.
+- O puzzle dos quatro selos tem a regra pronta e testada (`Nucleo/PDSSelos.*`). Falta a ponte, no molde de `PDSCisterna`: os selos na porta, o
+  golpe reconhecido em `PDSComponenteCombate` (fraco, forte, arremesso, poder), o raio do erro, a Sombra do terceiro selo e o chi do quarto.
+- Falta tudo o que se vê: a planta, as peças, o mapa, os testes jogados e o vídeo.

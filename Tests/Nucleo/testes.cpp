@@ -25,6 +25,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSNevoa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSBeira.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSComportas.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSSelos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSinos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSGolpeFinal.h"
@@ -1027,6 +1028,47 @@ void BeiraQueCai()
     // Sem laje nenhuma, tudo responde em paz.
     FBeira Vazia = ComecarBeira({});
     CONFERIR(PisarNaBeira(Vazia, 0.f) == -1 && AvancarBeira(Vazia, 1.f) == -1 && LajesDePe(Vazia) == 0);
+}
+
+void QuatroSelos()
+{
+    CasoAtual = "os quatro selos da torre";
+    const EGolpeDoSelo Ordem[] = { EGolpeDoSelo::Fraco, EGolpeDoSelo::Forte, EGolpeDoSelo::Arremesso, EGolpeDoSelo::Poder };
+    FPuzzleDosSelos P;
+    // Dormindo, nada quebra e nenhum selo está aceso.
+    CONFERIR(BaterNoSelo(P, 0, EGolpeDoSelo::Fraco) == EEventoDosSelos::Nada && SeloAceso(P) == -1);
+    AcordarSelos(P);
+    for (int k = 0; k < QuantosSelos; ++k) CONFERIR(GolpeDoSelo(k) == Ordem[k]);
+    CONFERIR(SeloAceso(P) == 0 && !PedeAlguemParaArremessar(P) && !PedeChi(P));
+
+    // Só o aceso responde: bater nos outros, no meio de uma luta, não custa nada.
+    CONFERIR(BaterNoSelo(P, 1, EGolpeDoSelo::Forte) == EEventoDosSelos::Nada && BaterNoSelo(P, 3, EGolpeDoSelo::Fraco) == EEventoDosSelos::Nada);
+    CONFERIR(BaterNoSelo(P, -1, EGolpeDoSelo::Fraco) == EEventoDosSelos::Nada && BaterNoSelo(P, QuantosSelos, EGolpeDoSelo::Fraco) == EEventoDosSelos::Nada);
+    CONFERIR(P.Erros == 0 && P.Passo == 0);
+
+    // O golpe errado no aceso é um erro só por sequência, e não apaga o que já quebrou.
+    CONFERIR(BaterNoSelo(P, 0, EGolpeDoSelo::Fraco) == EEventoDosSelos::Quebrou && SeloAceso(P) == 1);
+    CONFERIR(BaterNoSelo(P, 1, EGolpeDoSelo::Fraco) == EEventoDosSelos::Errado && P.Erros == 1);
+    AvancarSelos(P, 0.4f);
+    CONFERIR(BaterNoSelo(P, 1, EGolpeDoSelo::Fraco) == EEventoDosSelos::Nada && P.Erros == 1);
+    // Quem emenda o golpe certo logo depois do errado acerta.
+    CONFERIR(BaterNoSelo(P, 1, EGolpeDoSelo::Forte) == EEventoDosSelos::Quebrou && P.Passo == 2);
+    CONFERIR(PedeAlguemParaArremessar(P) && !PedeChi(P));
+    AvancarSelos(P, JanelaDoMesmoToque + 0.1f);
+    CONFERIR(BaterNoSelo(P, 2, EGolpeDoSelo::Poder) == EEventoDosSelos::Errado && P.Erros == 2);
+    CONFERIR(BaterNoSelo(P, 2, EGolpeDoSelo::Arremesso) == EEventoDosSelos::Quebrou);
+    CONFERIR(!PedeAlguemParaArremessar(P) && PedeChi(P));
+    CONFERIR(BaterNoSelo(P, 3, EGolpeDoSelo::Poder) == EEventoDosSelos::Resolvido && P.Aberto && P.ComPremio);
+    CONFERIR(SeloAceso(P) == -1 && !PedeChi(P) && BaterNoSelo(P, 3, EGolpeDoSelo::Poder) == EEventoDosSelos::Nada);
+
+    // Ninguém fica preso: a dica aos 40 s, uma vez, e a porta aos 90 s, sem prêmio.
+    FPuzzleDosSelos D;
+    CONFERIR(!AvancarSelos(D, 100.f).AbriuSozinho && !D.Aberto);
+    AcordarSelos(D);
+    CONFERIR(!AvancarSelos(D, TempoDaDica - 0.1f).AcendeuDica && !MostraODesenho(D));
+    CONFERIR(AvancarSelos(D, 0.2f).AcendeuDica && MostraODesenho(D) && !AvancarSelos(D, 0.2f).AcendeuDica);
+    CONFERIR(AvancarSelos(D, TempoDeAbrir).AbriuSozinho && D.Aberto && !D.ComPremio && SeloAceso(D) == -1);
+    CONFERIR(!AvancarSelos(D, 1.f).AbriuSozinho);
 }
 
 void QuatroComportas()
@@ -7093,6 +7135,7 @@ int main()
     CaminhoDaNevoa();
     BeiraQueCai();
     QuatroComportas();
+    QuatroSelos();
     Vidas();
     Progresso();
     Escolha();

@@ -71,6 +71,21 @@ A tela tranca uma vez antes do chefe.
 | 74–84 m | As paredes têm rostos: os mestres do selo. Fala andando, sem luta |
 | 84–103 m | **Chefe:** o Gigante da Cisterna. Abaixo de meia vida ele pisa, e cada pisada derruba um pedaço da beira: a arena encolhe |
 
+## A Torre, no mesmo ritmo (PC-85)
+A ordem está aprovada; o detalhe abaixo é escolha do Claude, a acertar jogando. Só vêm inimigos que já existem.
+
+| Trecho | O que acontece |
+|---|---|
+| 0–10 m | A saída do poço para a tempestade. A torre aparece inteira num clarão; Long e Shen falam andando (cena 4.1) |
+| 10–20 m | **Já estavam ali:** dois Guardas da Torre de sentinela, de costas para o grupo. Ensina a lança: entra-se pelo lado |
+| 20–34 m | **Passagem:** a ponte quebrada, com um Arqueiro no alto e duas Sombras. A beirada é a arma, e os raios caem com aviso |
+| 34–46 m | *Os quatro selos* (puzzle) na porta da torre. O golpe errado chama um raio; do terceiro selo sai uma Sombra para arremessar |
+| 46–60 m | **Cerco:** a galeria dos vitrais. A porta desce atrás do grupo: um Bruto e dois Guardas da Torre, e vidro para jogar gente |
+| 60–68 m | A escada em curva, sem luta. Pelos vitrais que sobraram vê-se o caminho todo, do pátio até ali |
+| 68–85 m | As cenas 4.2 e 4.3 e o **chefe**, o Feiticeiro, no topo aberto, com o círculo do ritual no meio |
+
+A tela tranca uma vez antes do chefe. A luta com Kuro sem máscara, da história longa, entra depois, no cartão dela.
+
 ## O que muda no jogo
 - **Nas tabelas:** cada luta ganha o jeito (`Tipo`), o que os inimigos fazem antes (`Fazendo`) e onde estão. Quem não tem isso continua como hoje.
 - **Quem ainda não viu o grupo não cai em armadilha:** vive ali e sabe onde não pisar. Sem isso, as raízes do acampamento prendiam os próprios
