@@ -479,6 +479,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Fase")
     void SoltarPremio(const FVector& Onde);
 
+    // Quanto do caminho já ficou para trás neste lugar (cm).
+    float NoEixo(const FVector& Lugar) const;
+
 private:
     bool bPassagemFechada = false;
 
@@ -570,7 +573,6 @@ private:
     void SegurarOsJogados() const;
     // Todos os monges, a cada quadro: os vivos na arena e no grupo, o caído só na arena. E os inimigos jogados.
     void SegurarNaArena(const TArray<APDSLutador*>& Jogadores) const;
-    float NoEixo(const FVector& Lugar) const;
     float NoLado(const FVector& Lugar) const;
     void MoverCamera(float DeltaSeconds, const TArray<APDSLutador*>& Jogadores);
     // Vivo, ou caído sem vidas à espera de ser levantado: a câmera o enquadra e a coleira não deixa o grupo largá-lo.

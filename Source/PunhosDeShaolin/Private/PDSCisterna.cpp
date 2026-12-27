@@ -19,8 +19,9 @@ using namespace PDS::Regras;
 
 namespace
 {
-constexpr float ForcaDaDicaDaRoda = 700.f;      // lúmens
-constexpr float ForcaDaCamara = 1200.f;
+constexpr float ForcaDaDicaDaRoda = 1100.f;     // lúmens
+constexpr float ForcaDaRoda = 160.f;            // sempre acesa de leve: a roda tem de ser vista no escuro
+constexpr float ForcaDaCamara = 700.f;
 constexpr float GrausPorBatida = 180.f;
 constexpr float RapidezDaRoda = 220.f;          // graus por segundo
 constexpr float TempoDaQueda = 0.7f;            // s para a queda-d'água encher ou secar
@@ -55,7 +56,8 @@ APDSRodaDaComporta::APDSRodaDaComporta()
 
     Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
     Luz->SetupAttachment(Corpo);
-    Luz->SetRelativeLocation(FVector(0.f, 90.f, 60.f));
+    // A roda olha para o caminho com o lado negativo.
+    Luz->SetRelativeLocation(FVector(0.f, -90.f, 60.f));
     Luz->SetIntensityUnits(ELightUnits::Lumens);
     Luz->SetIntensity(0.f);
     Luz->SetAttenuationRadius(600.f);
@@ -98,7 +100,7 @@ void APDSRodaDaComporta::Tick(float DeltaSeconds)
 
     Giro = FMath::FInterpConstantTo(Giro, GiroPedido, DeltaSeconds, RapidezDaRoda);
     Malha->SetRelativeRotation(FRotator(Giro, 0.f, 0.f));
-    Luz->SetIntensity(bDica ? ForcaDaDicaDaRoda * (0.6f + 0.4f * FMath::Sin(static_cast<float>(GetWorld()->GetTimeSeconds()) * 4.f)) : 0.f);
+    Luz->SetIntensity(bDica ? ForcaDaDicaDaRoda * (0.6f + 0.4f * FMath::Sin(static_cast<float>(GetWorld()->GetTimeSeconds()) * 4.f)) : ForcaDaRoda);
 }
 
 // ── A cisterna ──────────────────────────────────────────────────────────────────────────

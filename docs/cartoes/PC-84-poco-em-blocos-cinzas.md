@@ -88,3 +88,12 @@ pela câmera do jogo). O ritmo é o do `docs/caminho-vivo.md`, e não mais o das
 seguinte, sempre com saída em duas ou três batidas, e com a dica aos 40 s e a abertura aos 90 s dos outros puzzles. Ponte em `PDSCisterna`
 (compilada, ainda não jogada). Peças novas: roda, pilar, queda-d'água e porta; a água agora alaga o caminho até o joelho. Montagem escrita em
 `Tools/montar-pc84.py`, ainda não rodada.
+27/12/2026, montada e jogada: `Tools/montar-pc84.py` monta o `L_Fase3_Poco` e `Tools/testar-pc84-no-play.py` o joga sozinho. O robô vai do começo ao
+Gigante em cerca de 3 minutos (ele tem a vida reposta, então isto mede o caminho, não a dificuldade): cinco lutas, o puzzle e o chefe.
+- Comportas: a câmera fica de lado ali (teto de giro por trecho, em `Nucleo/PDSCamera.h`), e cada comporta fica logo atrás da roda dela. Na parede
+  do fundo não se via qual estava cheia.
+- A beira do Gigante (`Nucleo/PDSBeira.h`, ponte em `PDSBeiraQueCai`): cinco lajes tapam o vão. Abaixo de meia vida ele pisa, a laje de pé mais
+  perto treme por 1,1 s e cai. Uma por vez, e o meio do caminho nunca cai.
+- Corrigido: a caixa do abismo era estreita para esta sala. Quem era jogado longe passava por fora e só parava no fim do mundo, e o inimigo morria
+  sem valer. Agora ela vai da beira à parede.
+- Falta: a arma `correnteDoPoco` não tem Blueprint; os rostos dos mestres ainda não falam; o vídeo; e o tempo de quadro com quatro.

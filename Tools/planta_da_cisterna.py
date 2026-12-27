@@ -25,7 +25,8 @@ PAREDES = [(ANTES, 700), (1000, 660), (1500, 980), (2150, 1050), (2650, 2500), (
            (8700, 2700), (DEPOIS, 2700)]
 MORDIDA = (2650, 3150, 90)                    # a trilha estreita: entre estes eixos o vão entra até este lado (à esquerda dele, cai-se)
 # (início, fim, distância a mais, inclinação a mais, giro para a frente)
-TRECHOS = [(-600, 900, 200, 4, 32), (2200, 3500, 550, 4, 26), (3700, 4950, 350, 3, 24), (7450, 8300, 250, 5, 34), (8500, 10900, 500, 4, 26)]
+TRECHOS = [(-600, 900, 200, 4, 32), (2200, 3500, 550, 4, 26), (3650, 4900, 450, 3, 0), (7450, 8300, 250, 5, 34), (8500, 10900, 500, 4, 26)]
+TETO_DO_GIRO = {3650: 12}                      # no trecho das comportas a câmera fica de lado: as quatro quedas-d'água estão na parede do fundo
 TROCAS = 8500                                 # daqui em diante, a sala do selo
 
 
@@ -92,11 +93,21 @@ def _onda(a, b, n):
     return (math.sin(a / 137.0 + n) * math.cos(b / 171.0 - 1.7 * n) + 0.5 * math.sin(a / 61.0 - b / 83.0 + 2.3 * n)) / 1.5
 
 
+# A beira da arena do Gigante: aqui a pedra firme acaba antes, e lajes soltas tapam o que falta. Cada pisada dele derruba uma
+# (Nucleo/PDSBeira.h). Os dois abismos da sala já passam por baixo delas.
+SOLTA = (8620, 10180, 300)
+LAJE = (SOLTA[1] - SOLTA[0]) / 5.0
+LAJES = [SOLTA[0] + LAJE * (k + 0.5) for k in range(5)]
+LADO_DAS_LAJES = -420
+
+
 def beira(eixo):
-    """Até que distância, à esquerda, ainda se pisa."""
+    """Até que distância, à esquerda, a pedra é firme."""
     a, b, ate = MORDIDA
     morde = macio(a - 130, a, eixo) * (1 - macio(b, b + 130, eixo))
-    return 545 + 25 * _onda(eixo * 2.3, 0, 3.0) - morde * (545 + ate - 180)
+    solta = macio(SOLTA[0] - 30, SOLTA[0], eixo) * (1 - macio(SOLTA[1], SOLTA[1] + 30, eixo))
+    firme = 545 + 25 * _onda(eixo * 2.3, 0, 3.0)
+    return firme - morde * (545 + ate - 180) - solta * (firme - SOLTA[2])
 
 
 def chao(eixo, lado):
@@ -174,15 +185,18 @@ for eixo, lado, z, e in ((2480, -900, -240, 1.0), (2760, -1700, 80, 1.5), (3010,
 # ── 4. A cisterna das quatro comportas ───────────────────────────────────────────────────
 COMPORTAS = [3850, 4130, 4410, 4690]
 AGUA = (3560, 5060, -125)                      # (de onde, até onde, a altura da água cheia): no caminho, até o joelho
+LADO_DA_COMPORTA = -700
 DESCE = 100                                    # cm da cheia à vazia
 RODAS = [(eixo, -430) for eixo in COMPORTAS]   # a roda de ferro de cada comporta, à beira do caminho
 PORTA = 5075                                   # a porta de ferro do fim, que segura a água
 for k, eixo in enumerate(COMPORTAS):
-    peca("SM_Comporta", eixo, -1560, -170, 0, 1.0, no_chao=False)
+    # Logo atrás da roda dela: de longe, na parede, não se via qual estava cheia.
+    peca("SM_Comporta", eixo, LADO_DA_COMPORTA, -160, 0, 0.75, no_chao=False)
     alma(eixo + 140, -1330, 330, 0.7, 900, 1200)
 alma(4270, -930, 60, 1.1, 1100, 1500)
+luz(PORTA - 330, -330, 190, 900, 1000, AZUL)   # a porta de ferro, que sem isto some no escuro
 for k in range(12):                            # a mureta do lado da câmera e, no fim, a represa até a parede: a água tem de parar em algum lugar
-    bloco(3960 + 100 * k, 585, -290, (104, 46, 190))
+    bloco(3960 + 100 * k, 585, -290, (136, 46, 172))
 for k in range(6):
     bloco(PORTA, -680 - 200 * k, -300, (60, 204, 205))
 
@@ -214,13 +228,15 @@ for eixo, lado, z, e in ((8700, -950, -120, 1.0), (9150, -1150, 200, 1.3), (9950
 
 # Os pontos do caminho do diretor, um a cada metro e meio.
 # ── As armadilhas: (id, eixo, lado, giro). O vão fica do lado de lá da beira que ele abre; quem cai volta em terra firme. ──────────────
-ABISMOS = [(eixo, -(beira(eixo) + 430)) for eixo in (2900, 9000, 9800)]
+# O abismo vai da beira até a parede do outro lado: (eixo, lado do meio, meia largura). Mais estreito, quem era jogado longe passava por fora
+# da caixa e só parava no fim do mundo; o inimigo morria sem valer.
+ABISMOS = [(eixo, -(beira(eixo) + 40 + parede(eixo)) / 2, (parede(eixo) - beira(eixo) - 40) / 2) for eixo in (2900, 9000, 9800)]
 ARMADILHAS = [("espetos", 6420, -290, 0), ("espetos", 7000, 270, 0), ("correntes", 6080, -390, 0), ("correntes", 6760, -390, 0)]
 NO_VAO = -160
 KILLZ = -1500
 
 # A parede invisível dos lados e das pontas. Diante dos vãos ela se abre: é por ali que se cai.
-ABERTAS = [(eixo - 390, eixo + 390) for eixo, _ in ABISMOS]
+ABERTAS = [(eixo - 390, eixo + 390) for eixo, _, _ in ABISMOS]
 for _e in range(-400, FIM + 50, 150):
     for _lado in (-1, 1):
         if _lado < 0 and any(a < _e + 150 and _e < b for a, b in ABERTAS):
@@ -232,6 +248,11 @@ for _e in range(-400, FIM + 50, 150):
 for _e in (-400, FIM + 40):
     _x, _y = no_mapa(_e)
     BEIRAS.append(dict(onde=(_x, _y, altura(_e) + 400), tamanho=(50, 1060, 1300), giro=rumo(_e)))
+
+# O chão do lado da câmera, que as almas da parede não alcançam.
+for _e in range(200, FIM, 650):
+    # Na sala do selo a parede fica longe: sem mais luz aqui, o Gigante era só um vulto.
+    luz(_e, 330, 260 if _e > 8300 else 230, 1500 if _e > 8300 else 170, 1300 if _e > 8300 else 800, AZUL)
 
 CAMINHO = [(*no_mapa(e_), altura(e_)) for e_ in [150.0 * k for k in range(int(FIM / 150) + 1)] + [float(FIM)]]
 

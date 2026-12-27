@@ -47,6 +47,7 @@ struct FTrechoDaCamera
     float InclinacaoExtra = 0;  // graus (negativo olha mais de cima)
     float LadoExtra = 0;        // cm de lado: positivo leva o olhar para a frente (o lado da câmera), negativo para o fundo
     float GiroExtra = 0;        // graus: positivo vira a câmera para onde o caminho segue (não vale na arena trancada)
+    float GiroMaximo = 90;      // graus: o passeio não vira mais que isto (menor, mostra a parede do fundo)
 };
 
 // O campo de visão horizontal da câmera do diretor (a ponte usa este) e a metade da largura vista a cada cm de

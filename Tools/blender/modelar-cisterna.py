@@ -253,6 +253,22 @@ def porta():
     return templo.feito("SM_PortaDaCisterna", bm, "FerroVelho", liso=35)
 
 
+def laje_da_beira():
+    """Uma laje solta da beira, 3,1 m ao longo do caminho (x) e 2,8 m para o vão. O zero é o meio do tampo; a borda de fora (y negativo) é quebrada."""
+    bm, sorte = bmesh.new(), random.Random(31)
+    fora = [(-155 + 310 * k / 9.0, -118 - sorte.uniform(0, 34)) for k in range(10)]
+    contorno = fora + [(155, 140), (-155, 140)]
+    alto = [bm.verts.new(CM * Vector((x, y, 0))) for x, y in contorno]
+    baixo = [bm.verts.new(CM * Vector((x * 0.93, y * 0.86, -58 + sorte.uniform(-9, 9)))) for x, y in contorno]
+    bm.faces.new(alto).material_index = 0
+    bm.faces.new(baixo[::-1]).material_index = 1
+    for i in range(len(contorno)):
+        j = (i + 1) % len(contorno)
+        bm.faces.new([baixo[i], baixo[j], alto[j], alto[i]]).material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return templo.feito("SM_LajeDaBeira", bm, "Pedra", "Rocha", liso=30)
+
+
 def grade():
     """A grade que sobe do chão e fecha a sala, de beira a beira."""
     bm, sorte = bmesh.new(), random.Random(77)
@@ -355,7 +371,7 @@ def selo():
 PECAS = {**{"SM_Caverna_%d" % n: ((lambda n=n: caverna(n)), ()) for n in range(PARTES)}, "SM_AguaDaCisterna": (agua, ()),
          "SM_Estalagmite": (estalagmite, ((20, 15, 1.7),)), "SM_Ossos": (ossos, ((-30, 35, 1.6),)), "SM_Tumulo": (tumulo, ((25, 28, 1.6),)), "SM_Alma": (alma, ((0, 8, 1.8),)),
          "SM_PilarPartido": (pilar_partido, ((20, 10, 1.6),)), "SM_Comporta": (comporta, ((18, 8, 1.6),)), "SM_RodaDaComporta": (roda, ((60, 8, 1.7),)), "SM_PeDaRoda": (pe_da_roda, ((50, 12, 1.7),)),
-         "SM_QuedaDagua": (queda, ((160, 6, 1.7),)), "SM_PortaDaCisterna": (porta, ((60, 14, 1.4),)), "SM_GradeDaCisterna": (grade, ((70, 12, 1.4),)),
+         "SM_QuedaDagua": (queda, ((160, 6, 1.7),)), "SM_PortaDaCisterna": (porta, ((60, 14, 1.4),)), "SM_GradeDaCisterna": (grade, ((70, 12, 1.4),)), "SM_LajeDaBeira": (laje_da_beira, ((200, 25, 1.6),)),
          "SM_CorrentePendurada": (corrente_pendurada, ((20, 0, 1.6),)), "SM_RostoDoMestre": (rosto, ((14, 4, 1.7),)), "SM_Selo": (selo, ((15, 6, 1.6),))}
 
 if __name__ == "__main__":

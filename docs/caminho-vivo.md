@@ -69,7 +69,7 @@ A tela tranca uma vez antes do chefe.
 | 50–60 m | **Emboscada:** a água baixa, e Garras saem do lodo |
 | 60–74 m | **Cerco:** uma comporta fecha dos dois lados. Bruto e Almas entre as correntes penduradas e os espetos |
 | 74–84 m | As paredes têm rostos: os mestres do selo. Fala andando, sem luta |
-| 84–103 m | **Chefe:** o Gigante da Cisterna. Cada pisada derruba um pedaço da beira, e a arena encolhe |
+| 84–103 m | **Chefe:** o Gigante da Cisterna. Abaixo de meia vida ele pisa, e cada pisada derruba um pedaço da beira: a arena encolhe |
 
 ## O que muda no jogo
 - **Nas tabelas:** cada luta ganha o jeito (`Tipo`), o que os inimigos fazem antes (`Fazendo`) e onde estão. Quem não tem isso continua como hoje.

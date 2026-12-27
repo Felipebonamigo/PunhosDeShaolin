@@ -23,6 +23,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSEstilo.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFase.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSNevoa.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSBeira.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSComportas.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSinos.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSFinalizacao.h"
@@ -1005,6 +1006,29 @@ void CaminhoDaNevoa()
     }
 }
 
+void BeiraQueCai()
+{
+    CasoAtual = "a beira que cai";
+    // Quatro lajes, uma a cada 3 m. A pisada pega a de pé mais perto, dentro do alcance; ela treme antes de cair.
+    FBeira B = ComecarBeira({ 0.f, 300.f, 600.f, 900.f });
+    CONFERIR(PisarNaBeira(B, 5000.f) == -1);                        // longe da beira, nada treme
+    CONFERIR(PisarNaBeira(B, 340.f) == 1 && LajesDePe(B) == 4);     // treme, mas ainda segura
+    CONFERIR(PisarNaBeira(B, 340.f) == -1);                         // uma de cada vez
+    CONFERIR(AvancarBeira(B, TempoDeTremer - 0.1f) == -1 && LajesDePe(B) == 4);
+    CONFERIR(AvancarBeira(B, 0.2f) == 1 && LajesDePe(B) == 3 && !B.DePe[1]);
+    CONFERIR(AvancarBeira(B, 10.f) == -1);                          // caiu uma vez só
+    // A que já caiu não treme de novo: a pisada no mesmo lugar pega a vizinha.
+    CONFERIR(PisarNaBeira(B, 340.f) == 2);
+    CONFERIR(AvancarBeira(B, 1e6f) == 2);
+    // Até a última; depois, a pisada não derruba mais nada.
+    CONFERIR(PisarNaBeira(B, 0.f) == 0 && AvancarBeira(B, 5.f) == 0);
+    CONFERIR(PisarNaBeira(B, 900.f) == 3 && AvancarBeira(B, 5.f) == 3 && LajesDePe(B) == 0);
+    CONFERIR(PisarNaBeira(B, 0.f) == -1);
+    // Sem laje nenhuma, tudo responde em paz.
+    FBeira Vazia = ComecarBeira({});
+    CONFERIR(PisarNaBeira(Vazia, 0.f) == -1 && AvancarBeira(Vazia, 1.f) == -1 && LajesDePe(Vazia) == 0);
+}
+
 void QuatroComportas()
 {
     CasoAtual = "as quatro comportas";
@@ -1506,7 +1530,14 @@ void Camera()
     PERTO(AplicarTrechos(Metade, { Bocas }).Giro, 41.f);
     Metade.Giro = 0;
     PERTO(AplicarTrechos(Metade, { Bocas }).Giro, 0.f);
-    for (const FTrechoDaCamera& Trecho : { Vista, Bocas })
+    // O teto de giro: segura a câmera de lado onde o que importa está na parede do fundo; mistura na borda e não mexe em quem já está abaixo.
+    FTrechoDaCamera Parede = Vista; Parede.GiroExtra = 0; Parede.GiroMaximo = 15;
+    PERTO(AplicarTrechos(Passeio, { Parede }).Giro, 15.f);
+    FEnquadramento NaBorda = Passeio; NaBorda.Eixo = Parede.Fim;
+    PERTO(AplicarTrechos(NaBorda, { Parede }).Giro, (GiroNoPasseio + 15.f) * 0.5f);
+    Metade.Giro = 8;
+    PERTO(AplicarTrechos(Metade, { Parede }).Giro, 8.f);
+    for (const FTrechoDaCamera& Trecho : { Vista, Bocas, Parede })
         for (float Espalha = 0; Espalha <= SeparacaoMaxima; Espalha += 100)
             for (float DeLado = 0; DeLado <= 400; DeLado += 100)
             {
@@ -7059,6 +7090,7 @@ int main()
     Fase();
     CaminhoVivo();
     CaminhoDaNevoa();
+    BeiraQueCai();
     QuatroComportas();
     Vidas();
     Progresso();

@@ -122,6 +122,9 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
     Novo.Lado = Alvo.Lado + Lado / Divisor;
     // O passeio já vira a câmera para a frente: vale o que vira mais, sem somar.
     Novo.Giro = std::max(Alvo.Giro, Giro / Divisor);
+    float AcimaDoTeto = 0;
+    for (const FTrechoDaCamera& T : Trechos) AcimaDoTeto += std::max(0.f, Novo.Giro - T.GiroMaximo) * PesoDoTrecho(T, Alvo.Eixo);
+    Novo.Giro -= AcimaDoTeto / Divisor;
     if (!NaArena && !Vivos.empty()) Novo.Caber = DistanciaQueCabe(Vivos, Novo, DistanciaMaximaDaCamera);
     Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Novo.Caber), Alvo.Distancia + Distancia / Divisor);
     return Novo;

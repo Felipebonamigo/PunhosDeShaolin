@@ -38,6 +38,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera", meta = (ClampMin = "-60", ClampMax = "90"))
     float GiroExtra = 0.f;
 
+    // Graus: o passeio não vira a câmera mais que isto aqui. Menor, a parede do fundo fica à vista.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera", meta = (ClampMin = "0", ClampMax = "90"))
+    float GiroMaximo = 90.f;
+
     // Cm no eixo do caminho. Com o fim maior que o começo, valem estes no lugar da extensão da caixa: no caminho com
     // curva, uma caixa comprida não acompanha o trecho.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Câmera")

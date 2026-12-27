@@ -2874,6 +2874,7 @@ void APDSDiretorDaFase::LerTrechosDaCamera()
         Novo.InclinacaoExtra = Trecho->InclinacaoExtra;
         Novo.LadoExtra = Trecho->LadoExtra;
         Novo.GiroExtra = Trecho->GiroExtra;
+        Novo.GiroMaximo = Trecho->GiroMaximo;
         TrechosDaCamera.push_back(Novo);
     }
 }
