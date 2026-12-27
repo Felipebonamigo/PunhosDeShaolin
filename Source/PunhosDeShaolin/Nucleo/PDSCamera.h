@@ -8,6 +8,10 @@
 // arena trancada, a câmera recua e sobe um pouco, e enquadra também os inimigos da arena (o cerco de 360° põe
 // inimigo atrás do monge). Os trechos são caixas que a fase põe no mapa: cada um soma distância, inclinação e um
 // desvio de lado ao enquadramento enquanto o grupo passa por ele, misturando nas bordas, sem degrau.
+//
+// O passeio (pedido do Felipe, 27/12/2026): andando sem luta, a câmera chega perto, baixa e vira quase para trás do grupo,
+// olhando para onde o caminho vai; na luta solta abre um pouco, e na arena é a de sempre. Com até 4 na mesma tela, ela só
+// fica assim com o grupo junto: quanto mais espalhado, mais ela recua e volta a olhar de lado, até caber todo mundo.
 #pragma once
 
 #include "PDSFase.h"
@@ -78,12 +82,27 @@ static_assert(FolgaNaArena + InimigoAlemDaArena >= LarguraDaArena * 0.5f, "o ini
 constexpr float IntocavelAoEntrar = 2.f;             // quem entra no meio da fase (o protótipo dava 2 s)
 constexpr float EntradaAtrasDoGrupo = 150.f;         // e nasce um pouco atrás do meio do grupo
 
+// O passeio, com peso 1 (0 é a câmera de sempre).
+constexpr float DistanciaNoPasseio = 650.f;
+constexpr float GiroNoPasseio = 55.f;                // graus para a frente do caminho (90 seria bem por trás)
+constexpr float InclinacaoNoPasseio = 6.f;           // olha menos de cima
+constexpr float PasseioNaLutaSolta = 0.45f;          // o peso com luta e sem arena trancada
+constexpr float JuntosNoPasseio = 350.f;             // até este espalhamento, o giro inteiro
+constexpr float EspalhadosNoPasseio = 1200.f;        // deste em diante, de lado
+constexpr float PertoDemais = 340.f;                 // mais perto da lente que isto, o corpo não cabe na altura
+constexpr float RapidezDeAbrir = 1.2f;               // peso por segundo quando a luta começa
+constexpr float RapidezDeFechar = 0.6f;              // e quando ela acaba
+constexpr float EsperaDoPasseio = 1.5f;              // s depois da luta, antes de voltar a chegar perto
+
+// Leva o peso do passeio até a Meta. Espera é a memória de quem chama (começa em 0).
+void AvancarPasseio(float& Peso, float& Espera, float Meta, float Dt);
+
 // Onde a câmera quer estar. Sem ninguém vivo, mantém o Atual. Os inimigos só contam com a arena trancada. A
 // distância cresce até todos caberem na largura da imagem (com MargemNaTela), sem passar do máximo, e mais o tanto que
 // alguém está à frente do ponto olhado (perto da câmera cabe menos); espalhados, o olhar adiante encolhe para o de trás
 // não sair.
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
-                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {});
+                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos = {}, float Passeio = 0.f);
 
 // Quanto um trecho vale no Eixo (0 fora, 1 dentro, entre os dois na borda).
 float PesoDoTrecho(const FTrechoDaCamera& Trecho, float Eixo);
@@ -122,6 +141,14 @@ FFocoNoPar FocarNoPar(const FNoChao& Meio, float Linha, const std::vector<FNoCha
 
 // Aperta os limites de um jogador (os de LimitesDoJogador) para ele não se separar dos outros vivos.
 void LimitesNoGrupo(const std::vector<float>& OutrosNoEixo, float& Minimo, float& Maximo);
+
+// A passagem entre duas fases acaba quando o último do grupo chega, sem inimigo de pé (0: ainda não).
+float AvancoNaPassagem(float EixoDoUltimo, int InimigosVivos);
+
+// O enquadramento do diretor que sai, contado no caminho do que entra (Olhar: o mesmo ponto do mundo, no eixo dele). Os
+// rumos são os do caminho de cada um nesse ponto, e as inclinações, as de sempre de cada um (graus).
+FEnquadramento PassarEnquadramento(const FEnquadramento& Velho, const FNoChao& Olhar, float RumoVelho, float RumoNovo,
+                                   float InclinacaoVelha, float InclinacaoNova);
 
 // Onde nasce quem entra no meio da fase (no eixo).
 float EixoDeEntrada(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento);

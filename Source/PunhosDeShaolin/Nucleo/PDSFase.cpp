@@ -67,6 +67,7 @@ bool LerTipoDeLuta(const std::string& Texto, ETipoDeLuta& Saida)
     if (Texto == "passagem") { Saida = ETipoDeLuta::Passagem; return true; }
     if (Texto == "emboscada") { Saida = ETipoDeLuta::Emboscada; return true; }
     if (Texto == "correndo") { Saida = ETipoDeLuta::Correndo; return true; }
+    if (Texto == "fuga") { Saida = ETipoDeLuta::Fuga; return true; }
     if (Texto == "chefeMenor") { Saida = ETipoDeLuta::ChefeMenor; return true; }
     return false;
 }
@@ -94,7 +95,7 @@ bool LerLugares(const std::string& Texto, std::vector<FLugarDaLuta>& Saida)
 
 bool JaEstavamAli(ETipoDeLuta Tipo)
 {
-    return Tipo == ETipoDeLuta::Ocupados || Tipo == ETipoDeLuta::Passagem;
+    return Tipo == ETipoDeLuta::Ocupados || Tipo == ETipoDeLuta::Passagem || Tipo == ETipoDeLuta::Fuga;
 }
 
 bool Tranca(const FOnda& Onda)
@@ -190,6 +191,7 @@ std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores)
     std::vector<std::string> Lista;
     for (const auto& Grupo : Onda.Inimigos)
         for (int i = 0; i < Grupo.second; ++i) Lista.push_back(Grupo.first);
+    if (Onda.Tipo == ETipoDeLuta::Fuga) return Lista;       // um só avisa, com qualquer grupo
     // Um a mais por jogador além do primeiro, revezando os tipos da onda (onda só de chefe: Sombras).
     // O chefe menor, o primeiro da lista, é um só.
     const size_t Pula = Onda.Tipo == ETipoDeLuta::ChefeMenor && Onda.Inimigos.size() > 1 ? 1 : 0;
@@ -198,6 +200,13 @@ std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores)
         const size_t Tipos = Onda.Inimigos.size() - Pula;
         Lista.push_back(Tipos == 0 ? std::string("sombra") : Onda.Inimigos[Pula + static_cast<size_t>(Extra) % Tipos].first);
     }
+    return Lista;
+}
+
+std::vector<std::string> SemQuemFoiCalado(std::vector<std::string> Lista, const std::string& Calado)
+{
+    const auto Dele = std::find(Lista.begin(), Lista.end(), Calado);
+    if (Dele != Lista.end()) Lista.erase(Dele);
     return Lista;
 }
 
@@ -280,6 +289,11 @@ bool NotaOMonge(float Distancia, float Frente)
 bool DesisteDoGrupo(float EixoDele, float EixoDoUltimoMonge)
 {
     return EixoDoUltimoMonge - EixoDele > DistanciaParaDesistir;
+}
+
+bool FugiuDeVez(float EixoDele, float AvancoDoGrupo)
+{
+    return EixoDele - AvancoDoGrupo > DistanciaDaFuga;
 }
 
 bool NaCorrida(const FEstadoDaFase& Estado, const std::vector<FOnda>& OndasDaFase, float Avanco)

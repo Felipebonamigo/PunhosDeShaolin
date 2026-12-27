@@ -19,7 +19,7 @@ CORES = {   # só para as fotos daqui; no jogo entram os materiais do pátio
     "Telha": ((0.035, 0.045, 0.055), 0.0, 0.35), "Bronze": ((0.42, 0.25, 0.10), 1.0, 0.4), "Ouro": ((0.75, 0.48, 0.15), 1.0, 0.3),
     "Papel": ((0.95, 0.35, 0.10), 0.0, 0.8), "Janela": ((0.95, 0.55, 0.22), 0.0, 0.8), "Brasa": ((1.0, 0.18, 0.03), 0.0, 0.8), "Pano": ((0.35, 0.02, 0.02), 0.0, 0.8), "Couro": ((0.55, 0.42, 0.28), 0.0, 0.6),
     "Corda": ((0.35, 0.26, 0.14), 0.0, 0.9), "Ferro": ((0.05, 0.05, 0.055), 0.8, 0.5), "Barro": ((0.20, 0.085, 0.04), 0.0, 0.25), "Terra": ((0.030, 0.021, 0.014), 0.0, 1.0),
-    "Bambu": ((0.16, 0.24, 0.05), 0.0, 0.4), "Folha": ((0.05, 0.12, 0.02), 0.0, 0.6), "Reboco": ((0.45, 0.38, 0.30), 0.0, 0.9)}
+    "Chama": ((1.0, 0.42, 0.08), 0.0, 1.0), "Bambu": ((0.16, 0.24, 0.05), 0.0, 0.4), "Folha": ((0.05, 0.12, 0.02), 0.0, 0.6), "Reboco": ((0.45, 0.38, 0.30), 0.0, 0.9)}
 
 
 def feito(nome, bm, *materiais, liso=32.0):
@@ -778,7 +778,36 @@ def capim():
     return feito("SM_Capim", bm, "Folha")
 
 
+def vigas_em_chamas():
+    """O madeirame de um telhado que veio abaixo e atravessa o pátio (o comprido é o Y): duas vigas quebradas, caibros, telhas soltas e as labaredas."""
+    bm, sorte = bmesh.new(), random.Random(100)
+    for y, x, comprida, rz, rx, z in ((-235, -10, 520, 4, 3, 6), (250, 14, 500, -5, -4, 4)):
+        caixa(bm, (30, comprida, 30), lugar(x, y, z, rz, rx), 2.5, 0)
+        for k in range(3):          # o que ainda está em brasa na madeira
+            caixa(bm, (31.5, 34, 9), lugar(x, y + (k - 1) * 150, z + 9 + k * 3, rz, rx), 1.0, 1)
+    for k in range(17):
+        y = -440 + 55 * k
+        caixa(bm, (11, sorte.uniform(90, 170), 11), lugar(sorte.uniform(-55, 55), y, sorte.uniform(0, 30), sorte.uniform(35, 145), sorte.uniform(-20, 20)), 1.0, 0)
+    for _ in range(46):
+        caixa(bm, (20, 27, 3), lugar(sorte.uniform(-85, 85), sorte.uniform(-470, 470), 0, sorte.uniform(0, 360), sorte.uniform(-12, 12)), 0.6, 2)
+    uv = bm.loops.layers.uv.new("UV")
+    for f in bm.faces:              # a mesma conta da oficina: aqui ela não a faz, por causa do UV das labaredas
+        n = [abs(c) for c in f.normal]
+        a, b = (0, 1) if n[2] >= max(n[0], n[1]) else (0, 2) if n[1] >= n[0] else (1, 2)
+        for l in f.loops:
+            l[uv].uv = (l.vert.co[a], l.vert.co[b])
+    for y0, x0, e in ((-420, 6, 0.8), (-270, -20, 1.15), (-110, 14, 0.75), (60, -6, 1.2), (215, 16, 0.85), (380, -10, 1.1)):
+        for k, (dx, dy, largo, alto) in enumerate(((-14, 6, 95, 120), (18, -8, 80, 95), (2, 14, 60, 70))):
+            x, y, m, h = x0 + dx * e, y0 + dy * e, largo * e / 2, 14 + alto * e
+            f = bm.faces.new([bm.verts.new(Vector(p) * CM) for p in ((x - m, y, 10), (x + m, y, 10), (x + m, y, h), (x - m, y, h))])
+            f.material_index = 3
+            for l, (u, w) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                l[uv].uv = (1 - u if k % 2 else u, w)
+    return feito("SM_VigasEmChamas", bm, "Madeira", "Brasa", "Telha", "Chama")
+
+
 PECAS = {
+    "SM_VigasEmChamas": (vigas_em_chamas, ((25, 16, 1.6), (80, 14, 1.6))),
     "SM_PortaoVazado": (lambda: portao(True), ((-20, 10, 1.7),)),
     "SM_ChaoDaMata": (chao_da_mata, ((25, 34, 1.7),)), "SM_Capim": (capim, ((20, 14, 2.0),)),
     "SM_Portao": (portao, ((0, 8, 1.7), (32, 14, 1.8))), "SM_FolhaDoPortao": (folha_do_portao, ((20, 8, 1.8),)),

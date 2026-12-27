@@ -27,16 +27,15 @@ void UPDSTelaDoSantuario::NativeConstruct()
     Titulo->SetText(FText::FromString(PDSTextoDaTela(PDS_TX(TEXT("SANTUÁRIO")))));
     if (UWorld* Mundo = GetWorld())
     {
-        for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(Mundo))
         {
-            Diretor = *It;
+            Diretor = It;
             It->AoAbrirSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoAbrir);
             It->AoFecharSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoFechar);
             It->AoEscolherNoSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoAndar);
             It->AoConfirmarNoSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoConfirmar);
             It->AoSeguirNoSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoSeguir);
             It->AoAvisarNoSantuario.AddUniqueDynamic(this, &UPDSTelaDoSantuario::QuandoAvisar);
-            break;
         }
     }
 }

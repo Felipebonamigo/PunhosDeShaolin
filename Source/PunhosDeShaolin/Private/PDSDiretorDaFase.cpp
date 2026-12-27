@@ -4,6 +4,18 @@
 #include "PDSComponenteTrilha.h"
 
 #include "Camera/CameraComponent.h"
+#include "Components/AudioComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/Level.h"
+#include "Engine/LevelStreamingDynamic.h"
+#include "Engine/Light.h"
+#include "Engine/PostProcessVolume.h"
+#include "Engine/StaticMeshActor.h"
+#include "PDSHudDaLuta.h"
+#include "Sound/AmbientSound.h"
 #include "Components/ArrowComponent.h"
 #include "Components/SplineComponent.h"
 #include "DrawDebugHelpers.h"
@@ -61,6 +73,8 @@ bool LerArquivoDeDados(const TCHAR* Nome, std::string& Saida)
 constexpr float MargemDoMapa = 150.f;
 // s entre fechar o resultado (ou o santuário) e abrir a próxima fase: as telas já foram a comemoração.
 constexpr float EsperaDepoisDoResultado = 0.5f;
+// s de espera, no máximo, pelo mapa que entra em segundo plano.
+constexpr double EsperaDoLugarSeguinte = 12.0;
 // O chão de quem nasce é procurado a partir desta altura acima do diretor (a arena pode estar num degrau) (cm).
 constexpr float AlturaDaBuscaDoChao = 400.f;
 // O item que cai procura o chão a partir de um pouco acima de onde nasceu (cm).
@@ -123,6 +137,212 @@ APDSDiretorDaFase::APDSDiretorDaFase()
 void APDSDiretorDaFase::BeginPlay()
 {
     Super::BeginPlay();
+    const APDSDiretorDaFase* Outro = Acordado(this);
+    if (Outro && Outro != this)
+    {
+        bDormindo = true;
+        SetActorTickEnabled(false);
+        Trilha->Calar(true);
+        LigarAmbiente(false);
+        // A parede que fecha o começo do mapa só serve quando ele abre sozinho: por ali chega o grupo.
+        const TArray<TObjectPtr<AActor>> Copia(GetLevel()->Actors);
+        for (AActor* Ator : Copia)
+        {
+            if (Ator && Ator->ActorHasTag(TEXT("ParedeDoComeco")))
+            {
+                Ator->Destroy();
+            }
+        }
+        return;
+    }
+    Comecar();
+}
+
+APDSDiretorDaFase* APDSDiretorDaFase::QuemEspera(const UObject* Contexto, int32 DaFase, bool bSoAFase)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (!Mundo || DaFase <= 0)
+    {
+        return nullptr;
+    }
+    APDSDiretorDaFase* Achado = nullptr;
+    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    {
+        if (It->bDormindo && !It->bJaPassou && It->Fase == DaFase && !(bSoAFase && It->bPassagem) && It->GetLevel() && It->GetLevel()->bIsVisible)
+        {
+            Achado = *It;
+            if (It->bPassagem)
+            {
+                break;
+            }
+        }
+    }
+    return Achado;
+}
+
+void APDSDiretorDaFase::CarregarLugarSeguinte()
+{
+    if (LugarSeguinte.IsNull() || LugarCarregando)
+    {
+        return;
+    }
+    const ULevelStreaming* Meu = ULevelStreaming::FindStreamingLevel(GetLevel());
+    bool bDeuCerto = false;
+    LugarCarregando = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this, LugarSeguinte,
+        OndeFicaOLugar * (Meu ? Meu->LevelTransform : FTransform::Identity), bDeuCerto);
+    if (!bDeuCerto || !LugarCarregando)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("%s: não consegui carregar %s; a próxima fase abre do jeito de sempre."), *GetName(), *LugarSeguinte.ToString());
+        LugarCarregando = nullptr;
+    }
+}
+
+void APDSDiretorDaFase::LimparOQuePassou()
+{
+    bLimpouOQuePassou = true;
+    TArray<ULevel*> Passados;
+    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    {
+        if (It->bJaPassou && It->GetLevel() && It->GetLevel() != GetLevel())
+        {
+            Passados.Add(It->GetLevel());
+        }
+    }
+    for (ULevel* Mapa : Passados)
+    {
+        if (ULevelStreaming* Entrou = ULevelStreaming::FindStreamingLevel(Mapa))
+        {
+            Entrou->SetIsRequestingUnloadAndRemoval(true);
+            continue;
+        }
+        // O mapa que abriu a partida não sai do mundo: dele se tira o cenário.
+        const TArray<TObjectPtr<AActor>> Copia(Mapa->Actors);
+        for (AActor* Ator : Copia)
+        {
+            if (Ator && (Ator->IsA<AStaticMeshActor>() || Ator->IsA<ALight>() || Ator->IsA<AAmbientSound>()))
+            {
+                Ator->Destroy();
+            }
+        }
+    }
+    if (Passados.Num() > 0)
+    {
+        UE_LOG(LogPunhos, Log, TEXT("%s: saiu da memória o cenário de %d mapa(s) que ficaram para trás."), *GetName(), Passados.Num());
+    }
+}
+
+void APDSDiretorDaFase::LigarAmbiente(bool bLigado) const
+{
+    const ULevel* Mapa = GetLevel();
+    if (!Mapa)
+    {
+        return;
+    }
+    for (AActor* Ator : Mapa->Actors)
+    {
+        if (!Ator)
+        {
+            continue;
+        }
+        // O fundo pintado, marcado na montagem.
+        if (Ator->ActorHasTag(TEXT("Ambiente")))
+        {
+            Ator->SetActorHiddenInGame(!bLigado);
+        }
+        if (APostProcessVolume* Imagem = Cast<APostProcessVolume>(Ator))
+        {
+            Imagem->bEnabled = bLigado;
+        }
+        for (UActorComponent* Componente : Ator->GetComponents())
+        {
+            if (UAudioComponent* Som = Ator->IsA<AAmbientSound>() ? Cast<UAudioComponent>(Componente) : nullptr)
+            {
+                bLigado ? Som->Play() : Som->Stop();
+            }
+            else if (Componente && (Componente->IsA<UDirectionalLightComponent>() || Componente->IsA<USkyLightComponent>()
+                || Componente->IsA<USkyAtmosphereComponent>() || Componente->IsA<UExponentialHeightFogComponent>()))
+            {
+                CastChecked<USceneComponent>(Componente)->SetVisibility(bLigado);
+            }
+        }
+    }
+}
+
+void APDSDiretorDaFase::PassarPara(APDSDiretorDaFase& Novo)
+{
+    // Quem vem da passagem já é desta fase: leva a vida, o chi e as vidas de agora. Quem vem da fase vencida começa pelo que
+    // foi guardado na vitória, como em qualquer fase nova.
+    if (bPassagem)
+    {
+        Novo.Registros = Registros;
+    }
+    const FVector Olhar = GetOlharDaCamera();
+    Dormir();
+    bJaPassou = true;
+    LigarAmbiente(false);
+    Novo.LigarAmbiente(true);
+    Novo.Acordar();
+    // A câmera segue de onde estava.
+    FNoChao Ponto;
+    Ponto.Eixo = Novo.NoEixo(Olhar);
+    Ponto.Lado = Novo.NoLado(Olhar);
+    Novo.Enquadramento = PassarEnquadramento(Enquadramento, Ponto, RumoNoEixo(Enquadramento.Eixo), Novo.RumoNoEixo(Ponto.Eixo),
+        InclinacaoDaCamera, Novo.InclinacaoDaCamera);
+    Novo.bCameraPronta = true;
+    Novo.ChaoDoGrupo = GetChaoDoGrupo();
+    Novo.bChaoDoGrupoPronto = true;
+    Novo.PesoDoPasseio = PesoDoPasseio;
+    Novo.FaltaDoPasseio = FaltaDoPasseio;
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        if (APDSHudDaLuta* Hud = It->Get() ? Cast<APDSHudDaLuta>(It->Get()->GetHUD()) : nullptr)
+        {
+            Hud->Refazer();
+        }
+    }
+    UE_LOG(LogPunhos, Log, TEXT("%s passou a vez para %s (fase %d)."), *GetName(), *Novo.GetName(), Novo.Fase);
+}
+
+void APDSDiretorDaFase::Dormir()
+{
+    if (bDormindo)
+    {
+        return;
+    }
+    bDormindo = true;
+    SetActorTickEnabled(false);
+    GetWorldTimerManager().ClearAllTimersForObject(this);
+    Trilha->Calar(true);
+    // Nunca deixar o mundo lento para quem assume.
+    if (bDilatandoOMundo)
+    {
+        bDilatandoOMundo = false;
+        UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
+    }
+    if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
+    {
+        Luta->TerminouHistoria(this);
+        Luta->AoInimigoMorrer.RemoveDynamic(this, &APDSDiretorDaFase::QuandoInimigoMorrer);
+        Luta->AoChefeCair.RemoveDynamic(this, &APDSDiretorDaFase::QuandoChefeCair);
+        Luta->AoGolpeConjunto.RemoveDynamic(this, &APDSDiretorDaFase::QuandoGolpeConjunto);
+        Luta->AoVasoQuebrar.RemoveDynamic(this, &APDSDiretorDaFase::QuandoVasoQuebrar);
+    }
+}
+
+void APDSDiretorDaFase::Acordar()
+{
+    if (!bDormindo)
+    {
+        return;
+    }
+    bDormindo = false;
+    Trilha->Calar(false);
+    Comecar();
+    SetActorTickEnabled(true);
+}
+
+void APDSDiretorDaFase::Comecar()
+{
     // A linha da Sobrevivência em Data/Fases.csv não tem ondas nem fim: com a caixa desmarcada no mapa, andar até o fim
     // da arena "venceria" a fase 10 como se fosse a última da história (final, placar, a volta terminada).
     if (Fase == PDS::Regras::FaseDaSobrevivencia && !bSobrevivencia)
@@ -140,6 +360,10 @@ void APDSDiretorDaFase::BeginPlay()
             UE_LOG(LogPunhos, Error, TEXT("%s: o diretor está com Fase = %d, mas o jogo abriu este mapa como a fase %d. Acertar o Fase no BP_DiretorDaFase do mapa."),
                 *GetNameSafe(this), Fase, Instancia->GetFaseAtual());
         }
+    }
+    if (!bPassagem)
+    {
+        CarregarLugarSeguinte();
     }
     bTabelasOk = LerTabelas();
     // Antes dos trechos da câmera, que são medidos no eixo do caminho.
@@ -205,9 +429,10 @@ bool APDSDiretorDaFase::LerTabelas()
         UE_LOG(LogPunhos, Error, TEXT("%s: a fase %d não está em Data/Fases.csv."), *GetName(), Fase);
         return false;
     }
-    NomeDaFase = FText::FromString(UTF8_TO_TCHAR(Esta->Nome.c_str()));
-    Comprimento = Esta->Comprimento;
-    Ondas = OndasDaFase(Todas, Fase);
+    // Na passagem ainda não se chegou: o nome aparece uma vez só, na entrada do lugar.
+    NomeDaFase = bPassagem ? FText::GetEmpty() : FText::FromString(UTF8_TO_TCHAR(Esta->Nome.c_str()));
+    Comprimento = bPassagem ? ComprimentoDaPassagem : Esta->Comprimento;
+    Ondas = bPassagem ? std::vector<FOnda>() : OndasDaFase(Todas, Fase);
     bFaseViva = FaseViva(Ondas);
     UE_LOG(LogPunhos, Log, TEXT("Fase %d (%s): %d ondas, %.0f cm."), Fase, *NomeDaFase.ToString(), static_cast<int32>(Ondas.size()), Comprimento);
     // As elites são tempero: sem a tabela, a fase roda só com inimigos comuns.
@@ -533,6 +758,12 @@ bool APDSDiretorDaFase::AbrirSantuario()
         Luta->ComecouHistoria(this);
     }
     AoAbrirSantuario.Broadcast();
+    // Com a tela do santuário por cima, a noite já vira a do lugar seguinte: a troca não se vê.
+    if (APDSDiretorDaFase* Proximo = QuemEspera(this, Instancia->GetProximaFase(), false))
+    {
+        LigarAmbiente(false);
+        Proximo->LigarAmbiente(true);
+    }
     return true;
 }
 
@@ -969,7 +1200,7 @@ bool APDSDiretorDaFase::GiroDoTrilho(const UObject* Contexto, float& Yaw)
     {
         return false;
     }
-    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(Mundo))
     {
         if (It->bCameraDoGrupo && It->Camera)
         {
@@ -988,7 +1219,7 @@ FVector APDSDiretorDaFase::DentroDaArena(const UObject* Contexto, const FVector&
     {
         return Ponto;
     }
-    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(Mundo))
     {
         if (It->EstaTrancada())
         {
@@ -999,7 +1230,6 @@ FVector APDSDiretorDaFase::DentroDaArena(const UObject* Contexto, const FVector&
                 const FVector Trazido = It->NoMundo(Dentro, It->NoLado(Ponto));
                 return FVector(Trazido.X, Trazido.Y, Ponto.Z);
             }
-            break;
         }
     }
     return Ponto;
@@ -1233,7 +1463,12 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
         JogadoresNaOnda = Jogadores.Num();
         // Quem desistiu e sumiu não ganha a câmera lenta do último: ninguém caiu.
         const bool bCaiuAgora = !Estado.Solta || GetWorld()->GetTimeSeconds() - HoraDaUltimaMorte < 0.5;
-        switch (AvancarFase(Estado, Ondas, Comprimento, Avanco, Soma / Vivos, InimigosVivos, bNotaram))
+        if (!bLimpouOQuePassou && !bPassagem && Estado.Onda >= 1)
+        {
+            LimparOQuePassou();
+        }
+        const float AteOnde = bPassagem ? AvancoNaPassagem(EixoDoUltimo, InimigosVivos) : Avanco;
+        switch (AvancarFase(Estado, Ondas, Comprimento, AteOnde, Soma / Vivos, InimigosVivos, bNotaram))
         {
         case EEventoDaFase::Notaram:
             // Quem estava combinando a viagem das pedras parou de falar: a conversa que se ouvia escondido acaba.
@@ -1271,6 +1506,25 @@ void APDSDiretorDaFase::Tick(float DeltaSeconds)
             }
             break;
         case EEventoDaFase::FaseConcluida:
+            if (bPassagem)
+            {
+                if (APDSDiretorDaFase* DaFase = QuemEspera(this, Fase, true))
+                {
+                    PassarPara(*DaFase);
+                    return;
+                }
+                // O mapa ainda não está à vista (o portão só abre com ele): tenta de novo no quadro seguinte. Se não vier, a fase abre
+                // do jeito de sempre: nunca a partida presa.
+                const double Agora = GetWorld()->GetRealTimeSeconds();
+                ComecouAEsperarOLugar = ComecouAEsperarOLugar < 0.0 ? Agora : ComecouAEsperarOLugar;
+                if (Agora - ComecouAEsperarOLugar >= EsperaDoLugarSeguinte && Instancia && Instancia->AbrirFase(Fase))
+                {
+                    UE_LOG(LogPunhos, Error, TEXT("%s: a fase %d não entrou no mundo; abrindo o mapa dela."), *GetName(), Fase);
+                    return;
+                }
+                Estado.Concluida = false;
+                break;
+            }
             // Antes do ConcluirFase, que já abre a cena do fim (ou o resultado): o "FASE CONCLUÍDA" vem primeiro.
             AoFaseConcluida.Broadcast();
             if (UPDSSubsistemaLuta* Luta = GetWorld()->GetSubsystem<UPDSSubsistemaLuta>())
@@ -1329,7 +1583,8 @@ void APDSDiretorDaFase::PorNoLugar(int32 Indice, int32 Jogadores)
         MeioEixo += Onda.Lugares[i].Eixo / static_cast<float>(NoMeio);
         MeioLado += Onda.Lugares[i].Lado / static_cast<float>(NoMeio);
     }
-    const FVector Centro = NoMundo(Onda.Distancia + MeioEixo, MeioLado);
+    // Quem vai avisar olha para o lado de onde o grupo vem.
+    const FVector Centro = NoMundo(Onda.Distancia + MeioEixo - (Onda.Tipo == ETipoDeLuta::Fuga ? 200.f : 0.f), MeioLado);
     for (size_t i = 0; i < Quem.size(); ++i)
     {
         const FLugarDaLuta& Lugar = Onda.Lugares[i % Onda.Lugares.size()];
@@ -1338,9 +1593,33 @@ void APDSDiretorDaFase::PorNoLugar(int32 Indice, int32 Jogadores)
         {
             Novo->OndaDele = Indice;
             Novo->bNoPosto = Onda.Tipo == ETipoDeLuta::Passagem && Novo->AtiraDeLonge();
-            Novo->Ocupar(FName(UTF8_TO_TCHAR(Onda.Fazendo.c_str())), Centro);
+            // Quem vai avisar fica parado olhando para cá: na ronda, de lado, ele não veria o grupo chegar.
+            Novo->Ocupar(Onda.Tipo == ETipoDeLuta::Fuga ? NAME_None : FName(UTF8_TO_TCHAR(Onda.Fazendo.c_str())), Centro);
         }
     }
+}
+
+APDSDiretorDaFase* APDSDiretorDaFase::Acordado(const UObject* Contexto)
+{
+    const UWorld* Mundo = Contexto ? Contexto->GetWorld() : nullptr;
+    if (!Mundo)
+    {
+        return nullptr;
+    }
+    for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+    {
+        if (!It->bDormindo)
+        {
+            return *It;
+        }
+    }
+    return nullptr;
+}
+
+bool APDSDiretorDaFase::EhDaFuga(const APDSInimigo* Inimigo) const
+{
+    return Inimigo && Inimigo->OndaDele >= 0 && Inimigo->OndaDele < static_cast<int32>(Ondas.size())
+        && Ondas[static_cast<size_t>(Inimigo->OndaDele)].Tipo == ETipoDeLuta::Fuga;
 }
 
 bool APDSDiretorDaFase::CuidarDosQueJaEstavamAli(const TArray<APDSLutador*>& Jogadores)
@@ -1376,6 +1655,23 @@ bool APDSDiretorDaFase::CuidarDosQueJaEstavamAli(const TArray<APDSLutador*>& Jog
         if (It->OndaDele >= 0 && It->OndaDele < static_cast<int32>(Viram.size()) && (!bVivo || !It->EstaDistraido()))
         {
             Viram[static_cast<size_t>(It->OndaDele)] = true;
+        }
+        if (bVivo && !It->EstaDistraido() && EhDaFuga(*It))
+        {
+            const float EixoDele = NoEixo(It->GetActorLocation());
+            if (Estado.Travado)
+            {
+                It->PararDeFugir();     // alcançado pela luta que ele ia avisar: briga nela
+            }
+            else if (FugiuDeVez(EixoDele, AvancoDoGrupo))
+            {
+                Longe.Add(*It);
+                continue;
+            }
+            else
+            {
+                It->FugirPara(NoMundo(FMath::Min(EixoDele + 600.f, Comprimento), NoLado(It->GetActorLocation())));
+            }
         }
         if (bVivo && !It->Combate->EhChefe() && !It->EhChefeMenor() && It->Combate->GetEstado() == EPDSEstado::Livre
             && bFaseViva && DesisteDoGrupo(NoEixo(It->GetActorLocation()), EixoDoUltimo))
@@ -1518,7 +1814,16 @@ void APDSDiretorDaFase::ComecarOnda()
         ++NaOnda;
     }
     JogadoresNaOnda = FMath::Max(1, NaOnda);
-    const std::vector<std::string> Quem = QuemNasce(Onda, JogadoresNaOnda);
+    // Quem ia avisar e ainda está aqui também não trouxe ninguém.
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        if (EhDaFuga(*It) && It->Combate && It->Combate->EstaVivo())
+        {
+            Calado = TCHAR_TO_UTF8(*It->IdDoLutador.ToString());
+        }
+    }
+    const std::vector<std::string> Quem = SemQuemFoiCalado(QuemNasce(Onda, JogadoresNaOnda), Calado);
+    Calado.clear();
     // Algumas viram elite (nunca o chefe, no máximo duas por onda).
     std::vector<std::string> DeElite(Quem.size());
     if (Luta)
@@ -2093,6 +2398,10 @@ void APDSDiretorDaFase::QuandoInimigoMorrer(APDSInimigo* Inimigo, AActor* Origem
     }
 
     HoraDaUltimaMorte = GetWorld()->GetTimeSeconds();
+    if (EhDaFuga(Inimigo))
+    {
+        Calado = TCHAR_TO_UTF8(*Inimigo->IdDoLutador.ToString());
+    }
     // As arenas contam nas estatísticas e nas conquistas, mas não mexem no final da história.
     UPDSInstanciaDoJogo* Instancia = UPDSInstanciaDoJogo::Obter(this);
     if (Instancia)
@@ -2306,9 +2615,10 @@ void APDSDiretorDaFase::MoverCamera(float DeltaSeconds, const TArray<APDSLutador
             }
         }
     }
+    AvancarPasseio(PesoDoPasseio, FaltaDoPasseio, Estado.Travado ? 0.f : Estado.Solta ? PasseioNaLutaSolta : 1.f, DeltaSeconds);
     // Ninguém vivo: a câmera fica onde está (sem somar os trechos de novo a cada quadro, o que a faria fugir).
     const FEnquadramento Alvo = Vivos.empty() ? Enquadramento
-        : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena), TrechosDaCamera,
+        : AplicarTrechos(EnquadrarGrupo(Vivos, Estado, Comprimento, Enquadramento, InimigosNaArena, PesoDoPasseio), TrechosDaCamera,
                          Estado.Travado);
     // No primeiro quadro a câmera já nasce no lugar (sem deslizar desde o começo do mapa).
     Enquadramento = bCameraPronta ? SuavizarCamera(Enquadramento, Alvo, DeltaSeconds) : Alvo;
@@ -2540,7 +2850,8 @@ void APDSDiretorDaFase::LerTrechosDaCamera()
     for (TActorIterator<APDSTrechoDaCamera> It(GetWorld()); It; ++It)
     {
         const APDSTrechoDaCamera* Trecho = *It;
-        if (!Trecho->Caixa)
+        // Os do mapa vizinho são do diretor dele.
+        if (!Trecho->Caixa || Trecho->GetLevel() != GetLevel())
         {
             continue;
         }
@@ -2696,6 +3007,26 @@ void APDSDiretorDaFase::AbrirProximaFase()
     {
         GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, 0.5f);
         return;
+    }
+    if (LugarCarregando)
+    {
+        if (APDSDiretorDaFase* Proximo = QuemEspera(this, Instancia->GetProximaFase(), false))
+        {
+            if (Instancia->EntrarNaProximaFase())
+            {
+                PassarPara(*Proximo);
+                return;
+            }
+        }
+        // Ainda entrando: espera um pouco. Passou disso, abre do jeito de sempre: nunca a partida presa.
+        const double Agora = GetWorld()->GetRealTimeSeconds();
+        ComecouAEsperarOLugar = ComecouAEsperarOLugar < 0.0 ? Agora : ComecouAEsperarOLugar;
+        if (Agora - ComecouAEsperarOLugar < EsperaDoLugarSeguinte)
+        {
+            GetWorldTimerManager().SetTimer(TimerDaProximaFase, this, &APDSDiretorDaFase::AbrirProximaFase, 0.1f);
+            return;
+        }
+        UE_LOG(LogPunhos, Error, TEXT("%s: %s não ficou pronto em %.0f s."), *GetName(), *LugarSeguinte.ToString(), EsperaDoLugarSeguinte);
     }
     Instancia->IrParaProximaFase();
 }

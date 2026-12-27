@@ -95,9 +95,13 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portão")
     float RaioDeChegada = 1300.f;
 
-    // O mapa do lugar seguinte, nas mesmas coordenadas deste.
+    // O mapa do lugar seguinte.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portão")
     TSoftObjectPtr<UWorld> LugarSeguinte;
+
+    // Onde fica o zero dele, contado do zero do mapa deste portão (que também pode ter entrado deslocado).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portão")
+    FTransform OndeFicaOLugar;
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Portão")
     TObjectPtr<USoundBase> SomDoSino = nullptr;

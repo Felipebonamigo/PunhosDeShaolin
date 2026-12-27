@@ -22,7 +22,7 @@ import planta_do_patio as planta
 EXTRAS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAIDA = EXTRAS[0] if EXTRAS else os.path.join(os.path.dirname(AQUI), "Art", "Fundo")
 TAMANHO = float(EXTRAS[1]) if EXTRAS[1:] else 1.0
-CAMADAS = [int(c) for c in EXTRAS[2:]] or range(5)
+CAMADAS = [int(c) for c in EXTRAS[2:] if c != "noite"] or range(5)
 L, A = round(4096 * TAMANHO), round(1024 * TAMANHO)
 
 
@@ -69,7 +69,7 @@ def gravar(nome, cor, alfa=None):
 
 
 # ── A noite ──────────────────────────────────────────────────────────────────────
-def noite(cartao):
+def noite(cartao, nome="T_Noite", com_lua=True):
     passo = cartao["largura"] / L                                   # cm por ponto
     x = cartao["x"] + (np.arange(L) - L / 2 + 0.5) * passo
     z = cartao["topo"] - (np.arange(A)[:, None] + 0.5) * passo
@@ -77,6 +77,8 @@ def noite(cartao):
     cor = srgb(78, 92, 142) * (1 - horizonte) + srgb(13, 19, 44) * horizonte
     lua, raio = planta.LUA["onde"], planta.LUA["raio"]
     longe = np.hypot(x - lua[0], z - lua[2]) / raio
+    if not com_lua:                                                 # os outros lados do céu (PC-100): as mesmas nuvens, sem a segunda lua
+        longe = np.full_like(longe, 1e3)
     cor = cor + srgb(120, 134, 176) * (0.55 * np.exp(-longe / 2.6) + 0.25 * np.exp(-longe / 7.0))[..., None]
     r = np.random.default_rng(5)
     for _ in range(900):                                            # as estrelas, poucas e miúdas: a lua cheia apaga o resto
@@ -90,7 +92,7 @@ def noite(cartao):
     fiapo = suave(0.25, 2.1, nuvem(23, 1.75, 7.0) + 0.5 * nuvem(24, 1.3, 4.0) - 0.4 * suave(3000, 13000, z)) * 0.8
     acesa = np.exp(-longe / 3.2)[..., None]
     cor = cor * (1 - fiapo[..., None]) + (srgb(54, 64, 104) * (1 - acesa) + srgb(196, 200, 214) * acesa * 0.9) * fiapo[..., None]
-    gravar("T_Noite", cor)
+    gravar(nome, cor)
 
 
 # ── As serras: torres de granito modeladas e fotografadas de frente, sem perspectiva ────────────────────────────
@@ -350,7 +352,10 @@ FICHAS = [
 
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)
-    if not EXTRAS[2:]:
+    if EXTRAS[2:] in ([], ["noite"]):
         noite(planta.FUNDO[0])
-    for n in CAMADAS:
-        serra(n, planta.FUNDO[1 + n], FICHAS[n])
+        noite(planta.FUNDO[0], "T_NoiteSemLua", False)
+    # A pintura mede uma repetição, no lugar do cartão de sempre (o lado 0).
+    DO_LADO = {c["nome"]: dict(c, largura=c["repete"]) for c in reversed(planta.FUNDO)}
+    for n in () if EXTRAS[2:] == ["noite"] else CAMADAS:
+        serra(n, DO_LADO["T_Serra_%d" % n], FICHAS[n])

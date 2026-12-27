@@ -31,7 +31,7 @@ MOMENTOS = {
 }
 # O jeito de cada luta (docs/caminho-vivo.md); sem o tipo, o cerco de sempre.
 JEITOS = {"": "cerco", "cerco": "cerco", "ocupados": "já estavam ali", "passagem": "passagem", "emboscada": "emboscada", "correndo": "correndo",
-          "chefeMenor": "chefe menor"}
+          "chefeMenor": "chefe menor", "fuga": "quem foge avisa"}
 
 
 def ler(nome):

@@ -12,21 +12,26 @@ namespace
 {
 // A distância em que todos cabem na imagem que olha para o Alvo, com a margem. Maxima limita o recuo pela largura; por
 // cima dela entra a profundidade: quem está mais perto da câmera que o ponto olhado cabe em menos largura, e a câmera
-// recua esse tanto. (A inclinação encurta um pouco essa diferença: sem contar com ela, sobra margem.)
+// recua esse tanto. (A inclinação encurta um pouco essa diferença: sem contar com ela, sobra margem.) Com a câmera virada
+// (Giro), o eixo da fase vira em parte profundidade.
 float DistanciaQueCabe(const std::vector<FNoChao>& Vivos, const FEnquadramento& Alvo, float Maxima)
 {
+    const float Seno = std::sin(Alvo.Giro / 57.29578f), Cosseno = std::cos(Alvo.Giro / 57.29578f);
     float Cabe = 0;
     for (const FNoChao& P : Vivos)
     {
-        const float PelaLargura = std::min(Maxima, (std::fabs(P.Eixo - Alvo.Eixo) + MargemNaTela) / MeiaLarguraPorDistancia);
-        Cabe = std::max(Cabe, PelaLargura + std::max(0.f, P.Lado - Alvo.Lado));
+        const float DeEixo = P.Eixo - Alvo.Eixo, DeLado = P.Lado - Alvo.Lado;
+        const float NaLargura = std::fabs(DeEixo * Cosseno + DeLado * Seno);
+        const float MaisPerto = std::max(0.f, DeLado * Cosseno - DeEixo * Seno);
+        const float PelaLargura = std::min(Maxima, (NaLargura + MargemNaTela) / MeiaLarguraPorDistancia);
+        Cabe = std::max(Cabe, MaisPerto + std::max(PelaLargura, PertoDemais));
     }
     return Cabe;
 }
 } // namespace
 
 FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento,
-                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos)
+                              const FEnquadramento& Atual, const std::vector<FNoChao>& Inimigos, float Passeio)
 {
     if (Vivos.empty()) return Atual;
     float SomaLado = 0;
@@ -47,8 +52,13 @@ FEnquadramento EnquadrarGrupo(const std::vector<FNoChao>& Vivos, const FEstadoDa
     float Espalhamento = std::max(MaxEixo - MinEixo, (MaxLado - MinLado) * PesoDoLado);
     if (!Estado.Travado)
     {
-        const float Pedida = std::max(DistanciaMinimaDaCamera, std::min(DistanciaMaximaDaCamera,
-            DistanciaMinimaDaCamera + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
+        const float Peso = std::max(0.f, std::min(1.f, Passeio));
+        const float Juntos = Peso * std::max(0.f, std::min(1.f, (EspalhadosNoPasseio - Espalhamento) / (EspalhadosNoPasseio - JuntosNoPasseio)));
+        Alvo.Giro = GiroNoPasseio * Juntos;
+        Alvo.Inclinacao = InclinacaoNoPasseio * Juntos;
+        const float Minima = DistanciaMinimaDaCamera + (DistanciaNoPasseio - DistanciaMinimaDaCamera) * Juntos;
+        const float Pedida = std::max(Minima, std::min(DistanciaMaximaDaCamera,
+            Minima + std::max(0.f, Espalhamento - EspalhamentoSemAfastar) * AfastamentoPorCm));
         // Olha adiante só o que sobra na imagem depois do de trás (espalhados, o olhar encolhe até zero).
         const float Sobra = Pedida * MeiaLarguraPorDistancia - MargemNaTela - (MaxEixo - MinEixo) * 0.5f;
         Alvo.Eixo = std::max(0.f, std::min(Comprimento, Meio + std::max(0.f, std::min(OlharAdiante, Sobra))));
@@ -108,8 +118,26 @@ FEnquadramento AplicarTrechos(const FEnquadramento& Alvo, const std::vector<FTre
     Novo.Distancia = std::max(std::max(DistanciaMinimaAbsoluta, Alvo.Caber), Alvo.Distancia + Distancia / Divisor);
     Novo.Inclinacao = Alvo.Inclinacao + Inclinacao / Divisor;
     Novo.Lado = Alvo.Lado + Lado / Divisor;
-    Novo.Giro = Alvo.Giro + Giro / Divisor;
+    // O passeio já vira a câmera para a frente: vale o que vira mais, sem somar.
+    Novo.Giro = std::max(Alvo.Giro, Giro / Divisor);
     return Novo;
+}
+
+void AvancarPasseio(float& Peso, float& Espera, float Meta, float Dt)
+{
+    if (Meta < Peso)
+    {
+        Peso = std::max(Meta, Peso - RapidezDeAbrir * Dt);
+        Espera = EsperaDoPasseio;
+    }
+    else if (Espera > 0.f)
+    {
+        Espera -= Dt;
+    }
+    else
+    {
+        Peso = std::min(Meta, Peso + RapidezDeFechar * Dt);
+    }
 }
 
 float CampoDeVisaoNaTela(float Aspecto)
@@ -169,6 +197,23 @@ void LimitesNoGrupo(const std::vector<float>& OutrosNoEixo, float& Minimo, float
         Minimo = NovoMinimo;
         Maximo = NovoMaximo;
     }
+}
+
+float AvancoNaPassagem(float EixoDoUltimo, int InimigosVivos)
+{
+    return InimigosVivos > 0 ? 0.f : EixoDoUltimo;
+}
+
+FEnquadramento PassarEnquadramento(const FEnquadramento& Velho, const FNoChao& Olhar, float RumoVelho, float RumoNovo,
+                                   float InclinacaoVelha, float InclinacaoNova)
+{
+    FEnquadramento Novo = Velho;
+    Novo.Eixo = Olhar.Eixo;
+    Novo.Lado = Olhar.Lado;
+    Novo.Inclinacao = InclinacaoVelha + Velho.Inclinacao - InclinacaoNova;
+    const float Giro = RumoVelho + Velho.Giro - RumoNovo;
+    Novo.Giro = Giro - 360.f * std::floor((Giro + 180.f) / 360.f);
+    return Novo;
 }
 
 float EixoDeEntrada(const std::vector<FNoChao>& Vivos, const FEstadoDaFase& Estado, float Comprimento)

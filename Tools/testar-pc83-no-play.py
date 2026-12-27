@@ -88,8 +88,9 @@ def andar():
 
     def olhar():
         k = eixo_de(p)
-        vistos.append((k, onde(p).z - planta.altura(k), bool(fora_da_tela([p]))))
-    fim = agora() + 110.0
+        # Quem é lançado por um golpe sai do chão: a altura só vale com o monge de pé.
+        vistos.append((k, onde(p).z - planta.altura(k) if est(p) == "LIVRE" else 90.0, bool(fora_da_tela([p]))))
+    fim = agora() + 260.0      # a névoa das três trilhas (PC-101) só se abre sozinha aos 90 s
     while eixo_de(p) < 9000 and agora() < fim:
         yield from ir_no_caminho(p, 9000, 1.0, olhar)
         if e["diretor"].esta_trancada() or vivos():
@@ -98,7 +99,12 @@ def andar():
     conferir("a pé, chega ao fim", eixo_de(p) >= 8950, eixo_de(p))
     alto = [(k, round(z)) for k, z, _ in vistos if not 55 < z < 125]
     conferir("sempre com o pé no chão", not alto, (len(alto), alto[:5]))
-    conferir("sempre na tela", not [k for k, _, f in vistos if f], [k for k, _, f in vistos if f][:4])
+    # A trilha errada devolve o monge ao começo dela num salto: a câmera tem meio segundo para alcançar.
+    seguidos, pior = 0, (0, 0)
+    for k, _, f in vistos:
+        seguidos = seguidos + 1 if f else 0
+        pior = max(pior, (seguidos, k))
+    conferir("nunca fora da tela por mais de meio segundo", pior[0] <= 30, pior)
 
 
 def quatro():

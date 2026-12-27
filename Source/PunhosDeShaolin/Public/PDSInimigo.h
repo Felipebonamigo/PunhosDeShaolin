@@ -119,6 +119,13 @@ public:
     void Ocupar(FName Fazendo, const FVector& Centro);
     // Viu o grupo (ou o vizinho avisou): larga o que fazia, reagindo depois da demora.
     void Notar(float Demora);
+    // Corre para avisar os outros: só anda até o ponto (o diretor o empurra para a frente a cada quadro) e não luta.
+    void FugirPara(const FVector& Ponto);
+    void PararDeFugir() { bFugindo = false; }
+
+    UFUNCTION(BlueprintPure, Category = "Inimigo|Caminho vivo")
+    bool EstaFugindo() const { return bFugindo; }
+
     bool AtiraDeLonge() const { return Perfil.DistanciaMax > 0; }
 
     UFUNCTION(BlueprintPure, Category = "Inimigo|Caminho vivo")
@@ -300,6 +307,9 @@ private:
     FVector LugarDoQueFaz = FVector::ZeroVector;
     float TempoFazendo = 0.f;
     float SentidoDaRonda = 1.f;
+    bool bFugindo = false;
+    FVector PontoDaFuga = FVector::ZeroVector;
+    float SustoQueFalta = 0.f;
 
     UFUNCTION()
     void QuandoMorrer(AActor* Origem);

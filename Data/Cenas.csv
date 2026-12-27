@@ -2,10 +2,15 @@ Id,Fase,Momento,Final,Titulo,Distancia
 0.1,0,comeco,,Festival das Lanternas,
 0.2,0,fim,,Os sinos param,
 1.1,1,comeco,,A invasão,
+1.1b,1,andando,,As lanternas acesas,450
+1.1c,1,andando,,O toque errado,1950
+1.1d,1,andando,,Quem vai avisar,3310
+1.1e,1,andando,,A voz no salão,5450
 1.2,1,chefe,,O salão das pedras,
 1.3,1,fim,,A última pedra,
 2.1,2,andando,,A floresta corrompida,250
-2.1b,2,andando,,Os rastros,2250
+2.1c,2,andando,,As três trilhas,1900
+2.1b,2,andando,,Os rastros,2650
 2.2,2,andando,,O caminho curto,3500
 2.2b,2,andando,,A encosta,5450
 2.2c,2,andando,,Quem solta os troncos,6500

@@ -21,6 +21,10 @@ def com_tudo(quem):
     yield from esperar_mapa("L_Fase1_Patio")
     entrar_em_campo()
     e["ate"] = agora() + 400.0
+    # A cena de abertura prende o monge, e os guardas do Pátio viriam no meio dos poderes.
+    yield from ate(lambda: not quem_dirige().esta_na_historia(), 45.0)
+    for i in vivos():
+        i.destroy_actor()
     e["diretor"].set_editor_property("fase", 0)
     # O painel só lê os poderes quando o monge entra em campo, e entrou com a fase 1: sai e entra de novo.
     controle, monge_ = unreal.GameplayStatics.get_player_controller(mundo_do_jogo(), 0), e["long"]

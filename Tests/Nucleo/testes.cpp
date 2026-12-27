@@ -753,7 +753,7 @@ void Fase()
     const std::vector<FOnda> Ondas = LerOndas(LerArquivo("Data/Ondas.csv"), Erros);
     for (const std::string& E : Erros) std::printf("  erro de leitura: %s\n", E.c_str());
     CONFERIR(Erros.empty());
-    CONFERIR(Fases.size() == 7 && Ondas.size() == 23);
+    CONFERIR(Fases.size() == 7 && Ondas.size() == 24);
     // A prova do caminho contínuo (PC-99) não é uma fase da história: não aparece no "Escolher fase".
     CONFERIR(AcharFase(Fases, 20) && FasesParaEscolher(Fases, UltimaFase, {}).size() == static_cast<size_t>(UltimaFase));
     CONFERIR(AcharFase(Fases, FaseDaSobrevivencia) && OndasDaFase(Ondas, FaseDaSobrevivencia).empty());
@@ -771,11 +771,12 @@ void Fase()
         }
     }
 
-    // Fase 1: 4 ondas em ordem, a última com o Mestre Sombra.
+    // Uma fase de quatro ondas que trancam, a última com o Mestre Sombra: o Pátio como era até 27/12/2026.
     const FFase* Patio = AcharFase(Fases, 1);
     CONFERIR(Patio && Patio->Nome == "Pátio do Templo" && Patio->Comprimento == 9000.f && Patio->Mapa == "L_Fase1_Patio");
     if (!Patio) return;
-    const std::vector<FOnda> DoPatio = OndasDaFase(Ondas, 1);
+    const std::vector<FOnda> DoPatio = LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,1250,sombrax2,\nb,1,2,2875,sombrax3,\n"
+        "c,1,3,4625,sombrax2 garrax1 brutox1,\nd,1,4,6625,sombrax2,mestreSombra\n", Erros);
     CONFERIR(DoPatio.size() == 4);
     if (DoPatio.size() != 4) return;
     CONFERIR(DoPatio[0].Distancia < DoPatio[1].Distancia && DoPatio[3].Chefe == "mestreSombra");
@@ -863,22 +864,44 @@ void CaminhoVivo()
     const std::vector<FOnda> Mata = OndasDaFase(Ondas, 2);
     CONFERIR(Erros.empty() && Mata.size() == 8);
     if (Mata.size() != 8) return;
+    const std::vector<FOnda> Patio = OndasDaFase(Ondas, 1);
+    CONFERIR(Patio.size() == 5);
+    if (Patio.size() != 5) return;
     // As regras do desenho: nunca duas lutas seguidas do mesmo jeito, e a tela tranca no máximo duas vezes além do chefe.
-    int Trancas = 0;
-    for (size_t i = 0; i < Mata.size(); ++i)
+    for (const std::vector<FOnda>& Lutas : {Patio, Mata})
     {
-        CONFERIR(i == 0 || (Mata[i].Tipo != Mata[i - 1].Tipo || !Mata[i].Chefe.empty()));
-        CONFERIR(i == 0 || Mata[i].Distancia > Mata[i - 1].Distancia);
-        Trancas += Tranca(Mata[i]) && Mata[i].Chefe.empty() ? 1 : 0;
-        // Quem já estava ali tem lugar e o que fazer.
-        if (JaEstavamAli(Mata[i].Tipo))
-            CONFERIR(!Mata[i].Fazendo.empty() && Mata[i].Lugares.size() >= QuemNasce(Mata[i], 1).size());
+        int Trancas = 0;
+        for (size_t i = 0; i < Lutas.size(); ++i)
+        {
+            CONFERIR(i == 0 || (Lutas[i].Tipo != Lutas[i - 1].Tipo || !Lutas[i].Chefe.empty()));
+            CONFERIR(i == 0 || Lutas[i].Distancia > Lutas[i - 1].Distancia);
+            Trancas += Tranca(Lutas[i]) && Lutas[i].Chefe.empty() ? 1 : 0;
+            // Quem já estava ali tem lugar e o que fazer.
+            if (JaEstavamAli(Lutas[i].Tipo))
+                CONFERIR(!Lutas[i].Fazendo.empty() && Lutas[i].Lugares.size() >= QuemNasce(Lutas[i], 1).size());
+            // Trancou sem chefe: algo fecha o caminho à vista.
+            CONFERIR(!Tranca(Lutas[i]) || !Lutas[i].Chefe.empty() || !Lutas[i].Barreira.empty());
+        }
+        CONFERIR(Trancas <= 2 && Tranca(Lutas.back()) && FaseViva(Lutas));
     }
-    CONFERIR(Trancas <= 2 && Mata.back().Chefe == "graoPresa" && Tranca(Mata.back()));
+    CONFERIR(Mata.back().Chefe == "graoPresa" && Patio.back().Chefe == "mestreSombra");
+    // Quem foge para avisar é um só, com qualquer grupo; o aviso é para a luta seguinte.
+    CONFERIR(Patio[2].Tipo == ETipoDeLuta::Fuga && JaEstavamAli(ETipoDeLuta::Fuga) && !Tranca(Patio[2]));
+    CONFERIR(QuemNasce(Patio[2], 4) == std::vector<std::string>{"garra"});
+    CONFERIR(Patio[3].Tipo == ETipoDeLuta::ChefeMenor && Patio[3].Inimigos[0].first == "bruto" && !Patio[3].NomeDoChefe.empty());
+    // Calado a tempo, ele não volta: a luta seguinte tem um a menos do tipo dele, e só um.
+    const std::vector<std::string> Avisados = QuemNasce(Patio[3], 1);
+    const std::vector<std::string> SemAviso = SemQuemFoiCalado(Avisados, "garra");
+    CONFERIR(std::count(Avisados.begin(), Avisados.end(), std::string("garra")) == 1 && SemAviso.size() == Avisados.size() - 1);
+    CONFERIR(std::count(SemAviso.begin(), SemAviso.end(), std::string("garra")) == 0 && SemAviso[0] == "bruto");
+    CONFERIR(SemQuemFoiCalado({"garra", "garra"}, "garra").size() == 1 && SemQuemFoiCalado(Avisados, "lobo") == Avisados);
+    CONFERIR(SemQuemFoiCalado(Avisados, "") == Avisados);
+    // Some quando já não se vê; antes disso, ainda dá para derrubar.
+    CONFERIR(!FugiuDeVez(5000.f, 5000.f - LarguraDaArena * 0.5f) && FugiuDeVez(5000.f, 5000.f - DistanciaDaFuga - 1.f) && !FugiuDeVez(4000.f, 5000.f));
     // O chefe menor é um só, com qualquer grupo: quem vem a mais são os outros da luta.
     const std::vector<std::string> ComQuatro = QuemNasce(Mata[5], 4);
     CONFERIR(Mata[5].Tipo == ETipoDeLuta::ChefeMenor && std::count(ComQuatro.begin(), ComQuatro.end(), std::string("bruto")) == 1 && ComQuatro.size() == 6);
-    CONFERIR(FaseViva(Mata) && !FaseViva(OndasDaFase(Ondas, 1)));
+    CONFERIR(FaseViva(Mata) && FaseViva(OndasDaFase(Ondas, 3)) && !FaseViva(OndasDaFase(Ondas, 4)));
     // Tabela sem as colunas novas: a luta é o cerco de sempre.
     const std::vector<FOnda> Antiga = LerOndas("Name,Fase,Ordem,Distancia,Inimigos,Chefe\na,1,1,100,sombrax2,\n", Erros);
     CONFERIR(Antiga.size() == 1 && Antiga[0].Tipo == ETipoDeLuta::Cerco && Tranca(Antiga[0]) && Antiga[0].Lugares.empty());
@@ -1372,6 +1395,71 @@ void Camera()
     for (int i = 0; i < 300; ++i) Meio = SuavizarCamera(Meio, Alvo, 1.f / 60.f);
     PERTO(Meio.Eixo, 1000.f);
     PERTO(SuavizarCamera(Atual, Alvo, 0).Eixo, Atual.Eixo);
+
+    CasoAtual = "câmera de passeio";
+    // Andando sem luta: perto, baixa e quase por trás, olhando para onde o caminho vai.
+    Atual = FEnquadramento();
+    const FEnquadramento Passeio = EnquadrarGrupo({ { 1000, 0 } }, Livre, 9000, Atual, {}, 1.f);
+    PERTO(Passeio.Giro, GiroNoPasseio);
+    PERTO(Passeio.Distancia, DistanciaNoPasseio);
+    PERTO(Passeio.Inclinacao, InclinacaoNoPasseio);
+    PERTO(EnquadrarGrupo({ { 1000, 0 } }, Livre, 9000, Atual).Giro, 0.f);
+    // Na luta solta fica no meio do caminho; na arena trancada, nada muda.
+    const FEnquadramento Solta = EnquadrarGrupo({ { 1000, 0 } }, Livre, 9000, Atual, {}, PasseioNaLutaSolta);
+    CONFERIR(Solta.Giro > 0.f && Solta.Giro < Passeio.Giro && Solta.Distancia > Passeio.Distancia && Solta.Distancia < DistanciaMinimaDaCamera);
+    PERTO(EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual, {}, 1.f).Giro, 0.f);
+    PERTO(EnquadrarGrupo({ { 3000, 0 } }, Travado, 9000, Atual, {}, 1.f).Distancia, DistanciaMinimaNaArena);
+    // De um a quatro, juntos ou espalhados, em qualquer peso: todos de corpo inteiro na imagem, na largura e na altura.
+    const auto NaImagem = [](const FEnquadramento& E, const FNoChao& P)
+    {
+        const float G = E.Giro / 57.29578f, DeEixo = P.Eixo - E.Eixo, DeLado = P.Lado - E.Lado;
+        const float Fundo = E.Distancia + DeEixo * std::sin(G) - DeLado * std::cos(G);
+        return std::fabs(DeEixo * std::cos(G) + DeLado * std::sin(G)) + 60.f <= Fundo * MeiaLarguraPorDistancia && Fundo >= PertoDemais - 1.f;
+    };
+    for (const float Peso : { 0.f, PasseioNaLutaSolta, 0.8f, 1.f })
+    {
+        for (float Espalha = 0.f; Espalha <= SeparacaoMaxima; Espalha += 100.f)
+        {
+            for (const float DeLado : { -460.f, 0.f, 460.f })
+            {
+                const std::vector<FNoChao> Quatro = { { 2000, DeLado }, { 2000 + Espalha, -DeLado }, { 2000 + Espalha * 0.4f, 0 }, { 2000 + Espalha, DeLado } };
+                const FEnquadramento E = EnquadrarGrupo(Quatro, Livre, 9000, Atual, {}, Peso);
+                for (const FNoChao& P : Quatro) CONFERIR(NaImagem(E, P));
+            }
+        }
+    }
+    // Quanto mais espalhados, mais de lado; no limite do grupo, a câmera é a de sempre.
+    const FEnquadramento Junto = EnquadrarGrupo({ { 1000, 0 }, { 1300, 60 } }, Livre, 9000, Atual, {}, 1.f);
+    const FEnquadramento Aberto = EnquadrarGrupo({ { 1000, 0 }, { 1800, 60 } }, Livre, 9000, Atual, {}, 1.f);
+    CONFERIR(Junto.Giro > Aberto.Giro && Junto.Distancia < Aberto.Distancia);
+    PERTO(EnquadrarGrupo({ { 1000, 0 }, { 1000 + SeparacaoMaxima, 0 } }, Livre, 9000, Atual, {}, 1.f).Giro, 0.f);
+    // O trecho do mapa não soma com o passeio: vale o que vira mais.
+    FTrechoDaCamera Vista; Vista.Inicio = 0; Vista.Fim = 5000; Vista.GiroExtra = 35;
+    PERTO(AplicarTrechos(Passeio, { Vista }).Giro, GiroNoPasseio);
+    // O peso: a luta abre a câmera em menos de um segundo; vencida, ela espera um pouco e volta devagar.
+    float Peso = 1.f, Espera = 0.f;
+    AvancarPasseio(Peso, Espera, PasseioNaLutaSolta, 0.1f);
+    CONFERIR(Peso < 1.f && Peso > PasseioNaLutaSolta);
+    for (int i = 0; i < 9; ++i) AvancarPasseio(Peso, Espera, PasseioNaLutaSolta, 0.1f);
+    PERTO(Peso, PasseioNaLutaSolta);
+    AvancarPasseio(Peso, Espera, 1.f, 0.5f);
+    PERTO(Peso, PasseioNaLutaSolta);
+    for (int i = 0; i < 40; ++i) AvancarPasseio(Peso, Espera, 1.f, 0.1f);
+    PERTO(Peso, 1.f);
+
+    CasoAtual = "passagem de uma fase para a outra";
+    // A passagem só acaba com o último do grupo lá, e sem briga: ninguém fica para trás quando a fase troca.
+    PERTO(AvancoNaPassagem(6800, 0), 6800.f);
+    PERTO(AvancoNaPassagem(6800, 2), 0.f);
+    // A câmera não pula quando outro diretor assume: o mesmo rumo, a mesma inclinação e a mesma distância no mundo.
+    FEnquadramento Velho; Velho.Eixo = 6900; Velho.Lado = 40; Velho.Distancia = 700; Velho.Inclinacao = 4; Velho.Giro = 50;
+    const FEnquadramento Herdado = PassarEnquadramento(Velho, { 120, 35 }, -90.f, 0.f, -14.f, -20.f);
+    PERTO(Herdado.Eixo, 120.f);
+    PERTO(Herdado.Lado, 35.f);
+    PERTO(Herdado.Distancia, 700.f);
+    PERTO(-20.f + Herdado.Inclinacao, -14.f + Velho.Inclinacao);
+    PERTO(Herdado.Giro, -40.f);
+    PERTO(PassarEnquadramento(Velho, { 0, 0 }, 170.f, -170.f, 0.f, 0.f).Giro, 30.f);     // pelo lado curto da volta
 
     CasoAtual = "câmera da finalização";
     // Sozinho: chega perto, na altura dos olhos, e gira o mínimo para ver os dois de lado.
@@ -3112,7 +3200,7 @@ void CenasDaHistoria()
     const std::vector<FCenaDaHistoria> Cenas = LerCenas(LerArquivo("Data/Cenas.csv"), Erros);
     const std::vector<FFala> Falas = LerFalas(LerArquivo("Data/Falas.csv"), Cenas, Erros);
     CONFERIR(Erros.empty());
-    CONFERIR(Cenas.size() == 21);
+    CONFERIR(Cenas.size() == 26);
     // Toda cena tem fala, e toda fala cabe numa legenda de duas linhas.
     for (const FCenaDaHistoria& C : Cenas) CONFERIR(!ComecarCenaDaHistoria(Falas, C.Id).Falas.empty());
     for (const FFala& F : Falas) CONFERIR(F.Texto.size() < 110);
@@ -3122,7 +3210,7 @@ void CenasDaHistoria()
     // O Bambuzal conta a história andando: nada para a luta até a boca da caverna, e cada conversa tem o seu lugar.
     CONFERIR(CenasDoMomento(Cenas, 2, EMomentoDaCena::Comeco, EFinalDaCena::Qualquer).empty());
     CONFERIR(ConversaDaqui(Cenas, 2, 10.f, {}).empty());
-    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {}) == "2.1" && ConversaDaqui(Cenas, 1, 9000.f, {}).empty());
+    CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {}) == "2.1" && ConversaDaqui(Cenas, 1, 9000.f, {}) == "1.1e" && ConversaDaqui(Cenas, 3, 9000.f, {}).empty());
     CONFERIR(ConversaDaqui(Cenas, 2, 400.f, {"2.1"}).empty());
     // Quem passou correndo por duas ouve só a de mais adiante: a de trás já não é daqui.
     CONFERIR(ConversaDaqui(Cenas, 2, 9000.f, {}) == "2.3" && ConversaDaqui(Cenas, 2, 9000.f, {"2.3"}).empty());

@@ -4,6 +4,8 @@
 # em Y. As ondas trancam em 1250, 2875, 4625 e 6625 (24 m de arena); a fase acaba em 8800, no terraço.
 import random
 
+from fundo_em_volta import cercar
+
 sorte = random.Random(8)
 BEIRA = 480     # a luta vai daqui a -daqui em Y: paredes invisíveis seguram os corpos (a estrela e as partes passam)
 PECAS, BLOCOS, LUZES, FOGOS = [], [], [], []
@@ -120,10 +122,9 @@ for x, y, z, e in ((2400, -1180, -90, 1.9), (2440, -1720, -110, 2.4), (2420, -23
 # horizonte: o que se vê atrás da balaustrada é o vale, e por isso as serras de perto ficam lá embaixo. `topo` é a altura da
 # beira de cima do cartão; a pintura mede `repete` por um quarto disso, e se repete para os lados.
 LUA = dict(onde=(4700, 0, 5900), raio=1950)           # baixa e enorme, atrás do sino (no cartão da noite)
-FUNDO = [dict(nome="T_Noite", x=3300, y=-68900, topo=16600, largura=96000, repete=96000)]
-for n, (y, topo, largura, repete) in enumerate(((-58900, 7500, 84000, 70000), (-33900, 2200, 54000, 42000), (-18900, 400, 38000, 24000),
-                                                (-9900, 0, 27000, 14000), (-5400, -250, 21000, 8000))):
-    FUNDO.append(dict(nome="T_Serra_%d" % n, x=4500, y=y, topo=topo, largura=largura, repete=repete))
+# A câmera do passeio olha para a frente (PC-100): o fundo também fecha o lado +X. As duas camadas de perto passam além da descida.
+FUNDO = cercar((("T_Noite", -68900, 16600, 96000, 1), ("T_Serra_0", -58900, 7500, 70000, 2), ("T_Serra_1", -33900, 2200, 42000, 2),
+                ("T_Serra_2", -18900, 400, 24000, 2), ("T_Serra_3", -9900, 0, 14000, 4), ("T_Serra_4", -5400, -250, 8000, 5)), 4500, (0, 1))
 
 # ── 1. O portão da montanha, arrombado (0 a 23 m) ─────────────────────────────────────────────────────────
 PORTAO = 900

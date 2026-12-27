@@ -20,3 +20,9 @@ vento. A trilha errada dá num bando de lobos e devolve o grupo ao começo.
 
 ## Diário
 26/12/2026: passo 1 feito com o PC ocupado: `Nucleo/PDSNevoa.h`, com teste visto falhar. Os tempos são os do `PDSSinos.h`.
+27/12/2026: passo 2 escrito com o PC ocupado, sem compilar. O ator é o `PDSCaminhoDaNevoa`; as três bocas ficam a 23,5 m, entre os lobos que comem
+(14 m) e a guarda do riacho (30 m). Lugar mudado: o de antes (50 a 62 m) cairia dentro da corrida dos troncos. Duas falas novas (cena 2.1c) dão a
+pista. Teste em `Tools/testar-pc101-no-play.py`.
+27/12/2026, com a Unreal: compilado, montado e jogado. As quatro partes do teste passaram com 0 falhas na primeira vez: a trilha certa abre com
+prêmio, a errada devolve ao começo com dois lobos, o terceiro erro só devolve, o tempo abre sozinho e, com quatro, vale quem entra primeiro.
+Falta o vídeo de 45 s e a conferência com as opções de acessibilidade.

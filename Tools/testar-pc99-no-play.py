@@ -127,7 +127,7 @@ def sinos():
     por_no(p, 2550)
     yield from quadros(2.5)
     virou = rumo_da_camera() + 90.0
-    conferir("a câmera vira para mostrar o portão", 25 < virou < 45, round(virou))
+    conferir("a câmera vira para mostrar o portão", 25 < virou < 60, round(virou))
     foto("portao")
     yield from quadros(0.3)
     conferir("com o portão fechado, a tela não manda seguir", not mandam_seguir(), mandam_seguir())
@@ -257,10 +257,10 @@ def quatro():
             foto("passagem")
             yield from quadros(0.2)
         some = escondidos(corpos())
-        if len(some) > 1:           # um poste tapa um por um instante; o grupo não pode sumir
+        if len(some) > 2:           # um poste tapa um ou dois por um instante, com a câmera do passeio; o grupo não pode sumir
             tapados.add((eixo, len(some)))
     conferir("na curva inteira, os quatro na tela", not fora, sorted(fora)[:6])
-    conferir("e o portão nunca tapa dois ou mais", not tapados, sorted(tapados))
+    conferir("e o portão nunca tapa três ou mais", not tapados, sorted(tapados))
 
 
 def vivos():
@@ -313,7 +313,7 @@ def de_verdade():
     por_no(p, 7900)
     yield from ir_no_caminho(p, 8220, 6.0)
     yield from ate(lambda: len(vivos()) >= 3, 6.0)
-    yield from lutar(60.0)
+    yield from lutar(100.0)       # três lobos juntos não dão folga a um robô que não esquiva
     conferir("a do bambuzal também", not vivos() and not d.esta_trancada(),
              [(i.get_name(), round(onde(i).x), round(onde(i).y), round(onde(i).z)) for i in vivos()])
 

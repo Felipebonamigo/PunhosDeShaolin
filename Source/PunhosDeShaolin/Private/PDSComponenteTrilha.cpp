@@ -35,6 +35,21 @@ void UPDSComponenteTrilha::BeginPlay()
     }
 }
 
+void UPDSComponenteTrilha::Calar(bool bCalada)
+{
+    SetComponentTickEnabled(!bCalada);
+    if (bCalada)
+    {
+        for (UAudioComponent* Audio : Tocando)
+        {
+            if (Audio)
+            {
+                Audio->SetVolumeMultiplier(0.f);
+            }
+        }
+    }
+}
+
 void UPDSComponenteTrilha::EndPlay(const EEndPlayReason::Type Motivo)
 {
     for (UAudioComponent* Audio : Tocando)

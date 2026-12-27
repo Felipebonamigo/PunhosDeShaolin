@@ -20,6 +20,13 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Interface")
     TArray<TSubclassOf<UUserWidget>> Telas;
 
+    // Outra fase assumiu sem carregar mapa (PC-100): as telas nascem de novo, ligadas ao diretor dela.
+    void Refazer();
+
 protected:
     virtual void BeginPlay() override;
+
+private:
+    UPROPERTY()
+    TArray<TObjectPtr<UUserWidget>> Abertas;
 };

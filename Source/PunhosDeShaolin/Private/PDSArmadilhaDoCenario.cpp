@@ -129,10 +129,9 @@ bool APDSArmadilhaDoCenario::HoraDeRolar()
     }
     if (!Diretor.IsValid())
     {
-        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
         {
-            Diretor = *It;
-            break;
+            Diretor = It;
         }
     }
     const bool bHora = Diretor.IsValid() && (QuandoRola == EPDSQuandoRola::NaCorrida ? Diretor->EstaNaCorrida() : Diretor->GetChefeMenor() != nullptr);

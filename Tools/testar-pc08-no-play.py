@@ -10,8 +10,9 @@ exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
 MAPA = "/Game/PunhosDeShaolin/Mapas/L_Fase1_Patio"
 ACOES["Pausar"] = unreal.load_asset(ENTRADA + "IA_Pausar")
 ALTURA = 95     # o meio do corpo do monge acima do chão, com folga
-# (onde tranca, quem vem), de Data/Ondas.csv com um jogador.
-ONDAS = [(1250, ["sombra"] * 2), (2875, ["sombra"] * 3), (4625, ["bruto", "garra", "sombra", "sombra"]), (6625, ["mestresombra", "sombra", "sombra"])]
+# (onde começa, se tranca, quem luta), de Data/Ondas.csv com um jogador. A Garra que avisa cai antes de fugir, então a quarta luta vem sem ela.
+ONDAS = [(1300, False, ["sombra"] * 2), (2900, False, ["sombra"] * 3), (3900, False, ["garra"]), (4700, True, ["bruto", "sombra", "sombra"]),
+         (6625, True, ["mestresombra", "sombra", "sombra"])]
 
 
 def foto(nome):
@@ -20,7 +21,8 @@ def foto(nome):
 
 
 def vivos():
-    return [i for i in do_mundo(unreal.PDSInimigo) if combate(i).esta_vivo()]
+    # Um corpo que está saindo do mapa ainda aparece na lista, já sem o combate.
+    return [i for i in do_mundo(unreal.PDSInimigo) if combate(i) and combate(i).esta_vivo()]
 
 
 def tela(classe):
@@ -58,7 +60,7 @@ def comeco():
     conferir("o nome da fase aparece", str(t.get_editor_property("aviso").get_text()) == "PÁTIO DO TEMPLO", t.get_editor_property("aviso").get_text())
     painel = [t.get_editor_property("painel%d" % n).get_editor_property("faixa").get_visibility() for n in (1, 2, 3, 4)]
     conferir("só o painel do jogador 1", [v != unreal.SlateVisibility.COLLAPSED for v in painel] == [True, False, False, False], painel)
-    conferir("quatro ondas, três vidas", (d.get_total_de_ondas(), d.get_vidas(e["long"])) == (4, 3), (d.get_total_de_ondas(), d.get_vidas(e["long"])))
+    conferir("cinco lutas, três vidas", (d.get_total_de_ondas(), d.get_vidas(e["long"])) == (5, 3), (d.get_total_de_ondas(), d.get_vidas(e["long"])))
     conferir("nada trancado no começo", not d.esta_trancada(), d.esta_trancada())
     foto("portao")
     # A conta que põe todos na tela supõe esta largura vista (MeiaLarguraPorDistancia); a janela do Play não é 16:9.
@@ -93,33 +95,42 @@ def fundo():
     """A serra de malha sumia na névoa e o céu ficava chapado: agora é pintura, e o quadro nunca pode passar da beira dela."""
     cartoes = {str(a.get_actor_label()): a for a in unreal.GameplayStatics.get_all_actors_of_class(mundo_do_jogo(), unreal.StaticMeshActor)
                if str(a.get_actor_label()).startswith("Fundo_")}
-    conferir("os seis cartões do fundo", len(cartoes) == 6, sorted(cartoes))
+    conferir("os dezesseis cartões do fundo", len(cartoes) == 16, sorted(cartoes))       # com os que fecham os lados (Tools/fundo_em_volta.py)
     camera, passou = unreal.GameplayStatics.get_player_camera_manager(mundo_do_jogo(), 0), []
+
+    def pintado(de, raio):
+        """Se este raio bate em algum cartão: eles são planos de 1 m, no tamanho da escala."""
+        for a in cartoes.values():
+            t_ = a.get_actor_transform()
+            p, q = (unreal.MathLibrary.inverse_transform_location(t_, x) for x in (de, de + raio * 1000))
+            k = p.z / (p.z - q.z) if abs(p.z - q.z) > 1e-6 else -1
+            if k > 0 and abs(p.x + k * (q.x - p.x)) <= 50 and abs(p.y + k * (q.y - p.y)) <= 50:
+                return True
+        return False
     for x in (60, 900, 2500, 3500, 5900, 8700) if cartoes else ():
         levar(x)
         yield from quadros(2.5)
         foto("fundo_%d" % x)
         de, giro, meio = camera.get_camera_location(), camera.get_camera_rotation(), math.tan(math.radians(camera.get_fov_angle() / 2))
         frente, direita, cima = (getattr(unreal.MathLibrary, "get_%s_vector" % v)(giro) for v in ("forward", "right", "up"))
-        for lado in (-1, 1):
-            raio = frente + direita * (lado * meio) + cima * (meio * 9 / 16)
-            for nome, a in cartoes.items():
-                onde_, tamanho = a.get_actor_location(), a.get_actor_scale3d()
-                t = (onde_.y - de.y) / raio.y
-                if abs(de.x + t * raio.x - onde_.x) > 50 * tamanho.x or (nome == "Fundo_0" and de.z + t * raio.z > onde_.z + 50 * tamanho.y):
-                    passou.append((x, lado, nome))
-    conferir("o quadro não passa da beira da pintura", cartoes and not passou, passou)
+        for lado in (-1, 0, 1):
+            if not pintado(de, frente + direita * (lado * meio) + cima * (meio * 9 / 16)):
+                passou.append((x, lado))
+    conferir("no alto da tela, há sempre céu pintado", cartoes and not passou, passou)
 
 
 def beiras():
     """Ninguém sai do caminho: nem andando, nem jogado por cima da balaustrada (o Bruto caiu atrás dela no primeiro vídeo)."""
     long_ = e["long"]
+    yield from ate(lambda: not e["diretor"].esta_na_historia(), 45.0)       # a cena de abertura prende o monge
     for nome, sinal in (("do fundo", -1), ("da câmera", 1)):
         levar(700, 380 * sinal)
         yield from quadros(0.2)
         fim = agora() + 0.8
         while agora() < fim:
-            apertar("Mover", 0.0, -sinal)
+            # O analógico anda pela câmera, que no passeio olha para a frente (PC-100): aqui se quer o lado do caminho.
+            giro = math.radians(unreal.GameplayStatics.get_player_camera_manager(mundo_do_jogo(), 0).get_camera_rotation().yaw)
+            apertar("Mover", sinal * math.cos(giro), sinal * math.sin(giro))
             yield
         conferir("andando, para na beira %s" % nome, 380 < sinal * onde(long_).y < 460, round(onde(long_).y))
         levar(700, 380 * sinal)
@@ -175,56 +186,60 @@ def cantos(n, tranca):
             yield from quadros(1.5)     # a câmera assenta
             p = onde(e["long"])
             corpo = [unreal.GameplayStatics.project_world_to_screen(quem, unreal.Vector(p.x + dx, p.y, p.z + dz), False) for dx in (-45, 45) for dz in (-90, 90)]
-            conferir("onda %d: inteiro na tela no canto (%d, %d)" % (n + 1, x - tranca, y),
+            conferir("luta %d: inteiro na tela no canto (%d, %d)" % (n + 1, x - tranca, y),
                      all(c and 0 <= c.x <= largura and 0 <= c.y <= altura for c in corpo),
                      ("em (%d, %d)" % (p.x - tranca, p.y), [(round(c.x), round(c.y)) for c in corpo if c], "de %dx%d" % (largura, altura)))
 
 
+def quem_e_ele(i):
+    return str(i.get_editor_property("id_do_lutador")).lower()
+
+
+def acordados():
+    return [i for i in vivos() if not i.esta_distraido()]
+
+
 def ondas():
+    """As cinco lutas do Pátio, cada uma do seu jeito (PC-100): duas trancam a tela, e nas outras se passa andando."""
     d, t = e["diretor"], tela(unreal.PDSTelaDaLuta)
-    for n, (tranca, quem) in enumerate(ONDAS):
-        levar(tranca - 60)
+    for n, (onde_e, tranca, quem) in enumerate(ONDAS):
+        luta = "luta %d" % (n + 1)
+        levar(onde_e - 900)
         yield from quadros(0.4)
-        conferir("onda %d: antes do ponto, livre" % (n + 1), not d.esta_trancada(), d.esta_trancada())
-        levar(tranca + 10)
-        yield from ate(d.esta_trancada, 1.0)
-        conferir("onda %d: tranca" % (n + 1), d.esta_trancada(), d.esta_trancada())
-        conferir("onda %d: aviso na tela" % (n + 1), str(t.get_editor_property("aviso").get_text()) == "ONDA %d/4" % (n + 1), t.get_editor_property("aviso").get_text())
-        vieram, fim, lados = set(), agora() + 20.0, set()
-        # Entram aos poucos: cada um que chega dorme, e os lados por onde vieram ficam anotados.
-        while agora() < fim and len(vieram) < len(quem):
-            for i in vivos():
-                if i not in vieram:
-                    vieram.add(i)
-                    lados.add(onde(i).x > tranca)
-                    conferir("onda %d: nasce em cima do chão" % (n + 1), -5 < onde(i).z - i.get_editor_property("capsule_component").get_scaled_capsule_half_height() < 40,     # 30 é o segundo degrau da escadaria
-                              round(onde(i).z))
-                    conferir("onda %d: nasce longe das beiras" % (n + 1), abs(onde(i).y) < 440, round(onde(i).y))
-            yield
-        ids = sorted(str(i.get_editor_property("id_do_lutador")).lower() for i in vieram)
-        conferir("onda %d: vem quem a tabela diz" % (n + 1), ids == sorted(quem), ids)
-        # Na 1ª, atrás é a parede do começo: todos vêm da frente.
-        conferir("onda %d: entra pelo lado certo" % (n + 1), lados == ({True} if n == 0 else {True, False}), sorted(lados))
-        yield from quadros(1.5)
-        foto("onda%d" % (n + 1))
+        conferir("%s: antes do ponto, livre" % luta, not d.esta_trancada() and d.get_onda() == n, (d.esta_trancada(), d.get_onda()))
+        # Longe do posto dos guardas; e a Garra que avisa só vê quem está na frente dela.
+        levar(*{0: (onde_e + 10, 330), 2: (onde_e - 450, -60)}.get(n, (onde_e + 10, 0)))
+        yield from ate(lambda: len(acordados()) >= len(quem), 20.0)
+        if tranca:      # quem nasce fora da arena entra antes de dormir: lá fora o Long não o alcança
+            yield from ate(lambda: all(abs(onde(i).x - onde_e) < 1000 for i in acordados()), 8.0)
         dormir()
-        yield
-        # Pela faixa mais vazia: quem dorme no meio do caminho pararia o Long antes da beira.
-        levar(tranca + 1500, max(range(-380, 381, 20), key=lambda y: min(abs(onde(i).y - y) for i in vivos())))
-        yield from quadros(0.5)
-        # A beira fica a 1200; quem está parado nela é empurrado uns centímetros por quem encosta.
-        conferir("onda %d: a arena segura o Long" % (n + 1), onde(e["long"]).x < tranca + 1215, round(onde(e["long"]).x))
-        if n in (0, 3):
-            yield from cantos(n, tranca)
-        restam = sorted(vieram, key=lambda i: str(i.get_editor_property("id_do_lutador")).lower() == "mestresombra")
+        yield from ate(lambda: d.esta_trancada() == tranca, 1.0)
+        conferir("%s: %s" % (luta, "tranca" if tranca else "não tranca"), d.esta_trancada() == tranca, d.esta_trancada())
+        vieram = acordados()
+        conferir("%s: vem quem a tabela diz" % luta, sorted(map(quem_e_ele, vieram)) == sorted(quem), sorted(map(quem_e_ele, vieram)))
+        yield from quadros(2.5)     # quem cai do telhado chega ao chão
+        conferir("%s: todos no chão e longe das beiras" % luta, all(-5 < onde(i).z - i.get_editor_property("capsule_component").get_scaled_capsule_half_height() < 40
+                 and abs(onde(i).y) < 440 for i in vieram), [(round(onde(i).y), round(onde(i).z)) for i in vieram])
+        foto("onda%d" % (n + 1))
+        if tranca:
+            # Pela faixa mais vazia: quem dorme no meio do caminho pararia o Long antes da beira.
+            levar(onde_e + 1500, max(range(-380, 381, 20), key=lambda y: min(abs(onde(i).y - y) for i in vieram)))
+            yield from quadros(0.5)
+            # A beira fica a 1200; quem está parado nela é empurrado uns centímetros por quem encosta.
+            conferir("%s: a arena segura o Long" % luta, onde(e["long"]).x < onde_e + 1215, round(onde(e["long"]).x))
+        if n == 4:
+            yield from cantos(n, onde_e)
+        restam = sorted(vieram, key=lambda i: quem_e_ele(i) in ("mestresombra", "bruto"))
         for k, i in enumerate(restam):
-            conferir("onda %d: segue trancada com %d de pé" % (n + 1, len(restam) - k), d.esta_trancada(), d.esta_trancada())
+            if tranca:
+                conferir("%s: segue trancada com %d de pé" % (luta, len(restam) - k), d.esta_trancada(), d.esta_trancada())
             yield from derrubar(i)
-        yield from ate(lambda: not d.esta_trancada(), 10.0)
-        conferir("onda %d: abre quando cai o último" % (n + 1), not d.esta_trancada() and not vivos(), (d.esta_trancada(), len(vivos())))
-        yield from quadros(0.3)
-        siga = t.get_editor_property("siga").get_visibility() != unreal.SlateVisibility.COLLAPSED
-        conferir("onda %d: aparece o SIGA" % (n + 1), siga, siga)
+        yield from ate(lambda: not d.esta_trancada() and d.get_onda() > n, 10.0)
+        conferir("%s: acaba quando cai o último" % luta, not d.esta_trancada() and not acordados(), (d.esta_trancada(), len(acordados())))
+        if tranca:
+            yield from quadros(0.3)
+            siga = t.get_editor_property("siga").get_visibility() != unreal.SlateVisibility.COLLAPSED
+            conferir("%s: aparece o SIGA" % luta, siga, siga)
         if n == 0:
             yield from itens()
 
@@ -281,7 +296,7 @@ def pausa():
 
 def cair_e_voltar():
     d, long_ = e["diretor"], e["long"]
-    levar(800)      # antes do primeiro ponto que tranca
+    levar(400)      # longe dos guardas da primeira luta
     yield from quadros(0.3)
     for restam in (2, 1):
         yield from morrer()
@@ -358,7 +373,7 @@ def tudo():
 def achar_atores():
     mundo = mundo_do_jogo()
     long_ = unreal.GameplayStatics.get_all_actors_of_class(mundo, unreal.PDSLutador)
-    diretor = unreal.GameplayStatics.get_all_actors_of_class(mundo, unreal.PDSDiretorDaFase)
+    diretor = [d for d in unreal.GameplayStatics.get_all_actors_of_class(mundo, unreal.PDSDiretorDaFase) if not d.esta_dormindo()]     # o da passagem dorme
     if (len(long_), len(diretor)) != (1, 1):
         raise RuntimeError("esperava 1 Long e 1 diretor no Play; achei %d e %d" % (len(long_), len(diretor)))
     e["long"], e["diretor"], e["sombras"] = long_[0], diretor[0], []

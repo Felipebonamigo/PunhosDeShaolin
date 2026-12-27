@@ -324,16 +324,16 @@ def abrir_caminho(x):
     d = do_mundo(unreal.PDSDiretorDaFase)[0]
     fundo = do_mundo(unreal.WorldSettings)[0].get_editor_property("kill_z") - 500.0
     log("o fundo do mundo: %.0f" % fundo)
-    for tranca in (1250, 2875):
-        if x > tranca + 1100:
-            levar(tranca + 10)
+    for luta, onde_e in enumerate((1300, 2900, 3900, 4700)):
+        if x > onde_e + 1100:
+            levar(onde_e + 10)
             yield from quadros(0.5)
             fim = agora() + 25.0
-            while d.esta_trancada() and agora() < fim:
+            while d.get_onda() <= luta and agora() < fim:
                 for i in vivos():
                     i.teleport(unreal.Vector(onde(i).x, 0, fundo), unreal.Rotator(0, 0, 0))
                 yield from quadros(0.2)
-            conferir("no Pátio: a onda de %d acaba" % tranca, not d.esta_trancada(), len(vivos()))
+            conferir("no Pátio: a luta %d acaba" % (luta + 1), d.get_onda() > luta and not d.esta_trancada(), (d.get_onda(), len(vivos())))
     levar(x)
     yield from quadros(1.0)
 

@@ -148,8 +148,8 @@ da fatia vertical, depois o de menor número.
 | 97 | [PC-97](PC-97-habilidades-do-long.md) | as seis habilidades do Long | PC-96, PC-14 | 12 h | 344 h 15 | a fazer |
 | 98 | [PC-98](PC-98-habilidades-do-shen.md) | as seis habilidades do Shen | PC-96, PC-14 | 12 h | 356 h 15 | a fazer |
 | 99 | [PC-99](PC-99-caminho-continuo.md) | a prova do caminho contínuo, com o puzzle dos sinos | PC-08, PC-10, PC-16 | 6 h | 362 h 15 | aprovado (falta o executável) |
-| 100 | [PC-100](PC-100-emendar-as-fases.md) | do Pátio ao Bambuzal sem tela de carregamento | PC-83, PC-99 | 8 h | 370 h 15 | a fazer |
-| 101 | [PC-101](PC-101-caminho-da-nevoa.md) | o puzzle do Bambuzal, o caminho da névoa | PC-83, PC-99 | 5 h | 375 h 15 | a fazer |
+| 100 | [PC-100](PC-100-emendar-as-fases.md) | do Pátio ao Bambuzal sem tela de carregamento | PC-83, PC-99 | 8 h | 370 h 15 | feito, à espera do Felipe (vídeos de 27/12; falta medir no executável) |
+| 101 | [PC-101](PC-101-caminho-da-nevoa.md) | o puzzle do Bambuzal, o caminho da névoa | PC-83, PC-99 | 5 h | 375 h 15 | jogado e testado (falta o vídeo) |
 | 102 | [PC-102](PC-102-lian.md) | Lian, água e gelo | PC-83, PC-84, PC-85, PC-97, PC-98 | 24 h | 399 h 15 | a fazer |
 | 103 | [PC-103](PC-103-vila-do-rio-parado.md) | a Vila do Rio Parado | PC-100, PC-102 | 30 h | 429 h 15 | a fazer |
 | 104 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | finalizar usando o cenário | PC-12, PC-16 | 3 h | 432 h 15 | feito, à espera do Felipe |

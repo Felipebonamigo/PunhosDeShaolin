@@ -312,6 +312,8 @@ def bando():
         yield from quadros(0.5)
     monges = [m for m in map(corpo, range(4)) if m]
     conferir("quatro monges", len(monges) == 4, len(monges))
+    for i in vivos():       # os guardas do Pátio já estão ali
+        i.destroy_actor()
     levar(X)
     for n, m in enumerate(monges):
         m.teleport(unreal.Vector(X - 60 + 40 * n, -165 + 110 * n, ALTURA), unreal.Rotator(0, 0, 0))

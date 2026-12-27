@@ -82,3 +82,5 @@ PC-100. Onde este cartão fala em linha reta, vale a curva.
 limites do diretor), `Tools/blender/modelar-cisterna.py` (a caverna e 11 peças, em `Art/Cisterna/`) e `Tools/blender/ver-cisterna.py` (as fotos
 pela câmera do jogo). O ritmo é o do `docs/caminho-vivo.md`, e não mais o das cinco ondas. Falta: as lutas novas na `Data/Ondas.csv`, o
 `montar-pc84.py`, os inimigos no lugar, a água que sobe e desce e a arena que encolhe com o Gigante.
+27/12/2026, com o PC ocupado: as cinco lutas novas na `Data/Ondas.csv` (túmulo 17 m, beira do abismo 28 m, lodo 53,5 m, correntes 67 m e o Gigante
+94 m), com teste no núcleo. Os lugares na planta ainda não foram vistos no jogo. As grades são a barreira `grades`, sem Blueprint por ora.

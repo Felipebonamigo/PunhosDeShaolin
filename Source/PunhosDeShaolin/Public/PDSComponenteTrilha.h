@@ -40,6 +40,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Trilha")
     void TocarVitoria() { bVitoria = true; }
 
+    // A fase que dorme não toca (as camadas ficam mudas, no compasso); a que acorda sobe com a luta.
+    void Calar(bool bCalada);
+
     UFUNCTION(BlueprintPure, Category = "Trilha")
     float GetVolumeDaCamada(int32 Camada) const;
 

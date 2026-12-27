@@ -132,7 +132,7 @@ bool APDSModoDeLuta::EntrarNaLutaCom(int32 Jogador, bool bNoControleDoUm)
         return false;
     }
     // O fim de jogo já fechou: ninguém entra numa fase que acabou (a tela de fim espera a volta ao menu).
-    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
     {
         if (It->JogoEncerrado())
         {
@@ -145,7 +145,7 @@ bool APDSModoDeLuta::EntrarNaLutaCom(int32 Jogador, bool bNoControleDoUm)
         return false;
     }
     // Com "CONTINUAR?" aberto, o Start de quem chega também é um Start: todos voltam (bíblia, seção 40).
-    for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+    if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
     {
         if (It->EstaNoContinuar())
         {
@@ -281,7 +281,7 @@ void APDSModoDeLuta::ApertouPausa(int32 Jogador)
     // Start de quem apertou junto não pausa (dois jogadores apertando ao mesmo tempo).
     if (!Pausa.Pausado)
     {
-        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
         {
             if (It->EstaNoContinuar())
             {
@@ -414,7 +414,7 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
         AplicarPausa();
         // Recomeçando no meio do "CONTINUAR?" ou da arena: como no menu, o fim de jogo vale antes (recorde e placar).
         // As iniciais de um recorde feito agora ficam com as últimas usadas (não há tela para escrevê-las).
-        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
         {
             It->SairDaPartida();
         }
@@ -437,7 +437,7 @@ void APDSModoDeLuta::Executar(PDS::Regras::EAcaoDaPausa Acao)
         PDS::Regras::Despausar(Pausa);
         AplicarPausa();
         // Saindo no meio do "CONTINUAR?" ou da arena: o fim de jogo vale agora, com recorde e placar.
-        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
         {
             It->SairDaPartida();
         }
@@ -579,12 +579,11 @@ UCameraComponent* APDSModoDeLuta::CameraDaFase() const
 
 bool APDSModoDeLuta::PodeAbrirModoFoto() const
 {
-    TActorIterator<APDSDiretorDaFase> It(GetWorld());
-    if (!It)
+    const APDSDiretorDaFase* Diretor = APDSDiretorDaFase::Acordado(this);
+    if (!Diretor)
     {
         return false;
     }
-    const APDSDiretorDaFase* Diretor = *It;
     const APlayerController* Primeiro = UGameplayStatics::GetPlayerController(this, 0);
     return Diretor->bCameraDoGrupo && Diretor->Camera && Primeiro && Primeiro->GetViewTarget() == Diretor
         && !Diretor->EstaComALutaParada() && !Diretor->JogoEncerrado();
@@ -603,7 +602,7 @@ void APDSModoDeLuta::SoltarCameraDaFoto()
         UE_LOG(LogPunhos, Warning, TEXT("Modo foto: a tela não está olhando pela câmera do grupo com a luta andando."));
         return;
     }
-    DiretorDaFoto = *TActorIterator<APDSDiretorDaFase>(GetWorld());
+    DiretorDaFoto = APDSDiretorDaFase::Acordado(this);
     UCameraComponent* Camera = CameraDaFase();
     if (!Camera)
     {

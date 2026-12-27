@@ -44,6 +44,7 @@ using namespace PDS::Regras;
 namespace
 {
 constexpr float TremorDoGrito = 1.4f;
+constexpr float SustoDeQuemFoge = 0.6f;       // s parado, olhando o grupo, antes de correr
 constexpr float AlcanceDoPosto = 420.f;        // cm: mais perto que isso, o atirador da passagem larga o posto
 
 FDificuldade DificuldadeDaPartida(const UObject* Contexto)
@@ -1104,6 +1105,17 @@ void APDSInimigo::Tick(float DeltaSeconds)
         ViverDistraido(DeltaSeconds);
         return;
     }
+    if (bFugindo)
+    {
+        // O susto é a chance de alcançá-lo: depois dele, só um golpe que chega longe.
+        SustoQueFalta -= DeltaSeconds;
+        if (SustoQueFalta <= 0.f && Combate->GetEstado() == EPDSEstado::Livre)
+        {
+            GetCharacterMovement()->bOrientRotationToMovement = true;
+            AndarAte(PontoDaFuga, 1.f);
+        }
+        return;
+    }
     // Golpeando: o soco só emenda na recuperação de um golpe que acertou (regra do núcleo); fora disso não faz nada.
     if (bEmendaSequencia && Combate->GetEstado() == EPDSEstado::Atacando)
     {
@@ -1167,6 +1179,16 @@ void APDSInimigo::Notar(float Demora)
     {
         StopAnimMontage(MontagemDoQueFaz);
     }
+}
+
+void APDSInimigo::FugirPara(const FVector& Ponto)
+{
+    if (!bFugindo)
+    {
+        bFugindo = true;
+        SustoQueFalta = SustoDeQuemFoge;
+    }
+    PontoDaFuga = Ponto;
 }
 
 void APDSInimigo::ViverDistraido(float DeltaSeconds)

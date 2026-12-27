@@ -37,6 +37,7 @@ enum class ETipoDeLuta
     Emboscada,      // saltam em volta do grupo
     Correndo,       // vêm atrás enquanto se foge de algo
     ChefeMenor,     // o primeiro da lista é um inimigo forte, com nome
+    Fuga,           // um só, que vê o grupo e corre para avisar a luta seguinte
 };
 
 struct FLugarDaLuta
@@ -76,6 +77,9 @@ std::vector<FOnda> OndasDaFase(const std::vector<FOnda>& Ondas, int Fase);
 // da onda, ou Sombra numa onda só de chefe.
 constexpr int MaximoDeJogadores = 4;
 std::vector<std::string> QuemNasce(const FOnda& Onda, int Jogadores);
+
+// Quem ia avisar foi derrubado antes de escapar (`Calado`, o tipo dele): a luta seguinte vem com um a menos desse tipo.
+std::vector<std::string> SemQuemFoiCalado(std::vector<std::string> Lista, const std::string& Calado);
 
 // Onde entra, de lado: o lugar sorteado ou, com alguém ali, o livre mais perto dele. Ocupados: quem já está em campo,
 // relativo ao ponto de entrada (X ao longo do caminho; Y é o lado). Sem lugar livre, fica o sorteado.
@@ -125,6 +129,9 @@ int QuemPorNoLugar(FEstadoDaFase& Estado, const std::vector<FOnda>& OndasDaFase,
 bool NotaOMonge(float Distancia, float Frente);
 // O grupo passou e ele ficou longe para trás: larga a perseguição.
 bool DesisteDoGrupo(float EixoDele, float EixoDoUltimoMonge);
+// Quem corre para avisar já saiu da tela, à frente do grupo.
+constexpr float DistanciaDaFuga = 1700.f;       // cm
+bool FugiuDeVez(float EixoDele, float AvancoDoGrupo);
 // O trecho da corrida, da largada até a luta seguinte começar (o que persegue o grupo só corre aqui).
 bool NaCorrida(const FEstadoDaFase& Estado, const std::vector<FOnda>& OndasDaFase, float Avanco);
 // Vezes a vida da tabela do primeiro da lista, no chefe menor.

@@ -36,6 +36,7 @@ class APDSBarreira;
 enum class EPDSQuandoCai : uint8;
 class APDSItem;
 class APDSLutador;
+class ULevelStreamingDynamic;
 class UPDSComponenteTrilha;
 class UArrowComponent;
 class UCameraComponent;
@@ -118,6 +119,24 @@ public:
     // Linha de Data/Fases.csv (0 = sala de treino, sem ondas).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
     int32 Fase = 1;
+
+    // ── O caminho contínuo (PC-100) ─────────────────────────────────────────────────────
+    // O mapa que entra em segundo plano assim que esta fase começa (já se vê adiante), e onde fica o zero dele, contado do zero
+    // deste mapa.
+    // Vazio, ou com defeito: a próxima fase abre como sempre, com a tela de carregamento.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Caminho contínuo")
+    TSoftObjectPtr<UWorld> LugarSeguinte;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Caminho contínuo")
+    FTransform OndeFicaOLugar;
+
+    // Este diretor cuida só do caminho até a fase dele (a descida com os sinos): sem ondas, sem medalha. Quando o último do
+    // grupo chega ao fim, o diretor da fase de verdade assume.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Caminho contínuo")
+    bool bPassagem = false;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase|Caminho contínuo", meta = (EditCondition = "bPassagem"))
+    float ComprimentoDaPassagem = 0.f;
 
     // Blueprint de cada lutador da tabela (sombra → BP_Sombra). Tipo sem Blueprint nasce como APDSInimigo puro.
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fase")
@@ -420,6 +439,24 @@ public:
     UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
     bool EhFaseViva() const { return bFaseViva; }
 
+    // cm do monge mais adiantado, do início da fase.
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    float GetAvancoDoGrupo() const { return AvancoDoGrupo; }
+
+    // O diretor que manda na luta agora. Todos perguntam por aqui: com duas fases no mundo (PC-100), só um está acordado.
+    static APDSDiretorDaFase* Acordado(const UObject* Contexto);
+
+    // O diretor de uma fase que entrou no mundo com outra ainda em jogo nasce dormindo: não lê, não ouve e não anda.
+    UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
+    bool EstaDormindo() const { return bDormindo; }
+
+    // A passagem de uma fase para a outra sem carregar mapa: o antigo Dorme e o novo Acorda, com o estado limpo.
+    void Dormir();
+    void Acordar();
+
+    // O diretor que dorme à espera desta fase (a passagem antes da fase de verdade), já com o mapa à vista. Nulo se não há.
+    static APDSDiretorDaFase* QuemEspera(const UObject* Contexto, int32 DaFase, bool bSoAFase);
+
     UFUNCTION(BlueprintPure, Category = "Fase|Caminho vivo")
     bool EstaNaCorrida() const;
 
@@ -451,6 +488,9 @@ private:
     float EixoDoUltimo = 0.f;
     TWeakObjectPtr<APDSInimigo> ChefeMenor;
     double HoraDaUltimaMorte = -1000.0;
+    // O tipo de quem ia avisar a luta seguinte e não conseguiu.
+    std::string Calado;
+    bool EhDaFuga(const APDSInimigo* Inimigo) const;
     void PorNoLugar(int32 Indice, int32 Jogadores);
     // Quem vê quem, quem avisa o vizinho e quem ficou longe demais. Devolve se alguém da luta atual já viu o grupo.
     bool CuidarDosQueJaEstavamAli(const TArray<APDSLutador*>& Jogadores);
@@ -614,6 +654,23 @@ private:
     std::vector<PDS::Regras::FTrechoDaCamera> TrechosDaCamera;
     void LerTrechosDaCamera();
     bool bCameraPronta = false;
+    bool bDormindo = false;
+    bool bJaPassou = false;         // a fase dele acabou: não acorda de novo
+    void PassarPara(APDSDiretorDaFase& Novo);
+    void CarregarLugarSeguinte();
+    // Vencida a primeira luta desta fase, o que ficou para trás sai da memória (o cenário da fase vencida e a passagem).
+    void LimparOQuePassou();
+    bool bLimpouOQuePassou = false;
+    // A lua, o céu, a névoa, a imagem e os sons soltos do mapa deste diretor: só um mapa por vez os tem ligados.
+    void LigarAmbiente(bool bLigado) const;
+    UPROPERTY(Transient)
+    TObjectPtr<ULevelStreamingDynamic> LugarCarregando;
+    double ComecouAEsperarOLugar = -1.0;
+    // O que o BeginPlay fazia: ler as tabelas e o caminho e passar a ouvir a luta.
+    void Comecar();
+    // Quanto a câmera está perto e por trás (1 andando, 0 na arena).
+    float PesoDoPasseio = 1.f;
+    float FaltaDoPasseio = 0.f;     // s até ela voltar a chegar perto, depois da luta
     // A altura do chão do grupo (a média dos pés de quem está no chão, suavizada): o olhar da câmera sobe e desce com
     // a fase. Antes de alguém pisar, a altura do diretor.
     float ChaoDoGrupo = 0.f;

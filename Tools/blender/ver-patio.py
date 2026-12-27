@@ -1,7 +1,8 @@
 # PUNHOS DE SHAOLIN — mostra a planta do Pátio do Templo pela câmera do jogo, sem a Unreal: serve para acertar a
 # composição. As luzes e os materiais são aproximados; a imagem que vale é a da Unreal.
 # Uso, da raiz:  blender -b --factory-startup -t 4 -P Tools/blender/ver-patio.py -- <pasta> [x[a][/lado] ...]
-# Cada parada é o X do jogador em cm; com "a" no fim, a câmera é a da arena trancada.
+# Cada parada é o X do jogador em cm; com "a" no fim, a câmera é a da arena trancada; com "p", a do passeio (de perto e quase por trás:
+# Nucleo/PDSCamera.h), e com "q", a do passeio com quatro jogadores juntos.
 import importlib.util
 import math
 import os
@@ -76,7 +77,8 @@ for x, y, z, e in planta.FOGOS:
 for c in planta.FUNDO:   # os cartões pintados pelo Tools/gerar-fundo.py, acesos por si
     meio, baixo, vezes = c["largura"] / 2, c["topo"] - c["repete"] / 4, c["largura"] / c["repete"] / 2
     d = bpy.data.meshes.new(c["nome"])
-    d.from_pydata([no_blender(c["x"] + dx, c["y"], z) for dx, z in ((-meio, baixo), (meio, baixo), (meio, c["topo"]), (-meio, c["topo"]))], [], [(0, 1, 2, 3)])
+    vira = math.radians(c.get("giro", 0))
+    d.from_pydata([no_blender(c["x"] + dx * math.cos(vira), c["y"] + dx * math.sin(vira), z) for dx, z in ((-meio, baixo), (meio, baixo), (meio, c["topo"]), (-meio, c["topo"]))], [], [(0, 1, 2, 3)])
     uv = d.uv_layers.new()
     for canto, lugar in enumerate(((0.5 - vezes, 0), (0.5 + vezes, 0), (0.5 + vezes, 1), (0.5 - vezes, 1))):
         uv.data[canto].uv = lugar
@@ -113,6 +115,11 @@ cena.camera = cam
 bpy.ops.mesh.primitive_cylinder_add(radius=0.24, depth=1.8)   # quem luta, para dar a escala
 gente = bpy.context.object
 gente.data.materials.append(templo.material("Gente", (0.5, 0.5, 0.55), 0.0, 0.6))
+outros = []
+for dx, dy in ((-130, 150), (110, -170), (-60, -40)):
+    o = gente.copy()
+    cena.collection.objects.link(o)
+    outros.append((o, dx, dy))
 cena.view_settings.view_transform = "Standard"      # a pintura do fundo sai na cor dela
 cena.render.engine = "CYCLES"
 cena.cycles.device, cena.cycles.samples, cena.cycles.use_denoising = "CPU", 12, True
@@ -120,18 +127,22 @@ cena.render.threads_mode, cena.render.threads = "FIXED", 4
 cena.render.resolution_x, cena.render.resolution_y = 640, 360
 os.makedirs(PASTA, exist_ok=True)
 for parada in PARADAS:
-    arena, x = parada.endswith("a"), float(parada.rstrip("a"))
+    arena, passeio, x = parada.endswith("a"), parada[-1] in "pq", float(parada.rstrip("apq"))
     chao = planta.ALTO if x > 8430 else 0
     distancia, giro, olha = (1250, planta.INCLINACAO - 10, x) if arena else (900, planta.INCLINACAO, x + 200)
+    if passeio:
+        distancia, giro = 650, giro + 6
     if not arena:
         for inicio, fim, mais, sobe in planta.TRECHOS:
             if inicio <= olha <= fim:
                 distancia, giro = distancia + mais, giro + sobe
-    a = math.radians(giro)
+    a, vira = math.radians(min(-5.0, giro)), math.radians(55.0 if passeio else 0.0)
     alvo = no_blender(olha, 0, chao + 100)
-    cam.location = alvo + Vector((0, -math.cos(a), -math.sin(a))) * distancia * CM
+    cam.location = alvo + Vector((-math.cos(a) * math.sin(vira), -math.cos(a) * math.cos(vira), -math.sin(a))) * distancia * CM
     cam.rotation_euler = (alvo - cam.location).to_track_quat("-Z", "Y").to_euler()
     gente.location = no_blender(x, 0, chao + 90)
+    for o, dx, dy in outros:
+        o.location, o.hide_render = no_blender(x + dx, dy, chao + 90), not parada.endswith("q")
     cena.render.filepath = os.path.join(PASTA, "patio_%s.png" % parada)
     bpy.ops.render.render(write_still=True)
 print("[PATIO] %d peças, %d blocos, %d luzes" % (len(planta.PECAS), len(planta.BLOCOS), len(planta.LUZES)))

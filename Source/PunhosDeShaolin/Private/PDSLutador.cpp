@@ -153,8 +153,7 @@ void APDSLutador::PintarNaCorDoJogador()
 
 void APDSLutador::FellOutOfWorld(const UDamageType& TipoDoDano)
 {
-    TActorIterator<APDSDiretorDaFase> Diretor(GetWorld());
-    if (Diretor)
+    if (APDSDiretorDaFase* Diretor = APDSDiretorDaFase::Acordado(this))
     {
         Diretor->TrazerDeVolta(this);
         return;

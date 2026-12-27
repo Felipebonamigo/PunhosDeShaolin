@@ -5,8 +5,10 @@
 # Pode rodar de novo: refaz tudo por cima. Cria em Content/PunhosDeShaolin:
 #   Floresta/  o terreno, as folhas, o riacho, a árvore, o bambu caído, a tenda e as cores deles
 #   Mapas/     L_Fase2_Floresta
+import atexit
 import json
 import os
+import shutil
 
 import unreal
 
@@ -18,6 +20,14 @@ import planta_da_floresta as planta      # noqa: E402
 
 TEMPLO, ITENS, PATIO, FUNDO, FLORESTA, ARMADILHAS = ("/Game/PunhosDeShaolin/" + p for p in ("Templo", "Itens", "Patio", "Fundo", "Floresta", "Armadilhas"))
 MAPA = MAPAS + "/L_Fase2_Floresta"
+# Com a passagem apontando para ele, o mapa velho fica preso na memória e a Unreal não salva outro por cima. Ele sai do disco antes de
+# tudo, e volta se a montagem parar no meio.
+ARQUIVO = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()) + "PunhosDeShaolin/Mapas/L_Fase2_Floresta.umap"
+COPIA = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()) + "L_Fase2_Floresta_antes.umap"
+if os.path.exists(ARQUIVO):
+    shutil.copy2(ARQUIVO, COPIA)
+    os.remove(ARQUIVO)
+    atexit.register(lambda: os.path.exists(ARQUIVO) or shutil.copy2(COPIA, ARQUIVO))
 exec("def dupla_face(" + DO_08.split("def dupla_face(")[1].split("def do_templo(")[0])
 CORES = {"Pedra": carregar(PATIO + "/M_PC02_PedraSeca")}
 CORES.update({n: carregar(TEMPLO + "/MI_Templo" + n) for n in ("Terra", "Madeira", "Corda", "Folha", "Bambu", "Pano")})
@@ -40,6 +50,10 @@ def de_veia(m):
 CORES["Veia"] = material("M_FlorestaVeia", de_veia)
 CORES["Pelo"] = tinta("MI_FlorestaPelo", (0.060, 0.036, 0.020), aspereza=0.95, pasta=FLORESTA)
 CORES.update(Carne=carregar(EFEITOS + "/M_Carne"), Osso=carregar(EFEITOS + "/M_Osso"), Fogo=carregar(PATIO + "/M_PC02_Chama"))
+# A carne e o osso nasceram para os pedaços (PC-11), que não são Nanite; as peças daqui são, e sem a marca sairiam no cinza padrão.
+for nome in ("Carne", "Osso"):
+    me.set_material_usage(CORES[nome], unreal.MaterialUsage.MATUSAGE_NANITE)
+    unreal.EditorAssetLibrary.save_loaded_asset(CORES[nome])
 
 # ── 1. As peças da floresta ───────────────────────────────────────────────────────
 exec("def peca_de_fora(" + open(RAIZ + "Tools/montar-pc07.py", encoding="utf-8").read().split("def peca_de_fora(")[1].split("sm_estrela =")[0])
@@ -79,13 +93,16 @@ nevoa = achados["PC02_Nevoa"].get_component_by_class(unreal.ExponentialHeightFog
 segunda = nevoa.get_editor_property("second_fog_data").copy()
 por_campos(segunda, fog_density=0.055, fog_height_falloff=0.9, fog_height_offset=-40.0)
 por_campos(nevoa, second_fog_data=segunda)
+DO_FUNDO = {}
 for n, c in enumerate(planta.FUNDO):
-    # A repetição da pintura é a escala da peça, como na prova.
-    mi = criar("MI_Floresta_" + c["nome"][2:], FUNDO, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    me.set_material_instance_parent(mi, carregar(FUNDO + "/MI_" + c["nome"][2:]))
-    me.set_material_instance_scalar_parameter_value(mi, "Vezes", c["largura"] / c["repete"])
-    biblioteca.save_loaded_asset(mi)
-    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, 0), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
+    mi = DO_FUNDO.get(c["nome"])
+    if not mi:
+        # A repetição da pintura é a escala da peça, como na prova.
+        mi = DO_FUNDO[c["nome"]] = criar("MI_Floresta_" + c["nome"][2:], FUNDO, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        me.set_material_instance_parent(mi, carregar(FUNDO + "/MI_" + c["nome"][2:]))
+        me.set_material_instance_scalar_parameter_value(mi, "Vezes", c["largura"] / c["repete"])
+        biblioteca.save_loaded_asset(mi)
+    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, c["giro"]), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
                     solida=False, sombra=False, materiais=[mi])
     cartao.static_mesh_component.set_editor_property("translucency_sort_priority", n - len(planta.FUNDO))
 frente = ator(unreal.DirectionalLight, "Luz_Dos_Lutadores", (0, 0, 1600), (0, -32, -60)).get_component_by_class(unreal.DirectionalLightComponent)
@@ -95,6 +112,13 @@ por_campos(frente, intensity=planta.LUZ_DOS_LUTADORES, use_temperature=True, tem
            lighting_channels=por_campos(unreal.LightingChannels(), channel0=False, channel1=True, channel2=False))
 por_campos(ator(unreal.AmbientSound, "Som_Da_Noite", (4500, 0, 300)).get_editor_property("audio_component"),
            sound=s_noite, volume_multiplier=0.4, allow_spatialization=False)
+
+# ── 2b. O caminho da névoa (PC-101) ─────────────────────────────────────────────────────
+x, y = planta.no_mapa(planta.NEVOA)
+nevoa_ = ator(unreal.PDSCaminhoDaNevoa, "CaminhoDaNevoa", (x, y, planta.altura(planta.NEVOA)), (0, 0, planta.rumo(planta.NEVOA)))
+por_campos(nevoa_, largura_da_boca=float(planta.BOCA), som_do_erro=carregar(SONS + "/S_Grito_Do_Vento"), som_de_abrir=carregar(SONS + "/S_Bastao_Vento"))
+for lanterna in nevoa_.get_editor_property("lanternas"):
+    lanterna.set_editor_property("static_mesh", carregar(TEMPLO + "/SM_LanternaDoFestival"))
 
 # ── 3. As armadilhas ──────────────────────────────────────────────────────────
 from planta_das_armadilhas import CAIXA         # noqa: E402

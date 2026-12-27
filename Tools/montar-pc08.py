@@ -5,6 +5,7 @@
 #   python Tools/gerar-pinceladas.py                                   →  Art/Interface/*.png
 # Depois, dentro do editor, sem janela:
 #   UnrealEditor-Cmd.exe PunhosDeShaolin.uproject -run=pythonscript -script=Tools/montar-pc08.py
+# Com os cartões seguintes já montados, usar o refazer-patio.py: este refaz também o HUD, a Garra e o Bruto como eram no PC-08.
 # Pode rodar de novo: refaz tudo, inclusive o mapa (o que se mexer à mão nele se perde: mexer na planta_do_patio.py).
 # Cria em Content/PunhosDeShaolin:
 #   Templo/     as peças do cenário e as cores delas                   Fundo/  a noite, a lua e as serras pintadas
@@ -86,12 +87,16 @@ for m in [m_pano, molhada] + [m for m in CORES.values() if isinstance(m, unreal.
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_NANITE)
     biblioteca.save_loaded_asset(m)
 
-PINTURAS = []
+PINTURAS, JA_PINTADAS = [], {}
 for c in planta.FUNDO:
+    if c["nome"] in JA_PINTADAS:
+        PINTURAS.append(JA_PINTADAS[c["nome"]])
+        continue
     t = importar("Art/Fundo/%s.png" % c["nome"], FUNDO, c["nome"])
     por_campos(t, compression_settings=unreal.TextureCompressionSettings.TC_BC7, virtual_texture_streaming=False, address_y=unreal.TextureAddress.TA_CLAMP)
     biblioteca.save_loaded_asset(t)
     PINTURAS.append(t)
+    JA_PINTADAS[c["nome"]] = t
 
 
 def pintado(m):
@@ -362,13 +367,16 @@ for nome, lado in (("Beira_Fundo", -1), ("Beira_Frente", 1)):
     muro_.static_mesh_component.set_collision_response_to_all_channels(unreal.CollisionResponseType.ECR_IGNORE)
     muro_.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN, unreal.CollisionResponseType.ECR_BLOCK)
 # O fundo, do mais longe ao mais perto, sempre desenhado nessa ordem e antes das labaredas.
+DO_FUNDO = {}
 for n, c in enumerate(planta.FUNDO):
-    mi = criar("MI_" + c["nome"][2:], FUNDO, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    me.set_material_instance_parent(mi, m_fundo)
-    me.set_material_instance_texture_parameter_value(mi, "Pintura", PINTURAS[n])
-    me.set_material_instance_scalar_parameter_value(mi, "Vezes", c["largura"] / c["repete"])
-    biblioteca.save_loaded_asset(mi)
-    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, 0), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
+    mi = DO_FUNDO.get(c["nome"])
+    if not mi:
+        mi = DO_FUNDO[c["nome"]] = criar("MI_" + c["nome"][2:], FUNDO, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        me.set_material_instance_parent(mi, m_fundo)
+        me.set_material_instance_texture_parameter_value(mi, "Pintura", PINTURAS[n])
+        me.set_material_instance_scalar_parameter_value(mi, "Vezes", c["largura"] / c["repete"])
+        biblioteca.save_loaded_asset(mi)
+    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, c["giro"]), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
                     solida=False, sombra=False, materiais=[mi])
     cartao.static_mesh_component.set_editor_property("translucency_sort_priority", n - len(planta.FUNDO))
 fogo_ = carregar(PATIO + "/M_PC02_Chama")

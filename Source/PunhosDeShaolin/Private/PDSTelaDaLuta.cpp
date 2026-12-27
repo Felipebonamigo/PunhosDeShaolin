@@ -67,9 +67,9 @@ void UPDSTelaDaLuta::NativeConstruct()
         {
             Luta->AoAnunciar.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoAnunciar);
         }
-        for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(Mundo))
         {
-            Diretor = *It;
+            Diretor = It;
             It->AoOndaComecar.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoOndaComecar);
             It->AoOndaVencida.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoOndaVencida);
             It->AoCaminhoLivre.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoCaminhoLivre);
@@ -79,7 +79,6 @@ void UPDSTelaDaLuta::NativeConstruct()
             {
                 It->AoFala.AddUniqueDynamic(this, &UPDSTelaDaLuta::QuandoFala);
             }
-            break;
         }
     }
 }
@@ -280,8 +279,11 @@ void UPDSTelaDaLuta::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
     if (CaixaDaFala)
     {
         const float Falta = Mundo ? static_cast<float>(FalaAte - Mundo->GetTimeSeconds()) : 0.f;
+        // No quadro em que a caixa aparece, as linhas ainda não têm lugar (ele se calcula antes deste Tick), e o nome sairia por cima da
+        // fala: ela só acende no seguinte.
+        const bool bJaTemLugar = CaixaDaFala->GetVisibility() != ESlateVisibility::Collapsed;
         CaixaDaFala->SetVisibility(Falta > 0.f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-        CaixaDaFala->SetRenderOpacity(FMath::Clamp(Falta / SaidaDoAviso, 0.f, 1.f));
+        CaixaDaFala->SetRenderOpacity(bJaTemLugar ? FMath::Clamp(Falta / SaidaDoAviso, 0.f, 1.f) : 0.f);
     }
 
     const APDSDiretorDaFase* DaFase = Diretor.Get();

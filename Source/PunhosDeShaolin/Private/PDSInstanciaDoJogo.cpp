@@ -1459,6 +1459,29 @@ bool UPDSInstanciaDoJogo::ComecarLuta()
 
 bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
 {
+    FString Mapa;
+    if (!PrepararFase(Fase, Mapa))
+    {
+        return false;
+    }
+    UGameplayStatics::OpenLevel(this, FName(*Mapa));
+    return true;
+}
+
+bool UPDSInstanciaDoJogo::EntrarNaProximaFase()
+{
+    FString Mapa;
+    if (ProximaFase <= 0 || !PrepararFase(ProximaFase, Mapa))
+    {
+        return false;
+    }
+    // Nenhum mapa abre: a tela de carregamento não é deste momento.
+    bMostrarCarregamento = false;
+    return true;
+}
+
+bool UPDSInstanciaDoJogo::PrepararFase(int32 Fase, FString& Mapa)
+{
     const FString Caminho = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Fases.csv"));
     FString Texto;
     if (!PDSCarregarTabela(Texto, Caminho))
@@ -1513,7 +1536,7 @@ bool UPDSInstanciaDoJogo::AbrirFase(int32 Fase)
     LimparMostrador(MostradorDeDicas);
     AplicarControles();
     SortearFraseDoCarregamento(Fase, UTF8_TO_TCHAR(Linha->Nome.c_str()));
-    UGameplayStatics::OpenLevel(this, FName(UTF8_TO_TCHAR(Linha->Mapa.c_str())));
+    Mapa = UTF8_TO_TCHAR(Linha->Mapa.c_str());
     return true;
 }
 
@@ -2520,7 +2543,7 @@ bool ContextoNaSalaDeTreino(const UObject* Contexto)
     {
         return false;
     }
-    TActorIterator<APDSDiretorDaFase> Diretor(Mundo);
+    const APDSDiretorDaFase* Diretor = APDSDiretorDaFase::Acordado(Mundo);
     return Diretor && Diretor->Fase == 0;
 }
 } // namespace

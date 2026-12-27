@@ -47,17 +47,17 @@ A ordem está aprovada; o detalhe abaixo é escolha do Claude, a acertar jogando
 
 | Trecho | O que acontece |
 |---|---|
-| 0–9 m | A cena 1.1; depois Long e Shen seguem falando, andando. As lanternas do festival ainda acesas |
-| 9–16 m | **Já estavam ali:** duas Sombras de guarda, de costas para quem chega. Ensina a bater primeiro. Braseiro ao lado |
-| 16–27 m | Ninguém. O sino do templo toca errado, e Shen percebe que não é Jin quem toca |
-| 27–33 m | **Emboscada:** três Sombras saltam dos muros |
-| 33–43 m | O pátio de dentro. Uma Garra vê o grupo e foge para avisar os outros |
-| 43–55 m | **Cerco:** o portão cai atrás do grupo. A Garra volta, com o Bruto e duas Sombras. O sino, no meio, deixa tontos os que estão perto |
-| 55–64 m | Os degraus do salão, sem luta. A voz de Kuro vem lá de dentro |
-| 64–78 m | A cena 1.2 e o **chefe**, o Mestre Sombra |
+| 0–9 m | O portão arrombado, a festa interrompida. Fala andando: as lanternas ainda estão acesas |
+| 9–17 m | **Já estavam ali:** duas Sombras de ronda, de lado para quem chega. Só notam de perto: dá para começar batendo |
+| 19–27 m | O sino toca errado ao longe. Long acha que é Jin; Shen diz que Jin nunca errou um toque |
+| 29 m | **Emboscada:** três Sombras saltam do alto, ao lado do pavilhão do sino |
+| 33–43 m | **O aviso:** uma Garra vê o grupo e corre para chamar os outros. Quem a alcança no susto a cala |
+| 47 m | **Chefe menor:** o Quebra-Portão, que arrombou a entrada. Vigas em chamas caem dos dois lados. A Garra só vem se escapou |
+| 54–62 m | A voz de Kuro no salão, com o grupo andando |
+| 66–78 m | A cena 1.2 e o **chefe**, o Mestre Sombra, com duas Sombras |
 | fim | A cena 1.3, o resultado, o santuário e o portão dos três sinos (PC-99), que abre para a descida até o Bambuzal |
 
-A tela tranca uma vez antes do chefe. Falta no código: a Garra que foge e volta (um `Fazendo` novo) e o portão como `APDSBarreira`.
+A tela tranca uma vez antes do chefe.
 
 ## A Cisterna, no mesmo ritmo (PC-84)
 | Trecho | O que acontece |

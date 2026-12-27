@@ -41,11 +41,10 @@ void UPDSFimDeJogo::NativeConstruct()
     }
     if (UWorld* Mundo = GetWorld())
     {
-        for (TActorIterator<APDSDiretorDaFase> It(Mundo); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(Mundo))
         {
-            Diretor = *It;
+            Diretor = It;
             It->AoFimDeJogo.AddUniqueDynamic(this, &UPDSFimDeJogo::QuandoFimDeJogo);
-            break;
         }
     }
 }

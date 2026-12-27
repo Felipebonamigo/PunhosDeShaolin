@@ -13,6 +13,8 @@ import bisect
 import math
 import random
 
+from fundo_em_volta import cercar
+
 sorte = random.Random(83)
 FIM, ANTES, DEPOIS = 10085, -1600, 11400            # o caminho do diretor vai de 0 a FIM; o terreno, um pouco além dos dois lados
 PASSO = 25
@@ -251,6 +253,31 @@ luz(10450, 0, 160, 380, 9000, 900, cor=AZUL)
 pedra_acesa(9620, -560)
 pedra_acesa(9950, -430)
 
+# ── O caminho da névoa (PC-101): três bocas de trilha numa trave de madeira, com uma lanterna em cada. O ator é o PDSCaminhoDaNevoa. ──
+NEVOA, BOCA = 2350, 337
+for _k in range(4):
+    _l = (_k - 1.5) * BOCA
+    bloco(NEVOA, _l, -20, (15, 15, 345), "Madeira")
+    if _k in (1, 2):                                                      # a moita que separa uma boca da outra
+        for _d, _e in ((40, 0.34), (135, 0.42), (240, 0.36)):
+            peca("SM_Rochedo", NEVOA + _d, _l, -10, 73 * _d + 120 * _k, _e)
+        for _d in (70, 190):
+            peca("SM_Capim", NEVOA + _d, _l + 22, 0, 40 * _d, 1.3)
+bloco(NEVOA, 0, 325, (17, 3 * BOCA + 90, 19), "Madeira")
+
+# ── A mata do lado de cá (PC-100): a câmera do passeio olha para a frente e vê os dois lados. Fica atrás de onde a câmera anda, e some
+# perto das arenas, em que ela recua e olha de lado. Sorteio próprio, para não mexer no que já está plantado. ───────────────────
+ARENAS = (4600, 6750, 9150)
+_perto = random.Random(100)
+for k in range(300):
+    eixo, lado = -700 + 11600 * (k + _perto.random()) / 300, 1180 + 560 * _perto.random()
+    if all(abs(eixo - a) > 1500 for a in ARENAS) and leito(eixo, lado) < 0.2:
+        peca("SM_Bambu", eixo, lado, -6, _perto.uniform(0, 360), _perto.uniform(1.0, 1.6))
+for k in range(26):
+    eixo, lado = -500 + 11000 * (k + _perto.random()) / 26, _perto.uniform(1080, 1300)
+    if all(abs(eixo - a) > 1500 for a in ARENAS):
+        peca("SM_Rochedo", eixo, lado, -16, _perto.uniform(0, 360), _perto.uniform(0.7, 1.7))
+
 # ── As beiras da luta, invisíveis, dos dois lados do caminho ─────────────────────────────────────
 for _e in range(-450, FIM, 300):
     for _lado in (-1, 1):
@@ -262,9 +289,9 @@ for _e in (-400, FIM + 40):
     BEIRAS.append(dict(onde=(x, y, altura(_e) + 400), tamanho=(50, 1060, 1300), giro=rumo(_e)))
 
 # O fundo do pátio: a noite e a serra mais longe, por cima da mata.
-FUNDO = [dict(nome="T_Noite", x=4800, y=-68900, topo=16600, largura=140000, repete=96000)]
-for _n, (_y, _topo, _largura, _repete) in enumerate(((-58900, 7500, 120000, 70000), (-33900, 2200, 84000, 42000))):
-    FUNDO.append(dict(nome="T_Serra_%d" % _n, x=5000, y=_y, topo=_topo, largura=_largura, repete=_repete))
+# Fecha os quatro lados: a passagem do Pátio para cá (PC-100) usa este mesmo fundo, e nela a câmera dá a volta.
+FUNDO = cercar((("T_Noite", -68900, 16600, 96000, 1), ("T_Serra_0", -58900, 7500, 70000, 2), ("T_Serra_1", -33900, 2200, 42000, 2),
+                ("T_Serra_2", -18900, 400, 24000, 2)), 4800, (0, 1, 2, 3))
 
 # Os pontos do caminho do diretor, um a cada metro e meio.
 CAMINHO = [(*no_mapa(e_), altura(e_)) for e_ in [150.0 * k for k in range(int(FIM / 150) + 1)] + [float(FIM)]]

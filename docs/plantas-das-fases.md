@@ -16,14 +16,15 @@ inimigos em tela com 4 jogadores (o gerador confere; chefe que invoca soma os in
 ## Fase 1: Pátio do Templo
 
 - Mapa `L_Fase1_Patio`, cenário `patio`, **90 m** de comprimento.
-- Cenas: 1.1 "A invasão" no começo; 1.2 "O salão das pedras" na chegada do chefe; 1.3 "A última pedra" no fim.
+- Cenas: 1.1 "A invasão" no começo; 1.1b "As lanternas acesas" andando; 1.1c "O toque errado" andando; 1.1d "Quem vai avisar" andando; 1.1e "A voz no salão" andando; 1.2 "O salão das pedras" na chegada do chefe; 1.3 "A última pedra" no fim.
 
 | Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
 |---|---|---|---|---|---|---|
-| 1 | 12,5 m | cerco | 0,5 a 24,5 m | 2 Sombra | 5 Sombra (5 em tela) | — |
-| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 3 Sombra | 6 Sombra (6 em tela) | — |
-| 3 | 46,25 m | cerco | 34,25 a 58,25 m | 2 Sombra, 1 Garra, 1 Bruto | 3 Sombra, 2 Garra, 2 Bruto (7 em tela) | — |
-| 4 | 66,25 m | chefe | 54,25 a 78,25 m | 2 Sombra | 5 Sombra (6 em tela) | Mestre Sombra |
+| 1 | 13 m | já estavam ali | não tranca | 2 Sombra | 5 Sombra (5 em tela) | — |
+| 2 | 29 m | emboscada | não tranca | 3 Sombra | 6 Sombra (6 em tela) | — |
+| 3 | 39 m | quem foge avisa | não tranca | 1 Garra | 4 Garra (4 em tela) | — |
+| 4 | 47 m | chefe menor | 35 a 59 m | 1 Bruto, 1 Garra, 2 Sombra | 1 Bruto, 3 Garra, 3 Sombra (7 em tela) | Quebra-Portão |
+| 5 | 66,25 m | chefe | 54,25 a 78,25 m | 2 Sombra | 5 Sombra (6 em tela) | Mestre Sombra |
 | fim | 88 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):
@@ -39,7 +40,7 @@ Lanterna do Festival, Faixa de Discípulo.
 ## Fase 2: Bambuzal da Névoa
 
 - Mapa `L_Fase2_Floresta`, cenário `floresta`, **100 m** de comprimento.
-- Cenas: 2.1 "A floresta corrompida" andando; 2.1b "Os rastros" andando; 2.2 "O caminho curto" andando; 2.2b "A encosta" andando; 2.2c "Quem solta os troncos" andando; 2.3 "A voz do poço" andando; 2.4 "O curativo" no fim.
+- Cenas: 2.1 "A floresta corrompida" andando; 2.1c "As três trilhas" andando; 2.1b "Os rastros" andando; 2.2 "O caminho curto" andando; 2.2b "A encosta" andando; 2.2c "Quem solta os troncos" andando; 2.3 "A voz do poço" andando; 2.4 "O curativo" no fim.
 
 | Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
 |---|---|---|---|---|---|---|
@@ -70,11 +71,11 @@ Diário do Batedor, Semente que Brilha.
 
 | Luta | Onde | Jeito | Arena (aprox.) | Com 1 jogador | Com 4 jogadores | Chefe |
 |---|---|---|---|---|---|---|
-| 1 | 11,25 m | cerco | 0 a 24 m | 2 Alma Presa, 2 Sombra | 4 Alma Presa, 3 Sombra (7 em tela) | — |
-| 2 | 28,75 m | cerco | 16,75 a 40,75 m | 1 Bruto, 1 Garra | 3 Bruto, 2 Garra (5 em tela) | — |
-| 3 | 47,5 m | cerco | 35,5 a 59,5 m | 2 Alma Presa, 1 Garra, 1 Arqueiro | 3 Alma Presa, 2 Garra, 2 Arqueiro (7 em tela) | — |
-| 4 | 66,25 m | cerco | 54,25 a 78,25 m | 2 Bruto | 5 Bruto (5 em tela) | — |
-| 5 | 85 m | chefe | 73 a 97 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante da Cisterna |
+| 1 | 17 m | já estavam ali | não tranca | 2 Alma Presa | 5 Alma Presa (5 em tela) | — |
+| 2 | 28 m | passagem | não tranca | 2 Sombra, 1 Arqueiro | 4 Sombra, 2 Arqueiro (6 em tela) | — |
+| 3 | 53,5 m | emboscada | não tranca | 3 Garra | 6 Garra (6 em tela) | — |
+| 4 | 67 m | cerco | 55 a 79 m | 1 Bruto, 2 Alma Presa | 3 Bruto, 3 Alma Presa (6 em tela) | — |
+| 5 | 94 m | chefe | 81 a 105 m | 2 Alma Presa | 5 Alma Presa (6 em tela) | O Gigante da Cisterna |
 | fim | 103 m | — | — | fase concluída | | |
 
 **Armadilhas** (dentro das arenas, à beira do caminho, para dar onde jogar o inimigo; sem tapar a entrada das ondas):

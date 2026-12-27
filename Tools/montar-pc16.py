@@ -345,7 +345,7 @@ for nome, onde, tamanho in (("Beira_Fundo", (meio, -505, 400), (comprido, 50, 30
     muro_.static_mesh_component.set_collision_response_to_all_channels(unreal.CollisionResponseType.ECR_IGNORE)
     muro_.static_mesh_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_PAWN, unreal.CollisionResponseType.ECR_BLOCK)
 for n, c in enumerate(patio.FUNDO):
-    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, 0), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
+    cartao = parado("Fundo_%d" % n, plano, (c["x"], c["y"], c["topo"] - c["repete"] / 8.0), (90, 0, c["giro"]), (c["largura"] / 100.0, c["repete"] / 400.0, 1),
                     solida=False, sombra=False, materiais=[carregar("/Game/PunhosDeShaolin/Fundo/MI_" + c["nome"][2:])])
     cartao.static_mesh_component.set_editor_property("translucency_sort_priority", n - len(patio.FUNDO))
 for n, x in enumerate(range(planta.INICIO + 300, planta.FIM, 950)):     # atrás, a serra: sem ela o piso boia na noite

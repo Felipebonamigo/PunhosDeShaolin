@@ -299,6 +299,8 @@ def muitos():
     """A conta do cartão: 60 quadros por segundo com 2 Brutos, 2 Arqueiros e 4 Sombras. O tempo sai no CSV do perfilador."""
     yield from comecar()
     p = e["long"]
+    for i in vivos():       # os guardas do Pátio já estão ali
+        i.destroy_actor()
     levar(X)
     for n, (quem, x, y) in enumerate((("Bruto", 300, 150), ("Bruto", -320, -120), ("Arqueiro", 850, 100), ("Arqueiro", 900, -200), ("Sombra", 200, -250),
                                       ("Sombra", -250, 200), ("Sombra", 420, -60), ("Sombra", -450, 40))):

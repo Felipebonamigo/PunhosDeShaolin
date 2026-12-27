@@ -74,10 +74,10 @@ def guarda():
     conferir("dois Sombras e um Arqueiro guardam o riacho", guardas == ["BP_Arqueiro_C", "BP_Sombra_C", "BP_Sombra_C"], guardas)
     foto("guardas")
     arqueiro = [i for i in quietos_agora() if "Arqueiro" in i.get_name()][0]
-    posto = onde(arqueiro)
     por_no(p, 2780, 0)
     yield from ate(lambda: not quietos_agora(), 4.0)
     conferir("os três acordam", not quietos_agora() and d.esta_na_luta_solta() and not d.esta_trancada(), len(quietos_agora()))
+    posto = onde(arqueiro)        # de quando acordou: antes disso ele faz a ronda
     por_no(p, 3050, 0)
     yield from quadros(3.0)
     andou = math.dist((posto.x, posto.y), (onde(arqueiro).x, onde(arqueiro).y))
@@ -242,9 +242,11 @@ def escrito():
 
 def falas():
     yield from na_floresta()
-    d, p, ouvidas = e["diretor"], e["long"], []
+    d, p, ouvidas, acende = e["diretor"], e["long"], [], []
 
     def olhar():
+        if falando():
+            acende.append(round(tela(unreal.PDSTelaDaLuta).get_editor_property("caixa_da_fala").get_render_opacity(), 2))
         if falando() and escrito() not in ouvidas:
             ouvidas.append(escrito())
     yield from ir_no_caminho(p, 600, 6.0, olhar)
@@ -255,6 +257,8 @@ def falas():
         olhar()
         yield
     conferir("e segue até o fim, uma fala por vez", len(ouvidas) >= 2, ouvidas)
+    # No quadro em que a caixa aparece, a tela ainda não calculou o lugar das linhas: o nome sairia por cima da fala.
+    conferir("a legenda só acende com as linhas no lugar", acende[:1] == [0.0] and acende[2] == 1.0, acende[:3])
     yield from ate(lambda: not falando(), 8.0)
     conferir("depois some", not falando(), escrito())
     por_no(p, 1050)
@@ -282,8 +286,13 @@ def lutar(segundos):
         yield from quadros(0.8)
 
 
-def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=8):
-    """Com todos pensando, de uma luta até outra: nada pode prender o jogo, e a tela tranca só no cerco, no Bruto e na Grão-Presa."""
+# O que muda de uma fase para outra (o Tools/testar-pc100-no-play.py troca): quantas lutas, as que trancam, até onde se anda e o nome do fim.
+QUANTAS, TRANCAM, FIM, CHEGADA = 8, (3, 5, 7), 10000, "a caverna"
+
+
+def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=None):
+    """Com todos pensando, de uma luta até outra: nada pode prender o jogo, e a tela tranca só nas lutas de TRANCAM."""
+    ate_a_luta = ate_a_luta or QUANTAS
     yield from na_floresta(quantos)
     if da_luta:
         yield from ir_para_a_luta(da_luta)
@@ -296,7 +305,11 @@ def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=8):
     onda, desde = -1, agora()
     visto = agora()
     # Basta um chegar à caverna: a fase conclui e o jogo passa à cena e ao resultado.
-    while not e["concluiu"] and not d.esta_na_historia() and d.get_onda() < ate_a_luta + (ate_a_luta == 8) and agora() < comecou + 420.0:
+    while not e["concluiu"] and d.get_onda() < ate_a_luta + (ate_a_luta == QUANTAS) and agora() < comecou + 420.0:
+        if d.esta_na_historia():        # a cena do chefe: espera, e o tempo dela não conta na luta
+            desde = agora()
+            yield
+            continue
         if agora() - visto > 5.0:
             visto = agora()
             log("PASSO onda %d, Long em %d/%d vida %d: %s" % (d.get_onda(), eixo_de(p), onde(p).y, vida(p), [(i.get_name()[3:-2], round(vida(i)), eixo_de(i), round(onde(i).y), est(i)) for i in vivos()]))
@@ -306,7 +319,7 @@ def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=8):
         if d.esta_trancada() and not antes:
             trancas += 1
         antes = d.esta_trancada()
-        if agora() - desde > (240.0 if onda == 7 else 150.0):       # a Grão-Presa sozinha com o robô, que só dá soco, leva uns 3 min
+        if agora() - desde > (240.0 if onda == QUANTAS - 1 else 150.0):       # a Grão-Presa sozinha com o robô, que só dá soco, leva uns 3 min
             break
         if vivos():
             if quantos > 1:
@@ -320,13 +333,13 @@ def de_verdade_mesmo(quantos=1, da_luta=0, ate_a_luta=8):
                 apertar_de(n, "Mover", math.sin(rumo), math.cos(rumo))
             yield
         else:
-            yield from ir_no_caminho(p, 10000, 0.25)
-    devem = sum(1 for n in (3, 5, 7) if da_luta <= n < ate_a_luta)
-    if ate_a_luta == 8:
+            yield from ir_no_caminho(p, FIM, 0.25)
+    devem = sum(1 for n in TRANCAM if da_luta <= n < ate_a_luta)
+    if ate_a_luta == QUANTAS:
         yield from ate(lambda: e["concluiu"], 25.0)
-    conferir("joga-se da luta %d até %s" % (da_luta + 1, "a caverna" if ate_a_luta == 8 else "a luta %d" % (ate_a_luta + 1)),
-             e["concluiu"] == 1 if ate_a_luta == 8 else d.get_onda() >= ate_a_luta, (eixo_de(p), d.get_onda(), [(i.get_name(), round(vida(i)), eixo_de(i), est(i)) for i in vivos()]))
-    conferir("a tela trancou só no cerco, no Bruto e na Grão-Presa", trancas == devem, (trancas, devem))
+    conferir("joga-se da luta %d até %s" % (da_luta + 1, CHEGADA if ate_a_luta == QUANTAS else "a luta %d" % (ate_a_luta + 1)),
+             e["concluiu"] == 1 if ate_a_luta == QUANTAS else d.get_onda() >= ate_a_luta, (eixo_de(p), d.get_onda(), [(i.get_name(), round(vida(i)), eixo_de(i), est(i)) for i in vivos()]))
+    conferir("a tela trancou só onde devia", trancas == devem, (trancas, devem))
     log("RITMO (luta, segundos): %s; ao todo %.0f s" % (tempos, agora() - comecou))
 
 

@@ -45,6 +45,10 @@ sorriso. Ao fundo, Jin toca o sino. (Abre o Novo jogo, antes da 1.1; os controle
 
 **1.1** O clã das Sombras invade. Long e Shen correm para o salão das pedras.
 
+Andando pelo pátio, sem parar o jogo: as lanternas ainda estão acesas, ninguém teve tempo de apagar. O sino toca errado; Long pensa em
+Jin, e Shen responde que Jin nunca errou um toque. Uma Garra vê os dois e corre para avisar o Quebra-Portão, que arrombou a entrada. Já
+perto do salão, a voz de Kuro: "Fechem as portas. O velho é meu."
+
 **1.2** No salão, Kuro, de capuz e máscara, já segura três pedras. Wu protege a quarta. Kuro reconhece os dois: "Ainda servindo o velho?".
 Wu e Kuro lutam. Wu cai ferido.
 

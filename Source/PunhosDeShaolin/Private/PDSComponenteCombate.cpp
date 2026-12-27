@@ -570,11 +570,10 @@ int32 UPDSComponenteCombate::FaseDaPartida() const
     // treino tem a fase 0: todos os poderes).
     if (Jogada <= 0 && GetWorld())
     {
-        for (TActorIterator<APDSDiretorDaFase> It(GetWorld()); It; ++It)
+        if (APDSDiretorDaFase* It = APDSDiretorDaFase::Acordado(GetWorld()))
         {
             Jogada = It->Fase;
             Alcancada = 0;
-            break;
         }
     }
     return FaseQueLiberaPoderes(Jogada, Alcancada);
@@ -587,7 +586,7 @@ bool UPDSComponenteCombate::NaSalaDeTreino() const
     {
         return false;
     }
-    TActorIterator<APDSDiretorDaFase> Primeiro(Mundo);
+    const APDSDiretorDaFase* Primeiro = APDSDiretorDaFase::Acordado(Mundo);
     return Primeiro && Primeiro->Fase == 0;
 }
 

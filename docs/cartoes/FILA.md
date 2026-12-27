@@ -106,8 +106,8 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-97](PC-97-habilidades-do-long.md) | Vídeo de 60 a 90 s: as seis habilidades do Long, uma por vez e numa luta | a fazer |
 | [PC-98](PC-98-habilidades-do-shen.md) | Vídeo de 60 a 90 s: as seis habilidades do Shen, uma por vez e numa luta | a fazer |
 | [PC-99](PC-99-caminho-continuo.md) | Vídeo de 60 a 90 s: do pátio ao bambuzal sem tela de carregamento, com a descida em curva, o puzzle dos três sinos e quatro monges | aprovado (falta o executável) |
-| [PC-100](PC-100-emendar-as-fases.md) | Vídeo de 90 s: do Mestre Sombra à primeira onda do Bambuzal sem corte, com o resultado, o santuário e os sinos no meio | a fazer |
-| [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | a fazer |
+| [PC-100](PC-100-emendar-as-fases.md) | Vídeo de 90 s: do Mestre Sombra à primeira onda do Bambuzal sem corte, com o resultado, o santuário e os sinos no meio | feito, à espera do Felipe (vídeos de 27/12; falta medir no executável) |
+| [PC-101](PC-101-caminho-da-nevoa.md) | Vídeo de 45 s: as três trilhas do Bambuzal, uma errada que dá em lobos e a certa pelas lanternas | jogado e testado (falta o vídeo) |
 | [PC-102](PC-102-lian.md) | Vídeo de 60 a 90 s: a Lian, com as mangas de água e gelo, os três poderes e a Fúria | a fazer |
 | [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | feito, à espera do Felipe |

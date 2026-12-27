@@ -8,10 +8,11 @@
 
 class APDSArmadilhaDoCenario;
 class UNiagaraSystem;
+class UPointLightComponent;
 class USoundBase;
 class UStaticMeshComponent;
 
-// Sobe do chão quando a arena tranca e desce quando ela abre. Só se vê: quem segura os monges é a arena, e o clã
+// Sobe do chão (ou cai do alto) quando a arena tranca e desce quando ela abre. Só se vê: quem segura os monges é a arena, e o clã
 // atravessa (as raízes são da corrupção que o move).
 UCLASS()
 class PUNHOSDESHAOLIN_API APDSBarreira : public AActor
@@ -33,6 +34,17 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Barreira", meta = (ClampMin = "1"))
     float Altura = 260.f;
 
+    // Acima de 0, cai desta altura (cm) em vez de subir do chão: a viga em chamas.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Barreira", meta = (ClampMin = "0"))
+    float AlturaDaQueda = 0.f;
+
+    // A luz do que arde nela (as labaredas são da malha). 0, não arde.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Barreira", meta = (ClampMin = "0"))
+    float LumensDoFogo = 0.f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Barreira")
+    TObjectPtr<UPointLightComponent> LuzDoFogo;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Barreira", meta = (ClampMin = "0.05"))
     float Segundos = 0.9f;
 
@@ -47,9 +59,46 @@ public:
 
 private:
     void Por();
+    void Assentar();
     float Quanto = 0.f;
     bool bSubindo = false;
     bool bDescendo = false;
+};
+
+// Um som que chega de longe quando o grupo passa de um ponto do caminho (o sino que toca errado). Uma vez por fase.
+UCLASS()
+class PUNHOSDESHAOLIN_API APDSSomDoCaminho : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    APDSSomDoCaminho();
+    virtual void Tick(float DeltaSeconds) override;
+
+    // cm do início da fase.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som do caminho")
+    float Distancia = 0.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som do caminho")
+    TObjectPtr<USoundBase> Som;
+
+    // Os segundos de cada toque depois do primeiro instante, e o tom de cada um.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som do caminho")
+    TArray<float> Toques = { 0.f };
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som do caminho")
+    TArray<float> Tons = { 1.f };
+
+    // A legenda de som (Data/LegendasDeSom.csv).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som do caminho")
+    FName Legenda;
+
+    UFUNCTION(BlueprintPure, Category = "Som do caminho")
+    int32 GetTocados() const { return Tocados; }
+
+private:
+    float Tempo = -1.f;
+    int32 Tocados = 0;
 };
 
 UENUM(BlueprintType)

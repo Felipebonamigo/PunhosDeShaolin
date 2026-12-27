@@ -31,4 +31,36 @@ Bambuzal, sem corte.
 - "Continuar" e "Escolher fase" abrem o Bambuzal sozinho, como hoje.
 
 ## Diário
-(o PC escreve aqui)
+**27/12/2026, sem a Unreal (o PC estava com o Detonauto).** Escrito e conferido fora do motor; nada compilado ainda.
+- **Mudança no desenho:** a descida dos três sinos virou um mapa próprio, a **passagem** (`L_Passagem1`, planta em `Tools/planta_da_passagem.py`),
+  com um diretor sem lutas nem medalha. O jogo troca duas vezes: Pátio, passagem, Bambuzal. A segunda troca só acontece quando o **último** do
+  grupo chega, e sem inimigo de pé (`AvancoNaPassagem`, no núcleo).
+- **A passagem carrega logo no começo do Pátio**, e não na vitória: é leve, e do meio do Pátio já se vê o portão adiante. O portão carrega o
+  Bambuzal durante o puzzle.
+- **Câmera:** `PassarEnquadramento` (núcleo) leva a câmera de um diretor para o outro no mesmo ponto do mundo.
+- **A noite:** a passagem usa a lua, a névoa e o fundo do Bambuzal, no mesmo lugar do mundo. A do Pátio se troca atrás da tela do santuário.
+- **Fundo em volta** (`Tools/fundo_em_volta.py`): a câmera nova olha para a frente, onde só havia céu liso. O fundo pintado agora fecha os lados
+  que ela vê, com um céu sem a segunda lua (`T_NoiteSemLua`), e há mata também do lado direito.
+- **Memória:** vencida a primeira luta do Bambuzal, o cenário do Pátio e a passagem saem.
+- **Teste:** `emenda` e `emendaDosQuatro` em `Tools/testar-pc100-no-play.py`.
+
+**27/12/2026, com a Unreal.** Compilado, montado, jogado e gravado (`docs/img/pc-100/`).
+- **O Pátio é refeito por `Tools/refazer-patio.py`**, e não mais pelo `montar-pc08.py` inteiro, que apagava o santuário, a pausa e o resultado do
+  HUD. Ordem quando o Pátio muda: refazer-patio, montar-pc16, montar-pc104, montar-pc100, montar-passagem.
+- **Consertos que só a Unreal mostrou:** o portão carregava a própria passagem (salvar um mapa com outro nome troca as referências a ele: o destino
+  se liga depois de salvar e reabrir); a parede do começo do Bambuzal barrava quem chega da passagem (sai quando se chega por ela); o nome do
+  Bambuzal aparecia duas vezes; a Garra que avisa fazia ronda e não via o grupo (agora fica olhando para o portão).
+- **Medido nas trocas:** a câmera anda 26 cm no quadro da troca, com 0° de giro. Vencidos os primeiros lobos, saem o Pátio e a passagem:
+  de 2130 para 1138 peças.
+- **Câmera com quatro:** perto e quase por trás com o grupo junto (a uns 6 m), aberta com ele espalhado (a uns 15 m), todos na tela. Quem é lançado
+  na beira pode sair da tela um instante, até ela alcançar; mais de 0,5 s, o teste reprova.
+- **Testes adaptados às cinco lutas do Pátio novo:** PC-08, 09, 10, 11, 12, 14, 15, 16, 17, 18, 82, 83 e 99. Vários ainda jogavam durante a cena de
+  abertura, que prende o monge, ou com os guardas novos no meio da prova.
+- **Quadro nas trocas** (1280 x 720, no editor, sem foto): média de 8 a 9 ms, 95% abaixo de 9,5 ms. Sobra um quadro de 134 ms durante os sinos. O
+  rastro da Unreal mostra a causa: a malha-fonte do Grão-Presa (`FSkeletalMeshModel`), dado que só existe no editor. **Falta confirmar no executável.**
+  A limpeza do Pátio custa um quadro de 43 a 46 ms, depois da primeira luta: acima do critério de 33 ms, também a medir no executável.
+- **"Continuar"** abre o Bambuzal sozinho, com um diretor só (teste `volta`, do PC-09). "Escolher fase" ainda não existe no menu: é o PC-44.
+- **Troca com o monge no ar:** teste `emendaNaQueda`; a câmera não pula.
+- **A carne e os ossos das peças do Bambuzal** podiam sair no cinza padrão: faltava a marca de Nanite nos dois materiais.
+- **Legenda:** o nome de quem fala saía por cima da fala no quadro em que ela aparecia. Agora ela acende no quadro seguinte (teste `falas`, do PC-105).
+- **`montar-pc83.py`** tira o mapa velho do disco antes de montar (com cópia): com a passagem apontando para ele, a Unreal não salvava por cima.

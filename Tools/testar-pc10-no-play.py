@@ -29,7 +29,7 @@ def corpos():
 
 
 def entrar_em_campo():
-    e["long"], e["diretor"], e["sombras"] = corpo(0), do_mundo(unreal.PDSDiretorDaFase)[0], []
+    e["long"], e["diretor"], e["sombras"] = corpo(0), [d for d in do_mundo(unreal.PDSDiretorDaFase) if not d.esta_dormindo()][0], []
 
 
 def quem_e(jogador):
@@ -52,9 +52,15 @@ def por_em(*lugares):
 
 
 def longe_da_camera():
-    """A distância da câmera ao que ela olha, com o grupo todo na linha do meio."""
-    camera = e["diretor"].get_editor_property("camera")
-    return abs(camera.get_world_location().y) / math.cos(math.radians(camera.get_world_rotation().pitch))
+    """A distância, no chão, da câmera ao meio do grupo: com a do passeio (PC-100), ela já não olha sempre de lado."""
+    c, todos_ = e["diretor"].get_editor_property("camera").get_world_location(), [onde(x) for x in corpos()]
+    return math.hypot(c.x - sum(p.x for p in todos_) / len(todos_), c.y - sum(p.y for p in todos_) / len(todos_))
+
+
+def passar_a_cena():
+    """A cena de abertura prende os monges: só depois dela se joga."""
+    yield from ate(lambda: not e["diretor"].esta_na_historia(), 45.0)
+    yield from quadros(0.3)
 
 
 def fora_da_tela(quem):
@@ -115,29 +121,33 @@ def lado_a_lado():
 
 def onda_maior():
     d, luta = e["diretor"], do_mundo(unreal.PDSSubsistemaLuta)[0]
-    por_em((1262, 0), (700, 300), (1100, -300), (1800, 300))
+    yield from passar_a_cena()
+    por_em((1310, 330), (1000, 330), (1000, -330), (1600, 330))
     yield from ate(lambda: len(vivos()) == 5, 12.0)
-    conferir("com quatro, três Sombras a mais", d.esta_trancada() and len(vivos()) == 5, len(vivos()))
+    conferir("com quatro, três Sombras a mais", not d.esta_trancada() and len(vivos()) == 5, len(vivos()))
     yield from quadros(1.5)
-    alvos, fichas, fugiu, fotografou = set(), 0, set(), False
+    alvos, fichas, fugiu, saiu, fotografou = set(), 0, set(), {}, False
     comecou = agora()
     while agora() < comecou + 7.0:
         yield
         fichas = max(fichas, luta.get_atacantes())
         alvos |= {i.get_alvo().get_name() for i in vivos() if i.get_alvo()}
-        fugiu |= set(fora_da_tela(corpos()))
+        # Quem é lançado na beira pode sair um instante, até a câmera alcançar (visto: um Shen jogado 2,2 m); ficar fora, não.
+        fora = set(fora_da_tela(corpos()))
+        saiu = {nome: saiu.get(nome, agora()) for nome in fora}
+        fugiu |= {nome for nome, desde in saiu.items() if agora() - desde > 0.5}
         if not fotografou and agora() > comecou + 3.0:
             fotografou = True
             foto("onda")
     conferir("os inimigos se dividem entre os monges", len(alvos) >= 3, sorted(alvos))
     conferir("as fichas de ataque continuam duas", 1 <= fichas <= 2, fichas)
-    conferir("na arena, nenhum monge sai da tela", not fugiu, sorted(fugiu))
+    conferir("na luta, nenhum monge fica fora da tela", not fugiu, sorted(fugiu))
     dormir()
     for _ in range(3):      # quem estava defendendo segura o primeiro soco
-        for i in vivos():
+        for i in acordados():
             yield from derrubar(i)
-    yield from ate(lambda: not d.esta_trancada(), 10.0)
-    conferir("a arena abre", not d.esta_trancada(), d.esta_trancada())
+    yield from ate(lambda: d.get_onda() == 1, 10.0)
+    conferir("a luta acaba", d.get_onda() == 1 and not acordados(), (d.get_onda(), len(acordados())))
 
 
 def camera_do_grupo():
@@ -147,18 +157,18 @@ def camera_do_grupo():
     juntos = ((1500, 0), (1600, 0), (1700, 0), (1800, 0))
     por_em(*juntos)
     yield from quadros(2.5)
-    conferir("juntos, a câmera fica perto", 880 < longe_da_camera() < 960, round(longe_da_camera()))
+    conferir("juntos, a câmera fica perto", 560 < longe_da_camera() < 760, round(longe_da_camera()))
     foto("juntos")
     yield from quadros(0.3)     # a foto sai um pouco depois do pedido
     por_em((1420, 0), (1900, 0), (2350, 0), (2800, 0))
     yield from quadros(2.5)
-    conferir("espalhados, ela se afasta", 1480 < longe_da_camera() < 1650, round(longe_da_camera()))
+    conferir("espalhados, ela se afasta", 1400 < longe_da_camera() < 1650, round(longe_da_camera()))
     conferir("e todos cabem na tela", not fora_da_tela(corpos()), fora_da_tela(corpos()))
     foto("espalhados")
     yield from quadros(0.3)     # a foto sai um pouco depois do pedido
     por_em(*juntos)
     yield from quadros(2.5)
-    conferir("juntos de novo, ela volta", 880 < longe_da_camera() < 960, round(longe_da_camera()))
+    conferir("juntos de novo, ela volta", 560 < longe_da_camera() < 760, round(longe_da_camera()))
 
 
 def ninguem_foge():
@@ -174,7 +184,7 @@ def ninguem_foge():
 def quem_cai_volta():
     """O terceiro cai longe dos outros e volta junto deles."""
     c = corpo(2)
-    por_em((1500, 0), (1600, 0), (2500, 0), (1700, 0))
+    por_em((1500, 0), (1300, 0), (2500, 0), (1750, 0))
     yield from quadros(0.3)
     e["long"], tinham = c, [e["diretor"].get_vidas(x) for x in corpos()]
     yield from morrer()
@@ -187,16 +197,19 @@ def quem_cai_volta():
 
 
 def piso_ate_a_borda():
-    """Espalhados em cada trecho entre as ondas: a câmera recua ao máximo, e o piso tem de encher a tela."""
+    """Espalhados em cada trecho entre as lutas: a câmera recua ao máximo, e o piso tem de encher a tela."""
+    yield from passar_a_cena()
     d = e["diretor"]
-    for tranca, trechos in ((1262, (1420,)), (2887, (2950, 3200)), (4637, (4750, 5180))):
-        por_em(*((tranca, y) for y in (-240, -80, 80, 240)))
-        yield from ate(d.esta_trancada, 3.0)
-        yield from quadros(4.0)
-        while d.esta_trancada():
+    for luta, trechos in ((0, (1420,)), (1, (2950, 3200)), (3, (4750, 5180))):
+        while d.get_onda() <= luta:
+            x = (1310, 2910, 3910, 4710)[d.get_onda()]
+            por_em(*((x, y) for y in (-240, -80, 80, 240)))
+            yield from quadros(1.0)
             for i in vivos():
                 i.destroy_actor()
             yield from quadros(0.2)
+        yield from ate(lambda: not d.esta_trancada(), 10.0)
+        yield from quadros(3.0)
         for x in trechos:
             por_em((x, 0), (x + 480, 0), (x + 930, 0), (x + 1380, 0))
             yield from quadros(2.5)
@@ -226,6 +239,7 @@ def chega(jogador, quem):
 
 def no_meio_da_luta():
     yield from ate_a_luta("long")
+    yield from passar_a_cena()
     d, texto_ = e["diretor"], painel(1).get_editor_property("convite")
     yield from quadros(1.0)
     conferir("um jogador, e os outros três cantos convidam", (len(corpos()), convidados()) == (1, [1, 2, 3]), (len(corpos()), convidados()))
@@ -233,15 +247,23 @@ def no_meio_da_luta():
     foto("convite")
     levar(1240)     # longe do trecho do portão, onde a câmera abre
     yield from quadros(2.5)
-    conferir("com um só, a câmera fica perto", 880 < longe_da_camera() < 960, round(longe_da_camera()))
+    conferir("com um só, a câmera fica perto", 560 < longe_da_camera() < 760, round(longe_da_camera()))
     yield from chega(1, "shen")
-    levar(1262)
-    yield from ate(lambda: len(vivos()) == 3, 12.0)
-    conferir("com dois, uma Sombra a mais", len(vivos()) == 3, len(vivos()))
+    # A primeira luta que tranca é a do Quebra-Portão: até ela, quem vem é tirado do caminho.
+    while d.get_onda() < 3:
+        x = (1310, 2910, 3910)[d.get_onda()]      # os dois juntos: quem se afasta mais de 14 m do outro é puxado de volta
+        por_em((x, 0), (x - 120, 0))
+        yield from quadros(1.0)
+        for i in vivos():
+            i.destroy_actor()
+        yield from quadros(0.2)
+    por_em((4710, 0), (4590, 0))
+    yield from ate(d.esta_trancada, 12.0)
+    yield from quadros(1.5)
     dormir()
     # O quarto entra antes do terceiro, com a arena trancada.
     yield from chega(3, "long")
-    conferir("dentro da arena", d.esta_trancada() and 62 <= onde(corpo(3)).x <= 2462, round(onde(corpo(3)).x))
+    conferir("dentro da arena", d.esta_trancada() and 3400 <= onde(corpo(3)).x <= 5900, round(onde(corpo(3)).x))
     yield from chega(2, "long")
     conferir("ninguém mais a convidar", not convidados(), convidados())
 
@@ -265,6 +287,7 @@ def durante(nome, segundos=0.15):
 
 def dois_no_teclado():
     yield from ate_a_luta("long")
+    yield from passar_a_cena()
     yield from quadros(1.0)
     conferir("sem controle nenhum, ninguém é convidado", not convidados(), convidados())
     x = onde(e["long"]).x

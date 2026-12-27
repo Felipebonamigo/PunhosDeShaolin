@@ -332,11 +332,14 @@ def limites():
 
 def pedacos():
     """Golpe forte arranca carne de quem segue vivo; o leve, não; a morte, quatro; e nunca passam do limite."""
+    for i in do_mundo(unreal.PDSInimigo):       # o Bruto lançado bateria nos guardas do Pátio, e eles também soltariam pedaços
+        i.destroy_actor()
     long_, s = e["long"], chamar(X, 0, 180, "Bruto")
     combate(s).set_editor_property("vida_maxima", 900.0)
     for golpe, certos in (("soco1", 0), ("chute", 1)):
         yield from quadros(0.8)
         yield from esperar_livre(long_, s)
+        s.teleport(unreal.Vector(X, 0, onde(s).z), unreal.Rotator(0, 0, 180))       # cada chute o leva para mais perto da luta da fase
         combate(s).carregar_estado(900.0, 0, 0)
         havia = len(pedacos_no_chao())
         yield from bater(long_, s, golpe)
@@ -344,6 +347,7 @@ def pedacos():
         yield from quadros(1.0)
     yield from quadros(0.8)
     yield from esperar_livre(long_, s)
+    s.teleport(unreal.Vector(X, 0, onde(s).z), unreal.Rotator(0, 0, 180))
     combate(s).carregar_estado(1.0, 0, 0)
     havia = nomes(pedacos_no_chao())
     yield from bater(long_, s, "chute")

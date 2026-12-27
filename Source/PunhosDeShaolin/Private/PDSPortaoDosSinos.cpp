@@ -186,8 +186,7 @@ void APDSPortaoDosSinos::BeginPlay()
 
 APDSDiretorDaFase* APDSPortaoDosSinos::AcharDiretor() const
 {
-    TActorIterator<APDSDiretorDaFase> It(GetWorld());
-    return It ? *It : nullptr;
+    return APDSDiretorDaFase::Acordado(this);
 }
 
 bool APDSPortaoDosSinos::ChegouAlguem() const
@@ -215,7 +214,9 @@ void APDSPortaoDosSinos::Acordar()
     {
         bPediuLugar = true;
         bool bDeuCerto = false;
-        Lugar = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this, LugarSeguinte, FVector::ZeroVector, FRotator::ZeroRotator, bDeuCerto);
+        const ULevelStreaming* Meu = ULevelStreaming::FindStreamingLevel(GetLevel());
+        const FTransform DesteMapa = Meu ? Meu->LevelTransform : FTransform::Identity;
+        Lugar = ULevelStreamingDynamic::LoadLevelInstanceBySoftObjectPtr(this, LugarSeguinte, OndeFicaOLugar * DesteMapa, bDeuCerto);
         if (!bDeuCerto || !Lugar)
         {
             // Sem o lugar, o portão abre assim mesmo: melhor um vazio à vista que a partida presa.

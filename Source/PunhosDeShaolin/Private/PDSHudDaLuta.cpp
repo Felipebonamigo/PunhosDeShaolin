@@ -9,6 +9,19 @@
 void APDSHudDaLuta::BeginPlay()
 {
     Super::BeginPlay();
+    Refazer();
+}
+
+void APDSHudDaLuta::Refazer()
+{
+    for (UUserWidget* Aberta : Abertas)
+    {
+        if (Aberta)
+        {
+            Aberta->RemoveFromParent();
+        }
+    }
+    Abertas.Reset();
     APlayerController* Jogador = GetOwningPlayerController();
     const ULocalPlayer* Local = Jogador ? Jogador->GetLocalPlayer() : nullptr;
     const UGameInstance* Instancia = GetGameInstance();
@@ -21,6 +34,7 @@ void APDSHudDaLuta::BeginPlay()
         if (UUserWidget* Nova = Tela ? CreateWidget<UUserWidget>(Jogador, Tela) : nullptr)
         {
             Nova->AddToViewport();
+            Abertas.Add(Nova);
         }
     }
 }

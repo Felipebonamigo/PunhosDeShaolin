@@ -345,6 +345,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Jogo|Fases")
     bool AbrirFase(int32 Fase);
 
+    // A próxima fase já está no mundo: passa a valer (progresso, o que cada um leva), sem abrir mapa.
+    bool EntrarNaProximaFase();
+
     UFUNCTION(BlueprintCallable, Category = "Jogo|Fases")
     void IrParaMenu();
 
@@ -918,6 +921,8 @@ public:
     FText GetNomeDaFaseDoCarregamento() const { return NomeDaFaseCarregando; }
 
 private:
+    // Tudo o que vale ao trocar de fase, menos abrir o mapa (que sai em Mapa).
+    bool PrepararFase(int32 Fase, FString& Mapa);
     // A tela de carregamento: sorteada quando a fase abre, posta no MoviePlayer quando o mapa começa a carregar.
     void SortearFraseDoCarregamento(int32 Fase, const FString& NomeDaFase);
     void QuandoComecarACarregar(const FString& Mapa);

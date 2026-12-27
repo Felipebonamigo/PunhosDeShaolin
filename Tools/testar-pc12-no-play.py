@@ -26,6 +26,15 @@ APARECE = {"coiceDoDragao": {"NS_RastroDeFogo"}, "garrasDoTigre": {"NS_GarraDeFo
            "montanhaQueCai": {"NS_RastroDoBastao", "NS_PoeiraDoBastao", "NS_MontanhaQueCai"}}
 
 
+def apertar(nome, x=1.0, y=0.0):
+    """O analógico daqui aponta para o mundo (x para a frente da fase, y para o fundo): o do jogo vale pela câmera, que no passeio
+    do PC-100 já não olha de lado."""
+    if nome in ("Mover", "Direcional"):
+        rumo = math.atan2(-y, x) - math.radians(unreal.GameplayStatics.get_player_camera_manager(mundo_do_jogo(), 0).get_camera_rotation().yaw)
+        x, y = math.hypot(x, y) * math.sin(rumo), math.hypot(x, y) * math.cos(rumo)
+    apertar_de(0, nome, x, y)
+
+
 def malha(ator):
     return ator.get_editor_property("mesh")
 
@@ -333,7 +342,7 @@ def com_dois():
             menor = min(menor, (camera.get_world_location() - onde(p)).length())
             cortado += bool(fora_da_tela([outro]))
             yield
-        conferir("com o outro a %d cm, a câmera %s" % (longe, "aproxima" if chega_perto else "fica no grupo"), (menor < normal - 150) == chega_perto, (round(normal), round(menor)))
+        conferir("com o outro a %d cm, a câmera %s" % (longe, "aproxima" if chega_perto else "fica no grupo"), (menor < normal - 100) == chega_perto, (round(normal), round(menor)))
         conferir("e ele continua na tela", cortado <= 3, cortado)
         yield from quadros(1.5)
         conferir("no fim ela volta para o grupo", abs(longe_da_camera() - normal) < 40, (round(normal), round(longe_da_camera())))
@@ -380,13 +389,21 @@ def na_parede_da_arena():
     """Jogado para fora da arena trancada, o tonto ficaria onde o monge não chega: ele para na parede, dos dois lados."""
     yield from ate_a_luta("shen")
     e["ate"] = agora() + 400.0
-    p, meio = e["long"], 1250.0
+    # A primeira luta que tranca a tela é a do Quebra-Portão: quem vem antes dela é tirado do caminho.
+    p, d, meio = e["long"], e["diretor"], 4700.0
+    while d.get_onda() < 3:
+        p.teleport(unreal.Vector((1310, 2910, 3910)[d.get_onda()], 0, ALTURA), unreal.Rotator(0, 0, 0))
+        yield from quadros(1.0)
+        for i in vivos():
+            i.destroy_actor()
+        yield from quadros(0.2)
     p.teleport(unreal.Vector(meio + 12, 0, ALTURA), unreal.Rotator(0, 0, 0))
-    yield from ate(lambda: len(vivos()) >= 2, 12.0)
-    conferir("a primeira onda trancou a arena", len(vivos()) >= 2, len(vivos()))
-    for i in vivos()[1:]:
-        i.destroy_actor()
-    s = vivos()[0]
+    yield from ate(lambda: d.esta_trancada() and len(vivos()) >= 3, 12.0)
+    conferir("a luta do Quebra-Portão trancou a arena", d.esta_trancada() and len(vivos()) >= 3, len(vivos()))
+    s = [i for i in vivos() if "Sombra" in i.get_name()][0]
+    for i in vivos():
+        if i != s:
+            i.destroy_actor()
     s.set_editor_property("ia_ligada", False)
     for lado in (-1.0, 1.0):
         yield from esperar_livre(p)

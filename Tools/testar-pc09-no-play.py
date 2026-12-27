@@ -171,10 +171,13 @@ def ate_a_luta(quem, nivel="Normal"):
     yield from esperar_mapa("L_Fase1_Patio")
     conferir("a fase começa sem combo escrito na tela", len(combo) > 5 and max(combo) == 0.0, (len(combo), round(max(combo or [-1]), 2)))
     entrar_em_campo()
+    # A cena de abertura prende o monge, e os guardas do Pátio, que já estão ali, viriam no meio do que se confere.
+    yield from ate(lambda: not quem_dirige().esta_na_historia(), 45.0)
+    dormir()
 
 
 def entrar_em_campo():
-    e["long"], e["diretor"], e["sombras"] = do_mundo(unreal.PDSLutador)[0], do_mundo(unreal.PDSDiretorDaFase)[0], []
+    e["long"], e["diretor"], e["sombras"] = do_mundo(unreal.PDSLutador)[0], [d for d in do_mundo(unreal.PDSDiretorDaFase) if not d.esta_dormindo()][0], []
 
 
 def chamar(x, y=0.0, giro=180.0):
@@ -290,6 +293,19 @@ def bastao():
 
 def ponta():
     return unreal.MathLibrary.transform_location(bastao().get_world_transform(), unreal.Vector(0, 0, 130))
+
+
+def quem_dirige():
+    """O diretor acordado: o da passagem fica no mesmo mundo, dormindo, até a troca (PC-100)."""
+    return [d for d in do_mundo(unreal.PDSDiretorDaFase) if unreal.SystemLibrary.is_valid(d) and not d.esta_dormindo()][0]
+
+
+def seguir_para_a_passagem():
+    """Do santuário à descida dos sinos, sem abrir mapa nenhum."""
+    antes = e["diretor"]
+    antes.seguir_do_santuario(0)
+    yield from ate(lambda: quem_dirige() != antes, 15.0)
+    conferir("do santuário se passa à descida dos sinos, no mesmo mapa", quem_dirige() != antes and mapa() == "L_Fase1_Patio", mapa())
 
 
 def shen_em_campo():
@@ -444,18 +460,17 @@ def niveis():
 
 
 def fase_e_progresso():
-    """A fase 1 vencida com o Shen: guarda, pede a fase 2 e, como ela ainda não existe, o jogo cai no menu, já com o Continuar."""
+    """A fase 1 vencida com o Shen: guarda, segue para a passagem sem abrir mapa, e o menu já tem o Continuar."""
     yield from ate_a_luta("shen")
     yield from ondas()
     yield from fim_da_fase()
     conferir("a fase 2 fica guardada", jogo().get_fase_alcancada() == 2, jogo().get_fase_alcancada())
     # Com a tela do santuário montada (PC-17), ele abre antes da próxima fase: aqui só se passa por ele.
     d = e["diretor"]
-    yield from ate(lambda: mapa() != "L_Fase1_Patio" or d.esta_no_santuario(), 10.0)
-    if mapa() == "L_Fase1_Patio":
-        yield from quadros(1.2)
-        d.seguir_do_santuario(0)
-    yield from ate(lambda: mapa() != "L_Fase1_Patio", 10.0)
+    yield from ate(d.esta_no_santuario, 40.0)
+    yield from quadros(1.2)
+    yield from seguir_para_a_passagem()
+    jogo().ir_para_menu()
     yield from esperar_mapa("L_Menu")
     yield from tecla("espaco")
     conferir("agora o menu tem Continuar, e ele nasce aceso", acesa() == "Continuar", (list(linhas()), acesa()))
@@ -471,7 +486,18 @@ def volta():
     foto("continuar")
     yield from tecla("enter")
     conferir("Continuar leva à escolha", pagina() == P.ESCOLHA, pagina())
-    yield from tecla("esc")
+    # A fase 2 abre sozinha, no mapa dela, sem o Pátio nem a passagem (PC-100).
+    yield from tecla("enter")
+    em_campo = lambda: [m for m in do_mundo(unreal.PDSLutador) if unreal.SystemLibrary.is_valid(m) and m.is_player_controlled()]      # noqa: E731
+    yield from ate(lambda: mapa() == "L_Fase2_Floresta" and em_campo(), 60.0)
+    yield from quadros(1.5)
+    donos = [d for d in do_mundo(unreal.PDSDiretorDaFase) if unreal.SystemLibrary.is_valid(d) and not d.esta_dormindo()]
+    conferir("Continuar abre o Bambuzal sozinho, com o monge em campo e um diretor só", (mapa(), j.get_fase_atual(), len(em_campo()), len(donos)) == ("L_Fase2_Floresta", 2, 1, 1),
+             (mapa(), j.get_fase_atual(), len(em_campo()), len(donos)))
+    foto("bambuzal")
+    j.ir_para_menu()
+    yield from esperar_mapa("L_Menu")
+    yield from tecla("espaco")
     yield from ir_para("Opções")
     yield from ir_para("Apagar o progresso")
     yield from ir_para("Apagar")
