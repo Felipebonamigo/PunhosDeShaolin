@@ -1,0 +1,8 @@
+Habilidade,Numero,Valor,Nota
+rastroDeBrasa,duracao,3,"Segundos que cada pedaço do chão queima."
+rastroDeBrasa,meiaLargura,75,"Centímetros do meio do corredor até a beira do fogo."
+rastroDeBrasa,alcance,900,"Comprimento máximo do corredor, em centímetros."
+rastroDeBrasa,entre,60,"De quantos em quantos centímetros a brasa cai."
+rastroDeBrasa,dano,3,"Vida que cada queimadura tira."
+rastroDeBrasa,cada,0.5,"Segundos entre uma queimadura e outra em quem fica no fogo."
+rastroDeBrasa,descanso,1.5,"Segundos fora do fogo até ele voltar a interromper quem pisa."

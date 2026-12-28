@@ -51,6 +51,7 @@
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSListaDeGolpes.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCorrida.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSCerco.h"
+#include "../../Source/PunhosDeShaolin/Nucleo/PDSBrasa.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSHabilidades.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSSantuario.h"
 #include "../../Source/PunhosDeShaolin/Nucleo/PDSVasos.h"
@@ -2696,6 +2697,97 @@ void CaminhoDoMonge()
                                                       "ok,chi,1,1,100\n", Erros); // repetido
     CONFERIR(Ruins.size() == 1);
     CONFERIR(Erros.size() == 4);
+}
+
+void RastroDeBrasa()
+{
+    CasoAtual = "Data/NumerosDasHabilidades.csv";
+    std::vector<std::string> Erros;
+    const std::vector<FNumeroDaHabilidade> Todos = LerNumerosDasHabilidades(LerArquivo("Data/NumerosDasHabilidades.csv"), Erros);
+    CONFERIR(Erros.empty());
+    const std::vector<FHabilidade> Habilidades = LerHabilidades(LerArquivo("Data/Habilidades.csv"), Erros);
+    for (const FNumeroDaHabilidade& N : Todos) CONFERIR(AcharHabilidade(Habilidades, N.Habilidade) != nullptr);
+    PERTO(NumeroDaHabilidade(Todos, "RastroDeBrasa", "Duracao", 9.f), 3.f);     // a maiúscula que a Unreal troca
+    PERTO(NumeroDaHabilidade(Todos, "rastroDeBrasa", "nada", 9.f), 9.f);        // sem linha, vale o do código
+    LerNumerosDasHabilidades("Habilidade,Numero,Valor\na,b,1\na,b,2\na,c,x\n,d,1\ne,,1\n", Erros);
+    CONFERIR(Erros.size() == 4);        // repetido, ilegível, sem habilidade e sem nome
+
+    CasoAtual = "o corredor de brasa";
+    const FNumerosDaBrasa N = NumerosDaBrasa(Todos);
+    CONFERIR(N.Duracao > 0 && N.Entre > 0 && N.MeiaLargura > 0 && N.Alcance > N.Entre && N.Cada > 0);
+    CONFERIR(NumerosDaBrasa(LerNumerosDasHabilidades("Habilidade,Numero,Valor\nrastroDeBrasa,entre,0\nrastroDeBrasa,cada,-1\n", Erros)).Entre >= 10.f);
+    FRastroDeBrasa R;
+    CONFERIR(!NaBrasa(R, N, 0, 0, 0));
+    CONFERIR(!RastroAceso(R));
+    // O fogo passa de uma vez por 300 cm (um quadro lento): a brasa cai em todo o caminho, não só na ponta.
+    CONFERIR(PassarOFogo(R, N, 0, 0, 0, true) == 1);
+    CONFERIR(PassarOFogo(R, N, 300, 0, 0, true) == 5);
+    CONFERIR(R.Pontos.size() == 6);
+    CONFERIR(PassarOFogo(R, N, 330, 0, 0, true) == 0);      // menos que a distância entre elas: ainda não
+    CONFERIR(NaBrasa(R, N, 150, 0, 0));
+    CONFERIR(NaBrasa(R, N, 150, N.MeiaLargura - 1, 0));
+    CONFERIR(!NaBrasa(R, N, 150, N.MeiaLargura + 1, 0));
+    CONFERIR(!NaBrasa(R, N, -N.MeiaLargura - 1, 0, 0));
+    CONFERIR(!NaBrasa(R, N, 150, 0, 120));                  // no ar por cima do fogo
+    CONFERIR(NaBrasa(R, N, 150, 0, -20));                   // chão torto
+    // Um vão no meio: do lado de lá recomeça, e no vão não há fogo.
+    CONFERIR(PassarOFogo(R, N, 400, 0, 0, false) == 0);
+    CONFERIR(PassarOFogo(R, N, 700, 0, 0, false) == 0);
+    CONFERIR(PassarOFogo(R, N, 760, 0, 0, true) == 1);
+    CONFERIR(!NaBrasa(R, N, 530, 0, 0));
+    CONFERIR(NaBrasa(R, N, 760, 0, 0));
+    // O alcance: depois dele o Sopro segue sem deixar nada.
+    PassarOFogo(R, N, 2000, 0, 0, true);
+    CONFERIR(!NaBrasa(R, N, N.Alcance + N.MeiaLargura + 1, 0, 0));
+    CONFERIR(NaBrasa(R, N, N.Alcance - 30, 0, 0));
+    CONFERIR(PassarOFogo(R, N, 2200, 0, 0, true) == 0);
+
+    CasoAtual = "a brasa esfria na ordem em que caiu";
+    FRastroDeBrasa E;
+    PassarOFogo(E, N, 0, 0, 0, true);
+    AvancarBrasa(E, 1.f);
+    PassarOFogo(E, N, 240, 0, 0, true);
+    AvancarBrasa(E, N.Duracao - 1.f);
+    CONFERIR(!NaBrasa(E, N, 0, 0, 0) || N.MeiaLargura >= 60);     // a primeira apagou; a segunda ainda alcança
+    CONFERIR(!NaBrasa(E, N, -60, 0, 0));
+    CONFERIR(NaBrasa(E, N, 240, 0, 0));
+    CONFERIR(RastroAceso(E));
+    AvancarBrasa(E, 1.1f);
+    CONFERIR(!NaBrasa(E, N, 240, 0, 0));
+    CONFERIR(!RastroAceso(E));
+
+    CasoAtual = "quem pisa na brasa";
+    FPeNaBrasa P;
+    CONFERIR(PisarNaBrasa(P, N, false, 0.1f) == EToqueDaBrasa::Nada);
+    CONFERIR(PisarNaBrasa(P, N, true, 0.1f) == EToqueDaBrasa::Interrompe);        // o primeiro passo dói
+    int Vezes = 0;
+    for (int i = 0; i < 20; ++i)        // 2 s dentro: queima a cada meio segundo, sem prender
+    {
+        const EToqueDaBrasa T = PisarNaBrasa(P, N, true, 0.1f);
+        CONFERIR(T != EToqueDaBrasa::Interrompe);
+        if (T == EToqueDaBrasa::Queima) ++Vezes;
+    }
+    CONFERIR(Vezes == 4 || Vezes == 3);
+    // Entrar e sair na beira não rende um susto por passo.
+    PisarNaBrasa(P, N, false, 0.6f);
+    CONFERIR(PisarNaBrasa(P, N, true, 0.1f) == EToqueDaBrasa::Queima);
+    PisarNaBrasa(P, N, false, N.Descanso);
+    CONFERIR(PisarNaBrasa(P, N, true, 0.1f) == EToqueDaBrasa::Interrompe);
+
+    CasoAtual = "o golpe da brasa";
+    const FAcertoEntrada Primeiro = AcertoDaBrasa(N, true), Depois = AcertoDaBrasa(N, false);
+    CONFERIR(Primeiro.Natureza == ENatureza::Fogo && Primeiro.IgnoraDefesa && Primeiro.LadoDaOrigem == ELado::Jogador);
+    FAlvo Alvo;
+    Alvo.Lado = ELado::Inimigo;
+    Alvo.Vida = Alvo.VidaMax = 40;
+    Alvo.Atacando = true;
+    CONFERIR(ResolverAcerto(Primeiro, Alvo, FDificuldade{}).Reacao == EReacao::Atingido);
+    const FAcertoResultado Segue = ResolverAcerto(Depois, Alvo, FDificuldade{});
+    CONFERIR(Segue.Reacao == EReacao::Aguentou);
+    PERTO(Segue.DanoAplicado, N.Dano);
+    PERTO(Segue.VelocidadeHorizontal, 0.f);
+    Alvo.Vida = 1;
+    CONFERIR(ResolverAcerto(Depois, Alvo, FDificuldade{}).Reacao == EReacao::Morto);
 }
 
 void ArvoreDeHabilidades()
@@ -7265,6 +7357,7 @@ int main()
     CercoDe360();
     Santuario();
     ArvoreDeHabilidades();
+    RastroDeBrasa();
     ParaTrasDoPoder();
     Vasos();
     Anuncios();

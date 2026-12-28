@@ -25,3 +25,8 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
 
 ## Diário
 - 27/12/2026: três folhas geradas no Gemini (Lobo-Raiz, Long e Sombra), em `docs/img/pc-106/referencias.jpg`. Falta a etapa do modelo 3D.
+
+- 28/12/2026: o Felipe aprovou testar o lobo no Meshy grátis; a conta e a entrada são dele. Conferido na ajuda do Meshy: no plano grátis só
+  se baixa a forma sem pintura (modelo Meshy 6 Lite, 10 por mês, 100 créditos por mês) e sem usar várias vistas; com pintura, só pago. Sem conta,
+  as páginas do TRELLIS.2 (360 s de GPU por pedido) e do TRELLIS recusaram por limite de uso. Se a forma grátis servir, a pintura sai das
+  folhas do Gemini, projetada no Blender.

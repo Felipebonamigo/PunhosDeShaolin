@@ -127,6 +127,7 @@ struct FAcertoEntrada
     bool NoChao = false;        // o pisão no caído (Nucleo/PDSPisao.h): resolve com ResolverPisao
     bool NoVao = false;         // caiu no abismo ou na beirada: morto, o corpo cai reto (Nucleo/PDSCorpo.h)
     bool Crava = false;         // no alvo no ar: em vez de subir, desce cravado e quica no chão (Nucleo/PDSQuique.h)
+    bool SoQueima = false;      // tira vida sem interromper nem empurrar (Nucleo/PDSBrasa.h)
 };
 
 enum class EReacao

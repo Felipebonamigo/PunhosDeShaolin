@@ -195,7 +195,8 @@ def main():
     conferir = '--conferir' in sys.argv
     problemas = []
     sem_lista = sorted(set(f for f in os.listdir(DADOS) if f.endswith('.csv')) - set(COLUNAS) - {
-        'Chefes.csv', 'Golpes.csv', 'Medalhas.csv', 'Ondas.csv', 'Poderes.csv', 'Sobrevivencia.csv'})
+        'Chefes.csv', 'Golpes.csv', 'Medalhas.csv', 'NumerosDasHabilidades.csv', 'Ondas.csv', 'Poderes.csv',
+        'Sobrevivencia.csv'})
     for nome in sem_lista:
         problemas.append(f'{nome}: tabela nova; diga em Tools/gerar-traducao.py quais colunas são texto')
     if TEXTOS in COLUNAS or os.path.exists(os.path.join(DADOS, TEXTOS)):

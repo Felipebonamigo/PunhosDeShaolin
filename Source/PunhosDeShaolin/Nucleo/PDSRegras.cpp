@@ -76,6 +76,11 @@ FAcertoResultado ResolverAcerto(const FAcertoEntrada& Golpe, const FAlvo& Alvo, 
         R.Reacao = EReacao::Morto;
         return R;
     }
+    if (Golpe.SoQueima)
+    {
+        R.Reacao = EReacao::Aguentou;
+        return R;
+    }
     if (Alvo.Inabalavel && !Alvo.NoAr)
     {
         R.Reacao = EReacao::Aguentou;

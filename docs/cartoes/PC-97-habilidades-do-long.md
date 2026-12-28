@@ -35,3 +35,6 @@ luta curta com cada lado inteiro.
 
 ## Diário
 (o PC escreve aqui)
+
+- 28/12/2026: a regra do Rastro de Brasa está no núcleo (`PDSBrasa`, com os números em `Data/NumerosDasHabilidades.csv`) e testada. Falta a ponte,
+  o fogo no chão, o teste jogado e o vídeo.
