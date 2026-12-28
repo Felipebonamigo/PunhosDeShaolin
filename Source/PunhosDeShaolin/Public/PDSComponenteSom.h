@@ -66,6 +66,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz")
     TArray<TObjectPtr<USoundBase>> Grito;
 
+    // O rosnado baixo de quem ronda: no bando, um por vez (Nucleo/PDSSom.h). Vazia, ele ronda calado.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz")
+    TArray<TObjectPtr<USoundBase>> VozDeRonda;
+
     // Tom da voz deste lutador (o Shen um pouco mais grave, o Sombra mais rouco).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Som|Voz", meta = (ClampMin = "0.5", ClampMax = "2"))
     float TomDaVoz = 1.f;
@@ -77,6 +81,9 @@ public:
 
     // Um golpe do roteiro da finalização pegou neste lutador: o impacto cheio, o osso e a dor.
     void TocarCorte();
+
+    // Chamado a cada quadro por quem está solto, à espera da vez de bater.
+    void Rondar();
 
 protected:
     virtual void BeginPlay() override;
@@ -105,8 +112,14 @@ private:
     UPROPERTY()
     TObjectPtr<UPDSComponenteCombate> Combate;
 
+    // Bateu ou apanhou: o rosnado da ronda se cala na hora.
+    void CalarRonda();
+
     UPROPERTY()
     TObjectPtr<UAudioComponent> CoracaoBatendo;
+
+    UPROPERTY()
+    TObjectPtr<UAudioComponent> Rosnando;
 
     int32 ContadorDeGritos = 0;
 };

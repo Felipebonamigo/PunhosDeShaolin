@@ -37,7 +37,7 @@ for quem, malha in SK.items():
         raise RuntimeError("falta o SK_%s: rodar antes o montar-trajes.py com -Quem=GuardaDaTorre,AlmaPresa" % quem)
 DAS_PECAS = json.load(open(RAIZ + "Art/Pecas/pecas.json", encoding="utf-8"))
 sm_lanca = peca_de_fora("SM_Lanca", EFEITOS, DAS_PECAS["SM_Lanca"]["lado"])
-SOM = {n: importar("Art/Sons/%s.wav" % n, SONS, n) for n in ("S_Lobo_Rosna", "S_Lobo_Morde", "S_Lobo_Salta", "S_Lobo_Gane", "S_Lamento", "S_Lamento_Acerta", "S_Alma_Some")}
+SOM = {n: importar("Art/Sons/%s.wav" % n, SONS, n) for n in ("S_Lamento", "S_Lamento_Acerta", "S_Alma_Some")}
 for onda in SOM.values():       # o volume das opções vale para eles também
     onda.set_editor_property("sound_class_object", carregar(SONS + "/SC_Efeitos"))
     biblioteca.save_loaded_asset(onda)
@@ -436,10 +436,24 @@ avisos(varrida, da_ponta(0.15, 0.44), toca("S_Bastao_Vento", 0.16, 1.0), toca("S
 avisos(carga, da_ponta(0.17, 0.45), toca("S_Bastao_Vento", 0.18, 1.0), toca("S_Folego_Solta", 0.22, 0.8), toca("S_Passo_1", 0.20, 0.8))
 avisos(toque, toca("S_Pano_1", 0.04, 0.5), toca("S_Folego_Solta", 0.16, 0.5))
 avisos(lamento, toca("S_Pano_1", 0.05, 0.5))           # a voz é a do projétil (SomDeDisparo)
-avisos(DELE["Mordida"], toca("S_Lobo_Rosna", 0.0, 0.7), toca("S_Lobo_Morde", 0.12, 0.9))
-avisos(DELE["Salto"], toca("S_Lobo_Salta", 0.06, 1.0), toca("S_Lobo_Morde", 0.42, 0.7))
-avisos(DELE["Atingido"], toca("S_Lobo_Gane", 0.02, 0.7))
-avisos(DELE["Morto"], toca("S_Lobo_Gane", 0.02, 1.0), toca("S_Corpo_Cai", 0.72, 0.8))
+# As vozes do lobo são gravações de cachorro, em várias versões; a de dor, a de morte e a da ronda são do componente de som.
+DO_LOBO = {nome: [importar("Art/Sons/S_Lobo_%s_%d.wav" % (nome, n + 1), SONS, "S_Lobo_%s_%d" % (nome, n + 1)) for n in range(quantos)]
+           for nome, quantos in dict(Rosna=4, Morde=4, Salta=3, Gane=4, Morre=2, Ronda=5, Pata=4).items()}
+for onda in sum(DO_LOBO.values(), []):
+    onda.set_editor_property("sound_class_object", carregar(SONS + "/SC_Efeitos"))
+    biblioteca.save_loaded_asset(onda)
+
+
+def sorteia(nome, quando, volume=1.0, **mais_):
+    return (quando, None, DO_LOBO[nome], dict(volume=volume, **mais_))
+
+
+avisos(DELE["Mordida"], sorteia("Rosna", 0.0, 0.8), sorteia("Morde", 0.12))
+avisos(DELE["Salto"], sorteia("Salta", 0.06), sorteia("Morde", 0.42, 0.8))
+avisos(DELE["Atingido"])
+avisos(DELE["Morto"], toca("S_Corpo_Cai", 0.72, 0.8))
+for nome in ("Andar", "Correr"):        # cada pata soa quando começa a carregar o peso
+    avisos(PASSOS[nome], *[sorteia("Pata", de * PASSOS[nome].get_play_length(), 0.8, pata=True) for de, _ in lobo.PISA.values()])
 
 # ── 6. Os três ───────────────────────────────────────────────────────────────────────────────────────────────
 E = unreal.PDSEstado
@@ -511,6 +525,7 @@ por_campos(padrao.get_editor_property("combate"), montagens={"soco1": DELE["Mord
            montagens_ao_ser_finalizado={},
            poses=poses(AGARRADO=DELE["Agarrado"], ARREMESSADO=DELE["Lancado"], LANCADO=DELE["Lancado"], CAIDO=DELE["Caido"], MORTO=DELE["Morto"], LEVANTANDO=DELE["Levantar"], TONTO=DELE["Tonto"]))
 dar_som(padrao)
+por_campos(padrao.get_editor_property("som"), voz_de_dor=DO_LOBO["Gane"], voz_de_morte=DO_LOBO["Morre"], voz_de_ronda=DO_LOBO["Ronda"])
 guardar(bp_lobo)
 
 # O corte e o sangue de quem é de carne (montar-pc11.py).

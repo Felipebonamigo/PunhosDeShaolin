@@ -682,7 +682,37 @@ USoundBase* UPDSSubsistemaLuta::SortearSom(const TArray<TObjectPtr<USoundBase>>&
     }
     Dela.Quadro = Agora;
     const int Indice = PDS::Regras::Sortear(Dela.Sorteio, Lista.Num(), Aleatorio);
-    return Lista.IsValidIndex(Indice) ? Lista[Indice].Get() : nullptr;
+    USoundBase* Sorteado = Lista.IsValidIndex(Indice) ? Lista[Indice].Get() : nullptr;
+    if (Sorteado)
+    {
+        ++SonsTocados.FindOrAdd(Sorteado->GetFName());
+    }
+    return Sorteado;
+}
+
+bool UPDSSubsistemaLuta::PedirRosnado(const AActor& Quem)
+{
+    if (!PDS::Regras::PodeRosnar(Ronda, GetWorld()->GetTimeSeconds(), UltimoARosnar.Get() == &Quem, Aleatorio))
+    {
+        return false;
+    }
+    UltimoARosnar = &Quem;
+    return true;
+}
+
+float UPDSSubsistemaLuta::VolumeDaPataDe(const AActor& Quem)
+{
+    if (!PDS::Regras::PataSoa(UltimaPata, GetWorld()->GetTimeSeconds()))
+    {
+        return 0.f;
+    }
+    int32 NoBando = 0;
+    for (TActorIterator<APDSInimigo> It(GetWorld(), Quem.GetClass()); It; ++It)
+    {
+        const UPDSComponenteCombate* Dele = It->FindComponentByClass<UPDSComponenteCombate>();
+        NoBando += Dele && Dele->EstaVivo() ? 1 : 0;
+    }
+    return PDS::Regras::VolumeDaPata(NoBando);
 }
 
 void UPDSSubsistemaLuta::LimparSangue()

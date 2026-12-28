@@ -17,6 +17,8 @@ namespace
 // A morte na finalização soa como golpe cheio: o dano dela é só a vida que restava, quase sempre pouca.
 constexpr float DanoDoSomDaFinalizacao = 20.f;
 constexpr float SumidaDoCoracao = 0.6f;     // s
+constexpr float SumidaDoRosnado = 0.08f;    // s
+constexpr float VolumeDaRonda = 0.9f;
 
 ENatureza NaturezaPelaReacao(const UPDSComponenteCombate* Combate, bool bFinalizado)
 {
@@ -66,6 +68,7 @@ void UPDSComponenteSom::BeginPlay()
 
 void UPDSComponenteSom::QuandoReceber(AActor* /*Origem*/, float Dano, EPDSReacao Reacao, float /*VidaRestante*/)
 {
+    CalarRonda();
     const EReacao NoNucleo = ParaNucleo(Reacao);
     const bool bFinalizado = NoNucleo == EReacao::Morto && Combate && Combate->FoiFinalizado();
     if (bFinalizado)
@@ -151,8 +154,33 @@ void UPDSComponenteSom::TocarCamadas(const FSomDoGolpe& Som)
     if (Som.VozDeMorte) { Tocar(VozDeMorte, 1.f, TomDaVoz); }
 }
 
+void UPDSComponenteSom::Rondar()
+{
+    UPDSSubsistemaLuta* Luta = VozDeRonda.Num() > 0 && GetWorld() ? GetWorld()->GetSubsystem<UPDSSubsistemaLuta>() : nullptr;
+    if (!Luta || !GetOwner() || !Luta->PedirRosnado(*GetOwner()))
+    {
+        return;
+    }
+    if (USoundBase* Som = Luta->SortearSom(VozDeRonda))
+    {
+        // true: quem sai do jogo no meio do rosnado o leva junto.
+        Rosnando = UGameplayStatics::SpawnSoundAttached(Som, GetOwner()->GetRootComponent(), NAME_None, FVector::ZeroVector,
+            EAttachLocation::KeepRelativeOffset, true, VolumeDaRonda, TomDaVoz);
+    }
+}
+
+void UPDSComponenteSom::CalarRonda()
+{
+    if (IsValid(Rosnando))
+    {
+        Rosnando->FadeOut(SumidaDoRosnado, 0.f);
+    }
+    Rosnando = nullptr;
+}
+
 void UPDSComponenteSom::QuandoIniciarGolpe(FName /*Golpe*/, bool bEspecial)
 {
+    CalarRonda();
     if (GritaNoGolpe(bEspecial, ContadorDeGritos))
     {
         Tocar(Grito, bEspecial ? 1.f : 0.8f, TomDaVoz);

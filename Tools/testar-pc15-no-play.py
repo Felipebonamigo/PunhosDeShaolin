@@ -9,7 +9,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc12-no-play.py", encoding="utf-8").read())
 CARTAO = "pc15"
-CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4, ronda=1, primeiros=4, primeirosB=4)
+CONTROLES.update(aperto=1, lobo=1, som=1, alma=1, guarda=1, bando=4, ronda=1, primeiros=4, primeirosB=4)
 DELES = {"LoboRaiz": "loboRaiz", "AlmaPresa": "almaPresa", "GuardaDaTorre": "guardaDaTorre"}
 CLA.update({n: unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in DELES})
 LINHAS = {l["Name"]: l for l in csv.DictReader(open(PASTA + "Data/Golpes.csv", encoding="utf-8"))}
@@ -27,6 +27,63 @@ def corpo(jogador):
 def lados():
     """O ponto mais baixo e os quatro apoios do lobo."""
     return {o: ponto(e["a"], o) for o in ("hand_l", "hand_r", "ball_l", "ball_r")}
+
+
+def tocou(nome=""):
+    """Quantas vezes tocou cada voz do lobo desde o começo da fase: {versão: vezes}."""
+    luta = next(l for l in do_mundo(unreal.PDSSubsistemaLuta))
+    return {str(k): v for k, v in luta.get_editor_property("sons_tocados").items() if str(k).startswith("S_Lobo_" + nome)}
+
+
+def do_som():
+    """As vozes novas: cada uma na sua hora, sorteada, e o bando que ronda com um rosnado por vez."""
+    a, p = e["a"], e["long"]
+    listas = {c: len(a.get_editor_property("som").get_editor_property(c)) for c in ("voz_de_dor", "voz_de_morte", "voz_de_ronda")}
+    conferir("tem voz de dor, de morte e de ronda", listas == {"voz_de_dor": 4, "voz_de_morte": 2, "voz_de_ronda": 5}, listas)
+    for golpe, longe, sons in (("soco1", 110, ("Rosna", "Morde")), ("investida", 380, ("Salta", "Morde"))):
+        antes = {s: sum(tocou(s).values()) for s in sons}
+        yield from golpe_dele(golpe, longe, 0.16)
+        yield from quadros(0.6)
+        mais_ = {s: sum(tocou(s).values()) - antes[s] for s in sons}
+        conferir("%s: cada voz uma vez" % golpe, all(v == 1 for v in mais_.values()), mais_)
+    yield from frente_a_frente(1100)
+    antes = sum(tocou("Pata").values())
+    a.set_editor_property("ia_ligada", True)
+    yield from quadros(0.9)
+    a.set_editor_property("ia_ligada", False)
+    patas = sum(tocou("Pata").values()) - antes
+    conferir("no galope, as patas soam", 5 <= patas <= 30, patas)
+    yield from frente_a_frente(110)
+    antes = sum(tocou("Gane").values())
+    apertar("Soco")
+    yield from quadros(0.8)
+    conferir("apanhou, ganiu uma vez", sum(tocou("Gane").values()) - antes == 1, tocou("Gane"))
+    # cinco lobos soltos, e o Long que não morre
+    for n in range(4):
+        chamar(X + 500 + 60 * n, -200.0 + 130 * n, 180.0, "LoboRaiz")
+    for i in vivos():
+        i.set_editor_property("ia_ligada", True)
+    antes, horas, fim, houve = sum(tocou("Ronda").values()), [], agora() + 32.0, 0
+    while agora() < fim:
+        yield
+        if vida(p) < 60:
+            combate(p).restaurar()
+        quantos = sum(tocou("Ronda").values()) - antes
+        if quantos > houve:
+            houve = quantos
+            horas.append(agora())
+    vaos = [round(b - a_, 1) for a_, b in zip(horas, horas[1:])]
+    conferir("o bando rosna rondando", len(horas) >= 4, len(horas))
+    conferir("um por vez, com 3 s ou mais entre eles", bool(vaos) and min(vaos) >= 2.9, vaos)
+    conferir("e sem repetir a mesma versão", len(tocou("Ronda")) >= 3, tocou("Ronda"))
+    for i in vivos():
+        i.set_editor_property("ia_ligada", False)
+        if i != a:
+            i.destroy_actor()
+    combate(p).restaurar()
+    antes = sum(tocou("Morre").values())
+    yield from morre(True)
+    conferir("morreu com a voz de morte, uma vez", sum(tocou("Morre").values()) - antes == 1, tocou("Morre"))
 
 
 def nascer(quem):
@@ -538,4 +595,4 @@ def ronda():
     conferir("a pata que pisa quase não patina", len(escorrega) > 100 and meio < 0.35, (len(escorrega), round(meio, 2)))
 
 
-PARTES = {"ronda": (ronda,), "aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,), "primeiros": (primeiros_golpes,), "primeirosB": (primeiros_golpes,)}
+PARTES = {"som": (nascer("LoboRaiz"), do_som), "ronda": (ronda,), "aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,), "primeiros": (primeiros_golpes,), "primeirosB": (primeiros_golpes,)}

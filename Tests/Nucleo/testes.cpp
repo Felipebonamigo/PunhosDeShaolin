@@ -3049,6 +3049,39 @@ void TrilhaESom()
     CONFERIR(!Repetiu && !ForaDaFaixa);
     CONFERIR(Vistas[0] > 50 && Vistas[1] > 50 && Vistas[2] > 50 && Vistas[3] > 50);
     CONFERIR(Sortear(Sorteio, 1, Aleatorio) == 0 && Sortear(Sorteio, 0, Aleatorio) == -1);
+
+    // O bando ronda: um rosnado por vez, a cada 3 a 6 s, passando de um lobo a outro; sozinho, o mesmo rosna sempre.
+    for (const int Lobos : { 1, 2, 5 })
+    {
+        FRondaDoBando Ronda;
+        float UltimaHora = -1.f;
+        int Quem = -1, Rosnados = 0, Seguidos = 0;
+        bool NoPrazo = true;
+        for (int Quadro = 0; Quadro < 60 * 60; ++Quadro)
+        {
+            const float Agora = 10.f + static_cast<float>(Quadro) / 60.f;
+            for (int Lobo = 0; Lobo < Lobos; ++Lobo)
+            {
+                if (!PodeRosnar(Ronda, Agora, Lobo == Quem, Aleatorio)) continue;
+                const float Passou = Agora - UltimaHora;
+                const float Teto = RondaMaxima + (Lobos == 1 ? CedeAVez : 0.f) + 0.05f;
+                if (UltimaHora >= 0.f && (Passou < RondaMinima - 0.05f || Passou > Teto)) NoPrazo = false;
+                if (UltimaHora < 0.f && Quadro == 0) NoPrazo = false;     // ninguém rosna no instante em que o bando aparece
+                Seguidos += Lobo == Quem ? 1 : 0;
+                UltimaHora = Agora;
+                Quem = Lobo;
+                ++Rosnados;
+            }
+        }
+        CONFERIR(NoPrazo && Rosnados >= 7 && Rosnados <= 20);
+        CONFERIR(Lobos == 1 || Seguidos == 0);
+    }
+
+    // As patas: com muitos lobos, cada uma mais baixa, e nunca uma metralha.
+    CONFERIR(VolumeDaPata(0) == 1.f && VolumeDaPata(1) == 1.f);
+    CONFERIR(VolumeDaPata(4) == 0.5f && VolumeDaPata(8) < VolumeDaPata(4) && VolumeDaPata(8) > 0.3f);
+    float UltimaPata = -1.f;
+    CONFERIR(PataSoa(UltimaPata, 5.f) && !PataSoa(UltimaPata, 5.f) && !PataSoa(UltimaPata, 5.02f) && PataSoa(UltimaPata, 5.04f));
 }
 
 void NotaDeEstilo()

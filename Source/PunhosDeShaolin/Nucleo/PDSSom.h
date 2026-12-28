@@ -83,5 +83,25 @@ struct FSorteioSemRepetir
 
 int Sortear(FSorteioSemRepetir& Sorteio, int Quantas, FAleatorio& Aleatorio);
 
+// ── O bando que ronda ────────────────────────────────────────────────────────────────────
+// Só um rosna por vez, a cada RondaMinima a RondaMaxima; quem rosnou por último espera CedeAVez a mais, e outro toma a vez.
+constexpr float RondaMinima = 3.f;          // s
+constexpr float RondaMaxima = 6.f;          // s
+constexpr float CedeAVez = 1.f;             // s
+
+struct FRondaDoBando
+{
+    float Proxima = -1.f;                   // hora do próximo rosnado; negativa: ainda não marcada
+};
+
+bool PodeRosnar(FRondaDoBando& Ronda, float Agora, bool FoiOUltimo, FAleatorio& Aleatorio);
+
+// O volume de cada pata, de 0 a 1: o barulho do bando inteiro cresce devagar com o número de lobos.
+float VolumeDaPata(int Lobos);
+
+// Uma pata por vez, com EntreAsPatas entre elas: oito lobos no galope dariam mais de cem sons por segundo.
+constexpr float EntreAsPatas = 0.03f;       // s
+bool PataSoa(float& Ultima, float Agora);
+
 } // namespace Regras
 } // namespace PDS

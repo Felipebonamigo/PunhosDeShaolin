@@ -646,10 +646,13 @@ def avisos(montagem_, *quais):
         elif isinstance(oque, unreal.MaterialInterface):     # uma marca no chão (PDSAvisoDeMarca)
             aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.PDSAvisoDeMarca)
             por_campos(aviso, material=oque, **campos)
+        elif isinstance(oque, list):         # várias versões do mesmo som, sorteadas (PDSAvisoDeSom)
+            aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.PDSAvisoDeSom)
+            por_campos(aviso, sons=oque, **campos)
         else:
             aviso = leitura.add_animation_notify_event(montagem_, faixa_, quando, unreal.AnimNotify_PlaySound)
             por_campos(aviso, sound=oque, **campos)
-    biblioteca.save_loaded_asset(montagem_)
+    biblioteca.save_loaded_asset(montagem_, only_if_is_dirty=False)      # só tirar avisos não a marca como mudada
 
 
 def rastro(de, ate):

@@ -26,7 +26,7 @@ def do_lobo_em(de, ate):
     return de + do_15.split(de, 1)[1].split(ate, 1)[0]
 
 
-SOM = {n: carregar(SONS + "/" + n) for n in ("S_Lobo_Rosna", "S_Lobo_Morde", "S_Lobo_Salta", "S_Lobo_Gane", "S_Corpo_Cai")}
+SOM = {n: carregar(SONS + "/" + n) for n in ("S_Corpo_Cai",)}
 antes = unreal.get_default_object(carregar(LUTADORES + "/BP_LoboRaiz").generated_class())
 faz, pedacos = antes.get_editor_property("montagem_do_que_faz").get_path_name(), list(antes.get_editor_property("sangue").get_editor_property("pedacos"))
 exec(trecho("montar-pc12.py", "# ── 2. As poses", "# 1. Coice do Dragão"))
@@ -34,7 +34,7 @@ exec(do_lobo_em("# ── 3. O Lobo-Raiz", "# — até aqui o lobo —"))
 for nome in ("avisos", "soa"):
     exec("def %s(" % nome + DO_09.split("def %s(" % nome)[1].split("\n\n\n")[0])
 exec("def toca(" + DO_12.split("def toca(")[1].split("\n\n\n")[0])
-exec(do_lobo_em('avisos(DELE["Mordida"]', "# ── 6. Os três"))
+exec(do_lobo_em("# As vozes do lobo são", "# ── 6. Os três"))
 E = unreal.PDSEstado
 exec("def escala_de(" + do_13.split("def escala_de(")[1].split("\n\n\n")[0])
 exec(do_lobo_em("def poses(**de):", "bp_guarda, padrao"))

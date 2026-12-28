@@ -195,6 +195,14 @@ public:
     // máximo um som por lista a cada quadro (o giro que acerta 8 Sombras não toca 8 pilhas). Nulo: não tocar agora.
     USoundBase* SortearSom(const TArray<TObjectPtr<USoundBase>>& Lista);
 
+    // Quantas vezes cada som sorteado tocou nesta fase (os testes jogados conferem por aqui, já que ninguém os ouve).
+    UPROPERTY(BlueprintReadOnly, Category = "Som")
+    TMap<FName, int32> SonsTocados;
+
+    // O bando que ronda (Nucleo/PDSSom.h): este pode rosnar agora? E o volume da pata dele no chão; 0 é para calar.
+    bool PedirRosnado(const AActor& Quem);
+    float VolumeDaPataDe(const AActor& Quem);
+
     // Partes arrancadas e manchas de sangue: as mais antigas somem quando passam do limite (60 fps com 4 jogadores
     // e 8 inimigos; ver Nucleo/PDSSangue.h).
     void RegistrarParte(AActor* Parte);
@@ -252,6 +260,9 @@ private:
     };
     // A chave é o primeiro som da lista (os Blueprints do mesmo inimigo têm a mesma lista).
     TMap<TObjectKey<USoundBase>, FSorteioDaLista> SorteiosDosSons;
+    PDS::Regras::FRondaDoBando Ronda;
+    TWeakObjectPtr<const AActor> UltimoARosnar;
+    float UltimaPata = -1.f;
     TArray<FPDSMortoRegistrado> Mortos;     // do mais velho para o mais novo
     bool bConferindoMortos = false;
     void ConferirMortos();

@@ -104,3 +104,13 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   rosto é coberto, a parte em que a malha por imagem falha. Comparação em `docs/img/pc-106/sombra-prova.jpg`. Nada mudou no jogo.
   - Falta, se ele aprovar: folha em tamanho cheio, uma foto por lado; reduzir a malha, abrir o mapa e assar a textura; separar a saia e a faixa das
     pernas; prender nos ossos do Manny; cortes, testes, medida com oito na tela e vídeo. A conferir de perto: as mãos e um buraco preto acima da faixa.
+- 28/12/2026: **os sons novos do lobo estão no jogo.** O Felipe ouviu a comparação na sessão da pesquisa e respondeu: "Pode colocar". São 26 versões de sete
+  sons, feitas de cinco gravações de cachorro (CC0, em `docs/licencas.csv`); os quatro sons sintéticos antigos saíram.
+  - **Como toca:** o aviso novo `UPDSAvisoDeSom` sorteia uma versão a cada vez, sem repetir a última nem entre lobos. O ganido e a morte são do componente de
+    som (`VozDeDor`, `VozDeMorte`). Rondando, só um lobo rosna por vez, a cada 3 a 6 s (`VozDeRonda`), e se cala ao bater ou apanhar. As patas soam ao
+    pisar; com muitos lobos, cada uma fica mais baixa. As regras estão em `Nucleo/PDSSom.h`.
+  - **Achado:** tirar os avisos de uma montagem não a marcava como mudada, e ela não era salva: o ganido antigo tocaria junto do novo. `avisos`, no
+    `Tools/montar-pc09.py`, agora salva sempre.
+  - **Testes sem falha:** PC-15 (`som`, novo, visto falhar antes; `lobo` e `bando`), PC-99 (`beirada`) e PC-105 (`cerco`). Medido a 1080p com oito lobos e quatro
+    monges, já com o pelo clareado: 8,8 ms por quadro em média, 9,8 em 95% deles e 23,0 no pior.
+  - Vídeo com som: `docs/img/pc-106/lobo-com-som.mp4`. Falta o Felipe ouvir na mistura do jogo, com a música e os golpes; o lobo fecha com isso.

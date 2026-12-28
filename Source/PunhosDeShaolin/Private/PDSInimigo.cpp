@@ -1173,6 +1173,10 @@ void APDSInimigo::Tick(float DeltaSeconds)
     }
     Obedecer(Decisao, Alvo.Get(), DeltaSeconds);
     SairDeCima(DeltaSeconds);
+    if (CombateDoAlvo && Combate->GetEstado() == EPDSEstado::Livre)
+    {
+        Som->Rondar();
+    }
 }
 
 void APDSInimigo::SairDeCima(float DeltaSeconds)

@@ -2,6 +2,7 @@
 #include "PDSSom.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace PDS
 {
@@ -97,6 +98,30 @@ int Sortear(FSorteioSemRepetir& Sorteio, int Quantas, FAleatorio& Aleatorio)
     if (Sorteio.Ultima >= 0 && Sorteio.Ultima < Quantas && Escolhida >= Sorteio.Ultima) ++Escolhida;
     Sorteio.Ultima = Escolhida;
     return Escolhida;
+}
+
+bool PodeRosnar(FRondaDoBando& Ronda, float Agora, bool FoiOUltimo, FAleatorio& Aleatorio)
+{
+    if (Ronda.Proxima < 0.f)
+    {
+        Ronda.Proxima = Agora + Aleatorio.Entre(RondaMinima, RondaMaxima);
+        return false;
+    }
+    if (Agora < Ronda.Proxima + (FoiOUltimo ? CedeAVez : 0.f)) return false;
+    Ronda.Proxima = Agora + Aleatorio.Entre(RondaMinima, RondaMaxima);
+    return true;
+}
+
+float VolumeDaPata(int Lobos)
+{
+    return 1.f / std::sqrt(static_cast<float>(std::max(1, Lobos)));
+}
+
+bool PataSoa(float& Ultima, float Agora)
+{
+    if (Ultima >= 0.f && Agora - Ultima < EntreAsPatas) return false;
+    Ultima = Agora;
+    return true;
 }
 
 } // namespace Regras

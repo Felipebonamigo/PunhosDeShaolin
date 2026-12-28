@@ -39,10 +39,6 @@
 #   S_Furia_Long        a Fúria do Long: o gongo e o fogo que acende
 #   S_Furia_Shen        a Fúria do Shen: o gongo e as pedras que levantam
 #   S_Coracao           o coração na Fúria, em laço
-#   S_Lobo_Rosna        o Lobo-Raiz armando a mordida: rosnado curto, de madeira que range
-#   S_Lobo_Morde        a mandíbula fechando: dois estalos de osso e o rosnado que corta
-#   S_Lobo_Salta        o latido rouco do salto, com o corpo cortando o ar
-#   S_Lobo_Gane         o ganido de quem apanhou
 #   S_Lamento           a voz da Alma Presa: três ais que descem juntos, sem palavra
 #   S_Lamento_Acerta    o lamento em quem está no caminho: o sopro gelado e um sino abafado
 #   S_Alma_Some         a alma se desfazendo: o ar puxado para dentro e as correntes caindo
@@ -661,32 +657,6 @@ def conjunto_estoura():
                  (vezes(gongo(69, 1.8), lambda t: 1, 0.7), 0.01), (vezes(gongo(92, 1.7), lambda t: 1, 0.5), 0.01), *pedrinhas(34, 392, 0.12, 1.7, 0.4))
 
 
-def lobo_rosna():
-    ar = lambda t: min(1, t / 0.06) * (1 if t < 0.30 else math.exp(-(t - 0.30) / 0.07))
-    x = ruido(0.6, 401)
-    range_ = faixa([v * f for v, f in zip(x, graos(len(x), 402, (0.003, 0.010), (0.004, 0.014), lambda p: ar(p * 0.6)))], lambda t: 640 + 300 * t, 0.8)
-    return junta((garganta(0.6, 400, lambda t: 62 + 30 * t, ((lambda t: 330 + 260 * t, 1.0), (lambda t: 900, 0.5), (lambda t: 2300, 0.18)), ar, 0.7), 0), (vezes(range_, lambda t: 1, 1.3), 0))
-
-
-def lobo_morde():
-    ar = lambda t: min(1, t / 0.02) * math.exp(-t / 0.10)
-    return junta((garganta(0.45, 410, lambda t: 118 - 90 * t, ((lambda t: 620 - 500 * t, 1.0), (lambda t: 1400, 0.5), (lambda t: 2700, 0.25)), ar, 0.6), 0),
-                 (osso(411, 1.0), 0.03), (osso(412, 0.6), 0.055), (tom(0.2, lambda t: 70 + 90 * math.exp(-t / 0.02), batida(0.002, 0.05)), 0.03))
-
-
-def lobo_salta():
-    ar = lambda t: min(1, t / 0.025) * (1 if t < 0.14 else math.exp(-(t - 0.14) / 0.08))
-    corta = vezes(faixa(ruido(0.6, 421), lambda t: 500 + 900 * math.sin(math.pi * min(1, t / 0.5)), 1.2), lambda t: math.sin(math.pi * min(1, t / 0.55)) ** 2, 0.6)
-    return junta((garganta(0.6, 420, lambda t: 105 + 95 * math.exp(-((t - 0.07) / 0.06) ** 2) - 40 * t,
-                           ((lambda t: 480 + 420 * math.exp(-((t - 0.08) / 0.07) ** 2), 1.0), (lambda t: 1300, 0.55), (lambda t: 2700, 0.25)), ar, 0.5), 0), (corta, 0.08))
-
-
-def lobo_gane():
-    ar = lambda t: min(1, t / 0.015) * (1 if t < 0.10 else math.exp(-(t - 0.10) / 0.09))
-    altura = lambda t: 330 + 330 * math.exp(-((t - 0.05) / 0.05) ** 2) - 260 * t
-    return junta((garganta(0.5, 430, altura, ((lambda t: 1.6 * altura(t), 1.0), (lambda t: 1500, 0.5), (lambda t: 2900, 0.2)), ar, 0.18), 0))
-
-
 def vozes_da_alma(dura, semente, alturas, ar, desce):
     """Vozes de ar, sem corda vocal: cada uma é um sopro muito estreito e o seno que mora nele, com o mesmo tremor."""
     partes = []
@@ -904,10 +874,6 @@ gravar("S_Protecao_Bate", protecao_bate, 0.6, 50.0)
 gravar("S_Transforma", transforma, 0.85)
 gravar("S_Conjunto_Ergue", conjunto_ergue, 0.85)
 gravar("S_Conjunto_Estoura", conjunto_estoura, 0.9)
-gravar("S_Lobo_Rosna", lobo_rosna, 0.6, 40.0)
-gravar("S_Lobo_Morde", lobo_morde, 0.75, 40.0)
-gravar("S_Lobo_Salta", lobo_salta, 0.75, 40.0)
-gravar("S_Lobo_Gane", lobo_gane, 0.55, 120.0)
 gravar("S_Lamento", lamento, 0.65, 60.0)
 gravar("S_Lamento_Acerta", lamento_acerta, 0.75)
 gravar("S_Alma_Some", alma_some, 0.6, 60.0)
