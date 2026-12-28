@@ -66,3 +66,7 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   da arena (parte `beirada` do teste do PC-99: 329 cm além do limite antes, 140 depois). Testes: PC-15 inteiro, PC-83 (chão e quatro), PC-105 (cerco,
   guarda, emboscada e quatro monges), PC-101, PC-99, PC-14 e PC-11, sem falha. Oito lobos e quatro monges a 1080p: 9,2 ms por quadro em média e
   10,1 no pior de cada vinte. Vídeo em `docs/img/pc-106/bando-de-lobos.mp4`. Falta o Felipe aprovar.
+- 28/12/2026: o Felipe ainda acha o lobo esticado ("o lobo ainda esta esticado", pela sessão da pesquisa). O corpo mais curto está em prova fora do
+  repositório; boca, orelhas e pelo que se mexem já estão prontos lá e entram junto com ele. Provado sem salvar: o `SkeletonModifier.add_bone`
+  aceita um osso novo filho de `head` (`mandibula`), o esqueleto do Manny ganha o osso sem perder nem trocar a ordem dos outros, e uma animação o
+  gira. A mandíbula e as orelhas vão ser ossos novos.
