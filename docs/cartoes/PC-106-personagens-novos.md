@@ -30,3 +30,8 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   se baixa a forma sem pintura (modelo Meshy 6 Lite, 10 por mês, 100 créditos por mês) e sem usar várias vistas; com pintura, só pago. Sem conta,
   as páginas do TRELLIS.2 (360 s de GPU por pedido) e do TRELLIS recusaram por limite de uso. Se a forma grátis servir, a pintura sai das
   folhas do Gemini, projetada no Blender.
+- 28/12/2026: o TRELLIS da Microsoft (a primeira versão, MIT) roda no PC: perto de 1 minuto por modelo e 6,5 GB de placa. Quatro lobos gerados; o melhor
+  usou as três vistas do Gemini (`docs/img/pc-106/lobo-trellis.jpg`, 115.658 vértices antes de reduzir). Falta reduzir a malha, assar a textura,
+  prender nos ossos e ver no jogo. Como se faz: `Tools/trellis/LEIAME.md`. O TRELLIS.2 não foi tentado no PC: pede 24 GB.
+- 28/12/2026: pesquisa das alternativas em `docs/pesquisa-modelos-3d.md`. O Gemini não gera malha; reserva para o lobo: o Animal Variety Pack,
+  grátis na Fab. Gente: completar o MetaHuman, que espera a entrada do Felipe na conta da Epic.
