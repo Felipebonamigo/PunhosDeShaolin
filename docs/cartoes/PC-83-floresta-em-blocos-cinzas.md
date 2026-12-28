@@ -92,3 +92,7 @@ a árvore velha, a encosta dos troncos, o acampamento do clã e a boca da cavern
 - `luta2` e `luta3` não foram repetidas: são a mesma luta com outro sorteio.
 - **O Felipe quer outro ritmo:** lugares, história e chefões, "e não num local parado que vai vindo inimigos apenas". O desenho está em
   `docs/caminho-vivo.md` e o trabalho no PC-105.
+
+**28/12/2026.** As duas bandeiras do acampamento nasciam enterradas ao pé do mastro; agora pendem do alto dele, como no Pátio e na Torre. O
+teste `chao` passou a conferir isso (visto falhar antes). Mapa e passagem remontados: PC-83 `chao` 4 de 4, PC-104 `noBambuzal` 11 de 11,
+PC-105 `quietos` 7 de 7, PC-100 `emenda` 16 de 16 e PC-101 `trilhas` 9 de 9.

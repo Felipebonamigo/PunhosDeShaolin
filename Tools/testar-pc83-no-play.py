@@ -58,6 +58,10 @@ def chao():
             if z is None or abs(z - planta.chao(eixo, lado)) > 6:
                 ruins.append((eixo, lado, z and round(z - planta.chao(eixo, lado)), quem))
     conferir("o chão está onde a planta diz, de ponta a ponta", not ruins, (len(ruins), ruins[:6]))
+    mastros = [p["onde"] for p in planta.PECAS if p["nome"] == "SM_Mastro"]
+    soltas = [p["onde"] for p in planta.PECAS if p["nome"] == "SM_Estandarte"
+              and not any(abs(p["onde"][2] - m[2] - 434) < 5 and abs(p["onde"][0] - m[0]) + abs(p["onde"][1] - m[1]) < 20 for m in mastros)]
+    conferir("toda bandeira pende do alto de um mastro", mastros and not soltas, soltas)
     armadilhas = do_mundo(unreal.PDSArmadilhaDoCenario)
     conferir("as armadilhas da planta", len(armadilhas) == len(planta.ARMADILHAS) + sum(len(x[6]) for x in planta.TENDAS), len(armadilhas))
     for eixo in (100, 1900, 3150, 4600, 5500, 7300, 9500):

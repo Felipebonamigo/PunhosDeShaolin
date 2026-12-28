@@ -239,7 +239,7 @@ peca("SM_Tambor", 8290, -640, 0, 15)
 peca("SM_SuporteDeArmas", 7500, -640, 0, -8)
 for eixo, lado in ((7650, -700), (9180, -640)):
     peca("SM_Mastro", eixo, lado)
-    peca("SM_Estandarte", eixo, lado, giro=0)
+    peca("SM_Estandarte", eixo + 6, lado + 6, 434)
 for eixo, lado, nome in ((8010, -720, "SM_VasoGrande"), (8150, -740, "SM_Vaso"), (8900, -700, "SM_Vaso"), (8640, -700, "SM_VasoGrande")):
     peca(nome, eixo, lado, 0, sorte.uniform(0, 360))
 luz(8420, -1500, 160, 900, 6500, 1700, cor=VERDE)
