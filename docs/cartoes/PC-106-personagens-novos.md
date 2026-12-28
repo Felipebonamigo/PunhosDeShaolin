@@ -97,3 +97,5 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
     poderes do Long) e PC-11 (partes, poça, finalização e pedaços). Depois de clarear, de novo `lobo` e `ronda`.
   - Vídeo: `docs/img/pc-106/lobo-novo.mp4`. Falta o Felipe aprovar. Em aberto: as orelhas não têm osso e só andam com a cabeça; no primeiro sangue
     da sessão as gotas saem pretas por um instante, enquanto a Unreal compila o material (ver se acontece no executável).
+- 28/12/2026: o Felipe viu o vídeo e respondeu, pela sessão da pesquisa: "o visual ficou ok, falta ajustar o som tambem". Os quatro sons do lobo
+  (`S_Lobo_*`) são sintetizados e têm uma versão só. A sessão da pesquisa prepara os novos; o lobo só fecha quando ele aprovar o som.
