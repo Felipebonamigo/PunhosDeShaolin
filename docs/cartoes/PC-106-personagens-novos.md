@@ -82,3 +82,18 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
     PC-83 (chão) e PC-11 (partes arrancadas).
   - Vídeo, com o antes ao lado e a luta depois: `docs/img/pc-106/lobo-do-tamanho-certo.mp4`. Falta o Felipe aprovar. Em aberto: a pose do lobo morto,
     que perto de 0,75 s fica com as pernas de trás e o rabo esticados no ar.
+- 28/12/2026: o Felipe pediu um modelo novo, bem feito ("ainda esta muito feio, queria que nós criassemos um modelo novo"), e escolheu: "Sim, o lobo
+  novo". **O corpo, os ossos e os movimentos do Animal Variety Pack da Fab estão no jogo**, com pelo, cipós e olhos nossos; o corpo do TRELLIS saiu.
+  - **Como entra:** `Tools/blender/vestir-lobo.py` lê o lobo pronto, fora do repositório, e o escreve em `Art/LoboRaiz` com os nomes de osso do Manny. O
+    esqueleto ganhou dez ossos (`pescoco_3`, `dedos_*`, `rabo_1` a `rabo_6` e a `mandibula`, que já havia). O Blueprint, os golpes, o sangue e o
+    corte são os de antes. Quatro níveis de detalhe feitos à mão: 71, 33, 17 e 11 mil triângulos. O corpo antigo ficou em `Art/LoboRaiz-antigo`.
+  - **Ossos:** o teste agora compara o lugar de cada junta, e não só o comprimento; visto falhar com o corpo antigo. A Unreal só estica o osso, sem virá-lo.
+  - **Patas:** no galope do pacote elas patinavam (0,45 da velocidade, no teste `ronda`). `firmar`, no `Tools/lobo.py`, as prende no apoio: 0,17.
+    O lobo antigo dava 0,29.
+  - **Cor:** o pelo foi clareado na sombra; contra a luz do Pátio o bando virava um vulto preto.
+  - **Medido:** oito lobos e quatro monges a 1080p, 9,3 ms por quadro em média, 11,1 em 95% deles e 20,9 no pior (o antigo dava 8,5, 9,4 e 16,5). Medido
+    antes de clarear o pelo, que só muda dois números do material.
+  - **Testes sem falha:** PC-15 inteiro, PC-105 (cerco, emboscada, quietos e a fase inteira na `luta1`), PC-99 (beirada), PC-83 (chão), PC-14 (fúria e
+    poderes do Long) e PC-11 (partes, poça, finalização e pedaços). Depois de clarear, de novo `lobo` e `ronda`.
+  - Vídeo: `docs/img/pc-106/lobo-novo.mp4`. Falta o Felipe aprovar. Em aberto: as orelhas não têm osso e só andam com a cabeça; no primeiro sangue
+    da sessão as gotas saem pretas por um instante, enquanto a Unreal compila o material (ver se acontece no executável).

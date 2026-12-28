@@ -199,10 +199,10 @@ def pintar(quem):
 edicao, pesos = unreal.GeometryScript_MeshEdits, unreal.GeometryScript_BoneWeights
 
 
-def ler_a_malha(quem):
-    """As partes do SK_*.bin (a ordem está em saida(), no vestir.py)."""
-    ficha, onde = FICHAS[quem], 0
-    dados = open(RAIZ + "Art/%s/Traje/SK_%s.bin" % (quem, quem), "rb").read()
+def ler_a_malha(quem, ficha=None, nivel=""):
+    """As partes do SK_*.bin (a ordem está em saida(), no vestir.py). `ficha` e `nivel`: os de um corpo feito para longe (SK_*_1.bin...)."""
+    ficha, onde = ficha or FICHAS[quem], 0
+    dados = open(RAIZ + "Art/%s/Traje/SK_%s%s.bin" % (quem, quem, nivel), "rb").read()
 
     def lista(tipo, quantos):
         nonlocal onde
@@ -222,18 +222,18 @@ def tres(a):
     return [unreal.Vector(a[i], a[i + 1], a[i + 2]) for i in range(0, len(a), 3)]
 
 
-def fazer_a_malha(quem, materiais, segundo_mapa=None):
-    """`segundo_mapa` {parte: [Vector2D por ponto]}: o que o material lê no segundo mapa da malha; nas outras partes, zero."""
-    ficha, malha, primeiro, slots = FICHAS[quem], unreal.new_object(unreal.DynamicMesh), 0, {}
-    partes = list(ler_a_malha(quem))
-    for i, (nome, n, v, normais, uv, _, _, tri) in enumerate(partes):
+def malha_com_pesos(quem, mapas=None, ficha=None, nivel=""):
+    """A malha já presa aos ossos. `mapas` {parte: {"uv1": [Vector2D por ponto], ...}}: o que o material lê nos outros mapas dela; nas outras partes, zero.
+    O material de cada triângulo é o lugar da parte na ficha de perto: um corpo de longe pode ter menos partes."""
+    ordem, ficha, malha, primeiro = [p["nome"] for p in FICHAS[quem]["partes"]], ficha or FICHAS[quem], unreal.new_object(unreal.DynamicMesh), 0
+    partes = list(ler_a_malha(quem, ficha, nivel))
+    for nome, n, v, normais, uv, _, _, tri in partes:
         listas = por_campos(unreal.GeometryScriptSimpleMeshBuffers(), vertices=tres(v), normals=tres(normais),
                             uv0=[unreal.Vector2D(uv[j], uv[j + 1]) for j in range(0, len(uv), 2)],
                             triangles=[unreal.IntVector(tri[j], tri[j + 1], tri[j + 2]) for j in range(0, len(tri), 3)])
-        if segundo_mapa:
-            listas.set_editor_property("uv1", segundo_mapa.get(nome) or [unreal.Vector2D(0, 0)] * n)
-        edicao.append_buffers_to_mesh(malha, listas, material_id=i)
-        slots[nome] = materiais[nome]
+        for campo in sorted({c for m in (mapas or {}).values() for c in m}):
+            listas.set_editor_property(campo, mapas.get(nome, {}).get(campo) or [unreal.Vector2D(0, 0)] * n)
+        edicao.append_buffers_to_mesh(malha, listas, material_id=ordem.index(nome))
     esperados = sum(p["triangulos"] for p in ficha["partes"])
     if malha.get_triangle_count() != esperados:
         raise RuntimeError("%s: entraram %d triângulos de %d" % (quem, malha.get_triangle_count(), esperados))
@@ -251,7 +251,11 @@ def fazer_a_malha(quem, materiais, segundo_mapa=None):
             lista = [unreal.GeometryScriptBoneWeight(do_manny[quais[j]], quanto[j]) for j in range(i * k, i * k + k) if quanto[j] > 0]
             pesos.set_vertex_bone_weights(malha, primeiro + i, lista)
         primeiro += n
+    return malha
 
+
+def fazer_a_malha(quem, materiais, mapas=None):
+    malha, slots = malha_com_pesos(quem, mapas), {p["nome"]: materiais[p["nome"]] for p in FICHAS[quem]["partes"]}
     opcoes = por_campos(unreal.GeometryScriptCreateNewSkeletalMeshAssetOptions(), enable_recompute_normals=False, enable_recompute_tangents=True, materials=slots)
     sk, como_foi = unreal.GeometryScript_NewAssetUtils.create_new_skeletal_mesh_asset_from_mesh(malha, esqueleto, "%s/%s/SK_%s" % (PERSONAGENS, quem, quem), opcoes)
     if not sk:

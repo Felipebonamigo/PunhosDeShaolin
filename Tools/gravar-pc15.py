@@ -1,5 +1,5 @@
 # PUNHOS DE SHAOLIN — o vídeo dos inimigos das fases 2 a 4 (PC-15, passo 7), na primeira arena do Pátio, um trecho por inimigo:
-# -cenas=lobo (o bando), loboDePerto (a boca, as orelhas e o pelo), alma ou guarda, com o Long; com -Monge=Shen, com o Shen. Aproveita o Tools/gravar-pc82.py e roda como ele.
+# -cenas=lobo (o bando), loboDePerto (a boca e o pelo), alma ou guarda, com o Long; com -Monge=Shen, com o Shen. Aproveita o Tools/gravar-pc82.py e roda como ele.
 # O log diz o começo ("ROTEIRO") e o "FIM"; o som sai em Saved/Gravacao.
 import unreal
 
@@ -53,7 +53,7 @@ def olhar(de, para):
 
 
 def lobo_de_perto():
-    """Ele parado, mordendo o ar e correndo, com a câmera ao lado dele: a boca, as orelhas e o pelo, que de longe mal se veem."""
+    """Ele parado, mordendo o ar e correndo, com a câmera ao lado dele: a boca e o pelo, que de longe mal se veem."""
     yield from ate_a_luta(MONGE)
     p = e["long"]
     levar(ARENA + 12)
@@ -79,7 +79,7 @@ def lobo_de_perto():
         while agora() < fim:
             perto(*camera)
             yield
-    yield from segue(4.0, -165, 130, 150, -45, 66)            # parado: a brisa no pelo e as orelhas
+    yield from segue(4.0, -165, 130, 150, -45, 66)            # parado: a brisa no pelo
     for _ in range(3):
         a.get_editor_property("combate").iniciar_golpe("soco1")
         yield from segue(1.1, -165, 130, 150, -45, 66)

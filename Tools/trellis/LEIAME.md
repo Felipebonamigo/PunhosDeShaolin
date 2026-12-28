@@ -9,7 +9,10 @@ Fica fora do repositório, em `C:\Users\Felip\source\ferramentas\trellis` (cerca
 4. `pintar.py entrada.ply saida.ply` projeta as fotos na malha (os nomes das fotos do lobo estão no script).
 5. `fotos.py`, no Blender, fotografa de cinco ângulos. O caminho das fotos tem de ser absoluto.
 
-## Da malha ao jogo (o caminho do Lobo-Raiz, PC-106)
+## Da malha ao jogo (o caminho do Lobo-Raiz antigo, PC-106)
+
+O lobo do jogo não usa mais este caminho: desde 28/12/2026 o corpo é o do Animal Variety Pack da Fab, trazido pelo `Tools/blender/vestir-lobo.py`.
+Os passos ficam escritos para a próxima malha do TRELLIS; o `vestir-lobo.py` deles é o do commit 33746b6.
 
 1. `casca.py malha.ply casca.ply` (Python do `amb`): a malha sai oca, com parede dupla e um furo na barriga; fecha, deixa só a pele de fora e tira as
    lascas finas do traseiro.

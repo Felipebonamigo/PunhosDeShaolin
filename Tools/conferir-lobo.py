@@ -1,7 +1,7 @@
-# PUNHOS DE SHAOLIN — confere os movimentos do Lobo-Raiz (PC-106): nenhum cotovelo ou joelho salta de um quadro para o outro, e a pata que pisa
+# PUNHOS DE SHAOLIN — confere os movimentos do Lobo-Raiz (PC-106): nenhuma junta salta de um quadro para o outro, nenhuma perna estica, e a pata que pisa
 # anda para trás na velocidade em que o corpo vai para a frente no jogo (senão ela patina no chão).
 #   python Tools/conferir-lobo.py
-# Mede, a 120 quadros por segundo, quanto a junta do meio de cada pata anda em relação à de cima. Rodar depois de mexer no Tools/lobo.py.
+# Precisa de Art/LoboRaiz, que não vai ao Git (o Tools/blender/vestir-lobo.py a escreve). Rodar depois de mexer nele ou no Tools/lobo.py.
 import math
 import os
 import sys
@@ -10,48 +10,42 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import lobo
 
-LIMITE = 12.0       # cm por quadro
-# atalho: ao levantar, a perna de trás aponta para o lado do corpo e o joelho vira depressa, escondido debaixo dele; tirar se um dia aparecer na tela
-FOLGA = {"Levantar": 28.0}
+if not lobo.TEM:
+    raise SystemExit("Sem Art/LoboRaiz: rode antes o Tools/blender/vestir-lobo.py.")
 falhas = 0
-for nome in ("Parado", "Andar", "Correr", "Mordida", "Salto", "Atingido", "Lancado", "Agarrado", "Caido", "Levantar", "Morto"):
-    antes, pior = None, (0.0, "", 0.0)
-    for k in range(121):
-        L = lobo.armar(lobo.quadro(nome, k / 120))[0]
-        agora = {a + l: lobo.soma(L[a + l], L[b + l], -1.0) for a, b in (("lowerarm", "upperarm"), ("calf", "thigh")) for l in ("_l", "_r")}
-        pior = max([pior] + [(math.dist(agora[o], antes[o]), o, k / 120) for o in agora] if antes else [pior])
-        antes = agora
-    ruim = pior[0] > FOLGA.get(nome, LIMITE)
-    falhas += ruim
-    print("%s %-9s %5.1f cm (%s em %.2f s)" % ("FALHA" if ruim else "ok   ", nome, *pior))
+
+
+def dizer(ruim, texto):
+    global falhas
+    falhas += bool(ruim)
+    print(("FALHA " if ruim else "ok    ") + texto)
+
+
+SALTO = 18.0        # cm por quadro do jogo (1/60 s) que uma junta anda em relação à bacia; no galope, a pata que volta para a frente chega a 16
+ESTICA = 1.5        # cm que um osso de perna pode mudar de comprimento
+PERNAS = [(a + l, b + l) for l in ("_l", "_r") for a, b in (("lowerarm", "upperarm"), ("hand", "lowerarm"), ("calf", "thigh"), ("foot", "calf"), ("ball", "foot"))]
+ABRE = {"Mordida": 20.0, "Salto": 20.0}
+for nome in (*lobo.CENAS, *lobo.LACOS):
+    dura = lobo.duracao(nome)
+    n = max(2, round(dura * 60))
+    Q = [lobo.quadro(nome, dura * k / n) for k in range(n + 1)]
+    solto = [{o: lobo.soma(q[o][0], q["pelvis"][0], -1.0) for o in q} for q in Q]
+    salto = max((math.dist(b[o], a[o]), o) for a, b in zip(solto, solto[1:]) for o in a if o != "root")
+    estica = max((abs(math.dist(q[a][0], q[b][0]) - math.dist(lobo.JUNTAS[a], lobo.JUNTAS[b])), a) for q in Q for a, b in PERNAS)
+    boca = [math.degrees(2 * math.acos(min(1.0, abs(lobo.vezes(lobo.volta(q["head"][1]), q["mandibula"][1])[3])))) for q in Q]
+    emenda = max(math.dist(solto[0][o], solto[-1][o]) for o in solto[0]) if nome in lobo.LACOS else 0.0
+    dizer(salto[0] > SALTO or estica[0] > ESTICA or max(boca) < ABRE.get(nome, 0.0) or max(boca) > 70 or emenda > 1.0,
+          "%-9s %.2f s; maior salto %4.1f cm (%s); maior esticão %.1f cm (%s); boca até %2.0f graus%s" % (nome, dura, *salto, *estica, max(boca), "; emenda do laço %.1f cm" % emenda if nome in lobo.LACOS else ""))
 # As velocidades em que o cérebro de animação toca cada passo (o BS_Idle_Walk_Run do Manny); o lobo chega a 700 (Data/Lutadores.csv), acima do 600 dele.
 ESCALA, DO_JOGO = 0.9, {"Andar": (300.0, 300.0), "Correr": (600.0, 700.0)}
 for nome, (de, ate) in DO_JOGO.items():
     dura, n = lobo.duracao(nome), 240
-    for pata in ("hand_l", "hand_r", "ball_l", "ball_r"):
-        P = [lobo.ponta_da_pata(lobo.quadro(nome, dura * k / n), pata.replace("ball", "foot")) for k in range(n)]
-        chao = min(p[2] for p in P)
+    for pata in lobo.PISA:
+        P = [lobo.sola(lobo.quadro(nome, dura * k / n), pata) for k in range(n)]
         # só o miolo do apoio: quem encosta ou larga já não está carregando o peso
-        v = [(P[k][1] - P[(k + 1) % n][1]) * n / dura * ESCALA for k in range(n) if P[k][2] < chao + 1.5 and P[(k + 1) % n][1] < P[k][1]]
-        media = sum(v) / max(1, len(v))
-        ruim = not 0.88 * de <= media <= 1.12 * ate
-        falhas += ruim
-        print("%s %-7s %s pisa a %4.0f cm/s; o corpo vai de %.0f a %.0f" % ("FALHA" if ruim else "ok   ", nome, pata, media, de, ate))
-# A boca e as orelhas (graus): a mordida e o salto mostram os dentes, as orelhas nunca param, e nada salta de um quadro para o outro.
-ABRE = {"Mordida": 20.0, "Salto": 20.0}
-for nome in ("Parado", "Andar", "Correr", "Mordida", "Salto", "Atingido", "Lancado", "Agarrado", "Caido", "Levantar", "Morto", "Tonto", "NoAr"):
-    dura, n = lobo.duracao(nome), 120
-    G = {o: [] for o in lobo.SOLTOS}
-    for k in range(n + 1):
-        D = lobo.armar(lobo.quadro(nome, dura * k / n))[1]
-        for o in G:
-            q = lobo.vezes(lobo.volta(D["head"]), D[o])
-            G[o].append(math.degrees(2 * math.atan2(q[0], q[3])) * (-1 if o == "mandibula" else 1))
-    G = {o: [(a + 180) % 360 - 180 for a in g] for o, g in G.items()}
-    salto = max(abs(a - b) for g in G.values() for a, b in zip(g, g[1:])) * n / dura / 60          # por quadro do jogo
-    boca, orelhas = G["mandibula"], G["orelha_l"] + G["orelha_r"]
-    ruim = max(boca) < ABRE.get(nome, 0.0) or max(boca) > 50 or min(boca) < -8 or salto > 16 or nome in lobo.LACOS and max(orelhas) - min(orelhas) < 1.5
-    falhas += ruim
-    print("%s %-9s boca de %3.0f a %3.0f graus, orelhas de %3.0f a %3.0f, %4.1f por quadro" % ("FALHA" if ruim else "ok   ", nome, min(boca), max(boca), min(orelhas), max(orelhas), salto))
+        v = [(P[k][1] - P[(k + 1) % n][1]) * n / dura * ESCALA for k in range(n) if P[k][2] < 1.0 and P[(k + 1) % n][1] < P[k][1]]
+        media, fundo = sum(v) / max(1, len(v)), min(p[2] for p in P)
+        dizer(not 0.88 * de <= media <= 1.12 * ate or len(v) < n * 0.08 or fundo < -1.5,
+              "%-7s %s pisa a %4.0f cm/s em %2.0f%% do ciclo, e desce até %.1f cm; o corpo vai de %.0f a %.0f" % (nome, pata, media, 100 * len(v) / n, fundo, de, ate))
 print("RESULTADO: %d falha(s)" % falhas)
 sys.exit(1 if falhas else 0)

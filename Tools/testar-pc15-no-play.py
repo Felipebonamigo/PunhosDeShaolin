@@ -154,46 +154,48 @@ def morre(sangra):
 
 # ── O Lobo-Raiz ───────────────────────────────────────────────────────────────────────────────────────────
 def do_tamanho_certo():
-    """Cada osso com o comprimento que tem no Tools/lobo.py. A Unreal acerta o comprimento de quase todos pelo do Manny: gravado errado na animação, o lobo
-    sai esticado no jogo e certo no Blender (visto em 28/12/2026: o pescoço com o dobro)."""
+    """Cada junta no lugar que tem no corpo, vista de quem a segura. A Unreal acerta o lugar de quase todas pelo do Manny: gravado errado na animação, o
+    lobo sai esticado no jogo e certo no Blender (visto em 28/12/2026: o pescoço com o dobro)."""
     sys.path.insert(0, unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools")
     sys.dont_write_bytecode = True
     import lobo
     a = e["a"]
     yield from frente_a_frente(300)
     yield from quadros(0.5)
-    escala, tortos = malha(a).get_world_scale().x, {}
+    ficha = lobo.ler("Traje/SK_LoboRaiz.json")["esqueleto"]
+    escala, tortos, malha_ = malha(a).get_world_scale().x, {}, malha(a)
     for osso, pai in lobo.PAIS.items():
         if pai not in (None, "root"):
-            no_jogo, certo = (ponto(a, osso) - ponto(a, pai)).length() / escala, math.dist(lobo.JUNTAS[osso], lobo.JUNTAS[pai])
-            if abs(no_jogo - certo) > 2.0:
-                tortos[osso] = (round(no_jogo, 1), round(certo, 1))
+            if malha_.get_bone_index(osso) < 0:
+                tortos[osso] = "não existe"
+                continue
+            v = malha_.get_socket_quaternion(pai).unrotate_vector(ponto(a, osso) - ponto(a, pai))
+            no_jogo, certo = (v.x / escala, v.y / escala, v.z / escala), lobo.gira(lobo.volta(ficha[pai]["r"]), lobo.soma(lobo.JUNTAS[osso], lobo.JUNTAS[pai], -1.0))
+            if math.dist(no_jogo, certo) > 1.5:
+                tortos[osso] = (tuple(round(x, 1) for x in no_jogo), tuple(round(x, 1) for x in certo))
     conferir("nenhum osso esticado nem encolhido", not tortos, tortos)
 
 
-def boca_e_orelha(a):
-    """O giro da mandíbula e o da orelha, contados da cabeça."""
-    malha_ = malha(a)
-    cabeca = malha_.get_socket_quaternion("head").inversed()
-    return [cabeca * malha_.get_socket_quaternion(o) for o in ("mandibula", "orelha_l")]
+def a_boca(a):
+    """O giro da mandíbula, contado da cabeça."""
+    return malha(a).get_socket_quaternion("head").inversed() * malha(a).get_socket_quaternion("mandibula")
 
 
 def do_lobo_morde():
-    """Ele morde de boca aberta e com as orelhas deitadas, e o que abriu fecha."""
+    """Ele morde de boca aberta, e o que abriu fecha."""
     a = e["a"]
     yield from frente_a_frente(110)
     osso = malha(a).get_bone_index("mandibula")
     conferir("a mandíbula é um osso", osso >= 0, osso)
     if osso < 0:
         return
-    antes, abriu, deitou, fim = boca_e_orelha(a), 0.0, 0.0, agora() + 0.9
+    antes, abriu, fim = a_boca(a), 0.0, agora() + 0.9
     combate(a).iniciar_golpe("soco1")
     while agora() < fim:
         yield
-        boca, orelha = (math.degrees(x.angular_distance(y)) for x, y in zip(boca_e_orelha(a), antes))
-        abriu, deitou = max(abriu, boca), max(deitou, orelha)
-    conferir("abre a boca para morder", 25 < abriu < 55, round(abriu))
-    conferir("e deita as orelhas", 10 < deitou < 40, round(deitou))
+        boca = math.degrees(a_boca(a).angular_distance(antes))
+        abriu = max(abriu, boca)
+    conferir("abre a boca para morder", 25 < abriu < 70, round(abriu))
     conferir("depois fecha", boca < 12, round(boca))
 
 

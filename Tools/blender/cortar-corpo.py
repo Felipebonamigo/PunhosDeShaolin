@@ -66,7 +66,7 @@ def familia(osso, ossos):
 def vestido(quem):
     """A malha do SK_<quem>.bin (a ordem está em saida(), no vestir.py), em cm da Unreal: os pontos, os pesos, os triângulos, o
     lugar de cada canto no mapa e a parte de cada triângulo."""
-    pasta = os.path.join(RAIZ, "Art", quem, "Traje", "SK_" + quem)
+    pasta = os.path.join(RAIZ, "Art", quem, "Traje", "SK_" + quem + ("_1" if quem == "LoboRaiz" else ""))        # o corpo de meia distância: a peça é pequena
     ficha, dados, onde = json.load(open(pasta + ".json", encoding="utf-8")), open(pasta + ".bin", "rb").read(), 0
     k, n, v, pesos, tri, uv, de = ficha["ossos_por_ponto"], 0, [], [], [], [], []
 
@@ -92,15 +92,31 @@ def vestido(quem):
     return ficha, np.concatenate(v), np.concatenate(pesos), np.concatenate(tri), np.concatenate(uv), de
 
 
-def malha_de(v, peso, tri, uv, materiais):
-    """Um bmesh com o peso do osso cortado em cada ponto; os pontos que a emenda do mapa repetiu viram um só."""
+def cor_do_pelo(corpo):
+    """A cor de cada canto das mechas do lobo, nos mapas 2 e 3, como na malha viva (montar-pc15.py). O mapa 1, o do balanço, vai zerado: a parte morta não venta."""
+    ficha, _, _, tri, _, _ = corpo
+    onde, cor = 0, np.zeros((sum(p["pontos"] for p in ficha["partes"]), 3))
+    for p in ficha["partes"]:
+        if p["nome"] == "Mecha":
+            cor[onde:onde + p["pontos"]] = np.fromfile(os.path.join(RAIZ, "Art", "LoboRaiz", "Traje", "SK_LoboRaiz_1_Pelo.bin"), "<f4").reshape(-1, 4)[:, :3]
+        onde += p["pontos"]
+    c = cor[tri]
+    # o FBX conta o mapa de baixo para cima, e a Unreal o vira na volta
+    return [np.zeros((*tri.shape, 2)) + [0, 1], np.stack([c[..., 0], 1 - c[..., 1]], -1), np.stack([c[..., 2], np.ones(tri.shape)], -1)]
+
+
+def malha_de(v, peso, tri, uv, materiais, outros=()):
+    """Um bmesh com o peso do osso cortado em cada ponto; os pontos que a emenda do mapa repetiu viram um só. `outros`: mais mapas, canto a canto."""
     bm = bmesh.new()
-    camada, mapa = bm.verts.layers.float.new("peso"), bm.loops.layers.uv.new("UV")
+    camada = bm.verts.layers.float.new("peso")
+    for i in range(1 + len(outros)):
+        bm.loops.layers.uv.new("UV" + str(i or ""))
+    mapa, dos_outros = bm.loops.layers.uv["UV"], [bm.loops.layers.uv["UV%d" % (i + 1)] for i in range(len(outros))]
     usados, tri = np.unique(tri, return_inverse=True)
     pts = [bm.verts.new(p) for p in v[usados]]
     for p, w in zip(pts, peso[usados]):
         p[camada] = w
-    for t, u, m in zip(tri.reshape(-1, 3), uv, materiais):
+    for i, (t, u, m) in enumerate(zip(tri.reshape(-1, 3), uv, materiais)):
         try:
             f = bm.faces.new([pts[i] for i in t])
         except ValueError:          # dois triângulos iguais, um em cima do outro
@@ -108,6 +124,9 @@ def malha_de(v, peso, tri, uv, materiais):
         f.material_index, f.smooth = m, True
         for l, q in zip(f.loops, u):
             l[mapa].uv = q
+        for camada_, valores in zip(dos_outros, outros):
+            for l, q in zip(f.loops, valores[i]):
+                l[camada_].uv = q
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
     return bm
 
@@ -159,7 +178,7 @@ def aro(pontos):
 
 def tampa(bm, meio, x, y, z, raios, alturas, no_osso, raio_do_osso, semente, CARNE, OSSO):
     """A carne do corte, virada para z, com o osso quebrado em `no_osso` (cm, nos eixos do corte)."""
-    uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new("UV")
+    uv = bm.loops.layers.uv.get("UV") or bm.loops.layers.uv.new("UV")
     ang = (np.arange(VOLTAS) + 0.5) / VOLTAS * 2 * math.pi - math.pi
 
     def disco(raio_de, altura_de, centro, mat, partes):
@@ -238,7 +257,7 @@ def fazer(quem, nome, corpo):
     # o pano
     obedece = pesos[:, [i for i, n in enumerate(ficha["ossos"]) if n in dela]].sum(1)
     mexe = np.where(obedece[tri].max(1) > QUASE_NADA)[0]
-    bm = malha_de(v, obedece, tri[mexe], uv[mexe], [nomes.index(de[i]) for i in mexe])
+    bm = malha_de(v, obedece, tri[mexe], uv[mexe], [nomes.index(de[i]) for i in mexe], [x[mexe] for x in cor_do_pelo(corpo[:-1])] if quem == "LoboRaiz" else ())
     separar(bm, bm.verts.layers.float["peso"])
     if quem == "LoboRaiz":      # a pele dele já é parte da malha
         pele.free()

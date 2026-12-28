@@ -1,5 +1,5 @@
-# PUNHOS DE SHAOLIN — refaz só o Lobo-Raiz, com o corpo que o TRELLIS fez a partir dos desenhos (PC-106), sem mexer na Alma, no Guarda nem nos mapas.
-# Antes, fora da Unreal (o caminho inteiro está em Tools/trellis/LEIAME.md):
+# PUNHOS DE SHAOLIN — refaz só o Lobo-Raiz (PC-106), sem mexer na Alma, no Guarda nem nos mapas.
+# Antes, fora da Unreal:
 #   blender -b --factory-startup -P Tools/blender/vestir-lobo.py                         →  Art/LoboRaiz/Traje
 #   SO_QUEM=LoboRaiz blender -b --factory-startup -P Tools/blender/cortar-corpo.py       →  Art/Pecas/SM_LoboRaiz_*
 #   UnrealEditor-Cmd.exe PunhosDeShaolin.uproject -run=pythonscript -script=Tools/montar-pc106.py
