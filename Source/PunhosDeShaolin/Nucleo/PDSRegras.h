@@ -357,6 +357,7 @@ struct FPerfilIa
     float Arremessa = 0;        // arremesso de longe (por segundo, mais ou menos)
     float DistanciaMin = 0;     // atirador: faixa de distância que ele mantém (0 = luta de perto)
     float DistanciaMax = 0;
+    float Espera = 0;           // sem ficha de ataque, a que distância espera (0 = no alcance do golpe, colado no alvo)
     int Teleporta = 0;          // chefe: some depois de tantos golpes levados e volta atrás de quem bateu (0 = não)
     bool Invoca = false;        // chefe: chama ajuda a cada terço de vida perdido
     float Escala = 1;           // tamanho do lutador (o teleporte e a invocação se afastam em proporção)

@@ -54,5 +54,20 @@ float RaioDoContorno(float DistanciaAgora, float DistanciaDaVaga);
 // O atirador não entra no círculo nem tira vaga de ninguém: fica longe, no lado da tela em que já está (0 ou 180).
 float VagaDoAtirador(float Atual);
 
+// O corpo de alguém no chão: um traço que vai de Atras até Adiante do Centro, no rumo da Frente, com Raio de grossura.
+// Quem anda em pé é um ponto grosso (Adiante e Atras 0); o lobo é comprido, e a cápsula dele não cobre o corpo.
+struct FCorpoNoChao
+{
+    FPlano Centro;
+    FPlano Frente;
+    float Adiante = 0.f;    // cm
+    float Atras = 0.f;      // cm
+    float Raio = 35.f;      // cm
+    float Cede = 1.f;       // quanto da sobreposição com ESTE corpo o outro desfaz sozinho: 0,5 se os dois saem, 1 se só o outro
+};
+
+// Para onde (e quanto, em cm) Eu sai para o corpo deixar de atravessar os Outros. Zero se não toca em ninguém.
+FPlano EmpurraoEntreCorpos(const FCorpoNoChao& Eu, const std::vector<FCorpoNoChao>& Outros);
+
 } // namespace Regras
 } // namespace PDS

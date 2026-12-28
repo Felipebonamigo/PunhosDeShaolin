@@ -529,6 +529,42 @@ void Ia()
         CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, 0.06f, Rng).Acao == EAcaoIa::Esperar);
         CONFERIR(PensarIa(Bravo, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Atacar);
     }
+    // Quem tem distância de espera (o lobo) só cola no alvo com ficha: sem ela, para longe, e vem quando abre.
+    {
+        FPerfilIa DeBando = Bravo;
+        DeBando.Espera = 380.f;
+        FAleatorio Rng; FCerebroIa C; FVisaoIa V;
+        PERTO(DistanciaDoCerco(DeBando, C, false), 380.f);
+        PERTO(DistanciaDoCerco(DeBando, C, true), DeBando.Alcance - RecuoDoCerco);
+        PERTO(DistanciaDoCerco(Bravo, C, false), Bravo.Alcance - RecuoDoCerco);
+        V.FichaLivre = false; V.Distancia = 800;
+        FDecisaoIa D = PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Aproximar);
+        PERTO(D.DistanciaAlvo, 380.f);
+        V.Distancia = 390;
+        CONFERIR(PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Esperar);
+        C.Pausa = 0; V.Distancia = 120;
+        CONFERIR(PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Esperar);
+        C.Pausa = 0; V.FichaLivre = true; V.Distancia = 390;
+        D = PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng);
+        CONFERIR(D.Acao == EAcaoIa::Aproximar);
+        PERTO(D.DistanciaAlvo, DeBando.Alcance - RecuoDoCerco);
+        // Mordeu: recua e deixa a vez para outro do bando, mesmo com ficha livre; depois volta.
+        V.Distancia = 120;
+        CONFERIR(PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Atacar);
+        PERTO(DistanciaDoCerco(DeBando, C, true), 380.f);
+        bool Atacou = false;
+        for (float Passou = 0; Passou < RecuoDoBandoMin - Dt; Passou += Dt)
+            Atacou = Atacou || PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Atacar;
+        CONFERIR(!Atacou);
+        for (float Passou = 0; Passou < RecuoDoBandoMax + DeBando.PausaMax; Passou += Dt)
+            Atacou = Atacou || PensarIa(DeBando, GolpesSombra, C, V, Dt, Rng).Acao == EAcaoIa::Atacar;
+        CONFERIR(Atacou);
+        // Quem não tem distância de espera ataca de novo como antes.
+        FCerebroIa Outro;
+        CONFERIR(PensarIa(Bravo, GolpesSombra, Outro, V, Dt, Rng).Acao == EAcaoIa::Atacar);
+        PERTO(Outro.Recuando, 0.f);
+    }
     // Longe: aproxima até um pouco antes do alcance.
     {
         FAleatorio Rng; FCerebroIa C; FVisaoIa V; V.Distancia = 800;
@@ -5217,6 +5253,30 @@ void CercoDe360()
     PERTO(VagaDoAtirador(260.f), 180.f);
     PERTO(VagaDoAtirador(80.f), 0.f);
     PERTO(VagaDoAtirador(300.f), 0.f);
+
+    // O corpo comprido (o lobo): ocupa um traço no chão, e não só o ponto do meio.
+    const auto Corpo = [](float PX, float PY, float FX, float FY, float Cede = 0.5f)
+    { return FCorpoNoChao{FPlano{PX, PY}, FPlano{FX, FY}, 75.f, 12.f, 26.f, Cede}; };
+    const FCorpoNoChao Eu = Corpo(0.f, 0.f, 1.f, 0.f);
+    // Sozinho, ou lado a lado com folga, ninguém sai do lugar.
+    PERTO(EmpurraoEntreCorpos(Eu, {}).X, 0.f);
+    PERTO(EmpurraoEntreCorpos(Eu, {Corpo(0.f, 60.f, 1.f, 0.f)}).Y, 0.f);
+    // Lado a lado e perto demais: cada um cede metade do que falta, para lados contrários.
+    PERTO(EmpurraoEntreCorpos(Eu, {Corpo(0.f, 32.f, 1.f, 0.f)}).Y, -10.f);
+    PERTO(EmpurraoEntreCorpos(Corpo(0.f, 32.f, 1.f, 0.f), {Eu}).Y, 10.f);
+    // Focinho contra focinho, com os meios longe um do outro: os corpos se atravessam assim mesmo.
+    CONFERIR(EmpurraoEntreCorpos(Eu, {Corpo(150.f, 0.f, -1.f, 0.f)}).X < -10.f);
+    // O monge é um ponto grosso e não cede: quem sai da frente é o lobo, inteiro.
+    const FCorpoNoChao MongeParado{FPlano{120.f, 0.f}, FPlano{1.f, 0.f}, 0.f, 0.f, 35.f, 1.f};
+    PERTO(EmpurraoEntreCorpos(Eu, {MongeParado}).X, -16.f);
+    // Cruzados em X: saem de lado, um para cada lado, e nunca ficam presos.
+    const FCorpoNoChao Cruza = Corpo(30.f, -30.f, 0.f, 1.f);
+    const FPlano MeuCruzado = EmpurraoEntreCorpos(Eu, {Cruza}), DeleCruzado = EmpurraoEntreCorpos(Cruza, {Eu});
+    CONFERIR(std::fabs(MeuCruzado.X) + std::fabs(MeuCruzado.Y) > 1.f);
+    CONFERIR(MeuCruzado.X * DeleCruzado.X + MeuCruzado.Y * DeleCruzado.Y < 0.f);
+    // No mesmo lugar e virados igual, dois corpos também se separam.
+    const FCorpoNoChao EmCima = Corpo(0.f, 0.5f, 1.f, 0.f);
+    CONFERIR(EmpurraoEntreCorpos(Eu, {EmCima}).Y < 0.f && EmpurraoEntreCorpos(EmCima, {Eu}).Y > 0.f);
 }
 
 void Santuario()

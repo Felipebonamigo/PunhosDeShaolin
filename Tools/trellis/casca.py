@@ -48,6 +48,15 @@ for e in range(3):
 dentro, _ = label(binary_opening((lados == 6) & fora, iterations=2))
 maior = np.bincount(dentro.ravel())[1:].argmax() + 1 if dentro.any() else -1
 fora &= ~binary_dilation(dentro == maior, iterations=6, mask=lados >= 5)
+# as lascas do traseiro, da coxa e do jarrete: ali não há galho nem orelha, e o que é mais fino que uma bola de 1,3 % do comprimento sai
+corpo = ~fora
+bola = 0.013
+miolo = dist(corpo) * CASA > bola
+aberto = dist(~miolo) * CASA <= bola
+_, yy, zz = np.ogrid[tuple(slice(0, s) for s in grade.shape)]
+atras = (yy * CASA + canto[1] - meio[1] > 0.20) & (zz * CASA + canto[2] - chao > 0.09)
+print("[CASCA] lascas de trás: %.1f cm3 fora" % ((corpo & ~aberto & atras).sum() * CASA ** 3 * 1e6))
+fora |= corpo & ~aberto & atras
 campo = gaussian_filter(dist(~fora) * CASA - dist(fora) * CASA, 0.7) - FRESTA + 0.4 * CASA
 v, f, _, _ = marching_cubes(campo, 0.0)
 m = trimesh.Trimesh(v * CASA + canto, f, process=True)

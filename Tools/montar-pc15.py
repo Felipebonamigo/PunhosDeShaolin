@@ -200,6 +200,12 @@ DO_LOBO.update({nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_lobo, numer
     ("Brilho", (0.02, 0.2, 0.03), (0.02, 0.2, 0.03), 0.4, 0.0, (0, 0, 0), (0.7, 9.0, 1.3)))})
 sk_lobo = fazer_a_malha("LoboRaiz", DO_LOBO)
 levar_as_juntas("LoboRaiz", sk_lobo)
+# As contas do rabo (lobo.PAI_NO_JOGO) valem com o ik_hand_root na origem, sem giro.
+juntas_do_lobo = unreal.SkeletonModifier()
+juntas_do_lobo.set_skeletal_mesh(sk_lobo)
+da_mao = juntas_do_lobo.get_bone_transform("ik_hand_root", True)
+if da_mao.translation.length() > 0.1 or abs(da_mao.rotation.w) < 0.9999:
+    raise RuntimeError("o ik_hand_root não está na origem: %s" % da_mao)
 if not unreal.SkeletalMeshEditorSubsystem.regenerate_lod(sk_lobo, 4, True, False):
     raise RuntimeError("não fiz os níveis de detalhe do SK_LoboRaiz")
 por_campos(sk_lobo, physics_asset=None, post_process_anim_blueprint=None)       # os do Manny são de quem anda em pé
@@ -208,7 +214,7 @@ biblioteca.save_loaded_asset(sk_lobo)
 DESCANSO = {n: tuple(d["r"]) for n, d in FICHAS["LoboRaiz"]["esqueleto"].items()}
 # A bacia da animação é escrita na altura da do Manny: a Unreal a leva para a altura da de quem se mexe.
 DA_BACIA = 95.92 / math.sqrt(dot(lobo.JUNTAS["pelvis"], lobo.JUNTAS["pelvis"]))
-LUGAR = {n: lobo.gira(lobo.volta(DESCANSO[p]), lobo.soma(lobo.JUNTAS[n], lobo.JUNTAS[p], -1.0)) if p else (0.0, 0.0, 0.0) for n, p in lobo.PAIS.items()}
+LUGAR = {n: lobo.gira(lobo.volta(DESCANSO[p]), lobo.soma(lobo.JUNTAS[n], lobo.JUNTAS[p], -1.0)) if p else (0.0, 0.0, 0.0) for n, p in lobo.PAI_NO_JOGO.items()}
 
 
 def do_lobo(pose):
@@ -219,6 +225,10 @@ def do_lobo(pose):
     onde, virou = lobo.armar(pose)
     for lado in "lr":
         saida["ik_foot_" + lado] = (onde["foot_" + lado], vezes(virou["foot_" + lado], DESCANSO["foot_" + lado]))
+    # o rabo não desce da bacia no esqueleto: o lugar dele muda a cada quadro
+    for n in lobo.RABO:
+        p = lobo.PAI_NO_JOGO[n]
+        saida[n] = (lobo.gira(lobo.volta(vezes(virou[p], DESCANSO[p])), lobo.soma(onde[n], onde[p], -1.0)), giros[n])
     return saida
 
 
@@ -408,7 +418,9 @@ guardar(bp_alma)
 bp_lobo, padrao = blueprint("BP_LoboRaiz", LUTADORES, unreal.PDSInimigo)
 corpo_de_manny(padrao, None, escala_de("loboRaiz"))
 por_campos(padrao.get_editor_property("mesh"), skeletal_mesh_asset=sk_lobo, override_materials=[], anim_class=abp_lobo.generated_class())
-por_campos(padrao, id_do_lutador="loboRaiz")
+# O corpo dele no jogo vai de 40 cm atrás do meio da cápsula a 103 cm adiante, com a escala de 0,9.
+por_campos(padrao, id_do_lutador="loboRaiz", anda_de_frente=True, ritmo_rodeando=300.0 / 700.0, corpo_adiante=75.0, corpo_atras=12.0, raio_do_corpo=26.0, velocidade_de_giro=360.0)
+por_campos(padrao.get_editor_property("character_movement"), rotation_rate=unreal.Rotator(0.0, 0.0, 520.0))
 por_campos(padrao.get_editor_property("combate"), montagens={"soco1": DELE["Mordida"], "investida": DELE["Salto"]}, montagem_atingido=DELE["Atingido"], montagem_finalizado=DELE["Morto"],
            montagens_ao_ser_finalizado={},
            poses=poses(AGARRADO=DELE["Agarrado"], ARREMESSADO=DELE["Lancado"], LANCADO=DELE["Lancado"], CAIDO=DELE["Caido"], MORTO=DELE["Morto"], LEVANTANDO=DELE["Levantar"], TONTO=DELE["Tonto"]))

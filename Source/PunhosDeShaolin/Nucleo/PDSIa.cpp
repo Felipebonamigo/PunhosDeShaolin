@@ -73,6 +73,11 @@ FDecisaoIa Ataque(const std::string& Golpe, bool PedeFicha, const FCerebroIa& Ce
     return D;
 }
 
+void RecuarDepois(const FPerfilIa& Perfil, FCerebroIa& Cerebro, FAleatorio& Rng)
+{
+    if (Perfil.Espera > 0) Cerebro.Recuando = Rng.Entre(RecuoDoBandoMin, RecuoDoBandoMax);
+}
+
 FDecisaoIa Pausar(const FPerfilIa& Perfil, FCerebroIa& Cerebro, FAleatorio& Rng)
 {
     Cerebro.Pausa = Rng.Entre(Perfil.PausaMin, Perfil.PausaMax);
@@ -107,6 +112,11 @@ float ChanceDeDefenderNoGolpe(float DefendePorQuadro)
     return 1.f - NaoDefendeNoGolpe;
 }
 
+float DistanciaDoCerco(const FPerfilIa& Perfil, const FCerebroIa& Cerebro, bool FichaLivre)
+{
+    return Perfil.Espera > 0 && (!FichaLivre || Cerebro.Recuando > 0) ? Perfil.Espera : Perfil.Alcance - RecuoDoCerco;
+}
+
 FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,
                     const FVisaoIa& Visao, float Dt, FAleatorio& Rng)
 {
@@ -117,6 +127,9 @@ FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDo
         return Decisao(Cerebro.DefendendoPor > 0 ? EAcaoIa::Defender : EAcaoIa::Esperar, Cerebro);
     }
     if (!Visao.TemAlvo || !Visao.PodeAgir) return Decisao(EAcaoIa::Nada, Cerebro);
+
+    Cerebro.Recuando = std::max(0.f, Cerebro.Recuando - Dt);
+    const bool MinhaVez = Visao.FichaLivre && Cerebro.Recuando <= 0;
 
     // Defender quando o alvo começa um golpe de perto.
     if (Perfil.Defende > 0 && Visao.AlvoIniciandoGolpe && Visao.Distancia < DistanciaParaDefender
@@ -161,19 +174,31 @@ FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDo
     }
 
     // Investida de meia distância (precisa de ficha: chega batendo).
-    if (Perfil.Investe > 0 && Visao.Distancia > InvestidaMin && Visao.Distancia < InvestidaMax && Visao.FichaLivre &&
+    if (Perfil.Investe > 0 && Visao.Distancia > InvestidaMin && Visao.Distancia < InvestidaMax && MinhaVez &&
         GolpePorId(GolpesDoLutador, "investida") && Rng.Chance(Perfil.Investe * Dt * 3.f))
     {
+        RecuarDepois(Perfil, Cerebro, Rng);
         return Ataque("investida", true, Cerebro);
+    }
+
+    // Sem ficha, quem tem distância de espera não cola no alvo: espera de longe a vez.
+    const float Cerco = DistanciaDoCerco(Perfil, Cerebro, Visao.FichaLivre);
+    if (Perfil.Espera > 0 && !MinhaVez && Visao.Distancia <= Cerco + FolgaDoAlcance)
+    {
+        return Pausar(Perfil, Cerebro, Rng);
     }
 
     // Perto: ataca (se tiver ficha e vontade) ou pausa e às vezes troca de lado no cerco.
     if (Visao.Distancia <= Perfil.Alcance + FolgaDoAlcance)
     {
-        if (Visao.FichaLivre && Rng.Chance(Perfil.Agressividade))
+        if (MinhaVez && Rng.Chance(Perfil.Agressividade))
         {
             const std::string Golpe = EscolherGolpe(GolpesDoLutador, Rng);
-            if (!Golpe.empty()) return Ataque(Golpe, true, Cerebro);
+            if (!Golpe.empty())
+            {
+                RecuarDepois(Perfil, Cerebro, Rng);
+                return Ataque(Golpe, true, Cerebro);
+            }
         }
         FDecisaoIa D = Pausar(Perfil, Cerebro, Rng);
         if (Rng.Chance(ChanceDeTrocarDeLado)) Cerebro.LadoDoCerco = -Cerebro.LadoDoCerco;
@@ -182,7 +207,7 @@ FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDo
     }
 
     FDecisaoIa D = Decisao(EAcaoIa::Aproximar, Cerebro);
-    D.DistanciaAlvo = Perfil.Alcance - RecuoDoCerco;
+    D.DistanciaAlvo = Cerco;
     return D;
 }
 

@@ -151,6 +151,29 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo", meta = (ClampMin = "1"))
     float VelocidadeDeGiro = 540.f;
 
+    // Quem anda em quatro patas não anda de lado: rodeando o monge, o corpo vai no rumo do passo.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido")
+    bool bAndaDeFrente = false;
+
+    // Do andar: a que passo se ajeita na vaga do cerco. No lobo é o do trote (300 cm/s), para a pata não patinar.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido")
+    float RitmoRodeando = 0.5f;
+
+    // Até onde o corpo vai além da cápsula, contado do meio dela, sem a grossura (cm). Com CorpoAdiante em zero, vale só a
+    // cápsula; com mais, quem está livre sai de cima dos outros corpos (Nucleo/PDSCerco.h, EmpurraoEntreCorpos).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido", meta = (ClampMin = "0"))
+    float CorpoAdiante = 0.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido", meta = (ClampMin = "0"))
+    float CorpoAtras = 0.f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido", meta = (ClampMin = "1"))
+    float RaioDoCorpo = 26.f;
+
+    // O mais depressa que ele desliza para sair de cima de outro corpo (cm/s).
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido", meta = (ClampMin = "0"))
+    float VelocidadeAoSair = 240.f;
+
     // Escreve a decisão sobre a cabeça.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inimigo")
     bool bMostrarDecisao = false;
@@ -359,6 +382,7 @@ private:
     void Obedecer(const PDS::Regras::FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds);
     // Ritmo: a fração do andar (o ajeitar na vaga é devagar).
     void AndarAte(const FVector& Destino, float Ritmo = 1.f);
+    void SairDeCima(float DeltaSeconds);
     void Encarar(const AActor* OAlvo, float DeltaSeconds, bool bNaHora);
     void DevolverFichaSeAcabou();
     UPDSSubsistemaLuta* GetLuta() const;

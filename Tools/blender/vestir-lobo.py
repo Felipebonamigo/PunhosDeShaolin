@@ -18,18 +18,19 @@ import lobo
 from mathutils import Quaternion, noise
 
 PEDIDO = dict(x.split("=", 1) for x in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
-MALHA = PEDIDO.get("malha", "C:/Users/Felip/source/ferramentas/trellis/lobo/jogo")
+MALHA = PEDIDO.get("malha", "C:/Users/Felip/source/ferramentas/trellis/lobo-2k/shaolin")
 PASTA = RAIZ + "/Art/LoboRaiz/Traje/"
 O = bpy.data.objects
 for o in list(O):
     O.remove(o)
 NOMES = [n for n in lobo.PAIS if n != "root"]
+DO_CORPO = [n for n in NOMES if n not in lobo.RABO]
 # no Blender a frente é -Y e a medida é o metro; as contas daqui ficam em cm, com a frente em +Y, e viram na hora de fazer a malha
 VIRA = np.array([1, -1, 1]) / 100.0
 sorte = np.random.default_rng(3)
 J = {n: np.array(p, float) for n, p in lobo.JUNTAS.items()}
 FIM = {n: J[lobo.DEPOIS[n]] if n in lobo.DEPOIS else np.array(lobo.PONTA[n], float) for n in NOMES}
-TAMANHO, AVANCA = 184.0, 30.0           # cm por unidade da malha do TRELLIS, e quanto o corpo anda para a bacia cair perto da origem
+TAMANHO, AVANCA = 160.0, 35.0           # cm por unidade da malha do TRELLIS, e quanto o corpo anda para a bacia cair perto da origem
 
 
 # ── 1. O corpo ────────────────────────────────────────────────────────────────────────────────────────────
@@ -43,13 +44,15 @@ def corpo():
 
 
 # ── 2. Os pesos ───────────────────────────────────────────────────────────────────────────────────────────
-GROSSO = {"pelvis": 16, "spine": 17, "neck_01": 17, "neck_02": 14, "head": 11, "clavicle": 11, "upperarm": 8.5, "lowerarm": 5, "hand": 5, "thigh": 11, "calf": 6.5, "foot": 4.5, "ball": 5}
+GROSSO = {"pelvis": 19, "spine": 21, "neck_01": 20, "neck_02": 17, "head": 14, "clavicle": 13, "upperarm": 10, "lowerarm": 6, "hand": 6, "thigh": 13, "calf": 8, "foot": 5.5, "ball": 6}
 
 
 def pesos(p):
     """De cada ponto (cm), quanto ele é de cada osso: conta a distância ao osso, na grossura que o corpo tem ali."""
     longe = np.full((len(p), len(NOMES)), 1e3)
     for j, n in enumerate(NOMES):
+        if n not in DO_CORPO:
+            continue
         a, b = J[n], FIM[n]
         u = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
         g = GROSSO.get(n) or GROSSO.get(n[:-2]) or GROSSO[n.split("_")[0]]
@@ -57,11 +60,24 @@ def pesos(p):
         if n.endswith(("_l", "_r")):
             longe[p[:, 0] * (1 if n.endswith("_l") else -1) < 0.8, j] = 1e3
     q = np.exp(-(longe - longe.min(1, keepdims=True)) * 5.5) * (longe < longe.min(1, keepdims=True) + 1.2)
-    # o traseiro é da bacia e das pernas; a cauda, só da bacia (atalho: ela não balança sozinha; o Manny não tem osso para isso)
+    # o traseiro é da bacia e das pernas; a cauda, dos três ossos dela
     q[p[:, 1] < -18] *= np.array([n == "pelvis" or n.startswith(("calf", "foot", "ball", "thigh")) for n in NOMES])
-    q[(p[:, 1] < -21) & (np.abs(p[:, 0]) < 8.2)] = np.eye(len(NOMES))[NOMES.index("pelvis")]
+    atras = (p[:, 1] < -21) & (np.abs(p[:, 0]) < 8.2)
+    q[atras] = np.eye(len(NOMES))[NOMES.index("pelvis")]
+    # ao longo da cauda (0 na raiz, 1 e 2 nas juntas, 3 na ponta), cada osso passa ao seguinte aos poucos
+    linha = [J[n] for n in lobo.RABO] + [FIM[lobo.RABO[-1]]]
+    perto, onde = np.full(len(p), 1e3), np.zeros(len(p))
+    for k, (a, b) in enumerate(zip(linha, linha[1:])):
+        u = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+        d = np.linalg.norm(p - a - u[:, None] * (b - a), axis=1)
+        perto, onde = np.where(d < perto, d, perto), np.where(d < perto, k + u, onde)
+    dela = atras * np.clip((13 - perto) / 4, 0, 1) * np.clip(onde / 0.5, 0, 1)
+    dos_tres = np.stack([np.clip(1 - np.abs(np.clip(onde - 0.5, 0, 2) - k), 0, 1) for k in range(3)], 1)
+    q *= (1 - dela)[:, None]
+    for k, n in enumerate(lobo.RABO):
+        q[:, NOMES.index(n)] += dela * dos_tres[:, k]
     # a cabeça é dura, com a boca e as orelhas
-    dura = (np.clip((p[:, 1] - 88) / 9, 0, 1) * np.clip((p[:, 2] - 56) / 8, 0, 1))[:, None]
+    dura = (np.clip((p[:, 1] - 78) / 9, 0, 1) * np.clip((p[:, 2] - 62) / 8, 0, 1))[:, None]
     return q / q.sum(1, keepdims=True).clip(1e-9) * (1 - dura) + np.eye(len(NOMES))[NOMES.index("head")] * dura
 
 
@@ -77,21 +93,21 @@ def ruido(p, escala, muda=0.0):
 def deita(p, n):
     """Para onde o pelo corre em cada ponto: para trás no corpo, para baixo nas pernas e no peito, pela cauda abaixo."""
     para = np.tile(np.array([0, -1.0, -0.30]), (len(p), 1))
-    para[(p[:, 2] < 46) & (np.abs(p[:, 0]) > 5)] = [0, -0.25, -1]
+    para[(p[:, 2] < 44) & (np.abs(p[:, 0]) > 5)] = [0, -0.25, -1]
     para[(p[:, 1] < -21) & (np.abs(p[:, 0]) < 9)] = [0, -0.62, -1]
-    para[(p[:, 1] > 62) & (p[:, 2] < 70) & (np.abs(p[:, 0]) < 13)] = [0, -0.45, -1]
+    para[(p[:, 1] > 62) & (p[:, 2] < 72) & (np.abs(p[:, 0]) < 14)] = [0, -0.45, -1]
     return unidade(para - n * np.sum(para * n, 1, keepdims=True))
 
 
 def comprimento(p):
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     c = np.full(len(p), 5.0)
-    c = np.where((y > 45) & (y < 93) & (z > 50), 8.0, c)            # a juba
+    c = np.where((y > 45) & (y < 84) & (z > 50), 8.0, c)            # a juba
     c = np.where((y > 5) & (y < 60) & (z < 50), 7.0, c)             # a barriga
     c = np.where((z < 40) & (x > 5), 2.4, c)
     c = np.where((y < -21) & (x < 9), 9.0, c)                       # a cauda
-    c = np.where((y > 91) & (z > 62), 2.6, c)
-    c = np.where((y > 97) & (z > 60), 1.2, c)
+    c = np.where((y > 82) & (z > 66), 2.6, c)
+    c = np.where((y > 91) & (z > 62), 1.2, c)
     return c
 
 
@@ -105,9 +121,9 @@ def mechas(nome, c, uv, quantas):
     r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]
     w = np.column_stack([1 - r.sum(1), r])
     p, n = np.einsum("ij,ijk->ik", w, v[tri[t]]), unidade(np.einsum("ij,ijk->ik", w, nv[tri[t]]))
-    galho = (np.abs(p[:, 0]) > 14.5) & (p[:, 2] > 70) & (p[:, 1] > 30)
-    boca = (p[:, 1] > 100) & (p[:, 2] < 73.5)
-    fica = ~galho & ~boca & (p[:, 1] < 112) & (p[:, 2] > 5) & ~((p[:, 2] > 90) & (p[:, 1] > 94))         # nem nos galhos, na boca, no nariz, na sola ou na orelha
+    galho = (np.abs(p[:, 0]) > 21) & (p[:, 2] > 62) & (p[:, 1] > 30)
+    boca = (p[:, 1] > 94) & (p[:, 2] < 78.5)
+    fica = ~galho & ~boca & (p[:, 1] < 108) & (p[:, 2] > 5) & ~((p[:, 2] > 99) & (p[:, 1] > 78))         # nem nos galhos, na boca, no nariz, na sola ou na orelha
     p, n, t, w = p[fica], n[fica], t[fica], w[fica]
     longo = comprimento(p) * sorte.uniform(0.65, 1.25, len(p))
     largo, ergue = np.clip(longo * 0.17, 0.5, 1.25), sorte.uniform(0.10, 0.42, len(p))
@@ -159,7 +175,7 @@ def galhos(arv):
         s = 1 if k % 2 else -1
         y, a = sorte.uniform(36, 72) if k < 10 else sorte.uniform(-2, 36), math.radians(sorte.uniform(12, 62)) * s
         fora = np.array([math.sin(a), 0, math.cos(a)])
-        onde = arv.ray_cast(Vector(((np.array([0, y, 62.0]) + fora * 40) * VIRA).tolist()), Vector((-fora * [1, -1, 1]).tolist()))[0]
+        onde = arv.ray_cast(Vector(((np.array([0, y, 62.0]) + fora * 45) * VIRA).tolist()), Vector((-fora * [1, -1, 1]).tolist()))[0]
         if onde is None:
             continue
         q, longa = np.array(onde) / VIRA - fora * 1.5, sorte.uniform(9, 19) * (1.0 if k < 10 else 0.6)
@@ -176,7 +192,7 @@ def galhos(arv):
 def olhos(arv):
     feitos = []
     for s in (1, -1):
-        onde = arv.ray_cast(Vector((np.array([5.0 * s, 140, 81.1]) * VIRA).tolist()), Vector((0, 1, 0)))[0]
+        onde = arv.ray_cast(Vector((np.array([6.9 * s, 140, 88.6]) * VIRA).tolist()), Vector((0, 1, 0)))[0]
         e, f = esfera(np.zeros(3), 1.0, 2)
         v, t = np.array(e) * [1.45, 1.0, 0.62], math.radians(-20 * s)
         v = np.column_stack([v[:, 0] * math.cos(t) - v[:, 2] * math.sin(t), v[:, 1], v[:, 0] * math.sin(t) + v[:, 2] * math.cos(t)]) + np.array(onde) / VIRA - [0, 0.55, 0]

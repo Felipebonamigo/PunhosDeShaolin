@@ -46,3 +46,23 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
     (`primeiros`, uma de duas corridas). Corrigida em `UPDSAnimacaoFisica`; depois, seis corridas sem queda, e numa delas a pose faltou e o jogo seguiu.
   - Falta: a aprovação do Felipe. Em aberto: o bando se amontoa em cima do monge e um lobo entra no outro (já era assim), e o fim do vídeo antigo
     parou aos 17 s por um erro do roteiro de gravação.
+- 28/12/2026: o Felipe viu o vídeo e não aprovou: "o lobo ficou comprido, com movimentação feia". O que mudou, ainda fora da Unreal:
+  - **Corpo:** malha nova do TRELLIS, mais curta (do ombro à bacia, 0,98 da altura; era 1,26), repintada, com ossos e cortes refeitos.
+  - **Movimento:** as patas patinavam. O jogo toca o andar a 300 cm/s, e a pata pisava a 53; no galope, a 500 com o corpo a 600 ou 700. O andar
+    virou um trote e o galope foi refeito; a duração do passo agora sai da velocidade. `Tools/conferir-lobo.py` acusa se voltar a patinar.
+  - **Bando:** o lobo rodeia de frente, e não de lado, e sai de cima dos outros corpos (`EmpurraoEntreCorpos`, em `Nucleo/PDSCerco.h`).
+  - Falta: compilar, `montar-pc106.py`, a parte `ronda` do teste do PC-15, medir com 8 lobos e gravar. O rabo ainda não balança: não tem osso.
+- 28/12/2026: o Felipe decidiu usar os movimentos do Animal Variety Pack da Fab (grátis, licença padrão, já na biblioteca dele). A sessão da pesquisa
+  baixa o pacote e passa os movimentos para os nossos ossos; o corpo, a separação do bando e a entrada no jogo ficam na sessão do PC. O trote e o
+  galope calculados valem até lá e ficam de reserva.
+- 28/12/2026: os movimentos da Fab estão nos nossos ossos (parado, andar, correr, mordida, salto, atingido, caído, levantar e morto), lidos de
+  `Art/LoboRaiz/Movimentos`, que não vai ao Git; sem a pasta, valem as contas do `Tools/lobo.py`. No galope do pacote a pata patinava (de 170 a 580 cm/s,
+  com o corpo a 650): `firmar` prende cada pata no apoio (agora de 541 a 639). O rabo ganhou três ossos e balança. Visto no Blender.
+- 28/12/2026, na Unreal: quatro lobos em volta do Long por 14 s (`ronda`, no teste do PC-15). Com o lobo de antes, um entrava no corpo do outro em
+  163 de 1349 medidas e andava de lado em 57 de 322; agora, 0 de 3440 e 44 de 1476. A pata no apoio escorrega 0,29 da velocidade no passo firme; na
+  arrancada escorrega mais, porque o parado ainda se mistura ao andar. O bando escondia o monge: agora quem está sem ficha espera a 3,8 m
+  (coluna `IaEspera` da `Lutadores.csv`), e quem mordeu recua de 1 a 1,7 s e dá a vez a outro. Ficam em média 1,9 de 4 lobos colados.
+  Na arena aberta do Bambuzal, o lobo que recuava ia para fora do limite, onde o monge não chega, e a luta não acabava: a vaga agora fica dentro
+  da arena (parte `beirada` do teste do PC-99: 329 cm além do limite antes, 140 depois). Testes: PC-15 inteiro, PC-83 (chão e quatro), PC-105 (cerco,
+  guarda, emboscada e quatro monges), PC-101, PC-99, PC-14 e PC-11, sem falha. Oito lobos e quatro monges a 1080p: 9,2 ms por quadro em média e
+  10,1 no pior de cada vinte. Vídeo em `docs/img/pc-106/bando-de-lobos.mp4`. Falta o Felipe aprovar.

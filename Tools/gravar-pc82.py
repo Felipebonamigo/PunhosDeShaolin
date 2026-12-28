@@ -15,7 +15,13 @@ def todos(classe):
 
 def entrar(quem, x, y=0.0):
     havia = {i.get_path_name() for i in todos(unreal.PDSInimigo)}
+    # O summon nasce na frente do monge, e com um corpo ali ele não cria ninguém: os outros ficam sem colisão só neste instante.
+    solidos = [i for i in todos(unreal.PDSInimigo) if i.get_actor_enable_collision()]
+    for i in solidos:
+        i.set_actor_enable_collision(False)
     comando("summon /Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (quem, quem))
+    for i in solidos:
+        i.set_actor_enable_collision(True)
     novo = [i for i in todos(unreal.PDSInimigo) if i.get_path_name() not in havia][0]
     novo.teleport(unreal.Vector(x, y, 125 if quem == "Bruto" else ALTURA + 8), unreal.Rotator(0, 0, 180 if x > onde(e["long"]).x else 0))
     return novo

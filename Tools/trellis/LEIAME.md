@@ -11,10 +11,12 @@ Fica fora do repositório, em `C:\Users\Felip\source\ferramentas\trellis` (cerca
 
 ## Da malha ao jogo (o caminho do Lobo-Raiz, PC-106)
 
-1. `casca.py malha.ply casca.ply` (Python do `amb`): a malha sai oca, com parede dupla e um furo na barriga; fecha e deixa só a pele de fora.
-2. `Tools/blender/malha-do-lobo.py -- casca.ply pasta 24000` (Blender): reduz, abre a UV e assa o relevo.
-3. `textura.py pasta desenhos` (Python do `amb`): projeta os três desenhos em 2048 x 2048, com pares de pontos marcados à mão no script.
-4. `Tools/blender/vestir-lobo.py` (Blender): pesos nos ossos do `Tools/lobo.py`, mechas de pelo, galhos e olhos; grava `Art/LoboRaiz/Traje`.
+1. `casca.py malha.ply casca.ply` (Python do `amb`): a malha sai oca, com parede dupla e um furo na barriga; fecha, deixa só a pele de fora e tira as
+   lascas finas do traseiro.
+2. `Tools/blender/malha-do-lobo.py -- casca.ply pasta 26000` (Blender): reduz, abre a UV e assa o relevo.
+3. `textura.py pasta desenhos` (Python do `amb`): projeta os três desenhos em 2048 x 2048, com pares de pontos marcados à mão no script (malha nova
+   pede pares novos). Não há desenho visto de cima: o lombo recebe o pelo do flanco.
+4. `Tools/blender/vestir-lobo.py` (Blender): pesos nos ossos do `Tools/lobo.py` (conferir com `Tools/conferir-lobo.py`), mechas de pelo, galhos e olhos; grava `Art/LoboRaiz/Traje`.
 5. `SO_QUEM=LoboRaiz Tools/blender/cortar-corpo.py` (Blender): a cabeça e as pernas que o golpe arranca.
 6. `Tools/montar-pc106.py` (Unreal): refaz só o lobo; os trechos são do `Tools/montar-pc15.py`.
 

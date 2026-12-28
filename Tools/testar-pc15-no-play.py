@@ -2,11 +2,13 @@
 # Usa os ajudantes do Tools/testar-pc12-no-play.py e roda igual a ele, com -ExecCmds="py Tools/testar-pc15-no-play.py".
 # -cenas diz a parte: lobo, alma, guarda (cada golpe na hora da tabela, o jeito de cada um, a queda e a morte) ou bando (8 lobos contra
 # quatro monges, com o tempo de cada quadro em Saved/Profiling/CSV).
+import math
+
 import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc12-no-play.py", encoding="utf-8").read())
 CARTAO = "pc15"
-CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4, primeiros=4, primeirosB=4)
+CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4, ronda=1, primeiros=4, primeirosB=4)
 DELES = {"LoboRaiz": "loboRaiz", "AlmaPresa": "almaPresa", "GuardaDaTorre": "guardaDaTorre"}
 CLA.update({n: unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in DELES})
 LINHAS = {l["Name"]: l for l in csv.DictReader(open(PASTA + "Data/Golpes.csv", encoding="utf-8"))}
@@ -383,14 +385,15 @@ def primeiros_golpes():
 
 
 def aperto():
-    """Dois lobos em cima do Long parado: ele não fica preso sem poder agir, e quem levanta respira."""
+    """Quatro lobos em cima do Long parado (dois já não o derrubam: quem morde recua): ele não fica preso, e quem levanta respira."""
     yield from ate_a_luta("long")
     e["ate"] = agora() + 400.0
     levar(X)
     p = e["long"]
     p.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 0))
-    for lado in (-1, 1):
-        chamar(X + 150 * lado, 0.0, 0.0 if lado < 0 else 180.0, "LoboRaiz").set_editor_property("ia_ligada", True)
+    for x, y in ((-150, 0), (150, 0), (-330, 90), (330, -90)):
+        chamar(X + x, y, 0.0 if x < 0 else 180.0, "LoboRaiz").set_editor_property("ia_ligada", True)
+    golpes = 0
     fim, antes, seguidos, pior, caiu, levantou, respiros, era = agora() + 15.0, vida(p), 0, 0, 0, None, [], est(p)
     ultimo = -9.0
     while agora() < fim:
@@ -398,7 +401,7 @@ def aperto():
         s = est(p)
         if vida(p) < antes:
             seguidos = seguidos + 1 if agora() - ultimo < 0.6 else 1
-            pior, ultimo = max(pior, seguidos), agora()
+            pior, ultimo, golpes = max(pior, seguidos), agora(), golpes + 1
             if levantou is not None:
                 respiros.append(round(agora() - levantou, 2))
                 levantou = None
@@ -409,8 +412,73 @@ def aperto():
         if vida(p) < 40:
             combate(p).restaurar()
         antes, era = vida(p), s
-    conferir("no aperto, no máximo quatro golpes seguidos", caiu > 0 and pior <= 4, (pior, "caiu %d vezes" % caiu))
+    conferir("no aperto, no máximo quatro golpes seguidos", caiu > 0 and pior <= 4, (pior, "caiu %d vezes" % caiu, "%d golpes em 15 s" % golpes))
     conferir("e quem levanta respira mais de meio segundo", bool(respiros) and min(respiros) >= 0.55, respiros)
 
 
-PARTES = {"aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,), "primeiros": (primeiros_golpes,), "primeirosB": (primeiros_golpes,)}
+def perto_dos_tracos(a, b):
+    """A menor distância no chão entre o corpo de dois lobos (o traço do meio, sem a grossura), de 5 em 5 cm."""
+    def traco(i):
+        c, f = i.get_actor_location(), i.get_actor_forward_vector()
+        return [(c.x + f.x * k, c.y + f.y * k) for k in range(-10, 76, 5)]
+    return min(math.hypot(p[0] - q[0], p[1] - q[1]) for p in traco(a) for q in traco(b))
+
+
+def ronda():
+    """Quatro lobos soltos em volta do Long: um não entra no corpo do outro, e quem anda vai de frente, com a pata presa no chão."""
+    yield from ate_a_luta("long")
+    e["ate"] = agora() + 400.0
+    for i in vivos():
+        i.destroy_actor()
+    levar(X)
+    p = e["long"]
+    p.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 0))
+    bando_ = [chamar(X + x, y, 180.0 if x > 0 else 0.0, "LoboRaiz") for x, y in ((330, -60), (380, 60), (-330, 60), (-420, -80))]
+    yield from quadros(1.0)
+    for i in bando_:
+        i.set_editor_property("ia_ligada", True)
+    juntos = pares = de_lado = andando = 0
+    escorrega, antes, fotos, colados, firme = [], {}, 0, [], {}
+    fim = agora() + 14.0
+    while agora() < fim:
+        yield
+        if vida(p) < 50:
+            combate(p).restaurar()
+        livres = [i for i in bando_ if est(i) == "LIVRE"]
+        if agora() > fim - 11.0:
+            colados.append(sum(i.get_horizontal_distance_to(p) < 230.0 for i in bando_))
+        for n, i in enumerate(livres):
+            for outro in livres[n + 1:]:
+                pares += 1
+                juntos += perto_dos_tracos(i, outro) < 34.0      # dois raios de 26, com um terço de folga para o pelo
+        agora_ = {}
+        for i in livres:
+            v, f = i.get_velocity(), i.get_actor_forward_vector()
+            rapidez = math.hypot(v.x, v.y)
+            if rapidez > 200:
+                andando += 1
+                de_lado += (v.x * f.x + v.y * f.y) / rapidez < 0.7
+                for o in ("hand_l", "hand_r", "ball_l", "ball_r"):
+                    q = ponto(i, o)
+                    agora_[(i, o)] = (q.x, q.y, q.z, rapidez, agora())
+        for chave, q in agora_.items():
+            a = antes.get(chave)
+            baixo = 17.0 if chave[1].startswith("hand") else 8.0
+            # Só no passo firme: na arrancada o parado ainda se mistura ao andar.
+            firme[chave] = firme.get(chave, 0) + 1 if a and abs(q[3] - a[3]) < 0.02 * q[3] else 0
+            if firme[chave] > 8 and q[2] < baixo and a[2] < baixo and q[4] > a[4]:
+                escorrega.append(math.hypot(q[0] - a[0], q[1] - a[1]) / (q[4] - a[4]) / q[3])
+        antes = agora_
+        if fotos < 4 and agora() > fim - 12.0 + 3.0 * fotos:
+            fotos += 1
+            foto("ronda%d" % fotos)
+    escorrega.sort()
+    meio = escorrega[len(escorrega) // 2] if escorrega else 9.0
+    conferir("um lobo quase nunca entra no corpo do outro", pares > 200 and juntos < 0.05 * pares, (juntos, pares))
+    media = sum(colados) / max(1, len(colados))
+    conferir("quem espera a vez não cola no monge", 0.3 < media < 2.4, round(media, 2))
+    conferir("quem anda vai de frente", andando > 100 and de_lado < 0.12 * andando, (de_lado, andando))
+    conferir("a pata que pisa quase não patina", len(escorrega) > 100 and meio < 0.35, (len(escorrega), round(meio, 2)))
+
+
+PARTES = {"ronda": (ronda,), "aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,), "primeiros": (primeiros_golpes,), "primeirosB": (primeiros_golpes,)}

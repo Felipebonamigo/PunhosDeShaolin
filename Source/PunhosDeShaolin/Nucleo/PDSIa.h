@@ -64,6 +64,7 @@ struct FCerebroIa
     // dos números aleatórios da luta.
     int LadoDoCerco = 1;
     float DefendendoPor = 0;    // s de defesa que ainda faltam
+    float Recuando = 0;         // s que quem tem distância de espera ainda passa longe depois de atacar
 };
 
 struct FDecisaoIa
@@ -88,6 +89,8 @@ constexpr float ArremessoMin = 550.f;           // chefe só arremessa de longe
 constexpr float InvestidaMin = 350.f;
 constexpr float InvestidaMax = 900.f;
 constexpr float AtiradorPertoDemais = 150.f;    // atirador encurralado dá um soco
+constexpr float RecuoDoBandoMin = 1.0f;         // s: quem tem distância de espera morde e recua, dando a vez a outro
+constexpr float RecuoDoBandoMax = 1.7f;
 constexpr float ChanceDeTrocarDeLado = 0.3f;
 
 // Um monge de pé, visto por um inimigo que escolhe a quem atacar.
@@ -111,6 +114,10 @@ FCerebroIa CriarCerebro(FAleatorio& Rng);
 
 // Sorteia o golpe de perto pelo PesoIa. Vazio se nenhum golpe tem peso.
 std::string EscolherGolpe(const std::vector<FGolpe>& GolpesDoLutador, FAleatorio& Rng);
+
+// A que distância do alvo fica a vaga de quem luta de perto: no alcance do golpe ou, para quem tem distância de espera
+// e está sem ficha (ou acabou de atacar), nela. O bando cerca sem esconder o monge.
+float DistanciaDoCerco(const FPerfilIa& Perfil, const FCerebroIa& Cerebro, bool FichaLivre);
 
 // Decide o quadro. `GolpesDoLutador` são só os golpes deste lutador (coluna Lutador).
 FDecisaoIa PensarIa(const FPerfilIa& Perfil, const std::vector<FGolpe>& GolpesDoLutador, FCerebroIa& Cerebro,

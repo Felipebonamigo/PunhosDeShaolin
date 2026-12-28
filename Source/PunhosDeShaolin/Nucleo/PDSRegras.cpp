@@ -563,6 +563,7 @@ std::vector<FLutador> LerLutadores(const std::string& Csv, std::vector<std::stri
             else if (Nome == "IaArremessa") Num(L.Ia.Arremessa);
             else if (Nome == "IaDistanciaMin") Num(L.Ia.DistanciaMin);
             else if (Nome == "IaDistanciaMax") Num(L.Ia.DistanciaMax);
+            else if (Nome == "IaEspera") Num(L.Ia.Espera);
         }
         if (!Ok)
         {
@@ -576,6 +577,7 @@ std::vector<FLutador> LerLutadores(const std::string& Csv, std::vector<std::stri
         L.Ia.Alcance *= L.Escala;
         L.Ia.DistanciaMin *= L.Escala;
         L.Ia.DistanciaMax *= L.Escala;
+        L.Ia.Espera *= L.Escala;
         Lutadores.push_back(L);
     }
     return Lutadores;

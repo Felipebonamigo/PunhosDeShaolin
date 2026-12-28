@@ -1149,6 +1149,57 @@ void APDSInimigo::Tick(float DeltaSeconds)
         Decisao = PensarIa(Perfil, Combate->GetGolpes(), Cerebro, Visao, DeltaSeconds, Luta->GetAleatorio());
     }
     Obedecer(Decisao, Alvo.Get(), DeltaSeconds);
+    SairDeCima(DeltaSeconds);
+}
+
+void APDSInimigo::SairDeCima(float DeltaSeconds)
+{
+    if (CorpoAdiante <= 0.f || Combate->GetEstado() != EPDSEstado::Livre)
+    {
+        return;     // no bote, no golpe que leva e no chão, os corpos se tocam mesmo
+    }
+    const auto CorpoDe = [](const ACharacter* Quem, float Adiante, float Atras, float Raio, float Cede)
+    {
+        const FVector Onde = Quem->GetActorLocation();
+        const FVector Frente = Quem->GetActorForwardVector();
+        FCorpoNoChao Tracado;
+        Tracado.Centro = FPlano{static_cast<float>(Onde.X), static_cast<float>(Onde.Y)};
+        Tracado.Frente = FPlano{static_cast<float>(Frente.X), static_cast<float>(Frente.Y)};
+        Tracado.Adiante = Adiante;
+        Tracado.Atras = Atras;
+        Tracado.Raio = Raio;
+        Tracado.Cede = Cede;
+        return Tracado;
+    };
+    const auto DePe = [this](const ACharacter* Quem, const UPDSComponenteCombate* CombateDele)
+    {
+        return CombateDele && CombateDele->EstaVivo() && CombateDele->GetEstado() != EPDSEstado::Caido
+            && FMath::Abs(Quem->GetActorLocation().Z - GetActorLocation().Z) < 120.0;
+    };
+    std::vector<FCorpoNoChao> Outros;
+    for (TActorIterator<APDSInimigo> It(GetWorld()); It; ++It)
+    {
+        if (*It != this && DePe(*It, It->Combate))
+        {
+            const bool bComprido = It->CorpoAdiante > 0.f;
+            const bool bTambemSai = bComprido && It->Combate->GetEstado() == EPDSEstado::Livre;
+            Outros.push_back(CorpoDe(*It, It->CorpoAdiante, It->CorpoAtras,
+                bComprido ? It->RaioDoCorpo : It->GetCapsuleComponent()->GetScaledCapsuleRadius(), bTambemSai ? 0.5f : 1.f));
+        }
+    }
+    for (TActorIterator<APDSLutador> It(GetWorld()); It; ++It)
+    {
+        if (DePe(*It, It->Combate))
+        {
+            Outros.push_back(CorpoDe(*It, 0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleRadius(), 1.f));
+        }
+    }
+    const FPlano Sai = PDS::Regras::EmpurraoEntreCorpos(CorpoDe(this, CorpoAdiante, CorpoAtras, RaioDoCorpo, 1.f), Outros);
+    const FVector Passo = FVector(Sai.X, Sai.Y, 0.f).GetClampedToMaxSize2D(VelocidadeAoSair * DeltaSeconds);
+    if (!Passo.IsNearlyZero(0.01))
+    {
+        AddActorWorldOffset(Passo, true);
+    }
 }
 
 void APDSInimigo::Ocupar(FName Fazendo, const FVector& Centro)
@@ -1321,11 +1372,14 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
         // buraco, o monge andou) se ajeita até ela, devagar e de frente para o alvo.
         if (OAlvo && Perfil.DistanciaMax <= 0 && Combate->GetEstado() == EPDSEstado::Livre)
         {
-            const FVector Vaga = PontoNoCerco(OAlvo, Perfil.Alcance - PDS::Regras::RecuoDoCerco);
+            const UPDSSubsistemaLuta* Luta = GetLuta();
+            // Dentro da arena: com o monge no limite dela, quem recua para fora ficaria onde ninguém o alcança.
+            const FVector Vaga = APDSDiretorDaFase::DentroDaArena(this,
+                PontoNoCerco(OAlvo, PDS::Regras::DistanciaDoCerco(Perfil, Cerebro, Luta && Luta->FichaLivre(IdDaFicha()))));
             if (FVector::Dist2D(Vaga, GetActorLocation()) > PDS::Regras::FolgaDaVaga)
             {
                 bRodeando = true;
-                AndarAte(Vaga, PDS::Regras::RitmoAoRodear);
+                AndarAte(Vaga, RitmoRodeando);
             }
         }
         // Quem atira de longe e já está na distância certa, mas fora da arena, entra: lá fora o monge não o alcança.
@@ -1337,7 +1391,10 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
                 AndarAte(Dentro);
             }
         }
-        Encarar(OAlvo, DeltaSeconds, false);
+        if (!(bRodeando && bAndaDeFrente))
+        {
+            Encarar(OAlvo, DeltaSeconds, false);
+        }
         break;
     case EAcaoIa::Defender:
         // A guarda sobe só de pé e livre, virando na hora para o golpe; já defendendo, vira no passo normal (dá para
@@ -1391,7 +1448,7 @@ void APDSInimigo::Obedecer(const FDecisaoIa& Decisao, const AActor* OAlvo, float
     // fugir, o corpo vira para onde vai.
     if (UCharacterMovementComponent* Movimento = GetCharacterMovement())
     {
-        Movimento->bOrientRotationToMovement = !bRodeando;
+        Movimento->bOrientRotationToMovement = !bRodeando || bAndaDeFrente;
     }
 }
 

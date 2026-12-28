@@ -281,7 +281,7 @@ def levar_as_juntas(quem, sk):
         """A junta que o corpo não tem mantém a distância ao pai que tem no Manny."""
         if n not in lugar:
             dele = ficha["esqueleto"].get(n)
-            if n in SEGUE:
+            if n in SEGUE and not dele:
                 lugar[n] = achar(SEGUE[n])
             elif dele and n != "root":
                 lugar[n] = por_campos(unreal.Transform(), translation=unreal.Vector(*dele["p"]), rotation=unreal.Quat(*dele["r"]), scale3d=unreal.Vector(1, 1, 1))

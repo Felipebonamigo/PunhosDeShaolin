@@ -296,6 +296,48 @@ def lutar(segundos):
     yield from quadros(0.8)
 
 
+def beirada():
+    """No limite aberto da arena do bambuzal: o lobo que morde e recua não fica além dele, onde o monge não chega."""
+    yield from na_prova()
+    p, d, portao = e["long"], e["diretor"], e["portao"]
+    yield from primeira_onda()
+    por_no(p, 2500)
+    yield from ate(portao.esta_acordado, 3.0)
+    for n in range(3):
+        yield from tocar(n)
+    yield from ate(portao.da_passagem, 15.0)
+    por_no(p, 7900)
+    yield from ir_no_caminho(p, 8220, 6.0)
+    lobos_ = lambda: [i for i in vivos() if "LoboRaiz" in i.get_name()]      # os do Pátio, que ficaram para trás, não contam
+    yield from ate(lambda: len(lobos_()) >= 3, 6.0)
+    lobo_, *outros = lobos_()
+    for i in outros:
+        i.destroy_actor()
+    lobo_.set_editor_property("ia_ligada", False)
+    a, b = planta.no_mapa(8220, 0), planta.no_mapa(8320, 0)
+    rumo = unreal.Vector(b[0] - a[0], b[1] - a[1], 0).normal()
+    no_rumo = lambda q: onde(q).x * rumo.x + onde(q).y * rumo.y
+    fim, parado, era = agora() + 15.0, 0, 0.0
+    while agora() < fim and parado < 20:         # anda até o limite segurar
+        p.add_movement_input(rumo, 1.0)
+        yield
+        parado, era = parado + 1 if abs(no_rumo(p) - era) < 0.5 else 0, no_rumo(p)
+    limite = no_rumo(p)
+    la = onde(p) + rumo * 140.0
+    lobo_.teleport(unreal.Vector(la.x, la.y, la.z + 10.0), unreal.Rotator(0, 0, 0))
+    lobo_.set_editor_property("ia_ligada", True)
+    alem, fim = [], agora() + 14.0
+    while agora() < fim:
+        yield
+        if vida(p) < 50:
+            combate(p).carregar_estado(80.0, 60, 0)
+        if est(lobo_) == "LIVRE":
+            alem.append(no_rumo(lobo_) - limite)
+    alem.sort()
+    conferir("a arena segue trancada e o Long no limite dela", d.esta_trancada() and parado >= 20, round(limite))
+    conferir("o lobo que recua não fica onde o monge não chega", len(alem) > 100 and -400.0 < alem[-1] < 200.0, (len(alem), round(alem[-1])))
+
+
 def de_verdade():
     """As duas ondas com o clã pensando e o Long andando até eles: ninguém pode ficar onde não se chega, com a arena trancada."""
     yield from na_prova()
@@ -344,4 +386,4 @@ def arremesso():
 
 CONTROLES.update(arremesso=1)
 CONTROLES.update(luta1=1, luta2=1, luta3=1)
-PARTES = {"sinos": (sinos,), "tempo": (tempo,), "quatro": (quatro,), "arremesso": (arremesso,), "luta1": (de_verdade,), "luta2": (de_verdade,), "luta3": (de_verdade,)}
+PARTES = {"beirada": (beirada,), "sinos": (sinos,), "tempo": (tempo,), "quatro": (quatro,), "arremesso": (arremesso,), "luta1": (de_verdade,), "luta2": (de_verdade,), "luta3": (de_verdade,)}
