@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-# Cópia adaptada do Detonauto (.claude/skills/revisar-sem-compilar/conferir_cpp.py, 08/12/2026): prefixo PDS no lugar de DN,
-# módulo PunhosDeShaolin e as pastas Public/ e Nucleo/ no caminho de include. Uso, da raiz: python3 Tools/conferir-cpp/conferir_cpp.py --todos
+# O conferidor único do estúdio (28/12/2026): junta as cópias do Detonauto, do Punhos de Shaolin, do TDFende e do Age of Earth. Vale para qualquer
+# jogo: o prefixo das classes não importa (só conta o que o próprio repositório define) e o projeto da Unreal pode estar numa subpasta.
+# NÃO EDITE A CÓPIA DE UM JOGO: a original mora no repositório privado estudio-personagem, em Fabrica/codigo/. Erro que escapar vira regra lá, com
+# teste em test_comum.py, e o distribuir.py leva a versão nova aos jogos.
 """Confere o C++ do Unreal sem compilar (a nuvem não tem o motor).
 
 Pega os erros mecânicos que mais quebram o build no PC: .generated.h fora do lugar, GENERATED_BODY
@@ -10,18 +12,19 @@ no *.Build.cs. Não substitui a compilação: no fim diz se o PC precisa fechar 
 Coding basta.
 
 Uso (na raiz do repositório):
-  python3 .claude/skills/revisar-sem-compilar/conferir_cpp.py            # o que mudou desde o HEAD
-  python3 .claude/skills/revisar-sem-compilar/conferir_cpp.py --base origin/main
-  python3 .claude/skills/revisar-sem-compilar/conferir_cpp.py --todos    # todo o C++ do projeto
+  python <pasta deste arquivo>/conferir_cpp.py            # o que mudou desde o HEAD
+  python <pasta deste arquivo>/conferir_cpp.py --base origin/main
+  python <pasta deste arquivo>/conferir_cpp.py --todos    # todo o C++ do projeto
 Sai com 1 se achou ERRO, 0 se só avisos ou nada.
 """
 import argparse
+import functools
 import os
 import re
 import subprocess
 import sys
 
-IGNORAR_PASTAS = {'Intermediate', 'Binaries', 'Saved', 'DerivedDataCache', '.git', 'node_modules', 'ThirdParty'}
+IGNORAR_PASTAS = {'Intermediate', 'Binaries', 'Saved', 'DerivedDataCache', '.git', 'node_modules', 'ThirdParty', 'Content'}
 
 # Cabeçalho do motor -> módulo que precisa estar no *.Build.cs. Só os mais comuns; o resto o PC acusa.
 MODULO_DO_INCLUDE = [
@@ -73,6 +76,7 @@ VEM_COM_ENGINE = {'Core', 'CoreUObject', 'Slate', 'SlateCore', 'InputCore', 'Jso
 REFLEXAO = re.compile(r'^\s*(UCLASS|USTRUCT|UINTERFACE|UENUM)\s*\(', re.M)
 
 
+@functools.lru_cache(maxsize=None)
 def sem_comentarios(texto):
     """Troca comentários e literais por espaços, mantendo as quebras de linha (os números de linha batem)."""
     saida, i, n = [], 0, len(texto)
@@ -105,15 +109,40 @@ def linha_de(texto, pos):
     return texto.count('\n', 0, pos) + 1
 
 
+@functools.lru_cache(maxsize=None)
+def ler(caminho):
+    with open(caminho, encoding='utf-8-sig', errors='replace') as f:
+        return f.read()
+
+
+@functools.lru_cache(maxsize=None)
+def ignoradas_pelo_git(raiz):
+    """As pastas que o git ignora (plugins de terceiros, o que se baixa ou se gera): não são código do jogo. Fora do git, nenhuma."""
+    r = subprocess.run(['git', '-C', raiz, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z'], capture_output=True)
+    nomes = r.stdout.decode('utf-8', 'replace').split('\0') if r.returncode == 0 else []
+    return {os.path.normcase(os.path.abspath(os.path.join(raiz, n))) for n in nomes if n.endswith('/')}
+
+
+@functools.lru_cache(maxsize=None)
+def andar(raiz):
+    """[(pasta, subpastas, arquivos)] do repositório, sem as pastas geradas, as escondidas e as que o git ignora."""
+    fora = ignoradas_pelo_git(os.path.abspath(raiz))
+    saida = []
+    for pasta, dirs, nomes in os.walk(raiz):
+        dirs[:] = [d for d in dirs if d not in IGNORAR_PASTAS and not d.startswith('.')
+                   and os.path.normcase(os.path.abspath(os.path.join(pasta, d))) not in fora]
+        saida.append((pasta, tuple(dirs), tuple(nomes)))
+    return saida
+
+
 def achar_modulos(raiz):
     """Cada *.Build.cs é um módulo: devolve {pasta_do_modulo: (nome, dependências)}."""
     modulos = {}
-    for pasta, subpastas, arquivos in os.walk(raiz):
-        subpastas[:] = [s for s in subpastas if s not in IGNORAR_PASTAS]
+    for pasta, _, arquivos in andar(raiz):
         for a in arquivos:
             if a.endswith('.Build.cs'):
                 nome = a[:-len('.Build.cs')]
-                cs = open(os.path.join(pasta, a), encoding='utf-8', errors='replace').read()
+                cs = ler(os.path.join(pasta, a))
                 deps = set(re.findall(r'"([A-Za-z0-9_]+)"', cs))
                 modulos[os.path.abspath(pasta)] = (nome, deps)
     return modulos
@@ -139,12 +168,37 @@ def arquivos_mudados(base):
 
 def todos_os_arquivos(raiz):
     saida = []
-    for pasta, subpastas, arquivos in os.walk(raiz):
-        subpastas[:] = [s for s in subpastas if s not in IGNORAR_PASTAS]
+    for pasta, _, arquivos in andar(raiz):
         for a in arquivos:
             if a.endswith(('.h', '.cpp')):
                 saida.append(os.path.relpath(os.path.join(pasta, a), raiz))
     return sorted(saida)
+
+
+def projeto_do_arquivo(caminho, raiz):
+    """A pasta do *.uproject de que o arquivo faz parte; sem nenhuma até a raiz do repositório, a própria raiz."""
+    raiz = os.path.abspath(raiz)
+    pasta = os.path.dirname(os.path.abspath(caminho))
+    while pasta.startswith(raiz + os.sep):
+        if pasta not in _TEM_PROJETO:
+            _TEM_PROJETO[pasta] = any(n.endswith('.uproject') for n in os.listdir(pasta))
+        if _TEM_PROJETO[pasta]:
+            return pasta
+        pasta = os.path.dirname(pasta)
+    return raiz
+
+
+_TEM_PROJETO = {}
+
+
+def caminho_de_include(onde, raiz):
+    """Como se escreve o #include do cabeçalho: contado da pasta do módulo, sem as que já estão no caminho de include."""
+    partes = os.path.relpath(onde, raiz).split(os.sep)
+    if 'Source' in partes:
+        partes = partes[partes.index('Source') + 2:]
+    if len(partes) > 1 and partes[0] in ('Public', 'Nucleo', 'Rules', 'include'):
+        partes = partes[1:]
+    return '/'.join(partes)
 
 
 def corpo_de(texto_limpo, inicio):
@@ -170,7 +224,7 @@ def conferir_cabecalho(caminho, texto, limpo, modulo, achados):
     # Comentário entre a macro de reflexão e a declaração: o UHT lê a linha seguinte à macro.
     linhas = texto.split('\n')
     for i in range(len(linhas) - 1):
-        if re.match(r'\s*(UFUNCTION|UPROPERTY)\s*\(', linhas[i]) and re.match(r'\s*//', linhas[i + 1]):
+        if re.match(r'\s*(UFUNCTION|UPROPERTY)\s*\(.*\)\s*$', linhas[i]) and re.match(r'\s*//', linhas[i + 1]):
             achados.append(('ERRO', caminho, i + 2, 'comentário entre a macro e a declaração: ponha o comentário antes da macro'))
     # Cabeçalho da ponte com o mesmo nome de um do núcleo: o #include "X.h" pega o errado.
     pasta = os.path.dirname(os.path.abspath(caminho))
@@ -357,7 +411,7 @@ def conferir_cpp(caminho, limpo, raiz_repo, achados):
     cab = next((c for c in candidatos if os.path.exists(c)), None)
     if not cab:
         return
-    decl = declaracoes_do_cabecalho(sem_comentarios(open(cab, encoding='utf-8', errors='replace').read()))
+    decl = declaracoes_do_cabecalho(sem_comentarios(ler(cab)))
     for m in re.finditer(r'^[\w:<>,\s\*&]*?\b(\w+)::(~?\w+)\s*\(', limpo, re.M):
         classe, metodo = m.group(1), m.group(2)
         if metodo.endswith(('_Implementation', '_Validate')):
@@ -369,7 +423,7 @@ def conferir_cpp(caminho, limpo, raiz_repo, achados):
             if metodo.lstrip('~') == classe and metodo.lstrip('~') not in decl and not metodo.startswith('~'):
                 achados.append(('AVISO', caminho, linha_de(limpo, m.start()), f'construtor {classe}::{metodo} sem declaração em {os.path.basename(cab)}'))
             continue
-        if metodo not in decl and re.search(rf'\b(class|struct)\s+(\w+_API\s+)?{classe}\b(?!\s*;)', open(cab, encoding='utf-8', errors='replace').read()):
+        if metodo not in decl and re.search(rf'\b(class|struct)\s+(\w+_API\s+)?{classe}\b[^;{{()<>]*\{{', sem_comentarios(ler(cab))):
             achados.append(('ERRO', caminho, linha_de(limpo, m.start()), f'{classe}::{metodo} definido aqui e não declarado em {os.path.basename(cab)}'))
 
 
@@ -394,12 +448,11 @@ def indice_de_classes(raiz):
     if raiz in _INDICE_CLASSES:
         return _INDICE_CLASSES[raiz]
     indice = {}
-    for pasta, dirs, nomes in os.walk(raiz):
-        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('Intermediate', 'Binaries', 'Saved', 'DerivedDataCache', 'Content')]
+    for pasta, _, nomes in andar(raiz):
         for nome in nomes:
             if not nome.endswith('.h'):
                 continue
-            limpo = sem_comentarios(open(os.path.join(pasta, nome), encoding='utf-8', errors='replace').read())
+            limpo = sem_comentarios(ler(os.path.join(pasta, nome)))
             for m in re.finditer(r'\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\s*(?:final\s*)?(?::\s*(?:public|protected|private)?\s*(\w+))?[^;{]*\{', limpo):
                 bloco = corpo_de(limpo, m.end() - 1)
                 if not bloco:
@@ -474,26 +527,27 @@ def membros_com_maes(indice, classe):
     return nomes
 
 
-_STATIC = {}
+@functools.lru_cache(maxsize=None)
+def _statics(raiz):
+    """({classe: métodos static}, {classe: membros de dados static}) dos cabeçalhos que falam de cada classe."""
+    metodos, dados = {}, {}
+    for pasta, _, nomes in andar(raiz):
+        for nome in nomes:
+            if nome.endswith('.h'):
+                texto = ler(os.path.join(pasta, nome))
+                limpo = sem_comentarios(texto)
+                de_metodo = set(re.findall(r'\bstatic\b[^;(]*\b(\w+)\s*\(', texto))
+                de_dado = set(re.findall(r'\bstatic\b[^;(){}=]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)?(?:=|;|\{)', limpo))
+                for classe in set(re.findall(r'\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)', texto)):
+                    metodos.setdefault(classe, set()).update(de_metodo)
+                for classe in set(re.findall(r'\b(?:class|struct)\s+(?:\w+_API\s+)?(\w+)\b[^;{]*\{', limpo)):
+                    dados.setdefault(classe, set()).update(de_dado)
+    return metodos, dados
 
 
 def _metodo_static(raiz, classe, metodo):
     """O método é declarado static em algum cabeçalho do repositório (aí não há membro para esconder)."""
-    chave = (raiz, classe, metodo)
-    if chave not in _STATIC:
-        achou = False
-        for pasta, dirs, nomes in os.walk(raiz):
-            dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('Intermediate', 'Binaries', 'Saved', 'DerivedDataCache', 'Content')]
-            for nome in nomes:
-                if nome.endswith('.h'):
-                    texto = open(os.path.join(pasta, nome), encoding='utf-8', errors='replace').read()
-                    if re.search(rf'\b(?:class|struct)\s+(?:\w+_API\s+)?{classe}\b', texto) and re.search(rf'\bstatic\b[^;(]*\b{metodo}\s*\(', texto):
-                        achou = True
-                        break
-            if achou:
-                break
-        _STATIC[chave] = achou
-    return _STATIC[chave]
+    return metodo in _statics(raiz)[0].get(classe, ())
 
 
 def nomes_dos_parametros(lista):
@@ -519,6 +573,14 @@ def nomes_dos_parametros(lista):
     return nomes
 
 
+def sem_tipos_locais(corpo):
+    """O corpo da função com o miolo dos structs e classes locais em branco (no mesmo tamanho): o campo deles não é variável local."""
+    for m in re.finditer(r'\b(?:struct|class)\s+\w+\s*(?:final\s*)?(?::[^;{]*)?\{', corpo):
+        abre, fecha = corpo_de(corpo, m.end() - 1)
+        corpo = corpo[:abre] + re.sub(r'[^\n]', ' ', corpo[abre:fecha]) + corpo[fecha:]
+    return corpo
+
+
 def conferir_sombra(caminho, limpo, raiz, achados):
     indice = indice_de_classes(raiz)
     for m in re.finditer(r'^[\w:<>,\s\*&]*?\b(\w+)::(~?\w+)\s*\(([^;{]*)\)\s*(?:const\s*)?(?:override\s*)?(?::[^{;]*)?\{', limpo, re.M):
@@ -537,7 +599,7 @@ def conferir_sombra(caminho, limpo, raiz, achados):
         bloco = corpo_de(limpo, m.end() - 1)
         if not bloco:
             continue
-        corpo = limpo[bloco[0]:bloco[1]]
+        corpo = sem_tipos_locais(limpo[bloco[0]:bloco[1]])
         for d in DECL_LOCAL.finditer(corpo):
             nome = d.group(1)
             if nome in membros and not re.match(r'\s*(?:return|else|delete|new|throw|case)\b', corpo[d.start():d.start(1)]):
@@ -643,8 +705,7 @@ def indice_de_metodos(raiz):
     if raiz in _INDICE_METODOS:
         return _INDICE_METODOS[raiz]
     indice = {}
-    for pasta, dirs, nomes in os.walk(raiz):
-        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('Intermediate', 'Binaries', 'Saved', 'DerivedDataCache', 'Content')]
+    for pasta, _, nomes in andar(raiz):
         for nome in nomes:
             if not nome.endswith('.h'):
                 continue
@@ -737,7 +798,8 @@ def conferir_mundo_incluido(caminho, texto, limpo, achados):
     # Com a ordem de includes da 5.8 o UWorld não vem de graça: quem chama GetWorld()-> precisa do Engine/World.h
     # (o PDSLutador.cpp escapou assim, revisão de 08/12/2026).
     uso = re.search(r'GetWorld\(\)\s*->', limpo)
-    if uso and '#include "Engine/World.h"' not in texto:
+    # estes três trazem o World.h sem condição (conferido nos cabeçalhos da 5.8 em 28/12/2026)
+    if uso and not re.search(r'#include\s*"(?:Engine/World|Engine/Engine|EngineUtils|Blueprint/UserWidget)\.h"', texto):
         achados.append(('ERRO', caminho, linha_de(limpo, uso.start()), 'GetWorld()-> sem #include "Engine/World.h": o UWorld fica incompleto'))
 
 
@@ -751,13 +813,13 @@ def conferir_tipos_declarados(caminho, limpo, raiz, achados):
     declarados = set()
     for arquivo in includes_fechados(eu, raiz) | {eu}:
         try:
-            texto = sem_comentarios(open(arquivo, encoding='utf-8', errors='replace').read())
+            texto = sem_comentarios(ler(arquivo))
         except OSError:
             continue
-        declarados |= set(re.findall(r'\bclass\s+(?:\w+_API\s+)?([UA]PDS\w+)\s*[;*&]', texto))  # também "class APDSModo* X"
+        declarados |= set(re.findall(r'\bclass\s+(?:\w+_API\s+)?([UA][A-Z]\w+)\s*[;*&>,]', texto))  # também "class APDSModo* X"
         declarados |= tipos_definidos(arquivo)
     vistos = set()
-    for m in re.finditer(r'\b([UA]PDS\w+)\b', limpo):
+    for m in re.finditer(r'\b([UA][A-Z]\w+)\b', limpo):
         tipo = m.group(1)
         if tipo in vistos or tipo in declarados or tipo not in tipos:
             continue
@@ -777,7 +839,7 @@ def conferir_malha_incluida(caminho, texto, limpo, raiz, achados):
         return
     for arquivo in includes_fechados(os.path.abspath(caminho), raiz):
         try:
-            if alvo in open(arquivo, encoding='utf-8', errors='replace').read():
+            if alvo in ler(arquivo):
                 return
         except OSError:
             continue
@@ -816,7 +878,7 @@ def conferir_tipos_do_motor_incluidos(caminho, texto, limpo, raiz, achados):
             alcanca = [texto]
             for arquivo in includes_fechados(os.path.abspath(caminho), raiz):
                 try:
-                    alcanca.append(open(arquivo, encoding='utf-8', errors='replace').read())
+                    alcanca.append(ler(arquivo))
                 except OSError:
                     continue
         if any('#include "' + c + '"' in t for c in cabecalhos for t in alcanca):
@@ -841,7 +903,7 @@ def conferir_lambdas(caminho, limpo, raiz, achados):
                 if any(not st for _, st, _ in decls):
                     exigem.add(nome)
             c = _mae_de(raiz, c)
-        campos = membros_com_maes(indice_de_classes(raiz), classe)
+        campos = {n for n in membros_com_maes(indice_de_classes(raiz), classe) if n not in _statics(raiz)[1].get(classe, ())}
         corpo = limpo[abre:fecha]
         for lam in re.finditer(r'(?<![\w\]\)])\[([^\[\]]*)\]\s*(\((?:[^()]|\([^()]*\))*\))?\s*(?:mutable\s*)?(?:->\s*[\w:<>,\s\*&]+?)?\s*\{', corpo):
             captura = [x.strip() for x in lam.group(1).split(',') if x.strip()]
@@ -1020,18 +1082,19 @@ def tipos_do_repositorio(raiz):
     tipos = {}
     # só o código do jogo e dos plugins (Tools/ tem cópias de estudo dos mesmos tipos, como o veiculo-teste)
     pastas = [os.path.join(raiz, d) for d in ('Source', 'Plugins') if os.path.isdir(os.path.join(raiz, d))]
-    for pasta, dirs, nomes in (t for base in pastas for t in os.walk(base)):
-        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in IGNORAR_PASTAS and d != 'Content']
+    for pasta, _, nomes in (t for t in andar(raiz) if any((t[0] + os.sep).startswith(base + os.sep) for base in pastas)):
         for nome in nomes:
             if nome.endswith('.h'):
                 caminho = os.path.join(pasta, nome)
-                limpo = sem_comentarios(open(caminho, encoding='utf-8', errors='replace').read())
-                for m in re.finditer(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA]PDS\w+)\b[^;{()]*\{', limpo):
+                limpo = sem_comentarios(ler(caminho))
+                for m in re.finditer(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA][A-Z]\w+)\b[^;{()]*\{', limpo):
                     tipos.setdefault(m.group(1), os.path.abspath(caminho))
     _TIPOS_DO_REPO[raiz] = tipos
     return tipos
 
 
+# numa passada só: o // que cita Data/*.csv não abre comentário de bloco, nem o // de dentro de uma string
+COMENTARIO = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/')
 _INCLUDES_DIRETOS = {}
 _PASTAS_DE_SOURCE = {}
 
@@ -1042,17 +1105,16 @@ def includes_diretos(caminho, raiz):
     if chave in _INCLUDES_DIRETOS:
         return _INCLUDES_DIRETOS[chave]
     if raiz not in _PASTAS_DE_SOURCE:
-        src = os.path.join(raiz, 'Source')
-        modulos = [os.path.join(src, d) for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))] if os.path.isdir(src) else []
-        # Punhos de Shaolin: a Unreal põe Public/ de cada módulo no caminho de include, e o Build.cs acrescenta Nucleo/.
-        extras = [os.path.join(m, sub) for m in modulos for sub in ('Public', 'Nucleo') if os.path.isdir(os.path.join(m, sub))]
+        # a pasta de cada módulo (do jogo e dos plugins) e as de dentro dela, menos Private: a Unreal põe Public/ no caminho de include, e o
+        # Build.cs de cada um pode acrescentar outra (Nucleo/, Rules/, include/)
+        modulos = [pasta for pasta, _, nomes in andar(raiz) if any(n.endswith('.Build.cs') for n in nomes)]
+        extras = [os.path.join(m, sub) for m in modulos for sub in sorted(os.listdir(m)) if sub != 'Private' and os.path.isdir(os.path.join(m, sub))]
         _PASTAS_DE_SOURCE[raiz] = modulos + extras
     achados = []
     try:
         # o texto cru, sem os comentários de bloco e de linha (o sem_comentarios também apaga as strings, e o caminho do include é uma)
-        texto = open(caminho, encoding='utf-8', errors='replace').read()
-        texto = re.sub(r'/\*[\s\S]*?\*/', '', texto)
-        texto = re.sub(r'//[^\n]*', '', texto)
+        texto = ler(caminho)
+        texto = COMENTARIO.sub('', texto)
     except OSError:
         texto = ''
     for inc in re.findall(r'^\s*#\s*include\s*"([^"]+)"', texto, re.M):
@@ -1084,25 +1146,29 @@ def conferir_tipos_incluidos(caminho, limpo, raiz, achados):
     tipos = tipos_do_repositorio(raiz)
     eu = os.path.abspath(caminho)
     alcanca = includes_fechados(eu, raiz) | {eu}
-    for m in re.finditer(r'^\s*(?:UPROPERTY\([^)]*\)\s*)?(?:const\s+)?(?:T(?:Array|Optional|Map|Set)\s*<\s*)?([FE]PDS\w+)\s*>?\s+\w+\s*(?:=[^;]*|\{[^;]*\})?;',
+    for m in re.finditer(r'^\s*(?:UPROPERTY\([^)]*\)\s*)?(?:const\s+)?(?:T(?:Array|Optional|Map|Set)\s*<\s*)?([FE][A-Z]\w+)\s*>?\s+\w+\s*(?:=[^;]*|\{[^;]*\})?;',
                          limpo, re.M):
         tipo = m.group(1)
         onde = tipos.get(tipo)
         # a cópia de teste em Tools/ traz o próprio header com o mesmo nome (veiculo-teste/DNDentParams.h)
+        if onde and any(tipo in tipos_definidos(a) for a in alcanca):        # o de mesmo nome que está ao alcance (aninhado noutra classe)
+            continue
+        if onde and re.search(rf'\benum\s+class\s+{tipo}\s*:\s*\w+\s*;', limpo):        # enum declarado com o tipo de base: já tem tamanho
+            continue
         if onde and onde not in alcanca and os.path.basename(onde) not in {os.path.basename(a) for a in alcanca}:
             achados.append(('ERRO', caminho, linha_de(limpo, m.start(1)),
-                            f'{tipo} é usado por valor e vem de {os.path.relpath(onde, raiz)}, que este arquivo não inclui (nem por outro include): #include "{os.path.relpath(onde, os.path.join(raiz, "Source", "PunhosDeShaolin")).replace(os.sep, "/")}"'))
+                            f'{tipo} é usado por valor e vem de {os.path.relpath(onde, raiz)}, que este arquivo não inclui (nem por outro include): #include "{caminho_de_include(onde, raiz)}"'))
 
 
 # usos no .cpp que pedem o tipo inteiro (a declaração adiantada não basta): Tipo::Algo, os modelos que instanciam ou convertem
 # (Cast<T>, NewObject<T>, SpawnActor<T>, GetSubsystem<T>...), a construção Tipo(...) / Tipo{...} e a variável local por valor
 USO_COMPLETO_NO_CPP = re.compile(
-    r'\b([FEUA]PDS\w+)\s*::'
+    r'\b([FEUA][A-Z]\w+)\s*::'
     r'|\b(?:Cast|CastChecked|ExactCast|NewObject|SpawnActor|SpawnActorDeferred|GetSubsystem|GetGameInstanceSubsystem|'
     r'GetWorldSubsystem|GetLocalPlayerSubsystem|FindComponentByClass|GetComponentByClass|CreateDefaultSubobject|IsA|'
-    r'GetComponents|MakeShared|MakeUnique|TSubclassOf)\s*<\s*([FEUA]PDS\w+)\s*>'
-    r'|^\s*(?:const\s+)?([FE]PDS\w+)\s+\w+\s*(?:=|\(|\{|;)'
-    r'|[=(,]\s*([FE]PDS\w+)\s*[({]', re.M)
+    r'GetComponents|MakeShared|MakeUnique|TSubclassOf)\s*<\s*([FEUA][A-Z]\w+)\s*>'
+    r'|^\s*(?:const\s+)?([FE][A-Z]\w+)\s+\w+\s*(?:=|\(|\{|;)'
+    r'|[=(,]\s*([FE][A-Z]\w+)\s*[({]', re.M)
 
 
 _DEFINIDOS = {}
@@ -1112,10 +1178,10 @@ def tipos_definidos(caminho):
     """Os tipos F/E/U/A DN com corpo definidos no arquivo (a cópia de estudo em Tools/ define os seus)."""
     if caminho not in _DEFINIDOS:
         try:
-            limpo = sem_comentarios(open(caminho, encoding='utf-8', errors='replace').read())
+            limpo = sem_comentarios(ler(caminho))
         except OSError:
             limpo = ''
-        _DEFINIDOS[caminho] = set(re.findall(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA]PDS\w+)\b[^;{()]*\{', limpo))
+        _DEFINIDOS[caminho] = set(re.findall(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA][A-Z]\w+)\b[^;{()]*\{', limpo))
     return _DEFINIDOS[caminho]
 
 
@@ -1130,7 +1196,7 @@ def conferir_tipos_no_cpp(caminho, limpo, raiz, achados):
     alcanca = includes_fechados(eu, raiz) | {eu}
     nomes = {os.path.basename(a) for a in alcanca}
     # o tipo definido no próprio .cpp (struct local, spec) não precisa de cabeçalho
-    locais = set(re.findall(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA]PDS\w+)\b[^;{()]*\{', limpo))
+    locais = set(re.findall(r'\b(?:class|struct|enum\s+class|enum)\s+(?:\w+_API\s+)?([FEUA][A-Z]\w+)\b[^;{()]*\{', limpo))
     locais |= set(re.findall(r'\bBEGIN_DEFINE_SPEC\s*\(\s*(\w+)', limpo))
     vistos = set()
     for m in USO_COMPLETO_NO_CPP.finditer(limpo):
@@ -1140,7 +1206,7 @@ def conferir_tipos_no_cpp(caminho, limpo, raiz, achados):
         onde = tipos.get(tipo)
         if onde and onde not in alcanca and os.path.basename(onde) not in nomes and not any(tipo in tipos_definidos(a) for a in alcanca):
             vistos.add(tipo)
-            inc = os.path.relpath(onde, os.path.join(raiz, 'Source', 'PunhosDeShaolin')).replace(os.sep, '/')
+            inc = caminho_de_include(onde, raiz)
             achados.append(('ERRO', caminho, linha_de(limpo, m.start()),
                             f'{tipo} é usado aqui por inteiro e vem de {os.path.relpath(onde, raiz)}, que este .cpp não inclui (nem por outro include): #include "{inc}"'))
 
@@ -1153,13 +1219,14 @@ def nomes_do_nucleo(raiz):
     if raiz in _NOMES_DO_NUCLEO:
         return _NOMES_DO_NUCLEO[raiz]
     nomes = {}
-    pasta = os.path.join(raiz, 'Source', 'PunhosDeShaolin', 'Nucleo')
-    if os.path.isdir(pasta):
-        for nome in sorted(os.listdir(pasta)):
+    source = os.path.join(raiz, 'Source')
+    for modulo in sorted(os.listdir(source)) if os.path.isdir(source) else []:
+        pasta = os.path.join(source, modulo, 'Nucleo')
+        for nome in sorted(os.listdir(pasta)) if os.path.isdir(pasta) else []:
             if not nome.endswith('.h'):
                 continue
             caminho = os.path.abspath(os.path.join(pasta, nome))
-            limpo = sem_comentarios(open(caminho, encoding='utf-8', errors='replace').read())
+            limpo = sem_comentarios(ler(caminho))
             for m in re.finditer(r'\b(?:struct|class|enum\s+class)\s+(\w+)\s*(?:\{|:)|\bconstexpr\s+\w+\s+(\w+)\s*=|\busing\s+(\w+)\s*=', limpo):
                 tipo = next(g for g in m.groups() if g)
                 nomes.setdefault(tipo, caminho)
@@ -1204,8 +1271,7 @@ def conferir_chaves(caminho, limpo, achados):
     # e as strings comuns (o sem_comentarios não conhece a string crua e a deixava pela metade)
     branco = lambda m: re.sub(r'[^\n]', ' ', m.group(0))
     texto = re.sub(r'R"([^(\s]*)\((?:.|\n)*?\)\1"', branco, limpo)
-    texto = re.sub(r'/\*(?:.|\n)*?\*/', branco, texto)
-    texto = re.sub(r'//[^\n]*', branco, texto)
+    texto = COMENTARIO.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else branco(m), texto)
     texto = sem_strings(texto)
     nivel = 0
     for i, c in enumerate(texto):
@@ -1281,18 +1347,14 @@ def conferir_local_repetida(caminho, limpo, achados):
             elif c == '}':
                 n -= 1
             nivel[i] = n
-        abertos = []  # (nome, nível, posição)
+        abertos, antes = [], 0  # (nome, nível, posição) e até onde já se olhou
         for d in DECL_C4456.finditer(corpo):
             pos, nome = d.start(1), d.group(1)
             if any(a <= pos <= b for a, b in lambdas):
                 continue
             # tira os que já saíram de escopo (o bloco deles fechou antes desta posição)
-            vivos = []
-            for (nm, nv, p0) in abertos:
-                fechou = any(nivel[k] < nv for k in range(p0, pos))
-                if not fechou:
-                    vivos.append((nm, nv, p0))
-            abertos = vivos
+            menor = min(nivel[antes:pos], default=0)
+            abertos, antes = [x for x in abertos if x[1] <= menor], pos
             for (nm, nv, p0) in abertos:
                 if nm == nome and nivel[pos] > nv:
                     achados.append(('ERRO', caminho, linha_de(limpo, bloco[0] + pos),
@@ -1377,6 +1439,39 @@ def conferir_simbolos_de_modulo(caminho, limpo, modulo, achados):
                             f'{simbolo} é do módulo {mod}, que não está no {nome_mod}.Build.cs (o PC para no LNK2019)'))
 
 
+# Chave do FJsonObject::Values usada como FString direto: no UE 5.8 a chave do mapa não é mais FString, e `auto` a deixa no tipo
+# novo. Caso real (11/12/2026, AoEBridgeActor.cpp:1916, escrito na nuvem e revisado duas vezes sem pegar): `for (const auto& Par :
+# (*GruposWeb)->Values) ... Sons.Add(Par.Key, ...)` deu C2665 ("nenhuma função sobrecarregada pode converter todos os tipos de
+# argumento") no PC. Os laços com `const TPair<FString, TSharedPtr<FJsonValue>>&` compilam (o par converte); com `auto`, escreva
+# `FString(X.Key)` ou `const FString Chave(X.Key)`.
+LACO_VALUES = re.compile(r'for\s*\(\s*(?:const\s+)?auto\s*&\s*(\w+)\s*:\s*[^;{}]*?\bValues\s*\)')
+
+
+def conferir_chave_json(caminho, limpo, achados):
+    for m in LACO_VALUES.finditer(limpo):
+        nome = m.group(1)
+        fim = m.end()
+        resto = limpo[fim:].lstrip()
+        if resto.startswith('{'):
+            bloco = corpo_de(limpo, fim)
+            corpo = limpo[bloco[0]:bloco[1]] if bloco else ''
+            base = bloco[0] if bloco else fim
+        else:
+            ponto = limpo.find(';', fim)
+            corpo = limpo[fim:ponto + 1 if ponto >= 0 else len(limpo)]
+            base = fim
+        for k in re.finditer(rf'(?<![\w.]){nome}\.Key\b', corpo):
+            antes = corpo[max(0, k.start() - 40):k.start()]
+            if re.search(r'FString\s*(?:\w+\s*)?[({]\s*$', antes):   # FString(X.Key) ou const FString Nome(X.Key): certo
+                continue
+            if re.search(r'\b(?:Add|Emplace|FindOrAdd|FindRef|Find|Contains|Remove)\s*\(\s*$', antes):
+                achados.append(('ERRO', caminho, linha_de(limpo, base + k.start()),
+                                f'"{nome}.Key" de um laço `auto` sobre FJsonObject::Values como chave de mapa: no UE 5.8 a chave não é FString (C2665 no PC, 11/12); escreva FString({nome}.Key)'))
+            else:
+                achados.append(('NOTA', caminho, linha_de(limpo, base + k.start()),
+                                f'"{nome}.Key" de um laço `auto` sobre FJsonObject::Values: no UE 5.8 não é FString; se o destino espera FString (ou %s com *), converta com FString({nome}.Key)'))
+
+
 def conferir_includes(caminho, texto, modulo_pasta, modulo, achados):
     if not modulo_pasta:
         return
@@ -1418,8 +1513,10 @@ def main():
         print(f'Nenhum .h ou .cpp mudou desde {a.base}.')
         return 0
     achados, mudou_cabecalho, mudou_reflexao = [], [], False
+    repo = raiz
     for caminho in arquivos:
-        texto = open(caminho, encoding='utf-8', errors='replace').read()
+        raiz = projeto_do_arquivo(caminho, repo)
+        texto = ler(caminho)
         limpo = sem_comentarios(texto)
         pasta = modulo_do_arquivo(caminho, modulos)
         modulo = modulos.get(pasta)
@@ -1451,6 +1548,7 @@ def main():
             conferir_local_sem_declaracao(caminho, limpo, raiz, achados)
             conferir_tipos_no_cpp(caminho, limpo, raiz, achados)
             conferir_nucleo_incluido(caminho, limpo, raiz, achados)
+            conferir_chave_json(caminho, limpo, achados)
         conferir_campos_do_motor(caminho, limpo, achados)
         conferir_includes(caminho, texto, pasta, modulo, achados)
     ordem = {'ERRO': 0, 'AVISO': 1, 'NOTA': 2}

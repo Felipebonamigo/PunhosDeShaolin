@@ -66,9 +66,10 @@ como no protótipo.
 4. **Desempenho:** 60 fps no PC do Felipe e nos consoles com o alvo de imagem (SM6, Lumen), até 8 inimigos em tela;
    o Xbox Series S é o piso nos consoles da Sony e da Microsoft; o Switch 2 tem o seu perfil (sem Lumen, menos
    efeitos, a medir), com a mesma jogabilidade.
-5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos` (cópia
-   adaptada do conferidor do Detonauto). Ele não substitui a compilação: a palavra final é do PC. Erro que escapar
-   vira regra nova nele.
+5. **C++ da Unreal sem compilar:** antes de todo commit, `python3 Tools/conferir-cpp/conferir_cpp.py --todos`. Ele não substitui a
+   compilação: a palavra final é do PC. **Não edite esse arquivo aqui:** é cópia do conferidor único do estúdio, no repositório privado
+   `estudio-personagem` (`Fabrica/codigo/`). Erro que escapar vira regra nova lá, com teste, e `python Fabrica/codigo/distribuir.py --copiar`
+   leva a versão nova aos jogos. Sessão da nuvem sem aquele repositório anota o erro que escapou em `docs/estado-atual.md`.
 6. Nada de `std::string` (nem struct que o contenha) dentro de `TArray`/`TMap`: os contêineres da Unreal movem itens
    copiando bytes. Use `std::vector` para os tipos do núcleo.
 7. Commits pequenos, mensagem em português no imperativo.
