@@ -32,6 +32,10 @@ RABO = ("ik_hand_gun", "ik_hand_l", "ik_hand_r")
 for n_, pai_, p_ in zip(RABO, ("pelvis", *RABO), ((0.0, -20.0, 78.0), (0.0, -29.0, 60.0), (0.0, -37.0, 39.0))):
     PAIS[n_], JUNTAS[n_] = pai_, p_
 DEPOIS["ik_hand_gun"], DEPOIS["ik_hand_l"], PONTA["ik_hand_r"] = "ik_hand_l", "ik_hand_r", (0.0, -41.0, 18.0)
+# A boca e as orelhas dobram em volta destes pontos. São ossos que o Manny não tem: o montar-pc15.py os põe no esqueleto, presos à cabeça.
+SOLTOS = {"mandibula": ((0.0, 90.0, 78.0), (0.0, 112.0, 72.0)), "orelha_l": ((8.0, 85.0, 96.0), (10.5, 83.0, 108.0)), "orelha_r": ((-8.0, 85.0, 96.0), (-10.5, 83.0, 108.0))}
+for n_, (p_, ponta_) in SOLTOS.items():
+    PAIS[n_], JUNTAS[n_], PONTA[n_] = "head", p_, ponta_
 # De quem cada osso pende no esqueleto do jogo, onde os do rabo não descem da bacia (o ik_hand_root fica parado na origem).
 PAI_NO_JOGO = {**PAIS, "ik_hand_gun": "root", "ik_hand_l": "ik_hand_gun", "ik_hand_r": "ik_hand_gun"}
 
@@ -95,7 +99,7 @@ def descanso(do_homem):
     for osso in PAIS:
         if osso == "root":
             continue
-        if osso in RABO:
+        if osso in RABO or osso in SOLTOS:
             r[osso] = leva(FRENTE, para_onde(osso))
             continue
         filho = {"hand_l": "middle_01_l", "hand_r": "middle_01_r"}.get(osso, seguinte.get(osso))
@@ -110,6 +114,7 @@ def descanso(do_homem):
 #   bacia, coluna, pescoco, cabeca    a inclinação (graus; + ergue a frente) de cada trecho, contada do anterior; a coluna se divide pelos cinco ossos
 #   vira, vira_pescoco, vira_cabeca   para a esquerda dele; tomba: rola o corpo inteiro (+ para a direita dele)
 #   fe, fd, te, td           onde está cada pata (frente/trás, esquerda/direita): (Y, Z) contados do lugar de repouso, no mundo; ou (X, Y, Z)
+#   boca, orelhas            graus que a mandíbula abre e que as orelhas deitam para trás
 #   dobra_*                  graus a mais no punho (frente) ou no jarrete (trás): + dobra a pata para trás
 PATAS = {"fe": ("clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"), "fd": ("clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"),
          "te": (None, "thigh_l", "calf_l", "foot_l"), "td": (None, "thigh_r", "calf_r", "foot_r")}
@@ -183,6 +188,9 @@ def armar(pose):
     for n, osso in enumerate(RABO):
         D[osso] = vezes(D[PAIS[osso]], vezes(giro(CIMA, v("rabo_vira") / 3), giro(LADO, -v("rabo") / 3)))
         L[osso] = soma(L[PAIS[osso]], gira(D[PAIS[osso]], soma(JUNTAS[osso], JUNTAS[PAIS[osso]], -1.0)))
+    for osso in SOLTOS:
+        D[osso] = vezes(D["head"], giro(LADO, -v("boca", 4.0) if osso == "mandibula" else v("orelhas", 5.0)))
+        L[osso] = soma(L["head"], gira(D["head"], soma(JUNTAS[osso], JUNTAS["head"], -1.0)))
     return L, D
 
 
@@ -238,7 +246,7 @@ def parado(f):
     """Baixo, de cabeça à frente do corpo, farejando: 3 s."""
     r = onda(f)
     return dict(sobe=-5 + 0.5 * r, bacia=-3 + 0.4 * r, coluna=-2 + 1.0 * r, pescoco=-26 + 1.5 * r, cabeca=12 - 1.2 * onda(f, 0.1), vira_cabeca=4 * onda(f, 0.3), vira_pescoco=5 * onda(f, 0.22),
-                fe=(3, 0), fd=(-6, 0), te=(-4, 0), td=(5, 0))
+                fe=(3, 0), fd=(-6, 0), te=(-4, 0), td=(5, 0), boca=5 + 2 * r, orelhas=8 + 5 * onda(f, 0.4))
 
 
 # A velocidade do chão debaixo de cada passo, em cm/s do jogo. O cérebro de animação do Manny toca o "Andar" a 300 e o "Correr" a 600; o lobo rodeia o
@@ -282,7 +290,7 @@ def andar(f):
     pose = ciclo(f, dict(te=0.0, fd=0.02, td=0.5, fe=0.52), DO_TROTE["no_chao"], DO_TROTE["abre"], 11, 80, (2.0, 0.0))
     pula = onda(2 * f, -0.17)            # sobe no ar, entre uma diagonal e a outra
     return dict(pose, sobe=-6 + 1.8 * pula, lado=0.8 * onda(f, 0.05), bacia=-2 + 0.8 * onda(2 * f, 0.1), coluna=-2, tomba=1.6 * onda(f, 0.05), curva=4 * onda(f, 0.2),
-                vira=-1.5 * onda(f, 0.2), pescoco=-25 - 1.2 * pula, cabeca=11 + 0.8 * pula, vira_pescoco=-2.5 * onda(f, 0.2))
+                vira=-1.5 * onda(f, 0.2), pescoco=-25 - 1.2 * pula, cabeca=11 + 0.8 * pula, vira_pescoco=-2.5 * onda(f, 0.2), boca=8 + 2 * pula, orelhas=7 - 4 * pula)
 
 
 def correr(f):
@@ -295,37 +303,37 @@ def correr(f):
     pescoco = -21 - 0.75 * coluna - 11 * empina
     # a cabeça fica quase parada enquanto o corpo trabalha embaixo dela
     return dict(pose, sobe=-6 - 3.5 * onda(2 * f, 0.25 - 0.34), avanca=-3 * estica, bacia=bacia, coluna=coluna, pescoco=pescoco, cabeca=-16 + 2.5 * empina - (bacia + coluna + pescoco),
-                tomba=2 * onda(f, 0.1), curva=3 * onda(f, 0.15))
+                tomba=2 * onda(f, 0.1), curva=3 * onda(f, 0.15), boca=13 + 3 * estica, orelhas=21 + 5 * empina)
 
 
-NO_AR = dict(fe=(26, 14), fd=(20, 20), te=(-26, 12), td=(-20, 16), dobra_fe=25, dobra_fd=45, dobra_te=75, dobra_td=60, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
+NO_AR = dict(boca=10, orelhas=18, fe=(26, 14), fd=(20, 20), te=(-26, 12), td=(-20, 16), dobra_fe=25, dobra_fd=45, dobra_te=75, dobra_td=60, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
 PRONTO = parado(0.0)
-COLHIDO = dict(fe=(-12, 22), fd=(-8, 26), te=(12, 16), td=(8, 20), dobra_fe=95, dobra_fd=100, dobra_te=25, dobra_td=25, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
+COLHIDO = dict(boca=6, orelhas=16, fe=(-12, 22), fd=(-8, 26), te=(12, 16), td=(8, 20), dobra_fe=95, dobra_fd=100, dobra_te=25, dobra_td=25, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
 DEITADO = dict(COLHIDO, tomba=88, sobe=-57, lado=-8, bacia=0, coluna=-10, pescoco=-8, cabeca=4, fe=(6, 16), fd=(-10, 10), te=(-10, 6), td=(4, 14))
 
 # (nome, segundos, chaves ou função, segurar no fim)
 CENAS = {
     # Data/Golpes.csv: a mordida acerta de 0,12 a 0,22 s de 0,40
-    "Mordida": (0.40, [(0.0, "reto", PRONTO), (0.07, "chega", dict(PRONTO, avanca=-9, sobe=-10, bacia=2, pescoco=-8, cabeca=24)),
+    "Mordida": (0.40, [(0.0, "reto", PRONTO), (0.07, "chega", dict(PRONTO, avanca=-9, sobe=-10, bacia=2, pescoco=-8, cabeca=24, boca=36, orelhas=22)),
                        (0.14, "sai", dict(PRONTO, avanca=20, sobe=-8, bacia=-4, coluna=6, pescoco=-24, cabeca=-6, vira_cabeca=10, fe=(18, 0), fd=(12, 0))),
                        (0.22, "chega", dict(PRONTO, avanca=18, sobe=-9, bacia=-4, coluna=4, pescoco=-34, cabeca=-14, vira_cabeca=-22, vira_pescoco=-14, fe=(18, 0), fd=(12, 0))),
                        (0.40, "suave", PRONTO)], False),
     # o salto acerta de 0,18 a 0,46 s de 0,75, com o corpo no ar a 1300 cm/s
-    "Salto": (0.75, [(0.0, "reto", PRONTO), (0.12, "chega", dict(PRONTO, avanca=-14, sobe=-20, bacia=7, coluna=-12, pescoco=-10, cabeca=14)),
+    "Salto": (0.75, [(0.0, "reto", PRONTO), (0.12, "chega", dict(PRONTO, avanca=-14, sobe=-20, bacia=7, coluna=-12, pescoco=-10, cabeca=14, orelhas=22)),
                      (0.21, "sai", dict(NO_AR, sobe=16, avanca=10, bacia=20, coluna=10, pescoco=-26, cabeca=0)),
-                     (0.36, "suave", dict(NO_AR, sobe=30, avanca=14, bacia=-2, coluna=8, pescoco=-30, cabeca=-10)),
+                     (0.36, "suave", dict(NO_AR, sobe=30, avanca=14, bacia=-2, coluna=8, pescoco=-30, cabeca=-10, boca=38, orelhas=24)),
                      (0.50, "sai", dict(COLHIDO, sobe=6, avanca=8, bacia=-16, coluna=-8, pescoco=-10, cabeca=8, fe=(14, 4), fd=(8, 6), dobra_fe=10, dobra_fd=15)),
                      (0.58, "chega", dict(PRONTO, avanca=6, sobe=-18, bacia=-8, coluna=-12, pescoco=-14, cabeca=14, fe=(14, 0), fd=(6, 0), te=(14, 0), td=(20, 0))),
                      (0.75, "suave", PRONTO)], False),
     "Atingido": (0.35, [(0.0, "reto", PRONTO), (0.06, "chega", dict(PRONTO, avanca=-10, sobe=-9, bacia=5, coluna=-8, pescoco=8, cabeca=26, vira_cabeca=-28, vira_pescoco=-22, tomba=7)),
                         (0.35, "suave", PRONTO)], False),
-    "Lancado": (0.60, [(0.0, "reto", dict(PRONTO, pescoco=6, cabeca=20)), (0.10, "chega", dict(COLHIDO, sobe=0, bacia=24, coluna=-14, pescoco=14, cabeca=16, tomba=18)),
-                       (0.60, "suave", dict(COLHIDO, sobe=-10, bacia=10, coluna=-18, pescoco=2, cabeca=10, tomba=72, lado=-4))], True),
+    "Lancado": (0.60, [(0.0, "reto", dict(PRONTO, pescoco=6, cabeca=20)), (0.10, "chega", dict(COLHIDO, sobe=0, bacia=24, coluna=-14, pescoco=14, cabeca=16, tomba=18, boca=34, orelhas=24)),
+                       (0.60, "suave", dict(COLHIDO, sobe=-10, bacia=10, coluna=-18, pescoco=2, cabeca=10, tomba=72, lado=-4, boca=14, orelhas=16))], True),
     # preso pelo pescoço: em pé nas patas de trás, com as da frente no ar
     "Agarrado": (0.50, [(0.0, "reto", dict(PRONTO, bacia=20, sobe=0)), (0.12, "chega", dict(bacia=52, sobe=-6, avanca=-6, coluna=10, pescoco=-36, cabeca=-22, fe=(10, 12), fd=(16, 6), te=(2, 0),
-                                                td=(12, 0), dobra_fe=60, dobra_fd=80, solta_fe=1, solta_fd=1)),
+                                                td=(12, 0), dobra_fe=60, dobra_fd=80, solta_fe=1, solta_fd=1, boca=32, orelhas=26)),
                         (0.50, "suave", dict(bacia=54, sobe=-7, avanca=-6, coluna=7, pescoco=-34, cabeca=-26, fe=(2, 10), fd=(20, 10), te=(2, 0), td=(12, 0), dobra_fe=85, dobra_fd=55, solta_fe=1,
-                                             solta_fd=1))], True),
+                                             solta_fd=1, boca=20, orelhas=22))], True),
     "Caido": (0.40, [(0.0, "reto", dict(DEITADO, sobe=-50, tomba=76)), (0.12, "sai", dict(DEITADO, pescoco=-22)), (0.40, "suave", DEITADO)], True),
     "Levantar": (0.60, [(0.0, "reto", DEITADO), (0.24, "suave", dict(PRONTO, sobe=-41, tomba=30, bacia=-6, pescoco=-4, cabeca=6, te=(16, 0), td=(22, 0), fe=(6, 0), fd=(2, 0))),
                         (0.44, "suave", dict(PRONTO, sobe=-16, bacia=-6, pescoco=-10, cabeca=8, curva=10)), (0.60, "suave", PRONTO)], False),
@@ -337,11 +345,11 @@ CENAS = {
 def tonto(f):
     """Cambaleia de cabeça baixa: 1,6 s."""
     return dict(sobe=-13 + 1.5 * onda(2 * f), bacia=-3, coluna=-8, pescoco=-46 + 4 * onda(f, 0.2), cabeca=4, vira_cabeca=14 * onda(f, 0.1), vira_pescoco=16 * onda(f), lado=3.5 * onda(f, 0.05),
-                tomba=5 * onda(f, 0.08), curva=8 * onda(f, 0.5), fe=(9, 0), fd=(-4, 0), te=(-6, 0), td=(6, 0))
+                tomba=5 * onda(f, 0.08), curva=8 * onda(f, 0.5), boca=12 + 4 * onda(2 * f), orelhas=16 + 5 * onda(f, 0.3), fe=(9, 0), fd=(-4, 0), te=(-6, 0), td=(6, 0))
 
 
 def cair(f):
-    return dict(NO_AR, sobe=8, bacia=-6 + 2 * onda(f), coluna=4, pescoco=-20, cabeca=2, fe=(20, 6 + 2 * onda(f)), fd=(14, 10))
+    return dict(NO_AR, sobe=8, bacia=-6 + 2 * onda(f), coluna=4, pescoco=-20, cabeca=2, boca=12, orelhas=20 + 4 * onda(f), fe=(20, 6 + 2 * onda(f)), fd=(14, 10))
 
 
 LACOS = {"Parado": (3.0, parado), "Andar": (dura_o_ciclo(DO_TROTE), andar), "Correr": (dura_o_ciclo(DO_GALOPE), correr), "Tonto": (1.6, tonto), "NoAr": (0.60, cair)}
@@ -350,7 +358,8 @@ LACOS = {"Parado": (3.0, parado), "Andar": (dura_o_ciclo(DO_TROTE), andar), "Cor
 # ── Os movimentos da Fab ─────────────────────────────────────────────────────────────────────────────────
 PASTA_DA_FAB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Art", "LoboRaiz", "Movimentos")
 DA_FAB = ("Parado", "Andar", "Correr", "Mordida", "Salto", "Atingido", "Caido", "Levantar", "Morto")
-RABO_SOLTO = 0.75       # quanto do balanço do rabo do pacote o nosso faz: o dele se ergue até acima do lombo na corrida
+DOS_SOLTOS = os.path.join(os.path.dirname(PASTA_DA_FAB), "Soltas.json")          # a boca e as orelhas nesses movimentos, em graus, quadro a quadro: conta nossa
+RABO_SOLTO = (0.35, 0.60, 0.80)      # quanto do balanço do rabo do pacote cada osso do nosso faz: pouco na raiz, que é grossa e vinca, e mais na ponta
 
 
 def entre(a, b, k):
@@ -420,14 +429,19 @@ def ler_da_fab():
     for nome in DA_FAB:
         with open(os.path.join(PASTA_DA_FAB, nome + ".json"), encoding="utf-8") as f:
             lidos[nome] = json.load(f)
+    with open(DOS_SOLTOS, encoding="utf-8") as f:
+        soltos = json.load(f)
     # O rabo do pacote conta o giro desde o esticado para trás, e o nosso, desde o caído: vale o quanto ele sai do lugar que tem no Parado.
     contado = lambda q, n: vezes(volta(tuple(q["giros"]["pelvis"])), tuple(q["rabo"]["rabo_%d" % n]))
     caido = {n: volta(contado(lidos["Parado"]["quadros"][0], n)) for n in (1, 3, 5)}
-    for m in lidos.values():
-        for q in m["quadros"]:
+    for nome, m in lidos.items():
+        for k, q in enumerate(m["quadros"]):
             q["bacia"], q["giros"] = tuple(q["bacia"]), {o: tuple(g) for o, g in q["giros"].items()}
-            for osso, n in zip(RABO, (1, 3, 5)):
-                q["giros"][osso] = vezes(q["giros"]["pelvis"], entre(NADA, vezes(contado(q, n), caido[n]), RABO_SOLTO))
+            for osso, n, solto in zip(RABO, (1, 3, 5), RABO_SOLTO):
+                q["giros"][osso] = vezes(q["giros"]["pelvis"], entre(NADA, vezes(contado(q, n), caido[n]), solto))
+            for osso in SOLTOS:
+                graus = -soltos[nome]["boca"][k] if osso == "mandibula" else soltos[nome][osso][k]
+                q["giros"][osso] = vezes(q["giros"]["head"], giro(LADO, graus))
     for nome, (corre, pisa) in PISA.items():
         firmar(lidos[nome], corre, pisa)
     return lidos

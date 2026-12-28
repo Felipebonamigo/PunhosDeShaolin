@@ -122,6 +122,12 @@ void APDSInimigo::BeginPlay()
     Super::BeginPlay();
     Combate->AoMorrer.AddDynamic(this, &APDSInimigo::QuandoMorrer);
     Combate->AoReceber.AddDynamic(this, &APDSInimigo::QuandoReceber);
+    if (bPeloAoVento)
+    {
+        // Cada lobo começa a brisa num ponto, para o bando não balançar junto. É só de ver: não gasta o sorteio da luta.
+        constexpr int32 DadoDaBrisa = 1;
+        GetMesh()->SetCustomPrimitiveDataFloat(DadoDaBrisa, FMath::FRandRange(0.f, 20.f));
+    }
     if (UPDSSubsistemaLuta* Luta = GetLuta())
     {
         Cerebro = CriarCerebro(Luta->GetAleatorio());
@@ -1061,9 +1067,26 @@ bool APDSInimigo::VagaServe(const AActor* OAlvo, const FVector& Ponto) const
     return true;
 }
 
+void APDSInimigo::SoprarOPelo(float DeltaSeconds)
+{
+    // Os lugares que o M_LoboPele lê no corpo.
+    constexpr int32 DadoDoVento = 0;
+    constexpr float VentoCheio = 650.f;
+    const float Antes = Vento;
+    Vento = FMath::FInterpTo(Vento, FMath::Min(GetVelocity().Size() / VentoCheio, 1.5f), DeltaSeconds, 7.f);
+    if (!FMath::IsNearlyEqual(Vento, Antes, 0.001f))
+    {
+        GetMesh()->SetCustomPrimitiveDataFloat(DadoDoVento, Vento);
+    }
+}
+
 void APDSInimigo::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (bPeloAoVento)
+    {
+        SoprarOPelo(DeltaSeconds);
+    }
     DevolverFichaSeAcabou();
     UPDSSubsistemaLuta* Luta = GetLuta();
     if (!Luta || !Combate->EstaVivo())

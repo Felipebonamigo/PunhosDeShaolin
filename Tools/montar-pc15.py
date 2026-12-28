@@ -131,6 +131,30 @@ exec("def instancia(" + DOS_TRAJES.split("def instancia(")[1].split("\n\n\n")[0]
 exec(trecho("montar-trajes.py", "# ── 3. A malha", "# ── 5. O acabamento").replace("and a > 50}", "and a > 181}"))
 
 
+def por_ossos_no_esqueleto(novos):
+    """Os ossos que o Manny não tem entram no fim do esqueleto que todos usam, por uma cópia da malha dele; quem não os tem na malha não os sente."""
+    poses = unreal.AnimPoseExtensions
+    faltam = {n: pai for n, pai in novos.items() if n not in [str(x) for x in poses.get_bone_names(poses.get_reference_pose(esqueleto))]}
+    if not faltam:
+        return
+    copia = PERSONAGENS + "/SKM_ParaOsOssos"
+    da_copia, ajuste = biblioteca.duplicate_asset(manny.get_path_name().split(".")[0], copia), unreal.SkeletonModifier()
+    ajuste.set_skeletal_mesh(da_copia)
+    for n, pai in faltam.items():
+        if not ajuste.add_bone(n, pai, unreal.Transform()):
+            raise RuntimeError("não pus o osso %s no esqueleto" % n)
+    if not ajuste.commit_skeleton_to_skeletal_mesh():
+        raise RuntimeError("não gravei os ossos novos no esqueleto")
+    agora_ = [str(x) for x in poses.get_bone_names(poses.get_reference_pose(esqueleto))]
+    if any(n not in agora_ for n in faltam) or not biblioteca.save_loaded_asset(esqueleto, False):
+        raise RuntimeError("o esqueleto ficou sem %s" % [n for n in faltam if n not in agora_])
+    biblioteca.delete_asset(copia)
+    unreal.log_warning("[PC-15] ossos novos no esqueleto: %s" % ", ".join(faltam))
+
+
+por_ossos_no_esqueleto({n: lobo.PAIS[n] for n in lobo.SOLTOS})
+
+
 def textura_do_lobo(nome, **como):
     t = importar("Art/LoboRaiz/Traje/%s.png" % nome, PERSONAGENS + "/LoboRaiz", nome)
     por_campos(t, virtual_texture_streaming=False, **como)
@@ -164,7 +188,23 @@ def de_lobo_pintado(m):
     aspero = conta(m, "return saturate(Aspereza - 0.30 * smoothstep(0.10, 0.45, dot(Cor, 0.333)));", UM, {"Cor": cor, "Aspereza": numero("Aspereza", 0.85, 800)}, 800)      # o focinho e os dentes brilham
     # de noite o pelo escuro some: a borda desenha o vulto e a Enche devolve um pouco da pintura na sombra
     luz = conta(m, "return Borda * Contorno + pow(Cor, 1.12) * Enche;", TRES, {"Borda": borda, "Contorno": contorno, "Cor": cor, "Enche": numero("Enche", 0.10, 1150)}, 1000)
-    for expr, saida in ((base_, "BASE_COLOR"), (luz, "EMISSIVE_COLOR"), (normal, "NORMAL"), (aspero, "ROUGHNESS")):
+    # O pelo balança: a brisa sempre, e o vento da corrida, que o deita e treme (o PDSInimigo diz quanto). O segundo mapa traz em x quanto o vento leva
+    # aquele ponto da mecha e em y um 2, que só o pelo tem: as partes arrancadas não têm esse mapa e leriam o primeiro.
+    dado = lambda nome, qual, y: (no(m, unreal.MaterialExpressionScalarParameter, -900, y, parameter_name=nome, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=qual), "")
+    balanco = conta(m, """float t = T + Brisa, r = Vento, f = dot(P, float3(0.11, 0.07, 0.05));
+float3 q;
+q.x = (0.85 * sin(2.1 * t + f) + 0.45 * sin(5.3 * t + 2.3 * f)) * (1 + 0.6 * r) + 0.7 * r * sin(17 * t + 3.1 * f);
+q.y = -1.1 * r + 0.35 * sin(2.9 * t + 1.7 * f) + 0.8 * r * sin(14 * t + 2.6 * f);
+q.z = 0.45 * sin(2.6 * t + 1.3 * f) + 0.9 * r * sin(15.5 * t + 2.9 * f);
+return Mapa.y > 1.5 ? q * Mapa.x * Balanca : float3(0, 0, 0);""", TRES,
+                    {"T": (no(m, unreal.MaterialExpressionTime, -900, 1300), ""), "P": (no(m, unreal.MaterialExpressionPreSkinnedPosition, -900, 1400), ""),
+                     "Mapa": (no(m, unreal.MaterialExpressionTextureCoordinate, -900, 1500, coordinate_index=1), ""), "Vento": dado("Vento", 0, 1600), "Brisa": dado("Brisa", 1, 1700),
+                     "Balanca": numero("Balanca", 1.0, 1800)}, 1400)
+    no_mundo = no(m, unreal.MaterialExpressionTransform, -60, 1400, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    if not me.connect_material_expressions(balanco, "", no_mundo, ""):
+        raise RuntimeError("não levei o balanço do pelo para o mundo")
+    for expr, saida in ((base_, "BASE_COLOR"), (luz, "EMISSIVE_COLOR"), (normal, "NORMAL"), (aspero, "ROUGHNESS"), (no_mundo, "WORLD_POSITION_OFFSET")):
         if not me.connect_material_property(expr, "", getattr(unreal.MaterialProperty, "MP_" + saida)):
             raise RuntimeError("não liguei %s do M_LoboPele" % saida)
 
@@ -198,7 +238,9 @@ DO_LOBO.update({nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_lobo, numer
            for nome, funda, clara, aspero, mecha, borda, luz in (
     ("Raiz", (0.050, 0.028, 0.014), (0.170, 0.105, 0.055), 0.86, 0.0, BEIRA, (0, 0, 0)),
     ("Brilho", (0.02, 0.2, 0.03), (0.02, 0.2, 0.03), 0.4, 0.0, (0, 0, 0), (0.7, 9.0, 1.3)))})
-sk_lobo = fazer_a_malha("LoboRaiz", DO_LOBO)
+balanca = array.array("f")
+balanca.frombytes(open(RAIZ + "Art/LoboRaiz/Traje/SK_LoboRaiz_Balanco.bin", "rb").read())
+sk_lobo = fazer_a_malha("LoboRaiz", DO_LOBO, {"Pelo": [unreal.Vector2D(x, 2.0) for x in balanca]})
 levar_as_juntas("LoboRaiz", sk_lobo)
 # As contas do rabo (lobo.PAI_NO_JOGO) valem com o ik_hand_root na origem, sem giro.
 juntas_do_lobo = unreal.SkeletonModifier()
@@ -214,7 +256,18 @@ biblioteca.save_loaded_asset(sk_lobo)
 DESCANSO = {n: tuple(d["r"]) for n, d in FICHAS["LoboRaiz"]["esqueleto"].items()}
 # A bacia da animação é escrita na altura da do Manny: a Unreal a leva para a altura da de quem se mexe.
 DA_BACIA = 95.92 / math.sqrt(dot(lobo.JUNTAS["pelvis"], lobo.JUNTAS["pelvis"]))
-LUGAR = {n: lobo.gira(lobo.volta(DESCANSO[p]), lobo.soma(lobo.JUNTAS[n], lobo.JUNTAS[p], -1.0)) if p else (0.0, 0.0, 0.0) for n, p in lobo.PAI_NO_JOGO.items()}
+# A Unreal leva o lugar de cada osso da animação para o corpo de quem se mexe pela razão entre o osso do corpo e o do Manny. Vai o do Manny, e sai o do
+# lobo: com o do lobo, a razão entrava duas vezes e ele saía esticado. Os do rabo, a boca e as orelhas não passam por essa conta, e vai o deles.
+_poses = unreal.AnimPoseExtensions
+_repouso = _poses.get_reference_pose(esqueleto)
+
+
+def do_manny_(n):
+    v = _poses.get_bone_pose(_repouso, n, unreal.AnimPoseSpaces.LOCAL).translation
+    return (v.x, v.y, v.z)
+
+
+LUGAR = {n: do_manny_(n) if n != "root" and n not in lobo.RABO and n not in lobo.SOLTOS else lobo.gira(lobo.volta(DESCANSO[p]), lobo.soma(lobo.JUNTAS[n], lobo.JUNTAS[p], -1.0)) if p else (0.0, 0.0, 0.0) for n, p in lobo.PAI_NO_JOGO.items()}
 
 
 def do_lobo(pose):
@@ -419,7 +472,7 @@ bp_lobo, padrao = blueprint("BP_LoboRaiz", LUTADORES, unreal.PDSInimigo)
 corpo_de_manny(padrao, None, escala_de("loboRaiz"))
 por_campos(padrao.get_editor_property("mesh"), skeletal_mesh_asset=sk_lobo, override_materials=[], anim_class=abp_lobo.generated_class())
 # O corpo dele no jogo vai de 40 cm atrás do meio da cápsula a 103 cm adiante, com a escala de 0,9.
-por_campos(padrao, id_do_lutador="loboRaiz", anda_de_frente=True, ritmo_rodeando=300.0 / 700.0, corpo_adiante=75.0, corpo_atras=12.0, raio_do_corpo=26.0, velocidade_de_giro=360.0)
+por_campos(padrao, id_do_lutador="loboRaiz", anda_de_frente=True, ritmo_rodeando=300.0 / 700.0, corpo_adiante=75.0, corpo_atras=12.0, raio_do_corpo=26.0, velocidade_de_giro=360.0, pelo_ao_vento=True)
 por_campos(padrao.get_editor_property("character_movement"), rotation_rate=unreal.Rotator(0.0, 0.0, 520.0))
 por_campos(padrao.get_editor_property("combate"), montagens={"soco1": DELE["Mordida"], "investida": DELE["Salto"]}, montagem_atingido=DELE["Atingido"], montagem_finalizado=DELE["Morto"],
            montagens_ao_ser_finalizado={},

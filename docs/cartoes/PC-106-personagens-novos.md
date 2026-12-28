@@ -70,3 +70,15 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   repositório; boca, orelhas e pelo que se mexem já estão prontos lá e entram junto com ele. Provado sem salvar: o `SkeletonModifier.add_bone`
   aceita um osso novo filho de `head` (`mandibula`), o esqueleto do Manny ganha o osso sem perder nem trocar a ordem dos outros, e uma animação o
   gira. A mandíbula e as orelhas vão ser ossos novos.
+- 28/12/2026: **o "esticado" era defeito da montagem, e não do corpo.** A Unreal acerta o comprimento de quase todos os ossos pela razão entre o corpo e o
+  Manny; as animações levavam o comprimento do lobo, e a conta entrava duas vezes. No jogo o pescoço tinha 30 cm no lugar de 12, o lombo quase o dobro, e
+  as pernas de trás saíam encolhidas. No Blender estava certo, e por isso não se via. Valia para todo lobo desde o corpo antigo. Agora
+  a animação leva o comprimento do Manny, e o teste do lobo no PC-15 mede osso por osso (`do_tamanho_certo`): nenhum fora por mais de 2 cm.
+  O corpo mais curto foi descartado: o Felipe preferiu o de antes ("No video tava melhor antes", pela sessão da pesquisa).
+  - **Entrou junto:** a boca abre na mordida (39 graus) e no salto, as orelhas mexem, o pelo balança com a brisa e com a corrida, e o rabo dobra
+    repartido nos três ossos, sem vinco. A malha com boca tinha as faces viradas para dentro e saía cinza no jogo; a montagem desvira.
+  - **Medido:** oito lobos e quatro monges a 1080p, 8,5 ms por quadro em média e 9,4 em 95% deles.
+  - **Testes sem falha:** PC-15 (lobo, ronda, bando, alma, aperto, guarda, primeiros), PC-105 (cerco, luta1, emboscada, quietos), PC-99 (beirada),
+    PC-83 (chão) e PC-11 (partes arrancadas).
+  - Vídeo, com o antes ao lado e a luta depois: `docs/img/pc-106/lobo-do-tamanho-certo.mp4`. Falta o Felipe aprovar. Em aberto: a pose do lobo morto,
+    que perto de 0,75 s fica com as pernas de trás e o rabo esticados no ar.

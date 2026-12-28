@@ -222,13 +222,16 @@ def tres(a):
     return [unreal.Vector(a[i], a[i + 1], a[i + 2]) for i in range(0, len(a), 3)]
 
 
-def fazer_a_malha(quem, materiais):
+def fazer_a_malha(quem, materiais, segundo_mapa=None):
+    """`segundo_mapa` {parte: [Vector2D por ponto]}: o que o material lê no segundo mapa da malha; nas outras partes, zero."""
     ficha, malha, primeiro, slots = FICHAS[quem], unreal.new_object(unreal.DynamicMesh), 0, {}
     partes = list(ler_a_malha(quem))
     for i, (nome, n, v, normais, uv, _, _, tri) in enumerate(partes):
         listas = por_campos(unreal.GeometryScriptSimpleMeshBuffers(), vertices=tres(v), normals=tres(normais),
                             uv0=[unreal.Vector2D(uv[j], uv[j + 1]) for j in range(0, len(uv), 2)],
                             triangles=[unreal.IntVector(tri[j], tri[j + 1], tri[j + 2]) for j in range(0, len(tri), 3)])
+        if segundo_mapa:
+            listas.set_editor_property("uv1", segundo_mapa.get(nome) or [unreal.Vector2D(0, 0)] * n)
         edicao.append_buffers_to_mesh(malha, listas, material_id=i)
         slots[nome] = materiais[nome]
     esperados = sum(p["triangulos"] for p in ficha["partes"])

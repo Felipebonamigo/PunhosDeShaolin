@@ -159,6 +159,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido")
     float RitmoRodeando = 0.5f;
 
+    // Pelo que balança (Tools/montar-pc15.py, M_LoboPele): o material lê o vento da corrida num dado do corpo.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido")
+    bool bPeloAoVento = false;
+
+    // Quanto do vento da corrida bate no pelo agora: 0 parado, 1 a 650 cm/s. Só enfeite: nada da luta sai daqui.
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Inimigo|Corpo comprido")
+    float Vento = 0.f;
+
     // Até onde o corpo vai além da cápsula, contado do meio dela, sem a grossura (cm). Com CorpoAdiante em zero, vale só a
     // cápsula; com mais, quem está livre sai de cima dos outros corpos (Nucleo/PDSCerco.h, EmpurraoEntreCorpos).
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Inimigo|Corpo comprido", meta = (ClampMin = "0"))
@@ -382,6 +390,7 @@ private:
     void Obedecer(const PDS::Regras::FDecisaoIa& Decisao, const AActor* OAlvo, float DeltaSeconds);
     // Ritmo: a fração do andar (o ajeitar na vaga é devagar).
     void AndarAte(const FVector& Destino, float Ritmo = 1.f);
+    void SoprarOPelo(float DeltaSeconds);
     void SairDeCima(float DeltaSeconds);
     void Encarar(const AActor* OAlvo, float DeltaSeconds, bool bNaHora);
     void DevolverFichaSeAcabou();

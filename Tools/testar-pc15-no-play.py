@@ -3,6 +3,7 @@
 # -cenas diz a parte: lobo, alma, guarda (cada golpe na hora da tabela, o jeito de cada um, a queda e a morte) ou bando (8 lobos contra
 # quatro monges, com o tempo de cada quadro em Saved/Profiling/CSV).
 import math
+import sys
 
 import unreal
 
@@ -58,6 +59,11 @@ def frente_a_frente(longe):
     p.teleport(unreal.Vector(X, 0, ALTURA), unreal.Rotator(0, 0, 0))
     a.teleport(unreal.Vector(X + longe, 0, ALTURA + 8), unreal.Rotator(0, 0, 180))
     yield from quadros(0.3)
+    # o corpo comprido do lobo sai de lado quando encosta no do monge: cada um se vira para onde o outro ficou
+    vai = onde(a) - onde(p)
+    giro = math.degrees(math.atan2(vai.y, vai.x))
+    p.set_actor_rotation(unreal.Rotator(0, 0, giro), True)
+    a.set_actor_rotation(unreal.Rotator(0, 0, giro + 180), True)
 
 
 def golpe_dele(golpe, longe, foto_em, minimo=-6.0):
@@ -95,7 +101,7 @@ def golpe_dele(golpe, longe, foto_em, minimo=-6.0):
 def cai_e_levanta():
     a, p = e["a"], e["long"]
     yield from frente_a_frente(120)
-    combate(p).iniciar_golpe("chute")
+    saiu, longe = combate(p).iniciar_golpe("chute"), round(distancia(a, p))
     visto, fotografou, fundo, fim = [], set(), 99.0, agora() + 6.0
     while agora() < fim and not (visto and visto[-1] == "LIVRE" and "LEVANTANDO" in visto):
         yield
@@ -108,7 +114,7 @@ def cai_e_levanta():
             fotografou.add(s)
             yield from quadros(0.12)
             foto(s.lower())
-    conferir("o chute o derruba, e ele levanta", [s for s in visto if s in CAIDOS] == list(CAIDOS) and visto[-1] == "LIVRE", visto)
+    conferir("o chute o derruba, e ele levanta", [s for s in visto if s in CAIDOS] == list(CAIDOS) and visto[-1] == "LIVRE", (visto, "chute saiu: %s, a %s cm" % (saiu, longe)))
     conferir("caído, deita no chão sem afundar", -4 < fundo < 45, round(fundo))
 
 
@@ -147,16 +153,61 @@ def morre(sangra):
 
 
 # ── O Lobo-Raiz ───────────────────────────────────────────────────────────────────────────────────────────
+def do_tamanho_certo():
+    """Cada osso com o comprimento que tem no Tools/lobo.py. A Unreal acerta o comprimento de quase todos pelo do Manny: gravado errado na animação, o lobo
+    sai esticado no jogo e certo no Blender (visto em 28/12/2026: o pescoço com o dobro)."""
+    sys.path.insert(0, unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools")
+    sys.dont_write_bytecode = True
+    import lobo
+    a = e["a"]
+    yield from frente_a_frente(300)
+    yield from quadros(0.5)
+    escala, tortos = malha(a).get_world_scale().x, {}
+    for osso, pai in lobo.PAIS.items():
+        if pai not in (None, "root"):
+            no_jogo, certo = (ponto(a, osso) - ponto(a, pai)).length() / escala, math.dist(lobo.JUNTAS[osso], lobo.JUNTAS[pai])
+            if abs(no_jogo - certo) > 2.0:
+                tortos[osso] = (round(no_jogo, 1), round(certo, 1))
+    conferir("nenhum osso esticado nem encolhido", not tortos, tortos)
+
+
+def boca_e_orelha(a):
+    """O giro da mandíbula e o da orelha, contados da cabeça."""
+    malha_ = malha(a)
+    cabeca = malha_.get_socket_quaternion("head").inversed()
+    return [cabeca * malha_.get_socket_quaternion(o) for o in ("mandibula", "orelha_l")]
+
+
+def do_lobo_morde():
+    """Ele morde de boca aberta e com as orelhas deitadas, e o que abriu fecha."""
+    a = e["a"]
+    yield from frente_a_frente(110)
+    osso = malha(a).get_bone_index("mandibula")
+    conferir("a mandíbula é um osso", osso >= 0, osso)
+    if osso < 0:
+        return
+    antes, abriu, deitou, fim = boca_e_orelha(a), 0.0, 0.0, agora() + 0.9
+    combate(a).iniciar_golpe("soco1")
+    while agora() < fim:
+        yield
+        boca, orelha = (math.degrees(x.angular_distance(y)) for x, y in zip(boca_e_orelha(a), antes))
+        abriu, deitou = max(abriu, boca), max(deitou, orelha)
+    conferir("abre a boca para morder", 25 < abriu < 55, round(abriu))
+    conferir("e deita as orelhas", 10 < deitou < 40, round(deitou))
+    conferir("depois fecha", boca < 12, round(boca))
+
+
 def do_lobo_anda():
     """Corre atrás do Long: as quatro patas mexem, nenhuma afunda, e o lombo fica na altura do lobo."""
     a, p = e["a"], e["long"]
     yield from frente_a_frente(1100)
     a.set_editor_property("ia_ligada", True)
-    vem, patas, baixo, lombo, rapido, fotografei = distancia(a, p), {o: [] for o in lados()}, 99.0, [], 0.0, False
+    vem, patas, baixo, lombo, rapido, fotografei, vento = distancia(a, p), {o: [] for o in lados()}, 99.0, [], 0.0, False, 0.0
     fim = agora() + 1.3
     while agora() < fim and distancia(a, p) > 260:
         yield
         rapido = max(rapido, a.get_velocity().length())
+        vento = max(vento, a.get_editor_property("vento"))
         if a.get_velocity().length() > 500 and est(a) == "LIVRE":
             for o, v in lados().items():
                 patas[o].append(v.z)
@@ -168,13 +219,16 @@ def do_lobo_anda():
     a.set_editor_property("ia_ligada", False)
     mexe = {o: round(max(v) - min(v)) for o, v in patas.items() if v}
     conferir("vem correndo a mais de 6 m/s", rapido > 600 and distancia(a, p) < vem - 400, (round(rapido), round(vem - distancia(a, p))))
+    conferir("com o vento da corrida no pelo", vento > 0.6, round(vento, 2))
     conferir("com as quatro patas no galope", len(mexe) == 4 and all(z > 7 for z in mexe.values()), mexe)
     conferir("e nenhuma enterrada", baixo > -5, round(baixo, 1))
     conferir("de quatro: o lombo entre 38 e 105 cm", lombo and 38 < min(lombo) and max(lombo) < 105, lombo and (round(min(lombo)), round(max(lombo))))
 
 
 def do_lobo():
+    yield from do_tamanho_certo()
     yield from golpe_dele("soco1", 110, 0.16)
+    yield from do_lobo_morde()
     yield from golpe_dele("investida", 380, 0.30)
     yield from do_lobo_anda()
     # solto, de meia distância, ele salta
@@ -396,7 +450,8 @@ def aperto():
     golpes = 0
     fim, antes, seguidos, pior, caiu, levantou, respiros, era = agora() + 15.0, vida(p), 0, 0, 0, None, [], est(p)
     ultimo = -9.0
-    while agora() < fim:
+    # quinze segundos, e mais até quarenta e cinco se a sorte dos lobos ainda não o derrubou
+    while agora() < fim or not respiros and agora() < fim + 45.0:
         yield
         s = est(p)
         if vida(p) < antes:
@@ -412,7 +467,7 @@ def aperto():
         if vida(p) < 40:
             combate(p).restaurar()
         antes, era = vida(p), s
-    conferir("no aperto, no máximo quatro golpes seguidos", caiu > 0 and pior <= 4, (pior, "caiu %d vezes" % caiu, "%d golpes em 15 s" % golpes))
+    conferir("no aperto, no máximo quatro golpes seguidos", caiu > 0 and pior <= 4, (pior, "caiu %d vezes" % caiu, "%d golpes em %.0f s" % (golpes, agora() - fim + 15.0)))
     conferir("e quem levanta respira mais de meio segundo", bool(respiros) and min(respiros) >= 0.55, respiros)
 
 

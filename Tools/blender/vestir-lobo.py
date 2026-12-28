@@ -1,7 +1,8 @@
 # PUNHOS DE SHAOLIN — veste os ossos do Lobo-Raiz com o corpo que o TRELLIS fez a partir dos desenhos (PC-106, passo 3 de 3).
 #   blender -b --factory-startup -t 8 -P Tools/blender/vestir-lobo.py -- [malha=<pasta>] [pasta=<fotos>] [ver=Parado@0,Correr@0.2:quina,...]
 # Antes (o caminho inteiro está em Tools/trellis/LEIAME.md): casca.py, malha-do-lobo.py e textura.py, que deixam na pasta da malha o malha.npz, a
-# cor.png e o relevo_final.png. Os ossos e os movimentos são os do Tools/lobo.py. Escreve em Art/LoboRaiz/Traje (fora do Git) o SK_LoboRaiz.bin, a
+# cor.png e o relevo_final.png. A malha do jogo é essa com a boca aberta por dentro e com quanto cada ponto é da mandíbula e de cada orelha.
+# Os ossos e os movimentos são os do Tools/lobo.py. Escreve em Art/LoboRaiz/Traje (fora do Git) o SK_LoboRaiz.bin, a
 # ficha dele e as duas texturas, no formato do vestir.py; quem lê na Unreal é o Tools/montar-pc15.py. O corpo e o pelo usam a mesma textura: cada
 # mecha pega a cor da pele de onde nasce. Os galhos e os olhos não têm desenho: o mapa deles traz u = o tom e v = da raiz (0) à ponta (1).
 import json
@@ -18,13 +19,13 @@ import lobo
 from mathutils import Quaternion, noise
 
 PEDIDO = dict(x.split("=", 1) for x in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
-MALHA = PEDIDO.get("malha", "C:/Users/Felip/source/ferramentas/trellis/lobo-2k/shaolin")
+MALHA = PEDIDO.get("malha", "C:/Users/Felip/source/ferramentas/lobo-fab/malha")
 PASTA = RAIZ + "/Art/LoboRaiz/Traje/"
 O = bpy.data.objects
 for o in list(O):
     O.remove(o)
 NOMES = [n for n in lobo.PAIS if n != "root"]
-DO_CORPO = [n for n in NOMES if n not in lobo.RABO]
+DO_CORPO = [n for n in NOMES if n not in lobo.RABO and n not in lobo.SOLTOS]
 # no Blender a frente é -Y e a medida é o metro; as contas daqui ficam em cm, com a frente em +Y, e viram na hora de fazer a malha
 VIRA = np.array([1, -1, 1]) / 100.0
 sorte = np.random.default_rng(3)
@@ -39,8 +40,11 @@ def corpo():
     m = np.load(MALHA + "/malha.npz")
     v, tri = m["v"].astype(float), m["tri"]
     v = np.column_stack([v[:, 0] - (v[:, 0].min() + v[:, 0].max()) / 2, -v[:, 1], v[:, 2] - v[:, 2].min()]) * TAMANHO + [0, AVANCA, 0]
+    uv, (a, b, d) = m["uv"].astype(float), ((v * VIRA)[tri[:, k]] for k in range(3))
+    if np.einsum("ij,ij->", a, np.cross(b, d)) < 0:         # de dentro para fora: no Blender não se vê, mas na Unreal o corpo fica sem luz e o pelo nasce para dentro
+        tri, uv = tri[:, [0, 2, 1]], uv[:, [0, 2, 1]]
     c = nova("Corpo", v * VIRA, tri)
-    return c, m["uv"].astype(float)
+    return c, uv, {n: m[n].astype(float) for n in lobo.SOLTOS}
 
 
 # ── 2. Os pesos ───────────────────────────────────────────────────────────────────────────────────────────
@@ -79,6 +83,14 @@ def pesos(p):
     # a cabeça é dura, com a boca e as orelhas
     dura = (np.clip((p[:, 1] - 78) / 9, 0, 1) * np.clip((p[:, 2] - 62) / 8, 0, 1))[:, None]
     return q / q.sum(1, keepdims=True).clip(1e-9) * (1 - dura) + np.eye(len(NOMES))[NOMES.index("head")] * dura
+
+
+def soltar(Q, soltos):
+    """A mandíbula e as orelhas tiram o seu tanto de cada ponto. Depois do espalhar: os lábios não podem colar um no outro."""
+    Q = Q * (1 - np.clip(sum(soltos.values()), 0, 1))[:, None]
+    for n, w in soltos.items():
+        Q[:, NOMES.index(n)] += w
+    return Q / Q.sum(1, keepdims=True)
 
 
 # ── 3. Pelo, galhos e olhos ───────────────────────────────────────────────────────────────────────────────
@@ -211,12 +223,14 @@ def tipo(o):
 
 
 def tudo():
-    c, uv = corpo()
+    c, uv, soltos = corpo()
     v, tri = pontos(c), triangulos(c)
     print("[LOBO] corpo: %d triângulos, %.0f x %.0f x %.0f cm" % (len(tri), *np.ptp(v / VIRA, axis=0)), flush=True)
     arv = BVHTree.FromPolygons(v.tolist(), tri.tolist())
     feitas = [(c, uv, None, None)] + ([] if PEDIDO.get("so") == "corpo" else [mechas("Pelo", c, uv, int(PEDIDO.get("mechas", 17000))), *galhos(arv)]) + olhos(arv)
     Q = espalhar(pesos(v / VIRA), lados(c), 10)
+    # a raiz do rabo dobra num trecho comprido: num curto, a pele de cima vinca quando ele sobe
+    Q = soltar(espalhar(Q, lados(c), 40, np.linalg.norm(v / VIRA - J[lobo.RABO[0]], axis=1) < 24), soltos)
     prontas = []
     for o, uv, base, n in feitas:
         # o que nasce do corpo anda com a pele que tem embaixo
@@ -227,6 +241,7 @@ def tudo():
 
 def escrever(prontas):
     ficha, arquivo = [], open(PASTA + "SK_LoboRaiz.bin", "wb")
+    balanca = open(PASTA + "SK_LoboRaiz_Balanco.bin", "wb")           # quanto o vento leva cada ponto do pelo: nada na raiz da mecha, tudo na ponta
     for nome in MATERIAIS:
         P_, N_, U_, Q_, T_, soma_ = [], [], [], [], [], 0
         for o, uv, q, n in prontas:
@@ -236,6 +251,8 @@ def escrever(prontas):
             tri = triangulos(o)
             chave, canto = np.unique(np.column_stack([tri.reshape(-1, 1), (uv.reshape(-1, 2) * 65536).round()]).astype(np.int64), axis=0, return_inverse=True)
             quem = chave[:, 0]
+            if nome == "Pelo":
+                balanca.write(np.array([0, 0, 0.42, 0.42, 1.0], "<f4")[quem % 5].tobytes())
             P_.append((pontos(o) / VIRA)[quem])
             N_.append(n[quem])
             U_.append(chave[:, 1:] / 65536.0 * [1, -1] + [0, 1] if nome in ("Pele", "Pelo") else chave[:, 1:] / 65536.0)
@@ -253,6 +270,7 @@ def escrever(prontas):
             arquivo.write(np.ascontiguousarray(x, forma).tobytes())
         ficha.append({"nome": nome, "pontos": len(v), "triangulos": len(tri)})
     arquivo.close()
+    balanca.close()
     for de, para in (("cor", "T_LoboRaiz_Cor"), ("relevo_final", "T_LoboRaiz_Relevo")):
         shutil.copyfile("%s/%s.png" % (MALHA, de), PASTA + para + ".png")
     homem = corpo_de_prova("m_med_unw").esqueleto

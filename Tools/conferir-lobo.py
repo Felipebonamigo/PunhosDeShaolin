@@ -37,5 +37,21 @@ for nome, (de, ate) in DO_JOGO.items():
         ruim = not 0.88 * de <= media <= 1.12 * ate
         falhas += ruim
         print("%s %-7s %s pisa a %4.0f cm/s; o corpo vai de %.0f a %.0f" % ("FALHA" if ruim else "ok   ", nome, pata, media, de, ate))
+# A boca e as orelhas (graus): a mordida e o salto mostram os dentes, as orelhas nunca param, e nada salta de um quadro para o outro.
+ABRE = {"Mordida": 20.0, "Salto": 20.0}
+for nome in ("Parado", "Andar", "Correr", "Mordida", "Salto", "Atingido", "Lancado", "Agarrado", "Caido", "Levantar", "Morto", "Tonto", "NoAr"):
+    dura, n = lobo.duracao(nome), 120
+    G = {o: [] for o in lobo.SOLTOS}
+    for k in range(n + 1):
+        D = lobo.armar(lobo.quadro(nome, dura * k / n))[1]
+        for o in G:
+            q = lobo.vezes(lobo.volta(D["head"]), D[o])
+            G[o].append(math.degrees(2 * math.atan2(q[0], q[3])) * (-1 if o == "mandibula" else 1))
+    G = {o: [(a + 180) % 360 - 180 for a in g] for o, g in G.items()}
+    salto = max(abs(a - b) for g in G.values() for a, b in zip(g, g[1:])) * n / dura / 60          # por quadro do jogo
+    boca, orelhas = G["mandibula"], G["orelha_l"] + G["orelha_r"]
+    ruim = max(boca) < ABRE.get(nome, 0.0) or max(boca) > 50 or min(boca) < -8 or salto > 16 or nome in lobo.LACOS and max(orelhas) - min(orelhas) < 1.5
+    falhas += ruim
+    print("%s %-9s boca de %3.0f a %3.0f graus, orelhas de %3.0f a %3.0f, %4.1f por quadro" % ("FALHA" if ruim else "ok   ", nome, min(boca), max(boca), min(orelhas), max(orelhas), salto))
 print("RESULTADO: %d falha(s)" % falhas)
 sys.exit(1 if falhas else 0)
