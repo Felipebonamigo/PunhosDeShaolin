@@ -114,3 +114,5 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   - **Testes sem falha:** PC-15 (`som`, novo, visto falhar antes; `lobo` e `bando`), PC-99 (`beirada`) e PC-105 (`cerco`). Medido a 1080p com oito lobos e quatro
     monges, já com o pelo clareado: 8,8 ms por quadro em média, 9,8 em 95% deles e 23,0 no pior.
   - Vídeo com som: `docs/img/pc-106/lobo-com-som.mp4`. Falta o Felipe ouvir na mistura do jogo, com a música e os golpes; o lobo fecha com isso.
+- 28/12/2026: o Felipe ouviu o vídeo do jogo e respondeu: "Aprovo os sons". **O Lobo-Raiz está pronto**, no visual e no som. O próximo é o Sombra, que espera a
+  resposta dele sobre a prova (`docs/img/pc-106/sombra-prova.jpg`).
