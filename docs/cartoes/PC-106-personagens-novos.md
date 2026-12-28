@@ -99,3 +99,8 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
     da sessão as gotas saem pretas por um instante, enquanto a Unreal compila o material (ver se acontece no executável).
 - 28/12/2026: o Felipe viu o vídeo e respondeu, pela sessão da pesquisa: "o visual ficou ok, falta ajustar o som tambem". Os quatro sons do lobo
   (`S_Lobo_*`) são sintetizados e têm uma versão só. A sessão da pesquisa prepara os novos; o lobo só fecha quando ele aprovar o som.
+- 28/12/2026: o Felipe mandou começar o **Sombra** enquanto o som do lobo é preparado. A prova saiu da folha do Gemini que já tínhamos: o TRELLIS fez
+  a forma com as três vistas (semente 1; a 2 saiu com uma tira solta) e o `Tools/trellis/pintar-gente.py` projetou a pintura. Ele serve bem porque o
+  rosto é coberto, a parte em que a malha por imagem falha. Comparação em `docs/img/pc-106/sombra-prova.jpg`. Nada mudou no jogo.
+  - Falta, se ele aprovar: folha em tamanho cheio, uma foto por lado; reduzir a malha, abrir o mapa e assar a textura; separar a saia e a faixa das
+    pernas; prender nos ossos do Manny; cortes, testes, medida com oito na tela e vídeo. A conferir de perto: as mãos e um buraco preto acima da faixa.
