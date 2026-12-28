@@ -16,6 +16,7 @@
 #include "PDSDesempenho.h"
 #include "PDSDesenhosDeBotao.h"
 #include "PDSGravacao.h"
+#include "PDSBrasa.h"
 #include "PDSHabilidades.h"
 #include "PDSCreditos.h"
 #include "PDSEscolherFase.h"
@@ -628,6 +629,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Jogo|Habilidades")
     bool TemHabilidade(int32 Jogador, FName Habilidade) const;
 
+    // Data/NumerosDasHabilidades.csv; sem a tabela, os padrões do núcleo.
+    PDS::Regras::FNumerosDaBrasa GetNumerosDaBrasa() const { return PDS::Regras::NumerosDaBrasa(NumerosDasHabilidades); }
+
     UFUNCTION(BlueprintPure, Category = "Jogo|Fases")
     int32 GetFaseAtual() const { return FaseAtual; }
 
@@ -998,6 +1002,7 @@ private:
     // Vetor do C++ padrão (não TArray): o FMelhoria tem std::string.
     std::vector<PDS::Regras::FMelhoria> Melhorias;
     std::vector<PDS::Regras::FHabilidade> Habilidades;
+    std::vector<PDS::Regras::FNumeroDaHabilidade> NumerosDasHabilidades;
     std::vector<PDS::Regras::FConquista> TabelaDeConquistas;
     std::vector<PDS::Regras::FDica> TabelaDeDicas;
     std::vector<PDS::Regras::FMetaDaFase> MetasDasFases;

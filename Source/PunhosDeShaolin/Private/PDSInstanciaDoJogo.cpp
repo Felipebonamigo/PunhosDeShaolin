@@ -243,6 +243,20 @@ void UPDSInstanciaDoJogo::Init()
     {
         UE_LOG(LogPunhos, Error, TEXT("Habilidades.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
     }
+    FString TextoDosNumeros;
+    Erros.clear();
+    if (PDSCarregarTabela(TextoDosNumeros, FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("NumerosDasHabilidades.csv"))))
+    {
+        NumerosDasHabilidades = LerNumerosDasHabilidades(std::string(TCHAR_TO_UTF8(*TextoDosNumeros)), Erros);
+    }
+    else
+    {
+        Erros.push_back("não consegui ler Data/NumerosDasHabilidades.csv: as habilidades usam os números do código");
+    }
+    for (const std::string& Erro : Erros)
+    {
+        UE_LOG(LogPunhos, Error, TEXT("NumerosDasHabilidades.csv: %s"), UTF8_TO_TCHAR(Erro.c_str()));
+    }
 
     // As conquistas.
     FString TextoDasConquistas;

@@ -16,6 +16,7 @@
 #include "PDSAcessibilidade.h"
 #include "PDSArmadilha.h"
 #include "PDSArmas.h"
+#include "PDSBrasa.h"
 #include "PDSCaminho.h"
 #include "PDSChefe.h"
 #include "PDSCorrida.h"
@@ -648,6 +649,11 @@ public:
 
     // Intocável (finalizando, sendo finalizado, logo depois de levantar) ou com a proteção do chefe: o cenário não pega.
     bool EstaIntocavelOuProtegido() const { return Intocavel > 0.f || bProtegido; }
+
+    // O pé deste lutador no Rastro de Brasa (Nucleo/PDSBrasa.h) e quando foi olhado por último, no tempo do jogo: quem mexe é o
+    // APDSRastroDeBrasa. Mora aqui, e não no corredor, porque é um por inimigo.
+    PDS::Regras::FPeNaBrasa PeNaBrasa;
+    double PeNaBrasaEm = -1.0e6;
 
     // Pontos (com o multiplicador do combo) e chi de jogar alguém numa armadilha. Devolve os pontos.
     // bContaNasConquistas falso (o boneco da sala de treino): não mede a conquista "O Cenário Ajuda" nem a ficha.

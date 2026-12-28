@@ -12,6 +12,7 @@
 #include "PDSProjetil.generated.h"
 
 class APDSArmaNoChao;
+class APDSRastroDeBrasa;
 class UMaterialInterface;
 class UNiagaraComponent;
 class UNiagaraSystem;
@@ -101,6 +102,10 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil|Rente ao chão", meta = (ClampMin = "1"))
     float RaioDaMarcaNoCaminho = 80.f;
 
+    // O corredor em chamas que ele deixa se o jogador que disparou tem a habilidade Rastro de Brasa (PC-97). Vazio: nunca.
+    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Projétil")
+    TSubclassOf<APDSRastroDeBrasa> RastroDeBrasa;
+
     // Chamado por quem dispara, logo depois de criar o ator.
     void Iniciar(const PDS::Regras::FProjetil& InDados, UPDSComponenteCombate* InDono, const FVector& Direcao);
 
@@ -130,6 +135,7 @@ private:
     // Leva o tiro à altura certa do chão, procurado até Descida cm abaixo dela, e deixa a marca. Falso: não há chão ali.
     bool SeguirOChao(double Descida);
     void Explodir(const FVector& Local);
+    void AcenderORastro();
     void MarcarOChao(const FVector& Local) const;
     // Some da luta na hora (sem acerto nem luz), mas espera o rastro que já saiu apagar antes de sair do mapa.
     void Apagar();
@@ -139,6 +145,7 @@ private:
     TArray<TWeakObjectPtr<AActor>> Acertados;
     void Voltar();
     TWeakObjectPtr<UPDSComponenteCombate> Dono;
+    TWeakObjectPtr<APDSRastroDeBrasa> Brasa;
     // Qual golpe de quem disparou soltou este tiro: só ele conta como "acertou no golpe" (para emendar).
     int32 GolpeDeOrigem = INDEX_NONE;
     // O preparo (Inicio) do golpe que disparou: o aviso pelas costas conta o voo a partir dele.

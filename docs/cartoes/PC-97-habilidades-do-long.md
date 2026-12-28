@@ -38,3 +38,8 @@ luta curta com cada lado inteiro.
 
 - 28/12/2026: a regra do Rastro de Brasa está no núcleo (`PDSBrasa`, com os números em `Data/NumerosDasHabilidades.csv`) e testada. Falta a ponte,
   o fogo no chão, o teste jogado e o vídeo.
+- 28/12/2026: o Rastro de Brasa está no jogo. O chão abre em fendas de brasa que esfriam até a cinza, com línguas de fogo baixas por cima. Quem pisa
+  é interrompido e perde 3 de vida a cada meio segundo; quem pula passa; o monge não se queima; quem morre no fogo conta para o Long. Dois
+  corredores cruzados, de dois Longs, queimam uma vez só por batida. `testar-pc97-no-play.py` (`brasa` e `brasaDosQuatro`): 17 conferências, sem
+  falha. Quatro monges e dois corredores a 1080p: 8,3 ms por quadro em média. Falta medir com 8 inimigos. Vídeo em
+  `docs/img/pc-97/rastro-de-brasa.mp4`. As outras cinco esperam o Felipe ver esta.

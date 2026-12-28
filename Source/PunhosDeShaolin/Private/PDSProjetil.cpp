@@ -19,7 +19,10 @@
 #include "PDSArmaNoChao.h"
 #include "PDSComponenteCombate.h"
 #include "PDSComponenteSangue.h"
+#include "PDSDiretorDaFase.h"
+#include "PDSLutador.h"
 #include "PDSPortaDosSelos.h"
+#include "PDSRastroDeBrasa.h"
 #include "PDSVaso.h"
 #include "Sound/SoundBase.h"
 
@@ -128,6 +131,7 @@ void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDo
         SeguirOChao(DescidaDoDisparo);
     }
 
+    AcenderORastro();
     if (SomDeDisparo)
     {
         UGameplayStatics::PlaySoundAtLocation(this, SomDeDisparo, GetActorLocation());
@@ -150,12 +154,35 @@ void APDSProjetil::Iniciar(const FProjetil& InDados, UPDSComponenteCombate* InDo
     }
 }
 
+void APDSProjetil::AcenderORastro()
+{
+    APDSLutador* const Monge = RastroDeBrasa && Dados.Lado == ELado::Jogador && Dono.IsValid() ? Cast<APDSLutador>(Dono->GetOwner()) : nullptr;
+    const UPDSInstanciaDoJogo* const Instancia = Monge ? UPDSInstanciaDoJogo::Obter(this) : nullptr;
+    if (!Instancia || !Instancia->TemHabilidade(APDSDiretorDaFase::IndiceDoJogador(Monge), TEXT("rastroDeBrasa")))
+    {
+        return;
+    }
+    FActorSpawnParameters Parametros;
+    Parametros.Owner = Monge;
+    Parametros.Instigator = Monge;      // quem morre no fogo é do monge que o soltou
+    Parametros.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    Brasa = GetWorld()->SpawnActor<APDSRastroDeBrasa>(RastroDeBrasa, GetActorLocation(), FRotator::ZeroRotator, Parametros);
+    if (Brasa.IsValid())
+    {
+        Brasa->Passar(GetActorLocation());
+    }
+}
+
 void APDSProjetil::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!bIniciado || bAcabou)
     {
         return;
+    }
+    if (Brasa.IsValid())
+    {
+        Brasa->Passar(GetActorLocation());
     }
     if (!AvancarProjetil(Dados, DeltaSeconds))
     {
@@ -362,6 +389,11 @@ void APDSProjetil::Explodir(const FVector& Local)
         return;
     }
     bAcabou = true;
+    if (Brasa.IsValid())
+    {
+        // O centro da esfera, e não o ponto da batida, que fica na face da parede.
+        Brasa->Passar(GetActorLocation());
+    }
     if (EfeitoDeImpacto)
     {
         UPDSInstanciaDoJogo::EscalarEfeito(UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, EfeitoDeImpacto, Local, GetActorRotation()));

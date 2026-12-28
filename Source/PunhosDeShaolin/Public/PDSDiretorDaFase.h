@@ -609,9 +609,9 @@ public:
     static bool GiroDoTrilho(const UObject* Contexto, float& Yaw);
     // Este ponto, trazido para dentro da arena trancada, no mesmo lado do caminho. Sem diretor ou sem arena, ele mesmo.
     static FVector DentroDaArena(const UObject* Contexto, const FVector& Ponto);
+    static int32 IndiceDoJogador(const APDSLutador* Jogador);
 private:
     void Desenhar() const;
-    static int32 IndiceDoJogador(const APDSLutador* Jogador);
     // Algum outro monge de pé: o caído sem vidas só pede ajuda (legenda e dica) a quem pode levantá-lo.
     static bool TemOutroDePe(const APDSLutador* Jogador, const TArray<APDSLutador*>& Jogadores);
     void ComecarJogador(APDSLutador* Jogador, FPDSRegistroDoJogador& Registro) const;
