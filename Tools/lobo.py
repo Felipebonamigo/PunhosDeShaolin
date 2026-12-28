@@ -1,25 +1,26 @@
 # PUNHOS DE SHAOLIN — os ossos e os movimentos do Lobo-Raiz (PC-15), em contas puras: sem Blender e sem Unreal. Usam:
-# Tools/blender/esculpir-lobo.py (o corpo e as fotos) e Tools/montar-pc15.py (as animações do jogo).
+# Tools/blender/vestir-lobo.py (o corpo e as fotos) e Tools/montar-pc15.py (as animações do jogo).
 # O lobo usa os NOMES de osso do Manny: a coluna deitada, os braços como patas da frente (a clavícula é a escápula) e o pé como o
 # metatarso de trás. Assim ele herda o Blueprint de animação, o sangue e o desmembramento de quem anda em duas pernas.
+# O lugar das juntas é o do corpo que o TRELLIS fez (PC-106), medido nas fotos dele de lado e de frente.
 # Medidas em cm, nos eixos do Manny: X para a esquerda dele, Y para a frente, Z para cima. Giros são quaternions (x, y, z, w).
 import math
 
 PAIS = {"root": None, "pelvis": "root", "spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "spine_04": "spine_03", "spine_05": "spine_04",
         "neck_01": "spine_05", "neck_02": "neck_01", "head": "neck_02"}
-JUNTAS = {"root": (0, 0, 0), "pelvis": (0, 1.9, 74), "spine_01": (0, 9, 76), "spine_02": (0, 20, 77.5), "spine_03": (0, 32, 78), "spine_04": (0, 44, 79),
-          "spine_05": (0, 56, 81), "neck_01": (0, 73, 88), "neck_02": (0, 83, 97), "head": (0, 92, 106)}
-PONTA = {"head": (0, 121, 98)}          # para onde vai o osso que não tem filho na linha
+JUNTAS = {"root": (0, 0, 0), "pelvis": (0.0, -10.5, 64.4), "spine_01": (0.0, -3.1, 67.2), "spine_02": (0.0, 9.8, 67.2), "spine_03": (0.0, 22.6, 67.2),
+          "spine_04": (0.0, 37.4, 68.1), "spine_05": (0.0, 52.1, 69.9), "neck_01": (0.0, 70.5, 73.6), "neck_02": (0.0, 81.5, 78.2), "head": (0.0, 92.6, 82.8)}
+PONTA = {"head": (0.0, 120.2, 71.8)}          # para onde vai o osso que não tem filho na linha
 DEPOIS = {"pelvis": "spine_01", "spine_01": "spine_02", "spine_02": "spine_03", "spine_03": "spine_04", "spine_04": "spine_05", "spine_05": "neck_01",
           "neck_01": "neck_02", "neck_02": "head"}
 for l_, s_ in (("l", 1), ("r", -1)):
-    for n_, pai_, p_ in (("clavicle", "spine_05", (4, 59, 92)), ("upperarm", "clavicle", (9, 76, 67)), ("lowerarm", "upperarm", (10, 62, 48)), ("hand", "lowerarm", (10, 66, 21)),
-                         ("thigh", "pelvis", (8, -2, 70)), ("calf", "thigh", (11, 12, 48)), ("foot", "calf", (10, -15, 27)), ("ball", "foot", (10, -8, 4.5))):
+    for n_, pai_, p_ in (("clavicle", "spine_05", (5.5, 57.6, 79.1)), ("upperarm", "clavicle", (10.1, 70.5, 60.7)), ("lowerarm", "upperarm", (11.0, 60.4, 42.3)),
+                         ("hand", "lowerarm", (11.0, 63.6, 17.5)), ("thigh", "pelvis", (8.3, -8.6, 60.7)), ("calf", "thigh", (12.0, 2.4, 40.5)), ("foot", "calf", (13.3, -16.9, 22.1)), ("ball", "foot", (13.8, -8.6, 4.6))):
         PAIS[n_ + "_" + l_] = pai_ + ("" if pai_ in ("spine_05", "pelvis") else "_" + l_)
         JUNTAS[n_ + "_" + l_] = (p_[0] * s_, p_[1], p_[2])
     for a_, b_ in (("clavicle", "upperarm"), ("upperarm", "lowerarm"), ("lowerarm", "hand"), ("thigh", "calf"), ("calf", "foot"), ("foot", "ball")):
         DEPOIS[a_ + "_" + l_] = b_ + "_" + l_
-    PONTA["hand_" + l_], PONTA["ball_" + l_] = (10 * s_, 70.5, 4.5), (10 * s_, 4, 2.5)
+    PONTA["hand_" + l_], PONTA["ball_" + l_] = (12.4 * s_, 74.2, 3.2), (15.2 * s_, -0.4, 2.3)
 
 
 # ── Contas ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -96,6 +97,8 @@ def descanso(do_homem):
 #   dobra_*                  graus a mais no punho (frente) ou no jarrete (trás): + dobra a pata para trás
 PATAS = {"fe": ("clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"), "fd": ("clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"),
          "te": (None, "thigh_l", "calf_l", "foot_l"), "td": (None, "thigh_r", "calf_r", "foot_r")}
+# O corpo em repouso já tem o pescoço baixo; as poses contam o pescoço de um lobo de cabeça erguida.
+DO_PESCOCO, DA_CABECA = 14.0, -8.0
 LADO, FRENTE, CIMA = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
 
 
@@ -117,9 +120,9 @@ def armar(pose):
         if osso.startswith("spine"):
             mais = vezes(giro(CIMA, v("curva") / 5), giro(LADO, v("coluna") / 5))
         elif osso == "head":
-            mais = vezes(giro(CIMA, v("vira_cabeca")), giro(LADO, v("cabeca")))
+            mais = vezes(giro(CIMA, v("vira_cabeca")), giro(LADO, v("cabeca") + DA_CABECA))
         else:
-            mais = vezes(giro(CIMA, v("vira_pescoco") / 2), giro(LADO, v("pescoco") / 2))
+            mais = vezes(giro(CIMA, v("vira_pescoco") / 2), giro(LADO, (v("pescoco") + DO_PESCOCO) / 2))
         D[osso] = vezes(D[pai], mais)
     for nome, (escapula, de_cima, do_meio, pata) in PATAS.items():
         alvo = v(nome, (0, 0))
@@ -238,7 +241,7 @@ def correr(f):
 NO_AR = dict(fe=(26, 14), fd=(20, 20), te=(-26, 12), td=(-20, 16), dobra_fe=25, dobra_fd=45, dobra_te=75, dobra_td=60, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
 PRONTO = parado(0.0)
 COLHIDO = dict(fe=(-12, 22), fd=(-8, 26), te=(12, 16), td=(8, 20), dobra_fe=95, dobra_fd=100, dobra_te=25, dobra_td=25, solta_fe=1, solta_fd=1, solta_te=1, solta_td=1)
-DEITADO = dict(COLHIDO, tomba=88, sobe=-60, lado=-8, bacia=0, coluna=-10, pescoco=-8, cabeca=4, fe=(6, 16), fd=(-10, 10), te=(-10, 6), td=(4, 14))
+DEITADO = dict(COLHIDO, tomba=88, sobe=-48, lado=-8, bacia=0, coluna=-10, pescoco=-8, cabeca=4, fe=(6, 16), fd=(-10, 10), te=(-10, 6), td=(4, 14))
 
 # (nome, segundos, chaves ou função, segurar no fim)
 CENAS = {
@@ -263,11 +266,11 @@ CENAS = {
                                                 td=(12, 0), dobra_fe=60, dobra_fd=80, solta_fe=1, solta_fd=1)),
                         (0.50, "suave", dict(bacia=54, sobe=-7, avanca=-6, coluna=7, pescoco=-34, cabeca=-26, fe=(2, 10), fd=(20, 10), te=(2, 0), td=(12, 0), dobra_fe=85, dobra_fd=55, solta_fe=1,
                                              solta_fd=1))], True),
-    "Caido": (0.40, [(0.0, "reto", dict(DEITADO, sobe=-52, tomba=76)), (0.12, "sai", dict(DEITADO, pescoco=-22)), (0.40, "suave", DEITADO)], True),
-    "Levantar": (0.60, [(0.0, "reto", DEITADO), (0.24, "suave", dict(PRONTO, sobe=-42, tomba=30, bacia=-6, pescoco=-4, cabeca=6, te=(16, 0), td=(22, 0), fe=(6, 0), fd=(2, 0))),
+    "Caido": (0.40, [(0.0, "reto", dict(DEITADO, sobe=-41, tomba=76)), (0.12, "sai", dict(DEITADO, pescoco=-22)), (0.40, "suave", DEITADO)], True),
+    "Levantar": (0.60, [(0.0, "reto", DEITADO), (0.24, "suave", dict(PRONTO, sobe=-34, tomba=30, bacia=-6, pescoco=-4, cabeca=6, te=(16, 0), td=(22, 0), fe=(6, 0), fd=(2, 0))),
                         (0.44, "suave", dict(PRONTO, sobe=-16, bacia=-6, pescoco=-10, cabeca=8, curva=10)), (0.60, "suave", PRONTO)], False),
     "Morto": (0.90, [(0.0, "reto", PRONTO), (0.18, "chega", dict(PRONTO, sobe=-20, bacia=-7, coluna=-8, pescoco=-26, cabeca=-6, tomba=16, vira_cabeca=20)),
-                     (0.52, "sai", dict(DEITADO, sobe=-58, tomba=80)), (0.62, "chega", dict(DEITADO, sobe=-59, pescoco=-24, cabeca=-8)), (0.90, "suave", dict(DEITADO, pescoco=-18, cabeca=-4))], True),
+                     (0.52, "sai", dict(DEITADO, sobe=-46, tomba=80)), (0.62, "chega", dict(DEITADO, sobe=-47, pescoco=-24, cabeca=-8)), (0.90, "suave", dict(DEITADO, pescoco=-18, cabeca=-4))], True),
 }
 
 

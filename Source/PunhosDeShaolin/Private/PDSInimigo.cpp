@@ -32,7 +32,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
-#include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "PDSAnimacaoFisica.h"
 #include "Sound/SoundBase.h"
 #include "PDSCerco.h"
 #include "PDSInstanciaDoJogo.h"
@@ -107,7 +107,7 @@ APDSInimigo::APDSInimigo()
     Som = CreateDefaultSubobject<UPDSComponenteSom>(TEXT("Som"));
     Corpo = CreateDefaultSubobject<UPDSComponenteCorpo>(TEXT("Corpo"));
     AjusteDoGolpe = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("AjusteDoGolpe"));
-    AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
+    AnimacaoFisica = CreateDefaultSubobject<UPDSAnimacaoFisica>(TEXT("AnimacaoFisica"));
     Combate->Lutador = IdDoLutador;
     Combate->Lado = EPDSLado::Inimigo;
     Combate->VidaMaxima = 30.f;

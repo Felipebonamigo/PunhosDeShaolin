@@ -35,3 +35,14 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   prender nos ossos e ver no jogo. Como se faz: `Tools/trellis/LEIAME.md`. O TRELLIS.2 não foi tentado no PC: pede 24 GB.
 - 28/12/2026: pesquisa das alternativas em `docs/pesquisa-modelos-3d.md`. O Gemini não gera malha; reserva para o lobo: o Animal Variety Pack,
   grátis na Fab. Gente: completar o MetaHuman, que espera a entrada do Felipe na conta da Epic.
+- 28/12/2026: o Felipe mandou levar o lobo do TRELLIS ao jogo ("Pode levar"). Está no jogo com ossos, movimentos, cortes e pintura tirada dos desenhos:
+  73.410 triângulos no nível mais perto (o antigo tinha perto de 83 mil). Vídeo do antigo ao lado do novo: `docs/img/pc-106/lobo-antigo-e-novo.mp4`.
+  - **8 lobos e quatro monges, em 1080p:** 8,5 e 9,5 ms por quadro em média (duas medidas), 9,7 e 10,8 ms em 95% deles; o antigo, no mesmo dia e na
+    mesma cena, 10,6 ms. Medidas com outro programa na placa deram de 12 a 15 ms e não valem: antes de medir, ver o `nvidia-smi pmon`.
+  - De noite a pintura sumia no preto: o material ganhou clareada, luz fraca na sombra e um contorno frio.
+  - O lombo do corpo novo é mais baixo: a conferência do galope passou de 45 para 38 cm no mínimo (o novo faz 43).
+  - **Queda do jogo achada no caminho, antiga e de todos os lutadores:** o primeiro golpe de projétil num osso podia derrubar o jogo, porque a animação
+    física da engine lia a pose enquanto ela estava na mistura com a física. Vista na parte `alma` do PC-15 e de novo no teste novo
+    (`primeiros`, uma de duas corridas). Corrigida em `UPDSAnimacaoFisica`; depois, seis corridas sem queda, e numa delas a pose faltou e o jogo seguiu.
+  - Falta: a aprovação do Felipe. Em aberto: o bando se amontoa em cima do monge e um lobo entra no outro (já era assim), e o fim do vídeo antigo
+    parou aos 17 s por um erro do roteiro de gravação.

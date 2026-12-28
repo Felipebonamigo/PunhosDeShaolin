@@ -25,7 +25,7 @@
 #include "PDSComponenteCorpo.h"
 #include "PDSComponenteRastro.h"
 #include "MotionWarpingComponent.h"
-#include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "PDSAnimacaoFisica.h"
 #include "PDSInstanciaDoJogo.h"
 #include "PDSModoDeLuta.h"
 #include "PDSSubsistemaLuta.h"
@@ -83,7 +83,7 @@ APDSLutador::APDSLutador()
     Corpo = CreateDefaultSubobject<UPDSComponenteCorpo>(TEXT("Corpo"));
     Rastro = CreateDefaultSubobject<UPDSComponenteRastro>(TEXT("Rastro"));
     AjusteDoGolpe = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("AjusteDoGolpe"));
-    AnimacaoFisica = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("AnimacaoFisica"));
+    AnimacaoFisica = CreateDefaultSubobject<UPDSAnimacaoFisica>(TEXT("AnimacaoFisica"));
 }
 
 void APDSLutador::AplicarTabela()

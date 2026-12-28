@@ -1,7 +1,7 @@
 # PUNHOS DE SHAOLIN — monta os inimigos das fases 2 a 4: o Lobo-Raiz, a Alma Presa e o Guarda da Torre (depois do montar-pc13.py).
 # Antes, fora da Unreal, os corpos, as partes que o corte arranca, a lança e os sons:
 #   blender -b --factory-startup -P Tools/blender/vestir.py -- tudo quem=guarda      (e quem=alma)  →  Art/GuardaDaTorre/Traje e Art/AlmaPresa/Traje
-#   blender -b --factory-startup -P Tools/blender/esculpir-lobo.py                                  →  Art/LoboRaiz/Traje
+#   blender -b --factory-startup -P Tools/blender/vestir-lobo.py                                    →  Art/LoboRaiz/Traje
 #   SO_QUEM=GuardaDaTorre,LoboRaiz blender -b --factory-startup -P Tools/blender/cortar-corpo.py    →  Art/Pecas/SM_LoboRaiz_* e SM_GuardaDaTorre_*
 #   blender -b --factory-startup -P Tools/blender/armadilhas.py                                     →  Art/Pecas/SM_Lanca.fbx
 #   python Tools/gerar-sons.py                                                                      →  Art/Sons/*.wav
@@ -9,7 +9,7 @@
 #   UnrealEditor-Cmd.exe PunhosDeShaolin.uproject -run=pythonscript -script=Tools/montar-pc15.py
 # Pode rodar de novo: refaz tudo por cima. Cria em Content/PunhosDeShaolin:
 #   Lutadores/  BP_LoboRaiz, BP_AlmaPresa e BP_GuardaDaTorre (o diretor do Pátio passa a conhecê-los, para os testes)
-#   Personagens/LoboRaiz/  SK_LoboRaiz, M_Lobo e as cores dele (MI_LoboRaiz_*)
+#   Personagens/LoboRaiz/  SK_LoboRaiz, as texturas (T_LoboRaiz_*) e as cores dele (MI_LoboRaiz_*); Efeitos/ M_LoboPele e M_Lobo
 #   Animacoes/  A_/AM_LoboRaiz_*, _AlmaPresa_* e _GuardaDaTorre_*, com o BS_ e o ABP_ do lobo e do guarda
 #   Efeitos/    SM_Lanca, M_CorpoDeAlma, M_Alma_*, NS_AlmaFerida, NS_AlmaSome, NS_CorpoDeAlma, NS_Lamento, NS_LamentoAcerta e BP_Lamento
 #   Partes/     o que o corte arranca do lobo e do guarda (a alma é de fumaça: não perde parte)
@@ -131,9 +131,46 @@ exec("def instancia(" + DOS_TRAJES.split("def instancia(")[1].split("\n\n\n")[0]
 exec(trecho("montar-trajes.py", "# ── 3. A malha", "# ── 5. O acabamento").replace("and a > 50}", "and a > 181}"))
 
 
+def textura_do_lobo(nome, **como):
+    t = importar("Art/LoboRaiz/Traje/%s.png" % nome, PERSONAGENS + "/LoboRaiz", nome)
+    por_campos(t, virtual_texture_streaming=False, **como)
+    biblioteca.save_loaded_asset(t)
+    return t
+
+
+T_ = unreal.TextureCompressionSettings
+t_cor = textura_do_lobo("T_LoboRaiz_Cor", compression_settings=T_.TC_BC7, srgb=True)
+t_relevo = textura_do_lobo("T_LoboRaiz_Relevo", compression_settings=T_.TC_NORMALMAP, srgb=False, flip_green_channel=True)       # o Blender escreve o verde ao contrário
+
+
+def de_lobo_pintado(m):
+    """O corpo e o pelo, com a pintura tirada do desenho. A mecha é uma lâmina sem grossura, vista dos dois lados com a luz do corpo embaixo dela: por
+    isso o avesso não vira a normal."""
+    me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+
+    def foto(nome, t, tipo, y):
+        return no(m, unreal.MaterialExpressionTextureSampleParameter2D, -900, y, parameter_name=nome, texture=t, sampler_type=getattr(unreal.MaterialSamplerType, "SAMPLERTYPE_" + tipo)), "RGB"
+
+    def numero(nome, valor, y):
+        return no(m, unreal.MaterialExpressionScalarParameter, -900, y, parameter_name=nome, default_value=valor), ""
+    cor, relevo = foto("Cor", t_cor, "COLOR", 0), foto("Relevo", t_relevo, "NORMAL", 400)
+    contorno = no(m, unreal.MaterialExpressionFresnel, -900, 900, exponent=3.5, base_reflect_fraction=0.0), ""
+    # o contorno segue o vulto, não os fios: com o relevo, a luz da beira vira um pontilhado
+    if not me.connect_material_expressions(no(m, unreal.MaterialExpressionVertexNormalWS, -1200, 900), "", contorno[0], "Normal"):
+        raise RuntimeError("não liguei a normal do contorno")
+    borda = no(m, unreal.MaterialExpressionVectorParameter, -900, 1000, parameter_name="Borda", default_value=unreal.LinearColor(0, 0, 0, 1)), "RGB"
+    base_ = conta(m, "return saturate(pow(Cor, 1.12) * Clareia);", TRES, {"Cor": cor, "Clareia": numero("Clareia", 2.0, 250)}, 0)
+    normal = conta(m, "return normalize(float3(Relevo.xy * Forca, Relevo.z)) * Parameters.TwoSidedSign;", TRES, {"Relevo": relevo, "Forca": numero("Forca", 1.0, 650)}, 400)
+    aspero = conta(m, "return saturate(Aspereza - 0.30 * smoothstep(0.10, 0.45, dot(Cor, 0.333)));", UM, {"Cor": cor, "Aspereza": numero("Aspereza", 0.85, 800)}, 800)      # o focinho e os dentes brilham
+    # de noite o pelo escuro some: a borda desenha o vulto e a Enche devolve um pouco da pintura na sombra
+    luz = conta(m, "return Borda * Contorno + pow(Cor, 1.12) * Enche;", TRES, {"Borda": borda, "Contorno": contorno, "Cor": cor, "Enche": numero("Enche", 0.10, 1150)}, 1000)
+    for expr, saida in ((base_, "BASE_COLOR"), (luz, "EMISSIVE_COLOR"), (normal, "NORMAL"), (aspero, "ROUGHNESS")):
+        if not me.connect_material_property(expr, "", getattr(unreal.MaterialProperty, "MP_" + saida)):
+            raise RuntimeError("não liguei %s do M_LoboPele" % saida)
+
+
 def de_lobo(m):
-    """O pelo, a raiz, o musgo e a pele: u do mapa é o tom daquela mecha e v vai da raiz dela à ponta. A mecha é uma lâmina sem grossura, vista dos
-    dois lados com a luz do corpo embaixo dela: por isso o avesso não vira a normal."""
+    """Os galhos e os olhos: u do mapa é o tom daquela peça e v vai da raiz dela à ponta."""
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
     canto = no(m, unreal.MaterialExpressionTextureCoordinate, -900, 0), ""
 
@@ -155,15 +192,12 @@ def de_lobo(m):
 
 m_lobo = material("M_Lobo", de_lobo, two_sided=True)
 BEIRA = (0.020, 0.050, 0.022)           # a luz fraca no contorno, para o vulto se ler à noite, como no clã
-DO_LOBO = {nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_lobo, numeros={"Aspereza": aspero, "Mecha": mecha}, cores={"Raiz": funda, "Ponta": clara, "Borda": borda, "Luz": luz})
+m_pele_do_lobo = material("M_LoboPele", de_lobo_pintado, two_sided=True)
+DO_LOBO = {nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_pele_do_lobo, numeros={"Aspereza": aspero}, cores={"Borda": (0.035, 0.050, 0.055)}) for nome, aspero in (("Pele", 0.85), ("Pelo", 0.78))}
+DO_LOBO.update({nome: instancia("LoboRaiz", "MI_LoboRaiz_" + nome, m_lobo, numeros={"Aspereza": aspero, "Mecha": mecha}, cores={"Raiz": funda, "Ponta": clara, "Borda": borda, "Luz": luz})
            for nome, funda, clara, aspero, mecha, borda, luz in (
-    ("Pele", (0.022, 0.018, 0.014), (0.045, 0.037, 0.028), 0.85, 0.0, BEIRA, (0, 0, 0)),
-    ("Pelo", (0.012, 0.010, 0.008), (0.185, 0.150, 0.105), 0.72, 1.0, BEIRA, (0, 0, 0)),
     ("Raiz", (0.050, 0.028, 0.014), (0.170, 0.105, 0.055), 0.86, 0.0, BEIRA, (0, 0, 0)),
-    ("Musgo", (0.018, 0.034, 0.008), (0.110, 0.175, 0.036), 0.95, 1.0, BEIRA, (0, 0, 0)),
-    ("Osso", (0.30, 0.24, 0.15), (0.56, 0.49, 0.36), 0.42, 0.0, (0, 0, 0), (0, 0, 0)),
-    ("Escuro", (0.010, 0.009, 0.009), (0.016, 0.014, 0.014), 0.35, 0.0, (0, 0, 0), (0, 0, 0)),
-    ("Brilho", (0.02, 0.2, 0.03), (0.02, 0.2, 0.03), 0.4, 0.0, (0, 0, 0), (0.7, 9.0, 1.3)))}
+    ("Brilho", (0.02, 0.2, 0.03), (0.02, 0.2, 0.03), 0.4, 0.0, (0, 0, 0), (0.7, 9.0, 1.3)))})
 sk_lobo = fazer_a_malha("LoboRaiz", DO_LOBO)
 levar_as_juntas("LoboRaiz", sk_lobo)
 if not unreal.SkeletalMeshEditorSubsystem.regenerate_lod(sk_lobo, 4, True, False):
@@ -220,6 +254,7 @@ exec(ANDAR_DE.split("andar_do_manny = ", 1)[0].split("def com_o_bastao")[0] + "a
 prender_os_pes = prender_os_pes_do_manny
 if set(PASSOS) != {"Parado", "Andar", "Correr", "NoAr"}:
     raise RuntimeError("o cérebro de animação do Manny mudou: o lobo ficou só com %s" % sorted(PASSOS))
+# — até aqui o lobo —
 # O Guarda anda como o Shen, com a lança no porte.
 exec(ANDAR_DE.replace("_Shen", "_GuardaDaTorre").replace("abp_shen", "abp_guarda"))
 

@@ -7,7 +7,16 @@ Fica fora do repositório, em `C:\Users\Felip\source\ferramentas\trellis` (cerca
 2. Código: `git clone --recurse-submodules https://github.com/microsoft/TRELLIS` em `TRELLIS`. Pesos de `microsoft/TRELLIS-image-large` em `pesos`.
 3. `gerar.py saida semente lado.png frente.png costas.png` gera `saida.ply`, com cor por vértice: perto de 1 minuto e 6,5 GB de placa. Pegar a vez no PC.
 4. `pintar.py entrada.ply saida.ply` projeta as fotos na malha (os nomes das fotos do lobo estão no script).
-5. `fotos.py`, no Blender, fotografa de cinco ângulos.
+5. `fotos.py`, no Blender, fotografa de cinco ângulos. O caminho das fotos tem de ser absoluto.
+
+## Da malha ao jogo (o caminho do Lobo-Raiz, PC-106)
+
+1. `casca.py malha.ply casca.ply` (Python do `amb`): a malha sai oca, com parede dupla e um furo na barriga; fecha e deixa só a pele de fora.
+2. `Tools/blender/malha-do-lobo.py -- casca.ply pasta 24000` (Blender): reduz, abre a UV e assa o relevo.
+3. `textura.py pasta desenhos` (Python do `amb`): projeta os três desenhos em 2048 x 2048, com pares de pontos marcados à mão no script.
+4. `Tools/blender/vestir-lobo.py` (Blender): pesos nos ossos do `Tools/lobo.py`, mechas de pelo, galhos e olhos; grava `Art/LoboRaiz/Traje`.
+5. `SO_QUEM=LoboRaiz Tools/blender/cortar-corpo.py` (Blender): a cabeça e as pernas que o golpe arranca.
+6. `Tools/montar-pc106.py` (Unreal): refaz só o lobo; os trechos são do `Tools/montar-pc15.py`.
 
 Licenças: TRELLIS (código e pesos) MIT; FlexiCubes e DINOv2 Apache 2.0. **De fora, de propósito:** nvdiffrast, diffoctreerast e o rasterizador da
 Inria, que não permitem uso comercial. Por isso a cor sai por vértice, e a textura é assada no Blender.

@@ -6,7 +6,7 @@ import unreal
 
 exec(open(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()) + "Tools/testar-pc12-no-play.py", encoding="utf-8").read())
 CARTAO = "pc15"
-CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4)
+CONTROLES.update(aperto=1, lobo=1, alma=1, guarda=1, bando=4, primeiros=4, primeirosB=4)
 DELES = {"LoboRaiz": "loboRaiz", "AlmaPresa": "almaPresa", "GuardaDaTorre": "guardaDaTorre"}
 CLA.update({n: unreal.load_class(None, "/Game/PunhosDeShaolin/Lutadores/BP_%s.BP_%s_C" % (n, n)) for n in DELES})
 LINHAS = {l["Name"]: l for l in csv.DictReader(open(PASTA + "Data/Golpes.csv", encoding="utf-8"))}
@@ -168,7 +168,7 @@ def do_lobo_anda():
     conferir("vem correndo a mais de 6 m/s", rapido > 600 and distancia(a, p) < vem - 400, (round(rapido), round(vem - distancia(a, p))))
     conferir("com as quatro patas no galope", len(mexe) == 4 and all(z > 7 for z in mexe.values()), mexe)
     conferir("e nenhuma enterrada", baixo > -5, round(baixo, 1))
-    conferir("de quatro: o lombo entre 45 e 105 cm", lombo and 45 < min(lombo) and max(lombo) < 105, lombo and (round(min(lombo)), round(max(lombo))))
+    conferir("de quatro: o lombo entre 38 e 105 cm", lombo and 38 < min(lombo) and max(lombo) < 105, lombo and (round(min(lombo)), round(max(lombo))))
 
 
 def do_lobo():
@@ -346,6 +346,42 @@ def bando():
     yield from quadros(0.3)
 
 
+def primeiros_golpes():
+    """Uma leva nova atrás da outra na frente dos quatro monges: os dois Longs com o Sopro, os dois Shens no soco. O primeiro golpe em cada osso cria
+    a mola da reação no meio do quadro, e a animação física da engine lia ali a pose emprestada ao cálculo em paralelo: o jogo caía de vez em
+    quando, visto no lamento da Alma acertando o Long (28/12/2026)."""
+    yield from ate_a_luta("long")
+    for j in (1, 2, 3):
+        apertar_de(j, "Entrar")
+        yield from quadros(0.5)
+    monges = [m for m in map(corpo, range(4)) if m]
+    for i in vivos():
+        i.destroy_actor()
+    levar(X)
+    comando("TaskGraph.TaskPriorities.ParallelBlendPhysicsTask bnn")       # a mistura demora mais, e o defeito aparece mais
+    comando("Log LogPunhos Verbose")       # conta as vezes em que a pose faltou (UPDSAnimacaoFisica)
+    for j in (0, 2):
+        combate(monges[j]).set_editor_property("chi_infinito", True)
+    fim, levas, tocados = agora() + 45.0, 0, 0
+    while agora() < fim:
+        leva = []
+        for n, m in enumerate(monges):
+            m.teleport(unreal.Vector(X - 60, -270 + 180 * n, ALTURA), unreal.Rotator(0, 0, 0))
+            leva.append(chamar(X + (45 if n % 2 else 190), -270.0 + 180 * n, 180.0, ("AlmaPresa", "LoboRaiz", "Sombra")[(levas + n) % 3]))
+            combate(m).restaurar()
+        chegou = [vida(i) for i in leva]
+        yield from quadros(0.15)
+        for j in range(4):
+            apertar_de(j, "Soco" if j % 2 else "Especial")
+        yield from quadros(0.55)
+        tocados += sum(1 for i, antes in zip(leva, chegou) if not unreal.SystemLibrary.is_valid(i) or vida(i) < antes)
+        for i in leva:
+            if unreal.SystemLibrary.is_valid(i):
+                i.destroy_actor()
+        levas += 1
+    conferir("cem primeiros golpes, e o jogo de pé", tocados >= 100, (levas, tocados))
+
+
 def aperto():
     """Dois lobos em cima do Long parado: ele não fica preso sem poder agir, e quem levanta respira."""
     yield from ate_a_luta("long")
@@ -377,4 +413,4 @@ def aperto():
     conferir("e quem levanta respira mais de meio segundo", bool(respiros) and min(respiros) >= 0.55, respiros)
 
 
-PARTES = {"aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,)}
+PARTES = {"aperto": (aperto,), "lobo": (nascer("LoboRaiz"), do_lobo, do_lobo_sem_cabeca), "alma": (nascer("AlmaPresa"), da_alma), "guarda": (nascer("GuardaDaTorre"), do_guarda), "bando": (bando,), "primeiros": (primeiros_golpes,), "primeirosB": (primeiros_golpes,)}
