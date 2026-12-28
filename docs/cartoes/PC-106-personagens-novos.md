@@ -116,3 +116,14 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   - Vídeo com som: `docs/img/pc-106/lobo-com-som.mp4`. Falta o Felipe ouvir na mistura do jogo, com a música e os golpes; o lobo fecha com isso.
 - 28/12/2026: o Felipe ouviu o vídeo do jogo e respondeu: "Aprovo os sons". **O Lobo-Raiz está pronto**, no visual e no som. O próximo é o Sombra, que espera a
   resposta dele sobre a prova (`docs/img/pc-106/sombra-prova.jpg`).
+- 28/12/2026: o Felipe viu a prova e respondeu: "Aprovo o Sombra". Começa a versão final.
+- 28/12/2026: **o Sombra novo está no jogo**, no lugar do antigo em todas as fases. Falta o Felipe ver o vídeo.
+  - **Como foi feito:** o caminho está no `Tools/trellis/LEIAME.md`. Os ossos, os golpes, as regras e a altura (177 cm) são os de antes; as mãos são as do
+    MetaHuman. 29,8 mil triângulos, quatro níveis de detalhe, textura de 2048.
+  - **Consertado olhando no jogo:** escuro demais de noite (pintura mais clara); pontinhos de luz no colete (pano com aspereza baixa demais); mancha roxa na saia
+    (o contorno valia no avesso do pano). O golpe que a tabela chama de `chute` é um gancho: a perna não sobe, e a saia não estica.
+  - **Testes sem falha:** PC-11 inteiro (duas conferências novas, vistas falhar antes), PC-05, PC-06, PC-82 (mortes do Long e do Shen e o Arqueiro) e PC-14 (poderes
+    do Long). Depois do último ajuste do contorno, de novo as partes, a poça e o fogo do PC-11.
+  - **Medido** a 1080p com oito inimigos e quatro monges: 9,3 ms por quadro em média, 10,0 em 95% deles e 19,5 no pior.
+  - Vídeo: `docs/img/pc-106/sombra-novo-lutando.mp4`. Em aberto: todos os Sombras são iguais; o rosto e a saia não têm movimento próprio; no
+    primeiro golpe da sessão aparece um quadrado claro no chão, provavelmente material compilando (ver no executável).

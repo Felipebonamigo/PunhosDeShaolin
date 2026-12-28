@@ -184,7 +184,22 @@ def fogo_no_vivo():
     tirar(s)
 
 
+def veste_o_corpo_novo():
+    """O Sombra do PC-106: o corpo pintado, com as mãos de antes, do tamanho e no chão de antes."""
+    s = chamar(X - 100)
+    yield from quadros(0.3)
+    m = corpo(s)
+    partes_ = [str(x) for x in m.get_material_slot_names()]
+    pintura = [t.get_name() for t in unreal.MaterialEditingLibrary.get_used_textures(m.get_material(0).get_base_material())] if m.get_material(0) else []
+    conferir("o Sombra veste o corpo pintado", partes_ == ["Corpo", "Luvas"] and "T_Sombra_Cor" in pintura, (partes_, pintura))
+    caixa = m.get_skeletal_mesh_asset().get_bounds()
+    alto, chao = caixa.box_extent.z * 2, caixa.origin.z - caixa.box_extent.z
+    conferir("o corpo novo tem a altura do antigo e pisa no chão", 172 < alto < 184 and abs(chao) < 4, (round(alto, 1), round(chao, 1)))
+    tirar(s)
+
+
 def cada_parte():
+    yield from veste_o_corpo_novo()
     levar(X - 500)
     donos, voaram, manchado = [], [], len(manchas())
     for n, (parte, osso, nome) in enumerate(PARTES):
@@ -206,7 +221,8 @@ def cada_parte():
         if nome == "Cabeca":
             leva = {str(x) for x in peca.get_material_slot_names()}
             soltas = [c.static_mesh.get_name() for c in s.get_components_by_class(unreal.StaticMeshComponent) if c.is_visible() and c.static_mesh]
-            conferir("a cabeça leva o capuz", {"Capuz", "Rosto"} <= leva and all(x.startswith("SM_Toco_") for x in soltas), (sorted(leva), soltas))
+            alto = round(peca.static_mesh.get_bounding_box().max.z - peca.static_mesh.get_bounding_box().min.z, 1)
+            conferir("a cabeça leva o capuz", "Corpo" in leva and alto > 25 and all(x.startswith("SM_Toco_") for x in soltas), (sorted(leva), alto, soltas))
         meio = corpo(s).get_socket_location(osso)
         olhar(meio, meio + unreal.Vector(60 * para.x, 190, 45))
         yield from quadros(0.12)

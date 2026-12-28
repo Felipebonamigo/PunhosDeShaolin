@@ -12,7 +12,7 @@
 #   Personagens/Long/    SK_Long, os mapas do pano e da pele e as cores (MI_Long_*); e o mesmo em Shen/
 #   Personagens/Sombra/  SK_Sombra, os mapas do pano e as cores (MI_Sombra_*); e o mesmo em Garra/, Bruto/ e MestreSombra/
 #   Personagens/         T_Trama, o relevo dos fios, e SP_Pele, a luz que entra na pele
-#   Efeitos/             M_Traje (qualquer pano com mapa, na cor do jogador), M_Pele e M_Olho
+#   Efeitos/             M_Traje (qualquer pano com mapa, na cor do jogador), M_Pintado (o corpo que veio do desenho), M_Pele e M_Olho
 # As malhas usam o esqueleto do Manny, com cada junta no lugar das do corpo vestido: toda animação do jogo serve nelas. O rosto
 # dos monges ainda não se mexe: o MetaHuman montado, com expressão, espera a conta da Epic (cartão PC-02).
 import array
@@ -63,8 +63,10 @@ def textura(quem, nome, tipo, pasta=None):
     return t
 
 
-DO_PANO = {quem: {"Mapas": textura(quem, "T_Traje_Mapas", "numeros"), "Relevo": textura(quem, "T_Traje_Relevo", "relevo")} for quem in FICHAS}
-trama = textura(next(iter(FICHAS)), "T_Trama", "relevo", PERSONAGENS)
+# o corpo que veio do desenho (Tools/blender/vestir-gente.py) traz a pintura pronta, em vez dos mapas do pano
+PINTADOS = {quem: {"Cor": textura(quem, "T_%s_Cor" % quem, "cor"), "Relevo": textura(quem, "T_%s_Relevo" % quem, "relevo")} for quem in FICHAS if FICHAS[quem].get("pintado")}
+DO_PANO = {quem: {"Mapas": textura(quem, "T_Traje_Mapas", "numeros"), "Relevo": textura(quem, "T_Traje_Relevo", "relevo")} for quem in FICHAS if quem not in PINTADOS}
+trama = textura(next(iter(DO_PANO)), "T_Trama", "relevo", PERSONAGENS) if DO_PANO else None
 PELES = {(quem, parte): (textura(quem, t, "cor"), textura(quem, t + "_Relevo", "relevo"))
          for quem in FICHAS if quem in ("Long", "Shen") for parte, t in (("PeleDoRosto", "T_%s_Rosto" % quem), ("PeleDoCorpo", "T_%s_Corpo" % quem))}
 
@@ -127,6 +129,24 @@ return pano * (1 + Pelo * Beira);
     ligar_saidas(m, BASE_COLOR=base, METALLIC=numero(m, "Metal", 0.0, 2400), ROUGHNESS=aspero, NORMAL=normal, AMBIENT_OCCLUSION=(dele, "G"), EMISSIVE_COLOR=luz)
 
 
+def de_pintado(m):
+    """O corpo pintado a partir do desenho: a cor (no alfa, a aspereza) e o relevo. De noite o pano escuro some: a Borda desenha o vulto, como no M_Traje, e
+    a Enche devolve um pouco da pintura na sombra. O avesso da saia fica sem Borda: lá o contorno valeria no pano inteiro."""
+    me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+    um = next(iter(PINTADOS.values()))
+    foto, rugas = amostra(m, "Cor", um["Cor"], "COLOR", -400), amostra(m, "Relevo", um["Relevo"], "NORMAL", 300)
+    contorno = no(m, unreal.MaterialExpressionFresnel, -900, 900, exponent=6.0, base_reflect_fraction=0.0)
+    if not me.connect_material_expressions(no(m, unreal.MaterialExpressionVertexNormalWS, -1200, 900), "", contorno, "Normal"):
+        raise RuntimeError("não liguei a normal do contorno")
+    pintada = {"Cor": (foto, "RGB"), "Clareia": (numero(m, "Clareia", 1.0, 0), "")}
+    luz = conta(m, "return Borda * Contorno * saturate(Lado) + Cor * Clareia * Enche;", TRES, dict(pintada, Lado=(no(m, unreal.MaterialExpressionTwoSidedSign, -900, 1100), ""), Borda=(cor(m, "Borda", (0, 0, 0, 1), 1000), "RGB"), Contorno=(contorno, ""),
+                                                                                  Enche=(numero(m, "Enche", 0.0, 1200), "")), 900)
+    # pano e couro gasto: com menos de 0,68 o fogo de trás faísca nas dobras como em couro molhado
+    aspera = conta(m, "return lerp(0.68, 0.96, saturate(A));", UM, {"A": (foto, "A")}, 100)
+    ligar_saidas(m, BASE_COLOR=conta(m, "return saturate(Cor * Clareia);", TRES, pintada, -400), ROUGHNESS=aspera, NORMAL=(rugas, "RGB"), EMISSIVE_COLOR=luz,
+                 SPECULAR=numero(m, "Especular", 0.22, 1300))
+
+
 def de_pele(m):
     """A luz entra na pele e sai avermelhada (o perfil SP_Pele). Os poros vêm no relevo da Epic. `Entra` é quanto do raio de fábrica
     vale: inteiro, a beira de cada sombra do rosto vira uma mancha vermelha."""
@@ -173,12 +193,18 @@ def instancia(quem, nome, pai, numeros=(), cores=(), texturas=()):
     return mi
 
 
-m_traje = material("M_Traje", de_traje, two_sided=True)         # a saia se vê por dentro quando a perna sobe
+if DO_PANO:
+    m_traje = material("M_Traje", de_traje, two_sided=True)     # a saia se vê por dentro quando a perna sobe
+if PINTADOS:
+    m_pintado = material("M_Pintado", de_pintado, two_sided=True)
 
 
 def pintar(quem):
     """Um material para cada parte da malha, com a tinta do traje de quem a veste."""
     traje, prontos = TRAJES[quem], {}
+    if quem in PINTADOS:                                        # uma pintura só, para o corpo e as mãos
+        mi = instancia(quem, "MI_%s_Pintura" % quem, m_pintado, texturas=PINTADOS[quem], cores={"Borda": BORDAS.get(traje, (0, 0, 0))}, numeros={"Clareia": 2.2, "Enche": 0.10})
+        return {p["nome"]: mi for p in FICHAS[quem]["partes"]}
     for p in FICHAS[quem]["partes"]:
         parte = p["nome"]
         if parte not in TINTAS[traje]:                          # a pele e os olhos dos monges têm os seus

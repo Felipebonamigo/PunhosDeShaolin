@@ -1,5 +1,6 @@
 # PUNHOS DE SHAOLIN — a malha do TRELLIS vem oca, com uma parede por dentro e furinhos que ligam as duas. Guarda só a pele de fora, fechada.
-#   python casca.py <malha.ply> <saída.ply>
+#   python casca.py <malha.ply> <saída.ply> [gente]
+# Com `gente` pula os dois consertos que são só do lobo (a barriga e as lascas de trás).
 # Tapa o rombo da barriga (o desenho não mostra o bicho por baixo, e a IA não fechou ali), enche o corpo num volume (0,2 % do comprimento por casa), acha o que o ar de fora alcança sem passar por fresta estreita e refaz a pele ali.
 import sys
 
@@ -11,7 +12,7 @@ from scipy.ndimage import binary_dilation, binary_opening, distance_transform_ed
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
-CASA, FRESTA = 0.002, 0.0036
+CASA, FRESTA, LOBO = 0.002, 0.0036, "gente" not in sys.argv[3:]
 p = PlyData.read(sys.argv[1])
 V = p["vertex"]
 X, C = np.stack([V[k] for k in "xyz"], 1).astype(float), np.stack([V[k] for k in ("red", "green", "blue")], 1)
@@ -28,8 +29,9 @@ altura = np.where(grade.all(2), np.nan, (~grade).argmax(2) * CASA + canto[2] - c
 xs, ys = (canto[i] + np.arange(grade.shape[i]) * CASA - meio[i] for i in (0, 1))
 ali = (np.abs(xs)[:, None] < 0.055) & (np.abs(ys + 0.02)[None] < 0.17)
 rombo, beira = ali & (altura > 0.36), ali & (altura > 0.15) & (altura <= 0.30)
-print("[CASCA] rombo na barriga: %.0f cm2" % (rombo.sum() * CASA ** 2 * 1e4))
-if rombo.any():
+if LOBO:
+    print("[CASCA] rombo na barriga: %.0f cm2" % (rombo.sum() * CASA ** 2 * 1e4))
+if LOBO and rombo.any():
     tapa = griddata(np.argwhere(beira), altura[beira], np.argwhere(rombo), method="linear")
     junto = griddata(np.argwhere(beira), altura[beira], np.argwhere(rombo), method="nearest")
     tapa = np.where(np.isnan(tapa), junto, tapa)
@@ -49,14 +51,15 @@ dentro, _ = label(binary_opening((lados == 6) & fora, iterations=2))
 maior = np.bincount(dentro.ravel())[1:].argmax() + 1 if dentro.any() else -1
 fora &= ~binary_dilation(dentro == maior, iterations=6, mask=lados >= 5)
 # as lascas do traseiro, da coxa e do jarrete: ali não há galho nem orelha, e o que é mais fino que uma bola de 1,3 % do comprimento sai
-corpo = ~fora
-bola = 0.013
-miolo = dist(corpo) * CASA > bola
-aberto = dist(~miolo) * CASA <= bola
-_, yy, zz = np.ogrid[tuple(slice(0, s) for s in grade.shape)]
-atras = (yy * CASA + canto[1] - meio[1] > 0.20) & (zz * CASA + canto[2] - chao > 0.09)
-print("[CASCA] lascas de trás: %.1f cm3 fora" % ((corpo & ~aberto & atras).sum() * CASA ** 3 * 1e6))
-fora |= corpo & ~aberto & atras
+if LOBO:
+    corpo = ~fora
+    bola = 0.013
+    miolo = dist(corpo) * CASA > bola
+    aberto = dist(~miolo) * CASA <= bola
+    _, yy, zz = np.ogrid[tuple(slice(0, s) for s in grade.shape)]
+    atras = (yy * CASA + canto[1] - meio[1] > 0.20) & (zz * CASA + canto[2] - chao > 0.09)
+    print("[CASCA] lascas de trás: %.1f cm3 fora" % ((corpo & ~aberto & atras).sum() * CASA ** 3 * 1e6))
+    fora |= corpo & ~aberto & atras
 campo = gaussian_filter(dist(~fora) * CASA - dist(fora) * CASA, 0.7) - FRESTA + 0.4 * CASA
 v, f, _, _ = marching_cubes(campo, 0.0)
 m = trimesh.Trimesh(v * CASA + canto, f, process=True)

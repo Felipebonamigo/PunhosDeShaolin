@@ -1,6 +1,6 @@
 # TRELLIS no PC: de imagem para malha
 
-Fica fora do repositório, em `C:\Users\Felip\source\ferramentas\trellis` (cerca de 10 GB). Estes três scripts são cópias dos que rodam lá.
+Fica fora do repositório, em `C:\Users\Felip\source\ferramentas\trellis` (cerca de 10 GB). Os scripts desta pasta são cópias dos que rodam lá.
 
 1. Ambiente: Python 3.11 em `amb`; `torch==2.6.0`, `torchvision==0.21.0` e `xformers==0.0.29.post3` do índice `cu124` do PyTorch; `spconv-cu124`,
    `easydict`, `plyfile`, `scipy`, `tqdm`, `safetensors`, `huggingface_hub`, `trimesh`, `rembg`, `onnxruntime`, `opencv-python-headless`, `einops`.
@@ -22,6 +22,18 @@ Os passos ficam escritos para a próxima malha do TRELLIS; o `vestir-lobo.py` de
 4. `Tools/blender/vestir-lobo.py` (Blender): pesos nos ossos do `Tools/lobo.py` (conferir com `Tools/conferir-lobo.py`), mechas de pelo, galhos e olhos; grava `Art/LoboRaiz/Traje`.
 5. `SO_QUEM=LoboRaiz Tools/blender/cortar-corpo.py` (Blender): a cabeça e as pernas que o golpe arranca.
 6. `Tools/montar-pc106.py` (Unreal): refaz só o lobo; os trechos são do `Tools/montar-pc15.py`.
+
+## Da folha ao jogo, para gente (o caminho do Sombra, PC-106)
+
+1. A folha de frente, lado e costas, em tamanho cheio (na conversa do Gemini, menu da imagem, Baixar), recortada em `frente.png`, `lado.png` e `costas.png`
+   na pasta de trabalho. O rosto coberto ajuda: é onde a malha por imagem falha.
+2. `gerar.py` com três sementes; escolher a mais fiel e sem tira solta.
+3. `casca.py malha.ply casca.ply gente` (Python do `amb`).
+4. `Tools/blender/vestir-gente.py -- quem=Sombra de=<pasta>` (Blender): prende nos ossos do corpo antigo (cópia em `Art/<quem>-antigo`), troca as mãos pelas
+   do MetaHuman, reduz a 28 mil triângulos, abre o mapa e assa o relevo. As juntas de cada pessoa são medidas à mão, em `JUNTAS`.
+5. `textura-gente.py Sombra <pasta>` (Python do `amb`): pinta em 2048 x 2048, com a aspereza no alfa. Recusa mapa com partes sobrepostas: foi isso que
+   desenhou um braço no lado do tronco.
+6. `SO_QUEM=Sombra Tools/blender/cortar-corpo.py` (Blender) e `Tools/montar-pc106-gente.py -Quem=Sombra` (Unreal).
 
 Licenças: TRELLIS (código e pesos) MIT; FlexiCubes e DINOv2 Apache 2.0. **De fora, de propósito:** nvdiffrast, diffoctreerast e o rasterizador da
 Inria, que não permitem uso comercial. Por isso a cor sai por vértice, e a textura é assada no Blender.

@@ -192,11 +192,14 @@ m_pano = material("M_Pano", lambda m: (do_jogador(m), que_suja(m)))
 # O pano do clã e dos monges é o do montar-trajes.py, com o mapa e as contas dele.
 DOS_TRAJES = open(RAIZ + "Tools/montar-trajes.py", encoding="utf-8").read()
 MATERIAL, AMOSTRA = unreal.MaterialProperty, unreal.MaterialSamplerType
-DO_PANO = {"Sombra": {n: carregar(PERSONAGENS + "/Sombra/T_Traje_" + n) for n in ("Mapas", "Relevo")}}
+DO_PANO = {"Garra": {n: carregar(PERSONAGENS + "/Garra/T_Traje_" + n) for n in ("Mapas", "Relevo")}}
 trama = carregar(PERSONAGENS + "/T_Trama")
 exec("def amostra" + DOS_TRAJES.split("def amostra")[1].split("\ndef de_olho")[0])
 m_traje = material("M_Traje", lambda m: (de_traje(m), que_suja(m)), two_sided=True)
-for m in (m_pano, m_traje):                         # as partes arrancadas são Nanite
+da_pintura = PERSONAGENS + "/Sombra/T_Sombra_"
+PINTADOS = {"Sombra": {n: carregar(da_pintura + n) for n in ("Cor", "Relevo")}} if biblioteca.does_asset_exist(da_pintura + "Cor") else {}
+dos_corpos = [m_pano, m_traje] + ([material("M_Pintado", lambda m: (de_pintado(m), que_suja(m)), two_sided=True)] if PINTADOS else [])
+for m in dos_corpos:                         # as partes arrancadas são Nanite
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_NANITE)
     biblioteca.save_loaded_asset(m)
 if biblioteca.does_asset_exist(PERSONAGENS + "/SP_Pele"):
