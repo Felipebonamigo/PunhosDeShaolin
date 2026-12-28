@@ -1,0 +1,27 @@
+# PC-106: personagens e inimigos refeitos a partir de imagem
+
+**Objetivo:** trocar os corpos feitos por script (o Lobo-Raiz primeiro, depois os inimigos e os monges) por modelos bem feitos.
+**O que o Felipe vê:** o lobo novo andando, mordendo e caindo ao lado do antigo; depois, um personagem por vez.
+**Teto de tempo:** 6 h para o lobo. Passou disso, para e mostra o que tiver.
+**Depende de:** o Felipe escolher como a imagem vira modelo 3D.
+
+## De onde veio
+Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão horríveis; usar o Gemini, que é bom com imagens.
+
+## Passos
+1. Folha de referência no Gemini (frente, lado e costas, fundo liso, pose A nas pessoas). O pedido começa com "Crie uma imagem"; numa conversa nova.
+2. Imagem para modelo 3D (ferramenta a decidir pelo Felipe).
+3. No Blender: conferir a forma, reduzir a malha e prender nos ossos que já usamos (os do Manny; no lobo, os de `Tools/lobo.py`), para as
+   animações, o sangue e os cortes continuarem valendo.
+4. No jogo: material, medida de quadro com 8 na tela, testes do personagem e vídeo ao lado do antigo.
+5. Uma linha em `docs/licencas.csv`, com `gerado_por_ia` = sim.
+
+## Regras
+- Nada pago nem conta nova sem o Felipe aprovar. Desenho nosso: nada que lembre personagem de outro jogo, e nenhum rosto de pessoa real.
+- Modelo e textura ficam no repositório privado da arte.
+
+## Critério de pronto
+- O Felipe aprovou o lobo no jogo, a 60 fps com 8 na tela; os outros personagens seguem o mesmo caminho.
+
+## Diário
+- 27/12/2026: três folhas geradas no Gemini (Lobo-Raiz, Long e Sombra), em `docs/img/pc-106/referencias.jpg`. Falta a etapa do modelo 3D.

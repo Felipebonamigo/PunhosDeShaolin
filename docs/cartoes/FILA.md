@@ -91,7 +91,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-82](PC-82-bruto-arqueiro-e-projeteis.md) | Vídeo de 60 s: o Long contra um Bruto que aguenta os socos leves e dois Arqueiros atirando de longe; o Feiticeiro lançando a caveira | visto (vídeo enviado; falta o executável e o Felipe aprovar) |
 | [PC-83](PC-83-floresta-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: o Bambuzal da Névoa inteiro em blocos cinzas, das ondas à Grão-Presa, e a onda maior com 4 jogadores | feito, à espera do Felipe (vídeo de 26/12) |
 | [PC-84](PC-84-poco-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Cisterna dos Selos inteira em blocos cinzas, das ondas ao Gigante, e a onda maior com 4 jogadores | em andamento (27/12: jogada do começo ao Gigante, com vídeo; à espera do Felipe) |
-| [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | em andamento (27/12: jogada do começo ao Feiticeiro, com um e com quatro, com vídeo; à espera do Felipe) |
+| [PC-85](PC-85-torre-em-blocos-cinzas.md) | Vídeo de 3 a 4 min: a Torre do Feiticeiro inteira em blocos cinzas, das ondas ao Feiticeiro, e a onda maior com 4 jogadores | **fechado em 27/12/2026**: jogada do começo ao Feiticeiro, com um e com quatro, com vídeo; o Felipe aprovou |
 | [PC-86](PC-86-canto-bonito.md) | O canto bonito: 30 a 60 s de 10 m do Pátio na qualidade final (o golpe chega ao alvo, o corpo cede onde apanhou, o morto cai solto), a camada do corpo desligada e ligada lado a lado, e os tempos de quadro com 12 em tela | nuvem pronta (C++ escrito, não compilado) |
 | [PC-87](PC-87-patio-com-arte.md) | Vídeo de 3 a 4 min: o Pátio inteiro com o cenário de verdade, do portão arrombado ao salão das pedras, na qualidade do canto bonito | a fazer (só arte, sem C++ novo) |
 | [PC-88](PC-88-luz-e-som-do-patio.md) | 60 s do Pátio sem luta e 2 min da onda maior: a noite de festival virando incêndio, com lanternas, braseiros, fumaça e o som do lugar | a fazer (só arte, sem C++ novo) |
@@ -112,6 +112,7 @@ A ordem que respeita as dependências, com as horas até o canto bonito e a fati
 | [PC-103](PC-103-vila-do-rio-parado.md) | Vídeo de 3 a 4 min: a Vila do Rio Parado, com o Afogado, o puzzle dos barcos e a Barqueira | a fazer |
 | [PC-104](PC-104-finalizar-usando-o-cenario.md) | No vídeo do Bambuzal: finalizações nas estacas, nas raízes e no braseiro (e no sino do Pátio) | feito, à espera do Felipe |
 | [PC-105](PC-105-caminho-vivo-no-bambuzal.md) | Vídeo de 4 a 5 min: o Bambuzal com inimigos que já estavam lá, emboscada, perseguição, chefe menor e história andando | feito, à espera do Felipe (vídeo de 27/12) |
+| [PC-106](PC-106-personagens-novos.md) | O Lobo-Raiz refeito a partir de imagem, ao lado do antigo; depois, um personagem por vez | em andamento (referências prontas; à espera do Felipe para a etapa 3D) |
 
 Reserva (escrever o cartão quando o anterior fechar), da história longa aprovada em 26/12/2026: as habilidades da Lian; os puzzles da Cisterna e
 da Torre; Yun e o Desfiladeiro das Mil Bandeiras; Jin e a Fundição dos Sinos; o Templo do Avesso e o Jovem Wu; Kuro sem máscara; as
