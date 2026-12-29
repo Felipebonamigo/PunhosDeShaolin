@@ -11,7 +11,7 @@ Vale para todas: **este repositório é público**. Modelo, textura e som vão p
 - Estilo: fotorrealista, artes marciais de época (`docs/biblia.md`, seção 9). Gente em destaque é MetaHuman; criatura começa por corpo pronto, com ossos.
 - Originalidade: nada com nome, silhueta ou traje de personagem de outro jogo, nem de Mortal Kombat.
 - Registro: uma linha em `docs/licencas.csv` (`asset,origem,licenca,link,credito,gerado_por_ia,onde_fica,observacao`) no mesmo commit. Com crédito
-  preenchido, rode também `python Tools/gerar-creditos.py`, que atualiza a tela de créditos.
+  preenchido, rode também `python Tools/gerar-creditos.py`, que atualiza a tela de créditos, e ponha a tradução em `Data/en/CreditosDeTerceiros.csv`.
 - Gerar por imagem: `Tools/trellis/LEIAME.md`. O TRELLIS serve bem para quem tem o rosto coberto, como o Sombra.
 - Limite: 60 quadros por segundo com 8 inimigos e 4 monges.
 

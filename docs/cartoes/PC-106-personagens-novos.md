@@ -127,3 +127,10 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   - **Medido** a 1080p com oito inimigos e quatro monges: 9,3 ms por quadro em média, 10,0 em 95% deles e 19,5 no pior.
   - Vídeo: `docs/img/pc-106/sombra-novo-lutando.mp4`. Em aberto: todos os Sombras são iguais; o rosto e a saia não têm movimento próprio; no
     primeiro golpe da sessão aparece um quadrado claro no chão, provavelmente material compilando (ver no executável).
+- 29/12/2026: o Felipe viu o vídeo do Sombra no jogo e respondeu: "Aprovo, siga". **O Sombra está pronto.** O próximo é a Garra.
+- 29/12/2026: **prova da Garra**, em `docs/img/pc-106/garra-prova.jpg`. Folha nova do Gemini: caçador de cabeça enrolada em linho, gola de pele, túnica
+  vermelho-tijolo sem mangas e braçadeiras de couro; sem capuz, para não se confundir com o Sombra. No acervo do estúdio não havia pessoa que servisse. O TRELLIS
+  fez três versões; ficou a semente 1 (a 2 tem um furo no alto da cabeça, e a 3, um nariz pontudo). Nada mudou no jogo.
+  - Falta, se ele aprovar: as lâminas dos punhos, que são as nossas de hoje e ficaram fora do desenho de propósito, porque peça fina sai ruim no TRELLIS; o
+    alto da cabeça e o dos ombros, que nenhuma das três vistas mostra; lascas soltas nas braçadeiras e um furo no peito; uma mancha cor de pele
+    na lateral da saia; ossos, cortes, testes, medida com oito na tela e vídeo. No `Tools/montar-pc11.py`, trocar a trama da Garra, que serve de base ao pano.
