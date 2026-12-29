@@ -157,3 +157,7 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
 - 29/12/2026: **a luz dos lutadores não chega aos inimigos, em nenhuma fase.** A linha que liga o canal 1 está no `BeginPlay` de `APDSLutador`, e o
   `APDSInimigo` não herda dele. Medido na Cisterna, com a luz da frente mais forte e outras duas por trás: o Long passa de 67,7 para 81,9 de brilho médio, e o Bruto
   fica em 31,4 e 31,6. O conserto muda a cara de todas as fases, então o Felipe vê as fotos antes.
+  - Confirmado no motor: todos os inimigos estão com o canal 1 desligado. Ligando o canal só no teste, eles deixam de ser silhuetas:
+    `docs/img/pc-84/luz-antes-depois.jpg`. As três luzes de contorno testadas (fria, forte e quente) acrescentam pouco; a proposta é só o conserto.
+    A Garra fica clara demais com ele, porque a pintura dela e a do Sombra foram clareadas 2,2 vezes para compensar a luz que faltava: ajustar junto.
+    O conserto pede teste no jogo, medida de quadro com oito e olhar as quatro fases.
