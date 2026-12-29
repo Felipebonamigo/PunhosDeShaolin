@@ -147,3 +147,13 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
     repetida, passou inteira, e a queda não voltou no resto do dia. Causa não achada.
   - Vídeo: `docs/img/pc-106/garra-nova-lutando.mp4`. Em aberto: todas as Garras são iguais; o rosto e a saia não têm movimento próprio; no lado da saia sobram
     faixas vermelhas.
+- 29/12/2026: o Felipe viu o vídeo da Garra no jogo e respondeu: "Aprovo, siga". **A Garra está pronta.** O próximo é o Bruto.
+- 29/12/2026: **prova do Bruto**, em `docs/img/pc-106/bruto-prova.jpg`. Ele é o Quebra-Portão, e a armadura é feita dos portões que arrombou: tábuas de laca
+  vermelha com tachões, ombreiras de tábua, elmo liso, pano no rosto e corda na cintura. A primeira folha do Gemini parecia cavaleiro europeu com saia
+  romana; a segunda, na mesma conversa, corrigiu. No acervo do estúdio não havia nada que servisse. O TRELLIS fez três versões; ficou a semente 1 (a 3 tem
+  furos nas mangas e na saia). Nada mudou no jogo.
+  - Falta, se ele aprovar: um furo pequeno na manga, a ponta quebrada das ombreiras, a saia borrada atrás dos braços, ossos, cortes, testes, medida com
+    oito na tela e vídeo.
+- 29/12/2026: **a luz dos lutadores não chega aos inimigos, em nenhuma fase.** A linha que liga o canal 1 está no `BeginPlay` de `APDSLutador`, e o
+  `APDSInimigo` não herda dele. Medido na Cisterna, com a luz da frente mais forte e outras duas por trás: o Long passa de 67,7 para 81,9 de brilho médio, e o Bruto
+  fica em 31,4 e 31,6. O conserto muda a cara de todas as fases, então o Felipe vê as fotos antes.
