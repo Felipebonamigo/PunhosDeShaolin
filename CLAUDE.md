@@ -48,6 +48,9 @@ como no protótipo.
   diário; fecha com `FECHADO`). A fila está em `docs/cartoes/FILA.md`.
 - **Nunca peça ao Felipe** para rodar script, colar prompt ou mexer no PC. A central leva os cartões ao PC.
 - O Detonauto tem prioridade no PC (decisão do estúdio, 06/11/2026); este jogo pega o PC quando a central liberar.
+- **Rotinas do Claude** em `.claude/skills/`, comuns a todos os jogos do estúdio: `modelo-3d`, `som-livre`, `gerar-som`, `aprovar-visual` e
+  `triar-playtest`. O que é só daqui fica em `.claude/jogo.md`; o texto comum se muda no `estudio-personagem`
+  (`Fabrica/rotinas/`), nunca aqui.
 - "Pronto" é o que o Felipe vê rodando, não teste verde. **Divertido e bonito, sempre**: aprovado por captura e jogando.
 
 ## Regras de código
