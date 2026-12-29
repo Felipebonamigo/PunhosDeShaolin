@@ -64,8 +64,10 @@ def textura(quem, nome, tipo, pasta=None):
 
 
 # o corpo que veio do desenho (Tools/blender/vestir-gente.py) traz a pintura pronta, em vez dos mapas do pano
+DA_PINTURA = {"Corpo", "Luvas"}                 # o resto, como as lâminas da Garra, segue com a tinta dele
 PINTADOS = {quem: {"Cor": textura(quem, "T_%s_Cor" % quem, "cor"), "Relevo": textura(quem, "T_%s_Relevo" % quem, "relevo")} for quem in FICHAS if FICHAS[quem].get("pintado")}
-DO_PANO = {quem: {"Mapas": textura(quem, "T_Traje_Mapas", "numeros"), "Relevo": textura(quem, "T_Traje_Relevo", "relevo")} for quem in FICHAS if quem not in PINTADOS}
+DO_PANO = {quem: {"Mapas": textura(quem, "T_Traje_Mapas", "numeros"), "Relevo": textura(quem, "T_Traje_Relevo", "relevo")} for quem in FICHAS
+           if quem not in PINTADOS or DA_PINTURA < {p["nome"] for p in FICHAS[quem]["partes"]}}
 trama = textura(next(iter(DO_PANO)), "T_Trama", "relevo", PERSONAGENS) if DO_PANO else None
 PELES = {(quem, parte): (textura(quem, t, "cor"), textura(quem, t + "_Relevo", "relevo"))
          for quem in FICHAS if quem in ("Long", "Shen") for parte, t in (("PeleDoRosto", "T_%s_Rosto" % quem), ("PeleDoCorpo", "T_%s_Corpo" % quem))}
@@ -135,9 +137,9 @@ def de_pintado(m):
     me.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
     um = next(iter(PINTADOS.values()))
     foto, rugas = amostra(m, "Cor", um["Cor"], "COLOR", -400), amostra(m, "Relevo", um["Relevo"], "NORMAL", 300)
-    contorno = no(m, unreal.MaterialExpressionFresnel, -900, 900, exponent=6.0, base_reflect_fraction=0.0)
-    if not me.connect_material_expressions(no(m, unreal.MaterialExpressionVertexNormalWS, -1200, 900), "", contorno, "Normal"):
-        raise RuntimeError("não liguei a normal do contorno")
+    # com o abs, a dobra que olha para trás não acende inteira: no Fresnel comum ela contava como beira
+    contorno = conta(m, "return pow(saturate(1 - abs(dot(normalize(Normal), Olho))), 6);", UM, {
+        "Normal": (no(m, unreal.MaterialExpressionVertexNormalWS, -1200, 900), ""), "Olho": (no(m, unreal.MaterialExpressionCameraVectorWS, -1200, 1000), "")}, 900)
     pintada = {"Cor": (foto, "RGB"), "Clareia": (numero(m, "Clareia", 1.0, 0), "")}
     luz = conta(m, "return Borda * Contorno * saturate(Lado) + Cor * Clareia * Enche;", TRES, dict(pintada, Lado=(no(m, unreal.MaterialExpressionTwoSidedSign, -900, 1100), ""), Borda=(cor(m, "Borda", (0, 0, 0, 1), 1000), "RGB"), Contorno=(contorno, ""),
                                                                                   Enche=(numero(m, "Enche", 0.0, 1200), "")), 900)
@@ -204,10 +206,10 @@ def pintar(quem):
     traje, prontos = TRAJES[quem], {}
     if quem in PINTADOS:                                        # uma pintura só, para o corpo e as mãos
         mi = instancia(quem, "MI_%s_Pintura" % quem, m_pintado, texturas=PINTADOS[quem], cores={"Borda": BORDAS.get(traje, (0, 0, 0))}, numeros={"Clareia": 2.2, "Enche": 0.10})
-        return {p["nome"]: mi for p in FICHAS[quem]["partes"]}
+        prontos = {parte: mi for parte in DA_PINTURA}
     for p in FICHAS[quem]["partes"]:
         parte = p["nome"]
-        if parte not in TINTAS[traje]:                          # a pele e os olhos dos monges têm os seus
+        if parte in prontos or parte not in TINTAS[traje]:      # a pele e os olhos dos monges têm os seus
             continue
         tinta_, aspereza, do_jogador = TINTAS[traje][parte]
         lisa = {"ForcaDaTrama": 0.0, "Pelo": 0.0, "QuantaPoeira": 0.0} if parte in LISAS else {}
@@ -216,7 +218,7 @@ def pintar(quem):
             lisa["QuantaPoeira"] = SUJEIRA[parte][1]
         prontos[parte] = instancia(quem, "MI_%s_%s" % (quem, parte), m_traje, texturas=DO_PANO[quem],
                                    cores=dict({"Cor": tinta_, "Borda": BORDAS.get(traje, (0, 0, 0)), "Luz": LUZES.get(parte, (0, 0, 0))}, **suja),
-                                   numeros=dict({"Aspereza": aspereza, "Metal": METAL.get(parte, 0.0), "DoJogador": do_jogador,
+                                   numeros=dict({"Aspereza": aspereza, "Metal": METAL.get((traje, parte), METAL.get(parte, 0.0)), "DoJogador": do_jogador,
                                                  "VoltasDaTrama": FICHAS[quem]["metros"] / (FIO * 8)}, **lisa))
     return prontos
 

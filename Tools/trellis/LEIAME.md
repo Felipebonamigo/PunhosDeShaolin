@@ -30,9 +30,11 @@ Os passos ficam escritos para a próxima malha do TRELLIS; o `vestir-lobo.py` de
 2. `gerar.py` com três sementes; escolher a mais fiel e sem tira solta.
 3. `casca.py malha.ply casca.ply gente` (Python do `amb`).
 4. `Tools/blender/vestir-gente.py -- quem=Sombra de=<pasta>` (Blender): prende nos ossos do corpo antigo (cópia em `Art/<quem>-antigo`), troca as mãos pelas
-   do MetaHuman, reduz a 28 mil triângulos, abre o mapa e assa o relevo. As juntas de cada pessoa são medidas à mão, em `JUNTAS`.
+   do MetaHuman, reduz a 28 mil triângulos, abre o mapa e assa o relevo. As juntas de cada pessoa são medidas à mão, em `JUNTAS`. `TAPAR` fecha
+   covinhas e farrapos da malha, e `GUARDA` mantém as peças finas do corpo antigo, como as lâminas da Garra.
 5. `textura-gente.py Sombra <pasta>` (Python do `amb`): pinta em 2048 x 2048, com a aspereza no alfa. Recusa mapa com partes sobrepostas: foi isso que
-   desenhou um braço no lado do tronco.
+   desenhou um braço no lado do tronco. Pessoa nova pede o lugar do braço na foto de lado (`BRACO`) e a cor da pele (`PELE`); `DE_CIMA` enche o alto da
+   cabeça e dos ombros, que nenhuma das três fotos mostra.
 6. `SO_QUEM=Sombra Tools/blender/cortar-corpo.py` (Blender) e `Tools/montar-pc106-gente.py -Quem=Sombra` (Unreal).
 
 Licenças: TRELLIS (código e pesos) MIT; FlexiCubes e DINOv2 Apache 2.0. **De fora, de propósito:** nvdiffrast, diffoctreerast e o rasterizador da

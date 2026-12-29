@@ -185,17 +185,26 @@ def fogo_no_vivo():
 
 
 def veste_o_corpo_novo():
-    """O Sombra do PC-106: o corpo pintado, com as mãos de antes, do tamanho e no chão de antes."""
-    s = chamar(X - 100)
-    yield from quadros(0.3)
-    m = corpo(s)
-    partes_ = [str(x) for x in m.get_material_slot_names()]
-    pintura = [t.get_name() for t in unreal.MaterialEditingLibrary.get_used_textures(m.get_material(0).get_base_material())] if m.get_material(0) else []
-    conferir("o Sombra veste o corpo pintado", partes_ == ["Corpo", "Luvas"] and "T_Sombra_Cor" in pintura, (partes_, pintura))
-    caixa = m.get_skeletal_mesh_asset().get_bounds()
-    alto, chao = caixa.box_extent.z * 2, caixa.origin.z - caixa.box_extent.z
-    conferir("o corpo novo tem a altura do antigo e pisa no chão", 172 < alto < 184 and abs(chao) < 4, (round(alto, 1), round(chao, 1)))
-    tirar(s)
+    """Os do PC-106: o corpo pintado, com as mãos de antes (e, na Garra, as lâminas), do tamanho e no chão de antes."""
+    for quem, quais in (("Sombra", ["Corpo", "Luvas"]), ("Garra", ["Corpo", "Luvas", "Laminas"])):
+        s = chamar(X - 100, quem=quem)
+        yield from quadros(0.3)
+        m = corpo(s)
+        partes_ = [str(x) for x in m.get_material_slot_names()]
+        tinta = m.get_material(0).get_texture_parameter_value("Cor") if m.get_material(0) else None
+        tinta = tinta.get_name() if tinta else ""
+        conferir("%s veste o corpo pintado" % quem, partes_ == quais and tinta == "T_%s_Cor" % quem, (partes_, tinta))
+        caixa = m.get_skeletal_mesh_asset().get_bounds()
+        alto, chao = caixa.box_extent.z * 2, caixa.origin.z - caixa.box_extent.z
+        conferir("%s tem a altura do corpo antigo e pisa no chão" % quem, 170 < alto < 184 and abs(chao) < 4, (round(alto, 1), round(chao, 1)))
+        if quem == "Garra":
+            havia = nomes(partes())
+            sangue(s).arrancar(unreal.PDSParte.BRACO_ESQUERDO, unreal.Vector(1, 0.35, 0))
+            novas = [p for p in partes() if p.get_path_name() not in havia]
+            leva = {str(x) for p in novas for x in p.get_editor_property("malha").get_material_slot_names()}
+            conferir("o braço da Garra sai pintado e com as lâminas", {"Corpo", "Luvas", "Laminas"} <= leva, sorted(leva))
+            tirar(*novas)
+        tirar(s)
 
 
 def cada_parte():

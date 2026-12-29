@@ -20,7 +20,14 @@ TRAJE, ANTIGO, QUANTOS, LADO = RAIZ + "/Art/%s/Traje/" % QUEM, RAIZ + "/Art/%s-a
 EIXOS = np.array([100, -100, 100.0])            # do Blender (metros, frente em -Y) para o jogo (cm, frente em +Y)
 # Onde ficam as juntas do lado esquerdo no corpo novo, em cm e nos eixos do jogo: medidas nos cortes da malha
 JUNTAS = {"Sombra": {"upperarm": (19.5, -3.4, 136.0), "lowerarm": (33.2, -2.0, 113.3), "hand": (45.6, 10.2, 92.0),
-                     "thigh": (9.6, 1.2, 89.0), "calf": (14.2, 0.2, 48.0), "foot": (18.3, -3.4, 8.0), "ball": (21.8, 9.6, 1.0)}}[QUEM]
+                     "thigh": (9.6, 1.2, 89.0), "calf": (14.2, 0.2, 48.0), "foot": (18.3, -3.4, 8.0), "ball": (21.8, 9.6, 1.0)},
+          "Garra": {"upperarm": (18.5, -5.0, 137.0), "lowerarm": (30.2, -5.0, 112.0), "hand": (38.8, 2.4, 89.0),
+                    "thigh": (10.0, 1.5, 91.0), "calf": (13.8, 0.0, 47.0), "foot": (16.0, -4.5, 8.0), "ball": (20.0, 8.0, 1.0)}}[QUEM]
+ALTURA = {"Garra": 1.74}.get(QUEM)              # em metros; sem ela, a do corpo antigo (a da Garra antiga conta o bico do capuz, que a nova não tem)
+# Defeitos da malha que uma pele esticada tapa: o meio, em cm, e o raio. A covinha do peito e o
+# farrapo grosso na ponta da faixa, que amassava quando a perna ia para a frente
+TAPAR = {"Garra": [((1.6, 13.0, 128.6), 3.6), ((10.0, 18.0, 78.0), 5.0)]}.get(QUEM, [])
+GUARDA = ("Laminas",)                           # as peças finas do corpo antigo, presas à mão dele, continuam como eram
 FILHO = {"upperarm": "lowerarm", "lowerarm": "hand", "thigh": "calf", "calf": "foot", "foot": "ball"}
 
 
@@ -88,10 +95,14 @@ if "fotos" in PEDIDO:                           # confere o que foi escrito, já
             r = nt.nodes.new("ShaderNodeNormalMap")
             nt.links.new(no.outputs[0], r.inputs["Color"])
             nt.links.new(r.outputs[0], bsdf.inputs["Normal"])
+    ferro = bpy.data.materials.new("Ferro")
+    ferro.use_nodes = True
+    for campo, valor in (("Base Color", (0.5, 0.5, 0.55, 1)), ("Metallic", 1.0), ("Roughness", 0.35)):
+        ferro.node_tree.nodes["Principled BSDF"].inputs[campo].default_value = valor
     feitos = []
     for nome, (v, n, uv, w, tri) in partes.items():
         o = nova(nome, v, tri)
-        o.data.materials.append(m)
+        o.data.materials.append(ferro if nome in GUARDA else m)
         o.data.uv_layers.new(name="UV").data.foreach_set("uv", uv[tri.ravel()].astype(np.float32).ravel())
         o.data.normals_split_custom_set_from_vertices(n)
         feitos.append((o, v, w))
@@ -126,13 +137,29 @@ for n in list(JUNTAS):
         CONTAS_DE[n + s] = m
 
 # ── 2. A casca em metros, sem as mãos ─────────────────────────────────────────────────────────────────────
-ALTO = max(v[:, 2].max() for v, *_ in partes.values())
+ALTO = ALTURA or max(v[:, 2].max() for v, *_ in partes.values())
 bpy.ops.wm.ply_import(filepath=DE + "/casca.ply")
 cheia = bpy.context.object
 cores = np.empty(len(cheia.data.vertices) * 4, np.float32)
 cheia.data.color_attributes[0].data.foreach_get("color_srgb", cores)
 V, C = pontos(cheia), cores.reshape(-1, 4)[:, :3].copy()
 V = (V - [0, 0, V[:, 2].min()]) * ALTO / np.ptp(V[:, 2])
+por_pontos(cheia, V)
+for meio, raio in TAPAR:                        # sai o defeito, com o que houver atrás dele, e uma tampa reta fecha a beira
+    fora = np.linalg.norm(V - np.array(meio) / EIXOS, axis=1) < raio / 100
+    bm = bmesh.new()
+    bm.from_mesh(cheia.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.flatnonzero(fora)], context="VERTS")
+    beira = [e for e in bm.edges if e.is_boundary]
+    tampas = bmesh.ops.holes_fill(bm, edges=beira, sides=0)["faces"]
+    bmesh.ops.triangulate(bm, faces=tampas)
+    bm.to_mesh(cheia.data)
+    bm.free()
+    V, C = V[~fora], C[~fora]
+    print("[GENTE] tapo %d pontos em volta de %s: %d beira(s) fechada(s)" % (fora.sum(), meio, len(tampas)))
+    if not len(tampas) or len(V) != len(cheia.data.vertices):
+        raise SystemExit("não tapei o defeito em %s" % (meio,))
 LIMITES = np.array([V.min(0), V.max(0)])        # as fotos cobrem o corpo inteiro, com as mãos dele
 MAO_ANTIGA = partes["Luvas"]
 no_punho = {}
@@ -327,6 +354,12 @@ with open(TRAJE + "SK_%s.bin" % QUEM, "wb") as arquivo:
         if de_frente.mean() < 0.95:
             raise SystemExit("%s: só %.0f%% das faces olham para o lado da normal" % (nome, de_frente.mean() * 100))
         for x, forma in ((vv, "<f4"), (nn, "<f4"), ([0, 1] + uv[c][primeiro] * [1, -1], "<f4"), (quais, "u1"), (np.take_along_axis(q, quais, 1), "<f4"), (t, "<i4")):
+            arquivo.write(np.ascontiguousarray(x, forma).tobytes())
+        relatorio.append({"nome": nome, "pontos": len(vv), "triangulos": len(t)})
+    for nome in [x for x in partes if x in GUARDA]:
+        vv, nn, uv_, q, t = partes[nome]
+        quais = np.argsort(-q, 1)[:, :8]
+        for x, forma in ((vv * EIXOS, "<f4"), (nn * [1, -1, 1], "<f4"), ([0, 1] + uv_ * [1, -1], "<f4"), (quais, "u1"), (np.take_along_axis(q, quais, 1), "<f4"), (t, "<i4")):
             arquivo.write(np.ascontiguousarray(x, forma).tobytes())
         relatorio.append({"nome": nome, "pontos": len(vv), "triangulos": len(t)})
 json.dump({"ossos": G, "metros": ficha["metros"], "ossos_por_ponto": 8, "partes": relatorio, "esqueleto": E, "corpo": ficha["corpo"], "pintado": True},

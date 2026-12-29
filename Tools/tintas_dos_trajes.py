@@ -53,7 +53,7 @@ TINTAS["bruto"] = outra("sombra", Tunica=(0.180, 0.112, 0.060), Capuz=(0.130, 0.
 TINTAS["mestreSombra"] = outra("sombra", Tunica=(0.030, 0.024, 0.032), Capuz=(0.024, 0.020, 0.027), Rosto=(0.030, 0.027, 0.030), Faixa=(0.260, 0.016, 0.026),
                                Vivo=(0.260, 0.145, 0.065), Calca=(0.024, 0.021, 0.026), Tiras=(0.066, 0.057, 0.052))
 # a luz fraca no contorno de cada um do clã: à noite, é ela que separa o vulto do fundo
-TINTAS["garra"]["Laminas"] = ((0.50, 0.52, 0.55), 0.26, 0.0)
+TINTAS["garra"]["Laminas"] = ((0.40, 0.36, 0.30), 0.34, 0.0)
 TINTAS["bruto"]["Placas"] = ((0.210, 0.165, 0.125), 0.46, 0.0)          # ferro velho, engraxado
 TINTAS["mestreSombra"]["Placas"] = ((0.060, 0.050, 0.048), 0.30, 0.0)   # laca preta
 TINTAS["mestreSombra"]["Brilho"] = ((0.0, 0.0, 0.0), 1.0, 0.0)
@@ -85,9 +85,9 @@ TINTAS["gigante"] = {"Pedra": ((0.130, 0.128, 0.120), 0.72, 0.0), "Osso": ((0.36
 # o que gruda no lugar da poeira do Pátio, e quanto: o limo da cisterna
 SUJEIRA = {"Pedra": ((0.036, 0.052, 0.020), 0.75), "Osso": ((0.050, 0.055, 0.026), 0.60)}
 # quanto é metal cada parte dura, e a luz própria dos olhos do Mestre
-METAL = {"Laminas": 1.0, "Placas": 0.75}
+METAL = {"Laminas": 1.0, "Placas": 0.75, ("garra", "Laminas"): 0.5}      # metal puro, à noite, só espelha o céu, e a lâmina fina virava um traço azul
 LUZES = {"Brilho": (9.0, 2.7, 0.35), "Selo": (0.35, 3.2, 2.5)}
 LISAS = ("Contas", "Luvas", "Couro", "Madeira", "Penas", "Mascara", "Presas", "Pedra", "Osso", "Miolo", *METAL, *LUZES)       # sem fio, sem pelo e sem terra
-BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.55, 0.09, 0.04), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06),
+BORDAS = {"sombra": (0.13, 0.05, 0.26), "garra": (0.28, 0.045, 0.02), "bruto": (0.42, 0.24, 0.09), "mestreSombra": (0.40, 0.10, 0.06),
           "arqueiro": (0.22, 0.23, 0.13), "graoPresa": (0.20, 0.30, 0.10), "gigante": (0.08, 0.14, 0.15), "feiticeiro": (0.10, 0.34, 0.16),
           "guardaDaTorre": (0.16, 0.24, 0.42), "almaPresa": (0.10, 0.34, 0.70)}

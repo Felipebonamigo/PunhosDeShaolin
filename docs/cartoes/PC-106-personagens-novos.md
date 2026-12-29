@@ -134,3 +134,16 @@ Felipe, 27/12/2026: os personagens ainda não estão bons e os cachorros estão 
   - Falta, se ele aprovar: as lâminas dos punhos, que são as nossas de hoje e ficaram fora do desenho de propósito, porque peça fina sai ruim no TRELLIS; o
     alto da cabeça e o dos ombros, que nenhuma das três vistas mostra; lascas soltas nas braçadeiras e um furo no peito; uma mancha cor de pele
     na lateral da saia; ossos, cortes, testes, medida com oito na tela e vídeo. No `Tools/montar-pc11.py`, trocar a trama da Garra, que serve de base ao pano.
+- 29/12/2026: o Felipe viu a prova e respondeu: "Aprovo a Garra". **A Garra nova está no jogo**, no lugar da antiga em todas as fases. Falta o Felipe ver o vídeo.
+  - **Como foi feito:** o mesmo caminho do Sombra (`Tools/trellis/LEIAME.md`). Os ossos, os golpes e as regras são os de antes; as mãos são as do MetaHuman e as
+    lâminas, as nossas. 30,9 mil triângulos, quatro níveis de detalhe, textura de 2048, 175 cm (a antiga tinha 177).
+  - **Consertado olhando no jogo:** braços brancos demais (o material clareia a pintura 2,2 vezes, e a pele da foto já era clara); riscos pretos no braço (dois
+    pedaços do corpo no mesmo lugar do mapa); uma dobra da saia acesa em laranja (o contorno valia em face virada para trás, e o da Garra era o mais forte
+    do clã); lâminas que só espelhavam o céu azul.
+  - **Testes sem falha:** PC-11 inteiro (três conferências novas da Garra, duas vistas falhar com a antiga), PC-05, PC-06, PC-82 (mortes do Long e do Shen e o Arqueiro),
+    PC-14 (poderes do Long) e PC-100 (`guardas`, `telhado` e `aviso`).
+  - **Medido** a 1080p com oito Garras e quatro monges: 9,7 ms por quadro em média, 11,5 em 95% deles e 17,5 no pior (o limite é 16,7).
+  - **A vigiar:** às 12:30 o driver de vídeo caiu uma vez (`GPU crash detected`, nvlddmkm 153), com dois editores abrindo ao mesmo tempo. A mesma fila,
+    repetida, passou inteira, e a queda não voltou no resto do dia. Causa não achada.
+  - Vídeo: `docs/img/pc-106/garra-nova-lutando.mp4`. Em aberto: todas as Garras são iguais; o rosto e a saia não têm movimento próprio; no lado da saia sobram
+    faixas vermelhas.
